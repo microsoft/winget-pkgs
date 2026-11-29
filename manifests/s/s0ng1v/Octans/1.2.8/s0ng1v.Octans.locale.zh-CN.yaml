@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: s0ng1v.Octans
-PackageVersion: 1.2.7
+PackageVersion: 1.2.8
 PackageLocale: zh-CN
 ShortDescription: 在 Windows 任务栏实时显示无线外设电量的轻量原生托盘应用。
 Description: |-
@@ -26,27 +26,25 @@ Tags:
 - 键盘
 - 鼠标
 ReleaseNotes: |-
-  Octans v1.2.7 — 全面优化更新体验：日志可读、秒退防弹窗、安装后自动重启
+  Octans v1.2.8 — 新增联想 Legion M6X 鼠标适配、修复 VGN VXE75 V2 / EVision 键盘协议
 
   | 下载通道                | 文件                    | 说明                |
   | ----------------------- | ----------------------- | ------------------- |
-  | 国内高速下载（AtomGit） | Octans-Setup-v1.2.7.exe | 国内 CDN 免登录直下 |
-  | GitHub 官方下载         | Octans-Setup-v1.2.7.exe | 全球官方发布        |
+  | 国内高速下载（AtomGit） | Octans-Setup-v1.2.8.exe | 国内 CDN 免登录直下 |
+  | GitHub 官方下载         | Octans-Setup-v1.2.8.exe | 全球官方发布        |
 
-  本次优化与修复
-  - 更新日志清晰可读、完整展示：
-    - 自动解析 Release Markdown 并过滤下载表格与校验尾注，保留分点更新说明；
-    - 发现新版本时弹窗自动扩展为 408×392，显示新旧版本号对比，并在分隔区支持多行自动换行与鼠标滚轮滚动查看完整更新日志。
-  - 秒级退出与静默升级防拦截弹窗：
-    - 主程序退出等待后台线程上限由 5000ms 缩至 300ms 并主动清理互斥锁，快速退出不卡死；
-    - 安装脚本移除会提前拦截的 AppMutex，改用主动退出等待 + CloseApplications=force，消除「请关闭 Octans」重复确认弹窗。
-  - 安装完成后自动打开新版：
-    - 静默升级结束后自动拉起新版 Octans.exe 并弹出面板，无需再次手动双击启动。
+  本次新增与修复
+  - 新增联想 Lenovo Legion M6X 系列无线 / 有线鼠标适配（Issue #3）：
+    - 注册 VID=0x17EF 全系 6 个 PID（0x61DE M6X S 2.4G / 0x61DD USB、0x61DB M6X SE 2.4G / 0x61DA USB、0x62DE M6X L 2.4G / 0x62DD USB）；
+    - 严格锁定 UP=0001:0000 私有控制集合（usage == 0x0000，绝不触碰系统独占键鼠集合），支持 33B Windows 槽位剥离与 32B 裸报告收发，完整解析 0x10 GET_INFO 应答、0xC0 主动上报及 connect=0 离线休眠状态。
+  - 修复 VGN VXE75 V2 与 EVision FF1C:0092 无线键盘协议（Issue #4）：
+    - 修正 VAR_KB_ATK_EVISION / VAR_KB_LOFREE_HYZEN 请求与响应的 2 字节偏移错误，按实际 OutputReportByteLength（如 VXE75 V2 的 64B）通过 Interrupt OUT（WriteFile）下发直查命令 0x1A；
+    - 若部分固件需要会话握手，自动回退 START (0x01) -> GET_BATTERY (0x1A) -> END (0x02)，并兼容状态码 0 / 1 / 2 / 3 与命令回显 0x1A / 0x00。
 
   质量与体量校验
-  - 单元测试：807/807 断言全部通过
-  - 主程序体积：Octans.exe 399.5 KB，octans-cli.exe 193.5 KB，零非系统 / 网络 / GPU 静态 DLL 导入
-  - 安装包：Octans-Setup-v1.2.7.exe (2,426,585 bytes)
-  - SHA-256：41EA45569B48D2A963FF35F708F15F12C2C5E765B5C2B5B318128363AD2C0A32
+  - 单元测试：870/870 断言全部通过
+  - 主程序体积：Octans.exe 389.5 KB，octans-cli.exe 197 KB，零非系统 / 网络 / GPU 静态 DLL 导入
+  - 安装包：Octans-Setup-v1.2.8.exe (2,426,633 bytes)
+  - SHA-256：A482B3E71DA2735B4A0CD7B16D61F953D6BE5001EB15CDF29E70CFE9BACB538E
 ManifestType: locale
 ManifestVersion: 1.28.0
