@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: nachr-x.nnStream
-PackageVersion: 0.2.1
+PackageVersion: 0.2.2
 PackageLocale: zh-CN
 ShortDescription: 专为 Windows 到 macOS 打造的局域网超低延迟游戏与桌面串流服务端。
 Description: |-
@@ -24,9 +24,13 @@ Tags:
 - 游戏串流
 - 远程桌面
 ReleaseNotes: |-
-  修复与调整
-  - 修复 Windows 端（尤其是 NVIDIA 显卡）拖动窗口时 DXGI 误报光标隐藏导致反复锁鼠与回弹卡顿的问题。
-  - 统一 Windows 安装包命名规范，追加 -x64 架构后缀（nnStream-Host-Setup-0.2.1-x64.exe）。
+  新增与优化
+  - 支持 Windows 10 虚拟显示器：Windows 安装包同时内置 Win10 专用 ZakoVDD v0.15.10 与 Win11 v0.18.2，按系统版本号（< 22000）自动选择安装，并在 Win10 升级时自动清理不兼容的 99.x/100.x 旧驱动及重复设备节点。
+  - 断开立即恢复显示与 ⌘Q 确认退出：断开串流默认立即关闭虚拟显示器并恢复原显示器，5 分钟待命改为可选开关；合并精简虚拟显示器开关；串流中（及待命期内）按 ⌘Q 先弹窗确认再退出，确认后立即关闭虚拟显示器。
+  - 丢包自愈闭环与 UDP 平滑发包：新增组帧器整帧跳号检测与等待 IDR 门控、macOS VideoToolbox -12909 解码失败自愈与会话重建、双通道 TCP+UDP 节流补拉 IDR、服务端发送队列丢帧补 IDR 与 150ms 冷却，以及大帧 50% 帧预算 / 2.5× 码率上限平滑发送。
+  - 可固定详细浮窗与 2 秒实时丢包率：详细面板将「帧间隔 P95 / 光标」替换为统一 2 秒滑动窗口的丢包率与 FEC / 丢帧；窗内指标浮窗改为可固定浮动卡片（标题栏新增图钉图标）。
+  修复
+  - 多屏主显捕获与绝对鼠标映射：未指定虚拟屏时优先捕获 (0,0) 主显示器；通过 MOUSEEVENTF_VIRTUALDESK 将绝对鼠标精准映射到实际捕获屏幕区域；独占切屏失败时立即销毁新建的虚拟显示器，避免残留扩展副屏。
 ReleaseNotesUrl: https://github.com/nachr-x/nnstream/blob/HEAD/CHANGELOG_CN.md
 Documentations:
 - DocumentLabel: 使用指南
