@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: zhitongblog.Unterm
-PackageVersion: 0.74.0
+PackageVersion: 0.74.1
 PackageLocale: en-US
 Publisher: Alex
 PublisherUrl: https://github.com/zhitongblog
@@ -36,16 +36,14 @@ Tags:
 - terminal-multiplexer
 - worktree
 ReleaseNotes: |-
-  Added
-  - IDE-Grade Input Line Editing (unterm-app/src/select.rs, window.rs).
-    - Retained active selection after mouse release: dragging to select text keeps the highlight visible after releasing the mouse button so pressing Backspace, Delete, or Cmd+X / Ctrl+Shift+X immediately edits the selection cleanly.
-    - Click-to-move cursor inside active input lines: clicking any character on the active shell or AI Coding CLI input line (Claude Code, Codex, Agy) moves the cursor directly to that column (handling CJK wide characters and soft-wrapped multi-line inputs while ignoring links, historical scrollback, and alternate-screen apps).
-    - Type-to-replace & paste-to-replace selection: typing printable characters or pasting (Cmd+V / Ctrl+Shift+V) while an input-line selection is active automatically deletes the selected span and inserts the new text.
-  - Daily Cost Budget Alerts in Telemetry HUD (unterm-app/src/telemetry.rs, window.rs).
-    - Wired UNTERM_DAILY_BUDGET_USD and DailyTelemetrySummary::budget_alert() directly into the Cross-Session Daily Telemetry Summary palette, surfacing live normal (✓), 80% warning (⚠), and 100% exceeded (⛔) budget status rows.
-  - AI Prompt Template Library (unterm-app/src/prompts.rs, palette.rs, window.rs).
-    - Added Command Palette ✨ AI Prompt Templates with 6 built-in bilingual developer templates (Git Diff Code Review, Regression Tests, Root-Cause Debug, Performance Audit, Security Audit, PR Summary) plus custom user templates loaded from ~/.unterm/prompts.json.
-ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0740--2026-11-28
+  Fixed
+  - Windows Web Settings Launch Parity (unterm-app/src/links.rs, window.rs, unterm-settings/src/server.rs, lib.rs).
+    - Replaced cmd /C start browser launch on Windows with native Win32 ShellExecuteW(..., "open", uri, ..., SW_SHOWNORMAL) (keeping cmd /C start only as fallback), eliminating cmd.exe quoting quirks and console flashes so clicking Settings opens the browser Web Settings reliably just like macOS.
+    - Exported in-process unterm_settings::served_port() for resolve_settings_http_port(), and added lazy on-demand startup of the local Web Settings HTTP server in open_settings() when a non-admin window has not recorded an HTTP port yet.
+  - Mobile Pocket Cockpit Terminal Screen Sync (unterm-settings/src/remote.rs, assets/mobile/index.html).
+    - Fixed terminal screen synchronization returning empty output on mobile: screen.text returns a lines array rather than a text field; added extract_screen_text in both Rust backend and mobile frontend (trimming trailing empty viewport rows) and fixed fetch_pane_scrollback_for_handoff to pass tail_lines.
+    - Fixed pane_id === 0 being overwritten by !state.watchedPane, and switched periodic WebSocket snapshots on the Terminal tab to update #termScreenPre in place so typing in #cmdInput is never interrupted.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0741--2026-11-29
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://unterm.app/docs/
