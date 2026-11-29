@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Ciao1019.ArcMD
+PackageVersion: 0.5.4
+PackageLocale: en-US
+Publisher: Ciao1019
+PublisherUrl: https://github.com/Ciao1019
+PublisherSupportUrl: https://github.com/Ciao1019/ArcMD/issues
+PackageName: ArcMD
+PackageUrl: https://github.com/Ciao1019/ArcMD
+License: MIT
+LicenseUrl: https://github.com/Ciao1019/ArcMD/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 ArcMD contributors
+ShortDescription: A native Markdown rich-text editor written entirely in Go that organizes local-first notes into colorful Spaces.
+Description: |-
+  ArcMD brings Markdown's familiar writing flow onto a calm, expressive native canvas.
+  Built entirely in Go with MyGo's Native UI — windows, GPU drawing, glyph shaping, and input handling run directly from Go with no HTML, JavaScript, WebView, Electron, or cgo.
+  Spaces & live themes: colors, gradients, translucency, and dark paper
+
+  Each space maps to a local folder with its own name, icon, persistent Pinned tabs, and last-open page. Swipe with two fingers on the sidebar or press ⌃1…⌃9 to glide into the next space, while global Favorites at the top open right in place without switching spaces. Open Edit Theme Colors… to blend one to three gradient stops, dial in frosted translucency and subtle grain, or flip between Light and Feishu-inspired Dark paper (#1F2023) with balanced color remapping.
+  The Library: every space at a glance
+
+  Click the Library icon in the bottom-left corner or press ⇧⌘L. The sidebar widens into a row of space cards painted in each space's own theme colors, with folders and pages ready to jump straight into. Plugins and the 30-day Recently Deleted collection live here too.
+  A sidebar that steps aside — and peeks on demand
+
+  Press ⌘\ (or narrow the window) and your page fills the entire window. Whenever you need another file, move the pointer to the left edge: the frosted floating sidebar glides out over your page, shows live miniature page thumbnails on hover, and tucks itself away the moment you return to writing.
+  Hand-drawn marks: give your ideas a human touch
+
+  Select a phrase and pick from 12 hand-drawn stroke styles and palette colors in the floating toolbar — circle what matters, cross out hesitation, or point an arrow at the next step. Every stroke draws itself in smoothly and round-trips losslessly in .md (and legacy .arcmd) files. Try the idea journal sample, or start with a line of your own.
+  Margin bookmarks: pick up right where you left off
+
+  Hover any block to reveal a margin bookmark, or press ⌘D. Your marks appear automatically in the document outline (with rendered TeX previews for math blocks), ⌃⌘↑ / ⌃⌘↓ hop smoothly between them, and ⇧⌘D searches bookmarks across every space — without ever modifying the .md file itself.
+
+  ArcMD edits and autosaves standard .md Markdown files (.md, .markdown, .mdx) directly in place in the background — no proprietary database and no sidecar .arcmd duplicates. Every note is a plain local file with its images in a nearby assets/ folder, ready for Obsidian, Typora, VS Code, or Git.
+  - Untouched blocks stay untouched: block-level source diffing (ImportSource) preserves your original indentation, list markers, and link syntax on paragraphs you didn't edit.
+  - 100% lossless rich round-trips: text colors, highlights, hand-drawn marks, five-tone callouts (GitHub > [!NOTE] alerts), <details> toggles, merged/colored tables, custom-width two-column layouts (data-widths), and page icons/covers/word goals degrade cleanly via standard Markdown + semantic HTML + YAML frontmatter and restore completely in ArcMD.
+  - Backward compatible: existing legacy .arcmd files and history snapshots continue to open and edit seamlessly.
+Tags:
+- knowledge-base
+- markdown
+- markdown-editor
+- note-taking
+- notes
+- writing
+ReleaseNotes: |-
+  本版本修复了文档中本机绝对路径图片（含中文、连字符 -、空格及字面 % 字符）无法显示的问题，在保持空间相对路径安全边界不受影响的前提下，为正文、缩略图、PDF 导出与图片交互提供安全只读的绝对路径图片渲染与完整 Markdown/HTML 解析支持。
+  关键修复与安全加固
+  - 本机绝对路径图片安全只读渲染（internal/app/document.go、app.go、external.go、imageactions.go）：新增只读图片显示解析链路 resolveDisplayImage / localDisplayImageFile / readRegularImageFile，支持 POSIX 绝对路径（/...）、空主机本地 file:///... URI 与 Windows 盘符路径（C:/...、C:\...），兼容中文、-、百分号编码与含字面 %（如 50%-中文.png）的文件名，完整接入正文渲染、缩略图预览、矢量 PDF 导出、在访达/资源管理器中显示与裁剪（裁剪结果仅写入当前空间 assets/ 目录，不修改或删除外部源文件）；严格拒绝 UNC/网络共享与设备路径（//server/...、\\server\...、\\?\...、\\.\...、file://host/...）、NTFS 备用数据流、控制/NUL 字符、非常规文件（FIFO/目录/设备节点，os.Stat 先于 os.Open 防阻塞）、超过 64 MiB 的大文件及非图片文件。既有 localImageFile / resolveSpaceImage 严格空间边界保持不变，.mdz 导出、图床上传、文档链接跳转、文件移动/复制、多维数据库及非图片查看器均维持零额外暴露。
+  - 绝对路径、未转义空格与 Windows 路径图片解析与往返（internal/editor/markdown.go、htmlexport.go、mdstyle.go、html.go、images.go）：支持块级图片、行内图片、HTML <img>/<picture> 与 Obsidian 嵌入语法（![[/...]]、![[C:\...\图.png]]）解析 POSIX 绝对路径、本地 file:///...、Windows C:/... 与 C:\...、中文、-、裸空格（如 ![说明](/Users/.../中文 - 截图.png)）及字面 %；Markdown 导出自动以 <...> 包裹含空格目标并保持未改动文档的 ImportSource 无损往返；同时维持 safeImageURL、safeLinkURL 与 safeHTMLURL 严格策略，HTML 与 PDF 导出继续彻底阻断 file:// 等危险协议泄漏。
+  下载说明
+  提供 macOS（Apple Silicon / Intel）、Windows x64 与 Linux（x64 .deb / .tar.gz / Arch Linux .pkg.tar.zst，ARM64 .deb / .tar.gz）原生安装包，可使用 SHA256SUMS.txt 校验完整性，已安装版本支持应用内签名自动更新。官方插件可在应用「设置 › 插件」按需从 Ciao1019/arcmd-plugins 下载或更新。
+ReleaseNotesUrl: https://github.com/Ciao1019/ArcMD/releases/tag/v0.5.4
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
