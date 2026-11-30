@@ -1,0 +1,109 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Spilveru.Mergeon
+PackageVersion: 0.17.0
+PackageLocale: en-US
+Publisher: Spilveru
+PublisherUrl: https://github.com/Spilveru
+PublisherSupportUrl: https://github.com/Spilveru/mergeon/issues
+Author: Esteban Tapia
+PackageName: Mergeon
+PackageUrl: https://github.com/Spilveru/mergeon
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/Spilveru/mergeon/blob/HEAD/LICENSE
+Copyright: Copyright (c) Spilveru
+ShortDescription: A fast, GPU-accelerated cross-platform desktop Git client written in Rust with GPUI.
+Description: |-
+  A fast, GPU-accelerated cross-platform desktop Git client written in Rust with GPUI.
+
+  Features
+  - Commit History & Graph: Visual commit graph, multi-commit selection, batch cherry-pick/revert, ref badges, search by message, author, path, branch, date, or code.
+  - Local Changes & Diff: Unified and split diffs with tree-sitter syntax highlighting, stage/unstage/discard by file, hunk, or individual lines, whole-file toggle, image diffs, and in-diff search.
+  - 3-Way Conflict Resolver: Built-in conflict resolution for text, binary, rename, and add/delete conflicts with ours/theirs/base panels and continue/abort/skip controls.
+  - Branches, Worktrees & Stashes: Interactive rebase, fixups and autosquash, branch comparison, merged branch cleanup, selective stashes, Git worktrees, tags, remotes, and submodules.
+  - Undo / Redo: Per-repository undo/redo stack covering commits, amends, merges, rebases, resets, branch/tag/stash ops, and file discards.
+  - GitHub Integration: OAuth device flow sign-in, repository browsing and cloning, and Pull Request and CI check status in the sidebar and status bar.
+  - Workspace & Productivity: Multi-repo tabs with named workspaces, customizable keyboard shortcuts, preview and pinned file tabs, file history and navigable blame, command palette, and light and dark themes.
+Tags:
+- diff
+- git
+- git-client
+- github
+- vcs
+- version-control
+ReleaseNotes: |-
+  Mergeon 0.17.0 adds two big read-only features: Live Canvas, a visual, live view of your repository's graph and working state, and Remote Watch, which lets you follow repositories on another machine (for example a VPS) over Tailscale.
+
+  What's New
+  Live Canvas
+  A GPU-rendered, read-only pan/zoom canvas (35%–200%) for watching repository activity at a glance. Open it from the Live Canvas view in the repository sidebar or from the Command Palette (Ctrl+Shift+P → Open Live Canvas).
+  - Branch and merge curves that avoid cards: cross-lane paths are routed through the gaps between commit cards, in both Vertical and Horizontal layouts (H toggles).
+  - Compact commit cards: branch pills, subject and short SHA by default. Show commit details in the filter popover (F) adds description, author and date.
+  - Live Working Changes hub: shows +added / -removed stats with an animated wire to HEAD. With 1–5 modified files, each file orbits the hub as its own card; with 6 or more, they collapse into a scrollable Changed Files (N) card (the mouse wheel scrolls the list, not the canvas).
+  - Linked worktrees: each active git worktree checkout appears as a connected mini-hub, labelled by branch when the folder name is auto-generated.
+  - Drag anything: commit cards, the Working Changes hub, file cards, the Changed Files card and worktree cards can be moved freely; wires follow. Tidy (R) restores the automatic layout.
+  - Filters (F):
+    - Scope: All, Branch + derived, Current, Worktrees
+    - Depth: 5 / 10 / 25 / 50 / 120 / Since base
+    - Hide remote-only branches, collapse changed files, reduced motion
+  - Diffs without leaving the canvas: click a changed file or a commit to open a syntax-highlighted unified/split diff in the centered Diff Spotlight, or switch (D) to a floating Dock. J/K (or ↑/↓) step through sibling files; the diff refreshes live.
+  - Zen mode (Z): full-bleed canvas without the surrounding UI.
+  - Readable at any zoom: when zoomed out, cards switch to compact/folded forms so they never overlap. This is covered by a 504-case overlap stress test.
+  Canvas shortcuts
+
+  | Key          | Action                                                                         |
+  | ------------ | ------------------------------------------------------------------------------ |
+  | 0            | Center on HEAD                                                                 |
+  | + / -        | Zoom in / out                                                                  |
+  | H            | Toggle vertical / horizontal layout                                            |
+  | F            | Open / close filters                                                           |
+  | R            | Tidy (reset dragged cards)                                                     |
+  | D            | Switch diff between Spotlight and Dock                                         |
+  | J / K, ↓ / ↑ | Next / previous file in the open diff                                          |
+  | Z            | Zen mode                                                                       |
+  | Esc          | Cancel drag → close diff → close filters → clear selection, one step at a time |
+
+  Remote Watch over Tailscale (mergeon-watch)
+  Follow repositories that live on another machine (a Linux server, a VPS, or another desktop running Mergeon) and open them in a read-only remote Live Canvas tab. Remote Watch never runs write operations: the crates it uses don't depend on Mergeon's git mutation layer.
+  - mergeon-watch headless daemon (Linux): a single binary with these commands:
+    - serve: run in the foreground
+    - service install | uninstall | status: run as a systemd --user service
+    - pair: print a one-time pairing link
+    - status: show the running daemon's status
+    - sessions: list paired devices
+    - revoke <session-id>: unpair a device immediately
+  - What gets exposed (--mode):
+    - mergeon (default): repositories registered in Mergeon on that machine
+    - roots: git repos discovered under one or more --root <dir> folders, scanned to --max-depth levels (default 3)
+    - all: browse the host filesystem
+  - Desktop as a host, too: Settings → Remote Watch → Enable local read-only watch host shares this machine with your other paired devices, with no daemon needed.
+  - Home: Local / Remote: Home now switches between Local repositories and paired Remote machines, with a compact collapsible list, status filters and one-click remote Live Canvas tabs. Pair a machine with Pair machine….
+  Security model
+  - Tailscale or loopback only: the client refuses hosts outside the tailnet ranges (100.64.0.0/10, fd7a:115c:a1e0::/48, *.ts.net) or loopback. By default the daemon binds to the machine's Tailscale IPv4, falling back to 127.0.0.1 if Tailscale isn't found.
+  - Pairing: uses short-lived, one-time pairing links (mergeon://pair?host=…, valid for 10 minutes by default; change it with --ttl). The host only stores hashes of pairing codes and session tokens.
+  - Credentials: on the desktop side, session credentials are stored encrypted with the OS keyring. If no keyring is available, the pairing lasts only for the current session and nothing is written to disk.
+  - Revocation: any device can be revoked at once with mergeon-watch revoke.
+  Quickstart: mergeon-watch on a Linux VPS
+  On the server (Tailscale already up):
+  curl -LO https://github.com/Spilveru/mergeon/releases/download/v0.17.0/mergeon-watch-0.17.0-linux-x86_64.tar.gz
+  curl -LO https://github.com/Spilveru/mergeon/releases/download/v0.17.0/mergeon-watch-0.17.0-linux-x86_64.tar.gz.sha256
+  sha256sum -c mergeon-watch-0.17.0-linux-x86_64.tar.gz.sha256
+
+  mkdir -p ~/.local/bin
+  tar -xzf mergeon-watch-0.17.0-linux-x86_64.tar.gz -C ~/.local/bin
+
+  # Watch every git repo under ~/projects (port 7420 by default)
+  ~/.local/bin/mergeon-watch service install --mode roots --root ~/projects
+
+  # Print a one-time pairing link (valid 10 minutes)
+  ~/.local/bin/mergeon-watch pair
+  Then, in Mergeon Desktop, go to Home → Pair machine… and paste the mergeon://pair?host=… link. The server's repositories show up under Remote.
+  Useful afterwards: mergeon-watch service status, mergeon-watch sessions, mergeon-watch revoke <session-id>, mergeon-watch --help.
+  Notes & Known Limitations
+  - mergeon-watch is published for Linux x86_64 (glibc ≥ 2.35). service install requires systemd user services.
+  - Live Canvas and Remote Watch are strictly read-only. Commits, checkouts, pushes and other write actions stay in the regular repository views.
+  - Windows builds remain Beta. macOS still compiles in CI but hasn't been tested on real hardware.
+ReleaseNotesUrl: https://github.com/Spilveru/mergeon/releases/tag/v0.17.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
