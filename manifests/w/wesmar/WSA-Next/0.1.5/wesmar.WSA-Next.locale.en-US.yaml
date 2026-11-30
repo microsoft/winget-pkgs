@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.1.4
+PackageVersion: 0.1.5
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,15 +43,17 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  Android 15 (AOSP android-15.0.0_r36, build BP1A.250505.005.D1, release 15.0.20261130.5) with Google Play and a Linux 6.18.64.1 LTS kernel for the Windows Subsystem for Android 2407 host on Windows 11, paired with WSA-Next 0.1.4.
-  - Games that closed seconds after start now run. Subway Surfers and Candy Crush Saga are ARM64-only and run through Google's ARM translator. Both use Android's frame pacing library (Swappy), which registers its native methods on a Java class it loads itself, and Android 15 handed the translator raw ARM pointers there. Fixed in the Android runtime (art patch 0003), so every game using Swappy, which is a lot of Unity games, gets it too. Thanks to the review that spotted it!
-  - New graphics libraries built from source: ANGLE M154 (OpenGL ES on Direct3D 11) with a fix for how gfxstream switches between apps, Vulkan loader 1.4.363 and the current dxil.dll from the Windows SDK. Same speed as Microsoft's 2022 builds in steady drawing, about a quarter more frames while you resize a window, three years of upstream fixes, signed by WSA-Next. Details in the README under Host graphics libraries.
-  - Android crash reports reach Windows again. WSA's crash folder answers a file call differently than Linux filesystems, so Android's crash reporter gave up on every native crash.
-  - WSA-Next.exe no longer disappears after a reinstall. Uninstalling asked Windows to delete the running WSA-Next.exe at the next restart by its name, so a WSA-Next installed again before that restart lost its program on reboot. Now the old file is renamed first and only that copy goes.
-  - Updates no longer stop halfway while Android runs. When an update changes WSA's own Windows files (this one does, for the graphics libraries), WSA-Next now waits until Android's VM has really ended and every process holding those files has let go, instead of failing with "Access is denied".
-  - From 0.1.3: WSA's screen reader (TalkBack, Win+Ctrl+T), Android › Share Windows folders, broken registration repair, one window, updates only go forward.
+  Android 15 (AOSP android-15.0.0_r36, build BP1A.250505.005.D1, release 15.0.20261130.10) with Google Play and a Linux 6.18.64.1 LTS kernel for the Windows Subsystem for Android 2407 host on Windows 11, paired with WSA-Next 0.1.5.
+  - Install Android apps by double-clicking them (#6). .apk, .apks, .apkm and .xapk files now open with WSA-Next: you see the app's name, package, version and size, click Install, watch the progress bar, then Open. No developer mode, no adb, no network port: the file goes to Android over the same Hyper-V socket Windows Hello and Bluetooth use. Split APKs get the splits for your PC (x86-64 first, ARM through the translator otherwise), .xapk game data (OBB) lands in Android/obb/<package> for the game. If Android is off it starts quietly for the install. Thanks @keyang556 for asking!
+  - It knows what you already have. While Android runs, the dialog asks it first: a newer file offers Update with both versions, the same version offers Reinstall, and an older one only warns you instead of sending the file for nothing (Android doesn't go back a version).
+  - More ways in: drop app files on the WSA-Next window, or File › Install Android app (Ctrl+O, several files at once). On the command line: install-apk, apk-info, plus apps, uninstall-apk and clear-data for the apps you installed.
+  - Back up and restore Android's data. File › Back up Android data copies your apps, accounts and files into a folder of your choice (WSA stops while it copies), File › Restore Android data puts such a copy back and keeps the replaced data aside until the next restore. Handy before a new PC, a reinstall or a Magisk experiment. Same from the command line: backup and restore.
+  - Android menu: Memory for Android gives WSA's VM 4 to 16 GB (or WSA's default) without digging through WSA Settings, handy on a 16 GB laptop or for games on a big PC. Developer mode (adb) switches WSA's own developer mode (it asks first) with Copy the adb address, and Open the shared folder opens the Windows folder Android sees while folder sharing is on.
+  - WSA-Next.exe can't be deleted by an old uninstall any more. A delete that an older WSA-Next left for the next restart is cancelled when WSA-Next is installed again.
+  - From 0.1.4: games with Swappy (Subway Surfers, Candy Crush) under the ARM translator, new graphics libraries, crash reports, updates while Android runs.
   Note
-  Because this release replaces the Windows host graphics libraries, if any Android window clips or stops responding on resize after updating, either restart the Hyper-V host compute service from an administrator Command Prompt with net stop vmcompute && net start vmcompute, or restart Windows once.
+  Installing apps from Windows needs both parts of this release: WSA-Next 0.1.5 and Android 15.0.20261130.10. WSA-Next updates first from the tray icon's dot / Update app, then Android.
+  Works on Windows 11 up to 26H2, and people on the forum run it on current Insider builds too.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
