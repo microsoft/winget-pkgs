@@ -1,0 +1,53 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nwflower.Reims-Go
+PackageVersion: 0.2.9
+PackageLocale: zh-CN
+Publisher: Nwflower
+PublisherUrl: https://github.com/Nwflower
+PublisherSupportUrl: https://github.com/Nwflower/Reims-Go/issues
+Author: Nwflower
+PackageName: Reims-Go
+PackageUrl: https://github.com/Nwflower/Reims-Go
+License: MIT
+LicenseUrl: https://github.com/Nwflower/Reims-Go/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Reims-Go contributors
+ShortDescription: 在 Windows 上创建并管理带 GPU 加速的 macOS 虚拟机的桌面应用。
+Description: |-
+  Reims-Go 是 reims-vgpu 的 Windows 桌面应用。环境体检、运行时安装、下载 macOS 到创建并管理虚拟机，都在一个窗口里完成。
+  特性
+  - 开箱即用：预编译便携运行时一键在线安装，无需配置 MSYS2、Rust 或本地编译。
+  - 体检与调优：一键启用 WHPX、启动前校验提交内存、混合架构智能绑核，新建默认 NVMe。
+  - 离线装机：宿主机直连 Apple 断点续传下载，内置离线辅助盘与「粘贴为键入」。
+  - 随时调整：运行中即可修改配置并标明生效时机，支持一键进出恢复模式。
+  - 双端一致：浅色 / 深色外观与中英双语，界面与命令行共用同一套内核。
+Tags:
+- gpu加速
+- macos
+- whpx
+- 虚拟化
+- 虚拟机
+ReleaseNotes: |-
+  新功能
+  - 全新多语种与本地化架构（i18n / L10n v2，来自 #10）：重构 7 域语言目录、零依赖 ICU 复数/格式引擎与区域回退链，支持系统语言自动跟随与完整第三方语言包插件协议（新增 reims-go plugin locale init|check 工具链）；全面本地化系统托盘、文件选择器及高 DPI 悬浮安装引导，并为错误信息加入错误码与自动脱敏诊断详情。
+  - 应用内更新新增通道切换：「关于」页支持选择 stable（正式版）、alpha（测试版）或 dev（开发构建）更新通道；切换至测试通道更新时自动保留上一版本备份以便随时回滚。
+  - 完善插件静态安全准入与插件市场能力：
+    - 新增统一静态安全扫描与硬拦截门禁（internal/plugin/scanner.go）：拦截 L1/L4 插件夹带可执行文件或系统脚本、L3 插件未声明二进制、SVG <script>/on*/javascript: 主动内容、主题/交互脚本宿主逃逸（window.go/window.runtime/eval/Function）及未声明网络调用；针对 L3 Sidecar 原生程序如实声明完整 Windows 账户权限并展示可执行文件 SHA-256 与通俗能力说明。
+    - 新增惰性插件市场客户端（internal/plugin/market.go）：支持静态远程 index.json 拉取（环境变量 REIMS_GO_PLUGIN_MARKET_URL 自定义镜像或离线模式）、内存/磁盘双层缓存与内嵌离线兜底、软撤回（withdrawn）拦截与替代提示、下载前 engines/platforms 兼容预检与 SHA-256 强校验。
+    - CLI 新增 reims-go plugin search、reims-go plugin update、reims-go plugin install <id> 及支持 .zip/--json 三段式安全报告的 reims-go plugin doctor；界面「插件」页新增「插件市场」标签页、本地包导入前静态安全报告弹窗与已安装插件安全扫描入口。
+  - 支持清理未激活的旧版便携运行时：在「内核」页及命令行均可一键删除不再使用的历史运行时以释放磁盘空间。
+  - 新增宿主侧 CoW backing 链深度体检（无须提权）：当虚拟系统盘 CoW 派生链深度 ≥ 2 层或父镜像缺失时，在 reims-go doctor、宿主机体检及虚拟机详情/存储设置页一致展示提示。
+  - 「关于」页新增第三方开源许可证查看器，随应用内置完整第三方开源许可证文本。
+  - 新增三层系统盘小文件 I/O 基准与采样工具套件（scripts/io-bench/：darwin/amd64 客体基准、QMP query-blockstats / 延迟直方图采样与语言无关 Windows PhysicalDisk 计数器采集），internal/qmp 补充通用 Query 与块层统计查询方法。
+  优化与修复
+  - OpenCore 引导阶段新增对 FileVault 预启动界面鼠标与数字键盘输入的支持（#6）。
+  - 修复新建虚拟机向导中下载 macOS 安装包时与「安装包」页进度不同步的问题（#13）。
+  - 修复虚拟机重启流程：重启前等待 QEMU 进程完全退出并回收已提交内存，避免连续重启时内存占用叠加或启动失败。
+  - 统一 qcow2 建盘选项来源：空间回收（CompactDisk）与 CoW 派生（CreateCoWOverlay）自动读取源镜像的 compat、cluster_size、lazy_refcounts、extended_l2、refcount_bits 与 compression_type 并原样透传，导入转换统一使用与上游一致的默认选项。
+  - 移除已停用的 GitCode 运行时镜像同步与下载源，并加固多语种插件信任边界、敏感信息脱敏、WCAG 对比度与窄窗口布局。
+  已知限制
+  - 没有代码签名，第一次运行时 Windows SmartScreen 会拦截，需要点「更多信息」→「仍要运行」。
+ReleaseNotesUrl: https://github.com/Nwflower/Reims-Go/releases/tag/v0.2.9
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
