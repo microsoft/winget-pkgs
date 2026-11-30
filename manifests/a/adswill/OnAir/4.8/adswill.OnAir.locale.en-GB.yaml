@@ -1,0 +1,130 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: adswill.OnAir
+PackageVersion: "4.8"
+PackageLocale: en-GB
+Publisher: OnAir project
+PublisherUrl: https://github.com/adswill
+PublisherSupportUrl: https://github.com/adswill/OnAir/issues
+PrivacyUrl: https://on-air.dev/docs/privacy/
+Author: Kristijonas Adomaitis
+PackageName: OnAir
+PackageUrl: https://on-air.dev/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/adswill/OnAir/blob/HEAD/LICENSE
+Copyright: Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors
+ShortDescription: Free, open-source software-defined radio receiver covering TV, radio, aviation, maritime, satellite and amateur modes.
+Description: |-
+  OnAir turns a low-cost software-defined radio (a HackRF, an RTL-SDR, an Airspy and many others) into a receiver for most of what is on the air. Plug in an antenna, pick a mode, and watch the spectrum, the sync, the error correction and the decoded data.
+
+  It covers 392 modes in 14 families, from TV and DAB to aircraft, ships, satellites, two-way radio, pagers and sensors, including digital TV (DVB-T/T2/C/S2, ATSC, ISDB-T, DTMB), DAB+, FM/RDS, DRM, ADS-B, ACARS, AIS, weather satellites, GNSS, FT8 and other amateur modes, DMR, P25 and TETRA, and pagers.
+
+  It works with HackRF, RTL-SDR, Airspy, SDRplay, BladeRF, LimeSDR, USRP and Pluto, plus network radios, sound cards and Hamlib rigs. Free and open source under GPL-3.0-or-later.
+
+  It is a receiver first. It can also send test signals through a transmit-capable radio into a dummy load, which is off by default behind a licence notice. New users can press Tour in the app to walk through OnAir on a built-in demo signal before buying a radio.
+Tags:
+- ads-b
+- dab
+- dvb-t
+- fm-radio
+- sdr
+- software-defined-radio
+ReleaseNotes: |-
+  OnAir 4.8
+  OnAir 4.8 adds ten new modes (MUSE Hi-Vision, DVB-NIP, Auracast, LR-FHSS, WirelessHART, Amazon Sidewalk, TBS Crossfire, PilotAware P3i and two general FM entries), OpenHPSDR Protocol 2 radios, an IQ stream input, Chromecast and DLNA casting, a signal margin meter with a one-click Optimise button, record on decode, a smarter airband scanner for narrow radios, a Raspberry Pi image, many per-mode extras (exports, maps, trend charts, plots), and fixes for the bugs reported since 4.7. Read Known limits at the end.
+  New modes
+  - MUSE (Hi-Vision): the 1125-line 16:9 analogue HDTV of the Japanese BS satellites, FM, about 27 MHz wide. Picture only, the sound is not decoded.
+  - DVB-NIP: internet data over DVB-S2, with the service list and files (receive only). The symbol rate is found automatically, also off-centre.
+  - Auracast: Bluetooth LE Audio broadcasts with name, language and metadata. LC3 sound plays through a liblc3 you install; encrypted streams open with a Broadcast Code you type. See docs/auracast.md.
+  - LR-FHSS: LoRaWAN's long-range hopping uplinks, with hop pattern, DevAddr and frame counter.
+  - WirelessHART: networks, devices and packet types from the link and network headers (payloads are encrypted). Uses a new wide 802.15.4 channelised receiver.
+  - Amazon Sidewalk: sub-GHz 50 kbit/s FSK on 902.2 to 927.8 MHz, receive only. Every 200 kHz channel of the capture at once: beacons (gateway and network IDs, hop seed) and data frame headers.
+  - TBS Crossfire: identification and measurements only. The radio protocol is not published, so no packet is decoded; the 150 Hz FSK mode is recognised from its hop pattern.
+  - PilotAware P3i: aircraft on 869.525 MHz.
+  - Simplex FM and FM (two-way radio): entries in the general receiver for amateur simplex (2 m, 70 cm, 10 m) and PMR446, FRS / GMRS, MURS and business channels, with narrow FM and squelch on.
+  New features
+  - Signal margin meter and Optimise: the mode header shows how many dB you are above the mode's measured threshold. "Optimise" steps the gain, keeps the best setting and "Cancel" restores the old one. It does not change sample rate or bandwidth.
+  - Record on decode: rules, a pre- and post-window, a disk limit and a SigMF annotation (Tools > Record on decode).
+  - Analogue dial meters: Settings > Appearance > Meters shows gain and similar values as needle dials instead of bars.
+  - Airband scanner for narrow radios: hops over a channel list with capture windows, several priority channels, and a status line for the window. Also finds AM signals in any span and tunes to them.
+  - OpenHPSDR Protocol 2 radios (ANAN-7000DLE, 8000DLE, G2), receive only.
+  - IQ stream input: samples another program sends over TCP or UDP, with or without a header (#728, thanks @datosg). No auto gain on a stream; it follows the sender's rate. See docs/IQ-STREAM.md.
+  - Casting: the playing service goes to Chromecast and DLNA / UPnP TVs and speakers, from a Cast button in the TV player (docs/CAST.md).
+  - KiwiSDR and Web-888 wide waterfall as the spectrum (#405).
+  - SDRplay: radio AGC with a set point, and low-IF modes.
+  - ATSC 3.0 programme guide (A/332 ESG) in the TV guide and in the channel scan (#729, thanks @Felbs).
+  - Raspberry Pi image: first-boot config, ready to flash (docs/RASPBERRY-PI.md).
+  - FELiNET and aprs.fi upload for CATS (#643): off by default, uses the callsign from Station settings.
+  - GNSS: a Kalman position and velocity filter, velocity from Doppler with a VTG sentence, weak-signal lock gates, longer acquisition rounds, Galileo search without a GPS fix, and an RTCM 3.x decoder with an NTRIP client that read correction streams (docs/gnss-rtk.md; they do not change the position yet).
+  - Exports: Save buttons for AIS (KML, GPX), RID, ASTERIX, radiosonde (CSV, GPX), BGAN, ALE, HF beacons, X40 and KAWS.
+  - Maps: APRS stations with OnAir's own symbol icons, the CATS balloon track and altitude against time, a Yaesu System Fusion call log with a position map, a DGPS reference station map with range rings.
+  - Talkgroup and vendor names: NXDN, EDACS and SmartNet talkgroup names; vendor names beside Bluetooth Classic addresses.
+  - Thread: link-layer decryption with a user key.
+  - X40 tools: click a row to tune, a notch button for persistent carriers, noise-floor, Allan-deviation and phase-noise plots, and a custom baud and shift for the FSK modem.
+  - Spectrum analyser: markers A and B snap to the peak, with a delta.
+  - APRS / Packet: level advice under the input readout (too low or clipping in FM-audio mode, tone twist).
+  - MAVLink and ExpressLRS: trend charts for the link.
+  - PACTOR-IV: a constellation view.
+  - ALE: an editable HF channel list and scan order for the wide-band scan.
+  - QRSS grabber: Save PNG with axes and daily auto-save.
+  - VOR: an OBS course and a course deviation needle.
+  - FLARM: a proximity alert around the receiver.
+  - Lightning: a strike distance alarm, from the network fix distance to the station; strikes without a fix do not alarm.
+  - Olivia: start and end tones, and 1 to 2 dB more sensitive receive.
+  - Android: watch-list alerts for a smartwatch, an Android Auto media browser (radios, now playing, wheel keys), a fox hunt screen.
+  Changes
+  - Spectrum at 10 Msps (#734): the waterfall did too many large FFTs on slow CPUs. At 10 Msps it now does half the work (30 instead of 60 FFTs a second; 31 instead of 57 ms of CPU per frame on AVX2, 39 instead of 104 ms without) and backs off on its own when the CPU struggles. Measured on a CI runner.
+  - CMMB: faster LDPC decoding (SIMD on x86 and ARM), a blocking mode for files, and a counter for dropped slots.
+  - Transport stream files now play at their own PCR rate and loop cleanly.
+  - Teletext is drawn from a built-in bold dot-matrix font.
+  - Docs: README and MODES.md list the new modes, 406 in all.
+  Fixes
+  - DVB-T transmit sound (#722): each programme of a multiplex reads the sound file with its own reader, so the user's sound reaches all of them.
+  - FM (#730): the watchdog flags and figures clear when you retune to another station.
+  - MeshCore (#726): transmits on the displayed frequency, not 300 kHz above.
+  - Pluto (#692): the 8-bit format is requested when the device is made.
+  - USRP (#677): the B2xx transmitter follows the running receiver's rate.
+  - HFDL: the band choice keeps running with Whole span on.
+  - Favourites: starred modes reach the shown-modes list and survive an upgrade.
+  - DVB-S: the symbol rate search when the spectrum is much wider than the signal.
+  - ATSC 3.0: a service change ends the old service's components, so threads no longer pile up (#650 follow-up).
+  - DVB-NIP: a shutdown order bug (use after free) in the receiver.
+  - Windows: the second mode on a recording ran throttled and starved DECT; it now runs at normal priority.
+  - Keep frequency: switching to CW or PSK puts the signal on the dial.
+  - Scrolling: the mouse wheel scrolls a panel instead of changing sliders under it.
+  - RDS: "Also on" rows are no longer one character wide.
+  - Android: the settings list no longer crashes on a duplicate group header.
+  - AM find: airband debug rows, an SNR floor for the AM class.
+  - Display emission overview label shows the timing.
+  - Translations: Simplified Chinese for the KAAL protocols (#732) and the X40 tools (#731), thanks @BG2GGF.
+  - GNSS: lock gates, Galileo-only lock, RTCM GLONASS G3 signal layouts.
+  - Tests and CI: Windows socket timeouts (Chromecast), the avsplus Windows test, spectrum thread timing and several flaky load-dependent checks were fixed.
+  Contributors
+  Pull requests merged since 4.7: #728 (datosg), #729 (Felbs), #731 and #732 (BG2GGF). Thank you.
+  OnAir's own code carries one attribution term under GPL section 7(b) (see ADDITIONAL-TERMS.md): keep the notices and the line "Based on OnAir by Kristijonas Adomaitis - https://on-air.dev" in a program built from it.
+  Known limits
+  Please read these before relying on a new feature.
+  - DTMB on ARM phones runs about 1.05x real time (#727). A NEON rewrite was tried and was slower, so it was not shipped.
+  - MRZ-N1: the calibration is not public (#733).
+  - NearLink / SparkLink is not supported (declined).
+  - ANAN Protocol 2 and the FELiNET upload are untested against real hardware and the live server.
+  - FLARM alert: the altitude band is above sea level, not above the station.
+  - MUSE is untested on a real broadcast capture.
+  - MAVLink and ExpressLRS trend charts record only while their tab is open.
+  - Sferics alarm needs a network fix; strikes without one do not alarm.
+  - ALE channel list drives the wide-band scan only; single-channel receive does not sweep.
+  - Optimise steps the gain only, not the sample rate or bandwidth.
+  - Tests: Windows avsplus needs FFmpeg libraries on the runner, and macOS ATSC 3.0 service-switch stress tests can reach the thread limit. Normal use is not affected.
+ReleaseNotesUrl: https://github.com/adswill/OnAir/releases/tag/v4.8
+Documentations:
+- DocumentLabel: OnAir documentation
+  DocumentUrl: https://on-air.dev/docs/
+- DocumentLabel: Your first reception
+  DocumentUrl: https://on-air.dev/docs/first-reception/
+- DocumentLabel: Supported radios
+  DocumentUrl: https://on-air.dev/docs/radios/
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://on-air.dev/docs/troubleshooting/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
