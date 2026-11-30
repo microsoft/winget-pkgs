@@ -1,0 +1,78 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jswysnemc.agy-tui
+PackageVersion: 0.2.1
+PackageLocale: zh-CN
+Publisher: jswysnemc
+PublisherUrl: https://github.com/jswysnemc
+PublisherSupportUrl: https://github.com/jswysnemc/agy-tui/issues
+Author: Tadokoro Koji
+PackageName: agy-tui
+PackageUrl: https://github.com/jswysnemc/agy-tui
+License: AGPL-3.0
+LicenseUrl: https://github.com/jswysnemc/agy-tui/blob/HEAD/LICENSE
+ShortDescription: 面向 Antigravity CLI（agy）的轻量终端 TUI 前端，附带兼容其他 ACP v1 后端。
+Description: |-
+  agy-tui 是专为 Antigravity CLI（agy） 打造的纯 Rust 超轻量终端 TUI 前端。项目视觉风格参考 LiteMiyu，交互细节借鉴 sai，默认零配置直连 agy acp。
+  后续功能演进以深度适配 Agy CLI 生态能力为主轴；同时底层基于标准 ACP v1（Agent Client Protocol） 实现，附带兼容其他基于 stdio 的标准 ACP v1 后端。
+  为 Agy CLI 深度定制的能力
+  - 开箱即用：直接运行 agy-tui 即可拉起 agy acp，复用本地 agy 的账号鉴权与环境配置，退出时自动清理子进程组。
+  - 模型、思考等级与模式切换：内置 /model、/effort、/mode 及 Shift+Tab 快捷键，即时切换模型、思考等级和执行模式（default / accept-edits / plan），并在顶栏与侧栏展示账号等级、上下文进度条与 Token 缓存命中统计。
+  - 任务清单全链路追踪：直接解析 agy 的 update_steps（同时兼容标准 ACP plan），在对话时间线原地更新，并提供底部常驻停靠条（Ctrl+T / /todo 展开收起）及宽屏侧栏定位。
+  - 交互式提问抽屉：原生支持 agy ask_question（ACP elicitation/create），在底部抽屉中完成单选、多选与自定义补充输入，不阻塞界面渲染。
+  - 子代理运行观测：在本地 agy 模式下以只读增量方式追踪子代理状态与 transcript.jsonl 摘要，并在侧栏展示后台任务计数与耗时，点击可定位至对应工具行。
+  - 生成期消息排队与即时插话：支持通过 /queue 切换「排队等待（queue）」与「即时插话（steer）」，或在生成中按 Ctrl+S 立即并发插话，空输入框按 ↑ 可撤回待发消息继续编辑。
+  - 跨目录会话管理与 Skills 补全：/resume 支持按「当前目录 / 全部会话」检索并恢复历史会话（Tab 切换范围）；输入框内置 /（命令）、#（SKILL.md 模糊搜索并自动转译引用）、@（工作区文件）三触发符悬浮补全。
+  终端渲染与交互特性
+  - 高质量 Markdown 与代码呈现：
+    - 完整 Box-drawing 表格框线（┌─┬─┐ / ├─┼─┤ / └─┴─┘），窄屏超宽表自动退化为竖排卡片；
+    - 轻量 Unicode 框线渲染 Mermaid 图表（支持 flowchart、sequenceDiagram、stateDiagram，窄屏自动回退竖排布局）；
+    - 中英文混排严格对齐、句读括号避头尾折行、路径分层高亮与智能断行；[label](file:///...) 仅展示短标题，点击可直接打开本地文件或 URL；
+    - 无边框底纹代码块，内置 20+ 语言词法高亮与 Shell 命令语义高亮；划词复制自动剔除语言标签与装饰缩进并还原软折行；
+    - 支持标题层级、引用竖线、列表与任务清单、以及 \[...\] / \(...\) 数学公式自动转换；
+    - 文件读取预览与编辑 Diff 默认折叠（展示行号范围或 +N -M 变更统计），点击可展开为带行内词级高亮的统一视图。
+  - 响应式界面与主题系统：
+    - 居中自适应启动首页，内置可点击配置项与当前目录最近会话直达列表；
+    - 宽屏双栏布局，对话滚动时顶部固定展示黏性用户消息条（点击回跳），底部配备眨眼状态指示与流光动效；
+    - 内置 14 套深浅色配色主题，支持 /theme 色板预览、上下实时切换与自定义 JSON 配色，以及 /bg 透明背景切换。
+  - 流畅的多平台输入与剪贴板体验：
+    - 输入框随内容自动增高，支持 Shift+Enter 换行（Unix 启用 Kitty 键盘增强协议）、$VISUAL / $EDITOR 外部编辑器（Ctrl+G）、Windows 无括号多行粘贴防误发、长文本与图片原子芯片一键删除；
+    - 支持 Windows 及 Linux（Wayland wl-paste / X11 xclip）剪贴板截图粘贴与拖拽图片，截图缓存自动滚动保留最近 50 份；
+    - 左键拖拽划词松手自动复制（过滤代码块装饰、不跨侧边栏），Unix 启用电平触发 use-dev-tty 轮询与 DEC Mode 2026 同步帧刷新，降低高频按键与滚轮卡顿。
+  附带兼容其他 ACP v1 后端
+  除默认深度适配的 agy 外，凡实现标准 ACP v1（protocolVersion: 1，JSON-RPC 2.0 over stdio） 的 Agent 均可通过 --cmd 附带接入：
+
+  | 后端 / Agent       | 接入方式              | 启动命令示例                                                 |
+  | ------------------ | --------------------- | ------------------------------------------------------------ |
+  | Gemini CLI         | 原生 ACP              | agy-tui --cmd "gemini --acp"                                 |
+  | OpenCode           | 原生 ACP              | agy-tui --cmd "opencode acp"                                 |
+  | Claude Code        | 官方 ACP 适配器       | agy-tui --cmd "npx -y @agentclientprotocol/claude-agent-acp" |
+  | OpenAI Codex CLI   | 官方 ACP 适配器       | agy-tui --cmd "npx -y @agentclientprotocol/codex-acp"        |
+  | GitHub Copilot CLI | 原生 ACP              | agy-tui --cmd "copilot --acp"                                |
+  | Goose              | 原生 ACP              | agy-tui --cmd "goose acp"                                    |
+  | Kiro CLI           | 原生 ACP              | agy-tui --cmd "kiro-cli acp"                                 |
+  | Cursor CLI         | 原生 ACP              | agy-tui --cmd "agent acp"                                    |
+  | 其他 ACP v1 Agent  | 任意 stdio ACP Server | agy-tui --cmd "\<binary> [args...]"                          |
+
+  兼容说明：
+  - 鉴权复用：先在对应 Agent CLI 完成登录或 API Key 配置，agy-tui 启动后直接复用该后端的本地凭据。
+  - 能力范围：客户端已实现 initialize、session/new、session/load、session/list、session/prompt（文本与 Base64 图片）、session/cancel、session/set_config_option、session/set_mode、session/request_permission、elicitation/create、fs/read_text_file、fs/write_text_file 及全套 session/update 流式事件；其中 terminal = false（命令执行交由后端自行管理）。若第三方后端未实现部分可选能力（如 session/list 或 agy 本地子代理日志），界面会自动降级，不影响基础对话。
+  - Windows 下使用 npx：PowerShell/CMD 环境建议写为 npx.cmd（例如 --cmd "npx.cmd -y @agentclientprotocol/claude-agent-acp"），或全局安装适配器后直接传入可执行文件名。
+Tags:
+- acp
+- agy
+- antigravity
+- markdown
+- mermaid
+- tui
+- 主题配色
+- 人工智能
+- 代码助手
+- 会话管理
+- 大模型
+- 智能体
+- 终端界面
+ReleaseNotesUrl: https://github.com/jswysnemc/agy-tui/commits/v0.2.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
