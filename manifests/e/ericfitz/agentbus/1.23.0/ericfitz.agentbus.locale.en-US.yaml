@@ -1,0 +1,104 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ericfitz.agentbus
+PackageVersion: 1.23.0
+PackageLocale: en-US
+Publisher: Trojan Unicorn Ventures LLC
+PublisherUrl: https://www.trojanunicorn.com/
+PublisherSupportUrl: https://github.com/ericfitz/agentbus/issues
+Author: Eric Fitzgerald
+PackageName: agentbus
+PackageUrl: https://github.com/ericfitz/agentbus
+License: Apache-2.0
+LicenseUrl: https://github.com/ericfitz/agentbus/blob/HEAD/LICENSE
+Copyright: Copyright (c) Trojan Unicorn Ventures LLC
+ShortDescription: A local message bus, ecosystem-independent shared memory, and shared task queue that allow multiple agents to work together to accomplish your goals.
+Description: Enable your coding agents to "swarm" locally by giving them a communication channel, shared memory and shared task queues.
+Moniker: agentbus
+Tags:
+- ai-agent
+- ai-agents
+- ai-coding
+- ai-security
+- ai-tools
+ReleaseNotes: |-
+  Maintenance
+  - One process per data directory runs the maintenance tick. A process now
+    takes the maintenance lease from a live holder when it outranks it: a
+    higher version first, then a TUI over an MCP server at equal version.
+    Equal rank never preempts, so the holder keeps it. A clean exit releases
+    the lease, and on macOS and Linux a TUI now also quits on SIGHUP
+    (closing the terminal window) so it releases it then. Schema 16 adds the lease holder columns.
+    See ADR 0034.
+  - A row an older binary rewrote, and any unstamped or unparseable version,
+    ranks lowest. An unstamped dev build never takes maintenance from a
+    stamped holder.
+  - A TUI with an embedding_endpoint but no resolved embedding key no longer
+    runs the maintenance tick, so it never competes for the lease. The health
+    page says not ticking: embedding key missing.
+  - agentbus status has a maintenance: line naming the holder (kind,
+    version, pid, last tick and lease expiry). It reads maintenance: none
+    when the lease was released or never taken, none (lease expired) when
+    the holder stopped renewing it, and unknown for a row an older binary
+    rewrote.
+  - make build stamps git describe --tags --dirty as the version, so a
+    local build is comparable. A build without a stamp reports dev (it used
+    to report a fixed 1.17.0).
+  TUI
+  - The status bar is a one-line health summary: ● ok, the detail of a
+    single problem (▲ embedding failing · h for health), or bare names for
+    several (▲ 2 problems: embedding, notice · h for health). The command
+    hints keep the order h health ? help / search q quit. The database
+    size, embedding state and backlog that the bar used to show moved to the
+    health page.
+  - The health page (h) gains a maintenance section (holder, interval, last
+    tick, lease expiry) and marks each line behind a status-bar problem with
+    ▲.
+  - R (restore) and f (clear the incorrect flag) now ask for a y
+    confirmation before acting, like x (delete). On a memory that is not
+    pruned or not flagged, the TUI shows the error at once without a prompt,
+    and a denial by the inspection hook shows as a toast.
+  Memory hygiene
+  - A restored memory gets a full expiry period: a TUI restore now refreshes
+    the memory's last-access time, so it is no longer deleted by the next
+    maintenance tick when it was close to memory_expiry_hours.
+  - memory_feedback, the TUI restore and the TUI clear-flag now run the
+    inspection hook (operations memory_feedback, restore_memory,
+    clear_memory_incorrect); a denial leaves the memory unchanged. A
+    rejected feedback verdict is echoed at most 64 characters.
+  - A send whose reply_to names a pruned memory is now refused with
+    not_found, like a missing seq; restoring the memory makes it a valid
+    target again.
+  - MCP list_channels no longer counts pruned memories in a channel's
+    message count; the TUI header, agentbus status and the channel-delete
+    prompt still do.
+  Search
+  - Search orders memories flagged INCORRECT last before its 1000-row cut in
+    every mode (text, tags-only and semantic), so flagged memories no longer
+    push unflagged ones out of the results. The chat kind now also excludes
+    task channels explicitly.
+  Windows packages
+  The Windows zips and install.ps1 are in this release, and the Scoop
+  bucket is updated. This version is submitted to winget
+  (ericfitz.agentbus); it reaches winget upgrade after Microsoft's
+  review, which has taken about two weeks.
+  Upgrading
+  The schema moves from 15 to 16. After upgrading, restart every harness
+  session and the TUI: a binary older than 1.23.0 refuses the upgraded
+  database on its next open, and one that is still running is not stopped
+  until it reopens it. Until it is restarted, a still-running 1.22.0 process
+  skips the new inspection-hook calls, still accepts a reply_to that names
+  a pruned memory and still counts pruned memories. A still-running
+  pre-1.22.0 process writes memory rows without a grace period, which the
+  maintenance tick repairs, and still serves pruned memories.
+  If you own an inspection hook that allows only known operations, it now
+  sees memory_feedback, restore_memory and clear_memory_incorrect, and
+  must allow them.
+  Upgrade with brew upgrade agentbus, winget upgrade ericfitz.agentbus or
+  the install script, then run agentbus install to refresh the skill, hooks
+  and prompts.
+  The Windows binaries in this release are not Authenticode-signed; they are covered by the signed SHA256SUMS and by build attestations.
+ReleaseNotesUrl: https://github.com/ericfitz/agentbus/releases/tag/v1.23.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
