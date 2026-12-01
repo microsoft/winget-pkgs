@@ -1,0 +1,92 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AddLayer.DBine
+PackageVersion: 1.7.2
+PackageLocale: en-US
+Publisher: AddLayer
+PublisherUrl: https://dbine.com/
+PublisherSupportUrl: https://github.com/addlayer-io/dbine/issues
+Author: AddLayer
+PackageName: DBine
+PackageUrl: https://dbine.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/addlayer-io/dbine/blob/HEAD/LICENSE
+ShortDescription: Manage SQL, NoSQL and analytical databases in one app
+Description: |-
+  DBine is a desktop database manager for relational, analytical, document, key-value, graph, time-series and search databases. One workbench connects to PostgreSQL, SQL Server, MySQL, MariaDB, SQLite, Oracle, MongoDB, Redis, Cassandra, ClickHouse, DuckDB, Snowflake, BigQuery, Elasticsearch, Neo4j, InfluxDB and many more engines.
+
+  Explore and query:
+  - A tree per connection and database, with saved queries kept inside each database
+  - A SQL editor with each engine's dialect, completion of tables and columns, and script execution
+  - A fast results grid with cell editing, filters, sorting, charts and a JSON tree view
+  - Graphical execution plans, a visual query builder and query optimization hints
+  - Search across object names, columns and stored code, and run code on several databases at once
+
+  Design and move data:
+  - Table designer, ER diagrams and script generation
+  - Compare schemas and data, then migrate, clone or sync databases between engines
+  - Import CSV, JSON, XLSX and XML; export results in many formats; generate test data and data subsets
+  - Rename objects with an impact analysis of everything that depends on them
+
+  Administer:
+  - Server monitor, live processes and a profiler of the queries clients run
+  - Users and permissions, backups, health checks and database properties
+  - SSH tunnels, including chains of bastions and the SSH agent
+  - Read-only connections and production safeguards
+
+  Assistant and integrations:
+  - An AI assistant that writes and explains queries with a local built-in model or Ollama; it never runs anything by itself
+  - A local MCP server so AI coding assistants can work with your connections, with every write approved in DBine
+  - End-to-end encrypted cloud sync of connections, queries and settings to your own account
+  - A script library and projects backed by git
+
+  Passwords are stored encrypted with a key kept in the system keychain, and never go into the state file or the logs.
+Moniker: dbine
+Tags:
+- clickhouse
+- database
+- database-manager
+- duckdb
+- mariadb
+- mongodb
+- mysql
+- nosql
+- oracle
+- postgresql
+- redis
+- sql
+- sql-client
+- sqlite
+- sqlserver
+ReleaseNotes: |-
+  DBine v1.7.2 installers.
+  Improvements
+  - FLOAT16 and BFLOAT16 vectors on Valkey: the key designer offers FLOAT16 and BFLOAT16 vector fields for a Valkey search index, as well as FLOAT32 (valkey-search 1.3 or later). On an older valkey-search, the server's refusal comes with the version that brings them.
+  - Less memory with many tabs open: a query editor you haven't looked at for 30 minutes now frees its results from memory, and brings them back when you open its tab, from the encrypted copy on your computer and without running anything again. Sort, scroll, columns, selection and chart stay as you left them, and the editor keeps its text and undo history. Tabs running a query or with unapplied edits are never paused, and neither is any result that couldn't be saved, for example with "Keep results when closing DBine" turned off (#216).
+  - Sort the Monitor's tables by any column: sessions, running queries, waits, databases, objects and every other table in the Monitor sort with a click on a header (one way, the other, then back to the order the server sent). Sizes and times such as "800 MB" and "1.5 GB" sort by what they measure, and the sort stays while the Monitor refreshes. It sorts the rows on screen, so in a list that shows only the top entries it reorders those.
+
+  Fixes
+  - Elasticsearch 8 without security: the Security tab of an Elasticsearch 8 server with security turned off (xpack.security.enabled=false) showed the server's raw "Incorrect HTTP method" error; it now says that security is turned off on that server.
+  - Security, Neo4j: node labels, relationship types, property names and index definitions that contain unusual characters are now always read as names, in the queries DBine writes and in the scripts it shows. The lineage prepared after connecting no longer queries each label and relationship type, catalog reads use read access mode, and the read-only check reads a statement the way Neo4j does. Update the Neo4j driver.
+  - Security, PostgreSQL: on a server where another database user had created functions or operators named like PostgreSQL's own, reading its objects (opening a database in the explorer, columns and definitions, lineage, the Monitor, search and more) could run that user's code with your permissions. Before these reads, and before reading data to copy it, comparing data, cloning, the profiler and DBine's actions on databases and jobs (never your own statements), it now looks for such look-alikes; where it finds them, it works using only the server's own functions and operators, shows types and definitions with their schema, and the Monitor names what it found so you can check who created it. Where there are none, nothing changes. Applies to PostgreSQL, Timescale, AlloyDB, Cloud SQL, Aurora, EDB, Fujitsu, YugabyteDB, Greenplum, Cloudberry, Greengage, KingbaseES and openGauss. The check comes before the work: a look-alike created after it, while that work is still going on, isn't caught. In a database where they exist, a job run from DBine or a trigger fired by a copy that names objects without their schema can fail. Update the PostgreSQL driver.
+  - Security, rename: after renaming an object, code that belongs to a schema is rewritten into the script only when its own text names that schema and the object; otherwise it is listed among what the rename affects, to review by hand, because run as written it could create or replace an object in your schema with another user's code. It is also left for review when its text has line breaks or characters the server may read differently, or says it runs as whoever creates it (EXECUTE AS SELF), and what would be dropped and re-created along with an object follows the same rules. On Oracle and SAP HANA, code of another schema than the renamed object's is always left for you to review.
+  - Queries on an opened file are no longer lost: opening a database or data file (File › Open, double-click, drag and drop or the command line) makes a temporary connection, and the next start removed it together with its saved queries. DBine now saves that connection as soon as you write, edit or rename a query on it, and says so. Opening a file only to look at it still leaves nothing behind. Queries you had edited on a file that is still open when you update are kept too (#227).
+  - A renamed query keeps its new name: renaming a query from the explorer while it was open in a tab was undone by the next thing typed there, because the tab saved the old name again (#229).
+  - "No sort" restores the original order: after sorting a query's results by a column, the third click on its header now puts the rows back in the order they arrived.
+  - Saved results aren't dropped for space that's already free: saving a result again when the saved results were close to their size limit could delete older ones that still fit.
+  - SQL Server older than 2022: the Monitor showed "'CURRENT_TIMEZONE' is not a recognized built-in function name" and no time zone. It now shows the server's UTC offset on those versions, and the zone's name on newer ones, as before.
+
+  Downloads
+  - Windows: -setup.exe (requires WebView2, included in Windows 10/11).
+  - macOS: .dmg; aarch64 for Apple Silicon, x64 for Intel.
+  - Linux: .AppImage (portable), .deb or .rpm.
+  - Android: the phone app that pairs with DBine on your computer. Install it from dbine.com or with the -android.apk below; the first time, Android asks to allow installing apps from that source (the browser or the files app).
+  - Linux (Flatpak): .flatpak (x86_64 or aarch64), for flatpak install --user ./dbine-….flatpak; it doesn't update itself. Built by the flathub workflow, it appears here a while after the other files.
+  Version 0.1.4 and later receive it through the automatic update.
+  - macOS: signed with an Apple Developer ID and notarized by Apple, so it opens without warnings.
+  - Windows: the -setup.exe installer is signed (Open Source Developer Marcos Panichella, Certum). While the certificate builds its reputation, SmartScreen may still ask for "More info" › "Run anyway".
+  - Each engine's driver (except SQLite) is downloaded the first time you connect.
+ReleaseNotesUrl: https://github.com/addlayer-io/dbine/releases/tag/v1.7.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

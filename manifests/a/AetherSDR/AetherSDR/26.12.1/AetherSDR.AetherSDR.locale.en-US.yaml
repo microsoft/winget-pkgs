@@ -1,0 +1,91 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AetherSDR.AetherSDR
+PackageVersion: 26.12.1
+PackageLocale: en-US
+Publisher: AetherSDR Project
+PublisherUrl: https://github.com/aethersdr
+PublisherSupportUrl: https://github.com/aethersdr/AetherSDR/issues
+PackageName: AetherSDR
+PackageUrl: https://github.com/aethersdr/AetherSDR
+License: GPL-3.0
+LicenseUrl: https://github.com/aethersdr/AetherSDR/blob/HEAD/LICENSE
+Copyright: Copyright © AetherSDR contributors
+ShortDescription: Linux-native SmartSDR client for FlexRadio (FLEX-6000/8600) - Qt6 + C++20
+Description: |-
+  A Linux-native client for FlexRadio Systems transceivers.
+
+  AetherSDR brings FlexRadio operation to Linux without Wine or virtual machines. Built from the
+  ground up with Qt6 and C++20, it speaks the SmartSDR protocol natively and aims to replicate the
+  full SmartSDR experience.
+Tags:
+- amateur-radio
+- cpp
+- flex-6000
+- flex-8600
+- flexradio
+- ham-radio
+- hf-radio
+- linux
+- qt6
+- radio-client
+- sdr
+- smartsdr
+- software-defined-radio
+- vita49
+ReleaseNotes: |-
+  76 merged changes from 14 human contributors and AetherClaude within that total. AetherFT8 is a receive-only monitor that listens for FT8 signals on your FlexRadio and displays the decoded stations as spots in AetherSDR. The IC-705 is now fully supported, and the IC-7110 joins as a new experimental model at the start of development. External station switches appear in the RX and TX antenna menus, and a new panadapter lock keeps the display in place while you tune. AetherModem can read an HF Gateway, and a desktop can pair with a receive-only remote aetherd engine.
+  AetherFT8 and other digital modes
+  - AetherFT8, an experimental receive-only decoder that runs on the radio (#7327). Install and configure it from Tools → Waveforms. It runs as a legacy waveform on FLEX-6000 and as a container on FLEX-8000 and Aurora. It uses a dedicated slice and DAX channel on the local FlexRadio. AetherSDR's SpotHub FT8 tab reads its decodes and plots stations on the panadapter. The receiver runs independently after you disconnect. Busy bands can push decoding past its capture budget, and running it alongside AetherWSPR on a FLEX-6300 can cause missed cycles.
+  - AetherModem gains a receive-only HF Gateway tab. Operators can connect to a gateway, see connection health and opt into Mercury’s passive monitor. The work includes the host interface, connection settings and client (#7298, #7299, #7300).
+  - The RTTY decoder retains its sensitivity setting when the pan changes (#7533). A WSPR beacon is refused with an explanation when the host transmit time-out is shorter than one frame (#7639).
+
+  Station devices and panadapters
+  - Station antenna switches in the RX ANT and TX ANT menus (#7416). Each configured switch gets its own submenu, starting with the microHAM Trio. The Trio also has a setup and status page under Peripherals (#7239). Antenna Genius supports separate RX and TX selections (#7523).
+  - The Elecraft KPA1500 gains UDP control and TX tracking, along with Find and Wake-on-LAN (#6789). Serial-device startup preserves the saved connection choice and reports an open failure (#7241).
+  - Lock view (#7359). Hold a panadapter's displayed frequency range in place while tuning. Link Rates applies the FFT frame rate and waterfall rate across open panadapters (#7539). Spot markers can be toggled per panadapter (#7535).
+  - Fast pan following scrolls the waterfall smoothly, and a retune repaints just the frequency overlay (#7532, #7534). A refused close keeps the pan's Center Lock and saved preference. Switching to a smaller layout counts only successful closes and arranges the pans still open (#7607, #7606).
+  - On Windows, screen readers report pan controls as L/C/R, and partially entered Delay, Sidetone and APF values revert when focus leaves the field. Accessibility tests cover the pan control's state and name (#7522, #7592). About credits the propagation and AetherMap data sources (#7538).
+
+  Icom, ANAN and FlexRadio
+  - The IC-705 is now fully supported (#7600). The radio chooser reflects its status. Tune works again for synced IC-705 memories, and attenuation follows the confirmed RX frequency while live meters keep priority (#7626, #7596).
+  - IC-7110 development begins (#7507). This first experimental build is receive-only, with MAIN tuning and a choice of MAIN or SUB scope.
+  - Icom panadapter WNB controls follow backend support, and the LAN AF/IF warning timer starts when the menu read goes out (#7598, #7631).
+  - Radio certification for new radio models (#7597, #7068). When bringing a new model online, radiocert checks forward power and audio during confirmed transmit, verifies receive audio resumes after unkey, and marks unavailable measurements as inconclusive. It preserves Icom monitor and squelch settings and checks that fresh SWR readings from a keyed Hermes-Lite 2 reach the app during the test.
+  - ANAN gains a second receiver on DDC3 (#7372). ANAN receive audio is centered in both channels in every mode. RTL-SDR does the same in SSB and CW with binaural audio off (#7609).
+  - FlexRadio firmware updates find the MD5 files through FlexRadio's media API (#7610). External DAX PTT and Flex digital-mode MOX work again (#7550). A refused DAX-audio key-up explains when its TX stream has been deselected (#7646).
+
+  Hermes-Lite 2
+  - Host CW edges land at the intended EP2 sample. Late key-downs account for how far they missed the timing anchor, and break-in hang counts from the frame where a late key-up reaches the air. A new key-down during the hang can re-raise MOX, and a late manual-MOX key-up waits for the envelope to fall (#7245, #7604, #7603, #7572, #7602).
+  - TX mode, filter and slice changes are refused while keyed. A TX receiver whose DSP fails to initialize ends its over before handing the modulator to the next receiver (#7553, #7593). The TX ALC target is 0.95, bringing drive up about 1 dB while staying below WDSP's ceiling (#7599).
+  - The receive AGC-T upper range reaches a 90 dB ceiling. Auto RF gain counts failed probes at the correct offset and requires a 30-second confirmation before releasing gain (#7537, #7511). The replay inputs and generators are included in the test tree (#7564, #7577).
+  - With binaural audio off, receive audio is centered in all modes. The multi-slice speaker mix uses a limiter, and PC mic gain no longer attenuates radio-side modulation (#7528, #7536, #7526). A keyed spectrum gap preserves the DC estimates and TX/RX state (#7520).
+  - Connections to a simulator on the same machine bind to the requested local address (#7638). The user guide now tracks the remaining RF1 measurement under its current issue (#7645).
+
+  Audio and client integrations
+  - Fix silent receive audio on Linux Bluetooth headsets (#7619). Mono-only headset outputs now open in mono, and choosing another output device retries audio if the previous attempt failed.
+  - TCI clients that opt into the AetherSDR extension set can read tx_power_max, the transmit ceiling at the active frequency (#7516). The user guide explains the extension process and the policy for legacy commands (#7612, #7605).
+  - When a TCI route closes while an HL2 is keyed, teardown waits for unkey, returns transmit ownership to VFO A and then closes the pan it created (#7594). AGC-T calibration gains a TCI audio source (#7388).
+
+  Remote engines and automation
+  - A desktop can pair with a receive-only remote aetherd engine. Pairing provides tuning and receive controls. Audio and spectrum streaming remain future work. LAN discovery advertises its TLS listener, and the desktop can serve its own radio on the local aetherd control socket (#7339, #7340, #7341, #7369).
+  - The Flex backend owns its LAN connection lifecycle and command/reply handling (#7361, #7368). The tailnet shim advertises radios to other tailnet devices and is pinned to 0.5.5 (#7346, #7552).
+  - AetherSDR’s MCP automation bridge is now called Orbit (#7509). A new Orbit logo appears when an external agent is connected. Orbit shows the actions an agent such as ChatGPT Dot, Grok Bot, or Claude Code is taking in AetherSDR. Future releases will bring new user-facing features to Orbit.
+  - The bridge returns the reason when a pan close is refused (#7608).
+
+  Project and packaging
+  - Linux CI builds once on main while keeping a full-suite verdict for every commit. Cache-cap guidance now matches the build layout (#7332, #7588). Windows pins sccache with a versioned cache key and uses Store CLI 0.4.2 for its developer test flight (#7556, #7544).
+  - Update-manifest jobs defer to an active build. The publisher runs trusted code, and update-signing deploys from main (#7424).
+  - The sanitizer tests share one detection header and account for HL2 host-text timing jitter. The Flex remote-audio RX fixture starts its command session before testing (#7641, #7632, #7582).
+
+  Contributors
+  Thanks to @on8st (27 commits — Hermes-Lite 2 CW, audio and gain control, Trio switching, pan close handling and TCI), @ten9876 (17 commits — maintainer, remote aetherd, HF Gateway, Bluetooth RX audio, CAT and CI), @jensenpat (10 commits — Icom support and certification, Orbit and CI), @nigelfenton (4 commits — AetherFT8, accessibility and DAX key-up messages), @chibondking (3 commits — panadapter rates and redraws, and waterfall tracking), @Ozy311 (3 commits — RTTY sensitivity, RadioCert SWR evidence and data-source credits), @NF0T (2 commits — Flex firmware hash discovery and CI cache guidance), @rfoust (2 commits — Flex LAN sessions and command dispatch), @WA8PAM (2 commits — per-pan spot markers and TCI audio for AGC-T calibration), @K5PTB (1 commit — tailnet radio discovery), @kw4ex (1 commit — Elecraft KPA1500 network controls), @m1dst (1 commit — split RX and TX selection for Antenna Genius), @quelleck (1 commit — panadapter Lock view), @tropo1234 (1 commit — ANAN RX2) and @aethersdr-agent (1 commit — AetherClaude orchestrator, serial-port connection reporting). Counts cover primary commit authors. Co-author credit remains in the commit history.
+  Welcome to first-time contributor @kw4ex!
+
+  Downloads
+  Tag-triggered CI publishes Linux AppImages and portable tarballs (x86-64 and aarch64), macOS DMGs (Apple Silicon and Intel), and Windows installers and portable ZIPs. Downloads will appear as the jobs finish. See the release verification guide for checksums and signatures.
+  73, Pat KI6BCJ & Codex (AI dev partner)
+ReleaseNotesUrl: https://github.com/aethersdr/AetherSDR/releases/tag/v26.12.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

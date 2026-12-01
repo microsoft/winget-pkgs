@@ -1,0 +1,45 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Stack-Cairn.K-brain
+PackageVersion: 0.107.49
+PackageLocale: zh-CN
+Publisher: Stack-Cairn
+PublisherUrl: https://github.com/Stack-Cairn
+PublisherSupportUrl: https://github.com/Stack-Cairn/K-brain/issues
+PackageName: K-brain
+PackageUrl: https://github.com/Stack-Cairn/K-brain
+License: Apache-2.0
+LicenseUrl: https://github.com/Stack-Cairn/K-brain/blob/HEAD/LICENSE
+ShortDescription: 基于 Go 构建、运行在终端里的编程 Agent。
+Description: 氪脑（K-brain）是运行在终端里的编程 Agent，用 Go 构建，也可作为其他前端的后端底座。读代码、改文件、执行命令、验证结果，在同一会话中完成任务。运行 kn 开始使用，取自“氪脑”拼音 Ke Nao。
+Tags:
+- 人工智能
+- 代码
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  新增
+  - 模型可以读取本条消息里用 @ 引用的其他会话。
+    - 新的运行选项 referenced_conversations：客户端把本条消息引用的会话（最多 3 条）随请求发来，只授权当次运行。
+    - 新的只读工具 ReadConversation(conversation_id, max_turns, cursor)：按页读取被引用会话的内容，每页最多 20 轮、30000 字符，用 next_cursor 继续读更早的内容。不走审批，计划模式可用，不继承给子代理。
+    - 没有被引用的会话读不到；被引用的会话已删除，或游标对应的历史已变化时，返回工具错误，运行本身不失败。
+    - /v1/health 新增能力 conversation_references = 1，客户端据此决定是否发送这个选项。
+    （#257，#258）
+  兼容性
+  - 不发送 referenced_conversations 的客户端行为不变。
+  - 唤醒运行不会带上上一次的引用授权；目标轮次保留。
+  其他
+  - 文档：docs/liveagent-backend.md、docs/liveagent-compatibility-matrix.md 增加了选项、工具和能力的说明。
+  - 新增 internal/backend/referenced_conversations*_test.go 和 internal/agent/mode_read_conversation_test.go。
+ReleaseNotesUrl: https://github.com/Stack-Cairn/K-brain/releases/tag/v0.107.49
+InstallationNotes: 在终端中运行 kn。首次使用前，请在 %USERPROFILE%\.k-brain\config.json 中配置模型提供商。
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://github.com/Stack-Cairn/K-brain/blob/main/README.zh-CN.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
