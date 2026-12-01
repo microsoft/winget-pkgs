@@ -1,0 +1,89 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kbkkb.APISwitch
+PackageVersion: 0.3.8
+PackageLocale: en-US
+Publisher: kbkkb
+PublisherUrl: https://github.com/kbkkb
+PublisherSupportUrl: https://github.com/kbkkb/APISwitch/issues
+PackageName: APISwitch
+PackageUrl: https://github.com/kbkkb/APISwitch
+License: MIT
+LicenseUrl: https://github.com/kbkkb/APISwitch/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 kbkkb
+ShortDescription: Provider switcher and local routing gateway for AI coding assistants.
+Description: |-
+  APISwitch is a lightweight desktop management tool and local protocol routing gateway for third-party API providers and Google Antigravity official subscriptions. It manages provider configurations for Google Antigravity, Claude Code, Claude Desktop, Codex, OpenCode, and Pi, switches Google accounts with credential snapshots, tracks quota usage, and bridges OpenAI/Anthropic protocols through a local gateway with hot reload.
+
+  ✨ Key Features
+  1. Unified Multi-Tool Management & Zero-Intrusion Switching
+  - Antigravity Quick Account Switching: Save credential snapshots and switch Google accounts with one click. Automatically captures and synchronizes the latest credentials before switching (preventing Refresh Token rotation expiration). Optionally auto-closes and smoothly restarts the IDE.
+  - Cross-Client Provider Sharing: One-click copy of provider configurations across Claude CLI, Claude Desktop, Codex, OpenCode, and Pi with intelligent field mapping (Auth Token ↔ Bearer Token / API Key). Enter once, use everywhere.
+  - Model Pool Management: Dedicated model pool mechanism for OpenCode and Pi, clearly distinguishing "In Config" from "Not in Config" states, supporting on-demand activation and batch maintenance.
+  - One-Click cc-switch Migration: Built-in migration wizard directly reads ~/.cc-switch/cc-switch.db, allowing checkbox selection to import existing providers with automatic deduplication and overwriting.
+  2. Built-in Local Protocol Routing Gateway
+  - High-Performance Local Gateway: Built-in lightweight HTTP gateway service (listening on 127.0.0.1:15725 by default, configurable Host and Port in settings, supports LAN sharing).
+  - Seamless Multi-Protocol Bridging:
+    - Codex Protocol Bridge: Translates standard OpenAI Chat Completions / Anthropic endpoints into Codex native Responses protocol.
+    - Claude CLI Protocol Bridge: Automatically manages authentication headers and request format mapping.
+    - Claude Desktop Model Mapping: Intercepts and rewrites claude-sonnet / opus / haiku requests to your designated upstream custom models.
+  - Long-Context Protection & Prompt Stripping: Automatically strips non-essential excessive system prompts and provides safeguards against massive 1M context overflows to prevent upstream 400 errors or unexpected costs.
+  - Zero-Restart Hot Reload: Point your client to the local gateway once. Provider switches reload instantly in the gateway with no client restarts needed.
+  3. Data Backup & Multi-Device Roaming
+  - One-Click Full Export: Bundle all tool provider configurations and Antigravity account data into a standardized JSON backup file.
+  - Flexible Restore Modes: Supports both "Merge & Append" (recommended: keeps existing configs while adding new or updating matching items) and "Full Overwrite" modes for seamless roaming across multiple machines.
+  - Direct Local Management: One click to open the local physical storage directory for full data ownership and transparency.
+
+  🔬 How It Works
+  - Google Antigravity: Login sessions are stored in VS Code's globalStorage SQLite database (ItemTable) under antigravityUnifiedStateSync.oauthToken and userStatus (base64-encoded Protobuf). APISwitch includes a lightweight Protobuf parser to safely extract email, subscription tier, and quota information. Account switching executes safe transactional writes with automatic .backup creation.
+  - Claude Code CLI: Precisely rewrites ANTHROPIC_* environment variables in ~/.claude/settings.json, strictly preserving all other configuration sections such as hooks and permissions.
+  - Claude Desktop: Manages Cowork inference gateway parameters (inferenceProvider, inferenceGatewayBaseUrl, inferenceGatewayApiKey, etc.). Switching back to "Official" cleanly removes these fields to restore native official login.
+  - OpenAI Codex: Configures model_provider and [model_providers.<id>] in ~/.codex/config.toml, synchronizing authentication with auth.json. Supports direct upstream connections or routing through the local gateway for protocol adaptation.
+  - OpenCode & Pi: Strictly adheres to their official specifications to read and write opencode.json and models.json / auth.json, ensuring immediate recognition by CLI and runtime environments.
+  - Safe Atomic Writes: All file modifications follow a "write temporary file → verify integrity → atomic replace" workflow, generating automatic .bak backups to prevent corruption from unexpected interruptions.
+Tags:
+- ai
+- api
+- gateway
+- proxy
+ReleaseNotes: |-
+  简体中文
+  【重磅修复 · 配额监控防假满额回跳与双接口交叉校验】
+  • Proto3 0.0 耗尽解析修复与 null 诚实展示：修复官方接口在额度用尽时按 Proto3 默认规则省略 remainingFraction 后被误判为 100% 的缺陷；移除 Profile 中 Pro 账号在缺失 5H 字段时默认显示绿色 100% 的界面假象，并禁止向历史库写入空快照。
+  • Summary 与 Models 双接口交叉校验：新增 ApplyAntiGlitchAndRolloutGuard 与跨接口对齐逻辑——当未到预定重置时间而 retrieveUserQuotaSummary 偶发跳满（或丢失 5H 桶）时，若同次 fetchAvailableModels 仍报告余量低于 90%，自动拒绝假满额脏读并完整保留未到期的 Pro 5H 额度。
+  • 官方集体重置发版震荡抑制：一旦确认某池进入新重置纪元（如官方提前集体重置），在随后 30 分钟发版同步窗内（严格锚定不可变周期起点，避免滑动锁死），若后续刷新命中滞后旧节点导致 resetTime 向过去倒退超过 30 分钟，自动抑制旧值回滚；同一新周期内的正常消耗扣减与合法独立 5H 重置均畅通放行。
+  【重磅修复 · 多账号归属防串号与历史自愈（acctAttrVer=4）】
+  • 凭据管理器权威实时源与 CLI 换绑锁：ReadCurrentAntigravityEmailFast 优先直读 Windows 凭据管理器 gemini:antigravity（<0.1ms 零网络阻塞），移除容易跨工具串号的 Gemini CLI 回退并过滤非 IDE brain 临时会话；AgCliService 后台激活其他账号前启用 ag_cli_swap_guard.json 保护锁，彻底隔离后台临时凭据换绑期间的对话归属。
+  • 切号即时冲刷与配额矛盾自愈：切号前立即执行 ScanAntigravityQuick() 落盘旧账号收尾步骤；新增基于 quota_snapshots 唯一扣减配额与零扣减矛盾的跨账号历史自愈规则，自动校正过往误归属记录；ProfileStore 写入全面升级为进程内互斥锁 + .tmp 原子替换防并发覆盖。
+  【修复与升级 · 周限耗尽硬封顶 5H & 100% 纯单账号实测反推】
+  • 周限归零硬封顶 5H：当 Gemini 或 Claude & GPT 7 天周基础限额耗尽（0%）时，自动将受其封顶的 5H 动态限额锁定为 0%、周限已尽 与 ≈ $0.00（主卡片、悬浮窗、托盘及透视窗全同步），彻底消除周限耗尽后因 5H 到期而被误认为满额的假象，并屏蔽假 5H 回满历史事件。
+  • 100% 纯单账号实测反推：移除跨账号池化与预设先验混合，严格按单一账号在本机的真实 Token 账单 ÷ 对应真实掉量百分比独立反推 100% 上限；自动剔除其他设备或环境产生的无本地日志空跌步长，未消费过的池子如实标注「待消费实测」。
+  【新增 · 跨设备账号 JSON 导出与双向兼容导入】
+  • 一键全量导出与单卡右键导出：Antigravity 工具栏新增 导出 JSON（单卡右键支持单独导出），生成通用 JSON 数组——同时支持另一台设备 APISwitch 100% 无损还原（含付费标识、结算锚点日与完整授权载荷），并兼容其他设备的 Antigravity Tools 导入。
+  • 多源自适应「导入账号」：支持选择任意兼容 .json 备份文件批量/单号导入（兼容 APISwitch 导出、Antigravity Tools 数组/accounts.json/<id>.json 与原生单号存档），并保留本机 Antigravity Tools 一键直导入口。
+  【体验加固 · 桌面悬浮窗状态记忆、亚 2 秒联动与 Win32 防消失自愈】
+  • 重启与退出精确记忆开关状态：区分用户手动隐藏与主程序退出/关机销毁，彻底解决应用重开后桌面悬浮窗被误重置关闭的问题。
+  • 全源监听与亚 2 秒实时联动：新增 .pb 与 Hook 日志实时监听（1.5s 防抖），检测到当前对话产生新消耗即刻触发 18s 最小节流单号配额拉取并率先刷新悬浮窗，同时自动检测到期归零重置回满。
+  • Win32 防最小化与 5 秒无感自愈守护：拦截 Win+M / SC_MINIMIZE 防止无任务栏窗口被隐藏；针对 Win+D 显示桌面、全屏切出、锁屏及多屏/DPI 热插拔导致的 WS_EX_TOPMOST 置顶丢失与坐标越界，每 5 秒通过 SWP_NOACTIVATE 无焦点抢占自动恢复置顶与屏幕内坐标。
+  English
+  [Fixes · Anti-Glitch Quota Reconciliation & Multi-Pod Rollout Guard]
+  • Proto3 0.0 Omission Fix & Honest null Rendering: Fixed a bug where omitted remainingFraction fields on exhausted (0%) Proto3 payloads defaulted to 1.0 (100%). Removed Profile.cs fallback formatting that rendered null 5H quotas on Pro accounts as "100%", and prevented writing null fractions into quota_snapshots.
+  • Cross-Endpoint Validation (Summary vs fetchAvailableModels): Added ApplyAntiGlitchAndRolloutGuard and standby-pool reconciliation—whenever an unscheduled summary response flashes 100% (or drops the 5H bucket) while fetchAvailableModels in the same refresh reports active remaining quota < 90%, the glitch is rejected and unexpired Pro 5H values are preserved.
+  • Official Reset Rollout Bounce Suppression: After a pool legitimately enters a new reset epoch (e.g., an official early mass reset), stale-pod responses within a strict immutable 30-minute rollout window whose resetTime jumps backward by > 30m are ignored rather than bouncing the UI back to pre-reset percentages, while normal post-reset token burn and independent 5H resets remain unrestricted.
+  [Fixes · Per-Account Attribution Isolation & Self-Healing (acctAttrVer=4)]
+  • Authoritative Credential Manager Source & CLI Swap Guard: ReadCurrentAntigravityEmailFast now reads Windows Credential Manager (gemini:antigravity) first (<0.1ms), drops the cross-tool Gemini CLI fallback, and ignores non-IDE CLI turns missing an Antigravity brain directory. AgCliService activates an ag_cli_swap_guard.json lock during background account activations to prevent cross-account token misattribution.
+  • Pre-Switch Flush & Quota Contradiction Healing: Flushes pending usage events immediately via ScanAntigravityQuick() before switching accounts, reconciles historical misattributions where quota drops occurred exclusively on another account, and upgrades ProfileStore writes with an in-process mutex and atomic .tmp replacement.
+  [Fixes & Improvements · Weekly-Exhausted 5H Lockout & 100% Pure Per-Account Calibration]
+  • Weekly Exhaustion Hard-Lock on 5H Pools: When the Gemini or Claude & GPT 7-day weekly base quota reaches 0%, the constrained 5H pool automatically locks to 0%, Weekly Exhausted, and ≈ $0.00 across MainWindow cards, the Floating Widget, tray menu, and Quota Insights, suppressing false 5H reset events while weekly quota remains exhausted.
+  • 100% Pure Per-Account Real Calibration: Removed synthetic tier priors and cross-account cap pooling; each (account, bucket) cap is derived strictly from that account's own verified local spend divided by verified quota drops, filtering out off-PC zero-log quota drop steps and labeling untouched pools honestly as Pending Data.
+  [New · Portable Cross-Device Antigravity Account Export & Import]
+  • Batch Export & Per-Card Context Export: Added an Export JSON toolbar button and per-card right-click Export this account as JSON… action generating portable JSON bundles that restore full APISwitch metadata cleanly on another device while remaining compatible with Antigravity Tools import formats.
+  • Flexible Multi-Format Account Import: Upgraded the toolbar import action to support selecting any .json backup (APISwitch bundles, Antigravity Tools arrays / accounts.json / <id>.json, or single profile JSONs) in addition to one-click local Antigravity Tools import.
+  [Reliability · Floating Widget Persistence, Fast Live Sync & Win32 Anti-Vanish Guard]
+  • Persistent Enable State Across Restarts: Isolated host shutdown/closing from explicit user hiding so closing or restarting APISwitch never overwrites FloatingWidgetEnabled.
+  • Real-Time .pb & Hook Activity Sync: Added conversations/*.pb and ag_hook_turns.jsonl watchers (1.5s debounce), 18s-throttled active-account quota polling when new token usage is detected, automatic due-reset refreshes, and non-blocking per-account incremental pushes.
+  • Win32 Anti-Minimize, Z-Order & Multi-Monitor Self-Healing: Applied WS_EX_TOOLWINDOW, blocked accidental Win+M / SC_MINIMIZE hiding, handled WM_DISPLAYCHANGE / WM_DPICHANGED bounds clamping, and added a 5s focus-free (SWP_NOACTIVATE) watchdog that restores HWND_TOPMOST after Win+D, fullscreen switches, or off-screen wakes.
+ReleaseNotesUrl: https://github.com/kbkkb/APISwitch/releases/tag/v0.3.8
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
