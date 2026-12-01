@@ -1,0 +1,93 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: alucryd.oxyromon
+PackageVersion: 0.26.0
+PackageLocale: en-US
+Publisher: alucryd
+PublisherUrl: https://github.com/alucryd
+PublisherSupportUrl: https://github.com/alucryd/oxyromon/issues
+Author: Maxime Gauduin
+PackageName: oxyROMon
+PackageUrl: https://github.com/alucryd/oxyromon
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/alucryd/oxyromon/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2020-2026 Maxime Gauduin
+ShortDescription: Rusty ROM OrgaNizer
+Description: oxyROMon is a cross-platform, opinionated ROM organizer written in Rust. It checks ROM files against known-good Logiqx DAT files, imports them into a tidy directory tree, and sorts them by region, in one-game-one-ROM (1G1R) mode, or both.
+Tags:
+- 1g1r
+- batocera
+- chd
+- cli
+- dat-files
+- emulation
+- emulationstation
+- mcp-server
+- no-intro
+- preservation
+- redump
+- retroarch
+- retropie
+- rom-manager
+- rom-organizer
+- roms
+ReleaseNotes: |-
+  Features
+  - Added ORE, oxyROMon's own format, from the new ore-rs crate: import, check, convert and export GameCube and Wii discs and CUE/BIN to and from ORE, RVZs included, set by ORE_COMPRESSION_ALGORITHM and ORE_PROFILE; the format is ORE 1.0, specified in crates/ore-rs/SPEC.md
+  - ORE takes Dreamcast GD-ROMs, PlayStation 2 DVDs, PSP UMDs, and Wii U discs and eShop titles, and converts from CHD
+  - ORE takes original Xbox discs, regenerating the filler of early ones from its seed
+  - ORE takes Xbox 360 discs
+  - ORE takes cartridge ROMs of 30 systems, 3DS card images, and floppy images: the Amiga's and Atari ST's IPFs, and FDS and 64DD disks
+  - A game of several ROMs, such as a floppy game's disks, is one ORE, as an archive holds them
+  - Added ORE stores, opt-in per system with ORE_STORE, deduplicating a system's OREs, with ORE_STORE_PARITY and ORE_STORE_BATCH; check-roms checks and repairs them, and the new compact-roms compacts them
+  - ORE_COMPRESSION_ALGORITHM defaults to auto: LZMA2 for cartridge ROMs, Zstandard for discs
+  - ORE codes PlayStation 2 audio as audio, so audio-heavy discs no longer lose to CHD
+  - export-roms exports OREs, and the new ORE export format writes standalone OREs
+  - import-roms imports OREs made elsewhere, Wii U titles and multi-ROM games included, and puts an imported cue sheet into its game's ORE
+  - import-keys imports 3DS keys from Azahar's aes_keys.txt
+  - With GROUP_SUBSYSTEMS, subsystems follow their base system's ORE settings, and a shared store is checked once a run
+  - convert-roms --format ORE --recompress writes a Wii U title's ORE again with the ticket kept for it since
+  - Added info modals for systems, games and ROMs to the web UI, with store statistics (#346)
+  - check-roms reports a store's chunk count, dedup savings and parity cost, also shown in the web UI and MCP
+  - Added LANGUAGE_FIRST and PREFERRED_LANGUAGES, ranking a game's languages above its region in 1G1R (#331)
+  - Added PS3 ISOs rebuilt from their JB folder and IRD, byte for byte, with convert-roms --format ORIGINAL, checked against the DAT, and extracted back to the JB folder with the new JB format, both from the new ird-rs crate; the disc key comes from the IRD
+  - import-irds keeps each IRD with its game, which an IRD imported before keeps once imported again
+  - import-roms imports a PS3 system update, PS3UPDAT.PUP, loose or in a JB folder, once a system under PS3_UPDATE/<version>/, for every JB folder whose IRD lists it
+  - import-keys imports PS3 disc keys from Redump's .dkey files, for ISOs with no IRD
+  - PS3 ISOs convert to and from ORE, decrypted with the disc key their IRD or a .dkey gives, and JB folders to ORE, through the ISO they rebuild
+  - PS3 PlayStation Network entries, a PKG and its RAP when the DAT lists one, convert to and from ORE: the package's data region is stored decrypted with the retail PKG key, a constant of the format the reader ships and never the object, encrypted back from wherever a read starts, and a package of an unknown revision is kept as served
+  - import-irds adds each IRD's disc key to ps3_keys.txt, beside the .dkey keys
+  - purge-games --incomplete moves the files of every game missing some of its files to the trash, and MCP's list_games filters on completion
+  - purge-games --game takes SQL LIKE patterns, as the other subcommands' --game does, instead of exact names
+  Changes
+  - WUA is export-only (export-roms --format WUA), writing plain WUAs as Cemu does, without the .update-partitions store: convert-roms and PREFER_FORMAT drop WUA, lossless WUAs still convert to other formats, and purge-roms deletes leftover .update-partitions entries (#347)
+  - Released through Homebrew, Scoop and winget, published by a new release workflow
+  - The release archives hold the binary at their root, and the Windows ones are ZIPs instead of 7Zs
+  - The format crates' command-line tools are no longer in the release archives: install them with cargo install, as cargo install chd-rs
+  - The Docker image's entrypoint is oxyromon: pass the subcommand alone, as docker run alucryd/oxyromon info
+  - Added a user documentation site, published to GitHub Pages with each release, its command reference generated from --help
+  - Updated dependencies, and dropped http-types and the vulnerable cookie it pulled in: the web UI's assets take their content type from their extension
+  Improvements
+  - sort-roms fails before moving anything when two files would move to the same path
+  Fixes
+  - Fixed building without the mcp feature
+  - Fixed a PS3 ISO, imported for a game with an IRD, going into a folder of its own and counting as incomplete
+  - Fixed Wii U updates and DLC with contents of a size off the AES block failing to convert to WUA
+  - Fixed Wii U updates whose DAT lists an older version's ticket staying incomplete
+  - Fixed Wii U updates and DLC listing several versions turning partial in a 7z or a ZIP, or in a system with a ROM directory of its own, warning that their TMD could not be read
+  - Fixed DSi titles listing several versions in No-Intro's CDN DAT warning that their TMD could not be read: they count as complete with every ROM the DAT lists
+  - Fixed exporting a Wii U game to WUA leaving out its update and DLC when their system has a ROM directory of its own
+  - Fixed import-dats moving a cue sheet to Trash when an update renames its tracks
+  - Fixed check-roms, convert-roms, sort-roms, rebuild-roms, export-roms, the purges and ROM downloads not finding or storing ROM files under a system's own ROM_DIRECTORY, which only import-roms honoured; ROM files now record their system, purge-roms --missing keeps those of a system whose ROM_DIRECTORY is gone, as an unmounted disk is, and check-roms skips such a system rather than trashing its files
+  - Fixed rebuild-roms writing a set's files into another system's ZIP stored at the same path relative to its ROM directory, and pruning that ZIP's own
+  - Fixed import-roms skipping a new file as already in the database when another system's ROM_DIRECTORY holds a file at the same relative path
+  - Fixed converting a CHD before its clones, which left them unreadable
+  - Fixed progress bars stalling in check-roms
+  - Fixed import-roms leaving a game incomplete when its disc has the same track more than once
+  - Fixed import-roms --unattended first picking the least similar ROM
+  - Fixed builds with the server or mcp feature, such as the Docker image, applying oxyROMon's SQLite settings to only one of their database connections, which made import-dats panic with "Error while marking games as complete" in a container with a read-only root filesystem
+  - Fixed check-roms, convert-roms and export-roms processing a game twice when it matched non-adjacent --game patterns
+ReleaseNotesUrl: https://github.com/alucryd/oxyromon/releases/tag/0.26.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
