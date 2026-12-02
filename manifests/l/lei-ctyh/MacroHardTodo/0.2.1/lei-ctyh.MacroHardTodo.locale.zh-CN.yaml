@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: lei-ctyh.MacroHardTodo
-PackageVersion: 0.2.0
+PackageVersion: 0.2.1
 PackageLocale: zh-CN
 ShortDescription: 本地优先的桌面待办应用，任务、附件与设置全部保存在本机磁盘。
 Description: |-
@@ -34,21 +34,12 @@ Tags:
 - 本地优先
 - 生产力
 ReleaseNotes: |-
-  多端协同与 AI Agent 生态大版本更新。
-  Added
-  - 移动端 App（Android / iOS）：基于 Expo SDK 58 + React Native 落地完整移动端应用，支持全部智能视图、列表/分组管理与拖拽排序、滑动任务卡片、滚轮日期/时间/提醒/重复选择器、备注页与附件、个人资料与头像同步、以及基于 expo-background-task 的 WebDAV 后台同步；接入 GitHub Releases 自动发布 Android APK 与 iOS 未签名 IPA（并计入 SHA256SUMS.txt），同时保留手动 mobile-build.yml / mobile-release.yml 流水线与文档（docs/mobile-dev-build.md）。
-  - AI Agent 桥接（CLI / MCP）：新增 apps/agent-bridge（@macrohard-todo/agent-bridge），提供 todo CLI 与 todo-mcp（stdio / HTTP）MCP 服务器，经 WebDAV 协同维护待办、调度提醒及确认式创建列表/分组，配套完整指南（docs/ai-agent-bridge.md）。
-  - 软件内 AI Agent 接入引导：桌面端与移动端「设置 → 同步与数据」新增 AI Agent 接入 入口，自动检测 WebDAV 就绪状态、一键跳转同步配置、支持「MCP 客户端 / CLI · 环境变量」双分页脱敏配置一键复制或系统分享。
-  - 中英文双语国际化（i18n）：共享内核、桌面端（含系统托盘与 Rust 错误文案）与移动端全面支持简体中文与英文，自动识别操作系统语言并支持在设置中实时切换。
-  - 通知提醒与角标：跨桌面端与移动端统一本地提醒调度与多种应用图标角标模式（我的一天 / 今天及已逾期 / 关闭）。
-  - 列表分组拖拽排序：桌面端与移动端均支持列表分组拖拽重排并跨端同步。
-  Changed
-  - 全新原创品牌 Logo 与矢量壁纸管道：全端更换为全新蓝色折带对勾原创矢量 Logo（保留 packages/assets/logo.svg 矢量源并重生成桌面与移动端全套图标）；14 套内置壁纸升级为原创矢量 SVG（桌面横屏矢量 + 移动端竖屏 1800×3200 WebP），桌面端通过 Vite 白名单插件隔离移动端冗余资源。
-  - Monorepo 架构与工程卫生：抽离 @macrohard-todo/core 并按 domain/store/sync/theme/i18n 子域组织；对齐 apps/desktop/src 分层与组件分组；抽离根 tsconfig.base.json，使用 Vitest 3.2 test.projects 统一编排全仓单测；补齐 CI 对 agent-bridge 与 core 隔离检查的覆盖，清理移动端异常根依赖与无用 Tauri 移动图标。
-  - 同步设置精简：默认隐藏尚未就绪的端到端加密开关（仅对历史已开启加密的用户保留关闭入口）。
+  Android 正式包启动崩溃修复、AI Agent Bridge npm 一键接入与全端双语演示素材更新。
   Fixed
-  - 修复移动端列表重命名弹窗样式不统一、后台同步任务加载时机与并发 syncNow 竞态问题。
-  - 修复桌面端侧边栏分组拖拽视觉反馈与列表拖拽不一致的问题。
-  - 修复 Release CI 草稿发布重复创建及 gh release 校验和上传参数问题。
+  - Android 正式包 R8 启动崩溃：新增 Expo Config Plugin（apps/mobile/plugins/withAndroidProguardRules.js），在 expo prebuild --clean 时自动向 proguard-rules.pro 写入 RoomDatabase、WorkDatabase_Impl、ListenableWorker 与 androidx.startup.Initializer 的 keep 规则，修复 Android Release 包在 R8 full mode 下因 NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> 导致启动即闪退的问题。
+  - 移动端后台任务模块容错：为 apps/mobile/src/sync/backgroundSync.ts 增加原生 ExpoTaskManager 模块缺失兜底，保证在 Expo Go 或旧版开发包中前台功能与同步依然正常可用。
+  Changed
+  - AI Agent Bridge 发布为独立 npm 包（macrohard-todo-mcp）：apps/agent-bridge 更名为 macrohard-todo-mcp 并配置为零运行时依赖的公开 npm 包（同时提供 macrohard-todo-mcp、todo-mcp 与 todo 命令）；应用内「AI Agent 接入」弹窗与 docs/ai-agent-bridge.md 默认引导升级为 npx -y macrohard-todo-mcp 免源码构建一行接入；Release CI 新增可选 publish-npm 任务（配置 NPM_TOKEN 时随 v* tag 自动发包）。
+  - 双语 README 与全端视觉素材：补齐桌面端（含原创矢量壁纸、14 套主题面板与 npx MCP 弹窗）与移动端（我的一天、任务详情、深色计划内）中英文高清截图及核心交互演示 GIF。
 ManifestType: locale
 ManifestVersion: 1.28.0
