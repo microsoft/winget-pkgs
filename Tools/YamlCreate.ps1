@@ -257,7 +257,7 @@ $env:PSModulePath = $env:PSModulePath + ';' + (Join-Path -Path $PSScriptRoot -Ch
 
 Import-Module -Name 'YamlCreate' -Scope Global -Force -ErrorAction 'Stop' # Parent module that loads the rest of the modules required for the script
 
-$_wingetVersion = 1.0.0
+$_wingetVersion = '1.0.0'
 $_appInstallerVersion = (Get-AppxPackage Microsoft.DesktopAppInstaller).version
 if (Get-Command 'winget' -ErrorAction SilentlyContinue) { $_wingetVersion = (winget -v).TrimStart('v') }
 $script:backupUserAgent = "winget-cli WindowsPackageManager/$_wingetVersion DesktopAppInstaller/Microsoft.DesktopAppInstaller v$_appInstallerVersion"
