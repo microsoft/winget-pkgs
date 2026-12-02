@@ -1,0 +1,79 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Niko1221.Strata
+PackageVersion: 0.2.24
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/Niko1221
+PublisherSupportUrl: https://github.com/Niko1221/Strata/issues
+PrivacyUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/SAFETY.md
+Author: Niko1221
+PackageName: Strata
+PackageUrl: https://github.com/Niko1221/Strata
+License: MIT
+LicenseUrl: https://github.com/Niko1221/Strata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors
+ShortDescription: Runs AI models on your own computer for chat, coding and image work.
+Description: |-
+  Strata runs powerful AI models on your own computer. Chat, code and work with images locally, with an OpenAI and Anthropic compatible API served on localhost. No account is needed.
+
+  The installer carries the app, the App Host, Node and Strata Control. On first start the app shows the inference engine for your graphics card with its size and one Download button, and then fetches the model you choose.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  Strata 0.2.24
+  The app and the Terminal are 0.2.24. Control and every engine (Qwen, Inkling, on every backend) are 0.1.72. The Hy4 engine for .strata files (0.1.67) has no changes, so nothing is downloaded for it.
+  What's new
+  - Hy4-Flash (GGUF) on NVIDIA cards. Tencent's Hy4-Flash 220B model in the GGUF files published by AngelSlim (Q4_K_M with MTP, 2 files, 165 GB) now runs in Strata on an NVIDIA GPU from the terminal: strata launch --family hy4-flash --model-path <first file>. The default context is 128K. It needs about 128 GB of free RAM for the full model; a smaller variant with 25% of the experts pruned needs less. The app checks the files you point it to and shows this command; it does not start the model itself in this release. It is not in the AMD, Intel or Mac builds, not in the Spark (aarch64) package, and not in the Windows CUDA 12 package. A Hy4-Flash launch started by an older version is stopped with strata launch --stop. Measured on an RTX PRO 5000 48 GB: the 128K context was ready in 100 s, decode 16 to 18 tok/s on prose and code (29.7 tok/s on a counting prompt), and a 101,172-token prompt with a needle was answered correctly after 458 s of prompt reading (220 tok/s).
+  - Inkling 2 Mini: the key/value cache is stored in FP8 by default on NVIDIA cards (--kv auto). It halves the cache. On an RTX 5070 12 GB (SQ-20 v2, Windows) decode on a 4K-token document goes from 37.5 to 46.3 tok/s and on a code prompt from 50.5 to 60.5 tok/s; on an RTX A6000 (no FP8 hardware) decode is 0.9% to 2.3% lower. AMD, Mac and Intel keep FP16 (FP8 from 16 requests at once on AMD and Intel, as before); --kv fp16|fp8 always overrides, and --kv fp16 gives the same answers as 0.2.23. The start-up line says which type was chosen.
+  - Long prompts on a card with little free video memory (#6770). The first K/V cache of a single request now grows through CUDA virtual memory, with no copy, and the context is set to what the card holds once the drafter has loaded. --kv-prealloc maps the whole context at start. If the card truly cannot hold a prompt, the request is refused with the number of tokens it can hold. Checked on Windows with an RTX 5070 (SQ-10, --kv fp8 --kv-offload off, a 32,700-token prompt): the cache grows in steps without a copy (8,192 to 40,960 tokens); prompt reading 1,612 against 1,587 tok/s and decode 37.5 against 38.7 tok/s (0.2.23 against 0.2.24); the answer text differs from 0.2.23 after the 12th token.
+  - 16 GB RTX 50 cards (5060 Ti, 5070 Ti, 5080). The fast mode is refused before the memory plan now instead of after it, so SQ-15 on documents no longer runs the slow path.
+  - Radeon AI PRO R9700. Prompts read faster with the same answers: SQ-15 on a 4K-token document 2,234 to 3,773 tok/s (1.7x), decode unchanged, identical answers on 5 of 5 prompts. New opt-in --fast-kernels (STRATA_INK_FAST_KERNELS=1): decode 121.6 / 112.6 / 166.7 / 170.0 / 95.7 tok/s on the five test prompts, 23% to 55% faster, and prompt reading on documents 4,383 tok/s; answers differ slightly.
+  -  --deterministic for the Qwen engines (STRATA_DETERMINISTIC=1): the same prompt gives the same answer on every run (3 of 3 runs, one hash). Off by default; decode 50.3 to 51.4 tok/s against a median of 52.1 tok/s without it (about 2% lower, RTX A6000, IQ3_S).
+  - Several requests at once with a thinking level. With 2 request slots and a thinking level other than the default, a follow-up request now reuses the prompt of the chat instead of reading it again (SQ-20, 15,554-token chat: 14,077 tokens reused, first token after 0.8 s instead of 6.6 s).
+  - New app. A redesigned look (Liquid Glass), a Harness with memory that survives between chats, a visual browser and computer use for agent tasks, a task board, a stage checklist and live tok/s in chat, ten languages, an app update that resumes, and a Tauri shell. Settings keep the active engine and one previous (older ones are removed); models, chats and settings are not touched.
+  - Archived chats are kept for 7 days after you archive them; chats you archived before this update are kept for 7 days from the first start of 0.2.24. After that an archived chat is deleted.
+  - Pull requests merged (thanks to the authors): #7533 the terminal lists Inkling presets as built-in (JamieJ5926); #7042 the UD-Q8_K_XL Inkling preset is no longer refused as DeepSeek (picmax); #7246 serve drains Inkling batch completions at the model's end tokens (sonder-albert); #7321 serve decides Inkling from the config architecture (Heavenchaos); #7110 HIP STRATA_INK_MAX_PREFILL_CHUNK (Delf1n); #6986 CUDA refuses a layer split with host experts on a later GPU (GautamtmD); #7354 CUDA refuses RTX 50 COMPACT on several GPUs and for files that are not .strata (Norhiro); #7571 CUDA refuses COMPACT with an explicit expert budget (smendola); #7367 safetensors BF16 trunk tensors are widened to F32 (devlier); #7499 CUDA keeps the K/V on the card with COMPACT_HYBRID all-resident (ShiQu1218); #7100 CUDA opt-in pinned expert cache (coderchem); #7009 HIP opt-in 8-wave grouped MoE for small prefill chunks (jbox5); #7098 Metal fixes the sliding-window K/V ring overwrite during chunked prefill (Grasseed); #6983 Metal --kv fp8 takes effect on any Metal GPU (UmiAoi); #7310 opt-in direct GPU-to-GPU signalling between two cards for expert exchange and an opt-in autonomous dual-GPU decode window, off by default and guarded to keep answers exact (cobra91); #7153 SYCL prompt-end and shared-prefix checkpoints (Jumbomuffin777); #6803 SYCL chunks the prefill to the batch cap (maxious); #6718 SYCL registers GGUF DSpark tensors under the dspark. prefix (jinsoojinsoo); #7111 HIP gfx12 hardware FP8 K/V decode (Delf1n); #7112 HIP gfx12 tiled ViT full attention (Delf1n); #6967 setup --build takes CMAKE_CUDA_ARCHITECTURES for strata-inkling and strata-hy4 (yuranich); #7368 CUDA RTX 50 fast mode sums the prefill attention output in FP32 on the global visits (jun76).
+  Speed
+  Decode in tok/s, one request, 0.2.23 package against 0.2.24 package, same card, same prompts, alternating runs, default settings of each package. "Document" is a 4K-token document (prompt kind doc4k).
+
+  | Card                                    | Model              | Prompt        | Before | Now   |
+  | --------------------------------------- | ------------------ | ------------- | ------ | ----- |
+  | RTX 5070 12 GB (Windows), drafter off   | SQ-20 v2           | prose         | 68.0   | 67.3  |
+  | RTX 5070 12 GB (Windows), drafter off   | SQ-20 v2           | document      | 37.5   | 46.3  |
+  | RTX A6000 (Linux), drafter off          | SQ-20 v2           | prose         | 74.4   | 73.6  |
+  | RTX A6000 (Linux), drafter off          | SQ-20 v2           | document      | 70.8   | 69.2  |
+  | Radeon AI PRO R9700 (Linux)             | SQ-15              | prose         | 78.3   | 78.5  |
+  | Radeon AI PRO R9700 (Linux)             | SQ-15              | document      | 68.7   | 68.8  |
+  | Radeon AI PRO R9700, --fast-kernels     | SQ-15              | prose         | 78.3   | 121.6 |
+  | Radeon AI PRO R9700, --fast-kernels     | SQ-15              | document      | 68.7   | 95.7  |
+  | Strix Halo (Windows)                    | SQ-15              | prose         | 37.3   | 37.4  |
+  | Strix Halo (Windows)                    | SQ-15              | document      | 30.4   | 30.4  |
+  | Apple M5 Max                            | SQ-10              | prose         | 75.8   | 75.2  |
+  | Apple M5 Max                            | SQ-10              | document      | 69.0   | 68.7  |
+  | Intel Arc A750 (Linux)                  | SQ-10              | prose         | 2.2    | 2.2   |
+  | Qwen on RTX A6000 (Linux), IQ3_S, MTP 4 | Qwen3.8-Flash-Next | default cache | 50.0   | 52.1  |
+
+  The Qwen row is the median of 4 alternating runs; one run on each side was slower (36.8 and 38.3 tok/s). The R9700 --fast-kernels rows are decode against the 0.2.23 default.
+  Identical answers against 0.2.23 with the default settings: Strix Halo 4 of 4 prompts, R9700 5 of 5, Arc A750 3 of 3, Apple M5 Max 4 of 6 (the 4K and 8K documents differ: #7098 fixes wrong logits past 1,024 tokens). On the RTX 5070 and the RTX A6000 --kv fp16 gives identical answers on all prompts (4 of 4 prompts: SQ-20 v2 on both cards, SQ-10 on the 5070); the new default (FP8 K/V) changes the text. Qwen on the RTX A6000 with --expert-cache 1500: identical, 2 of 2 runs.
+  Known limits
+  - Hy4-Flash GGUF is NVIDIA only, terminal only, not in the Spark (aarch64) package (the model does not fit its 128 GB memory) and not in the Windows CUDA 12 package.
+  - FP8 K/V costs 0.9% to 2.3% decode on cards without FP8 hardware (RTX A6000); --kv fp16 restores it.
+  - RTX 50 cards (5070, 5070 Ti, 5080 ...): update the NVIDIA driver to 580 or newer so Strata installs the CUDA 13 engine package. The CUDA 12 package (drivers 576 to 579) is slower on the Inkling engine on a 5070: code 73.5 to 67.1 tok/s (-9%), 4K document 56.6 to 49.9 tok/s (-12%); the same comparison on 0.2.23 showed under 1%. Answers are identical.
+  - IQ3_S GGUF files of Inkling on an RTX 50 card give different text than 0.2.23 for the same prompt: the RTX 50 fast path is not used for GGUF files in this release; speed is within 4% of 0.2.23 on a 5070 (SQ files are not affected).
+  - Not run with a model before this release: the HIP Qwen packages (Windows rdna2, rdna3, rx9070 and Linux rx6000, rx7900, rx9070, halo), the SYCL, aarch64 and Mac Qwen packages, and the Hy4-Flash GGUF engine on Windows. They passed the package checks only. The Inkling packages were run on an RTX 5070, an RTX A6000, an R9700, a Strix Halo, an Arc A750 and an M5 Max.
+  - Installers: the Windows installer and the AppImage were started in a test profile (self-test, first start, a model load and an agent task with the browser on Windows); neither was run on a clean PC. The Mac DMG was signed, notarised and self-tested on a Mac before upload.
+ReleaseNotesUrl: https://github.com/Niko1221/Strata/releases/tag/v0.2.24
+Documentations:
+- DocumentLabel: Installation guide
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: Supported models
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/MODELS.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/TROUBLESHOOTING.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
