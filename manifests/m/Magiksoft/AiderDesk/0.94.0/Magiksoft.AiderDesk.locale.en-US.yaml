@@ -1,0 +1,67 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Magiksoft.AiderDesk
+PackageVersion: 0.94.0
+PackageLocale: en-US
+Publisher: Magiksoft s.r.o.
+PublisherUrl: https://www.hotovo.com/
+PublisherSupportUrl: https://github.com/magiksoft/aider-desk/issues
+PrivacyUrl: https://www.hotovo.com/privacy-policy/en
+Author: Magiksoft s.r.o.
+PackageName: AiderDesk
+PackageUrl: https://aiderdesk.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/magiksoft/aider-desk/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 AiderDesk contributors.
+ShortDescription: A platform for AI-powered software engineers.
+Description: AiderDesk is a platform for AI-powered software engineers. It started as a desktop GUI for the Aider CLI and evolved into an orchestration layer with project and task management, Git worktrees, tool approval gates, multi-model support, extensions, and MCP integration.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  Highlights
+  ⚡ High-Performance Streaming Markdown & Thinking Blocks
+  Streaming responses and deep reasoning traces should feel instantaneous, no matter how long the output becomes. In this release, the streaming markdown renderer received an extensive performance overhaul:
+  - Incremental settled-prefix scanning: Instead of re-parsing and re-rendering the entire markdown document on every incoming token, AiderDesk now scans and parses only unsettled text suffixes.
+  - Memoized block rendering: Top-level markdown blocks are split and rendered as memoized React components (MemoizedMarkdownBlock), preventing already-rendered paragraphs, code blocks, and lists from re-rendering while new tokens arrive.
+  - Selective math plugins: Heavy syntax plugins (remarkMath and rehypeKatex) are bypassed for blocks that do not contain math syntax, eliminating unnecessary AST traversals.
+  - Deferred thinking blocks: Markdown parsing and DOM mounting of thinking content are deferred until <ThinkingAnswerBlock> is first expanded by the user, keeping collapsed thinking traces lightweight with zero rendering penalty during active streaming.
+  🧠 Progressive Smart Compaction with Savings Reporting
+  Context compaction keeps long-running tasks responsive and within model context windows. Automatic smart compaction now evaluates and applies increasingly aggressive compaction strategies in a single run until the context size is reduced safely below the target threshold.
+  Compaction points now report estimated token savings directly in chat and make it immediately obvious if context still exceeds the threshold after compaction. In addition, compaction checkpoint files are now copied over when forking or duplicating tasks, ensuring you can undo compaction points even in branched tasks.
+  🔒 Multi-Instance Task Durability with Journal Heartbeats
+  If you work across multiple AiderDesk windows or run headless background sessions against the same project folder, multi-instance safety is essential. AiderDesk now uses journal heartbeats combined with startup staleness re-checks to track active execution. A second application instance will never attempt to recover or re-execute tasks that are still actively running in another instance, preventing accidental duplicate runs and task state conflicts.
+  🆔 Agent Task Identity in System Prompts
+  The agent system prompt and custom prompt templates now include explicit task identity information in the SystemInformation block: TaskId, ParentTaskId (for subtasks), and TaskDataDir. Agents and subagents now possess full awareness of their execution identity, task hierarchy, and disk storage locations, enabling more intelligent subagent coordination and programmatic task data inspection.
+  Other Changes
+  - Prompt Field:
+    - Added an animated typewriter-style placeholder with workflow-based examples cycling through common prompting patterns, fully localized across all supported languages.
+  - Task & Project Management:
+    - Fixed projects failing to load with a context-save-internal lock timeout by scoping context save locks per project and automatically retrying task loading.
+    - Keyed file editor tabs per task and refreshed clean tabs on updates, preventing stale content when opening the same file from different worktrees.
+    - Fixed compaction checkpoints not being copied when forking or duplicating tasks, restoring full undo functionality for compaction points in duplicated tasks.
+  - UI & Streaming Polish:
+    - Fixed UI flickering of the thinking indicator and in-progress status immediately after prompt submission or task resumption.
+    - Added a warning toast when dropping local files in browser mode where local file drag-and-drop is unsupported.
+  - Platform & Tool Reliability:
+    - Updated @huggingface/transformers to 4.3.2 to fix npm installation failures on Linux x64 caused by broken onnxruntime CUDA downloads, and documented the ONNXRUNTIME_NODE_INSTALL=skip workaround.
+    - Fixed grep results dropping matches in files containing numbers flanked by hyphens (e.g. -<digits>-) by parsing ripgrep output with --null instead of path-guessing regular expressions. (Thanks @Lng999)
+    - Fixed global rule files missing from the system prompt on Windows by properly expanding home-relative paths using platform path separators. (Thanks @Lng999)
+  - Model Providers:
+    - Fixed intermittent Alibaba Cloud "The content field is a required field" errors when a tool call has no associated text.
+  🧩 Extensions
+  - Model Fallback: Automatically switches to and continues an agent run with a configured secondary model whenever the primary provider hits rate limits (429), quota exhaustion, subscription/entitlement limits, or custom-configured error codes and regular expression patterns.
+  - Cursor SDK: Restored skill activation support.
+  - Extension Development: Fixed imported helper modules (.mjs, .cjs, .js) staying cached in memory after an extension was edited and reloaded.
+  💡 We'd love your feedback and contributions! Found a bug, have an idea, or want to submit a PR? Help us make AiderDesk even better on GitHub. Happy coding! 🚀
+ReleaseNotesUrl: https://github.com/magiksoft/aider-desk/releases/tag/v0.94.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
