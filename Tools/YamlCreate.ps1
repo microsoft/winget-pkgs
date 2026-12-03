@@ -1932,7 +1932,7 @@ Function Read-LocaleMetadata {
 # Requests the user to answer the prompts found in the winget-pkgs pull request template
 # Uses this template and responses to create a PR
 Function Read-PRBody {
-  $PrBodyContent = (Get-PrTemplate) -split '\n'
+  $PrBodyContent = (Get-PrTemplate) -split '\r?\n'
   if (-not $PrBodyContent) {
     Write-Warning "The Pull Request Template Contained No Content!"
   }
@@ -2051,52 +2051,44 @@ Function Read-PRBody {
     Prompt        = 'Does this pull request resolve any issues?'
     DefaultString = 'N'
   }
+  $IssueReferences = @()
   switch ( Invoke-KeypressMenu -Prompt $_menu['Prompt'] -Entries $_menu['Entries'] -DefaultString $_menu['DefaultString']) {
     'Y' {
-      $_line = ($PrBodyContent | Select-String 'linked issue').Line
-      if ($_line) { $PrBodyContent = $PrBodyContent.Replace($_line, $_line.Replace('[ ]', '[x]')) }
-
       # If there were issues resolved by the PR, request user to enter them
       Write-Host
       Write-Host "Enter issue number. For example`: 21983, 43509"
-      $ResolvedIssues = Read-Host -Prompt 'Resolved Issues' | UniqueItems
-      $PrBodyContent += @('')
+      $ResolvedIssues = (Read-Host -Prompt 'Resolved Issues') -split ','
 
-      # Validate each of the issues entered by checking the URL to ensure it returns a 200 status code
-      Foreach ($i in ($ResolvedIssues.Split(',').Trim())) {
-        if ($i.Contains('#')) {
-          $_UrlParameters = $i.Split('#')
-          switch ($_UrlParameters.Count) {
-            2 {
-              if ([string]::IsNullOrWhiteSpace($_urlParameters[0])) {
-                $_checkedURL = "https://github.com/microsoft/winget-pkgs/issues/$($_urlParameters[1])"
-              } else {
-                $_checkedURL = "https://github.com/$($_urlParameters[0])/issues/$($_urlParameters[1])"
-              }
-            }
-            default {
-              Write-Host -ForegroundColor 'Red' "Invalid Issue: $i"
-              continue
-            }
-          }
-          $_responseCode = Test-Url $_checkedURL
-          if ($_responseCode -ne 200) {
-            Write-Host -ForegroundColor 'Red' "Invalid Issue: $i"
-            continue
-          }
-          $PrBodyContent += @("Resolves $i")
-        } else {
-          $_checkedURL = "https://github.com/microsoft/winget-pkgs/issues/$i"
-          $_responseCode = Test-Url $_checkedURL
-          if ($_responseCode -ne 200) {
-            Write-Host -ForegroundColor 'Red' "Invalid Issue: $i"
-            continue
-          }
-          $PrBodyContent += @("* Resolves #$i")
+      foreach ($issue in $ResolvedIssues.Trim()) {
+        if ($issue -notmatch '^(?:(?<repository>[\w.-]+/[\w.-]+)?#)?(?<number>[0-9]+)$') {
+          Write-Host -ForegroundColor 'Red' "Invalid Issue: $issue"
+          continue
         }
+        $repository = $Matches['repository']
+        $number = $Matches['number']
+        $reference = "$repository#$number"
+        if ($reference -in $IssueReferences) { continue }
+        if (-not $repository) { $repository = 'microsoft/winget-pkgs' }
+        if ((Test-Url "https://github.com/$repository/issues/$number") -ne 200) {
+          Write-Host -ForegroundColor 'Red' "Invalid Issue: $issue"
+          continue
+        }
+        $IssueReferences += $reference
       }
     }
     default { Write-Host }
+  }
+
+  $PrBodyContent = foreach ($line in $PrBodyContent) {
+    if ($line -match '^\s*-\s+Resolves #\[Issue Number\]\s*$') {
+      foreach ($reference in $IssueReferences) {
+        $line.Replace('#[Issue Number]', $reference)
+      }
+    } elseif ($IssueReferences.Count -gt 0 -and $line -match '^- \[ \] Linked to an issue\b') {
+      $line.Replace('[ ]', '[x]')
+    } else {
+      $line
+    }
   }
 
   # If we are removing a manifest, we need to include the reason
