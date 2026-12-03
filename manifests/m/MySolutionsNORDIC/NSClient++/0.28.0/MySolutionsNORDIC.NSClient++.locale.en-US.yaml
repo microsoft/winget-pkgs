@@ -1,0 +1,89 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MySolutionsNORDIC.NSClient++
+PackageVersion: 0.28.0
+PackageLocale: en-US
+Publisher: MySolutions NORDIC
+PublisherUrl: https://medin.name/
+PublisherSupportUrl: https://github.com/mickem/nscp/issues
+Author: My Computer Solutions NORDIC KB
+PackageName: NSClient++
+PackageUrl: https://nsclient.org/
+License: GPL-2.0
+LicenseUrl: https://github.com/mickem/nscp/blob/HEAD/COPYING
+Copyright: Copyright (C) 2026 - Michael Medin
+ShortDescription: A fully fledged monitoring agent which can be used with many monitoring tools.
+Description: |-
+  NSClient++ (nscp) aims to be a simple yet powerful and secure monitoring daemon. It was built for Nagios/Icinga, but nothing in the daemon is Nagios/Icinga specific and it can be used in many other scenarios where you want to receive/distribute check metrics.
+  The daemon has 3 main functions:
+  - Allow a remote machine (monitoring server) to request commands to be run on this machine (the monitored machine) which return the status of the machine.
+  - Submit the same results to a remote (monitoring server).
+  - Take action and perform tasks.
+Moniker: nscp
+Tags:
+- icinga
+- naemon
+- nagios
+ReleaseNotes: |-
+  A web UI page for every module, an agent that suggests what to monitor, and new checks for drives, GPUs, SMB shares and Java
+  0.28.0 makes the agent easier to set up. Every module with settings now has its own page in the web UI, and a new discovery API looks at the host and suggests which modules to enable. It adds check_smart, check_gpu, check_smb_client, check_jvm and check_csv, brings five Windows checks to Linux, and lets every filter check take -w and -c. It also tightens how SQL checks and client targets handle credentials.
+  ✨ Highlights
+  - 🧭 Discovery: the agent says what is on the host. A new admin-only API runs probes on demand: performance counters, SQL Server instances and databases, scripts, services and installed software. From these the agent suggests modules to enable, which the new Suggestions page loads in one click. nscp discovery --suggest does the same from the command line on a fresh install (#1807, #1808, #1814, #1817, #1820).
+  - 🖥️ A web UI page for every module. The servers, the clients' targets, the database, WMI, Docker and Kubernetes checks, aliases, scripts, the scheduler and the disk checks each get a page that says plainly what weakens the setup, with Test connection buttons and Show config for an INI fragment. Changes wait for Save. Modules have categories and icons, and the Checks page filters by tag (#1784, #1789, #1794, #1796, #1799, #1801, #1815).
+  - 💽 New checks. check_smart reads SMART health natively on Windows and Linux, with no smartctl. On Windows, check_gpu reports GPU load and memory and check_smb_client reports latency to remote shares. check_jvm reads Java applications over Jolokia, and check_csv runs a filter over the rows of a CSV file. All are experimental (#1760, #1767, #1768, #1769, #1770).
+  - 🐧 Five Windows checks now run on Linux. check_local_accounts, check_group_members, check_secureboot, check_pending_reboot and check_hardware use the same keywords and output, so one policy works on both platforms (#1771–#1775).
+  - 🎚️ -w, -c and show-query. Every filter check takes the short thresholds other plugins use (check_cpu -w 80 -c 90, check_drivesize -w 20%). show-query prints the query a check would run instead of running it. Units such as 500ms, 30min and 4GB parse in full, and every duration keyword accepts them (#1738, #1754, #1757).
+  - 🚫 Remove single checks with disabled checks. Enabling a module no longer has to mean offering every check it has. Names listed under [/settings/core] disabled checks are gone for every caller and transport, and answer as if they never existed (#1813).
+  - 🔒 Security. SQL checks no longer send the configured login, or the machine account, to a server the request names (#1803). A filter expression that fails is now reported instead of being read as a clean result (#1721).
+  🔍 Detailed changes
+  🧭 Discovery
+  GET /api/v2/discovery lists the probes and POST /api/v2/discovery/<probe> runs one. nscp test gains discover and discover <probe> [module].
+  ───────────────────────────────────────────┬──────────────────────┬─────────────────────────────────────────────────────────────────────────────
+  Probe                                      │Module                │Answers
+  ───────────────────────────────────────────┼──────────────────────┼─────────────────────────────────────────────────────────────────────────────
+  pdh.counters                               │CheckSystem (Windows) │The performance counters on the host. This replaces
+                                             │                      │/api/v2/metadata/counters.
+  ───────────────────────────────────────────┼──────────────────────┼─────────────────────────────────────────────────────────────────────────────
+  host.services, host.software               │CheckSystem           │Every service and whether it runs, and every installed package.
+  ───────────────────────────────────────────┼──────────────────────┼─────────────────────────────────────────────────────────────────────────────
+  mssql.instances                            │CheckMSSQL            │The SQL Server instances installed, with version and edition.
+  ───────────────────────────────────────────┼──────────────────────┼─────────────────────────────────────────────────────────────────────────────
+  mssql.databases, mysql.databases           │CheckMSSQL, CheckMySQL│The databases the configured login can see.
+  ───────────────────────────────────────────┼──────────────────────┼─────────────────────────────────────────────────────────────────────────────
+  scripts.external, scripts.python,          │the script modules    │The files under the configured script root.
+  scripts.lua                                │                      │
+  ───────────────────────────────────────────┴──────────────────────┴─────────────────────────────────────────────────────────────────────────────
+  GET /api/v2/discovery/recommendations turns the presence probes into suggestions: SQL Server, MySQL/MariaDB, Docker, IIS and Hyper-V to begin with, each with the checks that apply and the reason, followed by the basic health modules. The web UI uses the probes for the Discovery and Suggestions pages, a Found on this host mark in the module list, Pick a counter on check_pdh, and suggestions in the SQL and script fields.
+  From the command line. nscp discovery needs no web server, login or running service, and loads CheckSystem for the run when the configuration does not enable it, so a fresh install gets suggestions straight away:
+  nscp discovery --list                 # the probes
+  nscp discovery --run host.services    # run one
+  nscp discovery --suggest              # modules worth enabling, and why
+  nscp discovery --enable-suggested     # enable them (restart the service to load them)
+  --json prints what the REST API answers. The recommendations answer gains an enabled field beside loaded: whether the module is enabled in the configuration and so survives a restart (#1820).
+  A probe takes no host, path or credential. It reads only what the module's saved settings say, keeps nothing it returns, and runs only over REST and the local console. Every endpoint needs the new discovery.run grant, which only the built-in full role holds.
+  🖥️ Web UI — a page for every module
+  - Servers. NRPE, NSCA, NSClient, NCPA, check_mk, the web server and the Icinga agent each get one page with every setting. A Default / Local switch decides whether a value lives in [/settings/default], and the page lists the exact changes before saving them. The page says what weakens the setup (no encryption, a password sent in clear, anonymous web access, an Icinga parent trusted unverified) and will not save a configuration the agent would refuse to start. The web server's roles get an editor of their own.
+  - Client targets. One card per client module, with security as a single choice where the protocol has modes. NRPE and NSCP targets have a Test button.
+  - Credentialed checks. Pages for SQL Server, MySQL/MariaDB, WMI, Docker and Kubernetes, each with Test connection. The SQL pages list Other servers for target=.
+  - Scripts and scheduling. Aliases with a check picker, external scripts with the argument risk spelled out, and a schedule editor that marks schedules the agent would refuse.
+  - Everything else. The disk checks' allowed paths, Hyper-V, scheduled tasks, the command line, the result cache and the file writer. A module with no settings says so.
+  - How the pages behave. List rows are queued and written by the page's Save, which sits in a bar pinned to the bottom of the window. Save and reload writes the configuration file. "Show advanced" is now Expert mode, which shows the plain schema form.
+  - Finding things. Modules declare a category (check, database, container, server, client, script, scheduling, tool) and have icons. Queries is renamed Checks, with tags and an icon per check, and the menu is regrouped. The dashboard graphs keep 30 minutes of history across page changes. The Linux real-time filters use the same editor as the Windows ones.
+  💽 New checks
+  ────────────────┬──────────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Check           │Platform                      │What it checks
+  ────────────────┼──────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_smart     │Windows, Linux                │Each drive's own verdict and early-warning attributes: reallocated, pending and uncorrectable sectors, wear, temperature. Needs an elevated agent. A drive it cannot read is UNKNOWN, not
+                  │                              │healthy.
+  ────────────────┼──────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_gpu       │Windows 10 1709 / Server 2019+│Load of the busiest engine and per engine type, and dedicated and shared memory, from the vendor-neutral GPU counters.
+  ────────────────┼──────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_smb_client│Windows 8 / Server 2012+      │Read and write latency, credit stalls and queue length for each remote share the host has open.
+  ────────────────┼──────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ReleaseNotesUrl: https://github.com/mickem/nscp/releases/tag/0.28.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nsclient.org/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,72 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SynthetifyLabs.OpenBot
+PackageVersion: 0.81.3
+PackageLocale: en-US
+Publisher: Norbert Bodziony
+PublisherUrl: https://openbot.run/
+PublisherSupportUrl: https://openbot.run/contact
+PrivacyUrl: https://openbot.run/privacy-policy
+Author: Synthetify Labs sp. z o.o.
+PackageName: OpenBot
+PackageUrl: https://openbot.run/
+License: PolyForm-Noncommercial-1.0.0
+LicenseUrl: https://github.com/nightly-labs/openbot/blob/HEAD/LICENSE
+Copyright: © 2026 Synthetify Labs, All rights reserved.
+ShortDescription: A free desktop app that runs AI agents as a team on your own computer
+Description: OpenBot is a local-first desktop workspace for persistent AI teammates. Run Codex, Claude, and Grok with dedicated workspaces, task queues, file sharing, browser control, and agent-to-agent collaboration, using the subscription plan you already pay for or your own model.
+Tags:
+- agent
+- ai
+- assistant
+- bot
+- chatbot
+- large-language-model
+- llm
+ReleaseNotes: |-
+  New
+  - A "Keep working" button on the line that shows that an agent stopped before the end of a request. It sends a message that tells the agent to go on from where it stopped. It also works on a joined server and in the web client.
+  - A server keeps a live connection to the OpenBot account service, so that members can soon see within seconds when the server goes offline. This connection does nothing until the account service turns on server presence.
+
+  Improved
+  - The server sends fewer updates to the iPhone Live Activity. A change that keeps the same item on the Live Activity, such as a new task of a working agent or a new count, shows at most each 30 seconds. Before, it showed after 5 seconds. A new question, approval, reply or failure, an agent that stops work, and the end of the Live Activity still show at once.
+  - The server list, your profile and your credits update on your other devices in about 1 second. The desktop app and the web client keep one connection open to the account service and ask for changes less often.
+  - The account service sends fewer reads to its main database at busy times. Sign-in checks, remote session starts and Signal home checks read a copy when the copy is new enough, so the service refuses fewer requests under load.
+  - The account service refreshes its saved host and session copies from a database replica when nothing changed since the last refresh, so its main database gets fewer reads.
+  - Agents keep working on long requests, such as a list of many items, while each turn makes progress. Before, an agent stopped after a few automatic continuations, and you had to tell it to go on. An agent now stops when 3 turns in a row make no progress, or after 30 automatic continuations.
+  - The finish check continues a request when the agent did fewer items than the request asked for, or when it asks whether to go on with work that you already asked for.
+  - A short reply style no longer makes agents do less work.
+  - Agents choose small details, such as a name or a file format, themselves and say what they chose. They ask you only when your answer changes the result. When an agent stops after some work to ask about such a detail, OpenBot tells it to choose and go on. When an agent is not sure how much to do, it does more of the work that you asked for, not less.
+  - The line that says an agent stopped with open steps in its plan now also shows when the agent gave an answer in its last turn.
+  - When you send a message after that line, the agent continues the open steps of the stopped plan automatically. Before, these steps did not start an automatic continuation.
+  - A reconnect to a joined server gets its Signal session ticket over the open account connection, with no separate request. Reconnects of the desktop app, the web client and the iPhone app need fewer requests. When the account service does not support it, the app uses the old request.
+  - After a Signal restart, a computer that receives Slack, Discord, Telegram, webhook or GitHub events connects again with no new request to the account service. When the Signal does not support it, or refuses the saved token, the app gets new route tickets as before.
+  - Each Signal home now accepts the webhooks, Slack events and Telegram updates of a host and sends them to the home that holds the host's connection. Before, only one Signal home accepted them, and the other homes answered "unavailable".
+  - The desktop app and the web app show a joined server as offline as soon as the account service reports that its host went offline, and try to connect less frequently until it comes back. When the host comes back online, the app connects again in less than 1 second. The server must also be on the new version, and the account service must turn on server presence, which is off now.
+  - A server can now keep its webhook, Slack and Telegram connection on its own Signal home, not only on the main Signal machine. A setting on the account service turns this on; it is off by default. Servers with Discord, GitHub or the Apple Watch relay, and older OpenBot versions, stay on the main Signal machine.
+
+  Fixed
+  - A Claude Code agent now recovers when Claude Code cannot find the saved session of a chat while a message starts. OpenBot starts a new session with the chat history and sends the message again. Before, each message failed with "No conversation found with session ID", also in WhatsApp and other chat-app conversations, and "New chat" did not help.
+  - On Windows, OpenBot freezes less in the first minutes after an update. Before, the check of each agent program version stopped the app until the program replied.
+  - Keep healthy providers and their loaded threads active when another provider exits or restarts.
+  - Stop OpenBot data backups from failing on Linux, and checkpoint SQLite cleanly during concurrent shutdowns and OS sign-out.
+  - Prevent Team API upload slot leaks, oversized binary upload allocations, abandoned browser-view sessions, and shared loopback rate-limit lockouts.
+  - Reduce SQLite size and speed up conversation search with dedicated mailbox idempotency storage, message search indexing, missing query indexes, bounded event/history retention, and full POSIX process-group cleanup for ACP agents.
+  - When Google locks the Gemini models of your plan until a reset time ("Individual quota reached"), an Antigravity agent now waits until that time and shows when the limit resets, or moves to its backup model. Before, each new message started again and failed with the same error, and the error told you to choose another Gemini model, which had the same limit.
+  - On Windows, OpenBot freezes less when it checks the agent programs. Before, the version check of each agent program, also of a program that starts from a .cmd file, stopped the app for a short time.
+  - On the desktop app joined to a server, an agent chat no longer stops updating after some prompts. Before, new answers then showed above your last messages, and only a restart of the app showed the chat in the correct order again.
+  - The account service now records why Apple refuses an iPhone push: the status, the Apple reason, the push type and the age of the sign-in token. It records no device token and no key.
+  - When many computers and apps connect to Signal at the same time, such as after a Signal restart, each connection is now fast. Before, each connection became slower as the number of connected devices increased, so a reconnect after a restart could take a long time.
+  - A hosted server now installs a waiting update when its agent setup did not finish after a full day. Before, a server whose agents never started stayed offline until support restarted it.
+  - Make chat streaming faster: the message search index now adds a message when it is complete, not at each streamed part.
+  - The alert for a failed subagent no longer goes missing when the agent's turn ends at the same time.
+  - On Windows, OpenBot freezes less when it stops an agent program or finds an agent program on the computer. Before, each of these short steps stopped the app for a short time.
+  - On Windows, OpenBot freezes less when an agent starts and when you sign in to a provider. Before, the start of each agent program stopped the app for a short time.
+  - A hosted server now restarts by itself once when its agents did not start 15 minutes after the server started, so it does not stay unreachable for days.
+  - On Windows, OpenBot freezes less when Codex or a local MCP server of an agent starts. Before, each start stopped the app for a short time.
+  - Keep chats and connected chat apps on line while a Signal server updates under load. Before, a busy new Signal process could lose its link to the old one, and some hosts and clients had to connect again.
+ReleaseNotesUrl: https://openbot.run/changelog#v0-81-3
+PurchaseUrl: https://openbot.run/pricing
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
