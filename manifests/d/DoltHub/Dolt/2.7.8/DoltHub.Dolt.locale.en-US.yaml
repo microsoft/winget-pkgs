@@ -1,0 +1,134 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DoltHub.Dolt
+PackageVersion: 2.7.8
+PackageLocale: en-US
+Publisher: DoltHub
+PublisherUrl: https://github.com/dolthub/dolt
+PublisherSupportUrl: https://github.com/dolthub/dolt/issues
+Author: DoltHub
+PackageName: Dolt
+PackageUrl: https://www.dolthub.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/dolthub/dolt/blob/HEAD/LICENSE
+CopyrightUrl: https://raw.githubusercontent.com/dolthub/dolt/master/LICENSE
+ShortDescription: Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+Description: |-
+  Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+  Connect to Dolt just like any MySQL database to run queries or update the data using SQL commands.
+  Use the command line interface to import CSV files, commit your changes, push them to a remote, or merge your teammate's changes.
+Moniker: dolt
+Tags:
+- cli
+- data
+- git-for-data
+- versioning
+ReleaseNotes: |-
+  Merged PRs
+
+  dolt
+  - 12698: Fix dolt_merge panic when flags are given without a branch name
+    - Fixes #12668: CALL DOLT_MERGE('-m', 'msg') panicked with index out of range because the missing-branch check looked at the raw arguments rather than the parsed positional arguments. It now returns error: Please specify a branch to merge.
+  - 12694: Remove dolt assist command
+    Removes the hidden dolt assist command.
+  - 12691: Test filtered index statistics across Dolt branches
+    Add a regression test for the branch-qualified index statistics fix in go-mysql-server#4241, now included on main.
+    The test queries a populated feature branch from an empty main session and checks the result and merge join. Changing the SKU predicate from an in-range value to an out-of-range value changes the selected index, demonstrating that the optimizer uses the feature branch’s histogram.
+  - 12689: cluster: Start each commit hook once when a database is created before replication starts
+    A database created before RunCommitHooks, like the default database Doltgres creates during engine initialization, had its hook started both on creation and by RunCommitHooks, so two threads replicated it to the same standby. Hooks registered before RunCommitHooks are now left for it to start.
+  - 12655: Roll back transactions that commit to a deleted branch
+    Writing a branch's working set now requires the branch to exist, so a commit can no longer report success while orphaning its changes. A session that deletes a branch drops its own state for it.
+  - 12654: Read other sessions' active heads under their session lock
+    Fixes the concurrent map access crash in dolt_branch('-d') and dolt_branch_activity (#12264), and dolt_branch_activity failing for every session once any session's checked out branch is deleted.
+  - 12650: jwtauth: Bound MultiJWKS fetches with a timeout and return from GetKey as soon as any peer serves the key.
+    Fixes #12633.
+  - 12640: Make dolt_log('--all') match git log --all
+    - Fixes #12157: dolt_log('--all') ignored --all and returned only HEAD's history. It now walks HEAD and every ref that points to a commit (local and remote tracking branches, tags, workspaces), like git log --all, and works with revision ranges, --not and --tables.
+  - 12573: Fewer requests when opening a blobstore remote
+    - Opening an archive on a blobstore remote read its footer and then its index. Both now come from a single suffix read sized from the manifest's chunk count, with a second read only when the archive's metadata is unusually large.
+    - S3, OCI and git remotes now write new table files as archives and look for the archive first when opening, so most opens no longer start with a failed lookup.
+    - Suffix ranges longer than a blob now return the whole blob in every blobstore, as HTTP does; the in-memory blobstore panicked and the git blobstore errored.
+    - Limit the number of parallel requests (surge in issue is what throttled them)
+    - Buffers used to read archive indexes and metadata from a remote are now taken from the memory quota and released once decoded.
+      GETs for a fresh clone of an s3:// remote (MinIO behind a counting proxy):
+      | Remote | before #12563 | main | this PR | this PR vs main |
+      |---|---|---|---|---|
+      | 157 archives + 157 table files (shaped like the remote in #12558) | 1,415 | 944 | 787 | -17% |
+      | 314 archives (what new pushes produce with this PR) | 2,200 | 1,258 | 630 | -50% |
+      Fixes: #12558
+      Fixes: #12570
+  - 12547: dolt_status: match dolt_ignore patterns per schema
+    dolt_status and dolt_status_ignored matched ignore patterns against the schema-qualified name and only read the default schema's patterns, so ignored tables in Doltgres showed up in dolt_status. Each new table is now matched against its own schema's patterns. Doltgres test updates: dolthub/doltgresql#3906. Takes over #12446.
+  - 12540: Apply UCA ignorable character rules to Dolt indexes
+    Dolt storage and index comparisons now skip ignorable characters like zero-width spaces, joiners, and control characters in Unicode Collation Algorithm (UCA) collations such as utf8mb4_unicode_ci and utf8mb4_0900_ai_ci. This keeps index lookups, range scans, and UNIQUE constraints consistent with query execution.
+    -- 0x62E2808B6F62 is 'b' + zero-width space + 'ob'
+    CREATE TABLE t (id INT PRIMARY KEY, v VARCHAR(64) COLLATE utf8mb4_unicode_ci, UNIQUE KEY (v));
+    INSERT INTO t VALUES (1, 'bob');
+    INSERT INTO t VALUES (2, CAST(0x62E2808B6F62 AS CHAR));
+    -- ERROR: Duplicate entry 'bob' for key 't.v'
+    Strings indexed under PAD SPACE UCA collations also treat trailing spaces followed by ignorable characters as insignificant during lookups. NO PAD UCA 9.0.0, non-UCA, and binary indexes are unchanged.
+    > [!NOTE]
+    > Existing UCA indexes that contain ignorable characters or trailing spaces in PAD SPACE collations need to be rebuilt.
+    >
+    > ALTER TABLE t DROP INDEX v, ADD UNIQUE INDEX v (v);
+    Blocked by dolthub/go-mysql-server#4180
+    Fixes #12342
+    Closes #12702
+
+  go-mysql-server
+  - 4241: Use the resolved database for filtered index statistics
+    Filtered index costing used the underlying table’s database name to request statistics. In Dolt, that can discard an explicit branch qualifier and cost a populated branch using statistics from the session’s empty branch.
+    Request statistics using the database from the resolved table node. Match the returned index statistics under either database name, and reuse the resolved table’s row estimate when an index histogram is missing.
+  - 4240: Require SUPER to name another account as an event's DEFINER
+    CREATE EVENT and ALTER EVENT accepted any DEFINER, and the scheduler runs events as their definer, so any account with EVENT on a database could run SQL as root. They now fail with ER_SPECIFIC_ACCESS_DENIED_ERROR unless the definer is the current user or the caller has SUPER, as in MySQL.
+  - 4239: sql/rowexec: Fix secure_file_priv check admitting sibling paths with the same name prefix.
+    sql/rowexec: Fix secure_file_priv check admitting sibling paths with the same name prefix.
+  - 4232: Return a signed result from TIME_TO_SEC
+    Fixes: #12609
+  - 4223: Allow calling external procedures when the current database doesn't resolve
+    An integrator's procedure can be what repairs the current database, like Dolt's dolt_checkout() after the session's checked out branch is deleted.
+  - 4218: Support registering computed global status variables
+    Add AddStatusVariables so engines can register status variables during initialization. A global variable can supply a getter that SHOW GLOBAL STATUS evaluates on each query.
+  - 4216: Allow integrator IN subquery expressions to be unnested into semi joins
+    Allows integrator IN subquery expressions to be unnested into semi joins, and fixes keyless update joins with duplicate rows.
+    Companion PR: dolthub/doltgresql#3951
+    Fixes dolthub/doltgresql#3863
+  - 4214: Return NULL for invalid FROM_BASE64 input and ignore whitespace
+    FROM_BASE64() now returns NULL instead of an error for invalid base64 inputs and is marked nullable, so IS NULL filters and CREATE TABLE ... AS SELECT produce nullable columns even over NOT NULL inputs.
+    SELECT FROM_BASE64('!!!!'), FROM_BASE64('YQ'), FROM_BASE64('YQ==='), FROM_BASE64('YQ==YQ==');
+    -- NULL, NULL, NULL, NULL
+    Whitespace bytes (space, tab, LF, CR, vertical tab, form feed, and Latin-1 0xA0) are stripped before decoding, so whitespace anywhere in the input is ignored.
+    SELECT FROM_BASE64(' YQ=='), FROM_BASE64('   ');
+    -- 'a', ''
+    Non-UTF-8 binary values now return NULL instead of failing UTF-8 conversion with invalid type: string. ENUM, SET, numeric, and multi-byte character set inputs convert to their ASCII-compatible byte representation before decoding.
+    SELECT FROM_BASE64(x'ff'), FROM_BASE64(_utf16 0x00a000590051003d003d);
+    -- NULL, 'a'
+    > [!NOTE]
+    > RangeMap.Encode now bounds rune lookups against len(str) so unencodable trailing characters return (nil, false) safely when fewer bytes remain than the longest mapping.
+    > Fixes #12606
+  - 4213: Return an error when ALTER TABLE changes whether a column is virtual
+    Fixes #12268. Changing a column between VIRTUAL and non-VIRTUAL now returns MySQL's error 3106 instead of corrupting data, and changing a plain column to STORED now recomputes its values.
+  - 4212: Add left outer merge join test with a residual filter
+    Adds a test for left outer merge joins with a single right match per key and a residual filter.
+    Companion PRs: #12632 dolthub/doltgresql#3944
+    Fixes dolthub/doltgresql#3939
+  - 4211: Truncate CAST/CONVERT to CHAR(n) and BINARY(n) for string literals
+    Fixes truncation of CAST(x AS CHAR(n)) and BINARY(n) when the input already has the conversion's type.
+    Fixes #12624
+  - 4210: Support SUBSTRING(str FROM pos) without FOR
+    Supports SUBSTRING(str FROM pos) and SUBSTR(str FROM pos) without FOR.
+    Companion PR: dolthub/vitess#515
+    Fixes #12623
+  - 4197: Don't use correlated subqueries as join keys on the wrong side
+    - #12551: a correlated subquery in a join filter could be chosen as a hash (or range) join key for the side that doesn't provide its outer columns, so it was evaluated against the wrong row. Depending on the row layout this gave unable to find field with index N in row of M columns or silently wrong results. satisfiesScalarRefs now requires a subquery's correlated columns to come from the side it is assigned to.
+  - 4191: Preserve SET values when modifying columns with ALTER TABLE
+    ALTER TABLE MODIFY on a SET column now re-encodes stored bitmasks by member name when members are reordered, inserted before existing members, removed, or given a new collation. Unchanged and append-only SET definitions continue to skip rewriting the table.
+    CREATE TABLE t (id INT PRIMARY KEY, s SET('a','b','c'));
+    INSERT INTO t VALUES (1, 'a'), (2, 'a,c');
+    ALTER TABLE t MODIFY s SET('c','b','a');
+    SELECT id, s FROM t ORDER BY id;
+    -- (1, 'a'), (2, 'c,a')
+ReleaseNotesUrl: https://github.com/dolthub/dolt/releases/tag/v2.7.8
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
