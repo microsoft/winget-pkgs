@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: lei-ctyh.MacroHardTodo
-PackageVersion: 0.2.1
+PackageVersion: 0.2.2
 PackageLocale: zh-CN
 ShortDescription: 本地优先的桌面待办应用，任务、附件与设置全部保存在本机磁盘。
 Description: |-
@@ -34,12 +34,8 @@ Tags:
 - 本地优先
 - 生产力
 ReleaseNotes: |-
-  Android 正式包启动崩溃修复、AI Agent Bridge npm 一键接入与全端双语演示素材更新。
+  Windows 桌面端启动稳定性热修复。
   Fixed
-  - Android 正式包 R8 启动崩溃：新增 Expo Config Plugin（apps/mobile/plugins/withAndroidProguardRules.js），在 expo prebuild --clean 时自动向 proguard-rules.pro 写入 RoomDatabase、WorkDatabase_Impl、ListenableWorker 与 androidx.startup.Initializer 的 keep 规则，修复 Android Release 包在 R8 full mode 下因 NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init> 导致启动即闪退的问题。
-  - 移动端后台任务模块容错：为 apps/mobile/src/sync/backgroundSync.ts 增加原生 ExpoTaskManager 模块缺失兜底，保证在 Expo Go 或旧版开发包中前台功能与同步依然正常可用。
-  Changed
-  - AI Agent Bridge 发布为独立 npm 包（macrohard-todo-mcp）：apps/agent-bridge 更名为 macrohard-todo-mcp 并配置为零运行时依赖的公开 npm 包（同时提供 macrohard-todo-mcp、todo-mcp 与 todo 命令）；应用内「AI Agent 接入」弹窗与 docs/ai-agent-bridge.md 默认引导升级为 npx -y macrohard-todo-mcp 免源码构建一行接入；Release CI 新增可选 publish-npm 任务（配置 NPM_TOKEN 时随 v* tag 自动发包）。
-  - 双语 README 与全端视觉素材：补齐桌面端（含原创矢量壁纸、14 套主题面板与 npx MCP 弹窗）与移动端（我的一天、任务详情、深色计划内）中英文高清截图及核心交互演示 GIF。
+  - 桌面端全局快捷键冲突导致启动闪退：修复 Windows 11 等环境下，当 Ctrl+Alt+T 已被其他软件（如 QQ 等）占用时，apps/desktop/src-tauri/src/lib.rs 在 .setup() 中注册全局热键失败触发 panic 导致主窗口闪一下即退出的问题；同时为系统托盘初始化增加非致命降级（无托盘时关闭窗口直接退出，避免无法唤回），并新增 %APPDATA%\com.macrohardtodo.app\startup.log 启动日志与 panic 落盘以便排查现场问题。
 ManifestType: locale
 ManifestVersion: 1.28.0
