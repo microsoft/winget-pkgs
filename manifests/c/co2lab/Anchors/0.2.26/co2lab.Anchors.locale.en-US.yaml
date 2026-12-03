@@ -1,0 +1,46 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.26
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.26
+  - The code's objects and calls are confronted with the contract they mark. Code now marks its contract parts with annotations in comments, using the contract's own names. Anchors reads no syntax of the language: the count and the close bound each object twice. The annotations are:
+    - @schema: <Name> properties=<N> opens an object that is a schema. @property: <name> marks each property it binds, and @schema-end: <Name> closes it.
+    - @operationId: <id> marks a handler that serves an operation.
+    - @operationId: <id>@<version> marks a call that consumes an operation at that version.
+    Two new gates confront these marks:
+    - schema-bound checks that three counts agree: the declared count, the marks inside the block and the schema's properties in the contract. Every name must exist in the contract. An object that binds only a subset says partial and is confronted on its names alone.
+    - operation-implemented checks that each operation of a contract has exactly one handler, and that every @operationId names an operation that exists.
+    A selector's fields: gives a schema's properties. A file's marks become its contract uses, and the file references the artifact that holds them, so a change to the contract reaches the code bound to it. (CNMRC-B01, CNMRC-B02, SCBNS-B01–B04, SCBNS-E01, GRBLG-B35)
+  - Every change of the contract carries its version jump, and every client its version. Each operation and schema of a contract has its own version. The rule is stricter than semver:
+    - a patch when only the handler changed;
+    - a minor for any change of the payload;
+    - a major whenever the author judges it a reformulation.
+    contract-version-bumped confronts the contract with itself at the base: HEAD for a commit, and the merge base of the pull request's base in CI. A change of payload, whether the item's own or that of a schema an operation carries, needs a minor or a major. A patch may not change the payload. A handler whose code changed with no jump needs a patch. A version may not go down.
+    client-version-current confronts each call that declares the version it accepts with the operation's version. A version the contract still serves (x-anchors-serves) passes, and the report says so. Any other version diverges, and the report names both. (CNVRC-B01–B04, CNVRC-E01)
+  Changelog
+  - 723c52b docs(release): v0.2.26 notes
+  - ca676e5 feat(gate): every change of the contract carries its version jump, and every client its version
+  - 8b3fd67 feat(gate): the code's objects and calls are confronted with the contract they mark
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.26
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
