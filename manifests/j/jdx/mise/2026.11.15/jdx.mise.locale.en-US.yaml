@@ -1,0 +1,102 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.mise
+PackageVersion: 2026.11.15
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/jdx/mise
+Author: jdx
+PackageName: mise-en-place
+PackageUrl: https://mise.en.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+ShortDescription: Your dev env, already prepped.
+Description: Your dev env, already prepped. One tool to manage languages, env vars, and tasks per project, reproducibly.
+Moniker: mise
+Tags:
+- cli
+- dev-tool
+- env
+- environment
+- task
+ReleaseNotes: |-
+  - Trust and untrusted input: project config, .miserc.toml, mise.lock, env files, templates, shell output and vfox plugins now have tighter limits on what they can do before you trust a project, and also in safe and paranoid mode. A command you type yourself now records trust for you.
+  - Download verification: checksums, signatures and attestations now have to match the exact release being installed. Credentials only go to the servers they were set up for and stay out of mise.lock, caches and logs.
+  - Bootstrap and dotfiles: new [bootstrap.settings.git], [bootstrap.macos.launchd.daemons], {{ bootstrap.host }} and macos-app cask support, plus many Homebrew/cask and dotfiles history fixes.
+
+  Breaking Changes
+
+  - The ubi: backend is removed for security reasons. A config that still names ubi: fails to install and points you to the replacement. Switch to github: (or gitlab:), run mise install, then regenerate lock entries with mise lock. #16167
+    # before
+    "ubi:BurntSushi/ripgrep" = { version = "latest", exe = "rg" }
+    # after
+    "github:BurntSushi/ripgrep" = "latest"
+    The ubi page shows how each option maps: exe usually becomes nothing, or filter_bins/bin; provider = "gitlab" becomes the gitlab: prefix; extract_all is dropped; tag_regex has no exact equivalent.
+  - New lockfiles use format revision 5, which older mise releases can't read. Existing lockfiles keep their revision until you run mise lock --upgrade. npm: tarball tools are now versioned by their full SHA-256, so run mise up for any locked with the old 16-digit version. #16084
+  - Trust changes: relative trusted_config_paths entries are ignored; use absolute or ~/ paths. A project mise.toml that is a symlink to a shared file needs mise trust in the project. Paranoid mode refuses linked project config. #16097
+  - Project virtualenvs (the virtualenv option, python.uv_venv_auto, and the pipenv/poetry plugins) are activated only once that project directory is trusted, and never in safe mode. #16072, #16094
+  - Untrusted versions and lockfiles: ref: and rev: versions need trust. A pypi: version that looks like a path fails. npm:/pypi: URLs on self-hosted hosts need trust. #16092, #16084
+  - Fail-closed verification:
+    - A github:/gitlab:/forgejo: install fails when no checksum list it can read names the asset. Pin the asset with the checksum option if you need to install anyway. #16078
+    - mise lock in generate mode fails when an aqua recipe's checksum file can't be read #16071, or when node's SHASUMS256.txt signature doesn't verify #16088. For such mirrors, use lockfile_mode = "merge" or node.gpg_verify = false.
+  - Safe mode: packslip trust = "vendor" only counts when global config sets it #16085. Project http: expressions and [oci] sections are refused or skipped #16090.
+  - Env file globs now follow shell rules: * stays in one directory, and only ** descends into subdirectories. A template or $VAR may only name the directory part of a glob. #16090
+  - Config limits: a config, or the configs together, may request at most 1000 tool versions. Raise the limit with tool_request_limit in global config, or set it to 0 to remove it. #16082
+  - vfox: hook-env no longer installs a missing plugin; run mise install. A plugin's require now loads only from the plugin's own directory. #16093
+  - Running as root: mise refuses a Homebrew prefix owned by another user #16076. It no longer turns off Git's safe.directory check for [bootstrap.repos] and git dotfile manifests; add the path with git config --global --add safe.directory <path> if you trust it #16089.
+  - go: backend: tool names must be valid Go package paths. go is found only in absolute PATH entries. #16081, #16190
+
+  Added
+
+  - mise trust --worktrees trusts a config's path in every checkout of its git repository, including worktrees created later. This lets worktrees of a bare repository share trust. mise trust --untrust --worktrees removes the grant, and paranoid mode refuses the flag. #16155
+  - node option for npm: tools, which pins the Node a tool's executables run on, whatever node the project puts on PATH. It needs the default embedded aube installer and isn't supported in locked mode yet. #16149
+    [tools]
+    "npm:@earendil-works/pi-coding-agent" = { version = "0.86.1", node = "26" }
+  - mise exec --allow-connect-port=<port> (Linux 6.7+, can be repeated) allows outbound TCP to the listed destination ports and blocks other ports and non-TCP sockets. An allowed port is reachable on any IP address. #16183
+  - Best-effort FreeBSD x86_64 release binaries (freebsd-x64, FreeBSD 13+). They are cross-compiled and never run in CI. Download them from GitHub Releases; mise self-update and SSH remote bootstrap can use them too. #16152
+  - [bootstrap.settings.git] sets individual keys in your global Git config, writing only the keys that differ. It is not experimental. Preview it with mise bootstrap settings apply git --dry-run. #16197
+    [bootstrap.settings.git]
+    init.defaultBranch = "main"
+    pull.rebase = true
+    [bootstrap.settings.git.url."git@github.com:"]
+    insteadOf = "https://github.com/"
+  - [bootstrap.macos.launchd.daemons] declares system LaunchDaemons. It takes the same keys as agents, plus user, group and requires_paths. Manage them with mise bootstrap macos launchd-daemons apply|status. #16211
+  - {{ bootstrap.host }} in bootstrap templates holds the inventory entry for the host being bootstrapped (name, user, tags, remote, ...). A new vars table on [bootstrap.remote] and on each host lets one config differ per host. #16216
+  - macos-app entries can name an official Homebrew cask ("macos-app:figma" = { cask = "figma" }). mise installs only the app bundle, checks it against the cask's checksum, and needs no brew or Homebrew prefix. This helps accounts that don't own the prefix. #16161
+  - [history] git_name sets the author name of dotfiles history commits. It supports {hostname}, so a shared history shows which machine made each commit. #16166
+  - Registry: lean (Lean 4 with Lake, alias lean4) #16178, recyclarr #16182, and kotlin-lsp #16146.
+
+  Changed
+
+  - A mise command you type on a terminal now trusts the project's config instead of prompting. mise prints a one-time notice with an undo command. Shell activation, shims, completion, scripts without a terminal, safe mode, and paranoid mode with the config category still prompt or refuse as before. On Unix, mise still prompts when you don't own the project's config files. #16096
+  - mise no longer reports installs to mise-versions. use_versions_host_track is still accepted but does nothing. A new FAQ entry, Does mise phone home?, lists the requests mise still makes. #16119
+  - The command wrapper directory now comes first on PATH for mise x, tasks, mise env and shims. Child processes now use wrappers even when the real binary sits in a directory listed earlier, such as ~/.cargo/bin. #16070
+  - The dotfiles watcher writes fewer checkpoints. Repeated autosaves of the same files within five minutes now fold into one unsynced checkpoint, and files changed together are saved in one checkpoint. #16169
+  - mise dot pull skips empty history checkpoints, and its apply and merge commits now name the files they changed. #16163
+  - Dotfiles history now skips directories marked with a valid CACHEDIR.TAG. mise warns when a save reads 1,000 or more files from node_modules, and refuses an untracked mise dot pull --keep-local/--take-remote path right away. #16143
+  - Large mise.lock files load faster. mise now caches the parsed entries instead of the TOML table, which cuts about 5% of the work in hook-env, env and ls. #16095
+
+  Fixed
+
+  - Installs and locking
+    - Install output from parallel builds no longer prints over an open confirmation prompt. #16134
+    - mise install --dry-run can now preview pipx/uv tools before their Python and installer are installed. #16176
+    - Packslip and bun retry a failing GitHub browser download only once, then fall back to the API asset URL. #16177
+    - Staged downloads in invocation-downloads no longer leak when mise execs or is killed, and leftovers from killed processes are cleaned up. #16151
+    - On Windows, the download cache keeps every pinned URL when downloads finish at the same time. #16144
+    - A tool whose explicit backend no longer resolves now reports that backend instead of quietly using another backend with the same short name. #16179
+  - Lockfiles
+    - Remote task files no longer make mise install and mise lock fail on Windows. #16132
+    - Locked mode can add a per-tool Python, and mise lock <tool> keeps the Pythons other tools select. #16138
+    - Conda tools declared only by a task now install from mise.lock together with their locked dependencies. #16154
+    - Every pin a lock update carries over from mise.lock is checked against the artifact before it is written. If the check fails, mise.lock is left unchanged. #16192
+  - Tools and backends
+    - Bun: a leading v in .bun-version or in a tool version no longer builds a broken download URL. #16130
+    - Ruby: trusted project config can set ruby.apply_patches again. #16131 mise also finds precompiled build revisions beyond the first page of releases. #16200
+ReleaseNotesUrl: https://github.com/jdx/mise/releases/tag/v2026.11.15
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
