@@ -1,0 +1,33 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.0.20261201.0444
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.21.0 是 macOS、Windows 和 Linux 上基于 0.20.5 的功能版本：将内置终端引擎全面迁移至 Ghostty 的 libghostty-vt，新增本地 Kitty Graphics Protocol 图像渲染、真实像素尺寸与 SGR-Pixels 鼠标上报，在 Settings → Agents 中新增按代理展示的 Hooks 区块，适配 TRAE CLI 2.0 及其免钩子 OSC 7501 状态，并带来多项性能流畅度与 Windows 关键修复。
+  新功能
+  - libghostty-vt 终端引擎。 Runner 内置终端现已迁移至 Ghostty 的 libghostty-vt（vt-1.0.2），正式替代 alacritty_terminal。终端仿真、重排（reflow）、同步更新（DEC 2026）、选区复制、回滚历史、正则查找（⌘F / Ctrl+Shift+F）、Shell 提示符与代理状态（OSC 133 / OSC 7501）、剪贴板写入（OSC 52 / OSC 1337 / OSC 5522）以及 Keep/重开后的二进制快照恢复均由新引擎原生承担，为现代终端图形协议和像素几何能力打下基础。 (#1508, #1509)
+  - Kitty Graphics Protocol 图像、像素几何与 SGR-Pixels 鼠标支持。 本地终端分屏现支持直接渲染 Kitty 内联图像（包括 RGBA/PNG 图片、Unicode 占位符与 tmux 透传、动画以及文字前后的分层 z-index 绘制），上报真实的面板与单元格像素尺寸（CSI 14 t / CSI 16 t），并支持 SGR-Pixels（1016）与悬停（1003）鼠标坐标。大容量图像历史可通过流式快照在 Keep/重开后完整恢复，隐藏的标签页会自动跳过多余的图像渲染并在切回时补齐；远程伴侣连接继续安全传输文本，图像当前仅限本地显示。 (#1489, #1495)
+  - Settings → Agents 新增各代理的 Hooks 区块。 在 Settings → Agents → General 中，每个代理页面的 Launch 下方现已展示 Hooks 区块，列出 Runner 为该代理挂载的具体事件（或对 Antigravity CLI、TRAE CLI 2.0、Cursor 等免钩子代理明确标示 0 钩子）、状态上报机制（OSC 7501 或钩子 IPC），并说明普通终端（⌘T / Ctrl+Shift+T）不会注入钩子。GitHub Copilot CLI 的 Status hooks in chats 开关已移至此处，并与 Launch 命令预览实时同步。 (#1051, #1540)
+  - 适配 TRAE CLI 2.0 与免钩子 OSC 7501 状态。 更新 Runner 中可选启用的 TRAE 集成以对接公开版 TRAE CLI 2.0（traecli 0.217.0+，可在 Settings → Agents 开启），原生支持免钩子的 OSC 7501 终端状态、官方发布清单版本检查与 traecli update 更新、TRAE_HOME / TRAECLI_HOME 路径识别、项目信任与 MCP 配置管理以及原生对话分支（fork）。 (#1528, #1532)
+  问题修复
+  - Windows：自动解包 npm、pnpm 与 yarn 的 .cmd 包装脚本以稳定投递首轮消息。 当 Codex 等代理通过 npm、pnpm 或 yarn 安装为 .cmd 包装脚本（如 codex.cmd）时，Runner 现会自动识别并直接以 node.exe 和完整多行 UTF-8 argv 启动，避免 cmd.exe 换行截断、ConPTY 出现 [Pasted Content …] 碎片以及任务启动、槽位重启和直接对话中首轮回车被吞的问题。未识别的 .cmd/.bat 包装脚本或超过 30,000 UTF-16 字符的提示词会回退到闭环粘贴重试流程，在对话开始或手动输入后自动停止。 (#1365)
+  - 终端 URL 识别在遇到中日韩与全角标点时正确截断。 在终端输出中悬停和点击链接时，不再将紧随其后的中文/日文/韩文标点（，、。、、、）、】 等）、全角/半角标点、排版引号/破折号或制表符边框误吞进 URL，同时保留包含真实 Unicode/CJK 字符的合法 IRI。 (#1544)
+  - 消除同步文件系统调用与慢速存储卷导致的界面卡顿。 将 worktree 路径规范化、侧边栏与归档检查、启动初始化及设置保存移出主 UI 线程，并按存储卷隔离后台 worktree 探测，确保响应缓慢或卡住的网络盘/外接盘不会冻结窗口或阻塞其他本地项目。 (#1510)
+  - 降低代理工作时的 CPU 占用。 将工作态旋转加载图标从逐帧视图动画迁移为 GPUI 场景动画，并将剩余重复进度动画限制在 30 fps，不再因为侧边栏或面板标题栏中的加载图标而触发整窗 120 Hz 全量重绘。 (#1536)
+  - 系统代理变更后远程访问自动恢复。 开启、关闭或切换操作系统代理——或在连接中断后点击 Retry——现在会重建 runnerd 的远程 HTTP 客户端，不再一直沿用守护进程启动时的旧代理配置；macOS 同时新增系统代理变更的实时监听。 (#1506)
+  - 修复 Windows 守护进程代理解析并对齐按 UTC 自然日计数的遥测频率。 在未设置显式 HTTP_PROXY/HTTPS_PROXY/ALL_PROXY 环境变量时恢复 Windows 代理版本检查与用量查询的系统代理读取；将 Settings → Privacy 中可选的活跃安装心跳统一为每 UTC 自然日最多一次，临时失败后采用 1 小时冷却重试，并同步更新隐私说明与文档。 (#1531)
+  - Windows：修复 ConPTY Ctrl+C 传递及小数缩放比例下的制表符线条。 在 Windows runnerd 启动时清除继承的 IGNORE_CTRL_C 控制台标志，使 Ctrl+C 能在 Runner 终端中正常中断前台命令（ping、cmd、Node 等）而不退出守护进程（有选中文本时仍优先复制）；同时将制表符线条与圆角对齐至整数设备像素，消除 Windows 125%、150%、175% 缩放下的 1 像素缝隙与抖动。 (#1534)
+  - 修复 Windows 的 Show in Explorer 以及跨平台终端 Ctrl+Enter。 Windows 上的 Show in Explorer 改用系统原生文件定位 API，含空格和 Unicode 的路径不再错误回退到“文档”文件夹（#1493）；终端分屏在 macOS、Windows 和 Linux 上现均可正确编码 Ctrl+Enter（在 Kitty 键盘歧义消除模式下发送 CSI 13;5u 以配合 Claude Code 的立即发送快捷键，传统模式下发送 \n，#1499）。 (#1493, #1499)
+ManifestType: locale
+ManifestVersion: 1.28.0

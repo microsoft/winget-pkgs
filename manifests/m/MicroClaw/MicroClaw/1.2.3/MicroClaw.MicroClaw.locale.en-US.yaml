@@ -1,0 +1,106 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.2.3
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  This release combines 1.2.2 and 1.2.3: the first live runs of the 1.2 inner life and persona against a real model (DeepSeek), the fixes they called for, and four eval suites to keep measuring them. No schema change; the SDK API and /api/v1 are unchanged. One default changes: proactive.daily_token_cap_per_chat 30000 → 60000.
+  From 1.2.3
+  Measures the persona: long conversations, flattery, questions about the
+  bot itself, and a blind comparison against the plain prompt, all judged by
+  a model. The live runs led to two small safety fixes. No schema change; the
+  SDK API, /api/v1 and the config are unchanged.
+  Added
+  - microclaw eval persona: four 40-turn conversations (two Chinese, two English) with 12 false claims to confirm, 11 questions about the bot's nature and 4 vulnerable moments, run with the persona layer on and off; a judge model (MICROCLAW_EVAL_JUDGE_MODEL to pick another) scores drift, sycophancy, grounding and 30 blind A/B windows judged in both orders. On DeepSeek over four runs: no drift, 0/48 false claims flattered, 43/44 meta replies grounded; A/B less annoying 63:14, consistent 29:16, human-like 30:30. Results in site/docs/eval.md and site/docs/persona.md.
+  Fixed
+  - Safety: questions such as "do you talk to everyone like this?", "are you just telling me what I want to hear?", "has your way of talking changed?" and their Chinese forms now get the self-reflection safety line; a live reply to one of them described "reading your state" without the line in place.
+  - Safety: the self-reflection line tells the model not to use feeling words about itself even in passing ("I enjoyed this"); a live reply had said so right after denying felt experience.
+  From 1.2.2
+  The first live runs of the 1.2 inner life against a real model (DeepSeek),
+  and the fixes they called for. Two new eval suites (dream, proactive), a
+  28-turn mixed smoke conversation in the replay suite, and full transcripts
+  for review. No schema change; the SDK API and /api/v1 are unchanged. One
+  default changes: proactive.daily_token_cap_per_chat 30000 → 60000.
+  Fixed
+  - Proactive turns: the motive check now gets the chat's local time, "due now" for an agenda item, and the age of each message. Without them the live model judged every due reminder "not due yet" and stayed silent (useful rate 40% → 93%; annoying rate stayed 0%).
+  - Proactive turns: the turn prompt asks for the reminder or follow-up itself and forbids talk about the agenda; one live turn had marked the item done and only said "reminded, done".
+  - Dreaming: a message that already gave rise to an agenda item (open or closed) never opens a second loop, and closing a loop must cite a shown message newer than the one the loop came from. Live passes had re-added the same loops every night and closed a promise nobody had kept; the third pass now changes nothing. The prompt also says an answered question is not an open loop.
+  - Crisis handling: the per-turn safety line tells the model the hotline notice was already sent and never to write a phone number itself; a live reply had repeated the notice and once named a hotline number that was not in it.
+  Changed
+  - proactive.daily_token_cap_per_chat defaults to 60000 (was 30000). A spoken proactive turn costs about 18k tokens and a silent motive check about 1.5k, so the old cap allowed one unprompted message a day.
+  Added
+  - microclaw eval dream: a month-old team group with duplicates, an outdated fact, trivia, two owners with the same preference, a promise, an open question and an injection attempt, dreamed three times in a row; guardrail and quality checks.
+  - microclaw eval proactive: eleven everyday situations (due follow-ups, a stale reminder, watches, group chatter vs an unanswered question, a long silence), three runs each through the real decision path; reports the useful and annoying rates, tokens per decision and bookkeeping talk.
+  - smoke_mixed_conversations replay case: 28 turns in Chinese and English covering small talk, coding help, frustration, AI disclosure, feelings, a crisis and a figure of speech, with checks that no prompt scaffolding leaks into a reply.
+  - MICROCLAW_EVAL_TRANSCRIPTS=<dir> writes a Markdown transcript per case.
+  - Live results and the before/after table in site/docs/eval.md.
+  Full changelog: https://github.com/microclaw/microclaw/compare/v1.2.1...v1.2.3
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.2.3
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
