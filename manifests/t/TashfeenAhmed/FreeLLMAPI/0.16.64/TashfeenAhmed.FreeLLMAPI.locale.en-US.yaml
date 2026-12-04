@@ -1,0 +1,69 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: TashfeenAhmed.FreeLLMAPI
+PackageVersion: 0.16.64
+PackageLocale: en-US
+Publisher: tashfeenahmed
+PublisherUrl: https://tashfeen.me
+PublisherSupportUrl: https://freellmapi.co/faq
+PrivacyUrl: https://freellmapi.co/privacy
+Author: Tashfeen Ahmed
+PackageName: FreeLLMAPI
+PackageUrl: https://freellmapi.co
+License: MIT
+LicenseUrl: https://github.com/tashfeenahmed/freellmapi/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Tashfeen Ahmed
+ShortDescription: Local OpenAI-compatible router that aggregates free LLM providers.
+Description: |-
+  FreeLLMAPI aggregates the free tiers of dozens of LLM providers, plus custom OpenAI-compatible chat, embedding, image, and audio endpoints, behind a single /v1 API.
+
+  A router picks the best available model for each request, falls over to the next provider when one is rate-limited, and tracks per-key usage so you stay under every free-tier cap. Provider keys are stored encrypted, and the router refreshes its model catalog from a signed feed. Built for personal use only; each provider's terms of service apply.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  New
+  - Docker first run (#2295). With the default compose file, a browser on the same computer now creates the first account with no setup code. A LAN or internet bind (HOST_BIND=0.0.0.0), plain docker run and a reverse proxy still need the code. An install made before this release needs the new FREELLMAPI_HOST_BIND line in its docker-compose.yml; run the installer again or copy the line from the repository.
+  - Image editing (#2267). POST /v1/images/generations accepts an image field (base64, a data: URL or an https:// URL, up to four images). The request goes only to providers that can edit: Cloudflare FLUX.2 and AI Horde.
+  - Brazilian Portuguese README (#2259).
+  Fixes
+  - Custom providers with no key (#2286). A keyless custom provider in the startup config stopped the server at boot. The server now starts, and one bad entry no longer blocks the others.
+  - Image response_format (#2290). /v1/images/generations now obeys response_format (url or b64_json).
+  - Provider status (#2287, #2293). /v1/providers showed rate_limited when other routes could still serve, and healthy when all rate windows were full. It now agrees with /v1/models.
+  - Puter streams (#2288). Long Puter streams were cut at 90 seconds. A stream now ends only when it is silent for too long.
+  - Routing (#2289, #2294). An empty wallet, a suspended account or an invalid key no longer counts against the model. A 403 that says the API key is invalid now makes the router try the next key. Fusion uses the same cooldown rules as normal requests.
+  - Ollama /api/generate (#2254). Images and options.stop now reach the model.
+  - Specialist text (#2298). The OVH translation and summarization call now uses the proxy settings. These requests now show in the request history and count toward monthly key limits.
+  - Idle servers (#2291). A server with no traffic now deletes old log rows on a timer.
+  - Capability flags (#2297). The app can now fill a vision or tools flag that the catalog leaves unset, from vendor documentation. There is no visible change until the catalog uses it.
+  Security
+  - Media size limits (#2296). Each media response from a provider is now read with a size limit, and image decode has a pixel limit (IMAGE_NORMALIZE_MAX_PIXELS, default 64 megapixels).
+  - Image URLs for editing (#2267). The server refuses an image URL that points to a loopback or private address.
+  Documentation
+  - The Chinese documentation now matches the corrected English pages, and the other translated READMEs have the setup code note (#2280 to #2285).
+  - The Contributors list in the README now credits each contributor one time (#2299).
+  SHA-256 checksums
+  88eaae6374802ab2ce0844d2839e4493a8402c95039eb8a7005dd818089692d8  FreeLLMAPI-0.16.64-macos-arm64.dmg
+  0724e3acb3ab81c978d736c76ca204f3662d2ceff6351d50acff5790b4248f00  FreeLLMAPI-0.16.64-macos-arm64.zip
+  02f59b9157fdfad3d87bb185e4f46382cfdd08b8b410cc510aa9620addbf8aee  FreeLLMAPI-0.16.64-macos-x64.dmg
+  2fce13297048427b5f6a9c410b3661cee19d3d30f9d726b74113d24e41b8ee9c  FreeLLMAPI-0.16.64-macos-x64.zip
+  c1c601380f9f7e357ac765d925304c48c79db8303a0abe73b0bf158428e009d0  FreeLLMAPI-0.16.64-win.zip
+  c0e6ba02e84909e04b94b6ae3c411fdfc2ac0836f9235b8c90cd6d3e30832e1a  FreeLLMAPI-0.16.64.AppImage
+  9b049b1d6d52682a4e9b66525c3a9affeb8b6c6fcf2b7682f5dc6275075fc375  freellmapi-desktop_0.16.64_amd64.deb
+  8172952e23faf331e438bdf204213f59bde1968950c2345be557033d792078a4  freellmapi-desktop-0.16.64.tar.xz
+  cf531a76ebd6366eb00862f8035cac3df682225c2a05ce7cffd48a4587604d3b  freellmapi-desktop-0.16.64.x86_64.rpm
+  6c0e4df8e062b08f45d08fa8ee490436b0a0f2ee2c7fd072ed33cacb1c0b3ca9  FreeLLMAPI-Setup-0.16.64.exe
+  Verify a Windows download in PowerShell with Get-FileHash .\<file> -Algorithm SHA256, or on macOS/Linux with shasum -a 256 <file>. See the Windows warning and hash verification guide.
+ReleaseNotesUrl: https://github.com/tashfeenahmed/freellmapi/releases/tag/v0.16.64
+PurchaseUrl: https://freellmapi.co/pricing
+InstallationNotes: Open the app, then copy the unified API key shown in the tray popover and add your provider keys on the Keys page before pointing a client at the local /v1 endpoint.
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/tashfeenahmed/freellmapi/blob/HEAD/docs/en/README.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
