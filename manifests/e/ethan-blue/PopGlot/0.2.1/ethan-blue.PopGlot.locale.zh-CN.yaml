@@ -1,0 +1,71 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ethan-blue.PopGlot
+PackageVersion: 0.2.1
+PackageLocale: zh-CN
+Publisher: PopGlot
+PublisherUrl: https://github.com/ethan-blue
+PublisherSupportUrl: https://github.com/ethan-blue/PopGlot/issues
+PrivacyUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/PRIVACY.md
+Author: ethan-blue
+PackageName: PopGlot
+PackageUrl: https://github.com/ethan-blue/PopGlot
+License: MIT
+LicenseUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 PopGlot Contributors
+ShortDescription: Windows 划词与截图翻译工具，译文出现在光标旁。
+Description: |-
+  选中文字按下 Ctrl+Alt+W，译文出现在光标旁；截图框选默认用本机 Windows OCR，图片不出本机。面向在 Windows 上阅读英文技术内容的程序员：报错、注释、命令、文档。
+  - 划词：任意程序里 Ctrl+Alt+W，原剪贴板按序列号恢复。
+  - 截图：Ctrl+Alt+Space 框选，默认本机 OCR 识别。
+  - 工作台：Ctrl+Alt+O，左原文右译文，「要点」是独立视图。
+  - 查词：Ctrl+Alt+Q，输入后 Enter 翻译。
+  - 引擎：OpenAI 兼容、OpenAI Responses、Anthropic、Gemini、Ollama、LM Studio；未配置引擎时走 Google 公共翻译，可切换 MyMemory。
+  - 安全离线模式：拦截所有外发请求，本机模型地址不受影响。
+  - 主题跟随系统 / 浅色 / 深色，快捷键可在「设置 → 快捷键」重新录制。
+Tags:
+- ocr
+- 人工智能
+- 划词
+- 划词翻译
+- 截图
+- 截图翻译
+- 翻译
+ReleaseNotes: |-
+  这一版把主窗口全部换成 WebView2 界面，旧 WPF 工作台的代码整体删除；划词浮窗和极速查词的引擎、风格选择也换成了同一套弹出面板。另外修了一批评审出来的问题，加了腾讯、火山两条实验性免费线路。升级直接运行新安装包原地覆盖，已有设置、历史和密钥保留。
+  一个需要先知道的缺口：通过本机 Codex CLI、OMP 或 ChatGPT 账号直连的引擎，这一版只能在引擎页改模型、改思考档位、测试和删除；添加、登录、刷新账号、导入 Key、退出账号的入口随旧工作台一起没了，新界面还没补。已经配置好的连接不受影响。依赖这几类引擎的用户可以等下一版再升。
+  新增
+  - 腾讯翻译、火山翻译两条免费线路，走网页接口，不是腾讯云或火山的官方 API。只有手动选中才会发送文字，不参与自动优选，原样返回的「译文」会被拦下并提示换线路。
+  - 词库清空、删除历史、删除生词之后有 20 秒撤销期，浮条会倒计时，过期或点掉就没了，重启也不保留。
+  - 连接测试的失败原因分细了：离线模式、局域网未授权、密钥无效、限流、超时、协议不兼容、取消各有各的提示和列表标签。离线时不再说「检查网络或代理」。
+  变更
+  - 主窗口只剩 WebView2 一套：工作台、词库、引擎、设置、帮助在同一个窗口里切换。Themes/Controls.xaml 里只被旧工作台用到的 94 个资源一起删掉。
+  - 划词浮窗和极速查词的「换模型」「换风格」「换语言」改成网页弹出面板，带品牌图标和线路说明，和主窗口一致；关闭 WebView2 时仍回退到旧的 WPF 菜单。
+  - 思考档位下拉框只列模型真正支持的档位；旧配置里不支持的值保留并标红，不会悄悄改掉。Codex 和 OMP 的配置判断与实际请求现在用同一份能力数据，能力未知时只能选「跟随服务」。
+  - API Key 和服务地址绑定：改协议、主机或端口后，旧 Key 不会跟着发到新地址；同源改路径和本机免密服务照旧。
+  - 流式长文改成增量合并渲染，多路对照时不再整段复制；阅读态的要点缓存加了条数和字节上限。
+  - 备份 v2：导出严格、导入脱敏，自定义提示词模板和自定义翻译 API 的元数据会一起带上，不含密钥。
+  修复
+  - 旧版全局 Key 迁移只迁到对应的引擎，不会跑到别的引擎上；备份导入会清掉凭据、CLI 路径和 ChatGPT 授权状态。
+  - 自定义 API 测试时勾了「清除 Key」就不再回退到已保存的 Key；TLS 跳过和局域网许可不再从全局设置继承。
+  - 历史写入超时会取消排队中的写并补偿进行中的写，文件锁住时隔离而不是卡死。
+  - 「自动优选」尊重每条线路的开关，没有可用线路时如实报错；火山线路对拉丁字母的自动识别映射修正。
+  - 删除引擎时凭据目标一并清理；有道线路在浮窗里显示自己的图标而不是自定义 API 图标。
+  迁移
+  - 无破坏性迁移。已配置的 Codex CLI / OMP / ChatGPT 直连引擎保留并可用，只是这一版没有新增入口。
+  验证与边界
+  - 本地验证：Rust 工作区测试 304 项、Clippy 零警告；PureTests 129 项、CliTests --ui 38 项、LogicTests 356 项、WebView2 闭环 LiveChecks 全部通过。
+  - 安装包未签名，首次运行会有 SmartScreen 提示。
+ReleaseNotesUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/CHANGELOG.md#021---2026-12-04
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/getting-started.md
+- DocumentLabel: 使用帮助
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/index.md
+- DocumentLabel: 隐私与数据
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/privacy-and-security.md
+- DocumentLabel: 常见问题
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/troubleshooting.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
