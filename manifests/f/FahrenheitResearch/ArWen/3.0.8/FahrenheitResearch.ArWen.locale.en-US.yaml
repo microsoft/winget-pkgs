@@ -1,0 +1,56 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.8
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  New (experimental, opt-in)
+
+  Nothing below runs unless it is named; with none of it set, a run takes the route it took before.
+
+  - The GFS v17 physics group (physics_order = "gfs_v17_group", gpuwm-hex's gfs_v17 suite): CUDA ports of the ccpp-physics schemes of GFS v17's TEMPO and RRTMGP member, called in GFS's order. It is not the operational configuration. python -m gpuwm.gfs_v17_start writes its surface, land, sea-ice and ozone start fields on an MPAS mesh from the GFS analysis, and NOAA's data files are fetched from NOAA's public bucket, each checked by size and sha256. tempo_profile = "gfs_v17", GPUWM_GFS_V17_FP32_POOL=1, the faster binary32 forward GPUWM_FWD_SPEED=1 and the ocean coupling GPUWM_GFS_V17_OCEAN_GRID=FILE (gpuwm-global's tripolar ocean and sea ice) go with it. docs/gfs-v17.md.
+  - Tangent-linear and adjoint twins of each piece of a gfs_v17 step (gpuwm.ad.gfs_v17), each refused by name when its forward changed; gpuwm adjoint-test --suite gfs_v17 --columns POOL runs their gates on real columns. Column checks only: no forecast-level gfs_v17 derivative is offered.
+  - An adjoint of the regional engine for one physics suite (Thompson, YSU, revised MM5 surface layer, Noah, RTE+RRTMGP, no cumulus): gpuwm adjoint-test, gpuwm sensitivity and gpuwm.ad.regional, with held switches, real-domain starts (--wrfinput DIR) and the 100 m large-eddy configuration. Anything outside the suite, WRF-exact mode, and a card architecture it was not proven on are refused by name. docs/adjoint.md.
+  - gpuwm.ad.torch, a PyTorch front for the native adjoints of ArWen regional, WOOF-NAM, ArWen Global and hex (gpuwm[gpu-cu13,torch]). docs/ad-torch.md.
+  - gpuwm adjoint-test --kernels --reach: 95 of gpuwm's own kernels offered through one generator, each with the card architectures its checks ran on; a kernel not proven on the card is refused by name.
+  - lake_state_source = "acspo-l3s" starts lakes from NOAA's ACSPO L3S satellite lake surface temperature, and gpuwm domain --lake-model clm turns on WRF's CLM lake.
+  - Globe chart rows drawn only when named, every model level of a hex globe as tiles, and the column files behind cross sections and native soundings.
+
+  Changed
+
+  - SA-TKE-EDMF, GFS SAS, NSCV and TEMPO borrow their column workspaces from one scratch arena per card and do less work per step, with the same values.
+  - The wofs ensemble's fill members follow the base suite: a Thompson-family base keeps a Morrison member and three microphysics families.
+
+  Fixed
+
+  - TEMPO no longer creates water: a depletion limiter now scales the whole collection (tempo_rain_snow_limiter, closed by default in fast numerics, upstream in strict). Every route that runs TEMPO changes where a limiter binds.
+  - CAPE, CIN, LFC and EL have one definition in the soundings, maps, composites and GRIB2 export: those of the dominant buoyant layer.
+  - Morrison reflectivity leaves out WRF's melting-snow term except in exact mode; it drew 45 to 55 dBZ over light snow.
+  - RRTMGP runs under a model lid near 80 km and in columns deeper than 128 layers, and its longwave closes the column above a top higher than about 43 km.
+  - ICON global, ICON-EU and ICON-D2 are fetched from DWD's v1 open-data tree, which replaces the old addresses after 30 Nov 2026.
+  - Soil at 600 m and finer is read from ISRIC's file server, since the WCS answers HTTP 400.
+  - Starts no longer stop on one dropped connection, and 20CRv3 fetches wait out the server's refusals.
+  - The WPS-intermediate export's refusal of a land fraction outside 0 to 1 names the record, time and first bad cell.
+  - HAILCAST keeps its column arrays in a workspace, so full HRRR fits one 96 GB card again.
+  - gpuwm go CONFIG --prepare-only and then gpuwm go CONFIG into the same folder forecasts that preparation.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.8
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
