@@ -1,0 +1,95 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.3.0
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  The SDK release: budgets for embedded agents, one end-to-end example of a
+  governed agent in a Rust program, microclaw skill validate for the Agent
+  Skills spec, and a comparison with ZeroClaw as a library. It also removes the
+  two legacy proactive loops. Schema unchanged; /api/v1 only grows. The SDK API
+  only grows (cargo-semver-checks: no semver update required).
+  Added
+  - SDK budgets: MicroClawBuilder::budget(Budget) with tokens or USD per run, per session, per session per calendar day and per day for all sessions. A run that would start past a limit is refused before the model is called. A run that crosses one stops at the next step boundary, after every tool call that ran has kept its result. Both fail with the new Error::BudgetExceeded / ErrorKind::BudgetExceeded (RuntimeErrorCode::BudgetExceeded on the wire). Tests: crates/microclaw/tests/budgets.rs.
+  - budgets.per_turn_tokens / budgets.per_turn_cost_usd for the Server: one interactive turn, checked between model calls (the SDK's per_run_*).
+  - The refund desk (crates/microclaw/examples/refund_desk/): host tools, a ToolGate refund policy (small refunds go through, large ones are refused, the rest wait for a person), in-run approvals, a budget, and allow_tools so nothing else is offered. tests/refund_desk.rs tests the same policy module offline with ScriptedModel: each policy path, plus the tool's own check. Walkthrough: site/docs/sdk-governed-agent.md.
+  - microclaw skill validate <dir> [--json] checks a skill or a directory of skills against the Agent Skills specification and needs no config file:
+    - Errors: the name rule and the match with the directory name, a required description of at most 1024 characters, compatibility of at most 500 characters, and the shape of metadata and allowed-tools.
+    - Warnings: unknown frontmatter keys, and a body over 500 lines or about 5,000 tokens.
+    - All 45 bundled skills pass, and a test keeps it that way. Loading stays lenient. allowed-tools is documented as informational: a skill never pre-approves a tool.
+  - site/docs/sdk-vs-zeroclaw.md: the MicroClaw SDK and ZeroClaw 0.9 compared as libraries for embedding. Every ZeroClaw fact links its source or is marked "not verified".
+  Removed
+  - The legacy proactive loops interjection (unprompted group remarks) and idle_checkin (a message after a long silence), superseded in 1.2.0 by the proactive loop. A config that still has either section fails to load with the fix named: set proactive.enabled: true with proactive.group_interjection / proactive.idle_checkin_hours, which add the motive check, quiet hours, a daily cost cap and the decision log. No compatibility shim.
+  Changed
+  - pin-project-lite 0.2.17, which was yanked, is replaced by 0.2.19 in both lockfiles.
+  - The live-eval workflow no longer runs every Monday: it is now .github/workflows/eval-live.yml (Live Eval) and runs only when started by hand, since a full run spends model tokens.
+  Full changelog: https://github.com/microclaw/microclaw/compare/v1.2.6...v1.3.0
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.3.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

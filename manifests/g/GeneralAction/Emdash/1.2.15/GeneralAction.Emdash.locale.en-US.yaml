@@ -1,0 +1,107 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GeneralAction.Emdash
+PackageVersion: 1.2.15
+PackageLocale: en-US
+Publisher: General Action
+PublisherUrl: https://emdash.com/
+PublisherSupportUrl: https://github.com/generalaction/emdash/issues
+PrivacyUrl: https://emdash.com/privacy
+Author: General Action, Inc.
+PackageName: Emdash
+PackageUrl: https://emdash.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/generalaction/emdash/blob/HEAD/LICENSE.md
+Copyright: © 2026 General Action, Inc.
+CopyrightUrl: https://emdash.com/terms
+ShortDescription: Open-source agentic development environment for running coding agents in parallel.
+Description: |-
+  Emdash is an open-source agentic development environment for running coding agents in parallel across isolated Git worktrees.
+
+  What you can do:
+  - Run multiple coding agents at once without juggling terminals.
+  - Keep every agent isolated in its own Git worktree and branch.
+  - Send issues and tickets from Linear, GitHub, Jira, GitLab, Asana, Featurebase, Monday.com, Forgejo, Plain, or YouTrack into an agent.
+  - Review diffs, create pull requests, inspect CI checks, and merge from one place.
+  - Work locally or on your own remote machines over SSH/SFTP.
+  - Schedule recurring agent runs and preview apps in a built-in browser.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  This is a reliability release: it adds no new features. It fixes queued chat messages, undo and redo, the message box, automations, deleting tasks and projects, pull request diffs, and remote machines whose workspace server stopped or whose login shell prints a banner.
+  Remote machines: Emdash 1.2.15 comes with workspace server 0.1.19. The workspace protocol is unchanged, so 1.2.15 keeps working with a machine that is still on 0.1.18, and you can update each machine when it suits you.
+  - To update: open Settings > Machines, select each machine and click Update in the "An update is available" box.
+  - What to expect: it takes a few seconds, and remote projects reconnect on their own. Updating restarts the workspace server on that machine. Agents running in tmux keep running, but plain terminals and any chat that is mid-reply are stopped, so let running work finish first. If the machine shows Stopped after the update finishes, click Start.
+  - What needs 0.1.19: a start that was interrupted (for example by a reboot) no longer blocks later starts, and Stop no longer times out on machines that collect exited processes late. On remote projects, the fixes below for chats, terminal agents, automations, Git and worktrees, and machine settings take effect once the machine runs 0.1.19.
+  - What works with your current server: starting a stopped server automatically, and connecting to machines whose login shell prints a banner or is tcsh or csh, are done by the app and need no server update.
+  Highlights
+  - Messages you queued while the agent was working come back into the message box, in order and with their images, if the agent stops before it gets them. A notice says so, and nothing is sent again until you send it.
+  - When a remote machine's workspace server has stopped, Emdash starts it again by itself instead of staying on "Reconnecting". It tries at most three times in ten minutes, then shows Stopped with Retry.
+  - Remote machines whose login shell prints a banner or a message at startup, or whose login shell is tcsh or csh, connect, install, start, stop and update like any other.
+  - Undo and redo work in the message box, the code editor, settings fields, rename dialogs and search boxes, and step back one action at a time. On macOS, Edit > Undo and Edit > Redo work again.
+  - What you type or paste in the message box is what the agent receives. Backticks, asterisks, underscores and tildes are no longer turned into formatting and dropped.
+  - Quit asks "Save changes before quitting?" and "Quit Emdash?" again after an HTML preview or a browser tab has loaded a page.
+  - A pull request's file diffs show only the pull request's own changes, as GitHub's "Files changed" does, even when the base branch has moved on.
+  - On a remote machine, one file too large to send fails on its own with a clear message instead of dropping the connection to that machine.
+  - A scheduled automation run uses the automation's latest prompt, agent and workspace settings.
+  Changes in behaviour
+  - Zen Mode's shortcut no longer fires while you type in a text field. Control+Z there now undoes. With no text field focused, Control+Z still toggles Zen Mode. In a terminal on macOS, Control+Z now reaches the shell.
+  - The message box no longer formats text. It shows backticks, asterisks, underscores and tildes as typed. Pasting a URL over a selected word replaces the word with the URL, and pasted blank lines are kept. Sent messages are still shown formatted in the chat.
+  - Push and Publish use a remote configured in the repository. When the app names no remote, Git pushes where the repository's own Git configuration says, as git push does.
+  - Skills are installed, created and removed only as folders directly inside the skills directory. Other names are refused with "Invalid skill name". Every existing skill folder with a non-empty SKILL.md is listed and can be removed, and removing a linked skill removes only the link.
+  - On Windows, a long first prompt, or one with punctuation, may be handed to the agent in a file. The agent receives it exactly as written.
+  Fixes
+  - Chat
+    - A new chat no longer takes over another chat of the same agent that is still loading. A new chat also shows its list of slash commands right away.
+    - Two queued messages are sent in the order you queued them when a background agent finishes while the agent is speaking.
+    - After Stop while the agent is speaking on its own, the next queued message is sent instead of waiting.
+    - A permission request whose turn has ended no longer keeps the chat busy, the task at "needs action" or the permission bar on screen. A subagent that is still running can still ask.
+    - A prompt that starts with a dash reaches the agent as the prompt.
+  - Automations
+    - Edits to an automation set to check out a branch that is already checked out are saved again. Picking a new branch that is already checked out explains why it can't be used.
+    - The yearly schedule picker offers only the days the chosen month has; 29 February is labelled for leap years. A schedule or name save that failed is retried.
+    - An automation set to reuse a task's worktree runs in that worktree instead of the main checkout.
+    - Deleting a project that has an automation finishes. The automation is detached from the project, and the deleted tasks no longer show in Ctrl+K.
+  - Terminal
+    - A new terminal agent shows its output without resizing the window.
+    - Changing the terminal font size or family no longer leaves terminals with the wrong number of rows or columns.
+  - Remote machines
+    - Emdash never replaces a newer workspace server it finds installed, and reinstalls only when the installation is damaged.
+    - A start of the workspace server that was interrupted, for example by a reboot, no longer stops later starts with "Timed out acquiring workspace daemon lock".
+    - Stop no longer reports "Timed out stopping workspace daemon" on machines that collect exited processes late, such as some containers.
+    - A diff whose staged file grows too large to send shows "File too large to display in the editor", and shows the file again as soon as it fits. The connection stays up meanwhile.
+    - Values the app sends to a remote machine, such as an agent's first prompt, reach it unchanged whatever the login shell. A command too long to send is refused with an error that names its size.
+  - Git and pull requests
+    - In a repository's first task, staging and switching branches from a terminal or by an agent show up in the Changes panel and the branch name right away.
+    - Deleting a task while its preserved files are still being copied removes the worktree, the branch and the record. If a worktree can't be removed, a "Worktree not removed" message says so.
+    - A worktree that an earlier failed removal left behind can be deleted from Project > Workspaces.
+    - Pull requests of a repository whose remote ends in .git/ sync again.
+    - Pull request search matches _ and % literally.
+    - Canceled Linear issues no longer appear in the issue list.
+  - Windows
+    - Open in returns as soon as the app has started, instead of reporting a timeout after 75 seconds for apps such as JetBrains IDEs and Zed.
+    - When the program for Open in is not installed, Emdash says so instead of showing the Windows "cannot find" dialog.
+  - Editor and prompt box
+    - A draft in the message box keeps its backticks and other delimiters across a restart. Drafts saved by earlier versions had already lost them.
+    - On macOS, Edit > Undo and Edit > Redo with the mouse act on the code editor.
+  - Other
+    - Open in opens the folder you chose when its name contains $.
+    - Saving an MCP server keeps the other settings of Qwen Code's HTTP servers, such as a server you turned off, its timeout and its OAuth settings.
+    - A machine settings file that can't be read is kept next to the original instead of being overwritten, and a warning stays until it is fixed. Saves replace the file in one step.
+    - Log files hide credentials in more places, including inside escaped JSON text.
+  Thanks to @kushu42 and @arsalankhan786777 for their contributions to this release.
+ReleaseNotesUrl: https://github.com/generalaction/emdash/releases/tag/v1.2.15
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://emdash.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

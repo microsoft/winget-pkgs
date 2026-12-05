@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zsuroy.ctty
+PackageVersion: 1.4.3
+PackageLocale: en-US
+Publisher: zsuroy
+PublisherUrl: https://suroy.cn/
+PublisherSupportUrl: https://github.com/zsuroy/ctty/issues
+PackageName: ctty
+PackageUrl: https://github.com/zsuroy/ctty
+License: MIT
+LicenseUrl: https://github.com/zsuroy/ctty/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 zsuroy
+ShortDescription: Terminal UI that manages SSH, serial, telnet, SFTP, FTP, WebDAV and S3 connections.
+Description: |-
+  ctty is a single-binary terminal connection manager. It reads an existing OpenSSH configuration
+  and adds serial, telnet, SFTP, FTP, WebDAV and S3 clients beside it, so hosts already configured
+  for ssh can be browsed, searched and connected to from one interface.
+
+  Saved sites are stored as separate JSON files and passwords are kept in a local AES-256-GCM
+  credential vault under %APPDATA%\ctty. Each protocol also has a non-interactive subcommand with
+  JSON output for use from scripts. This package installs the Windows console binary, so it runs in
+  Windows Terminal, PowerShell, cmd, or any other terminal rather than in its own window.
+Tags:
+- ftp
+- sftp
+- ssh
+- telnet
+- terminal
+- tui
+- webdav
+ReleaseNotes: |-
+  Added
+  - 🗂️ One config directory for every protocol — on Windows config.json, history and credentials lived in %APPDATA%\ctty while every protocol store and quick-command file went to ~/.config\ctty, so a backup silently missed half the settings. Saved snippets were worse: they were pinned to ~/.config/ctty on every platform and ignored XDG_CONFIG_HOME entirely, so a Unix user who set it had them stranded outside the directory the app read. All of these are now moved into the active directory on startup, where an existing file is never replaced; XDG_CONFIG_HOME still selects the directory on Unix, and Windows keeps using %APPDATA%.
+  - 💾 Sort order is remembered and search is wider — s/r/n no longer reset on relaunch; search now matches port, ProxyJump, ProxyCommand, identity file, identity agent and remote command too.
+  Fixed
+  - 📥 Transfers no longer save truncated or misdirected files — a proxy that rewrote Content-Length along with a short body was renamed into place and reported as success; the byte count is now checked against Stat for WebDAV and the listing <Size>/HEAD for S3, which also covers chunked responses with no length. Remote entry names containing ../ are rejected instead of escaping the download directory, SFTP writes go through a temp file and rename, and cancelling a stalled transfer no longer deadlocks.
+  - 🛡️ Operations report their real outcome — WebDAV/S3 RemoveAll/MkdirAll/Rename failures were discarded behind a success toast, a failed config.json save, host delete or move returned silently to the list, and an FTP upload reported an error when a concurrent mkdir had simply won the race. Backup now reports files it could not read, restore --overwrite keeps a .bak of each replaced file, and a damaged config.json is preserved as config.json.corrupt-<timestamp> instead of being wiped.
+  - 🔑 SFTP honors StrictHostKeyChecking and UserKnownHostsFile — both were ignored for unconditional trust-on-first-use into a hardcoded ~/.ssh/known_hosts. The effective ssh -G values now apply: yes rejects unknown keys without writing, no/off skip verification, and ask keeps TOFU since a TUI cannot prompt. A failed bastion connection also no longer re-prompts for the target's password.
+  - 📺 Telnet reports its window size — the client answered WONT NAWS to DO NAWS, so compliant servers never asked and less/vim saw stale dimensions; it now accepts DO NAWS, pushes every resize, and stores them atomically.
+  - ⌫ Non-ASCII input survives — the FTP/WebDAV/S3 password fields and SFTP mkdir/rename/passphrase fields cut UTF-8 bytes and filtered to ASCII, so Chinese or emoji passwords failed and non-ASCII names could not be typed.
+  - 🖥️ The startup probe no longer flashes garbage in VS Code, JetBrains or Git Bash — the glyph-width probe wrote sample emoji and cursor-position queries on the primary screen before the TUI started, and in VS Code (especially over Remote-SSH) that burst stayed visible as garbage until the alternate screen took over. It now runs inside CSI ?1049h/?1049l, so JediTerm and mintty are covered by the same window. On Windows the probe also enables virtual-terminal processing on CONOUT$ first, since Bubble Tea normally does that and these terminals would otherwise paint the escapes literally, and it flushes leftover cursor-position reports so a reply that lands after the 2s timeout cannot reach the TUI as typed input. Classic ConHost is still not probed.
+  - 🌐 WebDAV "skip certificate check" keeps HTTP(S)_PROXY — the custom TLS transport discarded proxies; it now clones the platform defaults.
+  - ⏳ A silent SSH peer no longer hangs the host check or SFTP connect, and connecting can be cancelled — after TCP connected, the handshake had no deadline (ssh.ClientConfig.Timeout is ignored by NewClientConn and by ssh.Dial), so a tarpit or fake-ip sinkhole left a ping on "connecting" forever and froze SFTP, including through ProxyJump. The ping handshake now uses the ping timeout and a timed-out ping is offline. SFTP bounds the TCP connect and each hop's handshake and reports "ssh handshake with X timed out after N" while closing earlier hops. Esc/q/Ctrl+C on the "Connecting SFTP…" screen now aborts the dial at once (and kills a ProxyCommand child) instead of waiting out the timeout, and put/get/sftp … abort on Ctrl+C with exit status 130; a cancel is never offered as a password retry. The timeout is the host's SSH ConnectTimeout (seconds or 30s/1m, default 15s when unset, 0 or invalid), and --connect-timeout on sftp, put, get and scp overrides it. sftpconfig.Connect* now take a context.Context.
+  - 🚪 Port forwarding validates on Ctrl+S — the shortcut bypassed validation, passing an invalid port to ssh and exiting the TUI.
+  - ✅ Windows test suite is green — six tests failed or hung on Unix paths, config-directory isolation and file modes, and shell completion deadlocked on an undrained pipe; go test ./cmd/... now finishes in about a second instead of timing out after 580s.
+ReleaseNotesUrl: https://github.com/zsuroy/ctty/blob/HEAD/CHANGELOG.md#143---2026-12-02
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

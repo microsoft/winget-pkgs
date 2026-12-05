@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: AnInsomniacy.Aria2Next
+PackageVersion: 3.1.3
+PackageLocale: en-US
+Publisher: AnInsomniacy
+PublisherUrl: https://github.com/AnInsomniacy
+PublisherSupportUrl: https://github.com/AnInsomniacy/aria2-next/issues
+Author: AnInsomniac
+PackageName: Aria2 Next
+PackageUrl: https://github.com/AnInsomniacy/aria2-next
+License: GPL-2.0
+LicenseUrl: https://github.com/AnInsomniacy/aria2-next/blob/main/COPYING
+ShortDescription: Maintained aria2 fork with extensive bug fixes and modernized architecture
+Description: |-
+  aria2 is remarkable open source software. For over a decade it has been one of the most capable
+  download engines available, trusted by countless tools and users worldwide. We are deeply grateful
+  to the original authors and contributors of the aria2 project. They built something that has stood
+  the test of time, and that enduring quality is the best testament to their vision and craftsmanship.
+
+  But upstream development has slowed dramatically in recent years. Dependencies grew stale, builds
+  broke on modern platforms, and a backlog of bugs went unaddressed. We picked up the baton: migrated
+  the codebase to a modern build framework, triaged and fixed a substantial number of upstream issues,
+  and introduced ED2K protocol support for the first time. A full audit trail is preserved in
+  docs/maintenance/upstream-issue-review/matrix.csv.
+
+  Aria2 Next is an actively maintained aria2-compatible engine for everyone, and it is also the embedded
+  engine used by Motrix Next. Original interfaces, including options, configuration, sessions, JSON-RPC,
+  and libaria2, remain intact so downstream projects get a seamless upgrade. The focus is straightforward:
+  release reliability, current dependency baselines, and ongoing compatibility fixes. Same engine, renewed
+  foundation.
+ReleaseNotes: |-
+  ## Summary
+
+  Aria2 Next 3.1.3 lists torrent and Metalink contents with `--show-files`, reports BitTorrent file priorities over RPC, stops requesting signed links after they expire, and keeps HLS downloads going through ad breaks that switch encodes. Release assets cover the same seven platforms.
+
+  ### Added
+
+  • `-S, --show-files` prints the metadata and file list of a torrent or Metalink, given as `--torrent-file`, `--metalink-file` or a local file argument, and exits without downloading ([#96](https://github.com/AnInsomniacy/aria2-next/issues/96)).
+  • `aria2.tellStatus` and the other status methods report each BitTorrent file's priority as `files[].priority`：`off`, `normal`, `high` or `top` ([rayburst#843](https://github.com/AnInsomniacy/rayburst/issues/843)).
+
+  ### Fixed
+
+  • Signed links that carry their expiry time (`X-Amz-Date` with `X-Amz-Expires`, `X-Goog-Date` with `X-Goog-Expires`, or an `Expires` timestamp) are not requested again after they expire. Connections that are already transferring finish their ranges and are not replaced as slow. If the download still needs data, it fails with "The download link expired at … UTC; add a new link to continue from the downloaded data" instead of retrying into HTTP 403 responses ([rayburst#850](https://github.com/AnInsomniacy/rayburst/issues/850)).
+  • An HLS or DASH period that continues the same H.264 or HEVC stream with new in-band parameter sets or a new resolution, as inserted ads often do, is now merged into the output instead of failing with "codec parameters changed between periods". AAC audio continues when the sample rate and channel count stay the same. A real codec or audio format change still stops the download, with a message that says so ([rayburst#851](https://github.com/AnInsomniacy/rayburst/issues/851)).
+
+  ### Changed
+
+  • Media downloads that fail for reasons other than the network, such as an unsupported or protected source, report error code 1 with the engine's message instead of error code 6.
+
+  ### Downloads
+
+  | Platform | Download |
+  | --- | --- |
+  | Linux x86_64 | `aria2-next-3.1.3-linux-x86_64` |
+  | Linux ARM64 | `aria2-next-3.1.3-linux-aarch64` |
+  | macOS Apple Silicon | `aria2-next-3.1.3-macos-arm64` |
+  | macOS Intel | `aria2-next-3.1.3-macos-x86_64` |
+  | Windows x86_64 | `aria2-next-3.1.3-windows-x86_64.exe` |
+  | Windows ARM64 | `aria2-next-3.1.3-windows-arm64.exe` |
+  | Android ARM64 | `aria2-next-3.1.3-android-arm64` |
+  | Checksums | `aria2-next-3.1.3-checksums.sha256` |
+ReleaseNotesUrl: https://github.com/AnInsomniacy/aria2-next/releases/tag/v3.1.3
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
