@@ -1,0 +1,45 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Wiremux.Wiremux
+PackageVersion: 0.11.19
+PackageLocale: en-US
+Publisher: Wiremux
+PublisherUrl: https://github.com/wiremuxhq/wiremux
+PublisherSupportUrl: https://github.com/wiremuxhq/wiremux/issues
+PackageName: Wiremux
+PackageUrl: https://github.com/wiremuxhq/wiremux
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/wiremuxhq/wiremux/blob/v0.9.3/LICENSE
+ShortDescription: Wiremux maps Chat Completions, Messages, Responses, Gemini, and Converse through one IR.
+Moniker: wiremux
+Tags:
+- anthropic
+- llm
+- openai
+- proxy
+- rust
+ReleaseNotes: |-
+  wiremux 0.11.19
+  Highlights
+  A Gemini stream keeps the name and id of a call that is already open, and it keeps the search queries next to the search HTML.
+  Encoding an event the destination wire cannot represent returns an error. It does not turn that event into a different one.
+  New events
+  - A Gemini continuation names the open call. A later chunk that continues a call includes OpenToolCall with that call's function name, call id, and index. Encoding that event on Gemini writes functionCall.name and functionCall.id. ToolCallSignature is still only the signature and the index (#781).
+  - Gemini search queries stay on their own event. webSearchQueries decodes as WebSearchQueries, and encoding that event writes the array back. SearchEntryPoint is still only the HTML (#781).
+  Bug fixes
+  - The count API opened a blank Gemini call when the id repeated. Once decode_stream_events_seq has opened at least one call, a chunk with an empty function name and a call id returns MapError::Invalid and names StreamDecoder. The count does not advance. StreamDecoder still keeps that id on the open call. A chunk that still names the function starts a new call (#781).
+  - Chat dropped created, service_tier, and metadata when choices was empty. Those fields are kept, including on a chunk that only carries usage (#781).
+  - A Messages stop sequence lost its text. Encoding StopSequence writes message_delta.delta.stop_sequence, and decoding that frame returns the same text. Usage on that frame is kept (#781).
+  - An unsupported stream event was encoded as a different event. Converse Logprobs became an empty text delta, Messages AudioDelta became an empty text_delta, and Responses Diagnostics became response.created. Those encodes now return MapError::Invalid and write no frame. The same error covers Created, Metadata, and Moderation on Converse and Messages, and Container, ContextManagement, StopSequence, SearchEntryPoint, and ToolCallSignature on Responses (#781).
+  - One-shot Converse encode omitted the content block index. A tool start, a tool argument delta, and a content block stop now include contentBlockIndex from the event. A stop has no index of its own, so that frame uses 0. The streaming encoder still assigns its own block index (#781).
+  Upgrading
+  Set wiremux and wiremux-auth to 0.11.19.
+  No field was added to an existing public struct or enum variant, so existing literals still compile. IrStreamEvent gained OpenToolCall and WebSearchQueries at the end. The enum is non_exhaustive, so a match that already has a wildcard still compiles. Read those variants when you need the open call's name and id, or the Gemini search queries.
+  decode_stream_events_seq returns an error instead of a blank call when the count is already above zero and the chunk repeats a call id with an empty name. Use StreamDecoder for that stream.
+  encode_stream_event returns MapError::Invalid for an event the destination wire does not support. It no longer substitutes an empty text delta or response.created.
+  Full changelog
+  v0.11.18...v0.11.19
+ReleaseNotesUrl: https://github.com/wiremuxhq/wiremux/releases/tag/v0.11.19
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
