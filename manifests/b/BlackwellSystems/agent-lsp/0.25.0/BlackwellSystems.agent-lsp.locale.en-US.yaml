@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: BlackwellSystems.agent-lsp
+PackageVersion: 0.25.0
+PackageLocale: en-US
+Publisher: Blackwell Systems
+PublisherUrl: https://github.com/blackwell-systems
+PublisherSupportUrl: https://github.com/blackwell-systems/agent-lsp/issues
+PackageName: agent-lsp
+PackageUrl: https://github.com/blackwell-systems/agent-lsp
+License: MIT
+LicenseUrl: https://github.com/blackwell-systems/agent-lsp/blob/main/LICENSE
+ShortDescription: MCP server giving AI agents reliable access to language server protocol
+Description: agent-lsp is a stateful MCP server over real language servers. It keeps the language server's semantic index warm and adds a skill layer that turns multi-step code operations into single, correct workflows. 50 tools, 30 languages, persistent sessions.
+Tags:
+- ai
+- code-intelligence
+- developer-tools
+- language-server
+- lsp
+- mcp
+ReleaseNotes: |-
+  ### Added
+  • **Astral's ty as a Python language server**：[ty](https://github.com/astral-sh/ty), the Rust-based Python type checker and language server (1.0 released December 1, 2026), is supported and CI-verified alongside Pyright on the same fixture, run as `ty server` (`agent-lsp python:ty,server`). On that fixture it passes every navigation, rename, completion, hover, signature-help, inlay-hint and semantic-token check; it does not format code. Diagnostics and speculative previews work with it. Auto-detection still prefers Pyright and now falls back to ty when Pyright is not installed, and `detect_lsp_servers` suggests them in that order.
+  • **Speculative results say when types were not checked**：for rust-analyzer, whose type errors come only from `cargo check` on saved files, `evaluate_session`, `simulate_chain`, `preview_edit` and `safe_apply_edit` results now carry a `note` that a clean result does not mean the edit compiles, and `preview_edit` no longer calls such an edit "safe to apply". `safe_apply_edit` still writes the edit, and repeats the note.
+
+  ### Fixed
+  • **Queries sent while a language server was still loading could fail**：servers answer a request that arrives while the project or document is still changing with `ContentModified` (-32801) or `ServerCancelled` (-32802), which the LSP spec says the client should resend; rust-analyzer does this for hover while it loads a project. agent-lsp returned the error to the tool, which showed it as a failure or an empty result. It now resends such requests up to five times over about six seconds. `workspace/executeCommand` is never resent, since a command can have side effects.
+  • **HTTP mode took five seconds to shut down, and reported an error, when a client held an unused connection**：Go's HTTP server waits for connections that have not sent a request until they are five seconds old, and HTTP clients, proxies and health checkers open them ahead of need. Shutdown now closes those connections, since nothing is in flight on them.
+  • **Speculative edits in Rust could report a warning they did not cause**：rust-analyzer reports `cargo check` results (sources `rustc` and `clippy`), which are computed from the saved file and cannot reflect a simulated edit. When a baseline was taken while rust-analyzer had cleared them for a re-check, a comment-only edit came back with `net_delta: 1`, and `safe_apply_edit` would refuse it. These diagnostics are now left out of speculative comparisons. The speculative-execution guide now says plainly that a clean Rust preview does not mean the edit type-checks, since type errors come only from `cargo check`; it previously rated rust-analyzer's reliability as high.
+  • **`get_diagnostics` waited 25 seconds for servers that only answer pull requests** ([#88](https://github.com/blackwell-systems/agent-lsp/issues/88))：typescript-go (`tsgo --lsp --stdio`, the TypeScript 7 language server) pushes diagnostics only for `tsconfig.json` and gives per-file diagnostics only when asked with `textDocument/diagnostic`. agent-lsp waited the full 25 seconds for a push before asking, so every call took 25 seconds, and a client that timed out first got no diagnostics. When a server supports pull diagnostics and has pushed nothing for a document within 5 seconds, agent-lsp now asks for it directly; documents the server does push for are still waited on as before. Reported by [@Jictyvoo](https://github.com/Jictyvoo).
+  • **`agent-lsp update` failed on shared networks**：GitHub limits anonymous API requests per IP address. When it refuses the release lookup for that, the updater now repeats it with `GITHUB_TOKEN` or `GH_TOKEN` if one is set (sent only to that API request), and the error says a rate limit is the likely cause.
+ReleaseNotesUrl: https://github.com/blackwell-systems/agent-lsp/releases/tag/v0.25.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
