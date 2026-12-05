@@ -1,0 +1,155 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: fwilhe2.Grind
+PackageVersion: 0.5.0
+PackageLocale: en-US
+Publisher: Florian Wilhelm
+PublisherSupportUrl: https://github.com/fwilhe2/grind/issues
+PackageName: grind
+PackageUrl: https://github.com/fwilhe2/grind
+License: AGPL-3.0-or-later
+LicenseUrl: https://github.com/fwilhe2/grind/blob/HEAD/LICENSES/AGPL-3.0-or-later.txt
+Copyright: Copyright (C) 2026 Florian Wilhelm
+ShortDescription: An ODF-native office suite with native clients for Windows, macOS, GTK, the browser, the terminal and the command line.
+Description: |-
+  grind is an ODF-native office suite written from scratch, with a native application for each platform rather than a cross-platform toolkit: a Windows program, a Mac program, GTK windows, a terminal UI, a browser client and a command line. Its native format is OpenDocument (odf).
+
+  - A plain-text projection of a document makes every cell a line, so a spreadsheet can live in git and be reviewed and audited as diff, and it still opens in the window.
+  - Formulas can be shown as self-documenting text instead of terse references, for example Future Value(Rate: Loan.B7/12, Number Of Periods: 10*12, Payment: -Loan.B6) in place of =FV(Loan.B7/12;10*12;-Loan.B6).
+  - A domain specific language based on rhai generates spreadsheets from dynamic data without a Turing complete language, and without macro support.
+  - A scratch calculator for the times where a calculator comes first and a spreadsheet would be easier later: define names, calculate line by line, and promote the tape to a real spreadsheet.
+  - The CLI is a first class citizen, whether it is used by a human, in shell scripts or by AI agents; discover it with grind --help.
+  - Excel workbooks are imported and their formulas recalculated, and their bar, line, pie and area charts are brought along.
+
+  The clients are the spreadsheet and the word processor for Windows, macOS, GTK and the browser, the terminal version grind-tui, the command line grind, and a VS Code extension for .grind and .rhai files.
+Tags:
+- docs
+- document
+- editor
+- odf
+- office
+- spreadsheet
+- word
+- word-processor
+- work
+ReleaseNotes: |-
+  What changed
+  Breaking changes
+  - The command line follows your locale as the windows do: a new spreadsheet, a new number format,
+    a CSV import and grind calc spell numbers the way GRIND_LOCALE, grind locale or your
+    system's LANG says, where they used to state none. A script that must write the same file on
+    every machine sets GRIND_LOCALE first (en-US, de-DE, or none).
+  Changes
+  - Array formulas calculate, in a LibreOffice document and in an Excel workbook, where import
+    used to drop them and keep only their last results: each cell of one shows its part of the
+    result, {=SUM(A1:A4*B1:B4)} is the sum of the products rather than one of them, and saving
+    keeps them array formulas. Their cells change together; to change one, clear all of it.
+    Recalculating such a document no longer turns their answers wrong.
+  - A formula can hold a list of constants in braces, {1;2;3} with | between rows, as
+    LibreOffice writes it: =SUM(COUNTIF(A1:A9;{"red";"blue"})) counts both colours, and
+    =VLOOKUP(B1;{1;"low"|10;"high"};2) looks a value up in a table written into the formula. An
+    Excel workbook's {1,2;3,4} imports as one, where it used to lose its formula.
+  - Rows and columns can be inserted and deleted on a sheet with checkboxes, charts or array
+    formulas, or one a checkbox or chart elsewhere reads: a checkbox and an array formula move
+    with their cells, and a checkbox's link and a chart's ranges follow as a formula's references
+    do. Only an edit through the middle of an array formula is refused. A chart made in
+    LibreOffice keeps everything it had, its own axes and number formats included, when rows move
+    under it or its sheet is renamed, where saving used to be refused.
+  - Excel's AGGREGATE calculates, in a workbook from Excel and in a LibreOffice document: a total,
+    count, average, median, largest or percentile that leaves out hidden rows, errors or other
+    subtotals, as its second argument says. Written COM.MICROSOFT.AGGREGATE in a formula, as
+    LibreOffice writes it: =COM.MICROSOFT.AGGREGATE(15;6;[.A1:.A9]/([.B1:.B9]="red");1) is the
+    smallest value on a red row, the others dividing by zero and skipped. A subtotal over cells
+    that call AGGREGATE leaves them out, as it does other subtotals.
+  - MMULT, TRANSPOSE, MINVERSE, MDETERM, MUNIT and FREQUENCY calculate, as LibreOffice and Excel
+    do: in an array formula each fills its cells, and inside another function it is the whole
+    table — =INDEX(FREQUENCY(B2:B30;{50;100});2) counts the values above 50 and up to 100.
+  - A formula over the same cells on a run of sheets, such as =SUM(Jan:Mar!B2) from Excel or
+    =SUM([$Jan.B2:$Mar.B2]), now calculates as LibreOffice does instead of showing #REF!: totals,
+    counts, averages and the other aggregates read every sheet from the first to the last, while
+    lookups and conditional sums over one say #VALUE!. Deleting the first or last of those sheets
+    narrows the range to the sheets that are left, as LibreOffice does.
+  - A formula can join references with ~, as LibreOffice writes =SUM(A1:A3~C1:C3): totals,
+    counts and COUNTIF read every part, AREAS says how many parts there are and INDEX picks one.
+    Excel workbooks that write a union (A1:A3,C1:C3) or an intersection A1:C3 B2:B4, in a
+    formula or in a name made of several blocks, now keep them instead of losing them.
+  - A filter's list of values puts text in the order a sort does, so Äpfel is listed with the
+    other words starting with A rather than after Z.
+  - Sort Ascending and Sort Descending order the selected rows, or the table the cursor is in, by
+    the cursor's column, keeping a heading row in place: in the cell menu and Find a Command in
+    the GNOME window, the palette in the browser, Data ▸ Sort on Windows, Edit ▸ Sort on the Mac,
+    and :sort and :sort desc in the terminal.
+  - grind sheet sort book.ods A1:D20 C B:desc sorts a range's rows by one or more of its columns,
+    as LibreOffice does: numbers before text before errors, empty cells last, text in the order the
+    document's language puts it (in Swedish, å, ä and ö after z), case ignored unless --case. A
+    heading row is recognised and stays put (--header/--no-header to say so), and one cell sorts
+    the table around it. Each row's formulas, formats and hiding move with it, and undo takes it
+    back.
+  - Fit Content to Cells, Fit Column Width and grind sheet fit are gentler, in every window: a
+    column makes room for its numbers and for the text the next cell would cut, but no longer for a
+    title or note that can run on into empty cells, nor all of one far longer than the rest of its
+    column. A title on a coloured band keeps the band under it, an empty column keeps its width,
+    and a row keeps its height unless that cuts its wrapped text or leaves two lines spare.
+  - Scientific number formats show as they do in LibreOffice and Excel: 1.23E-05, and 12.3E-6
+    for an exponent in steps of three. They are read from ODF files and Excel workbooks, where
+    they used to show the plain number, and saved back.
+  - View ▸ Fit on Open (grind sheet fit-on-open on) opens every spreadsheet fitted, on screen
+    only: the file keeps its own sizes and is not marked changed, Keep These Sizes writes them, and
+    turning it off shows the file's own again. Off unless you turn it on.
+  - grind locale de-DE remembers the locale your new documents spell numbers in, none for no
+    locale and --clear to follow the system again; with nothing given it says which locale is in
+    force and where it comes from.
+  - grind lint finds numbers spelled two ways in one spreadsheet: a number format in another
+    locale (1.234,50 in a document that writes 1,234.5), a number stored as text (1,5 where
+    decimals take a point), and text such as 1.234 that could be a thousand times more or less.
+    grind sheet normalize-locale puts it right in one undo step: formats follow the document's
+    locale (or the one --to gives it), numbers stored as text become numbers, and the
+    ambiguous ones are listed for you to decide. Every window has it as Normalize Number Locale.
+  - Mark Cells with Findings (View menu, Shift+F8) puts a small triangle in the corner of every
+    cell Check the Document finds something wrong with — orange for a warning, red for an error —
+    so a column that mixes 1,5 and 2.25 shows each cell that needs fixing. Point at one, or
+    move to it, to read what is wrong. :findings in the terminal, and
+    grind sheet view --findings lists the same from the command line.
+  - grind sheet clone-format book.ods A1:B1 A3:D20 copies a range's look — bold, colours,
+    borders, alignment, number format — onto another, leaving the values alone. Every window has
+    it as Copy Formatting and Paste Formatting (Copy Style and Paste Style on the Mac); in GNOME
+    the brush at the start of the formatting bar does it in one stroke.
+  - On Windows and macOS a new spreadsheet starts in the locale of your Region settings, as it
+    does on Linux, unless grind locale or GRIND_LOCALE says otherwise.
+  - A hidden sheet stays hidden: a spreadsheet opens on its first visible sheet, hidden sheets
+    have no tab, and an Excel workbook's hidden sheets come in hidden rather than shown.
+    grind info marks them hidden.
+  - Frozen rows and columns are kept: an Excel workbook's come in frozen, a document saved by grind
+    keeps them for LibreOffice, and grind info says how many a sheet freezes. Every window keeps
+    them in place while the rest of the sheet scrolls.
+  - Hide a sheet, and show a hidden one again, from any window — the tab menu or the Sheet menu
+    — or with grind sheet hide-sheet. The last sheet shown stays shown.
+  - Freeze Rows and Columns, in every window's menu, keeps the rows above the active cell and the
+    columns left of it in place, and unfreezes a sheet that has a freeze; grind sheet freeze B2
+    does the same, and A1 unfreezes.
+  Fixes
+  - A checkbox in a column to the right of everything else on its sheet, or on a sheet with nothing
+    else, can be saved: it used to stop the save with an error.
+  - A chart in a .fods file LibreOffice wrote, saved by grind as .ods, is still there when
+    LibreOffice opens it; it used to be gone.
+  - Inside an array formula or SUMPRODUCT, a comparison counts as 1 or 0, as in LibreOffice:
+    {=SUM(A1:A4>2)} is how many cells are over 2, where it used to be 0.
+  - A sum, maximum or count inside SUMPRODUCT, MATCH or another function that works on arrays
+    covers the whole array, as LibreOffice does: =SUMPRODUCT(SUM(A1:A4*2)) is twice the column's
+    total rather than twice one cell of it.
+  - On the Mac, Go To reaches a cell far past the end of what is filled in.
+  - PRODUCT, and SUBTOTAL's product, of cells with no numbers in them is 0, as in LibreOffice and
+    Excel, where it used to be 1.
+  - A spreadsheet's language is no longer guessed from a column of codes: a sheet listing en
+    and de many times over is checked as English when its sentences are, not as Spanish.
+  - In the GNOME spreadsheet window a row of wrapped text set larger or smaller than usual is as
+    tall as its lines, no longer a third taller, and chart labels are measured at the size drawn.
+  - Saving a large spreadsheet after fitting or resizing many of its rows takes seconds rather
+    than minutes, when another program wrote the file without line breaks.
+ReleaseNotesUrl: https://github.com/fwilhe2/grind/releases/tag/v0.5.0
+Documentations:
+- DocumentLabel: User guide
+  DocumentUrl: https://github.com/fwilhe2/grind/blob/HEAD/doc/user-guide.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
