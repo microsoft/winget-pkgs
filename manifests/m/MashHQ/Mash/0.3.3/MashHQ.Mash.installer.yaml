@@ -1,0 +1,43 @@
+# winget installer manifest for the Mash desktop app, filled by packaging/render.py.
+# The installers are the NSIS installers Tauri builds: they install for the
+# current user without elevation, /S installs silently and /P shows only the
+# progress bar. ProductCode and AppsAndFeaturesEntries are what the installer
+# writes under the user's Uninstall registry key; release-check.yml's winget
+# job compares them with an installed copy.
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+PackageIdentifier: MashHQ.Mash
+PackageVersion: 0.3.3
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /P
+UpgradeBehavior: install
+Protocols:
+  - mash
+ProductCode: Mash
+AppsAndFeaturesEntries:
+  - DisplayName: Mash
+    Publisher: getmash
+    ProductCode: Mash
+# The app and the engine it carries are built against the Visual C++ runtime
+# for their architecture.
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/mashhq/mash/releases/download/v0.3.3/mash-desktop-windows-x64-setup.exe
+    InstallerSha256: 1A84F08E0FD4C39CFBCFC4F92E5FDF274FA72854AA2F13894DDC67D79491B052
+    Dependencies:
+      PackageDependencies:
+        - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+  - Architecture: arm64
+    InstallerUrl: https://github.com/mashhq/mash/releases/download/v0.3.3/mash-desktop-windows-arm64-setup.exe
+    InstallerSha256: C3EB4F4EF3885651546E3F9C850DB0D9ECA8EC10BFBA4027864F608269DC8923
+    Dependencies:
+      PackageDependencies:
+        - PackageIdentifier: Microsoft.VCRedist.2015+.arm64
+ManifestType: installer
+ManifestVersion: 1.10.0
