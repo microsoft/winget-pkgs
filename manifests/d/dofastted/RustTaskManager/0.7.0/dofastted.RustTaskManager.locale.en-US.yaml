@@ -1,0 +1,66 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dofastted.RustTaskManager
+PackageVersion: 0.7.0
+PackageLocale: en-US
+Publisher: Rust Task Manager contributors
+PublisherUrl: https://github.com/dofastted
+PublisherSupportUrl: https://github.com/dofastted/rtm/issues
+Author: Rust Task Manager contributors
+PackageName: Rust Task Manager
+PackageUrl: https://github.com/dofastted/rtm
+License: MIT
+LicenseUrl: https://github.com/dofastted/rtm/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Rust Task Manager contributors
+ShortDescription: A fast, native replacement for the Windows Task Manager with a live CPU, memory, GPU and disk meter beside the clock.
+Description: |-
+  Rust Task Manager is a fast, native replacement for the Windows Task Manager, shipped as a single executable. It keeps the process list warm on a background thread, so opening it has nothing left to load, and shows a live CPU, memory, GPU and disk meter beside the clock.
+
+  Pages
+  Processes groups apps, background and Windows processes per app with heat-shaded CPU, memory, disk, network and GPU columns, and offers end task, efficiency mode, switch to, memory dump, open file location, properties and online search. Performance covers CPU overall or per logical processor with optional kernel times, memory with composition, and every disk, network adapter and GPU. App history records CPU time, network and disk use per app while the program runs. Startup apps lists Run keys and Startup folders with the same enable and disable switch Windows uses, plus the last BIOS time. Users shows sessions and their processes with disconnect, sign off and send message. Details gives one row per process with 27 selectable columns, end task or process tree, priority, affinity, suspend and resume, memory dump and go to services. Services supports start, stop, restart, opening the Services console and going to the hosting process.
+
+  Meter by the clock
+  A small icon in the notification area shows CPU, memory, GPU and disk as four bars, or one history graph per resource. Hover it for the numbers, click it to open or hide the window, right-click for the menu. Closing the window keeps the meter running, and starting with Windows launches it hidden.
+
+  Languages and interface
+  English, Simplified Chinese and Japanese, following the Windows display language, with an override in Settings that applies at once. Wording follows Windows' own Task Manager in each language. The interface also has a filter box, update speed, light and dark themes, always on top, Run new task optionally as administrator, and keyboard shortcuts such as Ctrl+1 to Ctrl+7, Delete, Ctrl+N, F5, F1 and Ctrl+Q.
+
+  How it stays light
+  One NtQuerySystemInformation call per refresh into a reused buffer; process details resolved once per process in short slices; slow GPU engine and CPU clock counters on their own thread; no frames, window enumeration or retained working set while the window is hidden; views rebuilt per sample rather than per frame; Chinese, Japanese and Korean fonts loaded only when such text appears. Every refresh is timed per source and can be read in Settings or through rtm --dump.
+
+  Differences from Windows Task Manager
+  App history is recorded by this program rather than read from the Windows usage database, startup impact is not measured, and there is no Wi-Fi signal strength, GPU temperature, analyze wait chain or UAC virtualization. It supports one processor group of up to 64 logical processors, and per-process network use needs administrator rights. It adds suspend and resume, service startup type, the tray meter and a per-source cost read-out.
+
+  Installing is optional and reversible: taking over Ctrl+Shift+Esc and starting with Windows can each be undone from the app, and uninstalling restores everything.
+Tags:
+- cpu
+- disk
+- gpu
+- memory
+- network
+- performance-monitoring
+- process-monitor
+- services
+- startup-apps
+- system-monitor
+- task-manager
+- tray-meter
+- windows
+ReleaseNotes: |-
+  Added
+  - Customizable columns on the Processes page (14 available columns including PID, GPU memory, Threads, Handles, User name, Publisher, and Command line) with persistent column choices and right-click header menus (sort ascending/descending, hide column, select columns, reset default columns) on both Processes and Details.
+  - Hold sort order on hover (enabled by default, toggleable in Settings) and Ctrl-hold live freeze (Frozen (Ctrl) / Sort paused status indicators), plus a status-bar Pause / Resume toggle with Refresh now and a top-bar Pin (Always on top) toggle button.
+  - Hide system processes toggle on the Processes page (shows the hidden count while keeping header totals system-wide).
+  - Export CSV… on both Processes and Details pages using the native Windows Save As dialog, emitting UTF-8 BOM, RFC-4180 quoting, and spreadsheet formula-injection protection.
+  - Restart Explorer action in the context menu for explorer.exe, gracefully signaling the desktop shell to exit before forcing termination and avoiding duplicate Explorer windows.
+  - Expanded keyboard shortcuts and copy actions: Ctrl+C (copy selected name), Ctrl+Shift+C (copy full row details), Ctrl+Tab / Ctrl+Shift+Tab (next/previous page), / and direct type-to-filter on Processes, Shift+Delete (end selected task without confirmation), and right-click copy column value / row details.
+  - Hardware acceleration toggle and active Graphics renderer readout in Settings, plus a --software CLI flag to start in software (WARP) rendering mode.
+  Fixed
+  - Hardened Windows startup compatibility across Windows 10 (including 1507–1703 / LTSC 2016), Windows Server, Sandbox, VMs/RDP, DX11-only GPUs, and hybrid laptops: statically linked libcmt.lib + libvcruntime.lib (eliminating VCRUNTIME140.dll / 0xC0000135 startup errors), enforced /DEPENDENTLOADFLAG:0x800 (LOAD_LIBRARY_SEARCH_SYSTEM32), declared Windows 8/8.1/10/11 support in the embedded manifest, and added a PE compatibility verification gate (verify-compat.ps1) to Windows packaging.
+  - Dynamically resolved OS-version-gated kernel32.dll imports (IsWow64Process2 with IsWow64Process + GetNativeSystemInfo fallback, GetProcessInformation, SetProcessInformation) to prevent 0xC0000139 entry-point failures on older Windows 10 builds, and added WINHTTP_ACCESS_TYPE_DEFAULT_PROXY fallback in the self-updater.
+  - Added resilient multi-backend graphics initialization (DX12 with inbox FXC → DX12 WARP software fallback → Vulkan HW/SW → OpenGL) with clamped adapter limits, surface-compatibility probing, and startup diagnostics written to %APPDATA%\RustTaskManager\startup.log.
+  - Fixed cross-elevation single-instance detection (CreateMutexExW with SYNCHRONIZATION_SYNCHRONIZE and WAIT_ABANDONED handling) so launching as a standard user alongside an elevated instance no longer hits ERROR_ACCESS_DENIED.
+ReleaseNotesUrl: https://github.com/dofastted/rtm/releases/tag/v0.7.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
