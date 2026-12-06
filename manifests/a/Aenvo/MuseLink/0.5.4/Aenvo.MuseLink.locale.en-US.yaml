@@ -1,0 +1,65 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.5.4
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Automatic Tailscale HTTPS port relocation on conflict (#34 by @andyvandaric): When a configured Tailscale Funnel/Serve HTTPS port is already occupied by another service on startup, MuseLink now probes and relocates to the next available candidate port, surfacing the effective runtime port and original port notice across Connection, Setup Guide, and /agent/v1/connection without overwriting persisted settings.
+    - Funnel tries the configured port first then falls back through 8443 / 443 / 10000; Serve walks up to 10 candidates upward (honoring a free configured 443 while skipping 443 during fallback); locally confirmed POST /agent/v1/connection/switch-request switches pin the confirmed port and surface conflicts instead of drifting.
+    - Publishes runtime-only effective_https_port and relocated_from on TunnelStatus / TunnelObservation (leaving desktop-state.json untouched), preserves them across supervisor ticks in reconcile_tunnel, and renders a single 4-locale banner in the UI.
+  - Configurable local exec concurrency ceiling (#30, closes #28 by @andyvandaric): Replaced the hardcoded 4-job exec concurrency cap with a local-only bounded setting in config.json (default 8, clamped to 1–32) and moved the short-wait outside the file-job semaphore so multi-agent workloads scale without stalling file endpoints.
+    - Added exec_concurrency_limit to BridgeConfig in core/config.rs (local config only, never exposed via /agent/v1/* or remote approval, clamped to 1..=32 with no unbounded mode); core/exec_runtime.rs keeps global cross-token accounting and returns HTTP 429 when busy.
+    - Moved the wait_ms short-wait in agent_exec_submit outside the file_jobs permit and gated it on ExecJobStatus::Running && wait_ms != Some(0), so AwaitingApproval requests return 202 promptly without queuing /read, /write, or /list.
+  Fixed & Improved
+  - Improved Tailscale onboarding, preflight readiness checks, & status labeling: Fixed false "Port conflict / Local port conflict" banners when Tailscale is signed out or HTTPS Certificates is disabled; added proactive async preflight checks on the Connection page and Setup Guide with direct links to the Tailscale DNS admin page and one-click re-check; named missing tools explicitly (Tailscale / cloudflared) and refreshed dependency detection automatically when returning to the window.
+    - Updated src/lib/connection-presentation.ts and src/App.tsx so "Port conflict / Local port conflict" is shown only when !api_up && health === "Conflict", while tunnel configuration/prerequisite errors surface as "Connection needs attention" with a quick button to open_tool_setup("tailscale_dns") whenever HTTPS Certificates is referenced.
+    - Added cached async command check_tailscale_preflight in src-tauri/src/tunnel.rs, service.rs, and lib.rs (parsing BackendState and CertDomains from tailscale status --json) and added %ProgramFiles%\Tailscale\tailscale.exe and %ProgramFiles(x86)% fallback paths on Windows; updated src/lib/use-bridge.ts to auto-refresh dependencies and preflight state on window focus when tools are missing or unready.
+    - Extended the MagicDNS / HTTPS Certificates setup card and direct DNS link in src/pages/connection.tsx, src/components/setup-guide.tsx, src/components/connection-switch-dialog.tsx, and all four README*.md files to cover default Tailscale Funnel alongside Tailscale Serve, clarifying Tailscale Serve vs. Funnel conditions around the Muse cloud computer.
+  - Logging & diagnostics P2 upgrade: audit error reasons, risk-tiered badges, troubleshooting export bundle, & Everything degradation logs: Failed audit entries and GET /agent/v1/logs now include sanitized error summaries; the Logs page adds red/amber risk badges and runtime category tags; exported logs prepend an environment snapshot header with a default-on toggle to redact local paths and domains; and Windows Everything startup/NTFS failures are now logged rather than silently swallowed.
+    - Added optional sanitized error field to AuditEntry in core/audit.rs and core/api.rs (populated for code >= 400, capped at 160 chars, surfaced in GET /agent/v1/logs, table summaries, and detail modals).
+    - Updated src/pages/logs.tsx to reuse Badge danger (error / 5xx / 401 / 403) and warning (warning / other 4xx) variants, present info and HTTP 2xx uniformly as calm OK results, unify single-tag category badges with a dedicated Actions → Details column, and show a structured summary (type, result, source, endpoint, path, size, and failure reason) above the expanded JSON view; updated src/components/log-export-dialog.tsx and src-tauri/src/lib.rs to prepend a diagnostic environment snapshot (version/OS/arch/install kind/provider/port/dependencies/index state) to JSONL/CSV exports with optional redaction of local paths, URLs, *.ts.net, custom hostnames, and tunnel IDs.
+    - Wired core/everything.rs into RuntimeLogCategory::Index with 60s duplicate throttling to log sanitized OS errors when managed or NTFS Everything instances fail to start, exit unexpectedly, or fail volume verification.
+  - Fix Agent token save failure when user home directory is a Junction / symlink & first-launch runtime log error (#40, reported by @applemoremore): Users whose Windows profile folder is migrated via a Directory Junction (or Unix symlinked home) can now create/save Agent tokens, remote approval stores, index caches, and normal authorized folders / desktop lookup under their home without false reparse rejections, and fresh Windows installs no longer fail first-boot runtime log writes with entity not found.
+    - Canonicalized only the OS-provided base directory (dirs::home_dir() / dirs::data_local_dir()) in core/config.rs, profile.rs, service.rs, and core/access_runtime.rs (stripping standard Windows \\?\ verbatim disk prefixes), rewriting only the leading home-directory prefix for authorized folders and desktop discovery without ever following links on .muse-bridge, credential files, or any subfolder beneath home (still strictly rejected by reject_reparse_ancestors and handle checks).
+    - Ensured Audit::append in core/audit.rs creates missing parent directories before opening log files (matching storage::atomic_write), eliminating fresh-install server.log entity not found errors on Windows, backed by junction/symlink and missing-parent unit tests.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.5.4
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
