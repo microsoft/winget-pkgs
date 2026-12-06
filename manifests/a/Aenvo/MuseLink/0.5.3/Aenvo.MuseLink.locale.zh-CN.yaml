@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.5.3
+PackageLocale: zh-CN
+ShortDescription: 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+Description: |-
+  MuseLink 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+  文件授权：选择指定文件夹及其子目录，或从本机固定磁盘中选择授权范围，默认保护凭证与敏感系统路径。
+  本机文件工具：让 Muse 按文件名查找文件、列出目录、读取内容，并按需写入与建目录。
+  受控命令执行：默认关闭；按需开启后，让 Muse 在授权项目子目录内运行开发工具与受控 PowerShell/cmd，运行于每工作区独立 SID 的 Windows 写受限沙箱与三档审批弹窗下。
+  公网连接：默认使用 Tailscale Funnel，也支持 Cloudflare 命名隧道（自有域名）。
+  专用凭证：在「连接」生成并复制 Muse 接入说明与专用令牌，在「设置 → 数据」轮换、撤销或定位令牌文件，日志自动脱敏令牌。
+  桌面管理：按时间、结果、范围与关键词检索日志，在「设置 → 数据」查看占用、清除/导出（JSONL/CSV）日志与管理本机索引；支持开机静默自启、关闭时最小化到托盘、退出自动回收全部托管子进程，支持简体中文 / English。
+Tags:
+- cloudflare-tunnel
+- muse
+- tailscale
+- 人工智能
+- 文件共享
+- 文件搜索
+- 沙箱
+- 远程访问
+ReleaseNotes: |-
+  新增功能
+  - 受控隔离的 Muse 排障诊断日志（GET /agent/v1/logs）：在严守 ~/.muse-bridge 原始日志文件保护的前提下，任意已认证 Muse 均可直接查询自身脱敏后的访问审计与连接/索引/健康事件（无需额外配置），大幅提升远程排障效率。
+    - GET /agent/v1/logs 仅放行已认证且启用中的 Agent 令牌（拒绝未认证、旧令牌与健康探针）；审计日志严格按当前 token_id 过滤并剔除其他令牌、/approval/*、旧版 /api/* 与 /internal/timed-grant，同时剥离 actor 中的远程审批设备 ID 与昵称。
+    - Audit 新增结构化 RuntimeLogCategory 白名单（tunnel / index / health / service），默认未分类或内部管理事件一律不可见；对外返回进一步脱敏 URL、本地端口、宿主机绝对路径与令牌，默认限 30 条（上限 50 条）且整包硬截断 ≤ 32 KiB（附 truncated 标记）。
+  - 由 Muse 发起、本机确认的受控通道切换与 Cloudflare 分步引导：已认证的 Muse 现可通过 GET /agent/v1/connection 读取 tailscale_cli_ready / cloudflare_configured 可用性标记（不泄露域名或凭据），并通过 POST /agent/v1/connection/switch-request 请求切换 Serve / Funnel / Cloudflare；严禁 AI 静默切换，全部方向（含 Funnel → Serve）均在电脑端弹出专用本机确认窗，确认后延迟约 500ms 执行切换。
+    - POST /agent/v1/connection/switch-request 合法请求返回 202 Accepted 且不立即断开现有连接，并支持同令牌通过 GET /agent/v1/connection/switch-request/{id} 查询切换结果；本机确认弹窗清晰展示发起 Muse（含曾用名与备注）、当前→目标方式、暴露面变化与旧地址失效提示，且仅限本机桌面确认（不经远程 /approval 代点）。
+    - 目标为 Cloudflare 且本机尚未配置时，直接返回 409 cloudflare_not_configured 及结构化分步指引，引导用户在本机「连接」页使用命名隧道向导配置（绝不经 AI 传递凭据）；DesktopState 同步保留已填写过的 saved_cloudflare 命名隧道参数，避免切回 Tailscale 后丢失配置。
+  问题修复与体验优化
+  - 加固内置 API 启动健康探针并输出精确失败诊断日志（#39，感谢 @zzahng87-cell 反馈）：本机启动与巡检健康检查不再强依赖对端关闭 TCP 连接（按 Content-Length / chunked 读完即返回，兼容 HTTP/1.0 与透明回环代理），并在失败时于 server.log 记录具体失败阶段、错误码与脱敏状态行，大幅降低本地启动异常排查成本。
+    - 重构 service.rs 中的 probe_owned_api / probe_owned_agent_api 为统一 probe_local_http_health，使用 Host: 127.0.0.1:<port> 与 5 秒超时；失败时通过 RuntimeLogCategory::Health 记录脱敏的 stage（connect / write / read / status / body）、ErrorKind、OS 错误码、已读字节数与截断状态行（绝不记录令牌或第三方响应正文），并补齐 6 场景跨平台单元测试。
+  - 补齐连接测试、隧道退出与服务启动的失败诊断日志，并修复更新告警筛选漏显：点按「测试连接」失败、Cloudflare 隧道子进程意外退出、内置 API 后台任务异常中断或端口绑定/启动配置出错时，现都会在 server.log 留下脱敏后的阶段与错误码；同时统一更新模块日志级别，修复「错误与警告」筛选漏掉更新告警的问题。
+    - lib.rs / service.rs 在 test_public_connection 失败时通过 RuntimeLogCategory::Health 记录脱敏失败阶段、HTTP 状态码与底层 IO 错误码（不记录公网 URL 与响应体）；service.rs 同步补记 api_task 退出原因、TcpListener::bind OS 错误码及启动配置错误，并按 Health 状态映射 publish() 日志级别（Down/Conflict 为 error、Degraded 为 warning）。
+    - tunnel.rs 捕获 cloudflared 退出码与脱敏错误尾行（屏蔽 URL、本机路径与令牌），并将 edge_ready 改为 Host: 127.0.0.1:<port> 且按 HTTP 响应边界读取；updater.rs 统一将 9 处 "warn" 改为 "warning"，audit.rs 消除锁的裸 .unwrap() 并在前后端兼容历史 "warn" 记录。
+  工程与测试优化
+  - 命令待审批队列防洪泛上限加固：为 POST /agent/v1/exec 的待审批队列增设单令牌与全局硬上限，防止失控或循环重试的客户端刷爆桌面审批弹窗与内存，并避免单个令牌挤占其他 Muse 的审批通道。
+    - 在 core/exec_runtime.rs 强制执行单令牌最多 8 条（MAX_PENDING_APPROVALS_PER_TOKEN）、全局最多 24 条（MAX_PENDING_APPROVALS）待审批上限，超限时直接返回 HTTP 429（too many pending approvals; wait for approval or expiry）并补齐单元测试。
+  - 补齐 Agent 令牌存储直接单元测试（#31，感谢 @andyvandaric）：为 core/agent_tokens.rs 补充哈希存储、认证校验、旧令牌迁移幂等性与存储加载守卫（版本、32 令牌上限、重复 ID、文件大小上限）直接单测覆盖。
+  - 新增前端多语词表纯度构建校验（#27，感谢 @andyvandaric）：在 pnpm build 前置检查 messages.ts 英文/日文/韩文词表是否存在跨语种字符错贴，并接入 CI 单测，避免翻译串表流入发布包。
+    - 合入 muse-connector/scripts/check-en-purity.mjs 与 check-en-purity.test.mjs，扩展校验 japanese 禁含韩文、korean 禁含假名及 0 条目解析防呆，并在 .github/workflows/windows.yml 运行 node --test 用例。
+  - 补齐 Tailscale Serve/Funnel 超时与借用映射回归测试（#25，关联 #24，感谢 @KammyAugust11）：固化借用映射跳过 HTTPS 预检、空白 CertDomains 与剩余超时提示等边界回归覆盖。
+  - 清理 GitHub Actions Node.js 20 弃用警告：将工作流中触发 Node.js 20 弃用告警的官方与 pnpm Actions 升级至原生 Node.js 24 版本。
+    - 同步更新 .github/workflows/windows.yml、release.yml 与 signpath-test.yml 至 actions/checkout@v6、actions/setup-node@v6、pnpm/action-setup@v6、actions/upload-artifact@v7 与 actions/download-artifact@v8。
+  完整变更见 CHANGELOG.md，使用说明见 中文使用指南。
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.5.3
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.md#使用指南
+- DocumentLabel: 更新日志
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0
