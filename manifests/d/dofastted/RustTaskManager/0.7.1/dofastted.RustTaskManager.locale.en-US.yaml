@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: dofastted.RustTaskManager
-PackageVersion: 0.7.0
+PackageVersion: 0.7.1
 PackageLocale: en-US
 Publisher: Rust Task Manager contributors
 PublisherUrl: https://github.com/dofastted
@@ -48,19 +48,11 @@ Tags:
 - tray-meter
 - windows
 ReleaseNotes: |-
-  Added
-  - Customizable columns on the Processes page (14 available columns including PID, GPU memory, Threads, Handles, User name, Publisher, and Command line) with persistent column choices and right-click header menus (sort ascending/descending, hide column, select columns, reset default columns) on both Processes and Details.
-  - Hold sort order on hover (enabled by default, toggleable in Settings) and Ctrl-hold live freeze (Frozen (Ctrl) / Sort paused status indicators), plus a status-bar Pause / Resume toggle with Refresh now and a top-bar Pin (Always on top) toggle button.
-  - Hide system processes toggle on the Processes page (shows the hidden count while keeping header totals system-wide).
-  - Export CSV… on both Processes and Details pages using the native Windows Save As dialog, emitting UTF-8 BOM, RFC-4180 quoting, and spreadsheet formula-injection protection.
-  - Restart Explorer action in the context menu for explorer.exe, gracefully signaling the desktop shell to exit before forcing termination and avoiding duplicate Explorer windows.
-  - Expanded keyboard shortcuts and copy actions: Ctrl+C (copy selected name), Ctrl+Shift+C (copy full row details), Ctrl+Tab / Ctrl+Shift+Tab (next/previous page), / and direct type-to-filter on Processes, Shift+Delete (end selected task without confirmation), and right-click copy column value / row details.
-  - Hardware acceleration toggle and active Graphics renderer readout in Settings, plus a --software CLI flag to start in software (WARP) rendering mode.
   Fixed
-  - Hardened Windows startup compatibility across Windows 10 (including 1507–1703 / LTSC 2016), Windows Server, Sandbox, VMs/RDP, DX11-only GPUs, and hybrid laptops: statically linked libcmt.lib + libvcruntime.lib (eliminating VCRUNTIME140.dll / 0xC0000135 startup errors), enforced /DEPENDENTLOADFLAG:0x800 (LOAD_LIBRARY_SEARCH_SYSTEM32), declared Windows 8/8.1/10/11 support in the embedded manifest, and added a PE compatibility verification gate (verify-compat.ps1) to Windows packaging.
-  - Dynamically resolved OS-version-gated kernel32.dll imports (IsWow64Process2 with IsWow64Process + GetNativeSystemInfo fallback, GetProcessInformation, SetProcessInformation) to prevent 0xC0000139 entry-point failures on older Windows 10 builds, and added WINHTTP_ACCESS_TYPE_DEFAULT_PROXY fallback in the self-updater.
-  - Added resilient multi-backend graphics initialization (DX12 with inbox FXC → DX12 WARP software fallback → Vulkan HW/SW → OpenGL) with clamped adapter limits, surface-compatibility probing, and startup diagnostics written to %APPDATA%\RustTaskManager\startup.log.
-  - Fixed cross-elevation single-instance detection (CreateMutexExW with SYNCHRONIZATION_SYNCHRONIZE and WAIT_ABANDONED handling) so launching as a standard user alongside an elevated instance no longer hits ERROR_ACCESS_DENIED.
-ReleaseNotesUrl: https://github.com/dofastted/rtm/releases/tag/v0.7.0
+  - Fixed Restart as administrator keeping the existing non-elevated instance alive in the system tray when Close to tray is enabled (Action::RestartElevated now marks the app as quitting cleanly and widens single-instance handoff to 8 s so the elevated process always takes over).
+  - Fixed mixed-DPI multi-monitor freezes, Win+Shift+Arrow straddling the monitor seam, and egui-wgpu staging buffer panics when dragging across displays with different scaling factors (e.g. 4K + 1080p) by subclassing the root Win32 window to honor Windows' WM_DPICHANGED suggested rect, block re-entrant DPI loops, and clamp runaway swapchain dimensions.
+  - Aligned total CPU and Disk percentages with Windows Task Manager: CPU usage now reads PDH % Processor Utility / % Privileged Utility (decoupled from GPU monitoring, with seamless NtQuerySystemInformation fallback) so Turbo Boost and dynamic clock scaling match Task Manager, and overall Disk percentage averages all physical disks with performance counters consistently across the Processes header, navigation rail, and taskbar meter.
+  - Bundled the UTF-8 BOM Simplified Chinese translation (ChineseSimplified.isl) in the Inno Setup installer and added UTF-8 BOM to rtm.iss so Simplified Chinese is always available alongside English and Japanese during installation.
+ReleaseNotesUrl: https://github.com/dofastted/rtm/releases/tag/v0.7.1
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
