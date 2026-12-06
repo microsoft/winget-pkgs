@@ -1,0 +1,81 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Andromeda.Andromeda
+PackageVersion: 0.2.0
+PackageLocale: en-US
+Publisher: The Andromeda Team
+PublisherUrl: https://tryandromeda.dev/
+PublisherSupportUrl: https://github.com/tryandromeda/andromeda/issues
+Author: The Andromeda Team
+PackageName: Andromeda
+PackageUrl: https://tryandromeda.dev/
+License: MPL-2.0
+LicenseUrl: https://github.com/tryandromeda/andromeda/blob/HEAD/LICENSE.md
+Copyright: © 2025 Andromeda Runtime
+ShortDescription: A modern, fast, and secure JavaScript & TypeScript runtime built from the ground up in Rust and powered by the Nova Engine.
+Description: A modern, fast, and secure JavaScript & TypeScript runtime built from the ground up in Rust and powered by The Nova Engine. Zero-config TypeScript support, hardware-accelerated graphics, comprehensive Web APIs, and developer-first tooling for the next generation of JavaScript applications.
+Tags:
+- andromeda
+- javascript
+- javascript-runtime
+- js
+- nova
+- runtime
+- rust
+- ts
+- typescript
+ReleaseNotes: |-
+  Breaking Changes
+  - Modular andromeda:* standard modules: Replaced the monolithic Andromeda global namespace with explicit andromeda:* module imports (andromeda:fs, andromeda:http, andromeda:process, andromeda:command, andromeda:sockets, andromeda:time, andromeda:cron, andromeda:tty, and more).
+  - Split runtime into standalone extension crates: Replaced the single andromeda-runtime crate with modular crates/ext-* crates (ext-fs, ext-http, ext-fetch, ext-streams, ext-canvas, ext-window, ext-workers, ext-sqlite, ext-crypto, ext-sockets, ext-tls, ext-url, ext-console, ext-process, ext-command, ext-cron, ext-time, ext-tty, ext-ffi, ext-web, ext-webidl, ext-web-locks, ext-local-storage, ext-cache-storage, ext-virtualfs).
+  - Streamlined CLI: Removed the built-in formatter, linter, LSP, and satellite binaries (andromeda-fmt, andromeda-lint, andromeda-lsp, etc.), keeping the runtime, bundler, and native compiler focused.
+  - Native fs by default: Removed virtualfs from default CLI features so native andromeda:fs is used by default (virtualfs remains available as an opt-in feature).
+  - Removed broadcast_channel: Dropped the experimental broadcast_channel extension.
+
+  New Features
+
+  Web Streams & Compression
+  - Full WHATWG Streams implementation (ReadableStream, WritableStream, TransformStream, byte streams, tee(), cancellation, buffer ownership, and transferable streams across Web Workers and structuredClone).
+  - Added CompressionStream, DecompressionStream, TextEncoderStream, and TextDecoderStream supporting gzip, deflate, deflate-raw, and brotli.
+
+  HTTP Server & WebSockets
+  - Added Deno-compatible WebSocket and upgradeWebSocket support in andromeda:http.
+  - Added HTTP/1.1 keep-alive, chunked transfer-encoding request decoding, and streaming chunked ReadableStream responses in serve.
+
+  Fetch (WinterTC Parity)
+  - Added URL.createObjectURL and URL.revokeObjectURL with blob: fetch support.
+  - Added file:// and about:blank URL fetch support.
+  - Added RFC 9111 HTTP cache invalidation on unsafe methods (POST, PUT, DELETE, PATCH).
+  - Preserved request bodies across 307 and 308 redirects.
+  - Added HTTP_PROXY, HTTPS_PROXY, and NO_PROXY environment variable support.
+  - Added dynamic User-Agent and navigator.userAgent matching the runtime version (0.2.0).
+
+  URL & URLPattern
+  - Completed URLPattern matching with canonical URL handling and Web Worker support.
+  - Improved URLSearchParams form encoding and live URL mutation behavior.
+
+  Filesystem & Console
+  - Unified filesystem operations into ext-fs and extension-io, returning real Uint8Array instances from readFile and readFileSync instead of hex-encoded strings.
+  - Restored prompt, confirm, and alert globals in ext-console backed by internal_read_line.
+  - Added mkdir/mkdirSync, remove/removeSync, and rename/renameSync support to ext-virtualfs.
+
+  JSX, Bundler & Examples
+  - Added configurable runtime.jsx_import_source (with Preact and React support) and production bundling with import maps, scopes, remote modules, and content-hashed manifests.
+  - Added new examples including examples/zod.ts (Zod v4), examples/hono.ts (Hono v4 + @hono/zod-validator), and cross-platform examples/command.ts.
+
+  Bug Fixes & Platform Support
+  - Windows path & URL fixes: Fixed import.meta.url generation via Url::from_file_path and file:// decoding in Web Workers so worker scripts resolve properly on Windows. Normalized \\?\ verbatim prefixes and path separators in ImportMap and the production bundler.
+  - Windows signal & fs fixes: Fixed E0308 type mismatch in Windows ctrl_c / ctrl_break signal handling and eliminated Windows dead_code and unreachable_code warnings.
+  - macOS & CI: Migrated CI from retired macos-14 runners to macos-15, increased debug-mode stream codec test watchdogs to prevent CI timeouts, and enabled default TypeScript support in nova_vm.
+
+  Dependencies & Tooling
+  - Upgraded wgpu from 27.0.1 to 31.0.1, migrating macOS Metal rendering to objc2-metal / block2 and removing the legacy block v0.1.6 future-incompatibility warning.
+  - Unified windows crate versions in Cargo.lock (0.62.2) to fix wgpu-hal / gpu-allocator DX12 builds on Windows.
+  - Updated Rust toolchain to nightly-2026-10-15, bumped hotpath to 0.33.3, and removed unused workspace dependencies.
+ReleaseNotesUrl: https://github.com/tryandromeda/andromeda/releases/tag/0.2.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://tryandromeda.dev/docs/index
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
