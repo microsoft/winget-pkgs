@@ -1,0 +1,71 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Niko1221.Strata
+PackageVersion: 0.2.25
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/Niko1221
+PublisherSupportUrl: https://github.com/Niko1221/Strata/issues
+PrivacyUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/SAFETY.md
+Author: Niko1221
+PackageName: Strata
+PackageUrl: https://github.com/Niko1221/Strata
+License: MIT
+LicenseUrl: https://github.com/Niko1221/Strata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors
+ShortDescription: Runs AI models on your own computer for chat, coding and image work.
+Description: |-
+  Strata runs powerful AI models on your own computer. Chat, code and work with images locally, with an OpenAI and Anthropic compatible API served on localhost. No account is needed.
+
+  The installer carries the app, the App Host, Node and Strata Control. On first start the app shows the inference engine for your graphics card with its size and one Download button, and then fetches the model you choose.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  Strata 0.2.25
+  The app and the Terminal are 0.2.25. Control and every engine (Qwen, Inkling and the new Ling, on every backend) are 0.1.73. The Hy4 engine for .strata files (0.1.67) has no changes, so nothing is downloaded for it.
+  What's new
+  - Ling-3.2-Air (inclusionAI) runs in Strata. It has its own engine (strata-ling32) for NVIDIA cards (CUDA 12 and 13, Windows and Linux, and the DGX Spark), AMD cards (Windows and Linux), Intel cards (Windows and Linux) and Apple Silicon. It reads pictures, works with up to 128K tokens by default, and has an optional draft layer (MTP) that Strata switches on where it helps. In the app it has its own panel on the Models page with MTP Auto / On / Off; in the terminal it starts like the other models.
+    - The model is one download of 86.85 GB. It runs on graphics cards with 12 GB or more and on a Mac. A PC with 128 GB of RAM is fastest; with 64 GB it runs, but slower.
+    - Answer speed on short prompts: about 113 tok/s on an RTX 5090, 95 on an M5 Max, 58 on an RTX 4090 or 3090, 50 on an RTX 5080 and 49 on an RTX 5070 Ti (PCs with 128 GB of RAM or more).
+  - Inkling 2 Mini starts with a 128K context on every card and only steps down when the model would not load otherwise. A conversation that leaves memory is now kept on disk (up to 8 GB, one file per chat, on by default for NVIDIA cards), so the next turn does not read it again. The elastic K/V cache and the video-memory guard now also work for a single request slot, on NVIDIA and on AMD: on a Radeon AI PRO R9700 with a 128K-token document, answers went from 15.3 to 29.4 tok/s.
+  - Intel Arc and Arc Pro B-series. Qwen and Inkling get new Intel kernels, tested on an Arc Pro B70, and Ling runs on Intel too. Qwen IQ2_XS and IQ3_S now start in fast mode (see the known limits). On an Arc A750 8 GB (Linux, Inkling SQ-10) answers went from 2.2 to 5.0 tok/s and prompt reading from 59 to 111 tok/s against 0.2.24.
+  Speed
+  Decode in tok/s, one request, 0.2.24 package against 0.2.25 package, same card, same session, default settings of each package, draft layer off. Measured on rented and lab cards with the model files named in the table (median of three runs).
+
+  | Card                        | Model              | Before | Now   |
+  | --------------------------- | ------------------ | ------ | ----- |
+  | RTX 5090 32 GB (Linux)      | Inkling SQ-10      | 155.1  | 155.6 |
+  | RTX 5090 32 GB (Linux)      | Inkling SQ-20      | 198.2  | 198.1 |
+  | RTX 5090 32 GB (Linux)      | Inkling UD-Q4_K_XL | 185.3  | 185.1 |
+  | RTX 3090 24 GB (Linux)      | Inkling SQ-10      | 74.5   | 74.5  |
+  | RTX 3090 24 GB (Linux)      | Inkling UD-Q4_K_XL | 82.2   | 82.3  |
+  | RTX 3090 24 GB (Linux)      | Inkling SQ-20      | 80.8   | 81.0  |
+  | RTX 3060 12 GB (Linux)      | Inkling SQ-10      | 42.1   | 42.2  |
+  | RTX 3060 12 GB (Linux)      | Inkling SQ-20      | 22.2   | 22.3  |
+  | RTX 4060 Ti 8 GB (Linux)    | Inkling SQ-10      | 38.9   | 38.7  |
+  | RTX 3070 8 GB (Linux)       | Inkling SQ-20      | 17.8   | 17.8  |
+  | Radeon AI PRO R9700 (Linux) | Inkling SQ-10      | 77.8   | 77.9  |
+  | Radeon AI PRO R9700 (Linux) | Qwen IQ3_S         | 60.2   | 61.1  |
+  | Intel Arc A750 8 GB (Linux) | Inkling SQ-10      | 2.2    | 5.0   |
+
+  Prompt reading is within 1% of 0.2.24 on every Inkling row above except the Arc A750 (59 to 111 tok/s). With Qwen IQ3_S on the R9700, prompt reading jumps between about 930 and 1,500 tok/s from one start to the next, in both versions. On the RTX 3070 two of the eight 0.2.25 starts of this test picked a slower way to read the cold experts (14.3 tok/s); 0.2.24 did the same on one start before the test (see known limits).
+  Identical answers against 0.2.24 with the default settings, greedy, on the RTX 5090, the RTX 3090 and the RTX 3060 for every file above, and on the R9700 for SQ-10. On the 8 GB cards, and with Qwen IQ3_S on the R9700, the text varies from run to run in both versions (timing-dependent expert choices and draft windows): speed and accuracy are the same, the words are not always. On the Arc A750 (one run per arm) the text is identical with the draft layer on and differs with it off.
+  Known limits
+  - Strix Halo and other AMD integrated-memory chips: the draft layer (MTP) now stays off by default, because on some starts it could produce wrong answers. Speed is about 28 tok/s instead of 35 to 40. Please do not turn the draft layer on by hand on these chips until 0.2.26, which will fix the cause.
+  - Ling: in a chat that contains a picture, each new turn re-reads the whole conversation instead of reusing it, so replies start much later (about 56 s instead of 3 s at 7K tokens on an RTX 5070). Inkling and Qwen are not affected. Fixed in 0.2.26.
+  - Qwen IQ2_XS and IQ3_S on Intel Arc and B-series now start in fast mode (the DFlash2 draft layer): about 2x faster, but the wording of long answers can differ from run to run. The exact mode stays available (drafting Off). IQ3_S in fast mode needs about 32 GB of system RAM; setup warns below that.
+  - Inkling on 8 GB cards that keep experts in RAM: the start-up chooses how the cold experts are read by timing both ways. On a start where the timing is noisy it picks the slower way (about 18% less decode on an RTX 3070) for that run; the text then also differs. This is in 0.2.24 as well and is not new. A restart picks again.
+ReleaseNotesUrl: https://github.com/Niko1221/Strata/releases/tag/v0.2.25
+Documentations:
+- DocumentLabel: Installation guide
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: Supported models
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/MODELS.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/TROUBLESHOOTING.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
