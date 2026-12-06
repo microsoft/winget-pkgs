@@ -1,0 +1,138 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GoGremlins.Gremlins
+PackageVersion: 0.8.0
+PackageLocale: en-US
+Publisher: Go Gremlins
+PublisherUrl: https://github.com/go-gremlins
+PublisherSupportUrl: https://github.com/go-gremlins/gremlins/issues
+Author: The Gremlins Authors
+PackageName: Gremlins
+PackageUrl: https://gremlins.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/go-gremlins/gremlins/blob/main/LICENSE
+Copyright: Copyright (c) The Gremlins Authors
+ShortDescription: A mutation testing tool for Go.
+Description: Gremlins is a mutation testing tool for Go. It checks whether your tests catch real changes to your code, helps with TDD, and works as a quality gate in CI. On large modules, --test-selection runs only the tests that reach each mutant, and --diff limits a run to the code a change touched.
+Moniker: gremlins
+Tags:
+- go
+- golang
+- mutation-testing
+- testing
+- testing-techniques
+- testing-tools
+ReleaseNotes: |-
+  v0.8.0 has 66 changes since v0.7.0. Mutants now run through go test -overlay and can run only the tests that reach them, a run that judged nothing no longer passes, and Gremlins ships through Scoop, winget, apk and Arch packages as well as Homebrew and Docker.
+  Upgrading
+  - Homebrew moved to a cask, and the old formula is deprecated. To switch:
+    brew uninstall gremlins
+    brew trust --cask go-gremlins/tap/gremlins
+    brew install --cask go-gremlins/tap/gremlins
+    Homebrew 7 loads a cask from a third-party tap only once you trust it, hence the brew trust line.
+    The cask removes macOS's quarantine flag, so macOS doesn't block the binary as coming from an unverified developer.
+  - Docker images are published only as X.Y.Z and latest, both multi-arch. The -amd64, -arm64 and -386 tags are no longer pushed.
+  - Files under testdata/ and vendor/ are no longer mutated, since go test ./... skips them too (#291).
+  - An unknown key in .gremlins.yaml now fails the run, and the error suggests the closest known key (#398).
+  New ways to install
+  - Scoop: scoop bucket add go-gremlins https://github.com/go-gremlins/scoop-bucket then scoop install gremlins (#415)
+  - winget: winget install GoGremlins.Gremlins, once Microsoft merges the first submission (#414)
+  - apk and Arch Linux packages on the release page, and mise (#373)
+  - Windows archives come as both .zip and .tar.gz
+  Faster runs
+  - Mutants are applied with go test -overlay instead of copying the module (#383)
+  - --test-selection runs only the tests that execute the mutant (#310), with a test map cache and --map-workers to build it in parallel (#379, #380, #411)
+  - --cross-package also runs the tests of packages that import the mutant's package (#374)
+  - Several packages in one run (#378)
+  More accurate verdicts
+  - A test run that fails to start, or is stopped by a signal, is ERRORED, not LIVED or KILLED (#308, #309, #342, #376)
+  - &x and ^x are no longer mutated as binary operators (#431), and each minus sign gets exactly one mutant (#425, #428)
+  - Coverage is credited correctly for select operands, fallthrough case lists and code after function literals (#372, #438)
+  - | in generic type constraints is no longer mutated (#371)
+  - The whole process tree is killed on Windows (#343)
+  For CI and scripts
+  - Every mutant has a stable ID, and --mutant reruns selected mutants by ID (#382, #407)
+  - --fail-on fails the run on timed-out or errored mutants (#375)
+  - New exit codes: 19 when no mutant reached a verdict, 20 when --diff matched no file, 130 when the run is interrupted. All of them are listed in the docs (#399, #416, #424)
+  - --ci-output writes the results as key=value lines (#454)
+  - --test-memory-limit caps each mutant's go test (#344), and --timeout-max caps each mutant's timeout (#436)
+  - The JSON report has end_line and end_column for each mutation (#327)
+  - A failure to write --output fails the run (#426)
+  - Ctrl-C skips the mutants still running, and a second Ctrl-C stops at once (#435)
+  Thanks
+  A special thank-you to @matuszeg, who wrote most of this release: stable mutant IDs, --test-selection, --cross-package, --fail-on, --test-memory-limit, the go test -overlay executor, the end-to-end test, the test map cache and a long list of fixes. He also wrote up what coding agents need from Gremlins, based on months of using it as a gate on large codebases (#365).
+  Thanks also to @tsouza, whose work on #283 became #431, #435, #436 and #438, and to everyone who contributed for the first time: @alexdowad (#291), @AndreIsraelAO (#327), @AmmarBasha2011 (#427) and @faustbrian (#322).
+  What's Changed
+  New Features and Enhancements 🎉
+  - feat(configuration): fail on unknown keys in .gremlins.yaml by @k3rn31 in #398
+  - feat(unleash): add --ci-output, results as key=value lines for CI by @k3rn31 in #454
+  Bugs fixes 🐞
+  - fix(gomodule): resolve a single relative target against the working directory by @k3rn31 in #423
+  - fix(unleash): exit 130 when a run is interrupted by @k3rn31 in #424
+  - fix(engine): decide a minus sign's mutator before any worker mutates it by @k3rn31 in #428
+  - fix(report): exit 19 when every mutant is NOT VIABLE by @matuszeg in #416
+  Other Changes
+  - build(release): fix the Docker image build and allow rebuilding an existing tag by @k3rn31 in #346
+  - build(release): drop the one-off tag rebuild from the release workflow by @k3rn31 in #347
+  - ci(gremlins): use gremlins-action v2, which authenticates its release lookup by @k3rn31 in #350
+  - fix(engine): don't mutate | in generic type constraints by @k3rn31 in #371
+  - fix(engine): read code after a function literal as covered when its statement ran by @k3rn31 in #372
+  - build(release): publish apk and Arch Linux packages, document mise by @k3rn31 in #373
+  - fix(engine): report a signal-terminated test run as ERRORED, not LIVED by @matuszeg in #308
+  - feat(unleash): --cross-package runs the tests of packages that import the mutant's package by @matuszeg in #374
+  - fix(engine): kill the whole process tree on Windows by @matuszeg in #343
+  - fix(engine): go test's exit 1 is a kill only when a test binary failed by @matuszeg in #342
+  - feat(unleash): --fail-on fails the run on timed-out or errored mutants by @matuszeg in #375
+  - fix(engine): a signalled test binary is not a killed mutant by @matuszeg in #309
+  - fix(workdir): close copied file handles by @faustbrian in #322
+  - feat(unleash): --test-selection runs only the tests that execute the mutant by @matuszeg in #310
+  - feat(unleash): --test-memory-limit caps each mutant's go test, not gremlins by @matuszeg in #344
+  - fix(coverage): key the test map cache by -coverpkg and name its files from the module root by @matuszeg in #379
+  - test: pass under a gremlins run of gremlins itself by @matuszeg in #377
+  - fix(engine): a test run that fails to start is ERRORED, not LIVED by @k3rn31 in #376
+  - feat(unleash): accept several package arguments in one run by @matuszeg in #378
+  - fix(coverage): store the test map cache one file per package by @matuszeg in #380
+  - feat(report): give every mutant a stable ID by @matuszeg in #382
+  - test: add an end-to-end test of gremlins unleash by @matuszeg in #381
+  - perf(engine): apply mutants with go test -overlay instead of copying the module by @matuszeg in #383
+  - ci(gremlins): raise the self-check thresholds and skip testdata by @k3rn31 in #406
+  - fix: remove two loops a mutant makes endless and memory-hungry by @matuszeg in #410
+  - fix(diff): an empty --diff mutates nothing by @matuszeg in #401
+  - docs(configuration): bring the schema and reference config in line with the known keys by @matuszeg in #408
+  - feat(coverage): --map-workers runs a package's mapping tests at once by @matuszeg in #411
+  - feat(unleash): exit codes for a run that judged nothing by @matuszeg in #399
+  - fix(diff): count untracked files as changed by @matuszeg in #402
+  - feat(coverage): check a reused --coverage-profile against the source by @matuszeg in #409
+  - ci(gremlins): run the self-check with the build under test and --test-selection by @matuszeg in #412
+  - feat(unleash): --mutant reruns selected mutants by ID by @matuszeg in #407
+  - fix(engine): give each minus sign one mutant by @k3rn31 in #425
+  - fix(report): fail the run when the --output file cannot be written by @k3rn31 in #426
+  - perf(gomodule): skip tool-owned folders in the module snapshot by @k3rn31 in #429
+  - fix(engine): read a prefix operator with its own meaning, not the infix table by @matuszeg in #431
+  - fix(signal): skip in-flight mutants on shutdown, and let a second signal stop the run by @matuszeg in #435
+  - fix(engine): credit select operands, and case lists past a fallthrough by @matuszeg in #438
+  - test(gomodule): kill the mutants that survive with every mutator on by @matuszeg in #442
+  - test(deps, log, report): kill the mutants that survive with every mutator on by @matuszeg in #443
+  - test(coverage): kill the mutants that survive with every mutator on by @matuszeg in #444
+  - test(cmd, configuration, diff): kill the mutants that survive with every mutator on by @matuszeg in #446
+  - feat(unleash): add --timeout-max, a ceiling on each mutant's timeout by @matuszeg in #436
+  - chore: align mise tools with go.mod and CI by @k3rn31 in #449
+  - ci: add OpenSSF Scorecard and harden workflows by @k3rn31 in #448
+  - ci: drop Codacy, DeepSource and qlty; add govulncheck and zizmor by @k3rn31 in #450
+  - ci(codecov): fail on coverage drops over 1% and untested patches by @k3rn31 in #451
+  - chore(deps): bump the actions group across 1 directory with 7 updates by @dependabot[bot] in #452
+  - test(engine): kill the mutants that survive with every mutator on by @matuszeg in #445
+  - Don't crash on malformed or unreadable Go files by @alexdowad in #291
+  - feat(report): add end line and column to JSON mutations by @AndreIsraelAO in #327
+  - build(release): move off deprecated goreleaser docker config and Node 20 actions by @k3rn31 in #348
+  - build(release): publish a Homebrew cask instead of the deprecated formula by @k3rn31 in #349
+  New Contributors
+  - @faustbrian made their first contribution in #322
+  - @AmmarBasha2011 made their first contribution in #427
+  - @alexdowad made their first contribution in #291
+  - @AndreIsraelAO made their first contribution in #327
+  Full Changelog: v0.7.0...v0.8.0
+ReleaseNotesUrl: https://github.com/go-gremlins/gremlins/releases/tag/v0.8.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
