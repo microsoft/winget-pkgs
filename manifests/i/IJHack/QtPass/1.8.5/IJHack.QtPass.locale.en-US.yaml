@@ -1,0 +1,166 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: IJHack.QtPass
+PackageVersion: 1.8.5
+PackageLocale: en-US
+Publisher: IJHack
+PublisherUrl: https://qtpass.org/
+PublisherSupportUrl: https://github.com/IJHack/QtPass/issues
+PrivacyUrl: https://qtpass.org/privacy
+PackageName: QtPass
+PackageUrl: https://qtpass.org/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/IJHack/QtPass/blob/v1.8.4/LICENSE
+ShortDescription: A multi-platform GUI for pass, the standard unix password manager.
+Description: QtPass is a GUI for pass, the standard UNIX password manager. Passwords are stored as GPG-encrypted files that you control, optionally synchronised with git. QtPass 1.8 adds built-in TOTP one-time passwords, GPG key import, a share submenu and 14 new languages; 1.8.4 is a bug-fix release.
+Tags:
+- cross-platform
+- gpg
+- otp
+- pass
+- password
+- password-manager
+- qt
+- totp
+ReleaseNotes: |-
+  Security release for the 1.8 line. It holds the 1.8 ports of the fixes from an outside security scan of the QtPass code. The fixes went out as public pull requests that name the scan IDs. Everyone on 1.8 should update. 2.0 (now at release candidate 4) has the same fixes, and two that 1.8.5 does not have:
+  - In a shared store with a signing key, 2.0 keeps a record of the entries this device saved. That record catches an entry crafted to name a reader it does not have, and a sub-folder whose signed list was removed. 1.8.5 asks before an edit gives an existing entry new readers, but does not catch those two cases.
+  - On 1.8.5, Qt still watches every file in the tree, so a pull that changes thousands of entries can freeze the window for seconds. 2.0 reloads the tree once instead.
+  Downloads: Windows installer (.exe, not code-signed), macOS (.dmg, not signed or notarized; 1.8.6 will ship a signed and notarized one, #1542) and source archives, each with a detached signature (.asc).
+  Upgrade Notes
+  - "Add folder" no longer copies the recipients. A new folder has no
+    .gpg-id of its own and uses its parent's recipients, as with pass (and
+    as QtPass already did with a signing key), until the users dialog gives it
+    a list. A copy made by an earlier version stays, and keeps its recipients
+    when someone is removed above it. find <store> -mindepth 2 -name .gpg-id
+    lists every recipient list below the top folder, such copies included. In
+    a store without a signing key, remove a copy you do not need, then use
+    "Re-encrypt all passwords" on that folder, since its entries stay
+    encrypted to whoever they were encrypted to until then. With a signing
+    key, open the users dialog for that folder instead, untick anyone who
+    should no longer read it, and save (scan finding ANT-2026-3I1PV36T,
+    #2248 on main).
+  - WSL with a signing key: pass inside WSL now checks the signature.
+    QtPass never handed the signing key to pass running in WSL, so pass
+    there did not check .gpg-id.sig. It does now: with a signing key set,
+    the store needs a signed .gpg-id, and WSL's own GnuPG needs that key
+    imported, or pass refuses to save and re-encrypt. The password length
+    and character set did not reach WSL either; they do now.
+  - Some OTP entries give no code instead of a wrong one. An
+    otpauth:// URI naming a hash function QtPass does not have
+    (algorithm=SHA384, MD5) is refused, where 1.8.4 and earlier gave the
+    SHA-1 code; that code was only right where the service really uses SHA-1
+    under the wrong label. A bare secret with characters a secret is not
+    written with (anything but letters, digits 0 to 8, spaces, -, ., _
+    and =) is refused too, also in an entry saved before. Such an entry
+    shows "Invalid OTP secret" in the edit dialog: correct the algorithm,
+    or write the secret without the extra characters.
+
+  Security
+  - A gpg, Git or pass run that will not end can now be stopped. QtPass runs
+    them one at a time and waited for each without limit, so a store entry
+    crafted to keep gpg busy for minutes held up every later show, save and
+    Git step, while the window looked usable again after its 30-second
+    watchdog. When that watchdog fires while a run still goes, a Stop button
+    in the status bar names it and ends it, and what is queued behind it goes
+    on. For a run that changes the store, such as pass init or a Git step,
+    it asks first, as stopping one can leave it half done. Nothing stops a run
+    by itself, as a decrypt may be waiting for a passphrase. On Windows, and
+    with Qt older than 6.7, only the command QtPass started is ended, not what
+    it started in turn, such as the gpg run by pass (scan finding
+    ANT-2026-5ZCF42YU).
+  - A recipient list signed with a revoked signing key, or with a signing key
+    held by more than one key, is no longer accepted as signed. QtPass took
+    any good signature by the configured key, also one gpg reported as made by
+    a revoked key; and gpg reports a revocation only for the key it picks, so
+    someone holding a revoked signing key's secret could bind it as a subkey
+    of their own key and have gpg call a list they signed good. The message
+    names both keys. Lost convenience: binding a key as a subkey needs only
+    its public part, so anyone whose key update you import can make every
+    signed list be refused this way; delete the key that claims your signing
+    key to undo it (scan finding ANT-2026-51HP7K09).
+  - Importing a key that gpg cannot read cleanly no longer leaves the keyring
+    broken. gpg merges a certification it cannot parse into the key, reports a
+    failure and exits with an error, and from then on every gpg run that reads
+    that key fails too, so no entry encrypted to it could be shown or saved
+    until the key was cleaned with gpg by hand. The Import key dialog now has
+    gpg read the block first without importing anything, and refuses one gpg
+    cannot read cleanly (scan finding ANT-2026-T7LG2V4L).
+  - A mail address in a recipient list now encrypts only to a key with exactly
+    that address. gpg reads a bare address as part of a user ID, so
+    bob@example.com also matched a key for notbob@example.com, and once
+    Bob's key had expired or was missing, the entry was encrypted to that
+    other key without a word; a signed list did not help, as it signs the
+    address. The native backend now hands an address to gpg in angle brackets,
+    gpg's exact form. Lost convenience: a line that relied on matching part of
+    an address matches nothing; write the whole address or the key's
+    fingerprint. The pass backend passes the lines to gpg itself and is
+    unchanged, and its checks before a pass run probe the lines as pass will
+    (scan finding ANT-2026-989BJN2S).
+  - A signing key exported for pass in PASSWORD_STORE_SIGNING_KEY now counts
+    when no signing key is set in QtPass. QtPass removed the variable from the
+    environment of every pass it ran whenever its own field was empty, which
+    turned pass's check of the recipient list's signature off, and checked
+    nothing itself, so someone who could push to a shared store could add
+    their key to a list unnoticed. The exported key is now used by pass and by
+    QtPass's own checks. Lost convenience: while the variable is exported,
+    signature checks cannot be turned off in QtPass (scan finding
+    ANT-2026-3RLKFIL7).
+  - A store folder typed in Settings now opens as the profile it belongs to,
+    with that profile's signing key. It kept the profile that was active
+    before, so a signed profile's store typed under a profile without a
+    signing key was opened with every recipient-list signature check off, and
+    someone who could push to it could add their key to its list unnoticed. Of
+    several profiles on one folder, the active one is kept, else one with a
+    signing key is taken; a folder inside a signed profile's store takes that
+    profile's signing key. Whether two existing folders are the same is left
+    to the file system, so a store typed in another case still counts where
+    case is ignored; other paths compare without case on Windows and macOS.
+    Not covered: a folder above a signed profile's store (scan finding
+    ANT-2026-499FI4VU).
+  - Re-encrypting a folder now asks before it hands an entry copied in from
+    elsewhere to the folder's recipients, with the native backend.
+    Re-encryption decrypted every entry in the folder and encrypted it to the
+    folder's list, whoever could read it before: someone on one folder's list
+    who can push to a shared store could copy an entry from a folder they
+    cannot read into theirs, and the next save of that folder's recipients
+    gave them its plaintext. An entry that would become readable by someone on
+    the list who cannot read it now, and whom you did not just add, is now
+    left as it is and named, and QtPass asks whether to re-encrypt it; nothing
+    is pushed automatically while such entries are left. Taking readers away,
+    adding someone, and what you copy in yourself work as before. Who reads an
+    entry is judged by the recipient IDs it carries, so an entry crafted to
+    name a reader it does not have still passes; a yes is not bound to the
+    entry's bytes, and whom you removed is not tracked per entry across runs
+    (scan finding ANT-2026-SEN4VBBB,
+    #2375 on main).
+  - With the pass backend too, saving a folder's recipients, and moving,
+    renaming or copying an entry or folder, now ask before an entry there
+    would become readable by someone on its recipient list who cannot read it
+    now, and whom the change does not add: a copy someone pushed in from a
+    folder you are not on, say. pass re-encrypts every entry itself, so QtPass
+    checks before it runs and names those entries; No runs nothing, Yes lets
+    pass go on as before. Who reads an entry is judged by the recipient IDs it
+    carries, as with the native backend, so an entry crafted to name a reader
+    it does not have still passes (scan finding ANT-2026-SEN4VBBB,
+    #2391 on main).
+  - Saving an edit of an existing entry now asks when the folder's recipient
+    list would let someone read it who cannot read it now, and names them with
+    their key IDs; the tree shows a folder whose name ends in .gpg with that
+    ending. Someone on the store's top list who can push to a shared store
+    could remove a sub-folder's recipient list, or rename the folder to
+    admins.gpg (which the tree showed as admins), and your next edit of an
+    entry there was encrypted to the top list, them included, without a word.
+    Lost convenience: saving over an entry whose readers the list would widen
+    asks once. A new entry is not asked about. Who reads an entry now is
+    judged by the recipient IDs it carries, which whoever can push can write:
+    one push that changes the list (or renames the folder) and also
+    re-encrypts the entries there to name the new key gets no question on 1.8;
+    main keeps the paths it saved for that case (scan finding
+    ANT-2026-VO6BE4T0, #2382 on
+    main).
+  - The Users dialog ticks only the keys a folder's list names exactly. It
+ReleaseNotesUrl: https://github.com/IJHack/QtPass/releases/tag/v1.8.5
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

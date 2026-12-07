@@ -1,0 +1,46 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aube.aube
+PackageVersion: 2.11.1
+PackageLocale: en-US
+Publisher: en.dev
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/endevco/aube/discussions/categories/troubleshooting-and-bugs
+Author: en.dev
+PackageName: aube
+PackageUrl: https://aube.en.dev/
+License: MIT
+LicenseUrl: https://github.com/endevco/aube/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 en.dev inc
+CopyrightUrl: https://github.com/endevco/aube/blob/HEAD/LICENSE
+ShortDescription: A fast Node.js package manager
+Description: |-
+  aube is a package manager for Node.js projects. It uses pnpm-style isolated node_modules for fast, disk-efficient installs.
+
+  Existing projects keep their lockfile format. aube reads and writes pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, yarn.lock, and bun.lock in place. New projects without a supported lockfile get aube-lock.yaml.
+
+  Why Try It
+  - Fast installs. Warm installs are about 8x faster than pnpm and about 5x faster than Bun in the current benchmarks. Repeat test commands run up to 35x faster than pnpm and up to 5x faster than Bun.
+  - Existing lockfiles. Reads and writes pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, yarn.lock, and bun.lock in place.
+  - Cheap repeat commands. aubr test, aube test, and aube exec vitest auto-install when dependencies are stale, then skip that work when nothing changed. aubx uses a local binary when one is installed, or a throwaway environment for one-off tools.
+  - Less disk use. A global content-addressable store lets projects share package files instead of keeping a full copy of the same dependencies in every checkout.
+  - Secure defaults. Out of the box, exotic transitive deps are blocked, lifecycle scripts wait for approval, trust downgrades fail at resolve, and brand-new releases sit in a 24h cooling window. One paranoid: true line adds the build jail and turns the soft gates into hard fails.
+Moniker: aube
+ReleaseNotes: |-
+  Scoped packages published to AWS CodeArtifact (#1990, reported by @mekwall): CodeArtifact rejected aube publish of a scoped package with 400 Bad Request: ... the tarball attachment is missing from the request. aube now keys the tarball in _attachments as @scope/pkg-1.2.3.tgz, as npm and pnpm do. Before, it used the sanitized name scope-pkg-1.2.3.tgz. dist.tarball now uses the same name. Unscoped packages don't change. The file aube pack writes and the filename in --json output keep the sanitized name.
+
+  Concurrent Windows installs sharing the global virtual store (#1992): installs that ran at the same time could fail with Access is denied (os error 5) on the shared hidden-hoist directory <store>/aube-cache/virtual-store/node_modules/<name>. On Windows, aube now builds each shared junction under a temporary name and then renames it into place. It also retries short-lived access and sharing errors. Temporary links left behind by a crashed process are removed after 5 minutes. Linux and macOS don't change.
+
+  Faster warm installs (#1996, #1997, #1998, #1999, #2002): a frozen-lockfile install with a warm global virtual store and no node_modules now does less work:
+  - lockfile entries are parsed in parallel, and the graph hash is cached
+  - the node --version check and license collection run alongside the rest of the install
+  - packages already in the shared store are reused without loading their store index
+  - the lockfile graph and its hashes are reused instead of being computed again
+  - only the needed package.json fields (engines, bin) are read
+  On the gvs-warm benchmark, the median time fell from about 197 ms to about 103 ms. Install results on disk are the same.
+
+  Faster resolution of large peer-heavy graphs (#2001): during a pass, the resolver now reuses the rewritten peer suffix for packages that share it. On vlt's large fixture, with a warm cache and no lockfile, the median install time fell from 5.72 s to 1.20 s. The lockfiles were byte-for-byte the same.
+ReleaseNotesUrl: https://github.com/aubepkg/aube/releases/tag/v2.11.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,99 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: seakee.CPAManagerPlus
+PackageVersion: 1.14.11
+PackageLocale: zh-CN
+ShortDescription: 自托管的 CPA / CLIProxyAPI 管理面板与 AI 网关可观测性仪表盘
+Description: |-
+  面向 CPA / CLIProxyAPI 的自托管管理面板与 AI Gateway 可观测性仪表盘，覆盖请求、用量、成本、配额、失败诊断和账号健康。
+
+  CPAMP 可以帮你回答什么问题？
+  - 请求为什么失败？ 在持久化请求历史中查看失败率、状态码、受影响的模型/账号和脱敏证据。
+  - 成本花在哪里？ 按模型、Provider、账号、API Key、项目、渠道和时间范围拆解 Token 与预估成本。
+  - 账号和配额是否健康？ 查看凭证状态、配额窗口、reset 证据，以及 Codex 和 xAI 的受控自动化状态。
+
+  核心能力
+
+  CPA 网关管理
+  - 管理 CPA Provider 配置，包括 Gemini、Codex、Claude、Vertex、xAI 和 OpenAI-compatible Provider。
+  - 维护认证文件、OAuth 登录、API Key、模型别名、优先级、插件、日志和系统配置。
+  - 导入官方 Sub2API OpenAI OAuth 导出，并把多账号拆分为独立的 CPA Codex 认证文件。
+
+  请求监控与失败诊断
+  - 将 CPA usage queue 中的请求持久化到本地 SQLite，并按账号、调用方 API Key 查看实时请求。
+  - 查看状态、延迟、Token、缓存、Trace 和脱敏失败证据，不暴露原始失败体。
+  - 使用 JSONL 导入或导出请求历史。
+  - 打开 请求监控演示。
+
+  成本与用量分析
+  - 按模型、Provider、账号、认证文件、API Key、项目、渠道和时间范围拆解请求、Token、成本、延迟和失败。
+  - 追踪 input、output、reasoning、cache、service tier 和长上下文计费语义。
+  - 从 LiteLLM 和 OpenRouter 同步模型价格，并为别名或内部模型保留本地覆盖。
+  - 打开 用量分析演示。
+
+  账号健康、配额与自动化
+  - 在浏览器本地或 Manager Server 定时巡检 Codex 和 xAI 账号。
+  - 在 Provider 可提供信息时展示配额窗口、reset 证据、凭证状态、工作区状态和健康信号。
+  - 对明确额度耗尽执行受控冷却，并将认证故障汇总到账号处理队列，支持复核与恢复。
+  - 打开统一的 凭证管理演示。
+
+  生产运维
+  - 使用单 Docker 容器，或 Linux、macOS、Windows 的 amd64/arm64 原生包运行；完整栈可以与 CPA 一起部署。
+  - 请求历史、Manager 配置、账号自动化和模型价格都保存在本地文件，不需要注册账号，也不包含遥测 SDK。
+  - 备份 SQLite 时同时保存 data.key，才能恢复加密后的 CPA Management Key。
+
+  想先了解界面？可以打开在线演示。演示站只使用虚构数据，不是部署或运行模式，不能连接、管理或监控真实 CPA。
+  CPAMP 管理和观测经过 CPA / CLIProxyAPI 的流量，本身不是模型代理，也不会独立转发模型请求。
+
+  数据、隐私与安全
+  - CPAMP 不会回传遥测，不包含分析 SDK，也不要求注册账号。
+  - 外部请求只限于 CPA Gateway 及你明确配置或主动触发的 OAuth、Provider 检查、插件 Release 和模型价格同步。
+  - 请求历史、配置、模型价格、巡检历史和自动化状态都保存在本地文件。
+  - CPA Management Key 入库前会加密；备份需要同时保存 SQLite 文件和 data.key。
+  - 普通 API 和 JSONL 导出只暴露脱敏失败摘要，不返回原始失败体或保存的原始 JSON。
+  - CPAMP 只应用于你有权管理的流量和凭证。
+Tags:
+- 人工智能
+- 代理
+- 仪表盘
+- 大语言模型
+- 网关
+ReleaseNotes: |-
+  Overview
+  v1.14.11 是 1.x 稳定维护版本，重点修复凭证、Codex 配额与计费、上游连通性和用量统计问题，并补齐安全依赖更新。不包含 v2 架构改造。
+  Fixes
+  凭证与配额
+  - Codex 重置卡（#1258）：消费前要求明确指定重置卡 ID，避免未指定时由上游随机选择；增加跨标签页并发保护及消费后的状态核对。
+  - Codex 冷却状态（#1253）：修复手动刷新配额时残留的冷却状态，完善冷却恢复、身份校验与状态同步，避免将过期状态误用于其他凭证。
+  - 凭证后台刷新（#1261）：在被动刷新时重新校验凭证状态，减少状态不一致。
+  - 行内编辑（#1262）：修复凭证行内编辑过程中输入焦点丢失的问题。
+  提供商兼容性与巡检
+  - OpenAI 连通性测试（#1263）：支持使用 max_completion_tokens 的模型，改善提供商连接测试兼容性。
+  - xAI / Grok（#1267）：将相关请求的 Grok 客户端版本更新至 1.0.46，并补充 HTTP 426 诊断，覆盖配额查询及巡检相关路径。上游若再次调整客户端版本要求，仍可能需要后续维护。
+  用量与计费
+  - Codex Fast 计费（#1264）：优先依据 CPA 提供的 effective_service_tier 识别实际服务等级，修正 Fast 计费判定。
+  - 每日监控聚合（#1265）：按成功与失败状态分别聚合每日监控数据，修复不同结果被混合统计的问题。以上修复不承诺自动重算全部历史数据。
+  安全与维护
+  - 依赖安全（#1171、#1196、#1257）：更新 npm 依赖及 Go 工具链至 1.26.11，处理已知安全告警。
+  - 项目维护（#1170、#1190、#1211）：补充私密漏洞报告政策，迁移文档站并保留旧文档地址跳转，更新 README。
+  Upgrade Notes
+  - 从 v1.14.10 按原 1.x 更新方式升级并重启即可，无需迁移数据库、重建凭证或转换配置格式。建议升级前备份。
+  - 完整 Muse / Meta 功能的 CPA 最低兼容基线保持 v7.3.4+；特定上游能力仍取决于所用 CPA 版本。
+  - 本版本继续使用 1.x 稳定发布通道及既有镜像 seakee/cpa-manager-plus。v2 Beta 使用独立发布通道，不会通过此次更新自动迁移。
+  - 正式发布以当前候选版本 CI、Release Dry Run 和正式发布工作流的结果为准。
+  - 新文档站：CPAMP 文档。
+  社区原始实现与问题反馈
+  感谢以下原始实现作者，相关修复已由后续 PR 合入：
+  - @vangee0528 — 凭证行内编辑焦点修复的原始实现（#1225，合入 #1262）。
+  - @17600120049 — OpenAI 连通性测试参数兼容的原始实现（#1107，合入 #1263）。
+  - @Gaoshou101 — Codex Fast 计费修复的原始实现（#1150，合入 #1264）。
+  - @softwind68 — 每日监控成功与失败状态聚合修复的原始实现（#1124，合入 #1265）。
+  同时感谢 @qaz6750（#697）、@Progress-infinitely（#1100）、@jishux2（#1148）提出需求及报告问题，以及所有参与测试、反馈和改进 1.x 的社区用户。
+  Acknowledgements
+  - @Shallow-dusty — Codex 冷却状态恢复与同步（#1253）。
+
+  Full Changelog: https://github.com/cpamp-hq/cpamp/compare/v1.14.10...v1.14.11
+ReleaseNotesUrl: https://github.com/seakee/CPA-Manager-Plus/blob/HEAD/docs/release-notes/v1.14.11-zh.md
+ManifestType: locale
+ManifestVersion: 1.28.0

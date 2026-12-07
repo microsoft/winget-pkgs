@@ -1,0 +1,65 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: NGLSL.Kite
+PackageVersion: 0.6.8
+PackageLocale: zh-CN
+Publisher: NGLSL
+PublisherUrl: https://github.com/NGLSL
+PublisherSupportUrl: https://github.com/NGLSL/Kite/issues
+Author: Leixinxin
+PackageName: Kite
+PackageUrl: https://github.com/NGLSL/Kite
+License: Apache-2.0
+LicenseUrl: https://github.com/NGLSL/Kite/blob/HEAD/LICENSE
+ShortDescription: 按下快捷键即可快速搜索并启动应用的 Windows 轻量启动器，支持拼音搜索。
+Description: Kite 是一款面向 Windows 的轻量应用启动器，使用 Rust 和 Iced 构建原生桌面应用，无需 WebView2 或 Node.js。通过全局快捷键唤起搜索窗口，输入应用名称、别名或拼音即可快速筛选并启动目标程序；支持扫描开始菜单、桌面、注册表 App Paths 和 Windows 打包应用，提供启动历史、固定结果、系统托盘以及可选的 Everything 文件搜索。
+Tags:
+- 启动器
+- 快速启动
+ReleaseNotes: |-
+  Kite v0.6.8
+  版本重点
+  改善文件搜索的响应速度和列表交互：后台刷新时保持滚动位置与选中项，扩大结果数量，并用单列展示文件名称和路径。文件模式在输入为空时需要两次独立的退格按键才会退出。
+  文件搜索修复与提速
+  - 修复后台文件索引刷新时列表反复跳回顶部的问题。同一查询的刷新保持当前选中项与浏览位置，结果相同时保持现有列表。
+  - 文件结果上限从 20 条提高到 200 条，减少目标文件被前面的目录或中间产物挤掉的情况。在返回的结果中，应用程序和快捷方式优先，其次为其他文件，最后为文件夹；同组保留索引顺序。
+  - 为持久变化层建立文件名缓存，先筛选名称，再解析匹配对象的完整路径，避免每次输入都解析全部对象。
+  - 复用相同查询的基库名称匹配结果；文件变化、筛选条件和结果上限仍参与结果计算，变化层继续获取最新内容。
+  交互调整
+  - 文件结果改为单列，增加文件名称和路径的显示空间，上下方向键按列表顺序移动。
+  - 文件模式显示明确的搜索中、无匹配结果提示，文件搜索为空时保持文件提示。
+  - 输入为空时，第一次退格高亮“文件”标记并提示“再按一次退格退出文件搜索”，第二次退格返回应用搜索。删除最后一个字和长按退格产生的自动重复不会算作两次退出按键；重新输入、其他按键或切换模式会重置这一状态。
+  升级影响
+  - 保留现有配置、固定项、历史和文件索引身份。读取组件协议继续为 4，索引基库格式保持兼容。
+  - 首次打开旧索引时，会为已有变化层补齐文件名缓存；变化层较大时初始化需要额外时间。实测约 45.8 万个变化对象的隔离副本，首次补齐约 10.5 秒，后续打开复用缓存。
+  - 文件名缓存属于派生数据，与原始对象在同一事务中更新；旧版本更新或删除对象后，缓存会失效并在新版下次打开时补齐。
+  验证
+  - 本机通过锁定依赖的离线编译检查和差异空白检查；围绕结果刷新、缓存、导航及退格退出执行了相关 Rust 回归测试。
+  - 使用真实 NTFS 索引的隔离副本，对照大小写、多关键词、筛选、排除项和原始 UTF-16 路径，核对改动前后查询结果及顺序一致。
+  - 在独立 Windows 开发窗口发送真实键盘和鼠标事件，验证上下导航、滚轮位置在多轮后台刷新后保持稳定，并验证清空输入、首次退格、长按重复和第二次退格的行为。
+  - 上述窗口复用生产查询与界面代码，使用只读索引副本和定时刷新进行交互验证。开发版实测“MuMu 挂机”约 360 毫秒显示结果，相同查询后台刷新中位数约 75 毫秒；这些数值用于诊断对照，正式 Release 的实际速度取决于索引和设备。
+  - 完整 CI、正式构建、同版本覆盖安装、读取组件替换、文件索引专项验收和卸载验收由 GitHub Actions 执行，实际结果由本发布的自动报告提供。
+  验证边界
+  本轮人工界面验证使用隔离的索引副本；现用程序的长期在线稳定性、所有旧版本迁移、多屏与 UAC 拒绝仍需单独验证。安装包未做 Authenticode 数字签名。
+  构建与验证
+  - 发布 tag：v0.6.8
+  - tag 提交：95d2a70957edc393c360ad0881bf497e47e3d172
+  - 上一个发布：v0.6.7
+  - 提交数量：1
+  - 构建环境：GitHub Actions windows-latest
+  - 检查与构建：精确 main 提交 CI、cargo test --locked、cargo build --release --locked、官方插件与 NSIS 打包
+  - 独立 Windows runner 安装验收：全新安装、同版本覆盖、卸载、负载哈希、注册表、用户数据保留、按需读取组件注册／更新／卸载
+  - 真实 NTFS 补读：停机期间创建 70002 个存活文件，查询变化层实际 70022 个对象；新增／改名／删除哨兵查询通过
+  - 分段与恢复：实际生成 2 个 32 MiB feed 段，确认首段已回收；同一 generation 重启从已提交游标续读
+  - 自动恢复：一次性 runner 的 D: 卷保持原 journal 身份和容量配置，通过 11 轮真实文件改名实际越过旧游标保留范围；普通启动观测到 recovering，自动建成新 generation 并通过哨兵查询，全程没有发送手动重建命令
+  - 后台重连：独占锁定现有 current.json，实际观测第 1 次 30 秒、第 2 次 60 秒定时重试；仅释放文件锁后自动就绪，复用同一 generation、计数归零并通过哨兵查询，没有发送手动重试或重建命令
+  - 产物核对：发布 job 重新计算安装器大小和 SHA-256，与验收报告及校验和文件一致后才上传
+  - 验收报告：installer-validation.json
+  - 验证边界：同版本覆盖不包含旧版本迁移；未验证人工 UAC 拒绝、桌面交互、强制崩溃或磁盘满恢复
+  - 构建记录：Release #35
+  本次提交范围
+  - fix: improve file search responsiveness and navigation in v0.6.8 (95d2a70)
+ReleaseNotesUrl: https://github.com/NGLSL/Kite/releases/tag/v0.6.8
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

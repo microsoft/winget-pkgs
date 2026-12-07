@@ -1,0 +1,85 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dprint.dprint
+PackageVersion: 0.66.0
+PackageLocale: en-US
+Publisher: dsherret
+PublisherUrl: https://github.com/dprint
+PublisherSupportUrl: https://github.com/dprint/dprint/issues
+PackageName: dprint
+PackageUrl: https://github.com/dprint/dprint
+License: MIT
+LicenseUrl: https://github.com/dprint/dprint/blob/HEAD/LICENSE
+ShortDescription: Pluggable and configurable code formatting platform written in Rust.
+Tags:
+- formatter
+ReleaseNotes: |-
+  - feat: let plugins skip formatting until the output is stable (#1469)
+  - feat: ability to specify "content" or "metadata" for incremental (#1493)
+  - feat: add DPRINT_AUTO_INSTALL env var (#1466)
+  - feat: DPRINT_AUTO_INSTALL prevents downloading remote config files (#1495)
+  - feat: add DPRINT_ALLOWED_HOSTS env var for limiting the hosts to connect to (#1497)
+  - feat(BREAKING): rename editor.trustedDomains to editor.autoDownloadDomains and require *. for subdomains (#1498)
+  - feat: dprint upgrade downloads from npm (#1502)
+  - feat: dprint upgrade requires npm provenance (#1505)
+  - feat: support upgrading to a specific version with dprint upgrade (#1506)
+  - feat: store incremental file in node_modules and use a binary format (#1473)
+  - perf: only check for raw mode when logging to a terminal (#1471)
+  - perf: handle files formatting didn't change on the runtime thread (#1472)
+  - perf: apply gitignores on the threads reading directories when globbing (#1474)
+  - perf: read, format and handle a file on the Wasm plugin's thread (#1475)
+  - perf: format files in batches on the Wasm plugin's threads (#1476)
+  - perf: do not check every CLI path for each directory of a file path (#1482)
+  - perf: skip matching globs for files whose name cannot match when globbing (#1484)
+  - perf: list directories instead of looking up each CLI path (#1483)
+  - perf: format small embedded text on the thread of the plugin (#1485)
+  - perf: do not create paths for files whose name cannot match when globbing (#1486)
+  - perf: start the threads reading directories as they are needed (#1487)
+  - perf(macos): run fewer batches when most of the time is spent reading files (#1488)
+  - perf(windows): memory map compiled plugins (#1489)
+  - perf: format large files first (#1490)
+  - perf(macos): do not open files that have not changed when using the incremental cache (#1491)
+  - fix: do not panic when the output pipe is closed (#1479)
+  - fix: handle more ways the output can be closed (#1480)
+  - fix: do not hang using all of a core when the terminal is closed while prompting (#1481)
+  - fix: resolve executable of process plugin in node_modules from node_modules (#1494)
+
+  dprint 0.66 is a lot faster at everything around formatting. It also adds ways to lock down what dprint downloads and installs, makes dprint upgrade safer, and improves the incremental cache.
+
+  Most of this release went into reducing dprint's own overhead:
+  - Plugins read, format, and handle files in batches on their own threads, instead of going through a single thread several times per file.
+  - Large files are formatted first, so that one isn't left running alone at the end.
+  - Gitignores are applied while reading directories in parallel, and files that can't match are skipped earlier.
+  - File paths provided as arguments are resolved by listing directories instead of looking up each path.
+  - Compiled plugins are memory mapped on Windows.
+  - Files that haven't changed aren't opened on macOS when using the incremental cache.
+
+  These use plugins that do little work in order to measure dprint itself, so expect smaller gains where most of the time is spent formatting. Large files and the first run of a plugin take about the same time as before.
+
+  The incremental file is now stored in node_modules/.cache/dprint when there's a node_modules folder, and otherwise in dprint's cache directory like before. It's also now a binary file instead of JSON for performance reasons.
+  Use incremental in the configuration file or --incremental=<value> to choose how changed files are detected:
+  - content - Opens every file and compares its content.
+  - metadata - Doesn't open files whose metadata hasn't changed. On Windows, this needs Windows 11 24H2 or Windows Server 2025, and otherwise the content is used.
+  - true - Metadata on macOS when not on a CI, and otherwise content.
+
+  Two new environment variables limit what dprint does without you asking:
+  - DPRINT_ALLOWED_HOSTS - Comma-separated list of the only hosts dprint may connect to, over https (ex. registry.npmjs.org). This includes redirects and proxies.
+  - DPRINT_AUTO_INSTALL - What dprint installs automatically. Set it to 0 for nothing, or to a list of what's allowed (wasm for Wasm plugins and config for remote configuration files). Install the rest explicitly with dprint install.
+  See Hardening dprint for how to use these together.
+
+  dprint upgrade now downloads from npm instead of GitHub, using the registry in your own ~/.npmrc.
+  - Only installs versions published with provenance from the dprint repository, and verifies the integrity of the download.
+  - Respects min-release-age in your ~/.npmrc. Use --minimum-dependency-age to override it.
+  - Respects DPRINT_ALLOWED_HOSTS, always requires https, and refuses to run when DPRINT_IGNORE_CERTS is set.
+  - Only replaces the current executable once the new one is known to run.
+  - Use dprint upgrade <version> to change to a specific version. Without a version, it never downgrades.
+  This applies when upgrading from 0.66 onwards. Upgrading to 0.66 uses your current version's implementation.
+
+  Plugins can now set skipStableFormat in the plugin info JSON when formatting their output again never changes it. dprint then skips formatting changed files an extra time to check that the output is stable.
+  This should only be done for plugins that actually achieve this. Sometimes plugins claim they're stable and they're not.
+
+  The editor.trustedDomains setting is now editor.autoDownloadDomains. The old name still works, but with either name, each domain now only matches that exact host. Use *.example.com to match its subdomains. Editors ask before downloading from a domain that no longer matches.
+ReleaseNotesUrl: https://github.com/dprint/dprint/releases/tag/0.66.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
