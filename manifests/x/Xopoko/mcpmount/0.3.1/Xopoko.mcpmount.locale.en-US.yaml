@@ -1,0 +1,37 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Xopoko.mcpmount
+PackageVersion: 0.3.1
+PackageLocale: en-US
+Publisher: Xopoko
+PublisherUrl: https://github.com/Xopoko
+PublisherSupportUrl: https://github.com/Xopoko/mcpmount/issues
+PackageName: mcpmount
+PackageUrl: https://github.com/Xopoko/mcpmount
+License: Apache-2.0 AND GPL-3.0-only
+LicenseUrl: https://github.com/Xopoko/mcpmount/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 OpenAI, Xopoko
+ShortDescription: Mount MCP servers as a read-only folder where every MCP tool becomes a command you can run, pipe, and script.
+Description: |-
+  mcpmount mounts Model Context Protocol (MCP) servers as a read-only folder. Each MCP tool becomes an executable command that you can run from a shell, pipe into other tools, or call in a loop; resources and skills appear as ordinary files. It runs in the foreground and unmounts when you press Ctrl+C. On Windows, mcpmount mounts through WinFsp; macOS uses the built-in NFS client, and Linux uses FUSE or serves a Linux guest over virtio-fs.
+
+  The Windows package contains mcpmount.exe, the main command-line program, and mcpfs.exe, the companion process it uses for tool execution. Both executables must stay in the same directory. Keep the unpacked release folder together and do not move the executables separately.
+
+  The WinFsp 2.x runtime must be installed separately. It is not bundled with this package, and no WinFsp package is available in WinGet, so this manifest does not declare it as a dependency. Install WinFsp before mounting an MCP server.
+Tags:
+- filesystem
+- mcp
+- mount
+ReleaseNotes: |-
+  mcpmount 0.3.1 changes where a failed tool call prints its result. A tool error or protocol error now goes to stderr, and stdout stays empty. The exit status is still 1.
+  mcpmount mounts MCP servers as a read-only folder: each tool becomes a command that you can run from a shell, pipe into jq or call in a loop, and resources and skills are ordinary files. It started as a Windows port of openai/mcpfs. It is an independent project, not affiliated with or endorsed by OpenAI. It is early software: only mount MCP servers you trust.
+  Changes since 0.3.0
+  Failed tool calls print to stderr
+  A failed call used to print its error JSON to stdout. In a pipeline, a filter such as jq '[.items[]?]' turned that JSON into [] and exited with status 0, so a failed call looked the same as an empty result. Now the error JSON goes to stderr and stdout stays empty, on Windows, macOS and Linux. The exit status is still 1, so scripts that check it work as before. A script that read the error from stdout has to read stderr instead.
+  In Bash, set -o pipefail makes the whole pipeline fail when the tool fails:
+  set -o pipefail
+  ./tools/list_items | jq '[.items[]?]'
+ReleaseNotesUrl: https://github.com/Xopoko/mcpmount/releases/tag/v0.3.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
