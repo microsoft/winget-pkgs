@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Canestack.Kiri
+PackageVersion: 0.3.1
+PackageLocale: en-GB
+Publisher: Kiri
+PublisherUrl: https://canestack.com/
+PublisherSupportUrl: https://github.com/libracoder/kiri/issues
+Author: Canestack Labs
+PackageName: Kiri
+PackageUrl: https://runkiri.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/libracoder/kiri/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 the Kiri contributors
+ShortDescription: A tiny, fast container runtime for Windows
+Description: Kiri is a container runtime written in Rust that runs your Docker images on Windows through a lightweight Linux VM. It works with the docker, Compose and buildx command lines you already use, and the installer registers no Windows service and no kernel driver.
+Tags:
+- buildx
+- compose
+- container
+- container-engine
+- containers
+- devcontainer
+- docker
+- linux-vm
+- oci
+ReleaseNotes: |-
+  Featured: Storage footprint overhaul
+  - Single-copy image layers. Once an image is unpacked into the Linux disk, Kiri no longer keeps a second compressed copy on your computer. docker save, docker push and builds pack layers back on demand from the unpacked files.
+  - Bounded caches and automatic clean-up. Kiri Forge's layer-tars cache stays under 1 GiB, BuildKit respects your disk budget and daemon.json builder.gc.defaultKeepStorage limits, and orphaned blobs, builder volumes, failed pulls and old staged installers are cleaned up automatically.
+  - Automatic and safe disk reclaim. On Mac, Kiri runs fstrim automatically to reclaim freed space in data.img before the VM sleeps. On Windows, Compact disk in Settings → Storage elevates via UAC across Windows Pro, Windows Home (diskpart) and Unicode user paths, waits for WSL to release ext4.vhdx, and leaves sparse VHDX disks untouched.
+  - See what uses Kiri's space. Settings → Storage shows a usage bar across images, containers, volumes, unused data and other VM files, with a banner whenever more than 2 GiB can be reclaimed.
+  New
+  - Password protection for Kiri Share. Require a passcode or USER:PASS with kiri share --auth in the CLI or the Require password panel in the window, and click the Password protected or No password tag on any live link to turn its passcode off, turn it on or rotate it in place. Passwords are checked locally in Kiri's proxy before connecting to your service, so they never leave your machine.
+  - Open in Terminal from container menus. A running container's ⋯ menu on the Containers list, Compose list and container detail page now puts Open in Terminal right at the top.
+  - Update first after two weeks away (Mac and Windows). If Kiri has not been opened for 14 days and a newer release is out, Kiri downloads it as the window opens and offers Restart to update or Later (configurable in Settings → About and kiri update --when-away).
+  - One account menu in the title bar. A single account icon in the title bar offers Continue with GitHub for Kiri Share, looks up a work email for upcoming SSO support, and shows your Share links and Sign out.
+  - Container ports menu. Clicking +N beside a container's first published port opens a menu listing every published port to open or copy its link, plus Change ports.
+  - Localhost container index. Opening http://localhost when Kiri's domain router is on shows a grouped index of your running containers and Compose projects.
+  - Live Kiri Forge build progress and history. Builds run with kiri build (kiri-forge) now stream live steps, logs and warnings and save history in Builds alongside BuildKit builds.
+  - Linux: SELinux confinement. When SELinux and container-selinux are active, containers run under container_t with MCS categories, and :z and :Z bind relabelling and --security-opt label=... work as in Docker.
+  Fixed and improved
+  - Clearer blocked-network update errors and overnight wake recovery. When a firewall, VPN or ISP web filter interrupts TLS to download.runkiri.com, Kiri names the host in plain language and deduplicates Kiri and Forge error toasts; macOS and Linux windows also recover automatically if the WebView process terminates overnight.
+  - Sign out asks before closing Share links. Signing out of Kiri Cloud confirms first when this window has active Kiri Share links open, listing what will stop while leaving CLI shares and containers running.
+  - Images, Terminal, Logs and Compose. Images widens Repository and Tag with hover tooltips and shows short IDs for untagged images; Terminal keeps per-container command history across page visits; Logs stays smooth on thousands of lines with an oldest/newest sort toggle; Volumes and Networks show a Used by column; Compose projects without a compose file work cleanly with a circular removal spinner; and the duplicate Settings sidebar item is removed.
+  - Docker --filter parity. docker ps supports publish, expose, before, since and is-task filters and validates status and exited, while network ls, events and search filters match Docker and invalid boolean filters such as dangling=yes are refused instead of pruning tagged images.
+  - Image, container and volume parity. Malformed image names (my..app) are rejected, docker update --pids-limit=-1 and --cpu-quota=-1 clear limits, network disconnect none and VolumeOptions.Subpath mounts work, run and exec refuse unknown users or missing commands up front, and large removals stage in the background without timing out.
+  - SOCKS5 proxies and Docker Hub guidance. System and custom SOCKS5 proxies (socks5://, socks5h://, ALL_PROXY, macOS scutil and Windows Internet Settings) work across pulls, pushes, logins, builds and updates, and Docker Hub TLS resets point to Settings → Registries and Settings → Network.
+  - Mac: memory balloon and instant Quit. The VM memory balloon shrinks back to live usage plus headroom after startup bursts with diagnostics in kiri engine status and docker info, and Quit no longer waits 35 s for an engine the window started.
+  - Mac: Login Items, VPNs and disk reliability. The Docker socket LaunchDaemon uses a signed helper attributed to Kiri in Login Items, DNS and NFS mounts work across full-tunnel VPNs, data.img is repaired and resized offline before mount, Landlock is enabled in the guest kernel, kiri build --ssh accepts LibreSSL EC keys, and other engines' CLI plugins stay intact.
+  - Windows and WSL: reliable start, pipes and bridges. kiri engine start launches kiri-win without hanging piped or captured shells, setup.json heals legacy NUL bytes and BOMs, stopped-engine named pipes handle split control requests, and the WSL bridge closes half-closed sockets without leaking file descriptors.
+  - Windows and WSL: Compose paths, networking and diagnostics. COMPOSE_CONVERT_WINDOWS_PATHS=1 resolves Windows drive mounts, Wi-Fi IP changes refresh without 10 s ipconfig.exe stalls, kiri diag report saves to your real Desktop, other engines' CLI plugins stay intact, and WSL autoloads KVM modules and syncs nf_tables without iptables.
+  - Linux: packages, firewalls and startup. Full .deb and .rpm packages recommend GTK 3 and WebKitGTK 4.1 rather than requiring them so headless servers and RHEL/Rocky/AlmaLinux install cleanly, with guidance from kiri ui when window libraries are missing. kiri ui recovers from stalled fontconfig caches, builds reach Kiri's mirror through ufw drop firewalls, engine restart waits for /_ping and the NixOS flake is complete.
+ReleaseNotesUrl: https://github.com/libracoder/kiri/releases/tag/v0.3.1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.runkiri.com/
+- DocumentLabel: Features
+  DocumentUrl: https://github.com/libracoder/kiri/blob/HEAD/docs/features.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
