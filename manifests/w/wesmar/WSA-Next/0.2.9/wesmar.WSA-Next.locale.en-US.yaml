@@ -1,0 +1,71 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wesmar.WSA-Next
+PackageVersion: 0.2.9
+PackageLocale: en-US
+Publisher: Marek Wesolowski - wesmar
+PublisherUrl: https://kvc.pl/
+PublisherSupportUrl: https://github.com/wesmar/wsa-next/issues
+Author: Marek Wesołowski
+PackageName: WSA-Next
+PackageUrl: https://kvc.pl/wsa-next
+License: MIT
+LicenseUrl: https://github.com/wesmar/wsa-next/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026 Marek Wesołowski (wesmar)
+ShortDescription: Android 15 for the Windows Subsystem for Android on Windows 11, built from AOSP with Google Play.
+Description: |-
+  Android 15 for the Windows Subsystem for Android 2407 host, built from AOSP source (android-15.0.0_r36, build BP1A.250505.005.D1).
+
+  Microsoft ended WSA with Android 13 (2407.40000.4.0). The Windows side of WSA (WsaClient, WsaService, the Hyper-V VM, the kernel and the vendor partition with the Windows HALs) still works on current Windows 11, so the Android side can move on by itself. WSA-Next replaces only the Android system, system_ext and product images and keeps everything else from Microsoft.
+
+  What works, tested on a clean install with the stock WSA 2407 kernel, the stock vendor partition and SELinux enforcing:
+  - Android apps as Windows windows (open, move, resize, close)
+  - Launching apps from Windows, Start menu shortcuts after install
+  - APK install with Windows package verification
+  - ARM apps: 32-bit through Intel Houdini, 64-bit through Houdini or Google's ndk_translation in the Google Play variant
+  - Google Play variant: Play services, Play Store, Chrome and Google WebView, kept current by Google Play
+  - App data backup to the Google account
+  - Notifications as Windows toasts, clipboard from Windows to Android
+  - Windows user folder in Android (/sdcard/Windows, virtiofs)
+  - Network: Ethernet with the host's Wi-Fi, metered and roaming state
+  - GPU: OpenGL ES 3.0, Vulkan 1.1, hardware video decoding for H.264, HEVC, VP9 and AV1
+  - Audio output and input, crash reports and ANR traces in WSA's Windows diagnostics folder
+  - Bluetooth (in progress): the PC's adapter with LE scanning, GATT and pairing through Windows
+  - Fingerprint: Windows Hello (fingerprint, face or PIN) as Android's fingerprint sensor
+  - SIM, SMS and MMS (in testing): a PC with a mobile broadband modem gives Android its SIM, network, SMS and MMS
+  - Root for apps: uid 0 confirmed on Windows with Windows Hello for every request, without Magisk
+Tags:
+- android
+- android-apps
+- google-play
+- play-store
+- windows-subsystem-for-android
+- wsa
+ReleaseNotes: |-
+  WSA-Next 0.2.9 ships with Android 15 release 15.0.20261207 for x64 and ARM64.
+  What changed in 0.2.9 and 15.0.20261207
+  - Android's storage as a drive in Windows - discussion #90: turn on Android > Android's storage as a drive in Windows, the tray menu item or WSA-Next.exe android-drive on, and Android's /sdcard shows up in Explorer as a drive while WSA runs, Z: unless that letter is taken. It is Android's own SMB server in the kernel, reached only from this PC through a relay over vsock, with a password nobody has to type. Programs run as administrator, like a file manager, see the drive too. Off by default, it needs Windows 11 24H2 or newer. How it works and the tricks it took are in the discussion.
+  - Send files to Android apps - discussion #93: select files in Explorer, Send to > Android app, pick the app from the menu, and it gets the files the way Android shares files. On Windows 11 the Send to menu is under Show more options. WSA-Next.exe share --package <package> <file> does the same from scripts.
+  - Every installation has its own Android serial number: ro.serialno used to be empty everywhere. It comes from a seed Windows keeps with DPAPI for your account, stays the same through updates and reinstalls that keep your data, and status shows it.
+  - uninstall from the command line waits for WSA-Next Setup when it removes the MSI, so uninstall and install in one script no longer race.
+  What changed in 0.2.8 and 15.0.20261206.7
+  - The key mapper keeps your layout - issue #89: positions are saved exactly again and every save keeps the previous profile as .json.bak.
+  - 32-bit ARM apps see an ARM CPU - issue #87, and ARM64 Mono games no longer abort on FPSIMD_MAGIC - issue #88.
+  - Virtualization turned off in BIOS/UEFI is reported in This PC and status.
+  Files
+
+  | File                   | Target                              | Status | SHA-256                                                          |
+  | ---------------------- | ----------------------------------- | ------ | ---------------------------------------------------------------- |
+  | WSA-Next.msi           | Windows 11 x64 - signed installer   |        | 6DF3305926B1DC4452803CCCF4A264E9250B64CDD354BC52BD634D33BCBA2A1A |
+  | WSA-Next.zip           | Windows 11 x64 - portable           |        | 5F61A30943325369772F76B1528C16661AA228AE44A726868B655E42B741FC19 |
+  | WSA-Next-Windows10.msi | Windows 10 x64 - signed installer   |        | 34DE2081403BEC96CED763FD94EAC921C64CC3DBB5566F551AF46ABB53FA75E3 |
+  | WSA-Next-Windows10.zip | Windows 10 x64 - portable           |        | 3580A0AE3361EAC18D551683069CF5094D1D7DD211B670F7DD04B504EF30CA97 |
+  | WSA-Next-arm64.msi     | Windows 11 ARM64 - signed installer |        | 8B5D07140174C74774AA797D11F769D9CB7E76D16A47F64F36045C84D3F8A919 |
+  | WSA-Next-arm64.zip     | Windows 11 ARM64 - portable         |        | 5631EA5D785FAD96525203028CFFCABB3A099EFEDBB58020360D0E28A34A4F7C |
+
+  Note
+  The ARM64 build is a preview tested by the community on Snapdragon X devices. It pulls signed Android 15 ARM64 images from arm64-preview automatically. Feedback and logs go in discussion #24.
+ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
