@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: margbug01.MyDouyin
+PackageVersion: 0.2.93
+PackageLocale: zh-CN
+ShortDescription: 开源原生抖音与红果短剧桌面客户端。
+Description: |-
+  MyDouyin 是一款使用 Go 与 MyGo 界面框架构建的开源原生桌面客户端，在一个窗口内同时提供抖音（MyDouyin）与红果短剧（MyHongguo）两种模式，支持 macOS（Apple Silicon）与 Windows 10/11（x64）。它直接原生绘制界面并调用系统硬件解码，不使用 Electron 或常驻 Chromium 内核，也无需安卓模拟器即可在电脑观看红果短剧。
+
+  抖音模式：刷引力场、看直播、浏览评论与弹幕，支持免登录观看公开内容，也可在应用内扫码登录后点赞、评论与同步历史。
+  红果短剧模式：电脑端免登录观看免费短剧与漫剧，包含剧集评论、弹幕、续播、榜单、分类、搜索与演员主页。
+  原生硬解：Windows 使用 Media Foundation 配合 D3D11 GPU 纹理，macOS 使用 AVFoundation，无需 FFmpeg 可执行文件，也无需付费的 Windows 商店 HEVC 扩展。
+  内置解密：纯 Go 流式 ISO-BMFF CENC（AES-128-CTR）解密红果媒体，并支持 HEIC/HEIF 封面原生解码。
+  本地与隐私：登录凭证、追剧记录与偏好设置仅在本机运行和存储，不收集任何遥测或统计信息。
+  轻量更新：支持签名增量热更新，常规升级只需下载较小的差异包。
+Tags:
+- 弹幕
+- 抖音
+- 播放
+- 漫剧
+- 直播
+- 短剧
+- 视频播放器
+- 红果短剧
+ReleaseNotes: |-
+  - 抖音崩溃修复与 macOS 内嵌网页窗口尺寸修复（感谢 @pinelxia，#299；感谢 @3122135263-blip，#300）：
+    - 评论区在下方时关闭闪退修复：修复在「评论区在底部展开」模式下点击右侧按钮栏「评论」图标关闭评论时，a.sheet 在同一帧内被置空后仍传入 commentPanel / sheetTabsRow 引发的空指针闪退（普通模式与网页全屏均已覆盖）；
+    - macOS WKWebView 外层窗口尺寸补齐：升级 mygo 实现 _webView:getWindowFrameWithCompletionHandler:，使内嵌网页的 window.outerWidth / outerHeight / screenX / screenY 正确返回宿主窗口尺寸而非 0×0（用于改善抖音验证码 [5014][502] 环境风控，欢迎复测）。
+  - 红果短剧下载与 Windows 媒体/字幕修复（感谢 @htx75601436，#315；感谢 @543869394-sketch，#314 #310）：
+    - 红果短剧下载：仅针对当前账号可正常播放的剧集复用统一「下载列表」与本地代理解密，保存为标准可播 MP4（下载/<剧名>/第 001 集.mp4，.part 校验完整性后原子改名、取消/失败自动清理）；支持播放栏「下载这一集」、快捷键 V（可改键）、选集抽屉「下载全部」（进度 X/N / 取消 / 跳过已下载）及红果侧栏「下载列表」；
+    - Windows AI 字幕与 Source Reader 回环绕过代理：Windows MFCreateSourceReader 打开本机回环代理地址时显式禁用系统代理（MFNET_PROXYSETTING_NONE），并区分真正不支持的音频编码与网络/代理读取失败（不再把连不上本地代理一律误报为「无法解码此音轨」），同时在 app.log 记录 HRESULT；
+    - Windows 拖动诊断日志：当 Windows 拖动进度条 1.5 秒后画面仍停在原位时，在 app.log 追加一行诊断记录，便于继续定位 Win11 26300 下的 seek 异常。
+  - MyBili 与番茄小说改进（感谢 @2269347446，#309）：
+    - MyBili 播放页「分享」按钮：经典布局操作栏「稍后再看」后与沉浸布局「详情」页新增「分享」菜单（支持复制链接含多 P ?p=N / 复制 BV 号）；番剧/影视复制 epN / ssN 链接（无 BV 号时单击直拷）；直播间头部新增「复制直播间链接」；
+    - MyFanqie 登录与分类修复：打开官方番茄小说登录页并自动选中扫码标签；补齐 publication_list 解析与默认小说分类。
+  - Android TV 焦点辨识度与 MyTV 提示优化（感谢 @milesmou，#311；感谢 @xury2002，#312）：
+    - 深色模式遥控器焦点增强：统一升级 TvSurface、RailItem、PillButton 等可聚焦组件，焦点态改为 3dp 白色外描边（3dp 间隙、黑底对比度 21:1）、提亮底色（#3A3A44）与淡白外发光，与主色底的「已选中」状态清晰区分；
+    - MyTV 回环地址与扫码友好提示：播放 127.0.0.1 回环片源失败时按引擎状态给出明确中文引导（无引擎时提供「连接桌面伴侣」入口，已配对连不上或需电脑端网盘扫码时分别提示原因，不再直接抛出 connection refused），并补齐中文路径 /proxy/play/... 的 _loopback 端到端测试。
+ManifestType: locale
+ManifestVersion: 1.28.0
