@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: KettuAI.Kettu
-PackageVersion: 0.1.55
+PackageVersion: 0.1.56
 PackageLocale: zh-CN
 PrivacyUrl: https://www.kettu.sh/zh-CN/privacy/
 ShortDescription: 编码 Agent 的桌面工作台，把 Claude Code、Codex、OpenCode 等 Agent 并排放在同一个窗口里。
@@ -70,12 +70,12 @@ Tags:
 - 编程
 - 自主智能
 ReleaseNotes: |-
-  本次桌面端、Web 端与 Daemon 更新原生接入 ZCode 智能体及订阅 OAuth 登录兼容层，集中修复多 Harness 订阅登录回调刷新与 Copilot RPC 超时问题，新增默认智能体重命名与 Google Antigravity /btw 侧聊，并带来 OpenCode 项目级技能发现、四端统一「Token 构成」五色配色、回复中的文件夹链接预览与跨区官方中继识别修复。
-  - ZCode 原生接入与订阅 OAuth 登录：接入智谱 ZCode Harness，支持 Z.AI / BigModel Coding Plan 托管 OAuth 登录与终端回退、零解密本地凭据探测与外部切号/登出即时失效、多账号隔离独立密钥免系统钥匙串冲突、代理与 CA 环境变量自动兼容及流式 CLI 对话驱动（#4349）。
-  - 多 Harness 登录回调、Copilot 与智能体适配修复：修复 Codex 外部登录后状态不刷新、Windows 登录终端不触发回调及自定义代理未透传至登录终端的问题（#4335）；系统修复 Claude Code、Copilot、Cline、Pi、Grok、CodeBuddy、DeepSeek、Kimi、MiniMax 及 ACP 类 Harness 登录后状态卡死与空转进程缓存问题（#4337）；修复 GitHub Copilot RPC 超时、账号与套餐限额读取及设置页窄屏刷新按钮折行（#4343）；补齐 Grok 权限模式与 Sign in with Cursor 账号及用量回退、修复注入前置块污染会话标题并适配 CodeBuddy CLI v2.189.0（#4333，关闭 #4276、#4304、#4321，感谢 @Luckyfengfeng、@StreamMao）。
-  - 默认智能体重命名、Antigravity 侧聊与 OpenCode 项目技能：支持重命名各 Harness 的默认智能体并实时同步至所有客户端，同时在问题报告中自动脱敏（#4338）；为 Google Antigravity 接入基于独立 fork 与静默清理的 /btw 侧聊能力（#4339）；OpenCode 与 Kilo Code 补齐 .opencode/skill(s)、.kilo/skill(s)、.claude/skills 与 .agents/skills 项目级技能目录探测，授权后自动解除项目配置隔离（#4342）。
-  - Token 构成配色统一、文件夹链接与跨区官方中继修复：将用量页「Token 构成」五类配色（缓存读取、缓存写入、输入、输出、推理）统一为与 iOS、Android、鸿蒙一致的方案（#4340）；正确区分回复中的项目文件夹链接，支持文件夹图标、目录内容预览与在文件树中定位（#4347）；修复跨区官方裸 IP 中继节点被误判为「自建中继」且清单刷新后不恢复的问题（#4345，关闭 #4322，感谢 @songxff）。
-ReleaseNotesUrl: https://github.com/KettuAI/Kettu/releases/tag/v0.1.55
+  本次桌面端、Web 端与 Daemon 更新修复了工作流引擎恢复卡住回合时的重入锁死锁，解除了新会话启动期间的界面切换阻塞，优化了远端大文本附件的文件链接发送并将消息内联上限提升至 20 MB，同时修复了 macOS 侧边栏悬停浮出与展开时左上角控件区的边距跳动问题。
+  - 工作流引擎死锁修复：修复 TaskEngine.reopenRound() 在恢复 stuck 回合时重入调用 this.retry() 触发非重入锁自死锁的问题，改为在已有锁内调用无锁重试路径，彻底避免恢复卡住回合后永久冻结整台主机工作流引擎（#4368，关闭 #4331，感谢 @mikezhuo1022）。
+  - 会话启动期间自由切换：改为按唯一 ID 管理并发待创建会话，解决新建会话处于启动状态时无法切换已有会话或重新进入「新建会话」的问题；切走后转为后台静默完成而不抢占当前视图，后台启动失败时自动恢复草稿并给出提示，同时在发起创建前释放预热句柄避免并发冲突（#4363）。
+  - 远端大文本附件与 20 MB 消息上限：手机端、Web 端及跨主机通过字节流上传超过 256 KB 的文本文件或非 UTF-8 文本文件时，自动转为文件链接发送而不再全文内联撑爆上下文或报错拒收；同步将单条消息连同附件的内联上限从 10 MB 提升至 20 MB，并对历史超大草稿提供自动兜底转换（#4364）。
+  - macOS 侧边栏左上角控件稳定：固定 macOS 左上角控件区锚点布局，消除侧边栏在收起、悬停浮出、展开及拖拽宽度时的按钮位移与间距跳动；右侧操作区改为独立自适应，极窄侧边栏下将搜索与活动按钮平滑换行，不再隐藏前进按钮（#4354，部分回应 #4353，感谢 @yepyeel）。
+ReleaseNotesUrl: https://github.com/KettuAI/Kettu/releases/tag/v0.1.56
 Documentations:
 - DocumentLabel: 文档
   DocumentUrl: https://www.kettu.sh/zh-CN/docs/

@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: KettuAI.Kettu
-PackageVersion: 0.1.55
+PackageVersion: 0.1.56
 PackageLocale: en-US
 Publisher: Amigoer
 PublisherUrl: https://www.kettu.sh/
@@ -79,13 +79,13 @@ Tags:
 - programming
 - terminal
 ReleaseNotes: |-
-  Desktop, Web, and Daemon release adding native ZCode harness support with subscription OAuth sign-in, comprehensive multi-harness login refresh and Copilot RPC fixes, default agent renaming, Google Antigravity /btw side chat, OpenCode project-level skill discovery, unified Usage Token mix colors, folder links in replies, and cross-region official relay detection fixes.
+  Desktop, Web, and Daemon release fixing a Workflow engine reentrant lock deadlock when reopening stuck rounds, unlocking free session switching while new sessions are starting, sending large remote text attachments as file links with a 20 MB message inline limit, and stabilizing the macOS sidebar top-left controls during hover peek and expand transitions.
   What changed
-  - ZCode harness & subscription OAuth sign-in: Add native ZCode harness integration with Z.AI and BigModel Coding Plan OAuth sign-in plus terminal fallback, zero-decrypt credential probing with stale-cache invalidation, isolated multi-account credential secrets to avoid OS keychain conflicts, automatic proxy/CA environment mapping, and stream-json CLI driving (#4349).
-  - Multi-harness sign-in refresh, Copilot & agent adapters: Fix Codex sign-in state not refreshing after external login, Windows login terminal callbacks not firing, and custom proxy settings not forwarding to login terminals (#4335); fix post-login state refresh, stuck sign-in states, and stale idle-process caching across Claude Code, Copilot, Cline, Pi, Grok, CodeBuddy, DeepSeek, Kimi, MiniMax, and ACP harnesses (#4337); fix GitHub Copilot stdio RPC timeouts, account and quota parsing, and narrow-screen refresh button wrapping in Settings (#4343); add Grok permission modes, Sign in with Cursor account/usage fallback, session auto-title pollution protection, and CodeBuddy CLI v2.189.0 support (#4333, closes #4276, #4304, #4321, thanks @Luckyfengfeng, @StreamMao).
-  - Default agent renaming, Antigravity /btw & OpenCode project skills: Allow renaming each harness's default agent with live synchronization across clients and privacy redaction in problem reports (#4338); enable /btw side chat on Google Antigravity via isolated session forks with silent cleanup (#4339); detect project-level .opencode/skill(s), .kilo/skill(s), .claude/skills, and .agents/skills directories in OpenCode and Kilo Code so authorized projects exit isolated config mode (#4342).
-  - Usage Token mix palette, folder links & cross-region relays: Unify the Usage page Token mix five-color palette (Cache read, Cache write, Input, Output, Reasoning) across Desktop, iOS, Android, and HarmonyOS (#4340); recognize project folder links in replies with folder icons, directory previews, and Files tree reveal instead of failing file reads (#4347); fix cross-region official bare-IP relay nodes being misclassified as self-hosted relays and staying stale after region list refreshes (#4345, closes #4322, thanks @songxff).
-ReleaseNotesUrl: https://github.com/KettuAI/Kettu/releases/tag/v0.1.55
+  - Workflow engine deadlock fix: Fix a deterministic reentrant lock deadlock in TaskEngine.reopenRound() when recovering stuck rounds by delegating to an unlocked retry path inside the existing mutex, preventing a stuck-round recovery from permanently freezing the host's Workflow engine (#4368, closes #4331, thanks @mikezhuo1022).
+  - Non-blocking session switching during startup: Track concurrent pending sessions by unique ID so you can freely switch to existing sessions or open New session while another session is starting; switching away lets startup finish silently in the background without stealing focus, restores the draft with a notice on background failure, and releases pre-warmed handles before creation to avoid concurrency conflicts (#4363).
+  - Large remote text attachments & 20 MB inline limit: Convert text files over 256 KB and non-UTF-8 text uploads from mobile, Web, and remote clients into file links (resource_link) instead of inlining them or rejecting them, raise the message inline payload limit with attachments from 10 MB to 20 MB, and fall back gracefully for oversized legacy drafts (#4364).
+  - macOS sidebar top-left control stability: Anchor the macOS top-left window control strip so buttons never jump or shrink when hovering to peek, expanding, collapsing, or resizing the sidebar, while adapting the right-side action buttons independently and wrapping search and activity controls cleanly on ultra-narrow sidebars instead of hiding the forward button (#4354, part of #4353, thanks @yepyeel).
+ReleaseNotesUrl: https://github.com/KettuAI/Kettu/releases/tag/v0.1.56
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://www.kettu.sh/docs/
