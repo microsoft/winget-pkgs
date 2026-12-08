@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.5968
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - Updated text hashing to process data in place, avoiding an unnecessary copy.
+  Performance
+  With local masking on, magpie checks every text of a request against what the masking model has already read, by each text's fingerprint. A request carries the whole conversation each time, and taking each fingerprint used to copy the text first. It is now taken from the text where it is. Measured on a Mac mini, a 40-message, 800 KB conversation already read:
+
+  | Each request's check | Before     | After                                         | Change           |
+  | -------------------- | ---------- | --------------------------------------------- | ---------------- |
+  | Memory               | 871 KB     | 1 KB                                          | −99.9%           |
+  | Allocations          | 41         | 1                                             | −98%             |
+  | Time                 | 445–461 µs | 315–340 µs (one run 526 µs on a busy machine) | about 25% faster |
+
+  In a real magpie's first 10 hours, these copies had allocated 2.9 GB, the third largest single source of memory churn.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.5968
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
