@@ -1,0 +1,118 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.13
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  New
+  - RRFS ensemble (REFS) members start forecasts through gpuwm source-intermediate --source rrfs-ens --member N:
+    each of NOAA's five public members (m001 to m005, 3 km) is composed with the same cycle's deterministic RRFS run,
+    which lends the levels above the member's 250 hPa top and the land, soil and skin state the member does not
+    publish; the composition writes the deterministic start's map source, so the WPS intermediates go to ArWen and to
+    gpuwm-hex alike. One valid time is composed per engine process, each printing its memory price first;
+    --companion-cache DIR fetches the shared deterministic files once for all members;
+    gpuwm source-intermediate refuses a member fetch without --member in one line, while gpuwm fetch --source rrfs-ens takes --member m001 (it refuses --member 1) and fetches m001 when no member is named. The opt-in profile rrfs-ens-member-companion-condensate-grib2-v1 also lends
+    the deterministic run's cloud water, ice, rain, snow and graupel, which the members do not publish.
+  - REFS members on Alaska (3 km, polar stereographic), Hawaii and Puerto Rico (2.5 km, Mercator):
+    --source rrfs-ens-ak, rrfs-ens-hi and rrfs-ens-pr, each with its own domain's deterministic companion. The
+    mapped engine reads GRIB2 Mercator grids (template 3.10).
+  - Experimental, opt-in: ensemble neighbourhood maximum ensemble probability (NMEP) and localized probability-matched
+    mean (LPMM) products, as GPU reductions in the ensemble product path and maps from the Rust renderer, for the
+    fields whose manifest declares NMEP radii or an LPMM radius (gpuwm ensemble-products --neighbourhood); no shipped
+    product table declares them yet; plain ensemble product requests write what they wrote before.
+  - Experimental, opt-in: gpuwm ensemble-products reads the products and thresholds a spool manifest declares
+    (reflectivity keeps its 30 and 40 dBZ comparison thresholds beside them), reduces declared NMEP and localized PMM
+    radii only with --neighbourhood, draws every frame with --all-frames and takes --render-fields.
+    docs/ensemble-family-products.md.
+  - The ensemble output manifest may carry an optional per-member perturbation block (gpuwm-ensemble-output.v3);
+    readers take v2 and v3 manifests, and products[].postage alongside the older postage_stamp key.
+  - Experimental, opt-in: the ensemble diagnostic collector can mask rain counters off a limited-area mesh
+    (masked_rain_counters=True), so probability products are not drawn outside the forecast domain, and takes a
+    source_label for the maps' source line.
+  - Experimental, opt-in: GPUWM_FWD_SPEED_ALL=1 turns on every switch of docs/regional-fast.md at once: the
+    GPUWM_FWD_SPEED group, GPUWM_REGIONAL_LES_FAST_LIBM, GPUWM_THOMPSON_F32, GPUWM_THOMPSON_FAST_POW,
+    GPUWM_RRTMG_FAST, the four GPUWM_DYCORE_FAST_* switches and GPUWM_NEST_FAST_INTERP. Any of them set to 0
+    stays off. It changes forecast values. Strict numerics and GPUWM_WRF_EXACT=1 refuse it by name. It covers the
+    switches of that page only. docs/regional-fast.md.
+  - Experimental, opt-in: GPUWM_REGIONAL_FAST_LIBM=1 (and so GPUWM_FWD_SPEED=1) also compiles fast forms of MYNN,
+    WSM6, P3, Grell-Freitas and Tiedtke (binary32 words, MYNN plumes marched in registers, a 96-register WSM6 column
+    kernel with contracted multiply-adds), makes the binary64 intermediates of MYNN, Noah and the wrf_461 YSU unit
+    binary32, gives the fast libm words to 1980s Kain-Fritsch, both Tiedtke schemes, Dudhia shortwave, the legacy RRTMG
+    solar geometry and nest microphysics, and replays the WSM6 call as a CUDA graph. It also takes the Rayleigh damping
+    sinf of the map-factor column kernel and of GPUWM_DYCORE_FAST_ACOUSTIC's fused kernel as __sinf, the
+    upper-level wind limiter's power as binary32 powf, and a mixed-scheme nest edge's Thompson-to-NSSL number
+    diagnosis in binary32. The ordinary kernel files and the shared kernel loader are unchanged; the fast forms are laid
+    over them as they are composed, from gpuwm/core/kernels/fast/. It changes forecast values: at 6 h on the 3 km
+    200 x 160 x 49 HRRR-route case (GFS 2026-12-03T12), 2 m temperature by RMS 0.035 K (largest 0.50 K) and surface
+    pressure by RMS 0.61 Pa;
+    on the same domain with WSM6 and Grell-Freitas, by 0.052 K (largest 1.16 K) and 0.78 Pa; with Morrison and Tiedtke,
+    by 0.031 K (largest 0.67 K) and 0.38 Pa. Each fast unit is held by a test against the ordinary unit on real 3 km
+    columns. Morrison has no fast form (its sources are frozen for mp_physics = 10). P3 has not been run in a forecast.
+    Strict numerics and GPUWM_WRF_EXACT=1 refuse it by name. docs/regional-fast.md.
+  - Experimental, opt-in: GPUWM_REGIONAL_LES_FAST_LIBM=1 takes the closure units' fixed 0.5 and 1.5 powers as a square
+    root and x * sqrt(x). It changes forecast values only in the domains that run the closure (a four-domain large-eddy tree,
+    GFS 2026-12-04T18, 30 min).
+  - Experimental, opt-in: GPUWM_THOMPSON_F32=1 also covers the aerosol-aware scheme (mp_physics = 28) with binary32
+    units, and replays the aerosol-aware call as a CUDA graph on steps without a reflectivity diagnostic, on fixed and
+    adaptive steps, with or without a named physics profile; the replays write the eager calls' words. With
+    thompson_cloud_surface_booking the booked cloud water is summed in binary32. It changes forecast values: at 6 h on
+    the 3 km 200 x 160 x 49 HRRR-route case (GFS 2026-12-03T12), 2 m temperature by RMS 0.035 K (largest 0.51 K) and surface pressure by RMS 0.62 Pa.
+    Strict numerics, GPUWM_WRF_EXACT=1 and the regional adjoint refuse it by name. docs/regional-fast.md.
+  - Experimental, opt-in: GPUWM_RRTMG_FAST=1 also covers RRTMGP: binary32 solver arithmetic, McICA masks one bit per
+    g-point, and one fused gas-optics and solver kernel per column for each of longwave and shortwave on 50,000-column
+    chunks, on the single-domain and the domain-tree runners alike, with gas-optics range validation kept. It changes forecast values.
+    Strict numerics and GPUWM_WRF_EXACT=1 refuse it by name. docs/regional-fast.md.
+  - Experimental, opt-in: GPUWM_NEST_FAST_INTERP=1 builds each nest's boundary tables (WRF's bdy_interp1) from a
+    second build of the nest unit that allows multiply-add contraction and takes the reciprocal of the parent step in
+    binary32. The boundary values do not change; the tendencies move at binary32 rounding. On a 12 km 176 x 140 root with
+    a 3 km 352 x 280 nest (49 levels, GFS 2026-12-03T12) at 3 h it moved the nest's 2 m temperature by RMS 0.023 K (largest 0.43 K) and
+    surface pressure by RMS 0.21 Pa (largest 6.2 Pa), every field finite; the root does not change. On a large-eddy tree
+    (3 km, 1 km, 333 m and 111 m, 312 x 252 x 49 at 111 m, GFS 2026-12-04T18) at 30 min it moved 2 m temperature by RMS
+    0.0014 K (largest 0.017 K) at 111 m, 0.0019 K (0.075 K) at 333 m and 0.019 K (0.25 K) at 1 km, and the 111 m surface
+    pressure by RMS 0.052 Pa (largest 0.41 Pa). Strict numerics and GPUWM_WRF_EXACT=1 refuse it by name.
+    docs/regional-fast.md.
+  - Experimental, opt-in: GPUWM_DYCORE_FAST_SLOW=1 forms each Runge-Kutta stage's large-step forcing in fused kernels
+    (the equation of state one thread per cell with a hardware power, the pressure gradient sharing each cell's terms
+    with its neighbours, the w buoyancy with the Coriolis and curvature terms in one pass, the geopotential forcing on a
+    3-D grid) and writes the first stage's acoustic seed as zeros. On a 3 km 382 x 306 x 49 case on the HRRR physics
+    route (GFS 2026-12-03T12), on a 16 GB card of compute capability 12.0 with nothing else running, the median step took
+    177.2 ms against 178.9 ms, and 174.3 ms against 175.9 ms with the three other dycore switches on. It changes forecast values: at 3 h,
+    2 m temperature by RMS 0.025 K (largest 0.47 K) and surface pressure by RMS 0.21 Pa. Strict numerics,
+    GPUWM_WRF_EXACT=1 and the regional adjoint refuse it by name. docs/regional-fast.md.
+  - GPUWM_PHYSICS_CUDA_GRAPH=0 turns off the physics call graphs of the switches above; the calls then run eagerly
+    with the same arithmetic.
+  - Experimental, opt-in: GPUWM_RK3_GRAPH=1 captures one dynamical-core Runge-Kutta step as a CUDA graph and replays
+    it, with the step's changing scalars read from device memory and its operand pointers checked before each replay. A
+    step it cannot hold (the one that crosses a lateral-boundary interval, a configuration outside its reach) runs
+    eagerly. Forecast values are word for word those of the eager step: 3 h of the 3 km 200 x 160 x 49 HRRR-route and
+    classic Thompson cases, a mid-run restart and the adaptive step included. Strict numerics, GPUWM_WRF_EXACT=1 and
+    the regional adjoint refuse it by name. It helps only where kernel launches dominate: on a 16 GB card of compute
+    capability 12.0, a dynamical-core step of a 32 x 32 x 24 domain took 1.18 ms against 3.52 ms, and of 64 x 64 x 32
+    1.83 ms against 3.31 ms. At working size it buys nothing (-1.2 % at 100 x 80 x 49 to
+    +2.0 %, slower, at 800 x 640 x 49), and the 6 h 3 km 200 x 160 x 49 HRRR-route forecast (GFS 2026-12-03T12) stepped at
+    the same 54 to 57 ms either way.
+  - Experimental, opt-in: three storm-scale long-step switches and their profile GPUWM_STORM_SCALE_FAST=1.
+    GPUWM_IEVA_LONG_STEP=1 puts implicit-explicit vertical advection on the last Runge-Kutta stage and lets the
+    adaptive step grow to 36 s; GPUWM_MULTIRATE_PHYSICS=1 calls surface layer, land and boundary layer every second
+    step with the exact accumulated interval; GPUWM_SPARSE_RADIATION=1 recomputes radiation only in columns whose
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.13
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
