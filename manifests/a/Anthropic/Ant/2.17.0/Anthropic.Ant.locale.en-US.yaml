@@ -18,5 +18,79 @@ Description: |-
 Tags:
 - claude
 ReleaseNotesUrl: https://github.com/anthropics/anthropic-cli/releases/tag/v2.17.0
+ReleaseNotes: |-
+  ### Features
+
+  * **api:** add policy attestations and eligibility lists to beta user profiles
+
+    The beta user profiles resource no longer sends a beta value by default and has the same fields as the generally available resource, plus policy_attestations. It keeps the enrollment URL method.
+
+    Added: policy_attestations, eligibility list methods (list, retrieve, download), programs, enforcement_status, enforcement_actions and a filter on enforcement status when listing.
+
+    Removed: trust_grants and its type, external_id and external_user_onboarded_at. Use programs, external_user_details.reference_id and external_user_details.onboarded_at.
+
+    To read or write policy_attestations, pass the beta value platform-efs-attestation-2026-11-05. Each value is an object, or null to withdraw it. The eligibility list methods send that beta value themselves. Passing user-profiles-2026-08-18 or user-profiles-2026-09-04 returns that older format, which these types do not describe.
+
+  * **api:** add user_profile_ids filter to list workspaces
+  * **cli:** list environment variables in --help and the man page
+  * **cli:** print API errors on stderr instead of stdout
+
+    Scripts that read an error's JSON from stdout need to read it from stderr instead.
+
+  * **cli:** print lists as one YAML list with `--format yaml`
+
+  ### Bug Fixes
+
+  * **apply:** end at a yes/no prompt on Ctrl-C
+
+    `ant apply` ignored Ctrl-C and SIGTERM while it waited for an answer. It now prints `Aborted.` and exits with code 130.
+
+  * **apply:** finish and record the change in progress on Ctrl-C
+
+    Running `ant apply` again used to send an interrupted create a second time, which could create a duplicate. Press Ctrl-C a second time to stop at once.
+
+  * **apply:** refuse to start while another `ant apply` is using the same `claude-lock.json`, which lost one run's resources
+  * **auth:** make `auth status` and `profile list` follow `--format` and `--transform`
+  * **auth:** say how to log in when the API refuses a request sent without a credential
+  * **auth:** say that a profile doesn't exist instead of sending the request without a credential
+
+    This applies to a profile named by `--profile` or `ANTHROPIC_PROFILE`. A request with a missing profile also no longer signs in with federation or cloud platform settings instead.
+
+  * **auth:** use the profile named by --profile when ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN is set
+
+    The variables are no longer used at all when you pass `--profile`, so a profile that doesn't exist or is logged out fails instead of signing in with the variable. A logged-out profile doesn't fall back to federation or a cloud platform either, and an `Authorization` or `x-api-key` line in `ANTHROPIC_CUSTOM_HEADERS` doesn't replace the profile's token. Without the flag, the variables still win over a profile named by `ANTHROPIC_PROFILE` and over the active profile.
+
+    A profile named by `--profile` also no longer sends its token to the host in `ANTHROPIC_BASE_URL`. Requests go to `--base-url`, then the profile's `base_url`, then `https://api.anthropic.com`. If a profile needs another host, save it with `ant --profile <name> profile set base_url <url>`.
+
+  * **cli:** check `ANTHROPIC_BASE_URL` only in commands that use it
+  * **client:** exit cleanly when the pager is closed with q or Ctrl-C
+  * **client:** fail when the server answers with a web page instead of JSON
+  * **client:** keep nested piped fields and let flags override them
+
+    A field inside a piped object is now sent even when it has no flag, so a misspelled or read-only field can return a 400. A flag such as --output-config.effort replaces that field of the piped object, and --output-config replaces the whole object.
+
+  * **client:** print output directly when the pager cannot start
+  * **client:** say what value a flag expects when it can't be parsed
+  * **cli:** fail when the reply has no field that matches --transform
+  * **cli:** read piped input for flags set to `-` or `@-`
+  * **cli:** suggest the full command when its parent command is left out
+  * **streaming:** print each event on a terminal as it arrives
+
+  ### Performance Improvements
+
+  * **cli:** build flag names without a regular expression
+
+  ### Chores
+
+  * bump go sdk to v2.19.0
+  * **docs:** clarify when a user profile can be deleted
+  * **docs:** reword Claude Code managed settings descriptions
+  * **docs:** update telemetry destination descriptions
+  * **internal:** drop unused linker flags from release builds
+  * **tests:** use the API examples' values for maps of any values in generated tests
+
+  ### Build System
+
+  * record root as the owner of the binary in Linux archives
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
