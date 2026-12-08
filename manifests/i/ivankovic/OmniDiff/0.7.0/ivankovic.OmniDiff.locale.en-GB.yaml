@@ -1,0 +1,84 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ivankovic.OmniDiff
+PackageVersion: 0.7.0
+PackageLocale: en-GB
+Publisher: Marko Ivankovic
+PublisherUrl: https://www.ivankovic.me
+PublisherSupportUrl: https://github.com/ivankovic/omnidiff/issues
+Author: Marko Ivankovic
+PackageName: OmniDiff
+PackageUrl: https://github.com/ivankovic/omnidiff
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/ivankovic/omnidiff/blob/HEAD/LICENSE
+ShortDescription: Fast, robust, accurate content-aware diffing for code and other file formats.
+Description: |-
+  Fast, robust, accurate content-aware diffing.
+  OmniDiff is robust: it can diff 99.95% of code changes, and it is content-aware: 98.8% of changes are diffed using algorithms specific to what the file holds. It reads code by its syntax, and pictures, archives, fonts, cursors, message catalogues and PDFs by what they contain, so a difference report reflects the structure of the material rather than treating every file as plain text.
+  Code of another language held inside a string is diffed as a file of its own: TSX in a JSON "content" field, shell in a YAML run: or script: block, CSS and HTML in template literals, and YAML in an Ansible module's DOCUMENTATION, EXAMPLES and RETURN. Class lists are diffed class by class.
+  The terminal user interface offers two panels, light and dark themes, and per-platform refresh and highlighting controls, and it integrates with Git and jj as an external difftool.
+Tags:
+- ast-diff
+- code-quality
+- code-review
+- content-aware
+- diff
+- difftool
+- git
+- git-diff
+- git-difftool
+- structural-diff
+- syntax-aware-diff
+- terminal-user-interface
+ReleaseNotes: |-
+  This is human written.
+  This release changes the way diffs are painted. It's part of ongoing work on improving the quality
+  of diffs. You can expect the next few releases to visibly improve. Pressing 'M' every now and then
+  is a good idea to see what options are available to you.
+  The second big thing is the start of the official API for devs who want to use OmniDiff in their
+  projects. The API is not stable yet, but real initial users are starting to use it, so if this is
+  something you are interested in, you can start doing it too and file issues to make sure the API
+  fits your needs.
+  This part is auto-generated:
+  Added
+  - A highlighting option, "Changed words whole" in the M panel and --whole-words on the
+    command line: a changed word or number in a comment or string, or a changed number in code, is
+    colored entirely (initialise → Initialise, 1.4.7 → 1.4.10 colors 7 and 10) instead
+    of only the characters that differ. The Extended preset turns it on; Minimal keeps the narrow
+    reading.
+  - A Definition in the library now knows its two enclosing paths: namespace() is the qualified
+    path of the innermost module-like scope around it (a Rust mod, a C# or C++ namespace, a
+    TypeScript namespace, a Ruby module; crate for src/lib.rs, a Python package path, a Java
+    package, a Go import path; empty for languages without namespaces when the diff has no file
+    path), and scope() the path of the definition directly around it (a method's type, a nested
+    function's outer function). Types and impl blocks are not namespaces, so
+    crate::parser::Parser::parse has namespace crate::parser and scope
+    crate::parser::Parser. Both are also on DefinitionChange.
+  Changed
+  - The Extended preset no longer colors a block as moved when only its first line shifted and the
+    rest of it stayed as it was: an if whose three-line condition became one line, so its {
+    joined the condition's line, or a closure pushed down by a line added above it.
+  - The fuller highlighting preset is now called Extended instead of Maximal: --extended on the
+    command line, 2 Extended in the M panel, and RenderOptions::EXTENDED in the library.
+    --maximal and --full still work, and RenderOptions::MAXIMAL and RenderOptions::FULL are
+    kept as deprecated aliases.
+  Fixed
+  - A YAML file longer than 32,768 lines no longer shows an empty diff when the change is past that
+    line: the YAML grammar (tree-sitter-yaml 0.7.2) lost its place there and ended its tree, so
+    nothing below was compared. OmniDiff now builds the grammar with that fix, and with a second one
+    for YAML nested about 250 levels deep, which made the grammar end the whole program
+    (#114).
+  - A file in any language whose tree does not reach its end is diffed line by line instead of
+    showing no changes past where the tree stops.
+  - A very long line of code is no longer slow to highlight: a 16,000-element list on one line took
+    6 to 18 seconds, and now takes a tenth of a second.
+  - Deeply nested code is no longer slow in headless and JSON output: finding the enclosing
+    declaration of each change took time quadratic in the nesting depth, 4 seconds for 4,096 nested
+    blocks, now 0.2.
+ReleaseNotesUrl: https://github.com/ivankovic/omnidiff/releases/tag/v0.7.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://ivankovic.github.io/omnidiff/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
