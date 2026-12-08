@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: KettuAI.Kettu
-PackageVersion: 0.1.56
+PackageVersion: 0.1.58
 PackageLocale: zh-CN
 PrivacyUrl: https://www.kettu.sh/zh-CN/privacy/
 ShortDescription: 编码 Agent 的桌面工作台，把 Claude Code、Codex、OpenCode 等 Agent 并排放在同一个窗口里。
@@ -70,12 +70,14 @@ Tags:
 - 编程
 - 自主智能
 ReleaseNotes: |-
-  本次桌面端、Web 端与 Daemon 更新修复了工作流引擎恢复卡住回合时的重入锁死锁，解除了新会话启动期间的界面切换阻塞，优化了远端大文本附件的文件链接发送并将消息内联上限提升至 20 MB，同时修复了 macOS 侧边栏悬停浮出与展开时左上角控件区的边距跳动问题。
-  - 工作流引擎死锁修复：修复 TaskEngine.reopenRound() 在恢复 stuck 回合时重入调用 this.retry() 触发非重入锁自死锁的问题，改为在已有锁内调用无锁重试路径，彻底避免恢复卡住回合后永久冻结整台主机工作流引擎（#4368，关闭 #4331，感谢 @mikezhuo1022）。
-  - 会话启动期间自由切换：改为按唯一 ID 管理并发待创建会话，解决新建会话处于启动状态时无法切换已有会话或重新进入「新建会话」的问题；切走后转为后台静默完成而不抢占当前视图，后台启动失败时自动恢复草稿并给出提示，同时在发起创建前释放预热句柄避免并发冲突（#4363）。
-  - 远端大文本附件与 20 MB 消息上限：手机端、Web 端及跨主机通过字节流上传超过 256 KB 的文本文件或非 UTF-8 文本文件时，自动转为文件链接发送而不再全文内联撑爆上下文或报错拒收；同步将单条消息连同附件的内联上限从 10 MB 提升至 20 MB，并对历史超大草稿提供自动兜底转换（#4364）。
-  - macOS 侧边栏左上角控件稳定：固定 macOS 左上角控件区锚点布局，消除侧边栏在收起、悬停浮出、展开及拖拽宽度时的按钮位移与间距跳动；右侧操作区改为独立自适应，极窄侧边栏下将搜索与活动按钮平滑换行，不再隐藏前进按钮（#4354，部分回应 #4353，感谢 @yepyeel）。
-ReleaseNotesUrl: https://github.com/KettuAI/Kettu/releases/tag/v0.1.56
+  本次桌面端、Web 端与 Daemon 更新带来了全面重设计的市场与主机端 MCP OAuth 登录、支持就地审批与可视化方案对比的总览收件箱、内置 MCP 两级精细开关、1Password SSH 代理凭据、免账号自建中继发现，以及深度的长会话内存与性能优化。
+  - 全新市场与主机端 OAuth：围绕「发现」与「已安装」空间全面重构，统一详情页、OAuth/组合包/插件安装流程、支持在目标主机直接打开 MCP OAuth 登录（#4538）、统一「添加/导入」入口、已安装项管理页、「你的页面」、公开「发布者主页」及三步发布流程（#4505、#4520、#4525、#4529）。
+  - 总览收件箱与可视化决策卡片：支持在总览收件箱直接处理等待中的权限、提问、计划与可视化决策卡片，提供分类筛选、「刚刚说了」上下文、快捷键（J/K/E/F/⌘Z）、安全批量通过、实心等待徽章及高危审批红色样式；新增 request_decision 内置 MCP 工具，支持并排对比、滑块与开关预览并附带 Markdown/PNG 兜底（#4499、#4501、#4521、#4528）。
+  - 内置 MCP 两级开关与外部桥接：支持按能力组与单工具精细化开关内置 Kettu MCP 并联动裁剪内置 Skill 与提示词（#4472、#4492），通过 stdio 桥接与本地 HTTP 向外部驱动开放内置 MCP（#4485，关闭 #2949），新增 mark_session_read 工具（#4471，关闭 #4309，感谢 @GaryLee271），移除子会话每日开启次数上限（#4517），并大幅削减 Agent 首轮加载的工具上下文开销（#4435、#4470、#4475、#4484、#4491、#4495、#4513）。
+  - 长会话性能与结构化 Diff：长会话唤起与运行期间按有界窗口常驻内存（#4479、#4514），消除整线程重写并分块流式加载（#4466、#4487、#4493、#4497），引入结构化 Diff Hunk 与更轻量的检索/临时目录清理机制（#4488、#4498、#4500、#4506、#4507、#4516），释放环形缓冲区与后台渲染帧开销，并在失焦时暂停循环动画（#4452、#4462、#4469，关闭 #4442、#4443）。
+  - 远程、SSH 与 Daemon：支持 SSH Agent 凭据与 1Password 预设及可选密钥固定（#4420，关闭 #4328，感谢 @yepyeel），支持免账号自建中继发现（#4474，关闭 #4427，感谢 @wxyhgk），kettu pair 新增 -y/--yes 非交互配对参数（#4463，感谢 @wxyhgk）。
+  - 界面体验与多引擎修复：跨会话、Bot 与 Kettu 输入卡片统一靠右对齐（#4519、#4522）；主机切换器移至侧边栏顶部并优化 macOS 顶栏间距（#4414、#4446、#4456，关闭 #4413、#4437，感谢 @yepyeel）；Markdown 预览代码块新增顶栏与复制按钮（#4459、#4465，关闭 #4303，感谢 @matrixc7）；修复自动折叠中间步骤嵌套问题（#4457，关闭 #4341，感谢 @songxff）；完整下线 v0.1.57 中的本地网关与模型服务商并平滑迁移用量数据库（#4551）；并包含 Bots、工作流、外部浏览器去重、Antigravity 子智能体用量统计、Claude Code / Codex / Copilot / MiniMax / Pi 适配、Windows 物理网卡测速等数十项修复与体验打磨（感谢 @willow-god、@chaofanx、@ShaoClean、@EthanMYX、@Elliotwu-7、@xiaolfeng、@icefox21、@BOBO1105、@echogyf、@isleep-59、@KevinXC5、@yihan-shen、@MuChengZJU、@Yezh1i、@novcky、@Zinc-ion、@uzxz、@hsjgsjs、@Luckyfengfeng）。
+ReleaseNotesUrl: https://github.com/KettuAI/Kettu/releases/tag/v0.1.58
 Documentations:
 - DocumentLabel: 文档
   DocumentUrl: https://www.kettu.sh/zh-CN/docs/
