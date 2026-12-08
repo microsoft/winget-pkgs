@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.3.1
+PackageVersion: 0.3.2
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,14 +43,9 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  What changed in 0.3.1 and Android 15.0.20261207.4 / 15.0.20261207.3
-  - Refresh cached Google Play certification verdict - issue #105, reported by @gregko: after registering the GSF ID with Google, Google Play Services could keep showing "This device isn't Play Protect certified" from its cached verdict. Android › Refresh Google Play check - or WSA-Next.exe refresh-google-play - clears the cached Google Play Services, Google Services Framework and Play Store app data without touching installed apps or accounts so Google Play re-checks certification right away.
-  - Translated ARM64 video players calling ANativeWindow hooks directly on x64 - issue #107 and PR #108 by @gua835: Surface.cpp in libgui now registers the 12 ANativeWindow C function pointers with berberis::MakeTrampolineCallable in translated ARM64 processes on x64, preventing SIGSEGV / SEGV_ACCERR crashes and frozen video playback in apps that call <system/window.h> inline helpers directly, such as ByteDance TTPlayer / Douyin.
-  - Windows 11 26H1 build 28000 support on ARM64 - reported by @teconmoon in discussion #24: the ARM64 WsaClient.exe in arm64-preview now carries the ARM64 equivalent of the 26H1 WSAPatch alongside the AMSI fix, and WsaClientPatched now checks PE headers for both x64 and ARM64 clients.
-  - AV1 decoder leak fix also lands on ARM64 - issue #101: ARM64 release 15.0.20261207.3 now includes the OmxInfoBuilder patch skipping OMX.android.latte.av1.decoder alongside the #105 and 26H1 fixes.
-  - Keep tall popup menus open over the menu bar: moving the pointer up inside a tall popup menu that overlaps the menu bar no longer closes or switches menus prematurely.
-  Note
-  The ARM64 build is a preview tested by the community on Snapdragon X devices. It pulls signed Android 15 ARM64 images from arm64-preview automatically. Feedback and logs go in discussion #24.
+  - Mouse clicks in apps that ignored them - issue #113, reported by @loganhub142: WSA turns the Windows mouse into injected touches, and Android gives every injected event the device id of no device. Apps that only take input from a real device ignored every click, WhatsApp Business on its registration screens for one. The mouse now comes from Microsoft's own virtual touch screen in the VM, so these apps take clicks, hover and the wheel like any other. Other injected input, keys and the keymapper are unchanged. I registered a new number in WhatsApp Business with mouse clicks only.
+  - Swipe controls and timed taps in the keymapper - issue #102, requested by @ShihabUddinX: the editor, Ctrl+Shift+K, has a new Swipe control. Drag its arrow to set the direction and distance, and use the scroll wheel to set how long the swipe takes. Tap buttons can now do a short timed press set the same way, instead of holding for as long as the key is down.
+  - No media scan of the shared Windows drives: Android's media scanner walked whole Windows drives shared under /sdcard/PC and could stay busy for a long time on big disks. It now skips them. Android's own folders and the shared user folders are scanned as before.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
