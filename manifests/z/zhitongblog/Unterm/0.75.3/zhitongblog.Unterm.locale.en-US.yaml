@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: zhitongblog.Unterm
-PackageVersion: 0.75.2
+PackageVersion: 0.75.3
 PackageLocale: en-US
 Publisher: Alex
 PublisherUrl: https://github.com/zhitongblog
@@ -36,15 +36,16 @@ Tags:
 - terminal-multiplexer
 - worktree
 ReleaseNotes: |-
-  Fixed
-  - AI Agent Auto-Registration in Core Mode & Path Sync (unterm-mcp, unterm-cli).
-    - Completed setup-ai automatic registration when running in standalone/Core mode, synced unterm-cli path changes across installations by canonicalizing executables and stripping Windows \\?\ verbatim prefixes, and switched non---install setup-ai runs to offline manifest detection to eliminate multi-second network waits.
-    - Updated Cockpit hooks and stamp comparison so moving or reinstalling Unterm.app automatically re-wires agent MCP configs.
-  - Windows Console Ctrl+C Protection Order (unterm-services/src/interrupt.rs).
-    - Re-registered the SetConsoleCtrlHandler swallow handler after AttachConsole so FreeConsole + AttachConsole cannot reset handler protection before GenerateConsoleCtrlEvent.
-  - CI & macOS Build Hygiene (unterm-app, .github/workflows/ci.yml, ci/).
-    - Switched retired macos-14 runner to macos-latest, synchronized next-core gate test counts, and removed macOS objc_class deprecation warnings.
-ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0752--2026-12-05
+  Fixed & Polished
+  - Folder-First Sidebar Tabs & Subtitle Layout (unterm-app/src/sidebar.rs, unterm-app/src/window.rs).
+    - Made lone-project sidebar tabs lead with their folder name on line one (putting agent/task + branch on line two) so multiple projects running the same AI agent no longer collapse into identical rows, while preserving user-renamed tab titles (custom_title) with highest priority.
+    - Rewrote fit_subtitle to preserve the · separator when truncating long left segments and budget branch width dynamically, eliminating …⎇ collisions and wasted right-side space.
+    - Reserved a consistent agent_icon_gutter when agent rows are present so plain shell tabs align vertically with agent tabs.
+  - Windows MSI Upgrade OpenConsole.exe Cleanup (installer/Unterm.wxs).
+    - Added path-scoped WixQuietExec custom actions before InstallValidate and InstallFiles to stop Unterm processes and only Unterm's bundled [INSTALLFOLDER]OpenConsole.exe (never touching Windows Terminal's OpenConsole.exe), preventing Restart Manager "unable to close OpenConsole" upgrade prompts.
+  - Website Release-Window Download Links (web/functions/api/download.ts, web/src/lib/release.ts).
+    - Pinned GitHub download URLs to /releases/download/${tag} instead of /releases/latest/download so site builds during a release window never 404.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0753--2026-12-08
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://unterm.app/docs/
