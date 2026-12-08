@@ -13,5 +13,141 @@ Tags:
 - llm
 - novel
 - writing
+ReleaseNotes: |-
+  1.5.0 adds Trash, Reopen to edit for finalized chapters, a chapter-by-chapter timeline of character states and relationships, due-date reminders for story threads, an AI check for blueprints, and revision of many annotated passages at once. It also starts Japanese interface support. You can dismiss recovery cards in the run sheet, and interface messages are shorter. Settings and the install location are unchanged. When 1.5.0 opens a project, it upgrades the project data. After that, 1.4.x and earlier cannot open the project, and they cannot restore archives exported from 1.5.0.
+
+  Japanese interface:
+
+  - Phase 1: the interface frame and error messages can switch to Japanese. Other text stays in English. Choose 日本語 under Settings → Appearance → Interface language. If your system language is Japanese, the first launch uses the Japanese interface. Books created in the Japanese interface use English as their writing language.
+
+  Trash:
+
+  - A deleted chapter, with all its versions, goes to the trash. When the trash is not empty, the left workflow sidebar shows Trash (N) on every stage. Each item has Restore and Delete permanently… (an item that cannot be read in full can only be deleted permanently), and the dialog has Empty trash…. Deletion times use your computer's time zone.
+  - After you delete a chapter in the middle, the rest of the book stays writable. The Blueprint page says the chapter was deleted. You can Restore it, or use Rewrite chapter N to write it again in place and finalize it. Batch writing only moves forward and does not fill gaps.
+  - The delete confirmation explains the result: you can restore the chapter from the trash as it was, and later chapters may depend on its plot. To rewrite the chapter only, use Reopen to edit instead.
+
+  Finalization and reopening:
+
+  - A finalized chapter has Reopen to edit. The current final is copied into a reopened draft that you edit, review, and refine as usual. When you finalize it, it replaces the old final. The old final stays in version history as Replaced final, read-only. On a reopened draft, Delete this draft… becomes Discard changes…, which returns the chapter to its old final.
+  - The finalize dialog first lists how the replacement affects later chapters, character states, and thread confirmations. After you finalize, the chapter shows Chapter N was changed, and each affected later chapter shows a note at the top.
+  - After a replacement, you can select Check later blueprints. The AI suggests at most one change for each later chapter that is not finalized, with its basis and a before-and-after view. You choose Accept or Don’t use for each one. It changes blueprints only, never chapter text.
+  - An older draft from before finalization can no longer be finalized directly over the current final. Use Reopen with this draft instead.
+  - After batch writing is cancelled or blocked, you can reopen the chapters it finalized. A batch in review mode ends when you finalize one of its chapters.
+  - When you reopen and finalize a chapter again, chapter notes that you edited in the blueprint are not overwritten by newly generated notes.
+  - While an annotation revision is generating or waiting for your review, Reopen with this draft and the version switcher are unavailable, so the edits under review are not lost.
+
+  Character timeline:
+
+  - Above a character's current state, the cast page shows Timeline · N changes. Expand it to see each chapter's state and relationship changes with their source. For changes recorded from a final, you can read the quoted text. When you edit a state by hand, you can choose the chapter it takes effect from.
+  - When you write or rewrite chapter N, the prompt uses character states and relationships from the timeline at chapter N, not the latest values.
+  - Finalization now records relationship changes in the same request, with no extra requests. When a change differs from your setting, a suggestion appears in the cast page's pending suggestions, with Adopt, Keep my setting, and Decide later.
+  - New characters and relationships that the model proposes while it generates blueprints also appear in the pending suggestions. Select Review to create each character, match it to an existing one, or skip it, then accept or decline.
+
+  Blueprint checks:
+
+  - After you save blueprints, the Blueprint page shows a notice with its basis when an AI-generated blueprint has two characters whose relationship contradicts the timeline, or includes a character who has died. Select This is intentional to exempt one chapter or the whole book. The pre-write check shows the same notice and does not block writing.
+  - The Blueprint page has an AI check. Each click sends one model request that checks every blueprint that is not finalized against the character timeline, and lists the results by chapter. You can exempt them. The button is unavailable until at least one chapter is finalized. If you leave the page during a check and come back, the results still appear.
+
+  Story threads:
+
+  - When you write a chapter, due and overdue threads always go into the prompt, marked overdue by N chapters or due this chapter. Up to 6 of them become this chapter's tasks to advance or resolve, and review checks each one. These tasks survive archive export and restore.
+  - The write popover has a line such as N threads to handle here. Open it to use Move 1 on or Move 3 on, which you can undo. For a thread that is not due yet, open Advance one here and select Advance here. The thread page keeps a history of moves.
+  - When review finds that a chapter resolved a thread, the thread appears on the Plot & threads page after finalization. Select Confirm resolved to record it.
+  - The thread page marks threads whose payoff chapter is beyond the number of planned chapters.
+
+  Annotations:
+
+  - Select chapter text and choose Add annotation. After you add annotations to several passages, select Revise all (N) to send them to the model together. The result shows removed text in red and added text in green. You can edit, regenerate, or accept each change, or choose Accept all. When all changes are accepted, the chapter saves automatically, and the chapter page has Annotation history (N).
+  - Only one of the annotation panel, the review report, and the run sheet is open at a time. When you finish with annotations, the side panel you had open comes back. While an annotation revision is in progress, refinement actions are unavailable, so a refinement cannot overwrite it.
+
+  Knowledge base and search:
+
+  - Settings → Retrieval model has a new Reranking model (optional) section. When you set one up, drafting and knowledge-base search first collect more passages, rerank them, and then keep the most relevant ones. If reranking fails, results keep their original order, and the knowledge-base page shows a short note. Without a reranking model, results are the same as before.
+  - Without a retrieval model, Chinese full-text search splits the query into words. It finds passages that contain only some of the words, and results with equal scores keep a fixed order.
+  - When you fill in a chapter in the middle, knowledge-base search no longer returns final text from that chapter or later chapters, so the draft does not borrow later plot.
+  - If no retrieval model is set and the default model does not support embeddings, writing no longer sends an embedding request that is sure to fail.
+  - When you import planning material or character cards and a file cannot be read, the message says whether the cause is the encoding, the file size, or the system refusing access. It no longer calls this a permission problem. In a folder import, the other files still import when one file cannot be read.
+  - When a project is on an exFAT or FAT32 drive, knowledge-base imports explain why they fail and suggest moving the project folder to an NTFS drive (APFS on Mac).
+
+  Model settings:
+
+  - Protocol has a new Anthropic option, and providers include a BigModel (Zhipu Anthropic) preset.
+  - When you select a model, the context window fills in automatically with its source: From provider, Built-in data, Default, Set by you, or Measured. A value you enter wins. Clear it to go back to automatic.
+  - If a provider rejects a single-chapter request as too long, Pagekin reads the real window from the error, saves it in model settings, trims reference material, and writes the chapter again once.
+  - When the window source is reliable, the output limit for one request is capped at half the window. With large-window models, drafting, review, and refinement fit knowledge-base passages, threads, and other reference material to the window instead of an 8K-character cap.
+  - Relay services that serve new OpenAI models no longer fail with HTTP 400 because of max_tokens. Pagekin resends once with the other field.
+  - If a model name is a local model file path, for example with llama.cpp, generation is no longer blocked, and generation records keep only the file name.
+  - If you delete a model while its edit form is open, the form closes after the deletion, so Save cannot write the deleted model back.
+
+  Import:
+
+  - After an import stops because the app quit, a request or time limit was reached, or you cancelled it, Continue import finishes the work. Batches that were already committed are not redone.
+  - When inference sees many characters and relationships to people outside the cast, the import still finishes, and the run log lists the relationships it could not keep. When the inference result is malformed, Pagekin runs inference again once.
+  - When you import your own manuscript, the dialog shows the usual number of requests per chapter and which chapter and step are running.
+  - If you choose the wrong folder for Import an old project copy…, the message explains why and names the right entry point instead of showing only an error code. Some 1.1 projects that were refused as copies before can now be imported.
+
+  Run sheet and notifications:
+
+  - Each recovery card has Dismiss in its top-right corner. A dismissed card leaves the list and does not come back after a restart. The notice has Undo. Saved reviews and refinements, and recovery cards that were already used or have no text, are no longer listed. Blueprint recovery drafts show their chapter range and creation time, and older copies are collapsed.
+  - When a step makes no progress for 15 seconds, its run card says Waiting for the model, N so far, and the top bar shows the wait time.
+  - When Pagekin is in the background, it shows a system notification when writing, review, refinement, finalization, or batch writing ends. Click the notification to return to Pagekin. To turn this off, use Notify me in the background under Settings → Appearance.
+  - Runs that you cancel show Cancelled instead of a failure.
+
+  Chapter editing:
+
+  - The action bar of drafts and of the refinement merge view stays at the top, so you can finalize or select Finish merge at the end of a long chapter. Ctrl/⌘+F opens the search box below the action bar.
+  - In the version menu, both lines of each item stay inside the highlight, and the current version has a lighter marker.
+  - If batch writing holds a chapter when you finalize it, a message explains why and offers Cancel batch. When a review has nothing to revise, the main button is Finalize.
+
+  Finalization post-processing:
+
+  - When a character-state update fails because the model's answer has the wrong format, the message says the final is saved and that you can retry, or pick another model under Models by stage first. A retry now makes up to 3 requests, like the first run, and uses the current stage model.
+  - After post-processing is cancelled, stops partway, or the app quits, you can retry the unfinished steps. A retry after a cancel no longer reports that the budget is used up.
+  - When chapter notes are out of date and you retry character states, the notes are generated again first, and then the step finishes.
+
+  Outline and setup generation:
+
+  - When outlines are generated chapter by chapter, progress counts accepted chapters and no longer moves backwards. Chinese lines that start with 第一次 ("the first time") are no longer mistaken for a new chapter heading, which saves a correction request.
+  - The first novel setup asks for one global guidance rule per line, which avoids extra correction requests.
+  - World building now includes your core synopsis and the adopted character map.
+  - The built-in example for character-state updates now matches the final format, so new characters are not dropped. They become pending character suggestions.
+  - The assistant can read a long story architecture in several parts.
+
+  Performance:
+
+  - Knowledge-base imports no longer rebuild a full-text index that search never used, which removes that work from every import.
+  - Chapter-by-chapter outline generation skips a recovery write when nothing changed.
+
+  Messages and fixes:
+
+  - 91 interface messages are shorter. They say what was kept, what went wrong, and what you can do, without internal terms.
+  - Error messages no longer point to Drafts, which was removed in 1.3.0. They point to the chapter under Manuscript.
+  - When the network is down, the editor bubble shows a readable message instead of an error code. When a regeneration fails, the message explains the cause.
+  - Projects that imported your own manuscript can now be exported as local archives and backed up to the cloud without a unique-constraint error.
+
+  Download a Windows x64, macOS Apple Silicon, or macOS Intel installer from this page. Users on 1.1.0, 1.2.x, 1.3.x, or 1.4.x get an in-app update notice. On macOS, the notice opens this page, and you download the new installer manually.
+
+  Windows installers are unsigned. Mac installers are ad-hoc signed, with no Developer ID signature or Apple notarization. Your system may show an unknown-publisher warning or block the app.
+
+  ---
+
+  Qualified desktop release v1.5.0
+
+  Source: 26b8beb3ce4ddabb143bbdd343ae3fb96784c29f
+
+  Verified assets:
+  - ai-novel-writer-mac-arm64-1.5.0-installer.dmg: sha256:d1def80154f4dcdc7440e15c2633be1e8e563d8b04fc2c707d5327803f707b29
+  - ai-novel-writer-mac-arm64-1.5.0-installer.dmg.sha256: sha256:bc5a84556482ccceb919fac55bcd7f16d3d61df2b12be238e7b172e392fd975b
+  - ai-novel-writer-mac-x64-1.5.0-installer.dmg: sha256:fdfb77863983fcd6d79c0144e0c4f7150912f4b8c8f8ab2cf4b06503515fa3fc
+  - ai-novel-writer-mac-x64-1.5.0-installer.dmg.sha256: sha256:2a854134cea8b7922fa5b10a0470f826194f90c0623cfd442fcd7dcfaedc67da
+  - ai-novel-writer-setup-1.5.0.exe: sha256:286d491a91ab88986688420b793eba85747b3cbd23aa56e34ce4e5d30373c1ab
+  - ai-novel-writer-setup-1.5.0.exe.blockmap: sha256:f32cb0aa1928d923f8b376328b168b9e80dd137d8b8040e8059dce09220bfe61
+  - latest.yml: sha256:91c08bfba981917a09239c657f343eb454a0122ba846bba30477883a4feab112
+
+  Signing and notarization disclosure:
+  - macos-arm64: unsigned; validation=Observed ad_hoc code signing without a Developer ID identity. Apple notarization is not_notarized; Gatekeeper assessment exited with 3.; unsigned-impact=macOS Gatekeeper can warn about or block this package because it has no Developer ID distribution identity and is not notarized.
+  - macos-x64: unsigned; validation=Observed ad_hoc code signing without a Developer ID identity. Apple notarization is not_notarized; Gatekeeper assessment exited with 3.; unsigned-impact=macOS Gatekeeper can warn about or block this package because it has no Developer ID distribution identity and is not notarized.
+  - windows: unsigned; validation=NotSigned; unsigned-impact=Windows SmartScreen may display an unknown-publisher warning, enterprise policy may block execution, and users cannot verify publisher identity through a code-signing certificate.
+ReleaseNotesUrl: https://github.com/EthanYoQ/Pagekin/releases/tag/v1.5.0
 ManifestType: locale
 ManifestVersion: 1.28.0
