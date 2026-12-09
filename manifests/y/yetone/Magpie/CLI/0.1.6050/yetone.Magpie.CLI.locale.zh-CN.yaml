@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6050
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  Improvements
+  - hub 的 Version 现在仅在文件发生更改时再次读取 library.json。
+  性能
+  性能：MCP hub 不再每 2 秒重读一遍 Library 文件
+  有 agent 连着 magpie 的 MCP hub 时，magpie 每 2 秒检查一次 hub 的工具有没有变化，每次都要整份读取并哈希 library.json。现在只有文件真的变了才重新读取。在线上空闲的网关里，这项检查每 5 分钟分配 1.5 MB 内存。
+
+  | 指标（library.json 7.7 KB） | 优化前   | 优化后     | 变化       |
+  | --------------------------- | -------- | ---------- | ---------- |
+  | 每次检查的内存分配          | 8,873 B  | 496 B      | −94%       |
+  | 每次检查的分配次数          | 9        | 3          | −67%       |
+  | 每次检查耗时                | 49–56 µs | 3.8–5.7 µs | 快约 11 倍 |
+  | 空闲时每 5 分钟的内存分配   | 1.5 MB   | 约 0.07 MB | 约 −95%    |
+
+  “优化前”每 5 分钟的数字来自线上空闲 magpie（v0.1.6026）的堆快照对比。每次检查的数字来自 Apple M5 Pro 上的基准测试（各跑 3 次），“优化后”每 5 分钟的数字由此推算。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0

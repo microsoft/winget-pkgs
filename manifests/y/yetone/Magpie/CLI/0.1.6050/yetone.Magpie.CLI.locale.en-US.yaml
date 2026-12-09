@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6050
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - The hub's Version now reads library.json again only when the file has changed.
+  Performance
+  Performance: the MCP hub stops re-reading your Library file every 2 seconds
+  While an agent is connected to magpie's MCP hub, magpie checks every 2 seconds whether the hub's tools changed. Each check read and hashed the whole of library.json. It now reads the file again only when the file actually changed. On a live idle gateway this was 1.5 MB of allocations every 5 minutes.
+
+  | Metric (7.7 KB library.json)    | Before   | After      | Change      |
+  | ------------------------------- | -------- | ---------- | ----------- |
+  | Memory allocated per check      | 8,873 B  | 496 B      | −94%        |
+  | Allocations per check           | 9        | 3          | −67%        |
+  | Time per check                  | 49–56 µs | 3.8–5.7 µs | ~11× faster |
+  | Allocated per 5 minutes at idle | 1.5 MB   | ~0.07 MB   | ~−95%       |
+
+  "Before" per 5 minutes is from a heap diff of a live idle magpie (v0.1.6026); the per-check figures are a benchmark on an Apple M5 Pro (3 runs each), and the 5-minute "after" is derived from it.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6050
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
