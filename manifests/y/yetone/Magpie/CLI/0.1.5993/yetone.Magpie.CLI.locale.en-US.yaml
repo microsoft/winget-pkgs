@@ -1,0 +1,53 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.5993
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - Improved how redacted sent memos store text and positions, reducing memory usage.
+  Performance
+  Performance
+  When masking is on, magpie remembers which parts of each text it masked before, so a conversation keeps getting masked the same way and the vendor's cache keeps working. That memory stays loaded for as long as magpie runs and is saved to a file. It held a 32-byte hash for every text, plus a separate list for each text's masked parts, even though about nine texts in ten have nothing masked at all. Now each text has a 16-byte key and a 4-byte number. Every masked part sits in one shared list, at 24 bytes where it used to take 64. Masking works exactly as before. A file saved by an earlier version is read as it is, so nothing remembered is lost when you update.
+
+  | Measure                                                      | Before    | After      | Change     |
+  | ------------------------------------------------------------ | --------- | ---------- | ---------- |
+  | Held in memory, live-sized file (51,928 texts)               | 5.83 MB   | 1.89 MB    | −68%       |
+  | Held in memory at the most it keeps (262,144 texts)          | 41.8 MB   | 13.6 MB    | −67%       |
+  | Time to read the file at startup                             | 13–15 ms  | 2.0–2.2 ms | about −85% |
+  | Time to read it at the most it keeps                         | 98–112 ms | 17–25 ms   | about −80% |
+  | File size on disk                                            | 2.19 MB   | 1.36 MB    | −38%       |
+  | Memory allocated per save (every 5 s while requests come in) | 2.33 MB   | 1.45 MB    | −38%       |
+
+  These figures come from benchmarks on a Mac (Apple M5 Pro). The test file has the same shape as a real one: 51,928 texts, nine in ten with nothing masked. Each figure is from four runs. Saving takes no more CPU time than before: 4.29 ms now, 4.62 ms before (medians of eight alternating runs).
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.5993
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

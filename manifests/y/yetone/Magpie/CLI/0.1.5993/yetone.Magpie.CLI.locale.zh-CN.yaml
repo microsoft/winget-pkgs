@@ -1,0 +1,40 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.5993
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  改进
+  - 改进了经过脱敏处理的已发送备忘录存储文本和位置的方式，从而降低了内存占用。
+  性能
+  性能
+  打码开启时，magpie 会记住每段文本以前在哪些位置打了码，这样同一段对话每次都按同样的方式打码，供应商的缓存也就一直能命中。这份记录在 magpie 运行期间一直留在内存里，也会存成文件。以前它给每段文本记一个 32 字节的哈希，再给每段文本的打码位置单独存一份列表，可是大约九成的文本根本没有打码的地方。现在每段文本只占一个 16 字节的键加一个 4 字节的编号，所有打码位置放在同一份列表里，每个位置占 24 字节，以前是 64 字节。打码结果和以前完全一样。旧版本存下的文件照样能读，升级后记下的内容不会丢。
+
+  | 指标                                      | 优化前    | 优化后     | 变化    |
+  | ----------------------------------------- | --------- | ---------- | ------- |
+  | 常驻内存（实际大小的文件，51,928 段文本） | 5.83 MB   | 1.89 MB    | −68%    |
+  | 常驻内存（记满时，262,144 段文本）        | 41.8 MB   | 13.6 MB    | −67%    |
+  | 启动时读文件的耗时                        | 13–15 ms  | 2.0–2.2 ms | 约 −85% |
+  | 记满时读文件的耗时                        | 98–112 ms | 17–25 ms   | 约 −80% |
+  | 磁盘上的文件大小                          | 2.19 MB   | 1.36 MB    | −38%    |
+  | 每次保存分配的内存（有请求时每 5 秒一次） | 2.33 MB   | 1.45 MB    | −38%    |
+
+  以上数据来自 Mac（Apple M5 Pro）上的基准测试。测试文件和真实文件的构成一样：51,928 段文本，其中九成没有打码的地方。每项跑 4 次。保存用的 CPU 时间没有增加：现在 4.29 ms，以前 4.62 ms（新旧交替各跑 8 次取中位数）。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
