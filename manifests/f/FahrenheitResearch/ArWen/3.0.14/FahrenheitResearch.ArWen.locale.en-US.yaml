@@ -1,0 +1,87 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.14
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  Experimental, opt-in: gpuwm.ad.tempo_gfs.phase2.TempoPhase2 takes ad_mode and ad_damping_scale as
+  constructor keywords. "full" (the default) is unchanged. "damped" blends the TEMPO tangent with the identity
+  by trajectory-frozen activity weights w = 1 / (1 + r^2), with its exact transpose. "passthrough" takes the
+  identity tangent and adjoint on theta and the species, with no twin sweeps. No door sets it yet. Forecasts are
+  unchanged.
+
+  - A gfs_v17 start (python -m gpuwm.gfs_v17_start, the start of every gpuwm-hex gfs_v17 run) no longer carries
+  glacier soil into the land cells beside the ice. The land remap took glacier points (soil moisture 1.0, all frozen)
+  into the neighbouring land cells, and the ported Noah-MP cold start holds no porosity limit, so those columns
+  started above their soil type's porosity: from GFS 2026-12-08 00Z, 249 land cells of the 60 km mesh (up to 0.711 on
+  a porosity of 0.434) and 3,794 of the 15 km mesh, four of them at 1.0 in every layer. A glacier cell now takes its
+  land fields from glacier points only and every other land cell from non-glacier land points only; categorical
+  fields still see every land point. Before the cold start, a non-glacier land column more than 1e-6 above its soil
+  type's porosity (0.45 on urban cells) is held at it, with liquid at or below total; on that 60 km start this holds
+  199 cells whose soil type is wetter at the source points. On by default; every other cell away from glaciers starts
+  as before. Every gfs_v17 start since 3.0.8 was affected; gpuwm-hex keys its start cache on the engine module, so a
+  start cached from an earlier engine is not reused.
+  - Experimental, opt-in derivatives: with GPUWM_GFS_V17_ANALYTICAL_AD=1 and GPUWM_AD_STABILIZE=1 set together,
+  the gfs_v17 TEMPO derivative now holds precipitation as the stabilisation policy asks. Since 3.0.9 that switch
+  built the binary32 analytical TEMPO twin, which has no held form, whatever the policy said: over 30 steps of the
+  60 km globe (GFS 2026-12-08 00Z) the rain adjoint reached 2.0e21 and the gradient's projection read -5.3e14, where
+  centred differences at four step sizes read between -1.2e3 and 2.5e3. Held precipitation now takes the
+  regularized binary64 twin, with one line saying so; on a binary32 or mixed TEMPO runtime the pair is refused in
+  one line naming the two ways on. Without held precipitation the switch takes the analytical twin as before.
+  Forecasts are unchanged.
+  - Experimental, opt-in derivatives: the generated binary64 TEMPO twin, the TEMPO derivative of the gfs_v17 adjoint,
+  stopped at its first record with cudaErrorIllegalAddress on cards of compute capability 8.6 and 8.9 once a warp
+  held columns that call the cloud fall speed and columns that do not: the card's own build computed a wrong local
+  address there. On compute capability 8.6, 8.7 and 8.9 the twin is now built for sm_80, which gives the same words
+  where the card's own build ran. Every release since 3.0.8 was affected; no wrong numbers were written. Forecasts
+  are unchanged.
+  - Experimental, opt-in derivatives: under CuPy for CUDA 12 ([gpu], [gpu-cu12]) on a card of compute capability
+  12.x, NVRTC 12.9 built one adjoint kernel of the binary32 TEMPO twin (GPUWM_GFS_V17_ANALYTICAL_AD=1) wrong,
+  and its reverse failed its dot tests on a real 3 km start. There the twin is now compiled as compute_89 PTX for
+  the driver to build; a driver that cannot read it is refused in one line. Every other compiler and card builds as
+  before. 3.0.9 to 3.0.13 were affected. Forecasts are unchanged.
+
+  - A first run from empty kernel caches still compiles the kernels specialised to a card's column chunk sizes or to a
+  domain's exact dimensions, once for each new size. On a 2 h forecast of the 3 km 500 x 400 x 49 HRRR-route case
+  (GFS 2026-10-31T12) on a 16 GB card of compute capability 12.0, 8 of 219 kernel requests compiled (two MYNN boundary-layer kernels, about
+  28 s in the second hour); first progress record to first step took 22.0 s against 57.1 s with the 3.0.12 packs, and
+  launch to done 199.1 s against 211.7 s. A 300 km domain on a 24 GB card of compute capability 8.9 compiled 24 of
+  300 requests. The packs were recorded on a 96 GB card of compute capability 12.0 and hold its chunk sizes; a first
+  run on that card with them was not measured.
+  - The first-run kernels inside the wheels hold the gpuwm go default door except the kernels specialised to a card's
+  chunk sizes or a domain's dimensions: the 3 km 200 x 160 default from empty caches compiled 6 kernels in about
+  18 s on cards of compute capability 8.9 and 12.0. gpuwm run --wrfinput is complete only with the whole
+  first-run pack, which a fresh install downloads from this release's assets on first use.
+  - A first gpuwm go from --source rrfs-ens on a fresh install stops before the forecast with active Thompson table identity is invalid; run gpuwm fetch-tables once, then run it again.
+  - Inside gpuwm go the REFS member composition is not memory-priced and uses every core: a 200 x 160 3 km domain
+  peaked at 47.5 GB of host memory, and on a 30 GB host the system stops it (exit -9) with no remedy;
+  gpuwm source-intermediate --workers 4 composes the same member at an 11.4 GB peak, within its printed price.
+  - Postage stamps of a gpuwm ensemble run are titled with the member's whole provenance record as JSON instead of
+  a readable label.
+  - Through gpuwm ensemble-products, a mismatched rw_ensbatch and rw_wrfbatch pair ends a Python traceback
+  (rc 1) whose last line is the refusal.
+  - gpuwm les-batch writes T2, Q2, TH2 and OLR as zeros in each member's first history frame, as in 3.0.12.
+  - The memory admission of the fast libm forms (GPUWM_REGIONAL_FAST_LIBM, and so GPUWM_FWD_SPEED and
+  GPUWM_FWD_SPEED_ALL) asks for much more card memory than such a run uses, so on a small or shared card these
+  opt-in switches can be refused for a run that would fit.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.14
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
