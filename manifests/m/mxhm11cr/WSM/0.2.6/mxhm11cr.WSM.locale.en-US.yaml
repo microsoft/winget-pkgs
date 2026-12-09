@@ -1,0 +1,86 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mxhm11cr.WSM
+PackageVersion: 0.2.6
+PackageLocale: en-US
+Publisher: mxhm11cr
+PublisherUrl: https://github.com/mxhm11cr
+PublisherSupportUrl: https://github.com/mxhm11cr/WSM/issues
+PackageName: WSM
+PackageUrl: https://github.com/mxhm11cr/WSM
+License: Apache-2.0
+LicenseUrl: https://github.com/mxhm11cr/WSM/blob/HEAD/LICENSE
+Copyright: Copyright 2026 mxhm11cr and WSM contributors
+ShortDescription: Run supported macOS applications in their own windows on the Windows desktop through a managed, virtualized macOS runtime.
+Description: |-
+  WSM brings macOS applications to the Windows desktop. Inspired by the convenience of WSL, it manages a virtualized macOS runtime in the background and presents supported apps in their own windows alongside Windows applications, with taskbar integration, Start menu and desktop shortcuts, shared clipboard, and access to Windows drives from Finder.
+  The same installer supports Intel/AMD x64 PCs with WHPX hardware virtualization and Windows on ARM64 through x64 emulation with QEMU TCG software emulation. The package does not include a macOS disk image: initial setup downloads macOS from Apple and requires an internet connection, a Vulkan-capable GPU, and sufficient disk space. WSM is still under active development, and hardware and app compatibility vary.
+Tags:
+- macos
+- virtual-machine
+- virtualization
+- vm
+ReleaseNotes: |-
+  WSM 0.2.6 focuses on how Mac apps feel on the Windows desktop: approximately 60 fps app streaming, much faster visible input response, sharper window handling and clearer explanations when an app cannot launch. It also fixes the 0.2.5 runtime-start regression and adds support paths for AMD PCs and Windows on ARM64.
+  iOS Simulator is now a regular supported feature, no longer experimental. A new working-device recording is embedded in the README.
+  WSM remains in active development. Performance, app compatibility and hardware coverage still vary.
+  Faster input and smoother app windows
+  QEMU now reads the screen when macOS presents a new frame and sends it promptly, avoiding the earlier wait across display refreshes. In development measurements:
+
+  | Measurement                 | Previous tested path | 0.2.6        |
+  | --------------------------- | -------------------- | ------------ |
+  | Key press to visible pixels | About 200 ms         | 31 ms median |
+  | Click to visible pixels     | —                    | About 29 ms  |
+  | Full-screen content change  | About 218 ms         | About 57 ms  |
+  | App window streaming        | About 30 fps         | About 60 fps |
+
+  - Keyboard polling drops from 8 ms to 1 ms, improving fast typing without losing letters.
+  - Scrolling, video and Safari feel smoother in the tested workflows.
+  - New installs keep macOS animations instead of enabling Reduce Motion. Existing installations retain their current setting.
+  - Idle CPU usage outside the simulator workload is unchanged in the reported measurements.
+  These are measurements of the tested path, not guaranteed end-to-end timings or frame rates for every app, GPU or host.
+  iOS Simulator and Xcode
+  iOS Simulator graduates from experimental status in this release. Simulator devices use a lighter profile that reduces blur effects, indexing and background work; with a device open, the runtime reached about 57% idle CPU in development testing instead of remaining mostly busy.
+
+  | Workload                    | RAM in the Windows PC | RAM allocated to macOS | CPU allocation                                      |
+  | --------------------------- | --------------------- | ---------------------- | --------------------------------------------------- |
+  | Xcode without iOS Simulator | 8 GB minimum          | About 4 GB             | According to project workload and available cores   |
+  | iOS Simulator               | 16 GB minimum         | At least 8 GB          | 6 or more vCPUs recommended for the best experience |
+
+  Set these allocations in WSM Settings and leave sufficient resources for Windows. Larger projects and multiple simulator devices may need more. The new iOS Simulator video is available directly in the README, alongside the Xcode and GarageBand demos.
+  One installer: Intel, AMD and Windows on ARM64
+  WSM-Setup-0.2.6.exe is the same installer for both host architectures.
+  - Intel/AMD x64: the macOS runtime uses WHPX hardware virtualization on supported physical PCs.
+  - Windows on ARM64, including Snapdragon: WSM runs through Windows' x64 emulation, and the x86-64 macOS guest runs on QEMU's TCG software CPU emulation. This is substantially slower than the hardware-accelerated x64 path. Setup, first boot and CPU-heavy apps can take several times longer; setup explains the slower emulation path.
+  - Graphics-driver availability and app compatibility still apply. The guest remains x86-64, so Windows-on-ARM support does not add Apple-silicon-only application compatibility.
+  Hardware coverage: the AMD/ARM support changes were developer-tested on an Intel PC, not yet validated broadly on physical AMD or ARM64 devices. Please include a WSM diagnostic report when reporting a platform-specific failure. The package contains these support paths; this is not a claim that every AMD or ARM64 model has been tested.
+  Window, fullscreen and launch fixes
+  - Give Mac apps their own taskbar icons, including Safari, Finder and other built-in apps. Pinning an app's taskbar button launches that app.
+  - Show real System Apps icons before their first launch (#141).
+  - Make F11/the green button use sharp, 1:1 fullscreen sizing rather than a blurry scaled-up window (#150).
+  - Follow Windows Snap and Maximize sizes in the Mac window, avoiding blank white areas (#154).
+  - Leave macOS's separate fullscreen mode with Control+Command+F and use WSM's Windows fullscreen instead (#155).
+  - Replace endless “Opening…” states with guest-side launch checks and an explanation: incompatible architecture, newer macOS required, startup crash, a damaged app or a menu-bar-only app (#156).
+  - Treat Safari address suggestions and similar toolbar popups as menus rather than separate focus-stealing windows (#162).
+  - Keep the Mac menu bar from covering a toolbar when the pointer brushes the top edge of a top-aligned window.
+  - Avoid strips of the macOS desktop at window edges while an app moves or resizes itself.
+  Runtime startup, setup and clipboard
+  - 0.2.5 start failure (#138): restore the required QEMU WHPX fixes. The packager now refuses a QEMU build missing the expected compatibility fixes.
+  - AMD / Windows 10 (#149, #142, #159): create and retain vCPU 0 rather than trying to create it again, addressing the refusal observed on Windows 10 build 19045.
+  - Restrict WSM's extra-vCPU startup handling to Windows 10; Windows 11 performs that startup itself, addressing the reported AMD HYPERVISOR_ERROR path in a 0.2.6 test build.
+  - Handle incomplete GPU enumeration on hybrid AMD/NVIDIA laptops (#161).
+  - Continue setup from Recovery when macOS has already been written but first boot remains black at 74–92%, including the reported AMD Radeon case.
+  - Remount the installer disk when Apple's installer refuses the installer app (#151).
+  - Explain which virtualization check failed: Windows Hypervisor Platform disabled, the hypervisor not running, Windows refusing VM creation, or another startup prerequisite (#145, #129).
+  - Check Vulkan-driver availability before the large macOS download, rather than leaving a missing-driver failure looking like a stall at 42%.
+  - Detect Windows running inside another VM and explain the physical-PC requirement. Failed starts distinguish driver, vCPU and available-memory failures.
+  - Improve clipboard synchronization in both directions: reliably detect Mac copies and retry while another Windows program holds the clipboard (#163).
+  - Add host CPU details, nested-VM status and five-minute setup traces to diagnostics.
+  - Restore macOS logging to its default level, avoiding the previous diagnosticd CPU load.
+  Updating and reporting problems
+  Updating from 0.2.x preserves the existing macOS runtime, Mac apps, password and settings. Save Mac documents, stop macOS in WSM Settings and fully quit WSM before running the installer over the same installation. Do not delete the virtual disk or start a fresh macOS setup just to update WSM.
+  Use the setup/runtime issue forms and attach the requested diagnostics. Setup reports benefit greatly from provision.log and a matching PPM screen. Thank you to everyone testing and supplying reports; remaining incompatibilities and slower workloads still need investigation.
+ReleaseNotesUrl: https://github.com/mxhm11cr/WSM/releases/tag/v0.2.6
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
