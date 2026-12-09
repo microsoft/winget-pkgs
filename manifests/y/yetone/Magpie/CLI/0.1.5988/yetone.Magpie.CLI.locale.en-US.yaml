@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.5988
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Bug Fixes
+  - Fixed session file matching so a relisted session is matched against kept calls only once.
+  Improvements
+  - Adjusted gateway request body allocation bounds to align with pooled chunk sizes.
+  Performance
+  Performance
+  Each time the Requests page lists its sources, magpie used to read again every session file whose session also had calls kept from an older file (a Codex rollout moved to another day's folder, a file put back), copying all of its calls to compare them with the kept ones. The rows it read also stayed in memory next to the Requests page's own copy; on a real gateway's heap profile that was 14.1 MB. Now each such file is compared once, and again only when it or the kept calls change, and rows read just for that comparison are let go.
+  Measured with a 2,000-call Codex session, listing the sources repeatedly (Windows PC, 5 runs each):
+
+  | Measure                      | Before     | After      | Change                 |
+  | ---------------------------- | ---------- | ---------- | ---------------------- |
+  | Time per listing             | 7.2–7.9 ms | 3.4–4.0 ms | about 2× faster (−52%) |
+  | Memory allocated per listing | 3.41 MB    | 0.17 MB    | −95%                   |
+  | Allocations per listing      | 27,721     | 1,670      | −94%                   |
+  | Memory still held afterwards | 0.93 MB    | 0.003 MB   | −99.7%                 |
+
+  The more long sessions you have with kept calls, the bigger the saving.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.5988
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

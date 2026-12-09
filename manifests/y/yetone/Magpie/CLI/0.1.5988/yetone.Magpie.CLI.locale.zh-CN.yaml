@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.5988
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  错误修复
+  - 修复了会话文件匹配问题，使重新列出的会话仅与保留的调用匹配一次。
+  改进
+  - 调整了网关请求体分配边界，以与池化块大小对齐。
+  性能
+  性能
+  以前 Requests 页每次列出调用来源时，只要某个会话还有从旧文件保留下来的调用（比如 Codex 的 rollout 被移到了另一天的文件夹、文件被放回来），magpie 就会把这个会话的文件整份重读一遍，复制出所有调用去和保留的调用逐条比对；读出来的数据还一直留在内存里，和 Requests 页自己的那份并存。在一台真实网关的堆快照里，这部分占了 14.1 MB。现在每个这样的文件只比对一次，只有文件本身或保留的调用变了才会重新比对，为比对而读出的数据用完就释放。
+  测试：一个 2,000 次调用的 Codex 会话，反复列出调用来源（Windows 电脑，各跑 5 轮）：
+
+  | 指标               | 优化前     | 优化后     | 变化              |
+  | ------------------ | ---------- | ---------- | ----------------- |
+  | 每次列出耗时       | 7.2–7.9 ms | 3.4–4.0 ms | 快约 1 倍（−52%） |
+  | 每次分配内存       | 3.41 MB    | 0.17 MB    | −95%              |
+  | 每次分配次数       | 27,721     | 1,670      | −94%              |
+  | 列出后仍占用的内存 | 0.93 MB    | 0.003 MB   | −99.7%            |
+
+  长会话越多、保留的调用越多，省得越多。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
