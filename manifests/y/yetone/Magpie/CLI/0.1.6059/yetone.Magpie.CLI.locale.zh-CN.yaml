@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6059
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  Improvements
+  - Codex 应用现在仅在实际需要时才构建 Codex agent，从而减少不必要的处理。
+  - 在 Windows 上，环境数据现在会就地进行哈希处理，而不是每次解码，从而提升性能。
+  性能
+  性能：Codex 每 3 秒的后台检查，分配次数降到原来的 1/7；Windows 上环境变量哈希零分配
+  magpie 运行期间每 3 秒检查一次 Codex 应用该走哪条路由、模型列表是否需要重新告诉它。以前每次检查都要把整个 Codex agent（约 200 个闭包和字段）重新构建两遍，只为读几个值。现在只在结果真的可能变化时才构建（magpie 是 Codex 的 provider 且已标记接管；或者已为 Codex 应用写过模型列表）。在 Windows 上，每次读取 provider 状态都要算一遍环境变量的哈希，以前每次都把每个环境变量从 UTF-16 解码成新字符串，现在直接在系统的环境块上计算，不再分配内存。
+
+  | Codex 后台检查（每 3 秒一次）        | 优化前                          | 优化后    | 变化     |
+  | ------------------------------------ | ------------------------------- | --------- | -------- |
+  | 路由检查的分配次数                   | 195–202                         | 30–37     | −83%     |
+  | 模型列表检查的分配次数               | 172–175                         | 9–14      | −93%     |
+  | 每次检查合计分配次数                 | 约 375                          | 约 51     | −86%     |
+  | 路由检查耗时（Windows）              | 140 µs                          | 106 µs    | −24%     |
+  | 路由检查内存（Windows）              | 17.6 KB                         | 4.8 KB    | −73%     |
+  | 一天累计分配次数（28,800 次）        | 约 1,080 万                     | 约 147 万 | −86%     |
+  | 空闲 5 分钟内重建 Codex agent 的内存 | 3.07 MB（占进程全部分配的 26%） | 约 0      | 约 −100% |
+
+  | Windows 环境变量哈希（每次读取 provider 状态） | 优化前  | 优化后 | 变化  |
+  | ---------------------------------------------- | ------- | ------ | ----- |
+  | 耗时                                           | 7.0 µs  | 1.8 µs | −74%  |
+  | 内存                                           | 6,168 B | 0 B    | −100% |
+  | 分配次数                                       | 58      | 0      | −100% |
+
+  分配次数测于 Apple M5 Pro Mac（mote）；耗时、内存和环境变量哈希测于 Windows 11 机器（xiaomi-gpu，AMD Ryzen AI Max+ 395）。空闲对比为 mote 上新旧两个沙箱 magpie 并排空闲 5 分钟的堆分析；“约 0”与一天累计为按每 3 秒一次估算。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0

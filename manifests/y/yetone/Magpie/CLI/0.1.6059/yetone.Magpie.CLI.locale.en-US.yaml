@@ -1,0 +1,61 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6059
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - The Codex app now builds the Codex agent only when it is actually needed, reducing unnecessary processing.
+  - On Windows, environment data is now hashed in place instead of being decoded every time, improving performance.
+  Performance
+  Performance: Codex's 3-second background check allocates about 1/7 as often; Windows environment hashing allocates nothing
+  While magpie runs, it checks every 3 seconds where the Codex app should be routed and whether its model list needs naming again. Each check used to build the whole Codex agent (some 200 closures and fields) twice, just to read a few values. Now it is built only when the answer can change: magpie is Codex's provider and the takeover is marked, or a model list has been written for the Codex app. On Windows, every read of provider state hashed the environment by decoding each variable from UTF-16 into a new string; the hash is now taken over the system's environment block in place, with no allocation.
+
+  | Codex background check (every 3 s)                        | Before                                     | After         | Change |
+  | --------------------------------------------------------- | ------------------------------------------ | ------------- | ------ |
+  | Route check, allocations                                  | 195–202                                    | 30–37         | −83%   |
+  | Model-list check, allocations                             | 172–175                                    | 9–14          | −93%   |
+  | Allocations per tick, both                                | ~375                                       | ~51           | −86%   |
+  | Route check time (Windows)                                | 140 µs                                     | 106 µs        | −24%   |
+  | Route check memory (Windows)                              | 17.6 KB                                    | 4.8 KB        | −73%   |
+  | Allocations a day (28,800 ticks)                          | ~10.8 million                              | ~1.47 million | −86%   |
+  | Memory spent rebuilding the Codex agent in 5 idle minutes | 3.07 MB (26% of all the process allocated) | ~0            | ~−100% |
+
+  | Windows environment hash (each provider-state read) | Before  | After  | Change |
+  | --------------------------------------------------- | ------- | ------ | ------ |
+  | Time                                                | 7.0 µs  | 1.8 µs | −74%   |
+  | Memory                                              | 6,168 B | 0 B    | −100%  |
+  | Allocations                                         | 58      | 0      | −100%  |
+
+  Allocation counts measured on an Apple M5 Pro Mac (mote); time, memory and the environment hash on a Windows 11 machine (xiaomi-gpu, AMD Ryzen AI Max+ 395). The idle comparison is a heap profile of two sandboxed magpies, old and new, idling side by side on mote for 5 minutes; "~0" and the per-day figures are estimates at one check every 3 seconds.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6059
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
