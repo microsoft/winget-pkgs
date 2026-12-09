@@ -15,6 +15,37 @@ License: Elastic-2.0
 LicenseUrl: https://github.com/elastic/beats/blob/HEAD/LICENSE.txt
 Copyright: © 2026. Elasticsearch B.V. All Rights Reserved
 ShortDescription: Collect your Linux audit framework data and monitor the integrity of your files.
+ReleaseNotes: |-
+  This release also includes: Breaking changes.
+  Features and enhancements
+  All
+  - Introduce idempotent producer support for the Kafka output through the idempotent configuration option.
+  - Add workload-identity-issuer mTLS token exchange for AWS identity federation in managed integration deployments.
+  - Add the Elastic Agent tags to the tags field of events when Beats run under Elastic Agent.
+  - Add image_metadata_source option to add_kubernetes_metadata to report the container image from the pod spec instead of the container status.
+  - Add max_object_depth to decode_json_fields to keep deeply nested JSON as strings and prevent mapping explosions.
+  - Stop Beat receivers from collecting process-wide system metrics once per receiver.
+  - Coalesce bursts of input status changes in Beat receivers into one status report.
+  - Allocate the output send-latency reservoirs lazily to reduce per-instance memory.
+  Libbeat
+  - Use shutdown_timeout as the publisher pipeline drain deadline when a Beat shuts down, instead of a fixed 1 second, so Beats that read a bounded input, for example Packetbeat replaying a pcap file, deliver the last batch before the process exits.
+  - Enable Kafka SASL SCRAM-SHA-256/512 in FIPS builds.
+  All
+  - Fix excessive memory usage when many inputs use the same processor configuration. #50376
+  - Fix Beat receivers keeping the status of inputs that were removed from their configuration.
+  - Fix "specify and additional path" typo in the shipped config comments.
+  - Update google.golang.org/grpc to v1.83.2 to fix a denial-of-service vulnerability caused by gRPC requests that are missing the :authority or Host header.
+  Auditbeat
+  - Restore the executable import file parser fields that don't use MD5 in FIPS builds of the file_integrity module.
+  - Fix go_imports_names_var_entropy not being populated when requested in file_integrity file_parsers.
+  - Fix go_stripped not being populated for non-Go executables when Go symbol fields are also requested.
+  - Fix the file_integrity reference configuration and docs for FIPS builds, where setting hash_types to sha1 stopped the module from starting.
+  - Fix the executable file parsers for Windows executables built with Go 1.26 or later, which caused a panic when go_stripped was requested.
+  Libbeat
+  - Redact list values under sensitive keys, such as tokens, in diagnostics.
+  pkg/redact replaced string values under keys like token or password with REDACTED, but for list values it only removed credentials embedded in URLs. A setting such as bearertokenauth.tokens: [a, b] was therefore written to diagnostics in plain text. Every non-map item of a list under a sensitive key is now redacted, and map items are still redacted recursively. []string values, which were previously skipped entirely, are handled the same way.
+  ReleaseNotesUrl
+  https://www.elastic.co/docs/release-notes/beats#beats-release-notes-9.6.0
 ReleaseNotesUrl: https://www.elastic.co/docs/release-notes/beats
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
