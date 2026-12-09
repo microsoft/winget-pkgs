@@ -1,0 +1,43 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.71
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.71
+  A batch tool runs only over the files it has not passed
+  A scope: batch gate keeping its tool's verdict was keyed on every target at once: one file edited ran the tool again over the whole batch. A gate whose tool judges each file on its own — a formatter, a linter of a file's text — now declares:
+  cache: {inputs: [<config the tool reads>], per_file: true}
+  Each file the tool passed is kept under a key of the gate, the inputs and that file's content; the next run hands the tool only the files with no kept pass. With every file kept the verdict is a pass that says so; with some kept, the detail says how many. A failure keeps no file (the tool names which ones failed, Anchors cannot), and a changed input runs every file again.
+  per_file needs scope: batch and does not combine with inputs_only. A tool that reads the files together — a typecheck — must not declare it: an unchanged file may break with its neighbour.
+  anchors guide gates and the anchors.yaml reference explain it; anchors guide gates <gate> says when a gate keeps its pass per file.
+  min_version, taught where it is needed
+  A machine with an older Anchors refuses an anchors.yaml that uses a newer key ("field … not found"). min_version: <version> at the top of the file already made such a binary ask to be updated instead, and nothing said so. Now:
+  - the unknown-key error suggests declaring min_version along with the update command;
+  - the anchors.yaml reference documents it;
+  - anchors doctor notes a configuration with no floor (min-version-missing, informative).
+  Raise the floor when you start using a key a release introduces — inputs_only needs 0.2.69, per_file 0.2.71.
+  Changelog
+  - a9b2fa5 docs(release): v0.2.71 notes
+  - 4cc37b5 perf(gate): a batch tool keeps its pass per file; each own gate runs where it pays
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.71
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
