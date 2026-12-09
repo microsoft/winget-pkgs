@@ -16,6 +16,57 @@ LicenseUrl: https://github.com/elastic/beats/blob/HEAD/LICENSE.txt
 Copyright: © 2026. Elasticsearch B.V. All Rights Reserved
 ShortDescription: Ping remote services for availability
 Description: Heartbeat is a beat for testing service availability using PING based on ICMP, TCP or higher level protocols.
+ReleaseNotes: |-
+  This release also includes: Breaking changes.
+  Features and enhancements
+  All
+  - Introduce idempotent producer support for the Kafka output through the idempotent configuration option.
+  - Add workload-identity-issuer mTLS token exchange for AWS identity federation in managed integration deployments.
+  - Add the Elastic Agent tags to the tags field of events when Beats run under Elastic Agent.
+  - Add image_metadata_source option to add_kubernetes_metadata to report the container image from the pod spec instead of the container status.
+  - Add max_object_depth to decode_json_fields to keep deeply nested JSON as strings and prevent mapping explosions.
+  - Stop Beat receivers from collecting process-wide system metrics once per receiver.
+  - Coalesce bursts of input status changes in Beat receivers into one status report.
+  - Allocate the output send-latency reservoirs lazily to reduce per-instance memory.
+  Heartbeat
+  - Add a new api monitor type for synthetics multi-step API journeys that runs without launching Chromium. Requires @elastic/synthetics 1.25.0 or later.
+  - Add Kerberos (SPNEGO/Negotiate) and NTLM authentication to Heartbeat HTTP monitors. Neither is available in FIPS builds.
+  - Resolve HashiCorp Vault secret references, such as vault://<path>#<field>, in Heartbeat monitor configurations. Configure the Vault connection in the new secret_stores setting. #52677
+  - Pass the synthetics monitor context to the runner as ELASTIC_SYNTHETICS_* environment variables for APM cross-linking. #595
+  - Allow browser monitors to bypass certificate errors for configured SPKIs.
+  - Let Heartbeat receivers share a scheduler, and its concurrency limits, through the scheduler_group setting. The Heartbeat receiver now rejects heartbeat.run_once when the collector configuration is loaded. #16283
+  - Support named connections in Heartbeat secret stores, referenced as vault://<name>@<path>#<field>. #53868
+  - Remove resolved secret store values from Heartbeat monitor events, errors and logs. #52677
+  Secrets that Heartbeat resolves from secret stores, such as HashiCorp Vault, are replaced with <hidden> in the events and errors of the monitor, for example in url.full, error.message or error.stack_trace, and in the log lines the monitor writes, including the output of the browser runner. Common percent-encoded and JSON-escaped forms, and each line of multi-line values, are replaced too. Event fields whose whole value is a secret, such as monitor.ip, are left out.
+  - Add allowed_hosts to restrict where Heartbeat secret store connections send secrets. #53903
+  - Let the Heartbeat receiver take its monitors from Elastic Agent over the control protocol, so monitor changes don't recreate the receiver.
+  - Reduce memory allocated by each Heartbeat HTTP check by reusing a pooled buffer when reading the response body.
+  - Reduce Heartbeat idle resource usage by not spawning a goroutine to wait for shutdown.
+  Outside of run_once mode Heartbeat waited for shutdown through a helper that spawned a goroutine and a channel per instance. It now blocks directly on the shutdown channel, lowering the idle footprint of each Heartbeat instance, which matters when many are run as receivers in the Elastic Agent OTel collector.
+  Libbeat
+  - Use shutdown_timeout as the publisher pipeline drain deadline when a Beat shuts down, instead of a fixed 1 second, so Beats that read a bounded input, for example Packetbeat replaying a pcap file, deliver the last batch before the process exits.
+  - Enable Kafka SASL SCRAM-SHA-256/512 in FIPS builds.
+  All
+  - Fix excessive memory usage when many inputs use the same processor configuration. #50376
+  - Fix Beat receivers keeping the status of inputs that were removed from their configuration.
+  - Fix "specify and additional path" typo in the shipped config comments.
+  - Update google.golang.org/grpc to v1.83.2 to fix a denial-of-service vulnerability caused by gRPC requests that are missing the :authority or Host header.
+  Heartbeat
+  - Require verified HTTPS for remote Heartbeat Vault secret stores. To trust a private CA, configure ssl.certificate_authorities. #54397
+  - Evict unused Heartbeat secret stores and revoke Vault AppRole tokens on removal or shutdown. #54400
+  Heartbeat now reference-counts cached secret store connections and evicts them when no configured monitor references them anymore, clearing cached secrets and credentials from memory. For HashiCorp Vault AppRole connections, Heartbeat also revokes the acquired client token via auth/token/revoke-self on eviction and shutdown. User-supplied static tokens are not revoked.
+  - Preserve dotted keys in browser monitor params. #51685
+  - Prevent Synthetics monitor state from resetting after Elastic Agent restarts in OTel mode. #16284
+  - Preserve literal dotted keys in browser monitor params in the Heartbeat OTel receiver. #16285
+  - Keep the Heartbeat OTel receiver running the valid monitors when one monitor configuration is invalid.
+  - Update browser monitors in place when only their params change in the Heartbeat OTel receiver.
+  - Let the Heartbeat OTel receiver recover once a failed monitor is fixed or removed.
+  - Fix the Heartbeat BEAT_SETUID_AS errors to report the requested user name on lookup failure and the GID on GID parse failure.
+  Libbeat
+  - Redact list values under sensitive keys, such as tokens, in diagnostics.
+  pkg/redact replaced string values under keys like token or password with REDACTED, but for list values it only removed credentials embedded in URLs. A setting such as bearertokenauth.tokens: [a, b] was therefore written to diagnostics in plain text. Every non-map item of a list under a sensitive key is now redacted, and map items are still redacted recursively. []string values, which were previously skipped entirely, are handled the same way.
+  ReleaseNotesUrl
+  https://www.elastic.co/docs/release-notes/beats#beats-release-notes-9.6.0
 ReleaseNotesUrl: https://www.elastic.co/docs/release-notes/beats
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
