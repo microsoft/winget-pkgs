@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6041
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - Improved session file detection to identify changed files from bulk folder listings.
+  Performance
+  Performance: Codex session syncing no longer reads every file of the history
+  Every ten minutes magpie looks through Codex's session history for rollouts that changed, to keep them portable. It used to list and stat every file one by one (about 16,500 on a heavy history) and match each name. On a live idle gateway that was 14.5 MB of allocations in five minutes and about 8% of idle CPU samples. On macOS it now reads each folder's file times in bulk and only looks closer at files that actually changed. Windows and Linux keep the old walk.
+  Measured on a 16,500-file history with nothing changed (Apple M5 Pro, 3 runs):
+
+  | Metric                    | Before   | After    | Change     |
+  | ------------------------- | -------- | -------- | ---------- |
+  | Memory allocated per pass | 16.7 MB  | 38 KB    | −99.8%     |
+  | Allocations per pass      | 118,008  | 330      | −99.7%     |
+  | Time per pass             | 83–85 ms | 20–23 ms | ~4× faster |
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6041
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
