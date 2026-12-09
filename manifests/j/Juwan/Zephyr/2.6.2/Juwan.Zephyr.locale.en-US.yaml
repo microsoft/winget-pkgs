@@ -1,0 +1,62 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Juwan.Zephyr
+PackageVersion: 2.6.2
+PackageLocale: en-US
+Publisher: zephyr
+PublisherUrl: https://github.com/Juwan-Hwang
+PublisherSupportUrl: https://github.com/Juwan-Hwang/Zephyr/issues
+Author: Juwan
+PackageName: Zephyr
+PackageUrl: https://github.com/Juwan-Hwang/Zephyr
+License: MIT
+LicenseUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Juwan
+CopyrightUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+ShortDescription: A modern, lightweight Mihomo GUI client built with Rust and Tauri v2.
+Description: Zephyr is a state-of-the-art cross-platform GUI client for Mihomo, combining modern desktop aesthetics, high performance with Rust and Tauri v2, and a 13-layer security defense architecture.
+Tags:
+- clash
+- gui
+- mihomo
+- proxy
+- rust
+- tauri
+- vpn
+ReleaseNotes: |-
+  Zephyr 2.6.2
+  本更新提升了 Windows 上的稳定性：修复了窗口有时无法拖动的问题，注销或关机时不再弹出 netsh.exe 错误框。智能选择的节点历史在重启后不会再丢失，内核日志也不会再在临时目录中越积越多。此外升级了 Tauri 2.13 等依赖。
+  修复
+  - 修复了快速点按标题栏，或在窗口最大化时拖动边框后，窗口再也无法拖动的问题（Windows）
+  - 注销、关机或重启时，不再弹出 netsh.exe 应用程序错误（0xc0000142）。读取当前 Wi‑Fi 名称改用系统的 Wi‑Fi 接口，不再启动 netsh（Windows）
+  - 注销或关机时，Zephyr 会立即停止后台的网络变化检测和 WebView2 监控，在只剩托盘图标的轻量模式下也是如此。取消关机不受影响（Windows）
+  - 退出 Zephyr 时，后台正在进行的规则重建和 DNS 防泄漏恢复会随之停止，不再在退出过程中重载内核。已保存的规则和覆写修改都会保留，日志只记一条信息「Reload skipped: application is shutting down」，不再报告为应用失败
+  - 修复了智能选择的节点历史（smart_history.json）在重启后可能无法读取、全部历史被清空的问题。只要有节点从未成功测速，就会触发这个问题
+  - 未开启「保存内核日志」时，内核日志改为写在数据目录的 logs/core/runtime/ 中，只保留最近几次启动的文件，下次启动时自动清理旧文件。此前这些日志写在系统临时目录中，一直不会被清理
+  - 内核正在运行但日志文件无法读取时，日志页会显示「无法读取核心日志」和具体原因，不再只显示一片空白
+  - 读取包含超长单行（超过 64 KB）的内核日志时，不再占用大量内存；超出部分截断显示
+  - 修复了日志读取进行中点按「清空」后，暂停再继续时已清空的日志行会重新出现的问题
+  - 内核运行期间，存储感知等系统清理工具无法再删除正在写入的内核日志（Windows）
+  安全
+  - 内核日志不会再写入符号链接、目录联接等重定向的位置。日志目录中出现这类重定向时，Zephyr 会改用临时日志；启动时的清理也只删除 Zephyr 自己的旧日志文件，不会经重定向删除其他位置的文件
+  - 读取 Wi‑Fi 名称所用的 wlanapi.dll 只从系统目录（System32）加载，以防 DLL 劫持（Windows）
+  - 移除界面数据绑定和折叠面板中剩余的 innerHTML 写入（#2626）
+  - 构建工具链的依赖已更新安全修复：minimatch 11.0.10（#2629），以及 tar 8.1.3、undici 8.14.1、brace-expansion 5.1.2（#2641）。这些都是构建和测试用的依赖，不会打包进应用
+  依赖
+  - Tauri 升级至 2.13.0（tao 0.38.0、wry 0.58.2）（#2645）
+  - @tauri-apps/cli 2.13.0、vite 8.4.1、windows-sys 0.101（#2641）；pnpm 升级至 12.27.0（#2641、#2645）
+  - CI：cargo-about 0.9.3、actions/setup-node v7.2.0、softprops/action-gh-release v3.0.5（#2641），taiki-e/install-action v2.90.17（#2627）
+  其他
+  - 修复了随安装包附带的第三方许可证文件（设置 › 关于 › 第三方许可证）中，部分组件的版权声明只有模板占位符（如 <year> <copyright holders>）的问题，现已改为真实的版权声明。生成脚本发现残留占位符时会报错（#2645）
+  - Winget 清单只发布 Full 版 NSIS 安装包（x64 与 ARM64），并会清除非默认语言清单中过期的更新说明（#2624）
+  - 更新了 README 的截图和演示视频
+  开发者说明
+  - 新增模块 windows_window_guard.rs（仅 Windows）：负责主窗口拖动守卫和 WM_ENDSESSION 会话结束监听
+  - 网络协调器新增 shutdown()。Windows 原生监听改为 NotifyUnicastIpAddressChange / CancelMibChangeNotify2，退出时同步注销
+  - 热重载在应用退出期间返回 shutdown_skipped，不算作失败，也不触发回滚
+  - 工作区 crate 均声明 publish = false，about.toml 以 private = { ignore = true } 将它们排除在许可证清单之外。生成许可证时需要联网，因为部分 crate 的许可证正文需从其仓库获取
+  - 新增内核日志、日志页、网络协调器关闭流程和 smart_history 反序列化的单元测试
+ReleaseNotesUrl: https://github.com/Juwan-Hwang/Zephyr/releases/tag/v2.6.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
