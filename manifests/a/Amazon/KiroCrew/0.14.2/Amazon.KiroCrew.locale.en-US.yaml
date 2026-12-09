@@ -27,6 +27,67 @@ Tags:
 - llm
 - programming
 - workspace
+ReleaseNotes: |-
+  In this hot patch for 0.14.1, the agent's browser can finish signing in through its own session when background sign-in fails. On Kiro's agent engine, a chat no longer inherits an MCP server failure from an earlier chat. Restarting the gateway no longer moves every trusted chat to the top of the sidebar and marks it unread.
+
+  Notable fixes
+
+  Browser sign-in. When your edition's sign-in option is on under Settings > Browser, Kiro's Chromium can sign in and reopen the page even if the page builds its own sign-in link or redirects to another host. If background sign-in fails, Kiro's Chromium tries its own session, and if neither attempt works, the tab names the site and says what to do. Settings > Browser no longer shows "0 cookies applied" under the sign-in choice when the provider signs you in to each site as it opens.
+
+  Browser reliability. If the browser disconnects during a send, the tab can reconnect and the disconnect no longer lands in the crash log. On Windows, a browser recording stops when its driver times out, along with every process the recording started.
+
+  Chats and MCP servers. On Kiro's agent engine, a later chat retries an MCP server on its next turn if an earlier chat with the same agent failed to start that server. A chat no longer says a server is still starting when it connected before you sent your message. Kiro Crew removes the numbered backups kiro-cli makes of Kiro Crew's own agent files, so tens of thousands of those backups no longer stop every MCP server from starting.
+
+  Chat list and history. A gateway restart no longer moves every trusted chat to the top of the sidebar and marks it unread. Deleting a chat also deletes its archived history, so a new chat under the same name does not show the old one's messages. The sidebar button for folder, conductor and flat views shows its name as soon as you hover over it or focus it with the keyboard.
+
+  Agent chats. On Kiro's agent engine, a chat whose agent file blocks every shell command names the file that holds the rule. A chat no longer opens with a hand-off notice for agents missing from its agent file. You can continue a sub-agent run whose folder is still on disk.
+
+  Bots and the Board. On Kiro Crew's own engine, a Bot's worker receives its agent's prompt once instead of twice. In a Bot's Approvals section, you can review and repair an agent file that was changed outside the editor. The Board panel keeps its current view when a worker chat opens.
+
+  Desktop app and dashboard. With KIROCREW_BIND=0.0.0.0, the desktop app signs in after a gateway restart instead of showing "Session expired". The security override card stays inside its pane and takes up at most half the window, so "Choose how to allow" and "Reject" stay visible. When a guide step's control is off screen, the guide's button names the page that holds the control, unless you are already there, in which case the guide offers only Cancel guide.
+
+  Company SSO and Shared Crew. The Company SSO sign-in form remembers a start URL and Region only after that sign-in succeeds, so a mistyped URL no longer refills the form on every visit. With Fair admission on, setting "Concurrent tasks, whole Crew" to 0 under Settings > People > Advanced removes the Crew-wide limit. On a smaller machine, a third message no longer expires in the queue just because two turns are already running.
+
+  Discover and Spend. Discover shows icons and details for every app, even in a long registry. Settings > Developer > Telemetry > Spend lists a Bot's own work under Bots.
+
+  Shell commands and AWS access. Kiro Crew no longer refuses a line of plain local file commands such as cd, mkdir and ls just because it holds a long value. If Kiro Crew does not provide AWS credentials on a host, the agent and the card explain that another access method may be available and ask how the host connects to AWS, instead of telling you to sign in.
+
+  Scheduled scripts and Knowledge. A cron job that runs a script can manage and close the sessions it opened. If an outage kept Knowledge from extracting anything from a file in a folder source, Knowledge reads that file once more.
+
+  What's Changed
+  * fix(knowledge): re-read folder files stored with no extraction once (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/45872
+  * fix(cron): let a script cron manage only the sessions it opened (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46027
+  * fix(browser): pick the self-moved page sign-in and four browser fixes (0.14.0 backport) by @bolichen97 in https://github.com/kirodotdev/KiroCrew/pull/46499
+  * fix(kas): send an agent's own prompt once on crew's own engine (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46435
+  * fix(kas): keep the hand-off notice to agents the file names (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46444
+  * fix(dashboard): hold ::1 beside a 0.0.0.0 bind so the app can sign in (#46191) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46748
+  * feat(mcp): add one read for a session's shared broker stubs (#46482) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46792
+  * fix(crew): keep the Board panel's view when a worker chat opens (#46737) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46798
+  * fix(agents): sweep kiro-cli's numbered copies of crew's own specs (#46750) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46865
+  * fix(aws): name a next step where no AWS credentials are handed out (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46445
+  * fix(subagent): continue a run whose own run directory is still on disk (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46471
+  * fix(kas): say which agent file refuses every shell command (0.14.0 backport) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46488
+  * fix(acp): read the mcp servers block again when the prompt is written (#46523) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46594
+  * fix(capabilities): let the approvals review repair a changed agent file (#46278) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46741
+  * fix: keep a restart's trust row out of a chat's activity and unread (#46007) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46876
+  * fix: re-attempt an mcp server a kas chat inherits already failed (#44876) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/46877
+  * fix(chat): fit the override card to its pane and the window (#46559, #46771) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47020
+  * test: drive the slack send tests over the shared aiohttp wire fake (#46966) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47109
+  * fix(apps): let the store art prewarm reach every row of a long index (#47059) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47155
+  * fix(sidebar): show the view-mode button's name on hover and focus (#46265) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47151
+  * fix(settings): show no sign-in status line when no cookie was set (#46255) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47152
+  * fix(mcp): say only what is true in the built-in server tip (#46446) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47237
+  * fix(usage): give a bot's own work its own layer on the usage chart (#46769) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47239
+  * fix(security): stop refusing local file commands for a long value (#46710) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47083
+  * fix(history): drop a deleted chat's archive segments with it (#46509, #47081) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47028
+  * fix(browser): sign in to sites the background signer cannot finish (#46976) by @bolichen97 in https://github.com/kirodotdev/KiroCrew/pull/47350
+  * fix(guide): name the page to open for a missing control (#47073, #47258) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47241
+  * fix(shared-crew): stop sizing the crew turn limit from start gate (#47213) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47387
+  * fix(auth): remember a company sign-in url only once it succeeds (#46920) by @buluoray in https://github.com/kirodotdev/KiroCrew/pull/47347
+  * chore(release): 0.14.2 (version and CHANGELOG) by @bolichen97 in https://github.com/kirodotdev/KiroCrew/pull/47389
+  * fix(nightly): bump dompurify for GHSA-hrxw-jjj6-2g2j (#47022) (0.14.0 backport) by @bolichen97 in https://github.com/kirodotdev/KiroCrew/pull/47453
+
+  Full Changelog: https://github.com/kirodotdev/KiroCrew/compare/v0.14.1...v0.14.2
 ReleaseNotesUrl: https://github.com/kirodotdev/KiroCrew/releases
 Documentations:
 - DocumentLabel: Documentation
