@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6032
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - Reduced how often a list is requested from providers that repeatedly refuse to provide it.
+  Performance
+  Performance: an account its vendor keeps refusing is no longer asked every minute
+  magpie checks every minute for accounts whose model list it doesn't have yet. When the vendor refused one for good, for example a Gemini CLI sign-in Google no longer serves, magpie asked again every minute for as long as it ran, and wrote the same long error to its log each time. Now each failure in a row doubles the wait, up to 30 minutes, and the reason is logged only when it changes. Signing in again, starting magpie and the terminal still ask right away, and the count starts over once the list comes.
+
+  | One account its vendor keeps refusing, per day | Before               | After | Change |
+  | ---------------------------------------------- | -------------------- | ----- | ------ |
+  | Requests to the vendor                         | 1,440                | 52    | −96%   |
+  | Lines written to the log                       | 1,440 (about 841 KB) | 1     | −99.9% |
+
+  On the machine this was measured on, that one error was 78% of all the lines in magpie's log (2,360 of 3,031).
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6032
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

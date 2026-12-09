@@ -1,0 +1,36 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6032
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  Improvements
+  - 减少了向反复拒绝提供列表的提供商请求该列表的频率。
+  性能
+  性能：被服务商一直拒绝的账号，不再每分钟问一次
+  magpie 每分钟会检查还没拿到模型列表的账号。如果服务商一直拒绝某个账号，比如 Google 已不再支持的 Gemini CLI 登录，magpie 原来会在整个运行期间每分钟重问一次，每次都把同一段很长的错误写进日志。现在每连续失败一次，等待时间翻倍，最长 30 分钟；同一个原因只记一次日志。重新登录、启动 magpie 和终端里的请求仍会立即重试，拿到列表后计数清零。
+
+  | 一个被服务商一直拒绝的账号，每天 | 优化前                | 优化后 | 变化   |
+  | -------------------------------- | --------------------- | ------ | ------ |
+  | 发给服务商的请求                 | 1,440 次              | 52 次  | −96%   |
+  | 写入日志的行数                   | 1,440 行（约 841 KB） | 1 行   | −99.9% |
+
+  在实测的这台机器上，这一条错误占了 magpie 日志全部行数的 78%（3,031 行中的 2,360 行）。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
