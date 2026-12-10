@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6138
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Improvements
+  - Improved gateway efficiency by ensuring each request hashes a conversation's opening only once.
+  Performance
+  Performance: each request hashes its conversation once, not twice
+  To keep a conversation on the account that answered it and to group its turns, magpie derives an id from how the conversation opens: its first message, screenshots and all. A request with pictures hashed that opening twice, once to pick the account and once for the turn's record. Now both read the one hash. The id itself doesn't change.
+
+  | Measure                                                                                                                                           | Before      | After       | Change                           |
+  | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------- | -------------------------------- |
+  | Hashing a request with 3 screenshots, 7.5 MB (Apple M5 Pro, macOS)                                                                                | 2 × 2.26 ms | 1 × 2.26 ms | −2.26 ms per request             |
+  | Same with 1 screenshot, 2.5 MB (Apple M5 Pro, macOS)                                                                                              | 2 × 1.69 ms | 1 × 1.69 ms | −1.69 ms per request             |
+  | magpie's CPU for 10 requests with 3 pictures each (sandbox holding a scrubbed copy of a real provider setup, Apple M4 Pro, macOS; mean of 8 runs) | 1261 ms     | 1248 ms     | −1.1% (within run-to-run spread) |
+
+  Together with v0.1.6134, a request with 3 screenshots now hashes its opening once where it used to hash it three times.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6138
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
