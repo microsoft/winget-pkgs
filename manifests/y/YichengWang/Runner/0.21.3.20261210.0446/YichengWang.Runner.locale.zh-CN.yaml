@@ -1,0 +1,35 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.3.20261210.0446
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.21.3 是 macOS、Windows 和 Linux 上基于 0.21.2 的功能版本。本版本推出抬升式深色面板与 1 物理像素细边框、精简标题栏、横向滚动主题画廊与优化后的侧边栏选中样式、分屏开关动画、Active 视图拖拽与跨项目一步关联任务、Claude Code / pi / OpenCode 原生文件角色指令、⌘F / Ctrl+F 设置页搜索以及 runner mission wait 命令，同时修复了终端界面卡顿与误报守护进程崩溃、Windows 原生 .exe shim 解包与 OpenCode 启动消息阻塞、浅色主题暗淡文字发黑、角色头像展示、远程用量与代理可见性同步以及 Windows 通知图标缺失等问题。
+  新功能
+  - 抬升式面板、细边框、精简标题栏与优化侧边栏选中态。 提升默认 Runner 深色主题明度层级，并调整其余五套深色主题，使工作区卡片以 1 设备像素细边框、同心 10 px 圆角、34 px 精简面板/抽屉/右侧边栏标题栏抬升于更深的左侧边栏之上，弱化非聚焦分屏操作按钮，并为 Runner Light 会话面板提供与终端无缝衔接的暖色标题栏。将 Settings → Appearance 中的主题画廊改为单行横向可滚动条。将左侧边栏选中态在深色主题下改为不透明面板底块、浅色主题下改为半透明磨砂罩层，统一关联任务组卡片并对齐 Projects 中的置顶任务组。 (#1647, #1649, #1655)
+  - 分屏开关动画与锁定式标签页快捷键胶囊。 新建或关闭分屏面板现采用平滑的 Layered Recede + Bloom 过渡动画，并遵循系统减少动态效果设置。按住 ⌘ / Ctrl 150 ms 后显示侧边栏标签页快捷键胶囊；一旦发生按键、点击或组合键，即锁定隐藏直至松开修饰键，避免日常输入和快捷键触发误闪。 (#1437, #1649)
+  - Active 视图拖拽排序与跨项目一步关联任务。 支持直接在左侧边栏 Active 视图中拖拽聊天、分屏标签页和任务进行排序、置顶或关联；在 Active 或 Projects 视图中将任务拖放到其他项目的标签页上时，可通过 Move to <project> & link / Move to Recents & link 提示一步完成移动并关联。 (#1588)
+  - Claude Code、pi 与 OpenCode 原生文件角色指令。 通过各运行时原生文件通道（Claude Code 的 --append-system-prompt-file、pi 的 --append-system-prompt 以及 OpenCode v2 的 OPENCODE_CONFIG_CONTENT.instructions）下发角色系统提示词与静态任务协作说明，不再占用首轮对话。角色直聊静默启动、不再白耗一轮确认消息，任务成员首轮仅接收任务目标，并在 Settings → Agents 的命令预览中展示对应的原生参数与配置注入。 (#1602)
+  - 在 Settings 中使用 ⌘F / Ctrl+F 聚焦搜索框。 在设置页面按 ⌘F（macOS）或 Ctrl+F（Windows/Linux）会优先聚焦当前面板的搜索框（Shortcuts、Archived 以及 Agents → Skills / MCP），在其他面板回退至左侧栏 Search settings… 输入框；重复按下会全选已有关键词，并在录制快捷键或输入法组合态下自动避让。 (#1568)
+  - CLI：新增 runner mission wait 并将 feed --follow 更名为 --watch。 新增 runner mission wait <id> [--json] [--timeout <duration>]，方便脚本与外部协调器等待任务进入可汇报状态，返回结构化退出码（0 已完成、10 需要介入、11 失败、12 已中断/停止、13 超时）并输出单次最终状态快照。将 runner mission feed --follow 更名为 --watch，同时保留 --follow 作为兼容别名。 (#1329)
+  问题修复
+  - 消除终端界面卡顿与误报守护进程崩溃断开。 移除 GPUI 主线程上的同步守护进程 RPC 调用并解除终端桥接与镜像线程阻塞，避免慢速守护进程请求导致打字或界面卡顿。解耦 runnerd 单连接读写流程以防背压死锁，并将正常的同进程守护进程重连与真正崩溃区分开，避免短暂掉线误弹守护进程重启提示或阻断重连。 (#1626)
+  - 修复 OpenCode 启动投递阻塞并解包 Windows 原生 .exe shim。 在 Windows 上自动识别并解包 npm、pnpm 和 Yarn Classic 的原生 .exe .cmd shim（如 opencode.cmd），直接携带完整参数启动底层 .exe，避免触发 ConPTY 粘贴超时。同时规范化 Windows 下 OpenCode 插件路径，为 OpenCode 首轮文本追加尾随空格以防末尾 @handle 被自动补全吞掉回车，并在首轮失败或未能启动时干净释放启动阻塞状态。 (#1617, #1635)
+  - CLI 推断项目归属时并发探测项目根目录。 新建会话推断项目归属时，现会在单一截止时间内并发探测所有已绑定项目根目录而非串行等待，避免无关的卡顿目录或挂载卷拖垮正常项目的启动。 (#1637)
+  - 角色聊天展示角色头像、统一主题头像配色并单画布绘制。 角色聊天现已在本地与远程所有界面（侧边栏、面板标题栏、右侧边栏 Info、命令面板与归档视图）一致显示角色头像，采用与各主题匹配的静态头像配色，并将角色头像合并为单画布绘制。 (#1619, #1623, #1584)
+  - 将终端暗淡文本（SGR 2）向单元格背景色混合。 终端暗淡文本现改向当前单元格背景色线性混合，不再简单向纯黑缩放 RGB 通道，修复了 Runner Light 等浅色主题中幽灵提示和暗淡文字反而更深、更刺眼的问题，同时兼容 OSC 颜色覆写。 (#1618)
+  - 用量浮窗过滤与远程宿主用量/代理可见性同步。 用量浮窗现遵循 Settings → Usage 中的单代理开关隐藏已关闭代理，与左侧边栏底部徽章保持一致。远程窗口同时同步宿主的侧边栏用量显示开关与 Settings → Agents 启用状态，在远程新建聊天与添加角色选择器中隐藏已禁用的代理。 (#1610, #1627, #1628)
+  - 远程连接延迟达到 500 ms 时切换为红色。 已连接的远程访问链路现按三档带迟滞阈值的延迟着色——200 ms 以下正常、200 ms 起琥珀色（低于 180 ms 恢复）、500 ms 起红色（低于 450 ms 恢复），同步应用于主机按钮、电脑选择器信号条与往返延迟文本。 (#1643)
+  - Windows：为桌面通知注册 Runner 图标。 免安装及开发版 Windows 构建现会在启动时写入并向 HKCU\Software\Classes\AppUserModelId\<app_id> 注册 runner.ico（IconUri），解决 Windows 桌面通知与系统通知设置中显示通用占位图标的问题。 (#1559)
+ManifestType: locale
+ManifestVersion: 1.28.0
