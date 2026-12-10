@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Edward-lyz.CodexMixin
+PackageVersion: 1.0.4
+PackageLocale: zh-CN
+ShortDescription: 轻量全能的高颜值本地 AI 网关 —— 让官方 Codex 与 52 款 Coding Agent 用上任何模型，原生支持插件扩展。
+Description: |-
+  Codex Mixin 是一款用 Rust 编写的本地 AI 网关。GPUI 桌面控制台、内置 Web 面板与独立 CLI 共用同一套网关核心，可在 OpenAI Responses、Chat Completions、Anthropic Messages 与 Gemini 之间互转请求与流式响应，并完整保留思考内容、工具调用与图片。
+  一键接入 49 款 Coding Agent 与 CrommaCode，Cursor CLI、Copilot CLI 与 Devin 也支持各自的原生模型管理。Codex「官方账号模式」把自定义模型并入官方选择器，同时保持 ChatGPT 登录、历史会话、语音与移动端远程任务可用。
+  可视化路由把故障转移、多模型融合与定时路由暴露为 auto/<名称>；三级分层压缩始终保留最近 10,000 tokens 原文；逐次用量记录按密钥统计 Token、费用、缓存命中与延迟。网关默认仅监听 127.0.0.1，不含任何遥测。
+Tags:
+- 人工智能
+- 代码
+- 多智能体
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  v1.0.4
+  这是 Mixin 的首个稳定插件 API 版本。服务商和 Agent 接入现在可以通过插件分发，无需随宿主一起发版。
+  特性新增
+  - 原生插件与市场：插件 API 1.0 在安装时核对能力和授权；旧实验插件仍可使用，升级不会自动扩大授权。可在桌面端、Web 面板或 CLI 管理插件。
+  - 多账号与新客户端：OpenAI 和 Claude Code 可分别添加具名账号，通过模型后缀选择，默认登录保持不变。新增 FreeHand 和 CrommaCode 接入。
+  - 安装包附带两套 Agent 技能：mixin-troubleshooting 帮助沿请求链排障，mixin-plugin-development 带有可运行的插件示例。可把对应目录复制给 Agent，或直接指定其中的 SKILL.md；它们不会自动启用。
+  体验优化
+  - 减少闲置内存占用：模型目录解析少做中间拷贝，为预热请求和多类缓存设置上限；插件子进程空闲后回收，macOS 关闭控制台或面板时会释放窗口资源。
+  - 网关少做重复工作：用量记录分批写入 SQLite，流式响应按增量解析 SSE，Web 面板并行读取状态、服务商和用量。
+  - 回退后有序恢复：主线路临时失败、备用线路确实完成响应后，同一路由才短暂优先备用。窗口到期后用真实请求重试主线，并发请求不必一起探测（#201）。
+  BUG 修复
+  - 修复 AGY 通过 Gemini 接口调用官方 GPT 时，系统指令引发 HTTP 400 的问题（#195）；修复 Codex Desktop 压缩会话后下一轮无法续接的问题（#171、#179）。
+  - 修复 OpenCode 2 加载托管上报插件导致会话无法启动（#189），以及 OpenAI Chat 流式用量漏记缓存命中 token 的问题（#199）。
+  - WorkBuddy 同时配置静态密钥和浏览器登录时，使用静态密钥的请求不再被另一凭据续期失败拦住；选用浏览器凭据时仍按需续期。此项需搭配支持该能力的插件版本（#208）。
+  升级说明
+  - 旧 Pi 插件桥接已移除，Pi 客户端仍可用 connect pi 接入。迁移到配置 v4 会停用引用已移除服务商的路由；首次写入前在配置旁保留 *.v4-migration.backup。若退回旧版，请恢复该备份。
+  致谢
+  - 感谢 @co0l1ce 修复 Gemini 系统指令转发（#195），@Allen-Bayern 修复 OpenCode 2 插件加载（#189），@qcy615 修复 ECH 回退后 WebSocket 不走代理的问题（#181）。
+  - 感谢 @BlackSmithM 接入 CrommaCode 并修复 DUCX 安装链接（#172、#173），@JaviS-Rei 提出 FreeHand 接入需求（#190），@xujianle 报告 Windows Codex Desktop 压缩后的续接问题（#171）。也感谢提供复现、日志和升级反馈的用户。
+Documentations:
+- DocumentLabel: 快速开始
+  DocumentUrl: https://github.com/Edward-lyz/codex-mixin/wiki/Quick-Start
+- DocumentLabel: 安装
+  DocumentUrl: https://github.com/Edward-lyz/codex-mixin/wiki/Installation
+- DocumentLabel: CLI 参考
+  DocumentUrl: https://github.com/Edward-lyz/codex-mixin/wiki/CLI-Reference
+- DocumentLabel: 数据与安全
+  DocumentUrl: https://github.com/Edward-lyz/codex-mixin/wiki/Data-and-Security
+ManifestType: locale
+ManifestVersion: 1.28.0
