@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.0.20261201.0444
+PackageLocale: en-US
+Publisher: wyc studios
+PublisherUrl: https://runnersh.dev/
+PublisherSupportUrl: https://github.com/yicheng47/runner/issues
+Author: Yicheng Wang
+PackageName: Runner
+PackageUrl: https://runnersh.dev/downloads/
+License: MIT
+LicenseUrl: https://github.com/yicheng47/runner/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Yicheng Wang (Jason Wang)
+ShortDescription: Runs Claude Code, Codex, Copilot CLI and other terminal coding agents together on one mission.
+Description: 'Runner is a native desktop application where terminal agents work together. Claude Code, Codex, OpenCode, Cursor CLI, Grok Build, Antigravity CLI, Copilot CLI and pi can take the same task in one mission, and each agent keeps its own TUI in a real terminal while the lead brings the decisions back to you. Everything in Runner is also a `runner` command: missions, crews, roles, projects, chats, sessions and messages are all addressable from the command line, with `runnerd` as the background service. Agents run natively on Windows without WSL, and PowerShell 7 is optional. Status: alpha, actively shipping. Native builds target macOS (Apple Silicon) and Windows (x64) on Windows 10 version 1809 or later; Intel Macs, Windows ARM64 and Linux are not supported. The installer, the application and the CLI sidecars are Authenticode-signed with a Certum open-source certificate issued to Open Source Developer Yicheng Wang.'
+Tags:
+- ai
+- claude-code
+- codex
+- command-line
+- console
+- terminal
+ReleaseNotes: |-
+  Runner 0.21.0 is a feature release for macOS, Windows and Linux on top of 0.20.5. It moves Runner's terminal engine onto Ghostty's libghostty-vt, adds local Kitty Graphics Protocol support with real pixel geometry and SGR-Pixels mouse reporting, introduces a per-agent Hooks section in Settings → Agents, aligns the TRAE CLI 2.0 adapter with hookless OSC 7501 status, and ships major responsiveness and Windows fixes.
+  New
+  - libghostty-vt terminal engine. Runner's built-in terminal now runs on Ghostty's libghostty-vt (vt-1.0.2), replacing alacritty_terminal. Terminal emulation, reflow, synchronized updates (DEC 2026), selection, scrollback, regex Find (⌘F / Ctrl+Shift+F), shell prompt and agent status (OSC 133 / OSC 7501), clipboard writes (OSC 52 / OSC 1337 / OSC 5522) and binary snapshot restore across Keep/reopen are all handled natively on the new engine, laying the foundation for modern terminal graphics and pixel geometry. (#1508, #1509)
+  - Kitty Graphics Protocol, pixel geometry and SGR-Pixels mouse. Local terminal panes now render inline Kitty graphics — including RGBA/PNG images, Unicode placeholders (tmux passthrough), animations and layered z-index rendering behind and above text — report real pane and cell pixel geometry (CSI 14 t / CSI 16 t), and deliver SGR-Pixels (1016) and hover (1003) mouse coordinates. Large image history restores cleanly across Keep/reopen via streamed snapshots, hidden panes skip redundant image work and catch up on return, and remote companion connections continue streaming text safely while graphics remain local-only for now. (#1489, #1495)
+  - Per-agent Hooks section in Settings → Agents. Every runtime page under Settings → Agents → General now shows a Hooks section below Launch listing the exact events Runner wires for that agent (or confirming zero hooks for hookless runtimes such as Antigravity CLI, TRAE CLI 2.0 and Cursor), along with status reporting (OSC 7501 vs hook IPC) and a note that plain terminals (⌘T / Ctrl+Shift+T) stay clean. GitHub Copilot CLI's Status hooks in chats switch moved here from Launch and keeps the Launch command preview in sync. (#1051, #1540)
+  - TRAE CLI 2.0 adapter and hookless OSC 7501 status. Updated Runner's opt-in TRAE integration for public TRAE CLI 2.0 (traecli 0.217.0+ in Settings → Agents), with native OSC 7501 terminal status without status hooks, official release-manifest update checks and traecli update, TRAE_HOME / TRAECLI_HOME support, project trust and MCP configuration management, and native conversation fork support. (#1528, #1532)
+  Bug fixes
+  - Windows: unwrap npm, pnpm and yarn .cmd shims for reliable first-turn delivery. When an agent such as Codex is installed via npm, pnpm or yarn (codex.cmd), Runner now unwraps recognized Node .cmd shims and launches node.exe directly with full multiline UTF-8 argv, preventing cmd.exe line-break failures, ConPTY [Pasted Content …] fragments and swallowed first Enters across mission starts, slot restarts and direct chats. Unrecognized .cmd/.bat wrappers and prompts above 30,000 UTF-16 code units fall back to a closed-loop paste-and-retry path that stops automatically once the turn starts or you type. (#1365)
+  - Stop terminal URL detection at CJK and fullwidth punctuation. Hovering and clicking URLs in terminal output no longer swallows trailing CJK punctuation (，, 。, 、, ）, 】, etc.), fullwidth/halfwidth punctuation, typographic quotes/dashes or box-drawing borders into the link, while keeping genuine Unicode and CJK IRIs intact. (#1544)
+  - Eliminate UI stalls from synchronous filesystem calls and slow volumes. Moved worktree path normalization, sidebar and archive checks, startup bootstrap and settings persistence off the main UI thread and isolated background worktree probes per storage volume so a slow or stalled network or external drive cannot freeze the window or block unrelated local projects. (#1510)
+  - Lower CPU usage while agents are working. Moved working spinners from per-frame view animations to GPUI scene animations and capped remaining repeating progress indicators at 30 fps, stopping active spinners in the sidebar and pane headers from forcing full 120 Hz window redraws. (#1536)
+  - Remote access recovers automatically after system proxy changes. Enabling, disabling or changing your OS system proxy — or clicking Retry after a transport drop — now rebuilds runnerd's remote HTTP clients instead of staying pinned to the proxy settings captured at daemon startup, and macOS watches system proxy changes live. (#1506)
+  - Windows daemon proxy resolution and UTC-day telemetry cadence. Restored Windows system proxy resolution for agent version checks and usage requests when no explicit HTTP_PROXY/HTTPS_PROXY/ALL_PROXY environment override is set, aligned the optional active-install heartbeat in Settings → Privacy to once per UTC calendar day with a 1-hour retry cooldown after transient failures, and updated the Privacy caption and guides. (#1531)
+  - Windows: ConPTY Ctrl+C delivery and sharp box-drawing strokes at fractional DPI. Cleared the inherited IGNORE_CTRL_C console flag on Windows runnerd startup so Ctrl+C interrupts cooked foreground commands (ping, cmd, Node, etc.) inside Runner terminals without exiting the daemon (while keeping copy-first behavior when text is selected), and snapped box-drawing strokes and rounded corners to integer device pixels to remove 1 px seams and jitter at 125%, 150% and 175% Windows scaling. (#1534)
+  - Windows Show in Explorer and cross-platform terminal Ctrl+Enter. Show in Explorer on Windows now uses the native shell reveal API so paths with spaces and Unicode open and select the target instead of falling back to Documents (#1493), and Ctrl+Enter now encodes cleanly in terminal panes (CSI 13;5u under Kitty keyboard disambiguation for tools like Claude Code's send-now binding, or \n in legacy mode) across macOS, Windows and Linux (#1499). (#1493, #1499)
+ReleaseNotesUrl: https://github.com/yicheng47/runner/releases/tag/v0.21.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

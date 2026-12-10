@@ -29,7 +29,7 @@ configuration:
                 The author is a trusted publisher registered with the Windows Package Manager service. No additional moderator review is required — this PR will be merged automatically.
 
 
-                Template: msftbot/verifiedDeveloper/approved
+                ###### Template: msftbot/verifiedDeveloper/approved
         triggerOnOwnActions: true
       - description: >-
           Handle case where Publisher-Verified is added after Validation-Completed.
@@ -51,7 +51,28 @@ configuration:
                 The author is a trusted publisher registered with the Windows Package Manager service. No additional moderator review is required — this PR will be merged automatically.
 
 
-                Template: msftbot/verifiedDeveloper/approved
+                ###### Template: msftbot/verifiedDeveloper/approved
+        triggerOnOwnActions: true
+      - description: >-
+          Fallback: When Publisher-Verified is set by wingetbot or the validation
+          GitHub App but Validation-Completed is missing, add it to trigger the
+          merge chain.
+        if:
+          - payloadType: Pull_Request
+          - labelAdded:
+              label: Publisher-Verified
+          - or:
+            - isActivitySender:
+                user: wingetbot
+            - isActivitySender:
+                user: wingetvalidator-prod[bot]
+          - not:
+              hasLabel:
+                label: Validation-Completed
+          - isOpen
+        then:
+          - addLabel:
+              label: Validation-Completed
         triggerOnOwnActions: true
 onFailure:
 onSuccess:

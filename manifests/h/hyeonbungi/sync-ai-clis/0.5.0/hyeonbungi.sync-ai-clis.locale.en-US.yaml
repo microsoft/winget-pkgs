@@ -1,0 +1,66 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hyeonbungi.sync-ai-clis
+PackageVersion: 0.5.0
+PackageLocale: en-US
+Publisher: hyeonbungi
+PublisherUrl: https://github.com/hyeonbungi
+PublisherSupportUrl: https://github.com/hyeonbungi/sync-ai-clis/issues
+PackageName: sync-ai-clis
+PackageUrl: https://github.com/hyeonbungi/sync-ai-clis
+License: MIT
+LicenseUrl: https://github.com/hyeonbungi/sync-ai-clis/blob/HEAD/LICENSE
+ShortDescription: Detect, install, and keep AI coding CLIs up to date with one command
+Description: A cross-platform CLI that reconciles your machine toward "every known AI coding CLI installed, working, and current" - installed tools get updated through the channel they were installed with, missing tools are installed after consent, and each tool is re-verified after the work.
+Moniker: sync-ai-clis
+Tags:
+- ai
+- claude
+- cli
+- codex
+- gemini
+- installer
+- updater
+ReleaseNotes: |-
+  sync-ai-clis 0.5.0
+  sync-ai-clis 0.5.0 behavior examples: failed updates return failure, Kiro uses its current install directories, and list emits JSON
+  This maintenance release makes update results dependable, restores compatibility with current CLI installers, and adds validation before publishing a release.
+  An updater can fail while the old executable still runs. Earlier versions could report that situation as success. Version 0.5.0 keeps the failure and exits with code 1. A new installation also has to run --version successfully on PATH or at its known install location.
+  What changed
+  - Kiro CLI 3.x: native updates use kiro-cli update, and macOS Homebrew installations use brew upgrade --cask kiro-cli. The known native locations are ~/.local/bin on macOS/Linux and %LOCALAPPDATA%\Kiro-Cli for the default Windows MSI. Windows 11 is required.
+  - Detection and recovery: Windows npm .cmd shims are recognized; Unix PATH lookup skips files without execute permission. Broken Codex installations recover through their original npm, Homebrew, WinGet, or native channel. doctor also checks the known install directory when another copy is already on PATH.
+  - Scriptable output: list --json and status --json now return JSON. Consent prompts and installer logs use stderr so they cannot corrupt stdout JSON. An explicit --only replaces the configured tool list, and unknown configuration keys produce a usage error.
+  - Reliable checks: version comparisons follow SemVer precedence, including prereleases. A broken self-updating tool is reported as unknown. Check and audit summaries identify incomplete checks.
+  - Installer audits: script whitespace is preserved, unreadable baselines produce a failure, empty downloads are rejected, and accepted baselines are replaced atomically. Remote audit downloads use HTTPS-only redirects and time limits. Unix installation scripts run only after a successful, nonempty download.
+  - Release maintenance: publishing requires the three-OS validation suite. Follow-up publishers validate the release event and version, and container images build from the selected tag. Dependencies were refreshed; RustSec audits and Dependabot updates run weekly.
+  Compatibility notes
+  Windows installations launched from Git Bash now prefer the system tar when unpacking native installers. WinGet's "no applicable update" result is recognized as already current; other update failures still fail.
+  Automation should handle the stricter failure results and configuration validation. list --json uses [{id, display, installed, version}]; the existing sync, doctor, check, and audit JSON row formats remain available. For Rust library consumers, BaselineStore::load now returns io::Result<Option<String>>, and version_key returns Option<semver::Version>.
+  Linux distro package channels such as apt/dnf/rpm need their owning package manager. Alpine integration remains experimental because it depends on upstream installer support. Kiro installations made for all Windows users may require an administrator to update them.
+  Validation
+  The release checks use these commands; the linked workflow runs record their results:
+  cargo fmt --check
+  cargo clippy --locked --all-targets -- -D warnings
+  cargo test --locked
+  cargo package --locked
+  cargo audit
+  Real installations and updates run in disposable Linux containers and macOS/Windows CI runners. See CI, Integration, and Dependency Audit.
+  sync-ai-clis 0.5.0 (한국어)
+  이번 유지보수 릴리스는 업데이트 결과를 정확히 보고하도록 고치고, 현재 CLI 설치기와의 호환성 및 배포 전 검증을 보강했습니다.
+  업데이터가 실패해도 기존 실행파일은 계속 동작할 수 있습니다. 이전 버전은 이 경우를 성공으로 보고할 수 있었지만, 0.5.0은 실패 상태를 유지하고 종료 코드 1을 반환합니다. 새로 설치한 도구도 PATH 또는 알려진 설치 위치에서 --version이 실행되어야 성공으로 처리합니다.
+  주요 변경
+  - Kiro CLI 3.x: 네이티브 설치는 kiro-cli update, macOS Homebrew 설치는 brew upgrade --cask kiro-cli로 갱신합니다. 기본 설치 위치는 macOS/Linux ~/.local/bin, Windows MSI %LOCALAPPDATA%\Kiro-Cli입니다. Windows 11이 필요합니다.
+  - 탐지와 복구: Windows npm의 .cmd 실행파일을 인식하고, Unix PATH에서는 실행 권한이 없는 파일을 제외합니다. 깨진 Codex는 설치했던 npm·Homebrew·WinGet·네이티브 채널로 복구합니다. doctor는 PATH에 다른 사본이 있어도 알려진 설치 위치를 함께 확인합니다.
+  - 자동화 출력: list --json과 status --json이 JSON을 반환합니다. 설치 동의 질문과 설치기 로그는 stderr로 보내 stdout의 JSON을 보존합니다. 명시한 --only는 설정 파일의 도구 목록을 대체하며, 알 수 없는 설정 키는 사용법 오류로 처리합니다.
+  - 업데이트 점검: prerelease를 포함한 SemVer 순서로 버전을 비교합니다. 자동 업데이트 도구라도 현재 버전을 읽지 못하면 unknown으로 보고하고, check·audit 요약에 미완료 검사를 표시합니다.
+  - 설치 스크립트 감사: 공백과 개행을 보존하고, 읽을 수 없는 기준 파일은 실패로 처리합니다. 빈 다운로드를 거부하며 새 기준 파일은 원자적으로 교체합니다. 감사 다운로드는 HTTPS 리디렉션과 제한 시간을 적용합니다. Unix 설치 스크립트는 다운로드에 성공하고 내용이 있을 때 실행합니다.
+  - 배포 유지보수: 3개 OS 검증을 통과해야 게시합니다. 후속 배포는 릴리스 이벤트와 버전을 검증하며, 컨테이너는 지정한 태그에서 빌드합니다. 의존성을 갱신하고 주간 RustSec 감사·Dependabot 업데이트를 추가했습니다.
+  호환성 및 검증
+  Git Bash에서 Windows 설치를 실행해도 시스템 tar로 네이티브 설치 파일을 풀도록 보강했습니다. WinGet의 “적용할 업데이트 없음”은 이미 최신인 상태로 인식하며, 다른 업데이트 오류는 계속 실패로 처리합니다.
+  자동화 스크립트에서는 강화된 실패 판정과 설정 검증을 확인해야 합니다. list --json의 형식은 [{id, display, installed, version}]입니다. Rust 라이브러리 사용자는 BaselineStore::load의 반환형이 io::Result<Option<String>>, version_key의 반환형이 Option<semver::Version>으로 바뀐 점을 확인하세요.
+  Linux의 apt/dnf/rpm 설치는 해당 패키지매니저로 갱신해야 합니다. Alpine 통합은 상위 설치기의 지원 여부에 영향을 받는 실험적 검사입니다. Windows에 모든 사용자용으로 설치한 Kiro는 관리자가 업데이트해야 할 수 있습니다.
+  검증 명령은 위의 cargo fmt, clippy, test, package, audit 목록과 같습니다. 실제 설치·업데이트는 일회용 Linux 컨테이너와 macOS·Windows CI에서 실행하며, 각 실행 결과는 위 워크플로 링크에서 확인할 수 있습니다.
+ReleaseNotesUrl: https://github.com/hyeonbungi/sync-ai-clis/releases/tag/v0.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

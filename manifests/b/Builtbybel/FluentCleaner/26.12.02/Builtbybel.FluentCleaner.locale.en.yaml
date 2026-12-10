@@ -1,0 +1,102 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Builtbybel.FluentCleaner
+PackageVersion: 26.12.02
+PackageLocale: en
+Publisher: Builtbybel
+PublisherUrl: https://github.com/builtbybel
+PublisherSupportUrl: https://github.com/builtbybel/FluentCleaner/issues
+PackageName: FluentCleaner
+PackageUrl: https://github.com/builtbybel/FluentCleaner
+License: MIT
+LicenseUrl: https://github.com/builtbybel/FluentCleaner/blob/HEAD/LICENSE
+ShortDescription: A real WinUI desktop cleaner with terminal control and multi-database support.
+Moniker: fluentcleaner
+Tags:
+- built-with-winui3
+- deaktopcleaner
+- desktop-cleaner
+- fcleaner
+- fluent-cleaner
+ReleaseNotes: |-
+  Big one, and not just in GB. Modern 26.12.02, Classic 1.21.302. Downloads at the bottom.
+  - Knock knock, Microsoft Store. Submitted and in review. If Redmond says yes, it's one click to install and updates come by themselves. The ZIP stays, nothing changes for you
+  - Windows' own cleaners, built in. Windows.old (often 20 GB+), update leftovers, old drivers, upgrade logs, 15 in total. The stuff nobody could delete, not even as admin. FluentCleaner asks the same handlers Settings > Storage and cleanmgr use. Same numbers, down to the KB. Modern and Classic
+  - Read-only? Doesn't matter anymore. Files with the read-only flag were skipped without a word. Now they go, same as del /f
+  Added
+  - [Added] [Modern, Classic] Winsys.ini, a small database for what a normal delete can't touch. Own category right under Windows: Storage (by Windows). Name borrowed from Settings > Storage, and the brackets say it: Windows cleans these itself, not us. Nothing ticked by default. What's in it:
+    ───────────────────────────────────────┬────────────────────────────────────────────────────────────────────────────────
+    Entry                                  │What goes
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Previous Windows Installation          │Windows.old, often 20 GB+ after an upgrade. No way back to the old version after
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Setup Temporary Files          │$Windows.~BT / $Windows.~WS, upgrade leftovers
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Update Cleanup                 │superseded updates in WinSxS. Can take a few minutes
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Device Driver Packages         │old driver versions. No driver rollback after
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Upgrade Log Files              │logs of past upgrades
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Upgrade Discarded Files        │stuff Windows set aside during an upgrade
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Unused Language Resources      │languages and keyboards you don't use
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows ESD Installation Files         │the local "Reset this PC" image. A reset then downloads Windows instead
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Defender Files                 │temp files Defender no longer needs, protection stays
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Feedback Hub Archive           │logs kept for feedback you already sent
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Diagnostic Data Viewer Database│the local copy of your diagnostic data
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Old ChkDsk Files               │FOUND.000 fragments from disk checks
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Reset Log Files                │logs from resetting the PC
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows Temporary Sync Files           │Offline Files sync leftovers
+    ───────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────
+    Windows BranchCache                    │company network cache
+    ───────────────────────────────────────┴────────────────────────────────────────────────────────────────────────────────
+    Empty ones don't even show up, Windows tells us the size before anything is listed
+  - [Added] [Modern, Classic] How it works: FluentCleaner doesn't delete these itself. It calls Windows' own cleanup handlers over COM (IEmptyVolumeCache2), the ones Settings, Storage Sense and cleanmgr use. They report the real size during the scan and clean up themselves. No cleanmgr window, and TrustedInstaller is their problem, not ours. One new key in the usual Winapp2 format, VolumeCache=, so more can be added without code. The database update leaves the file alone.
+    > [!IMPORTANT]
+    > Winsys.ini next to the exe = Windows' native cleaners on board. As long as the file is there, FluentCleaner hooks into the same VolumeCaches handlers cleanmgr and Storage Sense run on (HKLM\…\Explorer\VolumeCaches). Each entry just names a handler, Windows measures and cleans. Delete the file and the category is gone, nothing else changes.
+    >
+    > Admin only, on purpose. Windows plays it the same way: Settings and cleanmgr only show this stuff after you hit "Cleanup system files" and say yes to UAC. Ask these handlers without admin and every single one answers 0 bytes. No error, just 0. So FluentCleaner doesn't bother listing them. Start as admin and the category is there.
+  - [Thanks] I didn't figure this out alone. I peeked at Comet by @thebookisclosed, a Disk Cleanup remake that talked to these handlers years before me. No code copied, but the trick is theirs. Go give it a star ⭐
+
+  Changed
+  - [Changed] [Modern] Tabs moved up, Edge style. The title bar is 8 px slimmer, the menu button is a bit bigger and sits further left, and the first tab comes right after it. More room for the actual cleaner
+
+  Fixed
+  - [Fixed] [Modern, Classic] Read-only files were silently skipped. Hit Developer Tools hardest: Go's module cache is read-only on purpose, so it was barely touched. The flag gets cleared first now. Files still in use stay skipped, as they should. Spotted in #261
+  - [Fixed] [Modern] Export and import of settings did nothing when FluentCleaner ran as admin. Same for the cookie list and picking your own Winapp2.ini. The old Windows file dialogs simply don't open in an elevated app. Switched to the new ones from the Windows App SDK, which do #265
+  - [Fixed] [Modern] A few descriptions in Settings (Database, Winapp2/Winapp3 info, Post-clean, History) didn't wrap and got cut off in narrow windows. Hit longer languages like Spanish hardest. They wrap now. Spotted in #263
+  - [Fixed] [Modern] The cleaner list on the left got too narrow in 26.11.126, long names and their size got cut off. It grows with the window now: slim on small screens, up to 360 px when there's room. Spotted in #266
+  - [Fixed] "Windows Program Compatibility Assistant" kept listing Amcache.hve.LOG1 and LOG2, and never got rid of them. Windows holds those open as long as it runs, nobody can delete them. They're excluded now. Database fix, so older versions get it too
+
+  Under the hood
+  - [Store] Store apps can't write next to their own exe, so every place that did (database update, Winapp3, custom cleaners, tweak packs) now goes through one small AppPaths class. ZIP version: still writes next to the exe, exactly like before. Store version: %LocalAppData%\FluentCleaner, shipped files stay the fallback
+  - [Store] Restart, "Restart as administrator" and scheduled cleaning use the fluentcleaner.exe alias in the Store version, because the real install path changes with every update
+  - [Store] Building the package yourself: tools\build-store.ps1, details in tools\STORE.md. Without -p:StoreBuild=true nothing of it ends up in the normal build
+  - [Insider] Groundwork for Insider builds: one switch for both editions, AppChannel.IsInsider in Core. Badge, version label and any Insider-only feature follow it. Off in this release
+
+  Two editions, one cleaner
+  Same cleaning engine, two independent builds. Both are free, portable and ad-free.
+  ──────────────────┬─────────────────────────────────────────────────────────────┬──────────────────────────────────────────────┬────────────────────────────────────────
+                    │For whom                                                     │Needs                                         │Latest
+  ──────────────────┼─────────────────────────────────────────────────────────────┼──────────────────────────────────────────────┼────────────────────────────────────────
+  Modern · WinUI 3  │Windows 11 users who want tabs, the tweaker and the debloater│Windows 10 1809+ · Windows App Runtime 2.0    │26.12.02 — Download · What's new
+  ──────────────────┼─────────────────────────────────────────────────────────────┼──────────────────────────────────────────────┼────────────────────────────────────────
+  Classic · WinForms│Older or slower PCs, USB sticks, locked-down machines        │.NET 4.8, already on your PC · 2 MB           │1.21.302 — Download
+  ──────────────────┴─────────────────────────────────────────────────────────────┴──────────────────────────────────────────────┴────────────────────────────────────────
+  winget install --id Builtbybel.FluentCleaner --exact installs the Modern edition.
+  Not sure which one? Modern vs. Classic
+  Tip
+  Free, no ads, no paid version. If FluentCleaner saved you a few GB, buy me a coffee and it keeps going.
+  ☕ Ko-fi · 💙 PayPal
+ReleaseNotesUrl: https://github.com/builtbybel/FluentCleaner/releases/tag/26.12.02
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

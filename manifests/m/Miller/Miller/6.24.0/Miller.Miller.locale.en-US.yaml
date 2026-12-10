@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: Miller.Miller
+PackageVersion: 6.24.0
+PackageLocale: en-US
+Publisher: John Kerl
+PublisherUrl: https://github.com/johnkerl
+PublisherSupportUrl: https://github.com/johnkerl/miller/issues
+Author: John Kerl
+PackageName: Miller
+PackageUrl: https://github.com/johnkerl/miller
+License: BSD-2-Clause
+LicenseUrl: https://github.com/johnkerl/miller/blob/HEAD/LICENSE.txt
+CopyrightUrl: https://github.com/johnkerl/miller/blob/HEAD/LICENSE.txt
+ShortDescription: Miller is like awk, sed, cut, join, and sort for name-indexed data such as CSV, TSV, and tabular JSON
+Description: |-
+  Miller is like awk, sed, cut, join, and sort for name-indexed data such as CSV, TSV, and tabular JSON. You get to work with your data using named fields, without needing to count positional column indices.
+
+  This is something the Unix toolkit always could have done, and arguably always should have done. It operates on key-value-pair data while the familiar Unix tools operate on integer-indexed fields: if the natural data structure for the latter is the array, then Miller’s natural data structure is the insertion-ordered hash map. This encompasses a variety of data formats, including but not limited to the familiar CSV, TSV, and JSON. (Miller can handle positionally-indexed data as a special case.)
+
+  ## Features
+
+  - Miller is multi-purpose: it’s useful for data cleaning, data reduction, statistical reporting, devops, system administration, log-file processing, format conversion, and database-query post-processing.
+  - You can use Miller to snarf and munge log-file data, including selecting out relevant substreams, then produce CSV format and load that into all-in-memory/data-frame utilities for further statistical and/or graphical processing.
+  - Miller complements data-analysis tools such as R, pandas, etc.: you can use Miller to clean and prepare your data. While you can do basic statistics entirely in Miller, its streaming-data feature and single-pass algorithms enable you to reduce very large data sets.
+  - Miller complements SQL databases: you can slice, dice, and reformat data on the client side on its way into or out of a database. (Examples here and here). You can also reap some of the benefits of databases for quick, setup-free one-off tasks when you just need to query some data in disk files in a hurry.
+  - Miller also goes beyond the classic Unix tools by stepping fully into our modern, no-SQL world: its essential record-heterogeneity property allows Miller to operate on data where records with different schema (field names) are interleaved.
+  - Miller is streaming: most operations need only a single record in memory at a time, rather than ingesting all input before producing any output. For those operations which require deeper retention (sort, tac, stats1), Miller retains only as much data as needed. This means that whenever functionally possible, you can operate on files which are larger than your system’s available RAM, and you can use Miller in tail -f contexts.
+  - Miller is pipe-friendly and interoperates with the Unix toolkit
+  - Miller’s I/O formats include tabular pretty-printing, positionally indexed (Unix-toolkit style), CSV, JSON, and others
+  - Miller does conversion between formats
+  - Miller’s processing is format-aware: e.g. CSV sort and tac keep header lines first
+  - Miller has high-throughput performance on par with the Unix toolkit
+  - Not unlike jq (for JSON), Miller is written in portable, modern C, with zero runtime dependencies. You can download or compile a single binary, scp it to a faraway machine, and expect it to work.
+Moniker: miller
+Tags:
+- csv
+- csv-format
+- data-cleaning
+- data-processing
+- data-reduction
+- data-regression
+- devops
+- devops-tools
+- json
+- json-data
+- statistical-analysis
+- statistics
+- streaming-algorithms
+- streaming-data
+- tabular-data
+- tsv
+ReleaseNotes: "## Summary\n\nThis release mostly adds features to verbs and fixes edge cases in parsing and output. Eight people made their first contribution.\n\n### Behavior change：terminal output\n\nWhen Miller writes to a terminal, it now caret-escapes ESC, BEL and other C0 control characters in field names and values, the same way `cat -v` does. For example, ESC is shown as `^[`. This stops untrusted data from controlling your terminal, such as writing to the clipboard, changing the window title or clearing the screen. Output to a pipe or a file is unchanged. To get the old behavior, use `--pass-terminal-escapes`. See https://github.com/johnkerl/miller/pull/2268 (@vulragrag-star).\n\n### New features\n\n• **Verbs:**\n  • `unsparsify` can trim and fill rows to match the input header：https://github.com/johnkerl/miller/pull/2354 (@Boulea7)\n  • `cat` can number records at a chosen interval：https://github.com/johnkerl/miller/pull/2351 (@Boulea7)\n  • Fields whose names match a regex can be imploded into a single value：https://github.com/johnkerl/miller/pull/2355 (@Boulea7)\n  • `join` accepts a different prefix for each right input file：https://github.com/johnkerl/miller/pull/2352 (@Boulea7)\n• **Formats:** Repeated recutils fields can be read as arrays on request：https://github.com/johnkerl/miller/pull/2350 (@Boulea7)\n• **strptime:** Space-padded hours now parse with `%k`/`%l` (https://github.com/johnkerl/miller/pull/2344, @Boulea7). Full month and weekday names parse without assuming a fixed width (https://github.com/johnkerl/miller/pull/2372, @anlonely).\n• **Shell completion:** Verb flags with fixed sets of values now complete those values：https://github.com/johnkerl/miller/pull/2273 (@dannyward630)\n\n### Bug fixes\n\n• **Empty values are now skipped** by `top` (https://github.com/johnkerl/miller/pull/2347), `fraction` (https://github.com/johnkerl/miller/pull/2362) and `histogram` (https://github.com/johnkerl/miller/pull/2370), all by @emirmrkaljevic.\n• **Numbers:**\n  • Decimal integers too large for int64 are inferred as float：https://github.com/johnkerl/miller/pull/2366 (@amalsaidov)\n  • `MinInt64` divided by -1 overflows to float in `/` and `//`：https://github.com/johnkerl/miller/pull/2343 (@mokshupadhyay)\n  • The `sec2gmt` verb keeps integer `--millis`/`--micros`/`--nanos` inputs exact：https://github.com/johnkerl/miller/pull/2373 (@amalsaidov)\n• **strptime:** A dangling trailing `%` is rejected：https://github.com/johnkerl/miller/pull/2338 (@imharjot)\n• **`sort-within-records`:** No longer takes `then` as the argument to `-r`：https://github.com/johnkerl/miller/pull/2340 (@emirmrkaljevic)\n• **Input:**\n  • Deduplicated headers are kept on ragged CSV rows：https://github.com/johnkerl/miller/pull/2277 (@dannyward630)\n  • `\\|` and `\\│` are unescaped in Markdown and box input：https://github.com/johnkerl/miller/pull/2357 (@minilan677-netizen)\n• **Output:**\n  • Bytes that terminals act on are caret-escaped in field values written to a TTY：https://github.com/johnkerl/miller/pull/2268 (@vulragrag-star)\n  • Non-UTF-8 bytes pass through TSV output unchanged：https://github.com/johnkerl/miller/pull/2360 (@mokshupadhyay)\n\n### Performance and streaming\n\n• CSV and TSV readers stop reading once downstream processing is cancelled (for example by `head`)：https://github.com/johnkerl/miller/pull/2335 (@kelpforge)\n• The CSV/TSV scanner reads at most one batch ahead：https://github.com/johnkerl/miller/pull/2345 (@Boulea7)\n\n### Docs\n\n• openSUSE/SUSE install and build instructions：https://github.com/johnkerl/miller/pull/2353 (@Avinesh)\n• `README.md` now leads with copy-pasteable one-liners：https://github.com/johnkerl/miller/pull/2367 (@johnkerl)\n• `llms.txt` for the docs site：https://github.com/johnkerl/miller/pull/2368 (@johnkerl)\n• A plan for Answer Engine Optimization：https://github.com/johnkerl/miller/pull/2365 (@johnkerl)\n\n### Build, CI and dependencies\n\n• `release.sh` uploads the tarball's sha256：https://github.com/johnkerl/miller/pull/2337 (@johnkerl)\n• The empty-string-argument `cat` test is skipped on Windows：https://github.com/johnkerl/miller/pull/2359 (@johnkerl)\n• A lint fix：https://github.com/johnkerl/miller/pull/2364 (@johnkerl)\n• `make dev` refresh：https://github.com/johnkerl/miller/pull/2375 (@johnkerl)\n• Dependabot updates for codeql-action (https://github.com/johnkerl/miller/pull/2341) and the MCP go-sdk 1.9.0 (https://github.com/johnkerl/miller/pull/2348)\n\n### New contributors\n\nThanks and welcome to @imharjot, @emirmrkaljevic, @Avinesh, @mokshupadhyay, @dannyward630, @vulragrag-star, @amalsaidov, and @anlonely.\n\n**Full Changelog**：https://github.com/johnkerl/miller/compare/v6.23.1...v6.24.0"
+ReleaseNotesUrl: https://github.com/johnkerl/miller/releases/tag/v6.24.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
