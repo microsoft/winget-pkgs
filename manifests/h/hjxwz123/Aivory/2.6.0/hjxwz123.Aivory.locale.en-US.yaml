@@ -1,0 +1,99 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hjxwz123.Aivory
+PackageVersion: 2.6.0
+PackageLocale: en-US
+Publisher: Aivory contributors
+PublisherUrl: https://github.com/hjxwz123
+PublisherSupportUrl: https://github.com/hjxwz123/Aivory/issues
+PackageName: Aivory
+PackageUrl: https://github.com/hjxwz123/Aivory
+License: Apache-2.0
+LicenseUrl: https://github.com/hjxwz123/Aivory/blob/HEAD/LICENSE
+Copyright: Copyright 2026 hjxwz123
+ShortDescription: Self-hosted AI workspace for chat, research, knowledge bases and team collaboration.
+Description: |-
+  Aivory is a self-hosted AI workspace for individuals and teams. Conversations, research, knowledge bases, files and team collaboration live in one place; you choose the model providers, and your data stays on your own server.
+
+  The desktop app adds Work mode: an agent that reads and writes the files in your project, runs commands, and keeps the conversation, changes and results of each task together. It can use the models on your Aivory server or run on its own without a server.
+
+  Key features:
+  - Deploy with Docker; a single SQLite file for personal use, or PostgreSQL + Redis + Qdrant for teams.
+  - Connect OpenAI Chat and Responses, Anthropic, Gemini, DeepSeek or any OpenAI-compatible endpoint, with priority and weight based failover.
+  - Web search and deep research that separates confirmed, disputed and unverified findings; knowledge-base answers cite the passages they used.
+  - Charts, metric cards, tables, quizzes and forms render directly in replies, and code runs in an isolated sandbox that produces downloadable files.
+  - Team workspaces, user groups, plans, credits, quotas, usage analytics, audit logs and backups in the admin console.
+Tags:
+- agent
+- ai
+- chatbot
+- large-language-model
+- llm
+- self-hosted
+ReleaseNotes: |+
+  Aivory v2.6.0
+  Stable release collecting every functional change published in v2.5.3-beta.1 through v2.5.3-beta.7, plus the changes made after beta.7. The series was tested as 2.5.3, but it adds desktop Work mode, personal usage and check-in, illustrated themes, new speech and search providers, and several database migrations, so it ships as 2.6.0. There is no separate v2.5.3 stable release: deployments and desktop clients on v2.5.2 or any 2.5.3 test release upgrade directly to 2.6.0. The detailed entries below retain each test release's feature, fix, compatibility, and upgrade notes.
+  Upgrading from v2.5.2
+  - Back up the database first. Startup migrations run automatically and are idempotent: the daily check-in table (beta.2), the conversations.memory_extracted_until column (beta.4), and the storage for paired devices, Work account models and shares, and web Artifacts (beta.7). The beta.7 migration also drops the retired user_connectors and mcp_connectors tables. Personal MCP servers in user_mcp_servers are preserved.
+  - Deploy the frontend and API together. Several features depend on both, including edit-and-resend recovery, the Usage page, call history, the system prompt editor, Work account models, gallery thumbnails, and the new Intelligent UI rules.
+  - Check the system time zone under Admin > Credits before enabling daily check-in. Existing installations keep UTC until an administrator changes it. The zone also sets daily quota boundaries and monthly workspace limits.
+  - Two-factor authentication. Before beta.3 the setup QR code was loaded from api.qrserver.com, which received the TOTP secret. Users who enabled two-factor authentication on v2.5.2 and consider that a risk can turn it off and on again to issue a new secret.
+  - Artifact publishing has its own user-group permission. Existing policies inherit their Share conversations setting until saved.
+  - Optional providers. DeepSeek speech recognition and Keenable search change nothing until selected. Configure a Keenable API key for production; the keyless tier is shared by every user behind the server's IP address.
+  - Desktop clients. Upgrade the server alongside the desktop app to use account models, device sync, and the updated Artifact permissions. Clients are offered 2.6.0 once the deployment administrator selects it under Admin > System > Desktop Client after the installers are attached.
+  - Built-in prompts. The built-in generative-ui skill upgrades automatically on startup if its text was never edited; an edited copy is kept as is. The rules for choosing cards, grids, comparisons and charts live in the conversation.ui_contract system prompt (内联 UI 输出规则) and apply either way. Administrators who saved overrides for conversation.ui_contract or conversation.toolSearchImages.<locale> (搜索配图指引) keep their versions; clear them in Admin > Assistant behavior > System prompts to adopt the new defaults.
+  Detailed Beta Changelog
+  Beta 1
+  First test release of the 2.5.3 series, covering changes since v2.5.2. Improves context compaction and edit-and-resend recovery, and gives file deletion and request-signature failures more accurate HTTP status codes.
+  Context Compaction
+  - Retry once on the same model when the first attempt exhausts its output budget and returns no visible summary. The retry can use spare room in the overall request budget while sending the same source and respecting the configured limit for the stored summary.
+  - Account for each provider attempt through the existing usage and billing flow. If the operation still yields no usable summary, retain the conversation history and existing summary. Stage logs now identify an empty summary as empty_summary_output.
+  Editing and Resending Messages
+  - Include the original user message ID on edit-and-resend requests, including edits without attachments. Check that the original message and any explicit parent can be referenced before submitting a new branch.
+  - When the server rejects a stale message reference with 409, discard the rejected local branch and reload the conversation. The user can reopen the message and edit again. The server continues to enforce the original branch and conversation boundaries.
+  - Reuse an in-progress conversation refresh after stopping a reply, so an edit started at the same time does not race a second refresh.
+  Conversation Deletion and Request Signatures
+  - Return 404 when a conversation file is missing or the caller cannot delete it. Unexpected storage errors remain 500. Deleting an entire conversation now also distinguishes a missing conversation from an unexpected server error.
+  - Return 503 when the server cannot record a request's one-time signature nonce. Repeated signatures still receive 403, and the request is rejected in either case.
+  Upgrade Notes
+  - Deploy the frontend and API together to test the edit-and-resend recovery. No database migration is required.
+  - Each compaction attempt that consumes model tokens is billed. The extra attempt only applies to an empty result that reached its output limit and has sufficient room in the overall request budget.
+  Beta 2
+  Adds a personal Usage page and daily check-in, six illustrated themes, Markdown in Generative UI text, and folding for long messages.
+  Personal Usage and Daily Check-in
+  - Open Usage below Subscription in the account menu. This page shows timed and permanent credit balances. The Subscription page continues to show the user's current group and subscription details.
+  - Switch the 365-day activity heatmap between tokens used and credits spent. Select a day to inspect its totals. The heatmap uses the active theme's colors.
+  - Select today's calendar cell to check in. Successful claims show the reward with an animation. Browse previous months to review the credits granted on each check-in date.
+  - Administrators can enable check-in, set a fixed reward or an inclusive random range, and choose timed or permanent credits. The server awards at most one check-in per user per system day, including when requests arrive concurrently.
+  - Active timed check-in rewards contribute to the timed credit total. The Usage page shows the user's group allowance and remaining group credits separately from check-in rewards. Charges spend expiring check-in credits first, then the group allowance, then permanent credits. Timed check-in rewards expire at the next system-day boundary.
+  System Time and Quotas
+  - Configure the system time zone in Admin > Credits with an IANA name such as Asia/Shanghai. Existing installations use UTC until an administrator changes the setting. The Usage page presents the resulting calendar dates without a time-zone label.
+  - The configured zone determines check-in days, daily activity totals, daily token and default image quota boundaries, and monthly workspace creation limits. Whole-day group credit cycles retain their local refresh time across daylight-saving changes.
+  - Backup and import support the new settings and check-in records.
+  Illustrated Appearance and Private Chat
+  - Choose from Pottery studio, Blue Note, Star atlas, Afternoon post, Deep-sea expedition, and Silver darkroom. Each programmatically hand-drawn scene uses a matching accent palette. Switching back to the plain theme restores the previously selected accent.
+  - Several scenes use full-page artwork on the chat homepage. Sidebars, new-chat composers, dialog headers, and selected empty states use matching details. Sidebar artwork uses the space below the history list and hides when space runs out, keeping menu positions and history scrolling consistent.
+  - Active conversations use a quiet, neutral background for reading. Private mode uses a transparent eye icon that changes shape when active, a compact model selector, and an unfilled privacy label.
+  - Composer focus uses a tonal change and a soft shadow. Composer positions and sizes stay fixed when gaining focus. Success notifications now use a theme-colored sparkle, and the previous green UI accents have been replaced.
+  Generative UI and Long Messages
+  - Render Markdown in generative UI text and paragraph blocks, including headings, lists, tables, and inline formatting. Keep Markdown code and math intact while evaluating prose bindings such as conditional expressions that update with a control.
+  - Improve inline math detection around Chinese characters and currency amounts.
+  - Fold long user messages after six lines on desktop and four on phones. Expand and collapse with a height animation that respects reduced-motion preferences.
+  Upgrade Notes
+  - Deploy the frontend and API together. Server startup creates the check-in table on supported SQLite and PostgreSQL installations. Daily rewards are opt-in and can be enabled from the credit settings.
+  - Check the system time zone before enabling check-in or changing daily boundaries for an existing deployment.
+  Beta 3
+  A frontend pass over the interface: settings and administration pages share one layout, every user action reports its outcome, two-factor setup no longer sends the TOTP secret to an outside service, and a crash on one page no longer takes down the whole app.
+  Security
+  - The two-factor setup QR code is now generated in the browser. Previous versions loaded it from api.qrserver.com, which received the otpauth:// URI containing the TOTP secret. Users who enabled two-factor authentication on an earlier version and consider that exposure a risk can turn it off and on again to issue a new secret.
+  Settings
+  - Every settings tab uses the same title bar and section layout. Tab subtitles that only repeated the tab name were removed.
+  - Appearance is grouped into Theme, Text & layout and Conversation. Color mode, font size and spacing use the same segmented control, and font cards use the same selection style as the illustrated-theme cards.
+  - The custom-instructions editor in Models wrote the same setting as Personalization → Anything else the assistant should know with a different length limit, and the two could show different text. It is now edited only in Personalization.
+ReleaseNotesUrl: https://github.com/hjxwz123/Aivory/releases/tag/v2.6.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.aivorygo.com/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
