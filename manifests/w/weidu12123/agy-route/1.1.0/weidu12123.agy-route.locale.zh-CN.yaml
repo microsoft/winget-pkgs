@@ -1,0 +1,73 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: weidu12123.agy-route
+PackageVersion: 1.1.0
+PackageLocale: zh-CN
+Publisher: weidu12123
+PublisherUrl: https://github.com/weidu12123
+PublisherSupportUrl: https://github.com/weidu12123/agy-route/issues
+PackageName: agy-route
+PackageUrl: https://github.com/weidu12123/agy-route
+License: MIT
+LicenseUrl: https://github.com/weidu12123/agy-route/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 weidu12123
+ShortDescription: 为 Google Antigravity 打造的多账号独立出口路由、隔离指纹浏览器与轮询调度台。
+Description: |-
+  agy-route 是一款纯 Rust + GPUI 的原生桌面应用，为 Google Antigravity（桌面 IDE 与 agy 命令行）做多账号出口路由：每个账号绑定自己的代理出口，互不串号，也不修改系统代理。
+
+  :18921 三路分流引擎按进程注入代理，强制接管 Google 与 Antigravity 核心域名并 Fail-Closed，上游断线即阻断；第三方流量走你已有的本地跳板，localhost 与常见局域网直连，智能分流与全局账号代理可以热切换而不重启 IDE。
+
+  账号页用 CPA 风格面板分组展示 Gemini 与 Claude / GPT 的 5 小时限额、周限额和重置倒计时，支持按编排顺位轮询接力，并带界面活跃态、只读数据库运行态与连续空闲复核三层防打断机制，不会打断正在执行的 Agent。
+
+  内置 Camoufox 隔离指纹浏览器：每个账号有独立数据目录、地区对齐的指纹和自己的 :109XX 出口，OAuth 登录、过验证、封禁申诉都在同出口的隔离环境里完成。
+
+  内置 JSON-RPC 2.0 over stdio 的 MCP 服务，暴露 agy_list_accounts、agy_run、agy_spawn、agy_status、agy_wait、agy_kill 六个工具，让支持 MCP 的客户端并发调度多个各自绑定独立出口的 Worker，并带额度止损线、默认只读与勾选白名单。
+
+  全部在本地运行，不接第三方中转、不采集使用统计；数据库默认写在 ~/.agy-route/agy-route.db，可用环境变量 AGY_ROUTE_DATA_DIR 改目录，OAuth 令牌与代理口令在 Windows 上通过 DPAPI 加密落盘。关闭窗口默认最小化到系统托盘以持续守护 :18921 路由，安装包在升级和卸载前会自动清理后台托盘进程。
+Tags:
+- antigravity
+- mcp
+- proxy
+- 多账号管理
+- 指纹浏览器
+- 网络分流
+- 轮询调度
+- 额度管理
+ReleaseNotes: |-
+  v1.1.0 同步提供 Windows (x64) 与 macOS (arm64 / x86_64) 原生构建，主要包含 2ACP 多账号路由、Antigravity 2.39.0 兼容修复、协议与隔离层安全加固，以及桌面端界面重塑。
+  新增
+  - macOS 原生双架构支持：支持 Apple Silicon (arm64) 与 Intel (x86_64)，提供 agy-route.app、.dmg 与便携压缩包，集成 macOS Keychain / CommonCrypto 本地加密、菜单栏常驻、LaunchAgent 自启与 POSIX agyr 终端命令。
+  - 2ACP 多账号聚合路由（agy-route-cli acp）：
+    - 基于标准 Agent Client Protocol over stdio，支持单连接并发运行多个隔离会话（每账号独立 GEMINI_HOME 与独立 :109XX 代理出口，不竞争全局 Keyring）；
+    - 支持额度止损阈值与独立接力顺位（--order / --quota-floor），触达阈值或遇限流时在当前会话内自动切换至下一顺位账号并延续上下文；
+    - 支持 T3 Code、Orca、OpenClaw (acpx) 与 Zed 的配置写入、状态检测、握手自检及活跃会话查看。
+  - Cockpit Tools 与 Antigravity Tools 账号导入：支持只读探测与导入 Cockpit Tools 本地加密目录（AES-256-GCM）、导出 JSON 备份及 Antigravity Tools 账号目录；CLI 新增 import --cockpit 与 import --antigravity-tools。
+  - 切号前 Google API TLS 预检：在切号、启动或托管重启前，先通过目标代理执行无凭据 TLS 连通性校验；代理不可达时直接中止操作，不提前关闭运行中的 Antigravity 进程。
+  - 账号隐私脱敏开关（Ctrl/Cmd + Shift + M）：顶栏与设置页新增脱敏开关，开启后对界面、弹窗、日志及提示中的邮箱、头像、备注、目录与设备 ID 进行掩码处理。
+  - Gemini Web Bridge（协议接入 → Web 桥接）：集成 Camoufox 扩展挂载、Native Messaging 与 Cloudflare Tunnel 受管流程，使网页版 gemini.google.com 通过单账号独立代理访问受控本地目录（使用说明见 docs/web-bridge-manual.md）。
+  修复
+  - Antigravity 2.39.0+ 前端注入失效：新增纯 Rust CDP Scope Bridge 以适配新版闭包打包方式，修复前端注入与配额面板不可用问题；补充 CDP Runtime.evaluate 异常与兼容性错误检测。
+  - 协议栈特征与默认探针问题（#2）：
+    - 为后台 HTTP 客户端启用 HTTP/2 与 gzip / brotli 压缩支持，移除破坏 HTTP/2 的 Connection: close 请求头；
+    - 移除切号门禁与常规配额刷新中默认发送的静态 "hi" generateContent 探针，仅保留显式深度验封调用；
+    - loadCodeAssist 收到 403 时立即中止，不再继续轮询其他环境端点。
+  - 本地追踪态、DNS 与代理绕过漏点（#2）：
+    - 切号冷切关闭 Antigravity 后清理 Electron 跨账号追踪态（Crashpad、Network、Cookies、Local Storage、Session Storage、IndexedDB、Cache 等），同时保留 User/ 配置、扩展、Local State 与工作区；
+    - 启动 Antigravity 时补充 --host-resolver-rules 阻止 Chromium 本地 DNS 预取，并在 IDE / CLI / ACP 环境中显式设置 NODE_USE_ENV_PROXY=1；
+    - 补齐 split 分流护栏对 Google 地区 ccTLD（google.com.* / google.co.* / google.<cc>）及 gmail.com / web.app / appspot.com / run.app / doubleclick.net 的覆盖，并在路由模式切换时主动断开存量长连接。
+  - 运行中热切与单实例竞态（#2）：
+    - --launch-ide 检测到未托管运行的 Antigravity 实例时先执行受控关闭再带代理启动，防止 Electron 单实例锁忽略 --proxy-server；proxy.relaunch 关闭旧进程失败时中止重启；
+    - Antigravity 运行期间修改当前生效账号的代理绑定或触发 /api/reload 时，延迟至下次冷切生效，避免会话中途切换出口 IP；agyr next 在检测到运行中 Antigravity 时进行拦截提示；
+    - macOS 强杀超时回退时一并清理同 .app 路径下残留的 Electron Helper 子进程；修复 macOS .master.key 首次并发初始化可能出现的覆盖竞态，并修正 Windows CI 密文篡改单测。
+  - Camoufox 地区与分辨率一致性：账号换绑至不同国家/地区代理时自动同步刷新浏览器时区与语言，同时保留原有硬件指纹及 screen.* 分辨率配置。
+  前端重塑
+  - 导航与信息架构整理：主导航改为居中 5 栏（总览 / 账号 / 网络 / 客户端 / 协议接入）；IDE 与 CLI 配置从设置页独立为「客户端」板块；右置日志与设置图标支持再次点击返回原页面；统一弱化高饱和混色与冗余说明文本。
+  - 账号筛选与防同 IP 顺位编排：将平铺筛选标签整合为可组合的 模型 / 状态 / 等级 下拉筛选，新增「高配可用」快捷过滤；顺位编排弹窗默认支持按模型筛选，提供「智能编排」与「防同 IP 重排」以减少相邻及首尾同 IP 切号。
+  - 代理池列表与顺位展示优化：代理列表页将公网出口、地区、ISP、延迟拆分为独立列对齐展示；ACP / MCP 顺位条精简为展示当前顺位账号并支持按需展开完整队列。
+ReleaseNotesUrl: https://github.com/weidu12123/agy-route/releases/tag/v1.1.0
+Documentations:
+- DocumentLabel: Gemini Web Bridge 使用手册
+  DocumentUrl: https://github.com/weidu12123/agy-route/blob/HEAD/docs/web-bridge-manual.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
