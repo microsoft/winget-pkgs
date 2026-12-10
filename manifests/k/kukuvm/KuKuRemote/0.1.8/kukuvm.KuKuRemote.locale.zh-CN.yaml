@@ -29,7 +29,13 @@ Tags:
 - 端到端加密
 - 远程控制
 - 高刷新率
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0070
+ReleaseNotes: |-
+  📋 中文更新说明
+  - [优化 · protocol] KRP 协议新增远控主机检查与触发自更新 RPC（check_remote_self_update / trigger_remote_self_update）、RemoteSelfUpdateStatus 状态推送与 HostUpdatingHandoff 预重启交接事件；升级前签发 15 秒一次性 handoff_token 并以 AEAD 加密落盘 handoff_resume.json，控制器携带 KRP_HELLO_FLAG_HANDOFF_RESUME 重连即可免密直通并恢复显示器、画质与光标设置。
+  - [修复 · ui] 修复控制端断网重连或主机重启瞬间因 CrispFrameRenderer.dispose 清零画布尺寸导致的黑屏闪断，保留末帧画面与音频状态，并在 15 秒更新窗口内以顶部非阻塞提示栏替代全屏重连遮罩，同时将首阶段重连退避收紧至 80ms → 150ms → 250ms；桌面与移动端控制中心新增会话内检查/触发被控端更新入口及 ui_hot 防误刷新保护。
+  - [优化 · net] 缩短被控端 --ota-relaunch --handoff 热切重启离线时间：移除冗余 650ms 固定休眠与 krp_port:0 → 17582 云信令二次重连，启动阶段早于 WebView2/WKWebView 初始化优先绑定 17582 与 /v1/signal 并旁路初始 STUN 阻塞，退出前先广播交接事件并关闭旧监听套接字。
+  - [修复 · ota] 修复多项 OTA 更新边界问题：后台静默预拉取不再提前覆写运行中 UI 版本号；代理返回 5xx 时自动回退直连；并行分片中止时等待文件句柄关闭避免 Windows 删除占用；清理 updates 残留文件；Tier 2 安全/签名/哈希校验失败严禁降级 Tier 3；Windows 补充真实 request_h264_keyframe()、移除单实例清理中的 taskkill /T 误杀风险并优化 hooks.nsh；同时修复新版 Rust Clippy (-D warnings) 在客户端单测中的 needless_bool 告警并增强流水线网络容错。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0072
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/

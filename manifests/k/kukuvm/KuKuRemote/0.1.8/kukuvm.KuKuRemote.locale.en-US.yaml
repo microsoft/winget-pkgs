@@ -22,6 +22,17 @@ Tags:
 - screen-mirroring
 - secure-desktop
 - streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.8.0072 (2026-12-11)
+  Seamless In-Session Host Update Handoff, Zero-Blackout Frame Hold & CI Gate Alignment
+  远控会话内无感升级交接（末帧防黑屏 / <1.5s 免密恢复 / 全端 OTA 优化与 CI 校准）
+  🐛 Bug Fixes
+  - ui: Fixed canvas blackout during transient reconnects and host restarts by preserving last rendered pixels across CrispFrameRenderer.dispose, replacing the blocking reconnect backdrop with a non-blocking Handoff Hold status pill during the 15s update window, tightening backoff (80ms → 150ms → 250ms), adding in-session host OTA controls to desktop/mobile bars, and guarding active sessions against disruptive ui_hot auto-reloads.
+  - ota: Resolved OTA updater edge cases (deferred background UI version bump, 5xx proxy no_proxy fallback, Windows parallel handle drain, stale staging sweeps, fail-closed security gates), implemented Windows request_h264_keyframe() and safer hooks.nsh/taskkill handling, and fixed a strict clippy::needless_bool lint in kuku-remote client tests alongside CI workflow/pipeline transient EOF hardening.
+  ✨ Improvements & Architecture
+  - protocol: Extended KRP v1 with check_remote_self_update / trigger_remote_self_update RPCs, RemoteSelfUpdateStatus telemetry, and HostUpdatingHandoff pre-exit lease broadcast; hosts seal single-use 15s-TTL handoff tokens into handoff_resume.json for zero-prompt KRP_HELLO_FLAG_HANDOFF_RESUME reconnects restoring monitor, quality, and cursor state.
+  - net: Cut host restart handoff downtime across Windows/macOS/Linux by removing the redundant 650ms sleep and duplicate krp_port:0 → 17582 Cloud Signal reconnect, binding port 17582 and /v1/signal before WebView initialization with non-blocking initial signal registration, and draining/closing old sockets before spawning --ota-relaunch --handoff.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0072
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://remote.kukuvm.com/docs/
