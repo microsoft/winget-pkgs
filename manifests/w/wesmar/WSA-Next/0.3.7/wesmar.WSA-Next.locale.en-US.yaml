@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.3.6
+PackageVersion: 0.3.7
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,12 +43,11 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - MOBA controls in the key mapper - issue #148, asked for by @rbmagalhaes2: + MOBA makes the right mouse button walk your hero to the cursor. Hold it and the hero follows the cursor, click and the hero walks to where you clicked. A hero figure shows up in the editor: drag it onto your hero, and scroll over it if a click walks too short or too far. + Skill goes on a skill button: its key aims from the hero towards the cursor and casts when you let go, the green dot sets how far the skill reaches. Want the right button to attack too? Put a normal button on the right mouse button over the attack button. WASD still works and takes over while you hold it. Made with Honor of Kings, Wild Rift and Mobile Legends in mind.
-  - The key mapper no longer eats a CPU core - on some PCs Windows' compositor clock failed at once (for example with the screen off), and holding a key sent frames back to back. Frames now follow the desktop's refresh then. A finger that goes down also gets a whole frame before it moves, so quick skill presses land where they should.
-  - WePlay starts - issue #147, reported by @dragonnnn8: its anti-fraud library calls a function of Android's x86_64 native bridge from ARM code and crashed about 2 s after start. The translator now answers that call on the x86_64 side.
-  - The network no longer drops after a while - Microsoft's device host (wsldevicehost.dll), which runs both Android's network card and its shared folders, ended itself on a shared-folder request it could not read, and Android's network went with it until WSA restarted. It now goes on, as the code it comes from does.
-  - Bluetooth scanning no longer times out - when Android stopped a Bluetooth scan while lots of devices were advertising, the stop could wait behind a report, and Android's Bluetooth restarted after a 10 s timeout. Packets for Android now go out through one writer, nothing waits for Android to read, and old advertising reports are dropped when Android falls behind.
-  - Bluetooth comes back on after an update - every restart of WSA-Next (an update, say) left Bluetooth off in Android until it was turned on by hand. Bluetooth you had on comes back on by itself; Bluetooth you turned off stays off.
+  - KernelSU-Next mode (x64) - see above. Under the hood: KernelSU-Next v3.4.2's kernel module is built in the same run as the release's kernel, with three small patches for WSA (IBT-safe calls, Windows folders and drives are never unmounted for an app, and Android's init is found by its SELinux domain because in WSA it is not process 1). It sits unloaded in the signed images until you turn the mode on.
+  - Key combinations in the key mapper - issue #155, asked for by @rbmagalhaes2: a button, a swipe or a skill can be Ctrl+key or Shift+key (hold the modifier while you press the key in the editor). Ctrl+Q and Q now do different things, and holding Shift to run no longer stops anything else.
+  - A MOBA walk joystick with no keys - issue #155: + MOBA can add a joystick driven only by the right mouse button, so D, F and the other letters stay free for items, recall and spells. Choose it and press four keys if you want WASD as well. New controls no longer land under the hero figure in the editor.
+  - A root mode whose app went away gets it back - after an uninstall that kept Android's data, the background host downloads the Magisk or KernelSU-Next app again instead of logging a missing APK at every start.
+  - Installing over ssh or from a service no longer starts a second background host - such a session is not the user's desktop, so WSA-Next starts the host through its logon task in the user's session, the way Setup does.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
