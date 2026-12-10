@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.4
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  🐛 问题修复与体验优化
+  - Windows 便携版免装 VC++ 运行库开箱即用（+crt-static 零外部 DLL 依赖）：为 Windows 构建启用静态 Visual C++ 运行时链接并在发版流水线加入 PE 导入表门禁校验，彻底消除对外部 VCRUNTIME140.dll / VCRUNTIME140_1.dll 的动态依赖，在无安装权限、无外网的内网云桌面 / VDI 环境中解压即可直接运行（#26，感谢 @penghuichou 反馈）。
+  - 复制 / 粘贴微音效升级为独立应用音频通道并对齐全入口：
+    - Windows 端将旧式 PlaySoundW 升级为带 60 秒 空闲租约的原生 WinMM waveOutOpen 应用级独立 PCM 输出流（默认关闭时保持 0 线程、0 句柄、0 内存），搭配 45ms -84 dBFS 亚听觉唤醒导引波与清脆上扬双音，彻底解决 Intel 智音技术（SST）/ 蓝牙 / HDMI 声卡 D3 省电休眠吞掉短音及专注助手（QUNS_BUSY）静默压制提示音导致“时响时不响”的问题；
+    - 统一收口全应用复制与粘贴发声门面——外部复制、面板快捷键、单击列表项、双栏/悬停卡/右键菜单/保险箱/贴纸/取色器所有鼠标复制按钮、顺序粘贴队列以及鼠标拖出条目粘贴（NativeDragOutcome::Dropped）100% 行为一致。
+  - 修复悬浮胶囊在专注助手或最大化办公窗口下被误判全屏而自动隐藏：重写 Windows is_fullscreen_app_active 检测逻辑，剔除易被系统勿扰模式与最大化窗口触发的 QUNS_BUSY，改为仅在 D3D 独占全屏 / 演示模式 或非桌面/非任务栏且非带框标准最大化窗口真实几何完整覆盖所在显示器物理 rcMonitor 时才隐藏边缘胶囊。
+  - 修复窗口盲拖拽锁跨次残留偶发吞掉鼠标点击：在鼠标释放后的移动帧自动重置 WindowInputArbiter 的 last_drag_consumed 状态，并为所有开关卡片、分段胶囊、操作栏按钮与悬停预览浮窗补齐按下护栏与冒泡隔离，确保拖拽窗口或胶囊后的下一次鼠标点击 100% 确定性触发。
+  - Linux Wayland / X11 冷字体 RssFile 文件映射内存自动卸载：在 Linux 工作集回收路径新增 /proc/self/maps 只读非可执行冷资源扫描，对启动时 fontdb 全系统字体发现及着色器/Fontconfig 缓存映射执行页对齐 madvise(..., MADV_DONTNEED)，无需手动清理系统 Page Cache 即可自动归还百兆级冷字体驻留页（#22，感谢 @sxqsfun 反馈）。
+
+  🐛 Bug Fixes & UX Improvements
+  - Zero-DLL Portable Windows Executables (+crt-static): Enabled static Visual C++ CRT linkage for Windows MSVC targets with an automated PE import gate in the release pipeline, eliminating external VCRUNTIME140.dll / VCRUNTIME140_1.dll dependencies so portable builds launch out-of-the-box on locked-down enterprise VDI and cloud desktops (#26, thanks @penghuichou).
+  - Leased Application-Session Windows Audio Cues & 100% Trigger Parity:
+    - Replaced legacy PlaySoundW on Windows with a lazy 60s-leased WinMM waveOutOpen application audio stream (0 threads, 0 handles, and 0 buffers when disabled) and a 45ms -84 dBFS sub-audible codec wakeup pilot ahead of crisp ascending two-tone chimes, eliminating cutoffs caused by Intel Smart Sound Technology (SST) / Bluetooth / HDMI D3 idle sleep and Windows Focus Assist (QUNS_BUSY) notification suppression;
+    - Unified sound-cue dispatch across external copies, panel shortcuts, row clicks, all mouse copy buttons (dual-pane preview, hover card, context menu, vault, stickers, color picker), sequential paste queues, and completed native drag-out drops (NativeDragOutcome::Dropped).
+  - Accurate Windows Fullscreen Capsule Auto-Hide Detection: Removed QUNS_BUSY false positives from is_fullscreen_app_active, hiding the docked capsule only during exclusive D3D fullscreen, presentation mode, or non-desktop/non-taskbar/non-captioned-maximized foreground windows covering the full physical rcMonitor.
+  - Eliminated Stale Blind-Drag Click Latch Swallowing Mouse Clicks: Automatically cleared WindowInputArbiter's post-drag latch on released pointer motion and isolated press propagation across Bento switch cards, segmented tracks, action-dock buttons, and hover-preview popups.
+  - Linux Cold Font RssFile Mapping Eviction via MADV_DONTNEED: Extended trim_glibc_working_set() to scan /proc/self/maps and apply madvise(..., MADV_DONTNEED) across strictly read-only, non-executable system font, Fontconfig, shader-cache, and .blob mappings after startup font discovery and on standby (#22, thanks @sxqsfun).
+  Full Changelog: https://github.com/GXSZone/ClipboardX/compare/v0.8.3...v0.8.4
+ManifestType: locale
+ManifestVersion: 1.28.0
