@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6069
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Features
+  - Shared instructions and rules now display as formatted Markdown on the market card, its sheet, and the usemagpie.ai page.
+  Bug Fixes
+  - On macOS, file watching now tracks only the files you follow instead of all nearby files.
+  Performance
+  Performance: magpie no longer watches every file in its config folder (macOS)
+  magpie watches six of its settings files for changes made elsewhere. On macOS the watcher it used opened every one of the ~120 files in ~/.config/magpie and, each time magpie wrote any of them (it does every few seconds), listed the folder and checked all of them again. The new macOS watcher holds only the six files it follows and checks only those. Measured on an Apple M5 Pro, per write to the config folder, with the cost of the write itself taken out; live numbers from the user's own running magpie (15 h up).
+
+  |                                                 | Before                     | After                   | Change            |
+  | ----------------------------------------------- | -------------------------- | ----------------------- | ----------------- |
+  | Watcher CPU per folder write                    | ~0.70 ms                   | ~0.10 ms                | −86%              |
+  | Watcher memory allocated per folder write       | ~70 KB (636 allocations)   | ~0.7 KB (6 allocations) | −99%              |
+  | Open files held in the config folder (live app) | 124                        | 8                       | −94%              |
+  | Share of all memory allocations (live, 15 h)    | ~1% (1.33 GB of 131.75 GB) | ≈0                      | −1.33 GB per 15 h |
+  | Share of idle CPU samples (live)                | 1.8–2.5%                   | ≈0                      | −~2%              |
+
+  Windows and Linux keep their watcher, which never opened files this way.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6069
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
