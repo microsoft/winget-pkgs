@@ -1,0 +1,51 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.87
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.87
+  The project names what it writes on disk, and Anchors measures it
+  A project writes more than its source: dependencies, builds, caches, worktrees. None of it is versioned, all of it grows, and until now nothing said so before the system warned that the disk was full.
+  The outputs depend on the stack, so Anchors knows none of them by itself. The project names them in a new disk: block, and gives each one a level on a ruler of importance: cache < build < record < work.
+  disk:
+    warn_free: 20GB
+    watch:
+      - name: dependencies
+        paths: ['**/node_modules']
+        level: build
+        regenerate: pnpm install
+        max: 10GB
+    worktrees:
+      paths: ['../wt/*']
+      stale: 3d
+      max_count: 20
+  - anchors load --disk --measure walks the project and its worktrees and saves the measure. anchors load --disk shows the saved measure.
+  - anchors doctor warns about anything past a declared limit, with a command for each place that can go. It never suggests removing a worktree with uncommitted changes, unpushed commits or an open merge, or one that git cannot read.
+  - A project that declares nothing gets an observation from the doctor; the volume's free space is still watched.
+  - anchors guide disk and the anchors.yaml page explain how to declare it. Anchors removes nothing.
+  The block is separate from load: because declaring load: turns the run queue on.
+  Changelog
+  - d3cf0da docs(release): v0.2.87 notes
+  - 4d822b8 feat(disk): the project names what it writes on disk, and Anchors measures it
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.87
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
