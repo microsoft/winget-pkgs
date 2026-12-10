@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: eclipse005.OneAsr
+PackageVersion: 2.1.1
+PackageLocale: en-US
+ShortDescription: Batch-convert audio and video to SRT, ASS, or TXT subtitles locally and offline, with nothing uploaded to the cloud.
+Description: |-
+  OneAsr is a local, offline subtitle generator written in Rust that batch-converts audio and video into SRT, ASS, VTT, or TXT. Nothing leaves your machine and no account is required.
+  The pipeline runs VAD, then ASR with Cohere Transcribe 2.0, Qwen3-ASR, Fluid Speech Pro, or SenseVoice, followed by word-level alignment and smart segmentation. Models with built-in timestamps skip the alignment pass, and progress advances by processed audio seconds.
+  Drop in many media files at once and write the output next to each source or into a configured folder. When you already have a verified transcript, CTC forced alignment produces subtitles without running recognition again.
+  Models are downloaded on first run and everything works offline afterwards. One binary covers both GPU and CPU, and a quantized Cohere build lowers VRAM use without losing accuracy.
+Tags:
+- asr
+- audio-transcription
+- batch
+- offline
+- speech-to-text
+- subtitles
+- transcription
+- video-to-subtitles
+ReleaseNotes: |-
+  # OneAsr 2.1.1 — a quantized Cohere build, and progress that tells the truth
+
+  ## New
+
+  - **Cohere Transcribe 2.0 gains a quantized build**: the 2B card now switches between Standard and Quantized (less VRAM, same accuracy), and Nano is its own card next to it. Model order is now Nano, 2B, Fluid Speech Pro, Qwen3-ASR 0.6B/1.7B, SenseVoiceSmall.
+  - **The progress bar follows the real pipeline**: stages get weight only if this run will actually execute them (built-in-timestamp models no longer reserve time for an alignment pass that never happens), in-stage progress tracks processed audio seconds, and the remaining-time estimate uses the same plan. Cohere segments shorten from 300 s to 180 s for denser progress updates.
+  - **Spring motion throughout**: the sidebar pill, segmented controls and the setup wizard's step dots now run on the same spring physics, with instant response when reduced motion is on.
+
+  ## Fixed
+
+  - **macOS GPU fix**: the FlashAttention plan is resolved once from the adapter's actual capabilities; adapters without a suitable tile now fall back to streaming attention instead of failing shader compilation.
+  - **History entries contain only their own run's outputs**: stale same-name files sitting next to the source (e.g. an old .txt) are no longer swept into a new entry.
+  - **Clean-speech switches are per model card**: toggling one card no longer flips every other card.
+  - **Layout polish**: the status-bar model popover opens upward inside the window, long transcript lines wrap within their row instead of overflowing it, and every page shares one edge-to-edge shell layout at fullscreen.
+Documentations:
+- DocumentLabel: Release notes
+  DocumentUrl: https://github.com/eclipse005/OneAsr/tree/HEAD/docs/release-notes
+ManifestType: locale
+ManifestVersion: 1.28.0
