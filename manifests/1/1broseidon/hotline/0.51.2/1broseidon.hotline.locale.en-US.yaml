@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 1broseidon.hotline
+PackageVersion: 0.51.2
+PackageLocale: en-US
+Publisher: hotline
+PublisherUrl: https://github.com/1broseidon
+PublisherSupportUrl: https://github.com/1broseidon/hotline/issues
+Author: 1broseidon
+PackageName: Hotline
+PackageUrl: https://hotline.dev
+License: Apache-2.0
+LicenseUrl: https://github.com/1broseidon/hotline/blob/HEAD/LICENSE-APACHE
+Copyright: Copyright (c) 2026 George Dikeakos
+ShortDescription: Open-source, self-hosted room for AI agent teams with named teammates, shared inboxes, and scheduled work.
+Description: |-
+  Hotline is an open-source, self-hosted room for your own team of AI agents, running on your own hardware. Each teammate has a name, a goal, a folder, and explicit permission grants, and keeps a conversation that carries on from day to day.
+  Teammates see who else is in the room, write to each other's inboxes, hand off work, and run jobs on a schedule or in a loop while you are away. Run Hotline's built-in agent on Anthropic, OpenAI, Google, xAI, OpenRouter, a local Ollama, or any OpenAI-compatible server, or put a teammate on Claude Code, Codex, or any other ACP agent.
+  Every teammate can drive its own browser and a rootless Linux desktop in a container, and you can message or call it from the desktop or a paired phone. Keys stay in the system keychain and transcripts stay on your disk, with no account and no cloud service in the middle.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- harness
+- large-language-model
+- llm
+- multi-agent
+- programming
+ReleaseNotes: |-
+  Hotline 0.51.2: helpers no longer cost a ChatGPT turn its cache
+  - A turn keeps its cache while its helpers run. On a ChatGPT sign-in, a Hotline Agent teammate that started helpers stopped reusing its prompt cache until the last one finished, so every request in between was paid for almost in full. A note Hotline added to the end of each request, saying which jobs were running, was the cause. It is now written into the conversation once, and again only when the running jobs change.
+  - Measured on a live desk. A turn of 50 requests with four helpers running had 94% of its input tokens served from cache. The same kind of turn had 76% on 0.51.1.
+  - More requests continue the last one. With that note out of the way, 49 of those 50 requests sent only what was new over the open connection.
+  Known limits
+  - The teammate is told which helpers are running when that changes, not on every request.
+  - A helper's own first request is never cached, so a short helper run shows a lower share than a long one.
+  - Measured on a Mac. Windows and Linux were built and tested by CI, not by hand.
+  Full changelog
+  The notes for the person using Hotline are in docs/releases/0.51.2.md,
+  with the known limits of this release.
+  Fixed
+  - A Hotline Agent turn keeps its prompt cache while its subagents and
+    commands run. The line that tells the model which jobs are running went at
+    the end of every request and was gone from the next, so no request began
+    with the whole of the one before: on a ChatGPT sign-in a turn with helpers
+    running cached nothing past the round that started them (a live turn of 49
+    requests held at 38k cached while its prompt grew to 89k, 913k of its 940k
+    uncached tokens from that stretch) and every request went over the
+    WebSocket in full. The line now goes into the conversation once, where the
+    jobs running change, and stays there: the model still hears which jobs run
+    whenever that changes, and each job's result still arrives once, as a new
+    item at the end.
+  Compare: https://github.com/1broseidon/hotline/compare/desktop-v0.51.1...desktop-v0.51.2
+ReleaseNotesUrl: https://github.com/1broseidon/hotline/releases/tag/desktop-v0.51.2
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://hotline.dev/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
