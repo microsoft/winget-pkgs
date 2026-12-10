@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6143
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Changes
+  - gateway: DeepSeek's file walk hashes each picture once and checks none again
+  Performance
+  Performance: pictures sent to DeepSeek are hashed once and not copied
+  On DeepSeek's own API, magpie uploads each picture once and sends its file id instead, which needs a hash of every picture on every request. It hashed each picture twice per request, copied it each time to do so, and re-checked and copied the picture's JSON while reading its settings. Now each picture is hashed once, in place, and its JSON isn't checked again. The same file ids go out as before.
+
+  | Measure                                                                                                                                           | Before  | After   | Change       |
+  | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------- | ------------ |
+  | Matching 8 pictures (~20 MB) to DeepSeek files, Chat request (Apple M5 Pro, macOS)                                                                | 136 ms  | 38 ms   | ~3.6× faster |
+  | Same, Responses request (Apple M5 Pro, macOS)                                                                                                     | 119 ms  | 39 ms   | ~3× faster   |
+  | Memory allocated for it                                                                                                                           | 121 MB  | 40 MB   | −67%         |
+  | magpie's CPU for 10 requests with 3 pictures each (sandbox holding a scrubbed copy of a real provider setup, Apple M4 Pro, macOS; mean of 8 runs) | 1145 ms | 1054 ms | −7.9%        |
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6143
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
