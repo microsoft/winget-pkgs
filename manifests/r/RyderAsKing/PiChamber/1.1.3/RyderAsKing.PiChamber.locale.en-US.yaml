@@ -1,0 +1,40 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: RyderAsKing.PiChamber
+PackageVersion: 1.1.3
+PackageLocale: en-US
+Publisher: PiChamber
+PublisherUrl: https://pichamber.ryder.pro
+PublisherSupportUrl: https://github.com/RyderAsKing/PiChamber/issues
+PackageName: PiChamber
+PackageUrl: https://pichamber.ryder.pro
+License: MIT
+LicenseUrl: https://github.com/RyderAsKing/PiChamber/blob/HEAD/LICENSE
+Copyright: © 2026 PiChamber
+ShortDescription: Open-source GUI and workspace for Pi Coding Agent on desktop, browser, and phone.
+Description: |-
+  PiChamber is an open-source GUI and workspace for Pi Coding Agent. Run Pi from a desktop app or browser, then connect trusted devices to the same server.
+  Create, resume, fork, archive, and delete Pi sessions; watch reasoning, tools, and token usage as they arrive; use Pi providers, extensions, skills, prompts, AGENTS.md, and project trust; and pair a desktop, browser, or mobile device with one PiChamber server.
+  PiChamber runs the same Pi daemon through the Pi SDK, so extensions, skills, prompts, and credentials stay on your machine and carry over unchanged.
+Tags:
+- ai
+- coding-agent
+- developer-tools
+- electron
+- pi-agent
+ReleaseNotes: |-
+  [1.1.3] - 2026-12-11
+  An option to show every agent response of a turn, background subagent runs that outlive idle unloading, llama.cpp models, and Pi 1.9.0, plus Pi packages in Docker, sessions that open after a container restart, and a focused composer in new sessions. Includes everything from 1.1.3-rc.1 and 1.1.3-rc.2.
+  - A Settings option shows every agent response of a turn (#314). Chat settings gain Show all agent responses under Message options. Off, the default, a turn shows only its final reply outside the activity list, as before. On, the agent's mid-turn responses also show above the final reply, in order and in a quieter color, and stay in the activity list between the tool calls they explain. On long turns, earlier responses load on request.
+  - Background subagent runs outlive five idle minutes (#319, #320). A session whose agent started a background run and ended its turn, such as an async run or a workflow from pi-subagents, was unloaded after five idle minutes like any idle session. That stopped the run, or, for a run that kept going on its own, left its result with no session to come back to, so it never reached the chat. An extension can now tell PiChamber that it still has work for a session, through the session liveness registry that pi-web defines, and the session stays loaded until that work is done. pi-subagents already uses that registry, so it needs no update. Deleting a session, a settings change that reloads sessions, and stopping PiChamber still end the work as before. Extension authors: see Work that outlives a turn in the extensions guide.
+  - llama.cpp models show up in PiChamber (#323). Pi's built-in llama.cpp extension, which the Pi CLI always loads, now loads in PiChamber too. A llama.cpp server saved with /login llama.cpp in Pi, or set through LLAMA_BASE_URL, lists its models in the model picker once Refresh model catalog in Providers settings has reached the server, as in pi --list-models. Settings → Extensions & Plugins lists it with the other built-ins, where it can be turned off. Nothing changes for models in models.json.
+  - Pi 1.9.0 (#330). PiChamber runs on Pi 1.9.0 (was 1.7.0). From 1.8.0 and 1.9.0: Google AI Ultra plan sign-in, MCP's stateless 2026-07-28 revision, a shorter codemode tool description with api() lookups, llama.cpp models found through LLAMA_BASE_URL alone, two messages sent to an idle session at once queue instead of the second failing, more provider errors retried, and security updates to cross-spawn and minimatch. Custom models.json entries with "api": "openrouter-images" for chat-completions image models must switch to openrouter-chat-images.
+  - Pi packages install in Docker (#325). The Docker image had no npm, so every Install, Update or Remove in Extensions & Plugins failed, and the toast blamed the server's network. The image now ships Node and npm, so node, npm and npx also work in its terminal and in the agent's shell commands. A server missing npm or git now says that Pi could not find the command it needs, instead of pointing at the network. A copied or mounted agent folder whose settings list packages that are not installed now installs them when its first session opens.
+  - Sessions open after a container restart (#318, #326). After a Docker container restarted, a session could answer 409 SESSION_IN_USE on every open until its lease file was deleted by hand: the new daemon often got the old daemon's process id, so the old lease looked held. Leases and locks now record when their process started, and one whose process id now belongs to another process is reclaimed when its session next opens.
+  - The server starts after a restart that reused a process id (#327, #328). The same check now covers the daemon's state and lock files and update jobs. A daemon record whose process id now belongs to another process no longer answers DAEMON_UNAVAILABLE or makes each start wait out the lock, and an update whose worker is gone is marked failed instead of staying on installing for 30 minutes. On macOS, process start times are read from ps.
+  - The composer is focused when a new session opens (#329). New session opened the draft with the composer unfocused, so you had to click it before typing. The composer now takes focus when the draft opens, also when you press New session while already on a draft.
+  - Update notes show only newer releases (#317). Updating from 1.1.2-rc.3 to 1.1.2 showed an old 1.1.2 entry from before 0.1.0 next to the current one. That history now lives in docs/legacy-changelog.md, so the update dialog lists only the releases you are getting.
+ReleaseNotesUrl: https://github.com/RyderAsKing/PiChamber/releases/tag/v1.1.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
