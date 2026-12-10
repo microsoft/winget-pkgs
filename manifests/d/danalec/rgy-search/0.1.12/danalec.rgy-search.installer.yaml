@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# SPDX-License-Identifier: Apache-2.0
+# The Windows installer is the MSI: a per-machine package that installs
+# searchd as a Windows service, built by `packaging/msi/build-msi.ps1` from
+# the x86_64-windows archive the CI already smoke-tested. It is the proper
+# installer of the product, and the one that makes the daemon a service;
+# the zip stays in the release for the one-line installer and for Scoop.
+#
+# `scripts/publish-release.ps1` rewrites the version, the URL and the
+# digest below from the MSI in .dist/ on publish day. The digest here is a
+# placeholder: the MSI of the release this manifest names is not published
+# yet, and a manifest that names one release and pins another's digest
+# installs nothing.
+#
+# The service's opt-out, and the account whose files it indexes, are the
+# MSI's own properties; winget passes them through `--custom`:
+#
+#   winget install danalec.rgy-search --custom "STARTDAEMON=0"
+#   winget install danalec.rgy-search --custom "RGY_USER=alice"
+#
+# Windows Installer finds upgrades by the package's UpgradeCode, so the
+# behaviour is `install`: the new MSI removes the old one itself.
+#
+# One installer per architecture, and each is the MSI of that platform:
+# `rgy-<version>-x86_64.msi` and `rgy-<version>-aarch64.msi`, both built by
+# `packaging/msi/build-msi.ps1` (`-Platform x64`, the default, and
+# `-Platform arm64`). They are two packages of two platforms, with two
+# UpgradeCodes, so neither upgrades the other. The x86_64 one carries all
+# three builds and installs the one the machine runs; the arm64 one has
+# the one build there is. The publisher rewrites each entry from its own
+# file: a line is the entry's whose `Architecture:` line precedes it.
+#
+# Until then each entry's digest is a placeholder, and the two are NOT the
+# same placeholder: all zeros for x86_64, all F for arm64. winget's
+# validator warns when two installers share a digest, and answers a warning
+# with a code the publisher refuses (measured 2026-11-28: equal placeholders
+# -> "succeeded with warnings" and a non-zero code; distinct -> "succeeded"
+# and 0). Two MSIs of two platforms never share a digest once they are real.
+PackageIdentifier: danalec.rgy-search
+PackageVersion: 0.1.12
+MinimumOSVersion: 10.0.17763.0
+InstallerType: wix
+Scope: machine
+InstallModes:
+  - silent
+  - interactive
+UpgradeBehavior: install
+ElevationRequirement: elevationRequired
+Commands:
+  - searchctl
+  - rgy
+  - searchd
+  - rgxy
+  - rgy-autostart
+ReleaseDate: 2026-12-08
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/danalec/rgy/releases/download/rgy-v0.1.12/rgy-0.1.12-x86_64.msi
+    InstallerSha256: 7CCEE8E1CA9F8F1FAF343512D4B3EC5071ED19E47D7F29DD647F5B0EFDA6867A
+    AppsAndFeaturesEntries:
+      - UpgradeCode: '{B6F1A2C4-7D3E-4A19-9C58-2E0B6D4F8A31}'
+  - Architecture: arm64
+    InstallerUrl: https://github.com/danalec/rgy/releases/download/rgy-v0.1.12/rgy-0.1.12-aarch64.msi
+    InstallerSha256: 915B4C9C118D2D00ADC4AD86BB5A4164E3B557A1DE2D57C3EC40F2FD68CEE537
+    AppsAndFeaturesEntries:
+      - UpgradeCode: '{1D5CC88E-33BE-40A3-B5C1-92144B7EE0A6}'
+ManifestType: installer
+ManifestVersion: 1.28.0
