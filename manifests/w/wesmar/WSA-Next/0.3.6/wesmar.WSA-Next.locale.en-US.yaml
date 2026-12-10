@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.3.5
+PackageVersion: 0.3.6
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,9 +43,12 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - Refresh Google Play check tells you what Google answered - issues #148 and #136, reported by @rbmagalhaes2 and @muhammadazra-ind: Play services check in with Google on their own only every 6.5 days, and a registration reaches the device only at a check-in, so a registered ID could stay refused for days. Android > Google Play > Refresh Google Play check now has them check in at once and then reads Google's answer for the device ID. The Google Play row in the window shows until when Google allows the ID: about a day for an ID nobody registered, about 75 days after a registration. When the end is less than a week away the row asks you to register, and when Google does not allow the ID at all WSA-Next says so and offers the registration again. WSA-Next.exe refresh-google-play exits with 1 then.
-  - Hago starts on PCs with 16 or more threads - issue #146, reported by @dragonnnn8: Android told apps about every thread of the PC, and Hago's thread pool does not take more than 15. Apps now see at most 8 processors, what a phone has. They still run on all of them, only their own sizing sees 8.
-  - Smoother camera in the key mapper - issues #143 and #145, reported by @rbmagalhaes2 and @Lucifer4466: after a fast turn the camera kept turning for a moment after the mouse stopped. At most one drag's worth of motion now waits for the look finger, the finger is put back at its start in the same frame and goes further before it has to, and the first move after a pause goes to Android at once.
+  - MOBA controls in the key mapper - issue #148, asked for by @rbmagalhaes2: + MOBA makes the right mouse button walk your hero to the cursor. Hold it and the hero follows the cursor, click and the hero walks to where you clicked. A hero figure shows up in the editor: drag it onto your hero, and scroll over it if a click walks too short or too far. + Skill goes on a skill button: its key aims from the hero towards the cursor and casts when you let go, the green dot sets how far the skill reaches. Want the right button to attack too? Put a normal button on the right mouse button over the attack button. WASD still works and takes over while you hold it. Made with Honor of Kings, Wild Rift and Mobile Legends in mind.
+  - The key mapper no longer eats a CPU core - on some PCs Windows' compositor clock failed at once (for example with the screen off), and holding a key sent frames back to back. Frames now follow the desktop's refresh then. A finger that goes down also gets a whole frame before it moves, so quick skill presses land where they should.
+  - WePlay starts - issue #147, reported by @dragonnnn8: its anti-fraud library calls a function of Android's x86_64 native bridge from ARM code and crashed about 2 s after start. The translator now answers that call on the x86_64 side.
+  - The network no longer drops after a while - Microsoft's device host (wsldevicehost.dll), which runs both Android's network card and its shared folders, ended itself on a shared-folder request it could not read, and Android's network went with it until WSA restarted. It now goes on, as the code it comes from does.
+  - Bluetooth scanning no longer times out - when Android stopped a Bluetooth scan while lots of devices were advertising, the stop could wait behind a report, and Android's Bluetooth restarted after a 10 s timeout. Packets for Android now go out through one writer, nothing waits for Android to read, and old advertising reports are dropped when Android falls behind.
+  - Bluetooth comes back on after an update - every restart of WSA-Next (an update, say) left Bluetooth off in Android until it was turned on by hand. Bluetooth you had on comes back on by itself; Bluetooth you turned off stays off.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
