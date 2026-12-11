@@ -1,0 +1,52 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wesmar.WSA-Next
+PackageVersion: 0.3.9
+PackageLocale: en-US
+Publisher: Marek Wesolowski - wesmar
+PublisherUrl: https://kvc.pl/
+PublisherSupportUrl: https://github.com/wesmar/wsa-next/issues
+Author: Marek Wesołowski
+PackageName: WSA-Next
+PackageUrl: https://kvc.pl/wsa-next
+License: MIT
+LicenseUrl: https://github.com/wesmar/wsa-next/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026 Marek Wesołowski (wesmar)
+ShortDescription: Android 15 for the Windows Subsystem for Android on Windows 11, built from AOSP with Google Play.
+Description: |-
+  Android 15 for the Windows Subsystem for Android 2407 host, built from AOSP source (android-15.0.0_r36, build BP1A.250505.005.D1).
+
+  Microsoft ended WSA with Android 13 (2407.40000.4.0). The Windows side of WSA (WsaClient, WsaService, the Hyper-V VM, the kernel and the vendor partition with the Windows HALs) still works on current Windows 11, so the Android side can move on by itself. WSA-Next replaces only the Android system, system_ext and product images and keeps everything else from Microsoft.
+
+  What works, tested on a clean install with the stock WSA 2407 kernel, the stock vendor partition and SELinux enforcing:
+  - Android apps as Windows windows (open, move, resize, close)
+  - Launching apps from Windows, Start menu shortcuts after install
+  - APK install with Windows package verification
+  - ARM apps: 32-bit through Intel Houdini, 64-bit through Houdini or Google's ndk_translation in the Google Play variant
+  - Google Play variant: Play services, Play Store, Chrome and Google WebView, kept current by Google Play
+  - App data backup to the Google account
+  - Notifications as Windows toasts, clipboard from Windows to Android
+  - Windows user folder in Android (/sdcard/Windows, virtiofs)
+  - Network: Ethernet with the host's Wi-Fi, metered and roaming state
+  - GPU: OpenGL ES 3.0, Vulkan 1.1, hardware video decoding for H.264, HEVC, VP9 and AV1
+  - Audio output and input, crash reports and ANR traces in WSA's Windows diagnostics folder
+  - Bluetooth (in progress): the PC's adapter with LE scanning, GATT and pairing through Windows
+  - Fingerprint: Windows Hello (fingerprint, face or PIN) as Android's fingerprint sensor
+  - SIM, SMS and MMS (in testing): a PC with a mobile broadband modem gives Android its SIM, network, SMS and MMS
+  - Root for apps: uid 0 confirmed on Windows with Windows Hello for every request, without Magisk
+Tags:
+- android
+- android-apps
+- google-play
+- play-store
+- windows-subsystem-for-android
+- wsa
+ReleaseNotes: |-
+  - NFC reader for Android - discussion #115, asked for by @xrh0905. The background host plays the NFC controller (NCI 2.0) on top of the PC's PC/SC reader, and a new NFC HAL in Android talks to it. Android's own NFC service runs on it unchanged. Type 2 tags with NDEF and ISO-DEP cards (Type 4 NDEF too) work; MIFARE Classic, ISO 15693 and FeliCa don't. A modem's SIM and Windows Hello's virtual smart cards are never shared. Turning it on shows what apps can then read, in all 20 languages. WSA-Next.exe nfc --list-readers lists the readers, nfc reader "name" picks one by hand.
+  - USB devices in Android - PRs #157 and #158 by @sdy623. The device goes across as USB/IP straight over a Hyper-V socket into the Android kernel's VHCI driver. A USB serial adapter keeps its Windows driver, and Android sees a standard CDC-ACM device with the same VID:PID. Android's Settings don't list USB devices, only apps see them: in Serial USB Terminal, for one, open USB Devices, pick the CDC driver in the device's menu, then Connect and allow USB access. A FIDO key goes across with only its FIDO part. A device on Windows' WinUSB driver goes across with its real descriptors. For a vendor-specific device the window can switch Windows to its own WinUSB driver, if Windows offers it, and put the original driver back later; WSA-Next never installs a driver. Keyboards, mice, hubs, storage and network adapters are never shared, and nothing connects again by itself. WSA-Next.exe usb --list and usb --attach <id> do the same from the command line. Tested with a CH341A serial adapter: Android sees it, and after Disconnect its COM port works in Windows again right away.
+  - A hardened kernel - PR #84 by @maartix1, plus three more defaults: kernel stack offset randomization, hardened and randomized slab freelists, and unprivileged BPF off. The kernel also brings the two USB/IP modules, built in one go with it and with KernelSU-Next's module, and checked as one set before they go into the image.
+  - The ARM64 preview catches up - it gets all of the above, and also 0.3.8's Unity 6 fix (MONOPOLY GO and other Unity 6 games draw again) and the KernelSU-Next fix for restarts while Android starts.
+ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
