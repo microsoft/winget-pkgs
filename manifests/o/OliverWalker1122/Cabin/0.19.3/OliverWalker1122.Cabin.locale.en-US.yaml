@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: OliverWalker1122.Cabin
-PackageVersion: 0.19.2
+PackageVersion: 0.19.3
 PackageLocale: en-US
 Publisher: Cabin Contributors
 PublisherUrl: https://github.com/OliverWalker1122
@@ -27,13 +27,19 @@ Tags:
 - proxy
 - web-automation
 ReleaseNotes: |-
+  Changed
+  - Coordinate AI concurrency internally through active CDP sessions and profile lifecycle operations. Remove user-facing leases and mandatory manual handoff checkpoints; disconnecting a CDP client returns the profile to idle without closing its browser.
+  - Refresh the English and Chinese READMEs with concise AI Agent setup instructions, profile-specific CDP endpoints for parallel work, and clearer client configuration and platform verification limits.
   Fixed
-  - Explicitly ad-hoc sign macOS ARM64 applications and native modules instead of silently skipping code signing. Keep Hardened Runtime with the Electron JIT and library-loading entitlements required by ad-hoc builds.
-  - Verify strict signature integrity, embedded entitlements and version in the application, extracted ZIP and mounted DMG before uploading macOS artifacts. Recovery also requires this verification, so older unsigned artifacts cannot pass the new macOS release gate.
-  macOS installation
-  - Replace the previous application in Applications with the new Cabin.app. These packages are ad-hoc signed, not Apple-notarized; if macOS blocks an unverified developer, use System Settings → Privacy & Security → Open Anyway for the trusted GitHub download, as described in Apple's instructions.
-  - Package verification runs on the existing build host. No additional native GUI test runner is required, and no M3/Tahoe runtime acceptance is claimed.
-ReleaseNotesUrl: https://github.com/OliverWalker1122/Cabin/releases/tag/v0.19.2
+  - Atomically reserve profiles during CDP connection establishment and reject conflicting clients with PROFILE_BUSY. Preserve an occupied default CDP slot when another profile starts, and exclude profiles with pending lifecycle operations or unhealthy bound proxies from idle discovery.
+  - Reject stopping an occupied profile unless force: true is explicitly requested, and report automation failures consistently through REST/MCP/CDP responses and application audit logs.
+  - Disable usage statistics and CrUX collection in generated Chrome DevTools MCP configurations.
+  - Restore live test and coverage badges while preventing stale workflow results from overwriting them. Treat missing results, cancelled tests and missing badge artifacts explicitly rather than reporting success.
+  - Update desktop, MCP client and governance regression coverage for automatic occupancy and connection cleanup.
+  Compatibility
+  - Legacy leaseOwner, leaseTtlSeconds and forceLease request arguments are no longer accepted. Clients should use idle discovery and active CDP sessions; stop_profile supports force: true when deliberate termination is required.
+  - macOS packages remain ad-hoc signed and are not Apple-notarized. Release checks verify ARM64 architecture, signatures and distributable integrity; native M3/Tahoe GUI acceptance is not claimed.
+ReleaseNotesUrl: https://github.com/OliverWalker1122/Cabin/releases/tag/v0.19.3
 Documentations:
 - DocumentLabel: Product scope
   DocumentUrl: https://github.com/OliverWalker1122/Cabin/blob/HEAD/docs/product.md

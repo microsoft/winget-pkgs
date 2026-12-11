@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: OliverWalker1122.Cabin
-PackageVersion: 0.19.2
+PackageVersion: 0.19.3
 PackageLocale: zh-CN
 ShortDescription: 开源、本地优先的浏览器，为每个账号隔离浏览器环境并支持 AI 辅助工作流
 Description: |-
@@ -21,10 +21,13 @@ Tags:
 - 自动化
 ReleaseNotes: |-
   中文说明
-  - 修复 macOS 打包时完全跳过代码签名的问题，显式使用 ad-hoc 签名，并保留 Electron 运行所需的 JIT 与动态库权限。
-  - 发布前检查应用本体、ZIP 解包内容及 DMG 挂载内容的签名完整性、权限和版本；补发也要求通过该检查，避免再次发布未签名的旧包。
-  - 将新版 Cabin.app 拖入“应用程序”并替换旧版。本版本有 ad-hoc 签名，未经过 Apple 公证；若提示无法验证开发者，可按 Apple 指引在“系统设置 → 隐私与安全 → 仍要打开”中允许可信来源的应用。
-  - 校验在现有构建机执行，不额外申请 GUI 测试机，也不宣称已在 M3/Tahoe 上完成运行验收。
+  - AI 并发协调改由 CDP 会话和环境生命周期内部管理，移除用户可见的租约与强制人工交接步骤；断开 CDP 后环境恢复空闲，浏览器可以继续运行。
+  - CDP 连接建立期间原子占用环境，冲突返回 PROFILE_BUSY；保护已占用的默认槽，并从空闲列表排除启动、关闭中及代理异常的环境。
+  - 停止仍有活跃会话的环境需显式传入 force: true；完善 REST、MCP、CDP 的错误返回与应用审计日志。
+  - DevTools MCP 接入配置默认关闭使用统计和 CrUX 查询；更新双语接入指南、并发端点示例及桌面/MCP 回归测试。
+  - 恢复实时测试与覆盖率徽章，阻止旧流水线覆盖新结果，明确标记无结果、测试取消及产物缺失。
+  - 兼容性提示：不再接受旧 leaseOwner、leaseTtlSeconds、forceLease 请求参数，客户端请改用空闲环境查询和 CDP 会话占用机制。
+  - macOS 继续采用 ad-hoc 签名，未经过 Apple 公证；发布检查覆盖 ARM64、签名与安装包完整性，不宣称已完成 M3/Tahoe 实机 GUI 验收。
 Documentations:
 - DocumentLabel: 产品定位
   DocumentUrl: https://github.com/OliverWalker1122/Cabin/blob/HEAD/docs/product_zh.md
