@@ -31,11 +31,11 @@ Tags:
 - 高刷新率
 ReleaseNotes: |-
   📋 中文更新说明
-  - [优化 · protocol] KRP 协议新增远控主机检查与触发自更新 RPC（check_remote_self_update / trigger_remote_self_update）、RemoteSelfUpdateStatus 状态推送与 HostUpdatingHandoff 预重启交接事件；升级前签发 15 秒一次性 handoff_token 并以 AEAD 加密落盘 handoff_resume.json，控制器携带 KRP_HELLO_FLAG_HANDOFF_RESUME 重连即可免密直通并恢复显示器、画质与光标设置。
-  - [修复 · ui] 修复控制端断网重连或主机重启瞬间因 CrispFrameRenderer.dispose 清零画布尺寸导致的黑屏闪断，保留末帧画面与音频状态，并在 15 秒更新窗口内以顶部非阻塞提示栏替代全屏重连遮罩，同时将首阶段重连退避收紧至 80ms → 150ms → 250ms；桌面与移动端控制中心新增会话内检查/触发被控端更新入口及 ui_hot 防误刷新保护。
-  - [优化 · net] 缩短被控端 --ota-relaunch --handoff 热切重启离线时间：移除冗余 650ms 固定休眠与 krp_port:0 → 17582 云信令二次重连，启动阶段早于 WebView2/WKWebView 初始化优先绑定 17582 与 /v1/signal 并旁路初始 STUN 阻塞，退出前先广播交接事件并关闭旧监听套接字。
-  - [修复 · ota] 修复多项 OTA 更新边界问题：后台静默预拉取不再提前覆写运行中 UI 版本号；代理返回 5xx 时自动回退直连；并行分片中止时等待文件句柄关闭避免 Windows 删除占用；清理 updates 残留文件；Tier 2 安全/签名/哈希校验失败严禁降级 Tier 3；Windows 补充真实 request_h264_keyframe()、移除单实例清理中的 taskkill /T 误杀风险并优化 hooks.nsh；同时修复新版 Rust Clippy (-D warnings) 在客户端单测中的 needless_bool 告警并增强流水线网络容错。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0072
+  - [优化 · desktop] 新增「无线副屏」扩展显示模式（严格仅限 Windows / macOS / Linux 桌面主机）：首页头栏与设备操作栏提供一键入口，可按本机分辨率或常见档位创建虚拟扩展屏并自动接入触控模式、断开后自动回收；同步增强 macOS CGVirtualDisplay 就绪探测、Windows MttVDD/Parsec/SudoVDA/IddSampleDriver 识别与引导、以及 Linux X11 按 target_id 单独卸载。
+  - [修复 · mobile] 全面修复移动端横屏体验、系统栏自动隐藏与九宫格输入法方向错位：Android 与 iOS 接入原生横竖屏旋转（使系统键盘与九宫格输入法真正随界面横屏展开），进入舞台自动沉浸式隐藏状态栏与 Home 指示条、手势边缘可唤出；横屏底部条改造为右侧可折叠半透明竖向胶囊栏（兼容桌面 4 键与安卓 5 键），修复安全区重映射、单行顶部 HUD 与低高度横屏键盘遮挡。
+  - [优化 · transfer] 新增本地↔远端直接文件复制粘贴与远控舞台文件/目录拖放：支持桌面原生拖放事件与 Web 拖放回退，自动递归展开文件夹并保留子目录层级（Android 拖入 APK 弹出安装或存入下载目录选择）；扩展 KRP v1 剪贴板协议支持跨平台（macOS NSPasteboard / Windows CF_HDROP / Linux wl-paste & xclip）文件剪贴板双向同步、回声抑制，以及按粘贴键自动上传暂存或 ⇐100MB 远端复制文件自动回传本机。
+  - [优化 · cursor] 新增「隐藏远程桌面鼠标」开关（SetHostCursorHidden RPC），隐藏被控端物理显示器鼠标轨迹的同时保持控制端虚拟鼠标形状与位置同步可见；覆盖 macOS CGS 后台隐匿与配对清理、Windows 系统光标替换+多级崩溃看门狗与锁文件恢复、以及 Linux XFixes 独立连接句柄，在会话断开或应用退出时自动恢复。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0074
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
