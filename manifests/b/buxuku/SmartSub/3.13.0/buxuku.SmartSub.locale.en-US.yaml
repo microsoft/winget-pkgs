@@ -1,0 +1,76 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: buxuku.SmartSub
+PackageVersion: 3.13.0
+PackageLocale: en-US
+Publisher: buxuku
+PublisherUrl: https://blog.linxiaodong.com/
+PublisherSupportUrl: https://github.com/buxuku/SmartSub/issues
+Author: Lin Xiaodong
+PackageName: SmartSub
+PackageUrl: https://github.com/buxuku/SmartSub
+License: MIT
+LicenseUrl: https://github.com/buxuku/SmartSub/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Lin Xiaodong
+ShortDescription: A powerful desktop application for batch generating subtitles for videos and translating them into other languages.
+Description: |-
+  Video Subtitle Master is a powerful desktop application for batch generating subtitles for videos and translating them into other languages. This project is an enhanced version of the open-source VideoSubtitleGenerator, redesigned as a user-friendly client tool.
+  This application retains all the features of the original VideoSubtitleGenerator command-line tool, with the following enhancements:
+  - Graphical user interface for easier operation
+  - Source and target language subtitle files are saved in the same directory as the video for convenient subtitle attachment during playback
+  - Batch processing of video/audio/subtitle files
+  - Support for generating subtitles from video or audio files
+  - Ability to translate generated or imported subtitles
+  - Multiple translation services supported:
+    - Volcano Engine Translation
+    - Baidu Translation
+    - DeepLX Translation (Note: Batch translation may be rate-limited)
+    - Local Ollama model translation
+    - Support for OpenAI-style API translations (e.g., deepseek, azure)
+  - Customizable subtitle file naming for compatibility with various media players
+  - Flexible translated subtitle content: choose between pure translation or original + translated subtitles
+  - Integrated whisper.cpp with optimization for Apple Silicon, offering faster generation speeds
+  - Built-in fluent-ffmpeg, eliminating the need for separate ffmpeg installation
+  - Support for running locally installed whisper command
+  - Option to choose model download source (domestic mirror or official source)
+  - Customizable number of concurrent tasks
+Tags:
+- audio
+- caption
+- subtitle
+- translate
+- translation
+- video
+ReleaseNotes: |-
+  v3.13.0 Linux 硬件加速合成，接入 Scribe v3，删除任务即刻释放空间
+  feat
+  - Linux 硬字幕合成支持 NVIDIA NVENC 硬件编码：自动使用系统中已安装且支持 NVENC 的 FFmpeg，找不到时保持原有行为 (#611)
+    Hard subtitle composing on Linux now supports NVIDIA NVENC hardware encoding by automatically using an installed system FFmpeg with NVENC support, falling back to the previous behavior when none is found (#611)
+  - ElevenLabs 云端听写新增 Scribe v3 模型，并设为新配置的默认模型；已有配置保持不变 (感谢 @senzyo #602)
+    Add the ElevenLabs Scribe v3 model to cloud transcription as the default for new configurations; existing configurations are kept as they are (thanks @senzyo #602)
+  - 删除任务时立即清理它产生的全部数据：临时文件、校对草稿与质量审阅、中间字幕，以及自动化为它保留的回执和默认输出，磁盘空间不必等到下次启动才释放
+    Deleting a task now immediately cleans up everything it produced, including temporary files, proofreading drafts and quality reviews, intermediate subtitles, and the receipts and default outputs kept by automation, so disk space no longer waits until the next launch to be freed
+  perf
+  - AI 精修的文本校正和校对页「全文 AI 优化」按服务商配置的批次并发数并行处理，不再逐批串行，长字幕精修更快
+    AI text correction in subtitle refinement and "Optimize all with AI" on the proofreading page now run at the provider's configured batch concurrency instead of one batch at a time, making long subtitles much faster to refine
+  fix
+  - 修复 Windows 上视频或下载目录直接位于盘符根目录（如 F:\）时，导出字幕、下载、诊断包导出和打开文件夹报 EPERM 错误的问题 (#590)
+    Fix EPERM errors on Windows when exporting subtitles, downloading, exporting diagnostics, or opening folders directly in a drive root such as F:\ (#590)
+  - 修复下载角色分离模型时总在最后一步提示文件不完整的问题 (#600) (感谢 @Kurisu0306 #601)
+    Fix the speaker diarization model download always failing at the last step with an incomplete files error (#600) (thanks @Kurisu0306 #601)
+  - 内置 Gemini 默认模型已被 Google 下线，新配置改用 gemini-3.6-flash，仍在使用旧默认模型的配置会自动迁移 (感谢 @pcbeingused33 #610)
+    The built-in Gemini default model has been retired by Google; new configurations use gemini-3.6-flash, and configurations still on the old default are migrated automatically (thanks @pcbeingused33 #610)
+  - 修复 DeepSeek V4 模型关闭「思考模式」后仍在思考的问题 (#578) (感谢 @chengzuopeng #609)
+    Fix DeepSeek V4 models still thinking after "Thinking mode" is turned off (#578) (thanks @chengzuopeng #609)
+  - 修复「测试翻译」和校对页 AI 操作（优化、缩短、重翻）未使用已保存的自定义参数，导致部分模型报错的问题 (#605) (感谢 @HappyQuQu #608)
+    Fix "Test translation" and proofreading AI actions (optimize, shorten, retranslate) ignoring saved custom parameters, which caused errors with some models (#605) (thanks @HappyQuQu #608)
+  - 校对页拆分字幕时，拆分点默认定位到当前播放位置 (#576) (感谢 @chengzuopeng #603)
+    When splitting a subtitle on the proofreading page, the split point now defaults to the current playback position (#576) (thanks @chengzuopeng #603)
+  - 工具箱「字幕时间同步」不再丢失 WebVTT 和 ASS/SSA 字幕的样式、位置等格式 (感谢 @chengzuopeng #606)
+    The toolbox "Subtitle time sync" no longer loses styles, positioning, and other formatting in WebVTT and ASS/SSA subtitles (thanks @chengzuopeng #606)
+  - 修复「字幕时间同步」向前平移超过开头时残留极短的幽灵字幕：完全移到 0 之前的字幕会被移除，跨越 0 的字幕会被正确截断 (感谢 @chengzuopeng #607)
+    Fix "Subtitle time sync" leaving tiny ghost subtitles when shifting cues before the start: cues moved entirely before zero are removed, and cues crossing zero are clipped correctly (thanks @chengzuopeng #607)
+ReleaseNotesUrl: https://github.com/buxuku/SmartSub/releases/tag/v3.13.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

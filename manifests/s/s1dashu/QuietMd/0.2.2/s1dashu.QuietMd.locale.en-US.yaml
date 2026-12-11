@@ -19,5 +19,72 @@ Tags:
 Documentations:
 - DocumentLabel: Document format
   DocumentUrl: https://github.com/s1dashu/quiet-md/blob/HEAD/docs/FORMAT.md
+ReleaseNotes: |-
+  This version brings Vim mode, pinyin search, justified text and first-line indent, a sort of its own for each folder, full keyboard control and the return of Mermaid diagrams. Quiet now uses almost no CPU while idle, and Markdown files and Obsidian vaults are kept far more faithfully.
+
+  - Almost no CPU at rest (#497): folders and documents are no longer scanned every few seconds; the system tells Quiet what changed (FSEvents on macOS, ReadDirectoryChangesW on Windows). The caret stops blinking 10 seconds after you stop typing, and doesn't blink in a window in the background. Countdowns, reminders and picture cleanup run only when needed, and on Windows nothing is redrawn at the display's refresh rate while nothing changes. Linux and network or removable drives keep checking on a timer.
+  - Sync across devices (beta): sign in with Google and turn on a folder's switch in Settings › Sync, and it stays in step across your computers; an edit shows up on the other one in about 4.5 seconds. A first upload or download goes in batches with progress and picks up where it stopped. When two devices change the same paragraph, Quiet keeps a conflict record instead of a copy: Keep this device’s, Use the other device’s or Keep both, and the device whose paragraph was replaced is told and can Restore mine. The cloud keeps version history you can restore from; recently removed folders, export and deleting your account are in Settings › Sync. A file name Windows can't write stays on the device that has it and is listed, without stopping the folder. During the beta each account has 2 GB in the cloud, and a single file can be up to 1 GB. The web app is at app.quiet.md, and the iOS app is in public beta on TestFlight: https://testflight.apple.com/join/ewgHUFfT .
+  - Settings, re-sorted: Sync gathers where each folder is kept, its state and your account; Editing (typing, New, quick notes, versions kept) and Network & Privacy (web images, the update check, usage statistics) are pages of their own.
+  - Writing and editing:
+    - Vim mode (contributed in #286): turn it on in Settings › General › Editing, or toggle it any time with ⌘⇧J (Ctrl+Shift+J on Windows and Linux). Normal, Insert and Visual modes, the usual motions, operators, text objects, counts, . and Flash jumps; one command is one undo step;
+    - justified text: body paragraphs can be justified (the block menu's Indent and Align, or the floating toolbar's align menu), evening out the gaps in Chinese and English alike, and exports keep it;
+    - first-line indent: the document menu's Indent All Paragraphs gives every body paragraph two full-width spaces at once, the same in Markdown, reading mode and exports;
+    - a link can point to a heading in the same page (text) and jumps there;
+    - typing a multi-level number such as 1.1. or 1.1.1. at a heading's start turns heading numbering on; Markdown pages, which can't store auto-numbering, keep the number you typed;
+    - tables can carry a caption line, with inline formulas;
+    - a document converts between a Quiet document and Markdown (the sidebar's right-click menu), and its links and history follow it;
+    - a mouse's back / forward side buttons and Go › Back / Forward (⌘[ / ⌘]) move between the documents you opened;
+    - ⌘-scrolling scrolls the note again; only a trackpad pinch and ⌘+ / ⌘− zoom its text;
+    - ⌘+ / ⌘− zoom glides to the new size, and the line you are reading stays put;
+    - a document with subdocuments shows a Subdocuments tab first in the references at its end, listing them to open with a click; without subdocuments there is no tab;
+    - a code block's language menu hangs right under its button;
+    - photos follow their EXIF orientation, so portrait shots stand upright;
+    - quick notes can go into a subfolder, take a name format and remove themselves when closed empty.
+  - Search:
+    - pinyin: Chinese titles are found by full pinyin (biji), initials (bj) or a mix (bji), in search, a database's pickers, @ mentions, # heading links, Move To, fonts and shortcut settings (#563);
+    - pop-up lists no longer filter by the pinyin an input method is still composing, so they hold still while you pick a word (#563);
+    - the search box has Match Case, Whole Word and Titles Only (#262); words apart are each found, and a page lists its further hits, each opening where it is (#467).
+  - Folders and sidebar:
+    - each folder can have a sort of its own (right-click › Sort) or follow the global one; a Kind order is new, and titles sort naturally;
+    - top-level folders of the same name show faintly where each one is; Rename on a top-level folder says it renames the folder on disk (#561);
+    - documents and folders have Copy Path and Copy Relative Path, handy for AI tools (#549);
+    - opening a page no longer unfolds its folders in the sidebar (#556); one click on a folder's row folds or unfolds it (#470);
+    - the New menu's import rows move into an Import › submenu.
+  - Full keyboard control: Tab and Shift+Tab move between buttons and controls with a focus ring, and F6 moves between the sidebar, the page and other parts. The sidebar tree, a folder page's cards and rows, menus, switches, sliders and the settings pages all work from the keyboard; dialogs keep the focus inside, and Esc closes menus.
+  - Settings:
+    - Appearance › Title: the page title at the default size, small, or hidden until the caret goes to it (#558);
+    - Appearance › Outline: on the left, on the right or hidden (#518); an outline that doesn't fit the margin floats over the text, and inline formulas in headings show as formulas there;
+    - Appearance › Code Font picks the face for inline code and code blocks (#495);
+    - No Sidebar for Files Opened Alone: a Markdown file opened on its own gets a window without the sidebar (#468);
+    - on macOS, a global Show / Hide Quiet hotkey, off until you set a key (#408);
+    - a Vietnamese interface; every other language's translation was reviewed.
+  - Markdown and Obsidian:
+    - editing a Markdown file rewrites only the blocks you changed and keeps everything else byte for byte: the indents and blank lines under a list item (#562), * and + bullets, 1) numbers, ~~~ fences, Obsidian task states, nested callouts, HTML and footnotes;
+    - numbers typed into headings of a Markdown page stay as typed;
+    - in an Obsidian vault, pictures and attachments are saved where the vault keeps attachments, named and linked the way the vault does, so Obsidian shows them (#513);
+    - moving or renaming a page updates [[wikilinks]] and ![[embeds]] to it (a vault set not to update links keeps them);
+    - ⌘N and quick notes make Markdown in an Obsidian vault or a folder of mostly .md files;
+    - folded headings, list items and code blocks in a Markdown file are remembered (#531);
+    - a new library writes .quiet/.gitignore, so a library kept in git leaves Quiet's local files out;
+    - a Markdown file opened from the Finder opens in its own window without the main window, also when no folder is open (#520);
+    - Mermaid diagrams are back, drawn by a built-in pele-rs: flowcharts, sequence, class, state, Gantt, mind maps and more, 13 kinds in all (#484).
+  - Databases and tables: a table wider than its room keeps its horizontal scrollbar shown (on Windows a mouse wheel only scrolls down); a press on a scrollbar's track jumps there; one-line cells no longer drop half a point when double-clicked into.
+  - Pictures and attachments: the picture toolbar shows where the file is, copies its path and shows it in the Finder, and a missing picture shows where it was looked for (#544); Remove Unused Assets checks attachments in .assets/files/ (#566); remote pictures download the way a browser fetches them.
+  - Export: PDF export follows the document's theme (Feishu's, say) for headings, checkboxes and callouts, at your document font and size.
+  - Updates: a new version downloads and is verified in the background; once ready, an Update button appears in the sidebar and one click restarts into it. Metered and offline connections are skipped.
+  - Windows and Linux:
+    - a file opened while Quiet runs goes to the running copy instead of starting another (#436);
+    - no border lines around the window on Windows 10; Han characters fall back to a Simplified Chinese face in a Chinese locale; Arabic and Hebrew run right to left (#507); the app icon fills its square;
+    - on Linux, text keeps level with its icons.
+  - Other fixes:
+    - buttons, menu items and switches keep the arrow pointer; only links show the hand (#538);
+    - the board's menu and controls line up with the path above (#526);
+    - Return on a delete confirmation is Cancel; pressing an open menu's button again closes it;
+    - each Trash row shows the icon of what it was;
+    - no grey bars behind a countdown's colons in the dark look;
+    - New Document on a sidebar row's right-click menu makes the same kind as ⌘N;
+    - large Markdown files are read and parsed in the background, so they open faster, and Markdown parsing is back to 0.1.14's speed.
+  - Command line: quiet now covers almost everything the app's menus do: rename, move, delete, pin, duplicate, Trash, version history, settings, asset cleanup, properties, conversion, export, SiYuan import, table and board actions, and batches that run several operations as one commit; a GUI-to-CLI table is in the docs.
+ReleaseNotesUrl: https://github.com/s1dashu/quiet-md/releases/tag/v0.2.2
 ManifestType: locale
 ManifestVersion: 1.28.0

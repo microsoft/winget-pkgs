@@ -1,0 +1,108 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Niko1221.Strata
+PackageVersion: 0.2.29
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/Niko1221
+PublisherSupportUrl: https://github.com/Niko1221/Strata/issues
+PrivacyUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/SAFETY.md
+Author: Niko1221
+PackageName: Strata
+PackageUrl: https://github.com/Niko1221/Strata
+License: MIT
+LicenseUrl: https://github.com/Niko1221/Strata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors
+ShortDescription: Runs AI models on your own computer for chat, coding and image work.
+Description: |-
+  Strata runs powerful AI models on your own computer. Chat, code and work with images locally, with an OpenAI and Anthropic compatible API served on localhost. No account is needed.
+
+  The installer carries the app, the App Host, Node and Strata Control. On first start the app shows the inference engine for your graphics card with its size and one Download button, and then fetches the model you choose.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  Strata 0.2.29
+  App 0.2.29, Control 0.1.77 and new Qwen4 engines 0.1.77 for NVIDIA (Windows and Linux). Strata updates itself: press Update in the app, run strata update, or just start a model. Mac and Intel Arc: later.
+  What's new
+  - New draft layer (MTP) from Qwen. Qwen updated the MTP file of Qwen4-35B-A3B on 2026-12-07. The Unsloth GGUF builds (UD-Q4_K_XL to UD-Q8_K_XL), the GSQ-RCO builds and the Compact, Balanced and Ultra builds (a new MTP file, downloaded once) now use it, and answers stay identical (table below). A model you already have gets the new draft layer once, the next time you start it; for the GSQ-RCO builds only the last part of the file is fetched again. If anything fails, the old draft layer stays and works.
+  - DFlash2 drafting, opt-in (NVIDIA RTX 20 series and newer). Choose Drafting: DFlash2 in the app (Models page or Settings) or set "drafting": "dflash2" in the Terminal. MTP stays the default. If you do not choose DFlash2, nothing changes: answers are identical to 0.1.76 (checked on an RTX PRO 6000 with 36 test prompts, 0 differences). The first time you use it, Strata downloads the drafter (RadixArk/Qwen4-35B-A3B-Dflash2, 0.8 GB). Numbers are below.
+  - GSQ-RCO builds in the app. Qwen4-35B-A3B in 13.4 GB (IQ2_S), 15.5 GB (IQ3_XXS) and 16.6 GB (IQ3_S), from ISTA-DASLab, now show in the app's model list (they were Terminal-only in 0.1.76).
+  - Pictures in the app. Compact, Balanced and Ultra read pictures in the app on NVIDIA cards (engine 0.1.75 or newer). On AMD cards they stay off, as in 0.2.28: the picture reader's memory pushed experts off an RX 7900 XT (Ultra decode 70 → 23 tokens per second).
+  - Empty answers fixed. A model that wrote a code fence right after the end of its thinking left the whole answer inside the thinking. GSQ-RCO IQ3_XXS gave an empty answer in 16 of 60 requests, now 0 of 220; IQ3_S 6 of 100, now 0 of 100.
+  - App fixes:
+    - The Models page offers Prepare again when a model's saved options come from an older Strata, and Reset settings for a prepared model, with plain words in the dialog. A tuning measured on an older engine says so and offers the 2-minute check.
+    - Settings has a Download source choice: Automatic, Hugging Face or ModelScope.
+    - Use model files I have finds models whose files sit in several parts or use another Unsloth table; a set of no known family is listed as your own build and can be picked.
+    - Choosing a model in the chat picker opens Models on that version (#7014).
+    - The first-run wizard no longer waits on a job that is gone (#8619); the progress panel shows no 0% while nothing has moved (#7742, #7743).
+    - The LAN sharing switch is kept across a restart (#8065).
+    - Monitor: an AMD card shows the junction temperature (#7198); no drive-temperature probe on Windows unless STRATA_DRIVE_TEMP=1 (#7682); a moved AppData\Roaming folder is not taken for a sandbox (#7768).
+    - Read pictures on an Unsloth GGUF build no longer writes a wrong --vision line (#7905).
+    - Linux: the AppImage window no longer closes at the first icon (#8031, #8580, #7607); the glass blur is off until you choose Translucent (#7670, #7668, #8185).
+  - Terminal fixes:
+    - A value you set by hand in a profile is never overwritten by a launch (#8489); the thinking level saved since the last start is kept (#8146).
+    - A start hashes only the engine it picks (#7622); an update reads each installed engine once (#7614); strata serve points the run config at the current Control and engine (#7418); a launch refuses to write over another model's run config.
+    - The tools accept the ids of custom builds up to 128 characters (#7624); --custom-label gets its run config id before setup runs (#8335); own Qwen4 files on disk no longer trigger the download size warning (#8261); a model fetched in parts shows its real download figure (#7804).
+    - Launch and tune fixes from field reports (tune thorough on the Qwen4 GGUF builds, the launch health check, no failure report after a good start).
+  New MTP speeds
+  Tokens per second while answering with MTP, old → new draft layer, same card, same settings, 6 prompts, answers identical to the old ones:
+
+  | Card                | Build           | Old → new         |
+  | ------------------- | --------------- | ----------------- |
+  | RTX PRO 6000        | UD-Q4_K_XL      | 385 → 414 (+7.4%) |
+  | RTX 5090 Laptop     | Compact         | 201 → 217 (+7.7%) |
+  | RTX 5090 Laptop     | GSQ-RCO IQ2_S   | 389 → 418 (+7.5%) |
+  | Radeon AI PRO R9700 | GSQ-RCO IQ2_S   | 152 → 163 (+7.3%) |
+  | Radeon AI PRO R9700 | GSQ-RCO IQ3_XXS | 145 → 157 (+8.4%) |
+  | Radeon AI PRO R9700 | GSQ-RCO IQ3_S   | 143 → 157 (+9.8%) |
+  | RTX PRO 6000        | Compact         | 277 → 297 (+7.1%) |
+  | RTX PRO 6000        | Balanced        | 270 → 287 (+6.2%) |
+  | RTX PRO 6000        | Ultra           | 263 → 283 (+7.5%) |
+  | Radeon AI PRO R9700 | Compact         | 144 → 154 (+6.8%) |
+  | Radeon RX 7900 XT   | Ultra           | 98 → 111 (+13%)   |
+
+  DFlash2 speeds (opt-in)
+  Tokens per second while answering, median over 15 prompts (chat, code, agent, JSON, tool; 1K, 8K and 32K), 5 runs each, MTP → DFlash2. These were measured against the draft layer of 0.1.76, before today's new one:
+
+  | Card         | Build         | MTP → DFlash2     |
+  | ------------ | ------------- | ----------------- |
+  | RTX PRO 6000 | GSQ-RCO IQ2_S | 360 → 449 (1.25×) |
+  | RTX PRO 6000 | UD-Q4_K_XL    | 338 → 399 (1.23×) |
+  | RTX 5090     | GSQ-RCO IQ2_S | 417 → 520 (1.23×) |
+  | RTX 5080     | GSQ-RCO IQ2_S | 312 → 393 (1.27×) |
+  | RTX 4090     | GSQ-RCO IQ2_S | 344 → 403 (1.20×) |
+  | RTX 3060     | GSQ-RCO IQ2_S | 120 → 133 (1.11×) |
+  | RTX 5080     | Compact       | 210 → 242 (1.13×) |
+  | RTX 4090     | Balanced      | 185 → 224 (1.19×) |
+  | RTX PRO 6000 | Ultra         | 231 → 241 (1.13×) |
+  | RTX PRO 6000 | Compact       | 248 → 273 (1.05×) |
+  | RTX 5090     | Compact       | 266 → 285 (1.06×) |
+  | RTX 3060     | Compact       | 62 → 68 (1.12×)   |
+
+  - Against the new draft layer, measured on the 0.1.77 packages (6 prompts, 3 runs): RTX PRO 6000 UD-Q4_K_XL 412 → 487, GSQ-RCO IQ2_S 476 → 505; RTX 5090 Laptop GSQ-RCO IQ2_S 418 → 454. On the same laptop, Compact with the 0.1.76 MTP file against DFlash2: 200 → 193 (the new Compact MTP file reaches 217).
+  - On the Compact, Balanced and Ultra builds, free-form chat can be a little slower with DFlash2 than with MTP; code, JSON and tool calls are faster, and the drafter uses about 800 MB less card memory than MTP.
+  - DFlash2 needs an NVIDIA card with compute capability 7.5 or newer (RTX 20 series up). Older NVIDIA cards, AMD, Mac and Intel do not offer it.
+  - The tested cards: RTX PRO 6000, 5090, 5080, 4090 and 3060.
+  Known issues
+  - Update after a crash: if Strata was force-closed or crashed while it was answering a chat, Update may fail with "The update didn't finish and nothing was changed". Restart Strata, send one chat message (any text), then press Update again. You can also download the installer below and run it. The same happens in 0.2.28; the fix comes in the next update.
+  - Pictures on Compact, Balanced and Ultra (NVIDIA): a picture sent while another chat is still writing an answer gets no answer. That chat shows "The model ran into a problem while answering", and with several chats busy the app can also show "Strata isn't connected to its engine" for a while. The model stays loaded and nothing else is affected. Send the picture again when the other answer has finished. One chat at a time works normally, and pictures on the Unsloth and GSQ-RCO builds are not affected.
+  - Draft-layer update for the Unsloth builds: the first load after updating downloads the new draft layer once (about 1.7 GB). The progress panel stays on "Saving the model's settings 100%" while it downloads, so on a slow connection it can look stuck. Let it finish.
+  - Tool calls: an API request that sends no sampling settings gets the model card's temperature of 1.0, so about 1 or 2 in 100 replies can skip a tool call. Ask again. For repeatable tool calls, send a low temperature and a seed. In the app, the chat's ⋯ menu > Response settings has Temperature, Top-p, Top-k, Seed and more.
+  Thank you
+  Thanks to Qwen for the updated MTP file, to the ISTA-DASLab group for the GSQ-RCO builds, to the RadixArk and SGLang team for the Qwen4-35B-A3B DFlash2 drafter (Apache-2.0), to @lipeiyong for #7614 and to @savic-labs for the run-config guard.
+  Thanks to @RubenTorney, @zacharyblasczyk and @cobra91 for the big engine pull request #8211, merged in the last engine update; this release builds on their work.
+  Thank you also to everyone who sponsors Strata on GitHub or buys a coffee. The full list is in SUPPORTERS.md.
+ReleaseNotesUrl: https://github.com/Niko1221/Strata/releases/tag/v0.2.29
+Documentations:
+- DocumentLabel: Installation guide
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: Supported models
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/MODELS.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/TROUBLESHOOTING.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

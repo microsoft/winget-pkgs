@@ -1,0 +1,51 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: KeeperSecurity.Commander
+PackageVersion: 18.1.12
+PackageLocale: en-US
+Publisher: Keeper Security, Inc.
+PublisherUrl: https://www.keepersecurity.com/
+PublisherSupportUrl: https://github.com/Keeper-Security/Commander/issues
+PackageName: Keeper Commander
+PackageUrl: https://github.com/Keeper-Security/Commander
+License: MIT
+LicenseUrl: https://github.com/Keeper-Security/Commander/blob/HEAD/LICENSE
+Copyright: Copyright (c) Keeper Security, Inc.
+CopyrightUrl: https://github.com/Keeper-Security/Commander/blob/master/LICENSE
+ShortDescription: Keeper Commander is a python-based CLI and SDK interface to the Keeper Security platform. Provides administrative controls, reporting, import/export and vault management.
+Description: Keeper Commander is a command-line and SDK interface to Keeper® Password Manager. Commander can be used to access and control your Keeper vault, perform administrative functions (such as end-user onboarding and data import/export), launch remote sessions, rotate passwords, eliminate hardcoded passwords and more. Keeper Commander is an open source project with contributions from Keeper's engineering team and partners.
+Moniker: keeper
+Tags:
+- cli
+- password
+- password-manager
+- secrets
+- security-tools
+ReleaseNotes: |-
+  Security
+  - Service Mode no longer exposes command history. The history (h) command is blocked in Service Mode, and Service Mode requests are kept out of the global CLI history. Before this, a client with access to a Service Mode instance could read commands (and the arguments in them) run by other users or sessions. Shell-only commands also stay visible in CLI help but are excluded from Service Mode grants, and this is enforced at both provisioning and runtime. Existing Service Mode deployments may need to be re-provisioned to pick this up.
+  - pam gateway edit and pam gateway set-max-instances now check gateway management permission and access to the Gateway's KSM Application. Before this, a user without access to the Gateway's application could still rename it or change its maximum instances from Commander, even though the web vault hides such Gateways from them.
+  - nsf-share-record now denies inherited record access when you revoke a user's access. Before this, revoking a share left the user with access they inherited from a parent folder, so the revoke did not remove all of their access.
+  - PBKDF2 key derivation now rejects salts shorter than 16 bytes and iteration counts below 100,000. This stops weak parameters from a malformed or downgraded response from being used to derive keys.
+  Features
+  - New record-duplicate command creates a copy of an existing record.
+  - New service-now-app-setup command sets up a ServiceNow MID Server integration, including Workflow and CMDB setup, with a separate command allowlist for each selection and Docker Compose output.
+  - The Delinea importer has a new checkout-comment option, so you can provide the comment used when a secret requires one for checkout.
+  Improvements
+  - The Delinea importer now supports newer versions of the /secrets/{id} API used to fetch secrets. The version is checked once and reused.
+  - The Delinea importer and download-membership for Delinea now use updated API endpoints that avoid reading secret contents, and they report permission errors more clearly.
+  - Delinea pagination now logs each page at debug level. It stops with a warning, keeping the records already collected, if the server returns no records list or a next-page offset that doesn't advance. This replaces the endless loop that could occur before.
+  - list-team now always fetches fresh team data, so non-admin users see current teams. sync-down -f also clears the cached share objects.
+  - Commands across the CLI that lacked --help descriptions now have them.
+  - The minimum supported Python version is now 3.9.
+  Fixes
+  - Fixed the Delinea importer's handling of secrets that need automatic checkout.
+  - Fixed nsf-share-record aborting a multi-record run when it met a record the target already owns. That record is now skipped with a warning, and the remaining records are processed. Single-record runs still report an error.
+  - Fixed nested shared folder resolution in KSM secret lookups.
+  - Fixed a 500 error from the server when configuring a resource during pam rotation setup.
+  - Fixed PAM configuration settings and Universal Secrets Sync settings overwriting each other.
+  Full commit range: v18.1.11..v18.1.12
+ReleaseNotesUrl: https://github.com/Keeper-Security/Commander/releases/tag/v18.1.12
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

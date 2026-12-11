@@ -1,0 +1,124 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: garethgeorge.Backrest
+PackageVersion: 1.15.0
+PackageLocale: en-US
+Publisher: garethgeorge
+PublisherUrl: https://github.com/garethgeorge
+PublisherSupportUrl: https://github.com/garethgeorge/backrest/issues
+PackageName: Backrest
+PackageUrl: https://github.com/garethgeorge/backrest
+License: GPL-3.0
+LicenseUrl: https://github.com/garethgeorge/backrest/blob/HEAD/LICENSE
+Copyright: garethgeorge   2024
+ShortDescription: Backrest installer
+Tags:
+- backups
+- restic
+- restic-backups
+- webui
+ReleaseNotes: |-
+  1.15.0 (2026-12-09)
+  Excited to release v1.15.0 which is a large revision bundling the recent restic v0.20.0 release, a number of new Backrest quality of life features, and of course a spread of bug fixes and reliability improvements.
+  The headline features I want to highlight are: signed & notarized macOS builds including an macOS menu bar app (.app.zip extension) as well as signed binaries available for download or through homebrew, native Docker container backup plans, declarative external configuration for users managing backrest installs on multiple systems (working on official nix packaging), and experimental support for rustic. All of this along side dozens of reliability improvements and bug fixes.
+  Highlights
+  Signed & Notarized macOS Binaries
+  Both the macOS menu bar app (Backrest-macOS-<arch>.app.zip) and the standalone macOS CLI binaries (backrest_Darwin_<arch>.tar.gz) are now signed with an Apple Developer ID certificate and notarized natively on macOS.
+  Native Docker Container & Volume Mount Backups
+  Backrest can now natively discover Docker containers and Compose stacks and configure backups directly against their volume and bind mounts:
+  - Container & mount discovery: Mount the Docker socket read-only (/var/run/docker.sock:/var/run/docker.sock:ro) to automatically discover containers, inspect mount accessibility, and keep plan paths in sync with a 3-state Auto / Include / Exclude control per mount.
+  - Optional pause/resume & stop/start lifecycle hooks: Mount the Docker socket read-write if you'd like Backrest to automatically pause/unpause or stop/start containers around backups for crash-consistent snapshots (with automatic rollback that only restores containers Backrest itself paused or stopped, and built-in protection so Backrest won't stop itself).
+  WebUI Polish & Reliability
+  Work to polish the web UI's summary dashboard, plan/repo views, retention and schedule forms, hook execution history, and stats charts (with tooltips now snapping to real data timestamps). Added the ability to safely safely edit repository URIs directly from the UI, and Traditional Chinese (zh-TW, zh-HK) locales have been added.
+  Experimental rustic Backup Engine Support
+  You can opt in to rustic as a per-repository backup engine alongside restic by setting BACKREST_ENABLE_RUSTIC=true (or passing --enable-rustic).
+  Also New in v1.15.0
+  - Declarative external config & secret indirection: Manage Backrest declaratively with --external-config / BACKREST_EXTERNAL_CONFIG. To support external secrets file syntax to reference secrets via ${VAR} or ${file:/path/to/secret} is now supported.
+  - Restic v0.20.0: Upgraded bundled/default restic version from 0.19.1 to 0.20.0.
+  - sqlite3_flock container images: New -flock Docker image tags (flock, v1.15.0-flock, etc.) for environments that require flock-based SQLite locking.
+  Upgrade Notes
+  - Secret expansion (${VAR}): Secret fields now strictly expand ${VAR} and error on unset or invalid variable names. If a password literally contains ${, escape it as $${ (the WebUI password input now warns when it detects ${...}, and existing legacy configs are migrated automatically).
+  - Deprecated Prometheus metrics: backrest_tasks_duration_secs, backrest_backup_bytes_processed, and backrest_backup_bytes_added are deprecated in favor of backrest_task_duration_seconds, backrest_backup_processed_bytes, and backrest_backup_added_bytes.
+  Features
+  - Add /healthz and /readyz endpoint for liveness and readiness probes (#1259) (bdaf557)
+  - add experimental rustic backup engine support (#1462) (00fd988)
+  - declarative external config mode, proto field metadata, and secret indirection (#1465) (143d476)
+  - docker: add multi-container Docker backup plans, discovery, stateful lifecycle hooks, and UI (#1459) (c8ab1b9)
+  - release: enable macOS code signing and notarization (#1475) (50dd9bd)
+  - release: support beta prereleases, promotion workflow, and install.sh --version (#1463) (4699a49)
+  - webui: polish shell, dashboard, plan/repo views, hooks, stats, and form primitives (6b18ba0)
+  - windows: open Web UI with left click (#1431) (b62ae1a)
+  Bug Fixes
+  - abort tab stream on pagehide and add webkit reload e2e coverage (8fd8233), closes #1306 #1402 #1453
+  - accept 2xx hook responses, enforce HTTP timeout, and clarify Healthchecks docs (52a6830), closes #1439
+  - add 3-state Auto/Include/Exclude control for container mounts (#1468) (25984ee)
+  - add environment variables to brew service in goreleaser (#1415) (4f06acf)
+  - add permissions selector to pairing token generator and clarify multihost docs (ae4a0b0), closes #1451
+  - allow editing repository URI safely (5d14317), closes #1030
+  - allow outside-click close on read-only log modal (8fd391b), closes #1387
+  - allow repos using process env RESTIC_PASSWORD* in repo modal (245cd62), closes #1433
+  - avoid duplicate interval backups across queue resets and clock jumps (2809858), closes #1386
+  - avoid resurrecting protected bytes after forgotten snapshot GC (09faf19), closes #1379
+  - build mac binary with correct minimum macos version (#1316) (af429d1)
+  - clarify multihost config edit permission labels and expose plan scopes (427e47f), closes #1455
+  - deduplicate indexed snapshots across indexing, multihost sync, and ui (41c91df), closes #1361
+  - denormalize windows drive paths in restore targets (c760538), closes #1115
+  - disable remote-origin toggles cleanly and collapse duplicate sftp.args directives (21a2749)
+  - eliminate peer state emitter deadlock and redundant pairing config writes (58267d0)
+  - eliminate queue dequeue lock gap and context cancellation leak (7c83d1f)
+  - enforce sync dial and handshake timeouts and clarify traefik tls setup (2158d2f), closes #1290 #1394
+  - ensure error hooks trigger across all repo and task failure paths (0e9603c), closes #1058
+  - evict stale remoteOpIDMapper entries and handle missing ops on delete (bc17ab6), closes #1452
+  - execute powershell hooks via temp script with powershell escaping (8e05332), closes #400
+  - exit after printing version (#1294) (8afbd30)
+  - handle policyKeepAll retention cleanly without panicking (ada22a4), closes #1399
+  - harden add-repo validation, setup-sftp input checks, and flag sanitization (6d38f6f)
+  - harden install.sh for root without sudo, staged upgrades, group, and launchd (a61358b), closes #1428 #1421 #1218 #586
+  - harden orchestrator cancellation, error hooks, retries, and lifecycle (1b6de86)
+  - harden queue reset generation tracking and deferred backup rescheduling (238fb93)
+  - i18n move hardcoded texts to inlang messages (#1318) (dfba211)
+  - ignore kubernetes service-link URLs in BACKREST_PORT (e697a34), closes #885
+  - isolate forget loading state per snapshot (b4b90f3), closes #1234
+  - keep sidebar edit buttons accessible and add Edit Plan button in PlanView (8ae8b7e), closes #1080
+  - make cloud env hint non-blocking and generate uniform passwords (f1d1ae9), closes #687 #1371
+  - map sync stream auth errors and fix syncapi test assertions (2367a6b)
+  - match bracket filenames literally during windows restore (0a51712), closes #802
+  - metrics: pre-register task run counters at zero (#1341) (801c07f)
+  - parse CSV restic options and export SanitizeRepoFlags (cd0e13c)
+  - pass --no-lock when listing snapshots (cf23311), closes #664
+  - polish operation delete i18n, auth hint, S3 tooltip, and exclude autocomplete (5b8c453), closes #1319 #1344 #764 #1085
+  - preserve live sync status after deleting and re-pairing peer (4956569), closes #1363
+  - preserve query parameters when appending healthchecks paths (6741d7e), closes #680
+  - preserve valid queued one-off tasks across queue resets and invoke callbacks on cancellation (83e198e), closes #1436
+  - prevent snapshot tree remount on modal open and close (cd686e3), closes #1158 #1233
+  - probe ssh stderr directly when restic sftp startup drops stderr (e514c9f)
+  - propagate hook context, bound response reads, and simplify hook parsing (ee2e1dc)
+  - put status text in disabled menu item on macos (#1317) (869f23a)
+  - quit tray on graceful shutdown (#1295) (fd8b2b2)
+  - reconcile summary dashboard snapshots, stats fallback, and retention (925b985), closes #1379 #1305 #1307 #1257
+  - recover automatically from sqlite oplog corruption on startup (49d3bdf), closes #1174
+  - release: pass -R to gh release upload in upload-macos-release (#1488) (805ab50)
+  - release: sign and notarize macOS CLI binaries natively on macos-latest (#1487) (32922ac)
+  - reload multihost peer state on config changes and retain pairing tokens (93bff9d), closes #1363
+  - remove raw config JSON dump from deleted repo fallback (865de4c)
+  - restrict sqlite oplog auto-quarantine to SQLITE_CORRUPT and SQLITE_NOTADB (4d1f20d)
+  - retain backup history in dashboard when snapshots are forgotten (8850b19), closes #1304
+  - rm deprecated import github.com/ncruces/go-sqlite3/embed (#1293) (626156c)
+  - secret: enforce strict variable expansion and warn in password inputs (#1483) (2b447be)
+  - shell-escape untrusted error and snapshot fields in command hooks (c4a1689), closes #1407
+  - show dashboard backup history and status for backups older than 30 days (0f8365f), closes #1414
+  - simplified workaround to long polling connection limits, avoids issues with suspended tabs on mobile (148ba12)
+  - skip io_nice when ionice is unavailable instead of failing (#1461) (949cd9f)
+  - skip rclone selfupdate on linux/arm/v6 (791eba7), closes #1450
+  - skip unreachable auto-initialize repos on startup (c3b9241)
+  - support custom install binary directory and read-only /usr fallback (2a94a86), closes #1427
+  - support sftp-only remotes, ssh config aliases, and custom sftp flags (ca6610a), closes #1134
+  - swap to hashicorp/cronexpr for backend cronexpr parsing which supports more syntax (3dc2825)
+  - sync: deduplicate multihost index snapshots and rank backup display op (#1476) (a7130d2)
+  - synchronize restic repo existence and init state checks (2dfa6b1)
+  - webui: fix container picker checkboxes and long image name overflow (#1486) (2d0a211)
+  - webui: snap stats chart tooltip to real data timestamps (#1471) (b5b24d0)
+ReleaseNotesUrl: https://github.com/garethgeorge/backrest/releases/tag/v1.15.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

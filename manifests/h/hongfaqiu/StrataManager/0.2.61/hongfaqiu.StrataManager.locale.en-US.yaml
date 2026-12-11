@@ -1,0 +1,31 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.StrataManager
+PackageVersion: 0.2.61
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/hongfaqiu
+PublisherSupportUrl: https://github.com/hongfaqiu/strata-manager/issues
+Author: hongfaqiu
+PackageName: Strata Manager
+PackageUrl: https://hongfaqiu.github.io/strata-manager/
+License: MIT
+LicenseUrl: https://github.com/hongfaqiu/strata-manager/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Strata Manager contributors
+ShortDescription: 'A desktop workspace for local inference with Strata: prepare the runtime, manage models and services, and monitor your local API.'
+Description: Strata Manager is an open-source desktop app for managing Niko1221/Strata, a local LLM inference engine. It bundles runtime setup, model downloads, service controls, streaming chat, hardware and API usage monitoring, task-based tuning, and benchmarking into a single workspace. Model weights already on your machine stay untouched.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  - Qwen4 now gates on the shape engine, not the main engine (#273): the install check used to compare the main engine version, so when the main engine was new enough but the strata-q4-lite engine the model actually runs on was missing, the button looked usable and the model failed after install. It now checks the installed strata-q4-lite version (0.1.74 or newer). When it is missing or too old, the button is disabled with a readable reason that names the installed and required versions. Models that do not use a shape engine (CUDA, HIP, and so on) keep their previous logic.
+  - Monitoring now covers whole-machine power, plus new CPU and memory cards: the power card shows whole-machine power (GPU plus CPU), the CPU card shows CPU power, and there is a new memory card. Whole-machine power is reported only when both GPU and CPU power are available: when only GPU power is known, the card explicitly says whole-machine power is unavailable and why, and never passes GPU-only watts off as the whole machine or estimates CPU power. On Linux CPU power is read from the RAPL energy counters; when the kernel restricts them to root, or on Windows and macOS which have no unprivileged interface, CPU power is clearly marked unavailable, while CPU and memory usage keep working on every platform. The floating and taskbar monitors gain an optional whole-machine power metric that is not selected by default.
+  - Download and install the strata-q4-lite shape engine directly in Manager (#276): the engine Qwen4 needs used to be installable only from the upstream Strata app. Manager now fetches the package from the upstream signed feed, verifies the signed manifest and every file's SHA-256, and only then installs it into the user components folder at components/shapes/q4_lite/engine/.... It is ready for read-only resolution right after install, re-installing the same version is skipped, and a failure at any step leaves no partial folder. The package is per-GPU: matching is strict on platform, backend and chip, packages whose signed metadata names a minimum runtime also check the local Strata version and ask you to update when it is too old, and when no package can be safely matched to this GPU the panel points you to the upstream install instead of forcing a mismatched package.
+  - The full engine argument list keeps every argument on its own row (#260): each keystroke used to write the value back, which moved the argument to the end of the list, made the row you were editing jump, and could write a value into a neighbouring argument. Every argument now stays on its own row, and neither the value nor the focus crosses over while editing. The order between arguments can still change (that is how upstream merges them), but the same argument is always found by name, and neither how values are written nor the saved format changed, so values you edit by hand are not overwritten when upstream regenerates its arguments.
+  - The Mac engine stays pinned at 0.1.47.
+ReleaseNotesUrl: https://github.com/hongfaqiu/strata-manager/releases/tag/v0.2.61
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

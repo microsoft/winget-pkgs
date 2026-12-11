@@ -1,0 +1,112 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: laurentiu021.SysManager
+PackageVersion: 1.137.17
+PackageLocale: en-US
+Publisher: laurentiu021
+PublisherUrl: https://github.com/laurentiu021
+PublisherSupportUrl: https://github.com/laurentiu021/SystemManager/issues
+PackageName: SysManager
+PackageUrl: https://github.com/laurentiu021/SystemManager
+License: MIT
+LicenseUrl: https://github.com/laurentiu021/SystemManager/blob/HEAD/LICENSE
+ShortDescription: Modern Windows system toolkit — network monitor, performance tuning, cleanup, battery health, process manager, and more.
+Description: |-
+  SysManager is a modern Windows system toolkit built with WPF and .NET 10.
+  It provides a comprehensive set of tools in a single application including
+  live network monitoring, ping and traceroute, speed tests, performance tuning
+  with power plan management, deep disk cleanup, duplicate file finder, disk
+  analyzer, battery health monitoring, process manager, app uninstaller,
+  startup control, Windows services manager, Windows features manager, driver
+  information, and system health overview.
+Tags:
+- battery
+- cleanup
+- dotnet
+- network-monitor
+- open-source
+- performance
+- process-manager
+- system-utility
+- uninstaller
+- windows
+- wpf
+ReleaseNotes: |-
+  [1.137.17] - 2026-12-09
+  Seven fixes: Large Files finds exFAT and FAT32 drives, a switched-off Gateway card stays off after a network drop,
+  Java 8 updates are no longer announced as new installs, System Logs exports only a finished list, Disk Analyzer's Up
+  works after a pasted path and a cancelled analysis no longer says a folder is empty, and the Dashboard stops asking
+  Windows for a GPU name three times a second.
+  Fixed
+  - A folder pasted from Explorer's "Copy as path" comes with quotes around it. Disk Analyzer took them off for the
+    analysis and left them in the box, and Up read the box: a path that starts with a quote is not a full one, so Up
+    analysed a folder inside the one SysManager runs from, cleared the results, and said the folder no longer
+    existed. The box now shows the path the analysis read, without the quotes, and Up starts from that same path
+    (#3356). Up had done this since quoted paths were accepted in 1.136.50.
+  - Large Files built its "Whole drive" locations from the list System Health uses for its disk check, which keeps
+    only NTFS and ReFS drives. A fixed drive formatted exFAT or FAT32, such as a portable USB SSD or a second
+    partition, was never offered, and the tab has no Browse. Large Files now lists every ready fixed drive, of any
+    file system (#3348). The disk check's list is unchanged. These drives had been missing since Large Files took its
+    drives from that list.
+  - On Ping, a Gateway card switched off came back on after the PC lost its router for a moment, through sleep, a
+    Wi-Fi drop or an unplugged cable: the choice went with the card while there was no router. For a router that does
+    not answer ping, the verdict then blamed the local network again after every sleep. The choice is now kept while
+    there is no card, and the card comes back as it was (#3405). Only a change from one router to another had kept it.
+  - New App Alerts announced every Java 8 update as a new install. Each update comes with a new uninstall entry
+    named, for example, "Java 8 Update 441 (64-bit)", and the update number has no dot, so it stayed in the name the
+    program is remembered by. "Update" and its number now count as part of the version (#3345). Names such as
+    "Windows Update Assistant" are left as they are.
+  - System Logs' Export CSV could run before anything was loaded, which wrote a file with only the header, and while
+    a load ran, which wrote part of the log under a status line the load then replaced. It is now available only on a
+    finished list, as the exports of Process Manager and File Lock Detector already are (#3363).
+  - On a PC where nothing can measure the GPU, such as a virtual machine with no graphics card, the Dashboard asks
+    Windows for the adapter's name instead. When that query failed or found no name, it ran again on every update of
+    the tiles, about three times a second, wrote a log line each time, and could hold the processor and memory tiles
+    for up to 15 seconds when Windows was slow to answer. It is now asked once a session, away from the tiles
+    (#3372).
+  - In Disk Analyzer, an analysis that was cancelled after one that could not measure its folder left an empty list
+    under "This folder has no subfolders using measurable space", about a folder nobody had measured. The outcome
+    before it now stays until an analysis answers. Analyze and F5 also stayed available while Drill Down or Up ran an
+    analysis, and the second one was refused with "Cannot start — Disk Analysis is already running", a line a
+    cancelled run then left on screen. Analyze now waits while one runs, and Deep Cleanup's Scan waits while a clean
+    runs, which it did not (#3417).
+  Verify the download
+  Get-FileHash .\SysManager-v1.137.17.exe -Algorithm SHA256
+  Expected SHA256: ED7BD9012A271AF73FB5A2C3683DA08D6D1FA4C870C1469BC5A41C14EC515997
+  This build is not code-signed, so Windows will warn on first launch. That is
+  expected for a small independent app: see what the warning says and what to
+  click.
+  Code signing is planned through the SignPath Foundation,
+  which provides free certificates to open-source projects, with signing performed by
+  SignPath.io. Until then, the SHA256 above and the build
+  attestation below are what establish that a download is the genuine build.
+  Code signing policy
+  This release is not code-signed. The team roles, release-approval process and
+  privacy policy required by the SignPath Foundation programme
+  are documented in advance under Code signing
+  policy. That
+  documentation is a prerequisite for applying, not evidence of a certificate. The
+  attribution line naming SignPath as the signing provider will appear here once a
+  certificate is actually issued.
+  This program will not transfer any information to other networked systems unless
+  specifically requested by the user or the person installing or operating it. Two checks
+  run on their own when SysManager starts: the version check against the GitHub Releases
+  API, at most once a day, and the Dashboard's app-updates alert, which asks winget. The
+  About tab can switch off either. Everything else that uses the network runs only when you
+  use it. Full
+  privacy policy.
+  Verify where this binary came from
+  This exe was built by GitHub Actions from this public source, and the build is
+  recorded in the Sigstore public transparency log. With the
+  GitHub CLI:
+  gh attestation verify .\SysManager-v1.137.17.exe --repo laurentiu021/SystemManager
+  That proves which commit and workflow produced this exact binary, something the
+  SHA256 file cannot show, since it is published alongside the exe it describes.
+  Each release also ships SysManager-v1.137.17.sbom.json, a CycloneDX inventory of
+  every dependency resolved for this build, and THIRD-PARTY-NOTICES.txt, the
+  licenses and notices of the open-source components the exe carries, which About
+  also opens from the exe itself.
+ReleaseNotesUrl: https://github.com/laurentiu021/SystemManager/releases/tag/v1.137.17
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,50 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mostlygeek.llama-swap
+PackageVersion: '281'
+PackageLocale: en-US
+Publisher: mostlygeek
+PublisherUrl: https://mostlygeek.com/
+PublisherSupportUrl: https://github.com/mostlygeek/llama-swap/issues
+PackageName: llama-swap
+PackageUrl: https://github.com/mostlygeek/llama-swap
+License: MIT
+LicenseUrl: https://github.com/mostlygeek/llama-swap/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2024 Benson Wong
+ShortDescription: Model swapping for llama.cpp
+Description: llama-swap is a light weight, transparent proxy server that provides automatic model swapping to llama.cpp's server.
+Moniker: llama-swap
+Tags:
+- golang
+- llama
+- llamacpp
+- localllama
+- localllm
+- openai
+- openai-api
+- vllm
+ReleaseNotes: |-
+  API-key sign-in replaces browser Basic auth, an authFile grants per-key access, and llama-swap can listen on a Unix socket.
+  This release includes a big refactor of the auth system to support more authentication and authorization use cases. A new file based auth hook joins the original api key system. Keys can be managed in an external file and take effect without restarting llama-swap.
+  The UI has has switched to a form based authentication, bye 90's basic auth, hello password manager compatibility!
+  Thanks to everyone who has taken the time to share their use cases and submit contributions to this release.
+  Features
+  - API-key sign-in for the UI: the dashboard now uses an API-key sign-in form backed by an encrypted browser session instead of browser Basic auth. #1429 @mostlygeek
+  - authFile auth hook: load API keys, roles and grants from a YAML file that is re-read when it changes, so keys can be added or revoked without a restart. #1428 @mostlygeek
+  - Unix socket listener: -listen accepts a Unix socket so a local reverse proxy can reach llama-swap without a TCP port. #1426 @gezerui888
+  - Delete a single capture: a Delete button in the capture modal and DELETE /api/captures/{id} remove one capture without waiting for pruning. #1431 @mostlygeek
+
+  Fixes
+  - FIFO priority for model aliases: a priority set on a model alias was ignored and its requests queued at priority 0; aliases now resolve to the model ID. #1425 @pacocartones
+  - Passthrough requests after client hangup: /upstream, /comfyui and /audiocpp requests stuck waiting for a model swap were forwarded even after the client hung up. #1424 @aliassar
+
+  kubeswap
+  - Backend security contexts: --pod-security-context and --container-security-context set pod and container security contexts, and a rejected one no longer deletes the running backend. #1421 @ashtonian
+  - emptyDir limits and medium: emptydir volumes accept size= and medium=Memory options, copied into generated Deployments and detected as drift in strict mode. #1422 @ashtonian
+
+  Other
+  - Auth hook chain: request authentication and authorization run as a chain of hooks with grants, with the existing apiKeys configuration migrated on top of it. #1420 @mostlygeek
+ReleaseNotesUrl: https://github.com/mostlygeek/llama-swap/releases/tag/v281
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
