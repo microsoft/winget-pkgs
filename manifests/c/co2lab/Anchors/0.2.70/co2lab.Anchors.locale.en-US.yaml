@@ -1,0 +1,37 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.70
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.70
+  - A commit is measured once. The pre-commit hook reports early and the commit-msg hook judges with the message in hand, and both ran the same verify: every commit paid its impact radius twice, and a commit barred paid it twice per try. The pre-commit now keeps its verdict under a key of the index's tree, the commit it is measured from, its arguments, the environment's waivers and the Anchors version. The commit-msg replays it, saying so, while the key holds and the message holds no waiver; a message with [skip-…] is judged again. (VPFVR-B12)
+  - Fail-fast. anchors check --fail-fast and anchors verify --fail-fast run the gates in groups, cheapest first — Anchors' own checks, then the tools with no declared cost, then those declared cost: slow — and stop at the first group with a failure that blocks, saying how many gates were left unrun. verify: {fail_fast: true} in anchors.yaml turns it on for the hooks' phases. (CGPCH-B109, VPFVR-B13, CNFGO-B96)
+  - The gates pipeline asks for its phase and keeps the tools' verdicts. The CI pipeline Anchors installs ran check --all with no phase, so the gates a project keeps for the commit ran there too. It now runs --phase ci, and restores .anchors/cache/tools from the branch's last run, so a gate declaring cache: {ci: true} is not run again over the same inputs. anchors doctor --check-pipelines names a pipeline to refresh. (FLWRF-B26)
+  - A tool that measured nothing is a skip. A gate's tool that exits 77 — its own tool missing, an output it could not read — is a skip carrying what it printed, never a pass, and is kept in no cache. Before, a tool printing "SKIPPED" and exiting 0 read as a pass, and a gate with a cache replayed it as one. (GTENG-B44)
+  - A project-scope cache covers the project. A project-scope run was keyed on the change's slice, while its tool reads the whole tree: a file outside the slice could break the tool and the slice's key replay the pass. It is now keyed on every file the gate applies to, and a --changed and an --all of one tree share it. (GTENG-B45)
+  - The doctor names a slow gate charged at every commit. A gate declared cost: slow with no when:, or one naming the pre-commit, is a note slow-on-commit with the ways out: when: [pre-push, ci], cache.inputs, verify.fail_fast. The gates guide and the site's anchors.yaml page teach all of the above. (DCTRO-B32, GVGDG-B42)
+  Changelog
+  - 26d6fd0 docs(release): v0.2.70 notes
+  - 3e55abb perf(check): a commit measured once; fail-fast; CI phase and cache; skipped tools; project cache key
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.70
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

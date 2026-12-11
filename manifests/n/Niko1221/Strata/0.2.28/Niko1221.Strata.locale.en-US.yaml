@@ -1,0 +1,80 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Niko1221.Strata
+PackageVersion: 0.2.28
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/Niko1221
+PublisherSupportUrl: https://github.com/Niko1221/Strata/issues
+PrivacyUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/SAFETY.md
+Author: Niko1221
+PackageName: Strata
+PackageUrl: https://github.com/Niko1221/Strata
+License: MIT
+LicenseUrl: https://github.com/Niko1221/Strata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors
+ShortDescription: Runs AI models on your own computer for chat, coding and image work.
+Description: |-
+  Strata runs powerful AI models on your own computer. Chat, code and work with images locally, with an OpenAI and Anthropic compatible API served on localhost. No account is needed.
+
+  The installer carries the app, the App Host, Node and Strata Control. On first start the app shows the inference engine for your graphics card with its size and one Download button, and then fetches the model you choose.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  Strata 0.2.28
+  The app and the Terminal are 0.2.28, Control is 0.1.75.0. The only new engine package is the Mac one: the Qwen4 engine (strata-q4-lite) 0.1.74.1 for Apple Silicon. The other engines are the ones from the earlier releases: the Qwen4 engine (strata-q4-lite, 0.1.74; 0.1.74.1 on AMD Radeon RX 6000, 7000 and 9000 on Linux), the Qwen, Inkling and Ling engines (0.1.73) and the Hy4 engine (0.1.67). The update feed points at them and nothing is downloaded again for them.
+  What's new
+  - Downloads. A download service runs in the background with a queue, per-file progress, speed and time left, and a Verifying phase. The Downloads panel in the app shows it, and in the Terminal strata downloads does. A model download started from the Models page can be stopped; what came in is kept and the next download picks up from there. Big files come in requests of 1 GiB, the last pieces no longer wait for the slowest connection, a connection that crawls is dropped and asked again, and the progress counts every file of the model (Compact shows 34.5 GB, not 11.5 GB) and never says 100% before the last file is in.
+  - Use model files I have. The app and strata scan PATH tell by content what a folder or file of your own holds, say what is missing and where it would go, and use your files where they are, under any name. Delete version removes only files Strata downloaded, with the reason for each, and a Qwen4 build takes all its own files with it.
+  - Download source. Automatic, Hugging Face or ModelScope for the Qwen4 files that both hold, with the same pinned checksums. Automatic measures both for a few seconds and says which it chose. In the Terminal, set it with strata setup --set-source, or for one run with --source or STRATA_SOURCE; the app has no setting for it yet.
+  - Drafting and Loop (2 steps). Loop is off unless you ask for it. A setup that says nothing about drafting is Drafting Auto, so Off then Auto works. strata launch --drafting off turns the draft layer off for Qwen4, and Docker LOOP and DRAFTING do what they say and stay after a restart.
+  - Pictures. The picture files always download with the model; the Read pictures box only decides whether they are used. Loading a model with Read pictures ticked is never refused for a missing picture file. The UD GGUF builds read pictures in the app.
+  - Starting a model you already have never downloads a draft layer. With Drafting on Auto it starts at once without one; set Drafting to MTP and the draft layer downloads and is used from then on. A new model download still brings the draft layer with it (#7918). If draft-layer or picture files were deleted, the model still starts without them.
+  - The Loop setting is remembered after a restart.
+  - Settings tuned on an older engine are no longer applied silently. Strata asks to re-check them, and the Terminal command strata models reset puts one model back to the defaults and keeps its files.
+  - Delete version of UD-Q8_K_XL removes its own main file.
+  - Updates. After a Control update the running app uses the new Control at once and the page reloads onto it. A failing Control or engine step no longer drops the downloaded app update, and Update in Settings works.
+  - Models page and Terminal. Qwen4 and Ling show Conversation context, Drafting and Computer use. Setup prints no memory-plan paragraphs.
+  - Intel Arc. The UD GGUF builds are offered (UD-Q4_K_XL first); the Compact/Balanced/Ultra tiers come to Intel later.
+  - Mac. The UD GGUF builds of Qwen4 (UD-Q4_K_XL up to UD-Q8_K_XL) run on Apple Silicon with drafting (MTP). A new download brings the draft layer with it; for a model you already have, set Drafting to MTP once and it is made. The new Mac engine 0.1.74.1 adds UD-Q5_K_XL, UD-Q6_K_XL and UD-Q8_K_XL, and builds that do not fit in memory stream from the disk.
+  - Mac: UD-Q4_K_XL starts again. In 0.2.27 a default start of the UD GGUF builds on a Mac stopped with "cannot open … mtp-q2_0.gguf"; 0.2.28 starts them, and on smaller Macs the new engine 0.1.74.1 streams them instead of stopping with "has no routed experts".
+  Known limits
+  - Intel Arc: the Compact/Balanced/Ultra tiers come to Intel in a later update; the UD GGUF builds work today.
+  - Pictures: with the Compact, Balanced and Ultra tiers, reading pictures in the app comes in a later update; the picture files download and loading works. The UD GGUF builds read pictures.
+  Thank you
+  Thanks again to the contributors whose work brought Qwen4-35B-A3B to Strata in 0.2.26:
+  - @saatvik-viniak:
+    - Qwen4-35B-A3B support in the GGUF engine and the packer;
+    - the MTP draft file;
+    - the trunk-view tool;
+    - multi-GPU and many-user measurements on 3× V100;
+    - a fix for prompt reading on Radeon RX 9000 cards.
+  - @alesha-pro (Alexey Fateev): the RTX 3090 speed work for Qwen4 (decode, prompt reading and MTP), and multi-GPU support for the Loop add-on.
+  - @zacharyblasczyk (Zachary Blasczyk): the Qwen4 file checks, the Qwen4 tokenizer rules, a UD-Q4_K_XL test file and an RTX 5090 report.
+  - @Dave3991 (David Bauer): the Loop add-on, with loops only while the model is thinking and a loop count per request, plus builds for AMD, Mac and Intel.
+  - @hotocoo: the Loop add-on on Mac.
+  - @phosphorhouse: the Qwen4 MTP packing tool.
+  - @IronicDeGawd: a fix for the MTP file sizes.
+  - @smashdog: a fix in the AMD prompt-reading path.
+  - Community speed reports for Qwen4:
+    - @rioryugen: RTX 4090;
+    - @adamjen: RTX 3090, plus a setup guide for AI agents;
+    - @cxfcxf: RTX 3090;
+    - @noahark: 3× Tesla;
+    - @Zuzik01: Radeon VII;
+    - @onkanat: RTX 2080 Ti.
+  Thank you also to everyone who sponsors Strata on GitHub or buys a coffee. The full list is in SUPPORTERS.md.
+ReleaseNotesUrl: https://github.com/Niko1221/Strata/releases/tag/v0.2.28
+Documentations:
+- DocumentLabel: Installation guide
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: Supported models
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/MODELS.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/TROUBLESHOOTING.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
