@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: efij.AgentDFIR
+PackageVersion: 5.8.0
+PackageLocale: en-US
+Publisher: Efi Jeremiah
+PublisherUrl: https://github.com/efij
+PublisherSupportUrl: https://github.com/efij/AgentDFIR/issues
+Author: Efi Jeremiah
+PackageName: AgentDFIR
+PackageUrl: https://agentdfir.com/
+License: MIT
+LicenseUrl: https://github.com/efij/AgentDFIR/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Efi Jeremiah
+ShortDescription: Digital forensics and incident response tooling for AI agents.
+Description: |-
+  AgentDFIR is an open-source digital forensics and incident response tool for AI agents. It collects, preserves, reconstructs and investigates activity from Claude Code, Claude Cowork, Codex, Cursor, Gemini CLI, Copilot and other AI agents, working from a live machine, a Windows, macOS or Linux disk image, an AI-service account export, or a forensic suite export.
+  The command line drives four workflow steps: detect finds the AI agents present on a machine, collect seals their evidence into a hash-chained package, analyze runs the detection rules over that package, and serve browses the resulting overview, findings, activity and search. Optional second witnesses such as Sysmon, auditd, cloud audit logs or MCP gateway logs raise a finding from what the agent reported to what the endpoint confirms.
+  Findings carry an explicit evidence state, such as recorded, partly confirmed, confirmed or unknown, and each one links back to the raw artifact that supports it. Detections map to the embedded MITRE ATLAS and ATT&CK catalogs and to the OWASP Top 10 for LLM and Agentic Applications.
+  AgentDFIR ships as one static binary with no runtime dependencies and keeps collected evidence on the local machine.
+Tags:
+- ai
+- ai-agents
+- ai-security
+- claude-code
+- codex
+- copilot
+- cursor
+- dfir
+- digital-forensics
+- gemini-cli
+- incident-response
+- llm-security
+- mcp
+- mitre-atlas
+- prompt-injection
+ReleaseNotes: |-
+  Added
+  - ARTEX is a known product. collect --product artex --path <ARTEX checkout> seals the Norma transcripts under data/transcripts/ (main session and subagent files) and each task's egress.jsonl. --import finds a checkout by its Dockerfile.egress-proxy and a container image by its /app/artex binary, with /app as the profile root. A checkout inside a home that another agent's config already claims is not found by --import; collect it with --path. Transcripts are parsed into prompts, tool calls, tool results and compaction boundaries, stamped product and vendor artex. Egress logs are sealed, not parsed. Keys are not collected. Norma subagent transcripts raise ORPHAN_AGENT because Norma does not record which call spawned them. Claude Code and Cowork transcripts parse exactly as before, including lines that use Norma's keys or record types.
+  - The ThreatDefence indicator pack ships inside the binary as an opt-in incident. hunt --incident td-artex works without --iocs; with no --incident nothing changes, and analyze still checks only the default incidents. hunt --list now also lists opt-in incidents, marked opt-in. --iocs rules/upstream/threatdefence-iocs.json is still accepted and wins for the same id. The binary grows by about 0.8 MB.
+  - Zeek http.log and Suricata EVE http records run the web and proxy field rules. Both logsources apply, since a network sensor cannot tell inbound from outbound traffic: one request can raise a TD_WEB_* and a TD_PROXY_* finding. Suricata http.request_headers (written with dump-all-headers) fill cs-headers. Other Suricata event types, alerts included, keep their EVE field names only.
+  - JSON proxy exports with url and user_agent keys are read as proxy-json. The check runs after every other format, and a line with process keys (Image, CommandLine, EventID, process, exe, pid, cmdline) stays generic jsonl. A line timed by a key only the generic reader knew (unixTime, UtcTime and the rest) still loads. A case that sealed such a log as jsonl keeps that format.
+  - hunt searches log records for incident indicators when --incident or --iocs is named. The --endpoint files and the case's sealed external logs (storage access logs included) are searched; a hit shows surface endpoint_log with the record time and reference. Without those flags hunt output is unchanged, and analyze does not search logs for indicators. --incident all counts as naming incidents: hunt --incident all --endpoint <log> searches the log for every default incident (opt-in ones such as td-artex are not in all). A sealed log that cannot be read is listed as a note.
+  - hunt --format <name> names the --endpoint log format instead of sniffing it (default auto, same names as correlate --format).
+  - Community pack v8: 11 field rules for ARTEX, sqlmap and scanner tools. They run on hunt --endpoint logs. Community pack v8 needs agentdfir 5.5 or later; older binaries reject fields rules.
+    - ARTEX_SOURCE_USER_AGENT_WEB (HIGH): web server cs-user-agent with an ARTEX or AntiFox user agent (ARTEX-Assessment/, artex-update-check, artex-knowledge-build/, antifox-enrich/, antifox-selfupdate).
+    - ARTEX_SOURCE_USER_AGENT_PROXY (HIGH): the same user agents in proxy c-useragent.
+    - ARTEX_ASSESSMENT_USER_AGENT_CLOUDTRAIL (HIGH): CloudTrail userAgent ARTEX-Assessment/.
+    - ARTEX_COMPONENT_PROCESS (HIGH): process Image of an ARTEX binary, or a CommandLine with the ARTEX privilege drop, the egress proxy credential, ARTEX environment variables or an ARTEX container image.
+    - ARTEX_DATA_FILE_EVENT (MEDIUM): file event TargetFilename in an ARTEX temp folder or a Norma task folder, or under the console's /app/data and /app/keys paths when an ARTEX binary writes it.
+    - ARTEX_CONSOLE_API_PROXY (MEDIUM): proxy c-uri with an ARTEX console API path, or a POST to /api/traffic/ingest.
+    - ARTEX_CONSOLE_API_WEB (MEDIUM): the same paths in web server cs-uri-stem.
+    - SQLMAP_USER_AGENT_WEB (MEDIUM): web server cs-user-agent that starts with sqlmap/.
+    - SQLMAP_USER_AGENT_PROXY (MEDIUM): proxy c-useragent that starts with sqlmap/.
+    - OFFENSIVE_SCANNER_PROCESS (LOW): process Image of nmap, nuclei, ffuf, katana or subfinder, or a sqlmap CommandLine.
+    - BRUTE_FORCE_TOOL_PROCESS (LOW): process Image of hydra, ncrack, hashcat or john.
+    Any finding makes hunt --endpoint exit 1, so a log that only shows an admin running nmap or hashcat now exits 1 with a LOW finding. On Zeek and Suricata http records the web and proxy pairs (ARTEX_SOURCE_USER_AGENT_*, ARTEX_CONSOLE_API_*, SQLMAP_USER_AGENT_*) give two findings for one request by design.
+  Changed
+  - ThreatDefence pack moved to upstream 1e852da (2026-12-03, was 4fe185e). 8 new Sigma rules, all with upstream test events: ARTEX norma/0.4 user agent (proxy and web), AdaptixC2 default HTTP profile user agent and Updater Run key, msimg32.dll in the Templates folder, FRP/NPS tunnel clients, Linux memfd or [kworker/ masquerade, and the SNOWLIGHT stager request. The pack has 352 rules (was 344); no rule was removed or changed. IOC count is unchanged at 1,679: upstream set review_by 2026-10-17 on three Storm-0940 VPN exit IPs, so hunt now skips them as stale, and lowered the truncated CTF Agent user agent to low. 8 test events files vendored.
+  - ThreatDefence pack moved to upstream 45971fa (2026-12-08, was 1e852da). One new Sigma rule, TD_WEB_AI_ASSISTANT_FILE_PROBE (MEDIUM): a web server request at the web root for an AI assistant's credential or MCP config file (/.claude/.credentials.json, /.mcp.json, /.cursor/mcp.json and seven more). The five ARTEX user agent rules (proxy, web, CloudTrail, Azure sign-in, Okta) also match artex-auth-pentest, the user agent in FBI PSA I-120526-PSA. The pack has 353 rules (was 352); no rule was removed. IOCs go from 1,679 to 1,783: the PSA's 102 addresses (medium, review_by 2027-06-03), artex-auth-pentest, and the Chinese output-language heading that the ARTEX Global Edition fork adds to every agent prompt. 31 upstream test events files vendored, which also cover rules that had none.
+  Fixed
+  - Path indicators that name a file prefix now match. A path value without / that ends in - or _ (artex-probe-, pentest_report_ and five others in the ThreatDefence pack, or any feed path value of that shape) matches files whose name starts with it, in hunt --path and on collected file paths. They were compared as exact names and never matched. No embedded incident has such a value, so default hunt and analyze are unchanged.
+  - detect and run count a product's config file only when it is a regular file, the rule collection already used. A ~/artex directory (an ARTEX source checkout) no longer makes run detect ARTEX and seal ~/data/transcripts; the built ~/artex binary still does.
+  Known limits
+  - ARTEX skill files are mostly not indicators. hunt --path matches only the three api-recon script names (harvest_static.py, runtime_harvest.js, spider_mpa.py). The other skill files ship under /app/skills/<name>/ with names other tools use (playwright-cli, ghidra, SKILL.md), and they arrive by image build or git checkout, not as a write by an ARTEX binary, so no file rule can tell them apart without false positives.
+  - api.keenable.ai stays context only. It is a public search API that other tools call; a request to it alone is not ARTEX. The X-Keenable-Title: ARTEX header is the high-confidence indicator.
+ReleaseNotesUrl: https://github.com/efij/AgentDFIR/blob/HEAD/CHANGELOG.md#580---2026-12-08
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
