@@ -1,0 +1,110 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: laurentiu021.SysManager
+PackageVersion: 1.137.18
+PackageLocale: en-US
+Publisher: laurentiu021
+PublisherUrl: https://github.com/laurentiu021
+PublisherSupportUrl: https://github.com/laurentiu021/SystemManager/issues
+PackageName: SysManager
+PackageUrl: https://github.com/laurentiu021/SystemManager
+License: MIT
+LicenseUrl: https://github.com/laurentiu021/SystemManager/blob/HEAD/LICENSE
+ShortDescription: Modern Windows system toolkit — network monitor, performance tuning, cleanup, battery health, process manager, and more.
+Description: |-
+  SysManager is a modern Windows system toolkit built with WPF and .NET 10.
+  It provides a comprehensive set of tools in a single application including
+  live network monitoring, ping and traceroute, speed tests, performance tuning
+  with power plan management, deep disk cleanup, duplicate file finder, disk
+  analyzer, battery health monitoring, process manager, app uninstaller,
+  startup control, Windows services manager, Windows features manager, driver
+  information, and system health overview.
+Tags:
+- battery
+- cleanup
+- dotnet
+- network-monitor
+- open-source
+- performance
+- process-manager
+- system-utility
+- uninstaller
+- windows
+- wpf
+ReleaseNotes: |-
+  [1.137.18] - 2026-12-09
+  Five fixes: Privacy & Telemetry's "Disable suggestions in Settings", on before the update as "Disable Spotlight
+  ads", can be undone again, Right-Click Menu lists add-ons it missed, Windows' own Pin to taskbar among them,
+  Preinstalled Apps no longer offers to remove parts of Windows that cannot be removed, the command line answers a
+  script or tool that has no console window, and Services shows what Windows stopped or started along with a
+  service.
+  Fixed
+  - Until 1.136.99 the switch now called "Disable suggestions in Settings" was "Disable Spotlight ads" and set one
+    value; it now sets three, and since 1.136.100 SysManager records what a value held before writing it. Someone who
+    had the old switch on found it off after updating, with SysManager's own 0 still in that value and no record of
+    what it held before. Turning the switch on recorded that 0 as the value's own, so turning it off put the 0 back,
+    and part of the Settings app's suggestions stayed off with the switch off. A 0 there with no record is now
+    recorded as no value, and turning the switch off removes it, as for any change SysManager made before it kept
+    records. A value that holds anything else is put back as it was (#3391).
+  - Right-Click Menu did not list an add-on registered under a key named with its CLSID whose default value is a
+    description. Windows' own Pin to taskbar is one, with "Taskband Pin" there. Explorer loads such an add-on from the
+    key's name, while the tab read only the default value, found no CLSID in it and left the add-on out, so it could
+    not be seen or hidden here even with "Show system entries" on. The CLSID now comes from the key's name when the
+    default value is not one, and the description names the row when the add-on has no name of its own (#3395).
+  - Preinstalled Apps listed parts of Windows that cannot be removed as apps that can, the Settings app's package
+    "immersivecontrolpanel" and the print dialog among them, some under names made of letters and digits. They could
+    be ticked, the summary counted them as removable, and removing them failed after a question that promised the
+    Store could reinstall them. Windows marks such a package as one that cannot be removed, and the tab now reads that
+    mark and treats the package as protected, as it does the parts of Windows it knows by name (#3397).
+  - The command line wrote its result only to a console window it could join, the one of the Command Prompt,
+    PowerShell or Terminal it was started from. A caller with no console window, such as a Python script run with
+    pythonw, a tool with a window of its own, or a service, still hands SysManager a pipe or a file to write to, and it
+    read nothing: --health --json gave an empty document with exit code 0, and a failure gave exit code 1 with no
+    error text. The result and the error text now go to that pipe or file whenever there is one (#3388).
+  - Windows stops a service's running dependents before the service, the ones the Stop confirmation names, and starts
+    the services a service depends on. Services read back only the row clicked, so the others kept their old status
+    and the Running and Stopped counts were wrong until Refresh. Every row is now read again after Start and Stop,
+    whether they worked or not, and the line names the services Windows also stopped or started. When a dependent
+    did not stop within 30 seconds, the tab said the service "may still be stopping", about a service Windows had not
+    been asked to stop and that was still running; it now says that. Gaming Profile's search indexing step said the
+    same, through the same stop (#3407).
+  Verify the download
+  Get-FileHash .\SysManager-v1.137.18.exe -Algorithm SHA256
+  Expected SHA256: E3ED1806F2C1E688C31A7803BF43076FA4B9DD62DEB19676F631B23725138361
+  This build is not code-signed, so Windows will warn on first launch. That is
+  expected for a small independent app: see what the warning says and what to
+  click.
+  Code signing is planned through the SignPath Foundation,
+  which provides free certificates to open-source projects, with signing performed by
+  SignPath.io. Until then, the SHA256 above and the build
+  attestation below are what establish that a download is the genuine build.
+  Code signing policy
+  This release is not code-signed. The team roles, release-approval process and
+  privacy policy required by the SignPath Foundation programme
+  are documented in advance under Code signing
+  policy. That
+  documentation is a prerequisite for applying, not evidence of a certificate. The
+  attribution line naming SignPath as the signing provider will appear here once a
+  certificate is actually issued.
+  This program will not transfer any information to other networked systems unless
+  specifically requested by the user or the person installing or operating it. Two checks
+  run on their own when SysManager starts: the version check against the GitHub Releases
+  API, at most once a day, and the Dashboard's app-updates alert, which asks winget. The
+  About tab can switch off either. Everything else that uses the network runs only when you
+  use it. Full
+  privacy policy.
+  Verify where this binary came from
+  This exe was built by GitHub Actions from this public source, and the build is
+  recorded in the Sigstore public transparency log. With the
+  GitHub CLI:
+  gh attestation verify .\SysManager-v1.137.18.exe --repo laurentiu021/SystemManager
+  That proves which commit and workflow produced this exact binary, something the
+  SHA256 file cannot show, since it is published alongside the exe it describes.
+  Each release also ships SysManager-v1.137.18.sbom.json, a CycloneDX inventory of
+  every dependency resolved for this build, and THIRD-PARTY-NOTICES.txt, the
+  licenses and notices of the open-source components the exe carries, which About
+  also opens from the exe itself.
+ReleaseNotesUrl: https://github.com/laurentiu021/SystemManager/releases/tag/v1.137.18
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
