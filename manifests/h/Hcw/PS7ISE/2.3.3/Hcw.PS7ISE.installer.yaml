@@ -1,0 +1,39 @@
+# The installer winget runs. Two things a reviewer checks by hand, both true of this build:
+#
+#   * `uninstall.exe /S` stays silent. The installer's only MessageBox is behind IfSilent, because
+#     winget's verification runs the uninstaller silently and waits - a dialog it cannot answer is a
+#     submission that times out (PS7ISE-Installer.nsi).
+#   * `nullsoft` is the type, not `exe`, because makensis builds an NSIS installer with
+#     RequestExecutionLevel admin: it asks for elevation itself, which is what elevatesSelf says.
+#
+# No Commands entry: the installer puts no launcher on PATH (the PATH lines in the .nsi are commented
+# out on purpose), so `winget install` gives shortcuts and C:\Program Files\HCW\PS7ISE\PS7_ISE.exe.
+#
+# The SHA is the release's own digest, not a local hash of a downloaded copy:
+#   gh release view v2.3.3 --json assets | ConvertFrom-Json
+#     | ForEach-Object { $_.assets } | Where-Object name -like '*Setup.exe'
+PackageIdentifier: Hcw.PS7ISE
+PackageVersion: 2.3.3
+InstallerType: nullsoft
+Scope: machine
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /S
+  # NSIS requires /D to be the last switch and unquoted; winget honours that order.
+  InstallLocation: /D=<INSTALLPATH>
+UpgradeBehavior: install
+ElevationRequirement: elevatesSelf
+AppsAndFeaturesEntries:
+  - DisplayName: PS7 ISE
+    Publisher: HCW
+    DisplayVersion: 2.3.3
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/haplopeart/PS7_ISE/releases/download/v2.3.3/PS7ISE-2.3.3-win-x64-Setup.exe
+    InstallerSha256: a53137d51eb1d08cd387ddc5bd3ce7f0d9d3dbf7d66d579cff44d207fa16b1eb
+ManifestType: installer
+ManifestVersion: 1.28.0
