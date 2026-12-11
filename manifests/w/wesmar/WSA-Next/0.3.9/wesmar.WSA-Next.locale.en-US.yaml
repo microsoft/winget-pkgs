@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.3.8
+PackageVersion: 0.3.9
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,10 +43,10 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - Unity 6 games draw again - see above. Checked on MONOPOLY GO, Soul Knight Prequel and Trickcal, which use the new path, and on Pokemon Champions, which draws with Vulkan and is not affected.
-  - ARM apps get working ICU - issue #164, reported by @TaPo4eK228: TikTok's direct messages stayed empty, because its chat database could not load ICU, the Unicode library Android apps use for text search and sorting. The ARM64 translator brings ICU 76 and the 32-bit one brings ICU 72, but Android 15's ICU data is version 75, so ICU in ARM apps had no data. Both translators now get ICU 75 libraries built from the same Android tree as the release.
-  - MOBA skills aim on the ground - issue #166, reported by @rbmagalhaes2: the game's camera looks at the ground at a slant, so a skill aimed up or down the screen drifted off the cursor and flew too far. The key mapper now aims skills and walking through that slant. Around the hero, a skill's green oval is its range: drag its green dot to the side of the circle the game draws while you hold the skill, and its white dot to the circle's top. The white dot sets the slant for every skill of the game. With hints on, holding a skill's key in play shows the oval next to the game's own circle.
-  - A safety net for KernelSU-Next on x64 too - if the module or a KernelSU module stops two starts of Android in a row before they complete, the next start goes on without KernelSU-Next by itself. Turn the mode off and on in WSA-Next to try again. A restart WSA-Next does on purpose, when you change a setting while Android is still starting, no longer counts as such a start: two of them in a row used to hold KernelSU-Next off for nothing. ARM64 has the safety net since 15.0.20261210.4 and gets this fix with its next Android build.
+  - NFC reader for Android - discussion #115, asked for by @xrh0905. The background host plays the NFC controller (NCI 2.0) on top of the PC's PC/SC reader, and a new NFC HAL in Android talks to it. Android's own NFC service runs on it unchanged. Type 2 tags with NDEF and ISO-DEP cards (Type 4 NDEF too) work; MIFARE Classic, ISO 15693 and FeliCa don't. A modem's SIM and Windows Hello's virtual smart cards are never shared. Turning it on shows what apps can then read, in all 20 languages. WSA-Next.exe nfc --list-readers lists the readers, nfc reader "name" picks one by hand.
+  - USB devices in Android - PRs #157 and #158 by @sdy623. The device goes across as USB/IP straight over a Hyper-V socket into the Android kernel's VHCI driver. A USB serial adapter keeps its Windows driver, and Android sees a standard CDC-ACM device with the same VID:PID. Android's Settings don't list USB devices, only apps see them: in Serial USB Terminal, for one, open USB Devices, pick the CDC driver in the device's menu, then Connect and allow USB access. A FIDO key goes across with only its FIDO part. A device on Windows' WinUSB driver goes across with its real descriptors. For a vendor-specific device the window can switch Windows to its own WinUSB driver, if Windows offers it, and put the original driver back later; WSA-Next never installs a driver. Keyboards, mice, hubs, storage and network adapters are never shared, and nothing connects again by itself. WSA-Next.exe usb --list and usb --attach <id> do the same from the command line. Tested with a CH341A serial adapter: Android sees it, and after Disconnect its COM port works in Windows again right away.
+  - A hardened kernel - PR #84 by @maartix1, plus three more defaults: kernel stack offset randomization, hardened and randomized slab freelists, and unprivileged BPF off. The kernel also brings the two USB/IP modules, built in one go with it and with KernelSU-Next's module, and checked as one set before they go into the image.
+  - The ARM64 preview catches up - it gets all of the above, and also 0.3.8's Unity 6 fix (MONOPOLY GO and other Unity 6 games draw again) and the KernelSU-Next fix for restarts while Android starts.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
