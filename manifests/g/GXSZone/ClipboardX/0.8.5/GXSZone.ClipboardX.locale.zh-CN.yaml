@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.5
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  🐛 问题修复与性能优化
+  - Linux 待机内存全 VMA 双级工作集清空（MADV_DONTNEED + MADV_PAGEOUT）：
+    - 彻底拆分 SystemBackend::trim_allocator_caches（窗口活跃期抓图/OCR/定时任务仅清理 mimalloc + malloc_trim(0)）与 SystemBackend::trim_process_working_set（启动静默、关窗 200ms 后与深度待机无条件执行全量工作集回收）；
+    - 对全部干净磁盘只读/代码段（含 Mesa / libLLVM.so / 显卡驱动 / 可执行段 / 系统字体与缓存）执行 MADV_DONTNEED 卸载 RssFile，对非活跃栈私有可写段（匿名堆与 .so 写时复制脏页）执行无损 MADV_PAGEOUT 换出至 zram/Swap，在保持热键毫秒级秒开的同时大幅压缩 Linux 待机驻留内存（#22，感谢 @sxqsfun 持续测试反馈）。
+  - Linux Wayland 全局快捷键 app_id 注册与托管桌面条目自愈：在建立 XDG Desktop Portal GlobalShortcuts / RemoteDesktop 会话前，自动确保存在隐藏的（NoDisplay=true、StartupWMClass=clipboardx）用户级 dev.clipboardx.ClipboardX.desktop（挪动便携目录或升级新版 .AppImage 时自动刷新 Exec=，绝不覆盖系统包或用户手写条目），并在同一 D-Bus 连接首条调用 org.freedesktop.portal.Registry.Register("dev.clipboardx.ClipboardX", {})，解决裸二进制 / AppImage 运行报 An app id is required 的问题（#22）。
+  - 跨平台 CJK UI 字体动态自适应匹配：首次注册字体时按优先级动态探测 cx.text_system().all_font_names() 并缓存真实已安装的 CJK 字体家族（Arch / CachyOS / Ubuntu 自动命中 Noto Sans CJK SC，同步兼容 Source Han Sans、PingFang SC、HarmonyOS Sans SC、MiSans、Sarasa、Microsoft YaHei UI、文泉驿及内嵌 Inter），彻底消除 Linux 下反复打印 failed to load font "Noto Sans SC" 警告与无谓字体回退扫描（#22）。
+  - 修复 Linux X11 双通道图片粘贴把临时 PNG 重新录入为文件历史：统一全平台 write_batch 经 execute_suppressed_write_batch 同步登记主负载与 staged_file_paths（原始及 URI 往返规范化后）双指纹；并在 X11 监听端记录自身 CLIPBOARD Selection Owner 窗口句柄，直接跳过本进程自写回读（#29，感谢 @DabengBa 精准定位）。
+  - 修复 Linux 文件粘贴/拖出/文件管理器定位误把字面反斜杠 \ 编码为目录分隔符 /：将全仓 3 处 file:// URI 编码器（剪贴板 text/uri-list、X11 XDND 拖出、D-Bus FileManager1）收口至唯一 SSOT encode_local_path_to_file_uri，仅对明确 Windows 盘符/UNC 路径规范化 \，完整保留 POSIX 路径中的字面反斜杠（编码为 %5C）与合法尾随空格（编码为 %20），确保 encode ↔ parse 100% 往返无损（#30，感谢 @DabengBa 精准定位）。
+  - AppImage 补齐 256×256 PNG .DirIcon 与 Bug 反馈模板优化：在发版流水线自动生成并校验证书级 PNG 魔数的 AppDir/.DirIcon 以满足 AppImageHub 收录规范；同步升级 GitHub Bug Report 模板，优先引导通过 设置 → 关于 → 环境诊断与运行日志 一键 「复制诊断报告」 与 「打开日志目录」。
+
+  🐛 Bug Fixes & Performance
+  - Linux Dual-Tier Full-VMA Standby Working-Set Reclamation (MADV_DONTNEED + MADV_PAGEOUT):
+    - Separated SystemBackend::trim_allocator_caches (allocator-only mi_collect + malloc_trim(0) during active capture/OCR/maintenance) from SystemBackend::trim_process_working_set (unconditional full VMA reclamation on startup trim, post-hide, and deep standby);
+    - Evicts clean non-writable disk-backed mappings (including Mesa/libLLVM.so, executable text/rodata, system fonts, and caches) via MADV_DONTNEED and losslessly pages out idle private writable rw-p heaps and .so copy-on-write data segments via MADV_PAGEOUT, sharply lowering Linux standby RSS while preserving instant hotkey summon (#22, thanks @sxqsfun).
+  - Wayland Portal app_id Registration & Managed Hidden .desktop Self-Healing: Before opening GlobalShortcuts / RemoteDesktop portal sessions, atomically creates or refreshes a hidden (NoDisplay=true, StartupWMClass=clipboardx) ClipboardX-managed user-level dev.clipboardx.ClipboardX.desktop (preserving system and hand-authored entries) and calls org.freedesktop.portal.Registry.Register("dev.clipboardx.ClipboardX", {}) on the new D-Bus connection, fixing An app id is required for bare tarballs and AppImages (#22).
+  - Dynamic Cross-Platform CJK UI Font Resolution: Probes cx.text_system().all_font_names() once during font registration to select and cache the highest-priority installed UI font family (automatically matching Noto Sans CJK SC on Arch/CachyOS/Ubuntu as well as Source Han Sans, PingFang SC, HarmonyOS Sans SC, MiSans, Sarasa, Microsoft YaHei UI, WenQuanYi, and embedded Inter), eliminating missing Noto Sans SC warnings and fallback scans (#22).
+  - Fixed X11 Dual-Channel Image Paste Re-Ingesting Staged Temp PNG as Files History: Unified all platform write_batch implementations onto execute_suppressed_write_batch (registering both primary and staged Files fingerprints on sequence-less backends) and tracked SELF_SELECTION_OWNER_WINDOW in X11 watcher loops to skip self-owned CLIPBOARD notifications (#29, thanks @DabengBa).
+  - Preserved Literal POSIX Backslashes (%5C) & Trailing Spaces (%20) in file:// URI Encoders: Consolidated clipboard text/uri-list, X11 XDND drag-out, and D-Bus FileManager1 URI encoders onto a single SSOT encode_local_path_to_file_uri that only normalizes \ on explicit Windows drive/UNC paths while percent-encoding literal POSIX backslashes as %5C and preserving trailing spaces for lossless round-tripping (#30, thanks @DabengBa).
+  - AppImageHub-Compliant 256×256 PNG .DirIcon & UI Diagnostics Issue Template: Added automated 256×256 PNG .DirIcon generation and PNG-header validation to the Linux AppImage release job (backed by an architecture axiom), and updated the GitHub Bug Report template to highlight one-click Settings → About → Diagnostics & Runtime Logs (Copy Diagnostic Report / Open Logs Folder).
+  Full Changelog: https://github.com/GXSZone/ClipboardX/compare/v0.8.4...v0.8.5
+ManifestType: locale
+ManifestVersion: 1.28.0
