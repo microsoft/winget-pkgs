@@ -23,16 +23,15 @@ Tags:
 - secure-desktop
 - streaming
 ReleaseNotes: |-
-  KuKu Remote v0.1.8.0074 (2026-12-11)
-  Wireless Second Display, Mobile Landscape & 9-Key IME Adaptation, Direct File Copy-Paste/Drag-Drop & Host Cursor Cloaking
-  无线扩展副屏、移动端横屏与九宫格输入法适配、双向文件剪贴板/拖放及被控端实体鼠标隐藏
+  KuKu Remote v0.1.8.0076 (2026-12-11)
+  Zero-Login Self-Hosted Direct P2P Hole-Punching, Same-Port STUN Discovery & Symmetric NAT Stride Prediction
+  自建节点免登录原生 P2P 打洞穿透、同端口 STUN 地址发现、对称型 NAT 步进预测与后台无感升级
   🐛 Bug Fixes
-  - mobile: Fixed mobile landscape UX, system bar auto-hide, and 9-key IME orientation across Android and iOS: implemented native programmatic orientation switching so OS and 9-key keyboards open in true landscape, enabled transient immersive status/navigation/home-indicator hiding during active stage sessions, redesigned the landscape action bar into a collapsible translucent right-edge pill rail supporting both 4-key and 5-key layouts, and constrained compact landscape HUD and keyboard deck sizing.
+  - net: Fixed a multi-candidate udp:// socket ownership race where concurrent stride-prediction probes could overwrite the primary punched UdpSocket kernel connect() peer, and hardened kuku-relay Private Self-Hosted ↔ Community Contributed mode switching so /v1/self-hosted/* strictly returns 403 Forbidden in contributed mode while explicit --key / --self-hosted and --enroll-token transitions cleanly isolate or refresh persisted state.
   ✨ Improvements & Architecture
-  - desktop: Added Wireless Second Display mode strictly gated to desktop hosts (Windows, macOS, and Linux): header and device action bars launch a one-tap extended virtual screen matching controller resolution/preset with touch mode and automatic cleanup on disconnect; improved macOS CGVirtualDisplay readiness detection, Windows VDD driver detection/guidance, and Linux per-output VIRTUAL teardown.
-  - transfer: Added direct bi-directional file copy-paste (Local ↔ Remote) and recursive stage drag-and-drop: integrated native WindowEvent DragDrop and HTML5 fallback with directory hierarchy preservation and Android APK prompt, and extended KRP v1 with unified clipboard bundles across macOS NSPasteboard, Windows CF_HDROP, and Linux clipboards with echo suppression, pre-paste staging, and ⇐100MB auto-pull to local clipboard.
-  - cursor: Added a Hide Remote Desktop Mouse Cursor toggle (SetHostCursorHidden RPC) that cloaks the physical cursor on controlled monitors while keeping virtual cursor shape sync visible on the controller; implemented paired CGS/CGDisplay hiding on macOS, crash-safe SystemParametersInfoW/watchdog/lockfile restoration on Windows, XFixes cursor cloaking on Linux X11, and automatic restoration on disconnect or exit.
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0074
+  - net: Added a built-in same-port RFC 5389 STUN Binding Responder (0x0001 → 0x0101 XOR-MAPPED-ADDRESS for IPv4 & IPv6) and real-time zero-login P2P rendezvous signaling (GET /v1/self-hosted/signal and POST /v1/self-hosted/punch) to kuku-relay: controllers and hosts connected via a private self-hosted node without any cloud account login now punch direct LAN, IPv6, and WAN UDP P2P links natively (even when UDP port 3478 is blocked or on private intranets), falling back seamlessly to SelfHostedRelay on strict Symmetric CGNAT.
+  - protocol: Upgraded host standby and controller P2P race engine for zero-login self-hosted deployments: spawn_private_node_standby_worker maintains warm relay slots alongside live /v1/self-hosted/signal hole-punch handling (gracefully falling back to HTTP /announce on legacy relays) and fires multi-wave HostUdpMux pinholes; unified Peer ID, room, CLI, MCP, Linux host listener, and background silent relay-to-P2P upgrade paths with 5G Symmetric NAT dual-sample port-stride prediction and observed_ip LAN-vs-WAN locality classification.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0076
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://remote.kukuvm.com/docs/
