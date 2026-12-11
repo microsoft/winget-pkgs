@@ -1,0 +1,44 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gfire-sigs.GVX
+PackageVersion: 0.38.10022026120701
+PackageLocale: en-US
+Publisher: gFire Special Interest Group
+PublisherUrl: https://github.com/gfire-sigs
+PublisherSupportUrl: https://github.com/gfire-sigs/gvx/issues
+PackageName: gvx
+PackageUrl: https://gvx.gfire.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/LICENSE
+ShortDescription: Run unmodified Linux containers and ELF64 binaries in one unprivileged process with a gVisor-based runtime.
+Description: |-
+  GVX (gvx) executes guest code directly on the host CPU while a memory-safe Go kernel derived from gVisor serves Linux system calls. Unlike Docker Desktop, Lima or WSL2, it boots no persistent Linux virtual machine, installs no kernel driver and runs no background daemon.
+
+  The rungvx command-line tool runs OCI containers, unmodified docker:dind and local k3s clusters with Docker-compatible flags. The embeddable Go SDK (pkg/gvx) executes untrusted Linux code in process with pure Go (CGO_ENABLED=0) and zero C dependencies in the root module. Each sandbox is confined before guest entry with macOS Seatbelt, Windows Restricted Tokens and Job Objects, or Linux Landlock and seccomp, and guest instructions run through Hypervisor.framework, WinHvPlatform or the systrap backend.
+
+  GVX compiles OCI image layers into cached read-only EROFS files, backs persistent volumes with single-file ext4 images, and syncs with weekly upstream gVisor releases under an audited diff budget so Linux compatibility and security fixes stay current. Hosts include macOS on Apple Silicon, Windows amd64 and arm64, Linux amd64 and arm64, and Android arm64.
+Tags:
+- containers
+- gvisor
+- oci
+- sandbox
+ReleaseNotes: |-
+  This patch release fixes systrap startup crashes on Android before 15 QPR1 and lets NETLINK_ROUTE sockets join RTNLGRP_NOTIFY. It also clarifies unwritable hostfs metadata errors, replaces contiguous checkpoint stream buffers with chunks, and keeps v0.38.x checkpoint compatibility.
+  Platform, Networking, and Filesystem Fixes
+  - Android mseal probe in systrap before Android 15 QPR1 (pkg/sentry/platform/systrap) (#481):
+    - Probes mseal(2) inside a forked child process with SIGSYS unblocked instead of calling mseal(2) directly at Sentry startup.
+    - Prevents fatal SIGSYS crashes on Android 12 through early Android 15 where Android seccomp policies block mseal.
+  - RTNLGRP_NOTIFY membership on NETLINK_ROUTE sockets (pkg/sentry/socket/netlink, pkg/abi/linux, internal/acceptprog/parityprobe, e2e/) (#490):
+    - Accepts RTNLGRP_NOTIFY through bind(2), NETLINK_ADD_MEMBERSHIP, and NETLINK_DROP_MEMBERSHIP, matching Linux and unblocking Chromium's address tracker (nl_groups = 0x113).
+    - Keeps unsupported groups and non-route protocols rejected with EOPNOTSUPP, tests CAP_NET_ADMIN broadcast delivery, and checks host-kernel parity in parityprobe.
+  - Actionable errors for unwritable hostfs metadata (pkg/sentry/fsimpl/hostfs, pkg/gvx, docs/troubleshooting.md) (#496):
+    - Exports hostfs.ErrMetaDirNotWritable on EACCES, EPERM, or EROFS for .gvx_meta.lock, while preserving Windows STATUS_FILE_IS_A_DIRECTORY mapping to EISDIR.
+    - Attaches mount-specific hints in pkg/gvx for binds (:ro, readonly, meta-dir=DIR), workspaces (-ro, meta-dir=DIR), volumes, control mounts (--ro), and restore --serve (:ro).
+  Checkpoint Performance
+  - Chunked checkpoint stream files (pkg/gvx, docs/components/sandbox.md) (#497):
+    - Replaces single contiguous bytes.Buffer streams in checkpoint.go with chunked chunkFile buffers growing from 4 KiB to 1 MiB.
+    - Avoids repeated large reallocations and copies during checkpoint save while preserving the existing checkpoint archive format.
+ReleaseNotesUrl: https://github.com/gfire-sigs/gvx/releases/tag/v0.38.10022026120701
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
