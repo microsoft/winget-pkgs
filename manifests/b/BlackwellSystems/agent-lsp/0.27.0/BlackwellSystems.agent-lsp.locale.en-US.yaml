@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: BlackwellSystems.agent-lsp
+PackageVersion: 0.27.0
+PackageLocale: en-US
+Publisher: Blackwell Systems
+PublisherUrl: https://github.com/blackwell-systems
+PublisherSupportUrl: https://github.com/blackwell-systems/agent-lsp/issues
+PackageName: agent-lsp
+PackageUrl: https://github.com/blackwell-systems/agent-lsp
+License: MIT
+LicenseUrl: https://github.com/blackwell-systems/agent-lsp/blob/main/LICENSE
+ShortDescription: MCP server giving AI agents reliable access to language server protocol
+Description: agent-lsp is a stateful MCP server over real language servers. It keeps the language server's semantic index warm and adds a skill layer that turns multi-step code operations into single, correct workflows. 50 tools, 30 languages, persistent sessions.
+Tags:
+- ai
+- code-intelligence
+- developer-tools
+- language-server
+- lsp
+- mcp
+ReleaseNotes: |-
+  A hardening release. Four new end-to-end test suites drive the real binary through HTTP mode, daemon mode, multi-server mode and the language server lifecycle (start, crash, restart, re-root, external edits, shutdown), and now run in CI. The changes below come from what they exercised.
+
+  ### Changed
+  • **`start_lsp` keeps a server that is already running at the requested root**, so calling it again (or from another HTTP session) no longer restarts the server under other work. In single-server mode a new root now re-roots the server in place. A root that does not exist is refused before any running server is stopped. `start_lsp` with `scope` still restarts, so the new scope takes effect.
+  • **TypeScript and JavaScript diagnostics wait for the type check.** typescript-language-server publishes syntax results before type-check results; `get_diagnostics` now confirms the count with tsserver before treating diagnostics as settled, so a slow type check is reported rather than read as clean.
+  • **Open documents follow changes made on disk by other tools.** When a file agent-lsp has open changes on disk, its new content is sent to the server, so diagnostics in files that depend on it update. Documents holding a speculative session's in-memory edit are left alone.
+  • **HTTP mode supports long-running tool calls.** Results are delivered however long the tool runs (builds, test runs, `start_lsp` with `ready_timeout_seconds`).
+  • **HTTP mode keeps sessions independent.** Each session has its own skill phase enforcement (`activate_skill`), and log notifications reach every session that asked for them.
+  • **`restart_lsp_server` restarts daemon-backed servers** (Python, TypeScript, JavaScript started with `language_id`) by replacing their daemon.
+  • **Daemon mode reports problems sooner and more clearly.** A daemon whose language server fails to start reports the server's error within about a second instead of waiting out the 30 second start timeout. A request in flight when a daemon stops fails at once, with a hint to call `start_lsp`. `daemon-status` no longer lists a daemon that has exited.
+  • **Daemon mode closes a session's documents when it disconnects**, so the next session sees the files as they are on disk. A document another session already has open is updated rather than opened twice.
+  • **Errors after a language server exits say that it exited, and why**, and `find_symbol` reports an error rather than an empty result when a server stops during the query. `start_lsp` immediately after a server exits starts a new one.
+  • **Notifications are subscribed once per server.** Reconnecting sessions and repeated `start_lsp` calls no longer repeat diagnostic, health and readiness notifications, and a server that `start_lsp` replaced stops sending them.
+  • **Server names everywhere.** `get_server_capabilities` and the per-server sections of `get_diagnostics` name every server, including those that send no `serverInfo` (pyright, typescript-language-server) and daemon-backed ones.
+  • **Shutdown stops in-flight build and test commands**, including the processes they started, and closes HTTP connections accepted at the moment of shutdown.
+ReleaseNotesUrl: https://github.com/blackwell-systems/agent-lsp/releases/tag/v0.27.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
