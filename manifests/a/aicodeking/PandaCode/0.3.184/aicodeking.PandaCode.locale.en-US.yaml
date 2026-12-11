@@ -1,0 +1,73 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aicodeking.PandaCode
+PackageVersion: 0.3.184
+PackageLocale: en-US
+Publisher: pandacode
+PublisherUrl: https://github.com/aicodeking
+PublisherSupportUrl: https://github.com/aicodeking/pandacode/issues
+Author: aicodeking
+PackageName: PandaCode
+PackageUrl: https://github.com/aicodeking/pandacode
+License: MIT with an attribution requirement
+LicenseUrl: https://github.com/aicodeking/pandacode/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 PandaCode contributors
+ShortDescription: Native desktop workspace for running coding agents side by side with your projects, Git, a terminal and a browser.
+Description: |-
+  PandaCode is a small, native desktop workspace for coding agents. It runs the coding CLIs you already use, such as Claude Code, Codex, GitHub Copilot CLI, OpenCode, Cursor CLI, DeepSeek and Pi, side by side with your projects, Git, a terminal and a browser in one window. It is built with Tauri 2, Rust, SQLite and TypeScript and uses the operating system webview, so no Chromium, resident Node server or React runtime is bundled.
+
+  Each conversation is a thread with one card per turn, and you can tile up to six threads side by side while the others keep updating live. The sidebar sorts tasks into Active, Finished and Settled, and the same work is available as a Board and a GitHub view. A floating action dock keeps panels, agents, run and deploy actions over the thread without taking layout space.
+
+  Pick the harness, model and reasoning effort per task and switch between them from the composer. Agent teams pair an architect with workers that mix harnesses and models, run at the same time, can start their own helpers and share a notes board, and automatic teams can let a local router pick each worker model. Local models run through Ollama or Apple Silicon MLX, account pools move a task to the next Claude Code or Codex account when one hits its usage limit, and schedules, bots, /btw side threads and projectless chats cover the rest.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- multi-agent
+- programming
+ReleaseNotes: |-
+  Custom stylesheets, model limits, secret env vars, and reliability fixes
+  New
+  - Opt-in custom stylesheet (#637, PR #642). Settings → Appearance → Custom stylesheet loads user.css from the app data folder, with a Reload button. It is sanitized in both the native app and the window: @import, remote url()/image-set()/src() (including CSS escapes) and </style> are stripped, and only a regular file up to 256 KB is read. Thanks to YrFnS.
+  - Model context and max output limits (#639, PR #643). The model selector shows each model's context window and max output tokens when the harness publishes them. Thanks to YrFnS.
+  - Full harness model catalogs (#645, PR #661). Each harness lists its full catalog in the model picker instead of stopping after five models; Recent still shows your five newest picks. Thanks to YrFnS.
+  - Plain and secret provider environment variables (#487, PR #493). Global and per-provider environment lists show plain values inline with an in-place Replace, and a Secret toggle stores a value in the secure store, masks it in Settings, and redacts saved secrets (4 characters or longer) from launch errors and harness console output. Thanks to hongkongkiwi.
+  - Per-account Command Code API keys (#665, PR #666). Command Code connections have their own API key field stored in the secure store (legacy plaintext keys move there on the next save), and at most one account can use the shared command-code login. Thanks to hongkongkiwi.
+  - Change a project's folder (#644, PR #648). Point a project at a new folder from Settings → Projects or the project picker (chat folders are excluded). Thanks to YrFnS.
+  - Native and nested project icons (#686, PR #692). Project rows find native app icons (Xcode Assets.xcassets, Android, Tauri) and icons one folder down, never outside the project folder. Thanks to StolteX.
+  - Choose the target project for Export debug (#647, PR #646). Export debug lets you pick, and remembers, which project gets the fix thread, listed by display name. Thanks to hongkongkiwi.
+  - Jev evidence coverage disclosure (PR #597). Jev previews and saved reports list every shortened or omitted source with where it came from and why, put failed browser checks first, and include the packing policy version in the preview fingerprint. Thanks to hongkongkiwi.
+  - SideStore/AltStore iOS source workflows (#454, PR #455). Adds appstore/source.json, scripts/release/mobile-source.mjs and hardened mobile IPA workflows, which publish with --latest=false so desktop updates are untouched and open a PR for source.json updates. Thanks to hongkongkiwi.
+  Fixed
+  - Off-screen live turn steps restored (#716, PR #718). Coming back to a running thread restores the steps it ran while off screen from its saved rows, keeps repeated narration lines one-to-one, and clears the omitted-steps banner once caught up. Thanks to Latrixz.
+  - Plan-mode teams run read-only (#712). A team led in Plan mode now runs dispatched and followed-up workers read-only instead of refusing them; the Plan lead briefing and Team panel note say so.
+  - Antigravity portable MCP tool arguments (#707). Schema-driven decoding now restores JSON-stringified objects for every array-of-objects MCP parameter (route_models, progress_snapshot, design, dispatch_workers) in portable sessions.
+  - Local MCP server HTTP handling (#720). Unknown paths return a bare 404 Not Found without WWW-Authenticate, early rejections drain bounded request bodies (up to 64 KiB) to avoid TCP resets on Windows, and rejection diagnostics redact tokens and query strings.
+  - Linux AppImage clipboard paste fallback (#713). When a Linux paste arrives with no clipboard types and no image, PandaCode reads the text through a desktop-only read_clipboard_text command and inserts it at the caret (not available to web tabs).
+  - Stale queued worker badges and launch failure records (#696, #697, #698, PRs #702, #703). The queue reason is saved for diagnostics without old reasons leaking into live summaries, a 90-second backstop refetches stale queues (ignoring out-of-date reads and routing remote tasks correctly), and a worker launch failure is always recorded, even after a lock was poisoned. Thanks to hongkongkiwi.
+  - Oversized main window sizing (#652, PR #654). At startup a main window larger than the screen's work area is shrunk and centered, without always maximizing on macOS. Thanks to vokforever.
+  - Bots sheets and icon picker scrolling (PR #650). Bots dialogs and the avatar/icon picker fit in short windows and keep their scroll position across re-renders. Thanks to rayanraxay.
+  - Board project display names (PR #664). Board headings, cards and task details show custom project display names. Thanks to YrFnS.
+  - Optional tool version probes (#649, PR #651). Each token-saver CLI is probed with its own version command (gortex version instead of --version). Thanks to YrFnS.
+  - PowerShell CLIXML progress filtering (#640, PR #641). All PowerShell CLIXML progress blocks are stripped from tool inputs. Thanks to YrFnS.
+  - Muse macOS Keychain timeout guidance (#667, PR #682). A Keychain timeout during sign-in now suggests retrying the turn instead of running muse login again, and harmless SIGTERM shutdown lines are hidden. Thanks to hongkongkiwi.
+  - Documentation (#706). docs/design.md now says new tasks and chats start in Full access by default.
+  Compatibility & Notes
+  - The database schema stays additive on SCHEMA_VERSION = 37 (no table rebuilds).
+  - Downgrade note: saving secret provider environment variables adds secretEnvironment / secretGlobalEnvironment keys to provider-settings.json. Builds 0.3.173 and later ignore unknown keys safely; builds 0.3.172 and earlier reject them.
+  Verification
+  - Checked locally on macOS (Apple silicon): npm run build (2,472 modules), npm test (2,457 passed, 0 failed, 65 skipped), npm run test:release (126/126), npm run site:build (5 pages), actionlint on the mobile workflows, mobile (tsc, 783/783 tests, expo lint), relay (typecheck, 25/25 Workers, 184/184 selfhost), locked all-target Clippy (0 warnings), locked Rust --lib (6,578 passed, 0 failed, 135 ignored; 14/14 rollback tests), affected Chromium specs (308/313 in the batch, and the 4 load flakes passed when rerun alone; 1 failure in tests/streaming.spec.ts:1066, a reading-line offset, also fails on 0.3.183) and affected WebKit specs (all passed; 1 bots-create load flake passed when rerun alone).
+  - Not covered locally: native Windows and Linux builds, clipboard and MCP reset paths, live CLI runs, and the iOS IPA/TestFlight workflows. The CI and Release runners build and smoke-test the native desktop artifacts.
+ReleaseNotesUrl: https://github.com/aicodeking/pandacode/releases/tag/v0.3.184
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/aicodeking/pandacode/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
