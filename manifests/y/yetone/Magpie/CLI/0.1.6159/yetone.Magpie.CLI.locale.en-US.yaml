@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6159
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Changes
+  - gateway: the tool-loop check sums only the turns it compares, in place
+  Performance
+  Performance: the tool-loop check compares only the turns it needs
+  On nearly every agent request with tool calls, magpie checks whether the agent is stuck in a loop, repeating the same calls and getting the same results. It used to summarize every turn of the recent conversation and copy each tool result to do so, then compare only the newest few. Now it starts from the newest turn and stops at the first one that differs, hashing each result where it already sits instead of copying it. It gives the same answers as before: a test ran old and new on 200,000 random conversations, 14,074 of them loops, and they agreed on every one.
+
+  | Measure                                                                                                                | Before           | After           | Change                   |
+  | ---------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------- | ------------------------ |
+  | Loop comparison, 120-turn Claude Code conversation (Apple M5 Pro, macOS)                                               | 14.0 µs, 51.9 KB | 0.80 µs, 3.1 KB | ~17× faster, −94% memory |
+  | Whole loop check, 400-turn Codex conversation (Apple M5 Pro, macOS)                                                    | 0.99 ms, 740 KB  | 0.83 ms, 513 KB | −16% time, −31% memory   |
+  | Memory the loop check allocates for 10 Claude Code requests of 371 KB (sandbox, Apple M4 Pro, macOS; mean of 6 rounds) | 9.4 MB           | 6.1 MB          | −35%                     |
+  | Everything magpie allocates for those 10 requests                                                                      | 38.5 MB          | 34.3 MB         | −11%                     |
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6159
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

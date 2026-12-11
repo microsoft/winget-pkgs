@@ -1,0 +1,34 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6159
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  性能：工具循环检查只比较需要比较的轮次
+  几乎每个带工具调用的 agent 请求，magpie 都会检查 agent 是否陷入循环：反复发出相同的调用、拿到相同的结果。以前它会把最近对话的每一轮都做一遍摘要，为此复制每个工具结果，最后却只比较最新的几轮。现在它从最新一轮开始往回比，遇到第一轮不同的就停下，并且直接在原处对结果做哈希，不再复制。结果与以前完全一致：测试用 20 万段随机对话（其中 14,074 段是循环）对比新旧实现，每一段的结论都相同。
+
+  | 指标                                                                                        | 优化前           | 优化后          | 变化                  |
+  | ------------------------------------------------------------------------------------------- | ---------------- | --------------- | --------------------- |
+  | 循环比较，120 轮 Claude Code 对话（Apple M5 Pro，macOS）                                    | 14.0 µs，51.9 KB | 0.80 µs，3.1 KB | 约快 17 倍，内存 −94% |
+  | 完整循环检查，400 轮 Codex 对话（Apple M5 Pro，macOS）                                      | 0.99 ms，740 KB  | 0.83 ms，513 KB | 耗时 −16%，内存 −31%  |
+  | 10 个 371 KB 的 Claude Code 请求中循环检查分配的内存（沙盒，Apple M4 Pro，macOS；6 轮平均） | 9.4 MB           | 6.1 MB          | −35%                  |
+  | 这 10 个请求中 magpie 分配的全部内存                                                        | 38.5 MB          | 34.3 MB         | −11%                  |
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
