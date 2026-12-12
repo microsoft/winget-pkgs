@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gfire-sigs.GVX
+PackageVersion: 0.39.10012026120704
+PackageLocale: en-US
+Publisher: gFire Special Interest Group
+PublisherUrl: https://github.com/gfire-sigs
+PublisherSupportUrl: https://github.com/gfire-sigs/gvx/issues
+PackageName: gvx
+PackageUrl: https://gvx.gfire.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/LICENSE
+ShortDescription: Run unmodified Linux containers and ELF64 binaries in one unprivileged process with a gVisor-based runtime.
+Description: |-
+  GVX (gvx) executes guest code directly on the host CPU while a memory-safe Go kernel derived from gVisor serves Linux system calls. Unlike Docker Desktop, Lima or WSL2, it boots no persistent Linux virtual machine, installs no kernel driver and runs no background daemon.
+
+  The rungvx command-line tool runs OCI containers, unmodified docker:dind and local k3s clusters with Docker-compatible flags. The embeddable Go SDK (pkg/gvx) executes untrusted Linux code in process with pure Go (CGO_ENABLED=0) and zero C dependencies in the root module. Each sandbox is confined before guest entry with macOS Seatbelt, Windows Restricted Tokens and Job Objects, or Linux Landlock and seccomp, and guest instructions run through Hypervisor.framework, WinHvPlatform or the systrap backend.
+
+  GVX compiles OCI image layers into cached read-only EROFS files, backs persistent volumes with single-file ext4 images, and syncs with weekly upstream gVisor releases under an audited diff budget so Linux compatibility and security fixes stay current. Hosts include macOS on Apple Silicon, Windows amd64 and arm64, Linux amd64 and arm64, and Android arm64.
+Tags:
+- containers
+- gvisor
+- oci
+- sandbox
+ReleaseNotes: |-
+  This patch release syncs upstream gVisor from release-20261207.1 (16a404ab5cda) to release-20261207.4 (be2bd80cce) and keeps v0.39.x checkpoint compatibility.
+  Upstream gVisor Sync (release-20261207.4)
+  - Core Sentry, pgalloc, and stateio updates (pkg/sentry/pgalloc, pkg/sentry/state/stateio, pkg/aio):
+    - Adopts upstream immutable MemoryFile.chunks slice publishing and the post-Destroy allocation guard (#18382) across all platforms.
+    - Drops obsolete pkg/aio non-Linux shims after upstream removed aio_linux_unsafe (#18351), and adds Darwin filesystem magic constants in internal/xsys/unix for stateio.FDWriter.
+  - Networking, TUN, and netfilter (pkg/tcpip/link/tun, pkg/sentry/devices/tundev, pkg/sentry/socket/netfilter):
+    - Migrates TUN Read/Write and vnet framing paths to upstream buffer.Buffer ownership (#15449) with a single-view zero-copy fast path in writeVnet.
+    - Updates OwnerMatcherV1 state serialization to upstream bitmask fields (match/invert, #18353).
+  - VFS, tmpfs, and Linux hostlockdown (pkg/gvx, runsc/boot/filter/config, pkg/sentry/vfs, pkg/sentry/hostmm):
+    - Replaces the duplicate vfs.UnregisterDevice helper with upstream's 4-argument VirtualFilesystem.UnregisterDevice (#18219) and removes tmpfs.SetTotalHostMem (#18047).
+    - Sets NoMadvFree: true for Linux seccomp filters (#18350), adds SYS_NEWFSTATAT(AT_SYMLINK_NOFOLLOW) for hostfs, and gates the SYS_OPENAT fallback on runtime openat2 unavailability.
+    - Adds pkg/sentry/hostmm/mseal_unsafe.go to the Linux-only build tag allowlist (#18349) and updates golang.org/x/* dependencies and third-party license notices.
+ReleaseNotesUrl: https://github.com/gfire-sigs/gvx/releases/tag/v0.39.10012026120704
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
