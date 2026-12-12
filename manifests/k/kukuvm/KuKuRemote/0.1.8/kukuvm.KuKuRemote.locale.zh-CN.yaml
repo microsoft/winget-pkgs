@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.8
+PackageLocale: zh-CN
+Publisher: kukuvm
+PublisherUrl: https://remote.kukuvm.com
+PublisherSupportUrl: https://github.com/kukuvm/kuku-remote/issues
+PrivacyUrl: https://kukuvm.com/privacy
+PackageName: KuKu Remote
+PackageUrl: https://github.com/kukuvm/kuku-remote
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 KuKuVM Contributors
+ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
+Description: |-
+  KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
+  三层传输（KRP v1 + KRP-UDP + 分条带中继）：Tier 0 为 LAN / WAN 直连 P2P，使用 Happy-Eyeballs 竞争与 UPnP/PCP/NAT-PMP 打洞、Fake-IP TUN 绕行、XOR FEC 与 NACK/TLP 尾包恢复；Tier 1 为可自部署的零遥测中继；Tier 2 为登录 remote.kukuvm.com 后免配置的云端组网。
+  强制端到端加密：控制、视频、音频、文件、剪贴板与 PTY 终端的每个数据包都使用 X25519 + ChaCha20-Poly1305 加密，并以 Ed25519 主机身份固定，中继无法读取任何画面或按键。
+  Windows 主机端使用 DXGI 桌面复制 → WGC → GDI 回退采集，配合 Media Foundation H.264 编码、scRGB HDR 色调映射与 SSE4.1 行重排；支持登录前 Winlogon 服务与安全桌面（SendSAS），以及受控端常驻提示与隐私幕布。
+  同时提供屏幕墙、双向文件传输、把远端 Android 应用固定为桌面快捷方式，以及 Zero-SSH 持久终端与 MCP 网关能力。
+Tags:
+- p2p
+- 低延迟
+- 屏幕墙
+- 文件传输
+- 游戏串流
+- 端到端加密
+- 远程控制
+- 高刷新率
+ReleaseNotes: |-
+  📋 中文更新说明
+  - [修复 · ui] 修复远控顶栏「画面缩放比例」与控制中心弹窗内分段切换按钮右侧留空及文字换行溢出底边的问题：将 .kr-pro-seg-row 由固定 4 列网格升级为自适应等分弹性分段布局并优化弹窗宽度，同时消除移动端英文分段栏在窄屏下的截断
+  - [修复 · windows] 彻底修复 Windows 主控端系统组合快捷键（Alt+Tab / Win / Win+D / Alt+F4）在打开远控窗口或切回画布焦点后失效的问题：通过最新状态合并队列串行化 setNativeSystemKeyCapture IPC 调用消除异步重渲染卸载竞态，将原生按键事件监听升级为常驻挂载并补齐 window focus 自动重挂载、GA_ROOTOWNER 弹出层句柄匹配、预按 Alt/Win 修饰键同步、被控端 SendInput 权限受阻 UAC Worker 兜底及 KUKU_REMOTE_IPC_ABI=9 内核强一致门禁；同时修复 Windows 被控端 DXGI 正常出帧后未重置 GDI 哈希导致的每秒误判重绑刷屏
+  - [优化 · network] 大幅提升开启 TUN 代理网卡（Clash/Mihomo 等）与国内运营商公网 IPv6 环境下的 P2P 直连打洞成功率：拦截 Fake-IP (198.18.0.0/15) 对物理网卡 STUN 探测的 DNS 污染并强制走物理网卡 DNS 解析真实 STUN 地址，为被控端 HostUdpMux (17582) 与辅助 STUN/IPv6 套接字补齐物理网卡出口绑定（IP_UNICAST_IF / IPV6_UNICAST_IF）绕过 TUN 劫持；新增公网 IPv6 双向 UDP 穿墙打洞（udp://[2xxx:...]:17582）穿透光猫/路由器 IPv6 SPI 状态防火墙，支持未连接打洞套接字自动锁定端口步进对端（prflx）、跨账号授权识别码会话 P2P 打洞、云端 PunchHoleReady 380ms 协商窗口及中继连入后 1.6s 快速无感升级直连
+  - [修复 · mobile] 修复手机开启系统自动旋转后进入远控主控界面时无法识别物理旋转（只能手动点击翻转）的问题：解除进入会话或手动翻转后的永久单向锁定，升级为重力传感自动解锁与跟随机制（支持 0° 竖屏、+90° 正向横屏与 -90° 反向横屏实时无缝切换）；在 Android 端新增前台 OrientationEventListener（联动系统 ACCELEROMETER_ROTATION 开关与 OEM 双向横屏兜底）及 DisplayListener 180° 横屏对调挖孔安全区实时刷新，在 iOS 16+ 端启用 UIDevice 方向通知并消除 requestGeometryUpdate 单方向粘滞锁定，补齐 HarmonyOS NEXT auto_rotation_restricted 与窗口方向桥接，并升级 Web/CSS 旋转回退同步支持 +90° 与 -90° 双向坐标和安全区映射
+  - [优化 · display-resolution] 新增设定被控屏幕分辨率时的三档生效模式选择（临时调整仅本次连接生效断开恢复、每次连接自动调整到此分辨率、永久调整直接写入系统配置断开不再调回），修复重连后分辨率回退为自适应分辨率及原生客户端切换分辨率多报文回执误报错问题
+  - [优化 · ui] 明确区分局域网直连（翠绿）、跨网 P2P 点对点直连（天蓝）与官方/自建中继（琥珀）三态连接标识：在桌面舞台顶栏与信号详情（新增 P2P 直连地址展示）、移动端舞台顶部信号胶囊、移动端控制中心首页与网络状态（修复 UDP 打洞直连仅显示 KRP-UDP 而未标注 P2P 的问题）、桌面 Bento 工作台/左侧边栏/设备管理、移动端已连接设备卡片与详情抽屉、远程终端顶栏、文件传输目标栏及被控端悬浮安全护盾中统一呈现三色通道徽标；并在中继连接后台自动打洞升级为 P2P/局域网直连时跨多窗口实时同步状态与弹出提示
+  - [构建 · ci] 升级视频缩放与 Windows DXGI HDR 像素行处理为定长数组切片 as_chunks / as_chunks_mut 并消除 collapsible_match 告警，兼容 Rust 1.100 全平台（Linux / Windows MSVC / macOS 双架构 / Android 三风味）Clippy -D warnings 零警告门禁，同时在开源发版流水线中强制增加 CI (Zero-Warning Gate) 通过校验
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0081
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: 安全与签名验证
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

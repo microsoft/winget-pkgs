@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.8
+PackageLocale: en-US
+ShortDescription: A cross-platform P2P remote-control engine built for high refresh rates and low latency.
+Description: |-
+  KuKu Remote is a cross-platform remote-control engine written in Rust and Tauri for Windows, macOS, Linux, Android, iOS/iPadOS, and HarmonyOS NEXT, built for high refresh rates up to 144Hz and low latency.
+  Its three-tier transport (KRP v1, KRP-UDP, and striped relays) races a Happy-Eyeballs LAN/WAN direct path with UPnP, PCP, and NAT-PMP hole punching, Fake-IP TUN bypass, and XOR FEC with NACK/TLP tail recovery, then falls back to a self-hosted zero-telemetry relay or to sign-in based cloud mesh at remote.kukuvm.com.
+  End-to-end encryption is mandatory: every control, video, audio, file, clipboard, and PTY terminal packet uses X25519 with ChaCha20-Poly1305 and pins host identities with Ed25519, so relays cannot inspect a single pixel or keystroke.
+  On Windows the host engine captures through DXGI Desktop Duplication with WGC and GDI fallback, adds Media Foundation H.264 encoding, scRGB HDR tone mapping, and SSE4.1 row swizzle, and supports a pre-login Winlogon service with Secure Desktop through SendSAS plus a controlled-side banner and privacy curtain.
+  It also provides a multi-device screen wall, bidirectional file transfer, pinning remote Android apps as native desktop shortcuts, and a Zero-SSH persistent terminal with an MCP gateway.
+Tags:
+- e2ee
+- file-transfer
+- lan
+- low-latency
+- p2p
+- remote-control
+- remote-desktop
+- screen-mirroring
+- secure-desktop
+- streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.8.0081 (2026-12-12)
+  Fix Stage Scale Segmented Button Layout, Windows System Shortcut Hook Race & P2P Traversal Under TUN Proxy / Global IPv6, Fix Mobile Controller Physical Auto-Rotation Detection & Support +90°/-90° Bidirectional Landscape Flip, 3-Mode Host Display Resolution Persistence & Reconnect Protection & 2 More Updates
+  修复画面缩放比例分段按钮错位、Windows 组合快捷键焦点挂载竞态与 TUN 代理/公网 IPv6 下 P2P 穿透、修复移动端开启自动旋转后主控界面无法识别物理旋转及支持 +90°/-90° 双向横屏翻转、被控屏幕分辨率三档生效模式与重连防回退等 5 项更新
+  🐛 Bug Fixes
+  - ui: Fixed button misalignment and vertical text overflow in the 'Viewport Scale' and Control Center segmented controls by replacing the hardcoded 4-column grid with an adaptive equal-flex layout and widened popovers, and eliminated narrow-screen English truncation in mobile segmented bars
+  - windows: Fixed Windows controller system shortcut passthrough (Alt+Tab / Win / Win+D / Alt+F4) disarming after window open or canvas refocus: serialized setNativeSystemKeyCapture IPC calls via a latest-wins coalescer, moved native key listeners to mount-only registration with window focus re-arming, added GA_ROOTOWNER popup HWND matching, pre-held Alt/Win modifier sync, controlled-host SendInput==0 UAC worker fallback, and KUKU_REMOTE_IPC_ABI=9 enforcement; also fixed false-positive 1Hz DXGI silent-stall rebinds caused by stale GDI baseline hashes
+  - mobile: Fix mobile controllers failing to recognize physical phone rotation in the remote control stage when OS Auto-Rotate is enabled: replace permanent session orientation locks on entry and manual flip with physical sensor auto-unlock tracking across 0° portrait, +90° landscape, and -90° reverse landscape; add foreground Android OrientationEventListener (honoring Settings.System.ACCELEROMETER_ROTATION with OEM ±90° fallback) and DisplayListener 180° cutout safe-area refresh, enable iOS UIDevice orientation notifications while clearing sticky iOS 16+ UIWindowSceneGeometryPreferencesIOS masks, wire HarmonyOS NEXT auto_rotation_restricted and preferred-orientation bridge, and upgrade Web/CSS fallback rotation to support both +90° and -90° coordinate & safe-area transforms
+  ✨ Improvements & Architecture
+  - network: Significantly improved P2P direct hole-punching success when TUN proxy adapters (Clash/Mihomo) are active and on domestic global IPv6 networks: bypassed Fake-IP (198.18.0.0/15) DNS poisoning on physical-NIC STUN via physical-NIC DNS resolution, pinned HostUdpMux (:17582), auxiliary STUN, and IPv6 P2P sockets to physical NIC egress (IP_UNICAST_IF / IPV6_UNICAST_IF); added bidirectional global IPv6 UDP hole-punching (udp://[2xxx:...]:17582) across stateful home router IPv6 SPI firewalls, unconnected peer-reflexive (prflx) port-stride latching, authorized cross-account peer-code P2P punching, a 380ms cloud PunchHoleReady rendezvous window, and 1.6s fast post-Relay silent P2P promotion
+  - display-resolution: Add 3-mode display resolution persistence prompt (temporary session-only, auto-apply on every connect, and permanent OS display mode without disconnect rollback), prevent reconnect fallback to adaptive stream resolution, and fix multi-message RPC reply ordering in native SetDisplayResolution
+  - ui: Clearly distinguish LAN Direct (emerald green), WAN P2P Direct (sky blue), and Official/Self-Hosted Relay (amber) across all KuKu Remote views: unify 3-tier transport chips and peer P2P address diagnostics across Desktop Stage HUD, Mobile Stage top signal pill, Mobile Control Center main sheet & Network Status (fixing WAN UDP P2P showing only KRP-UDP without P2P), Bento Workbench/Sidebar/Device Manager, Mobile Device Dashboard cards & sheet, Remote Terminal, File Transfer, and Host Security Guard, with real-time multi-window state sync and toast feedback on background Relay-to-P2P promotion
+  🔧 Build, Signing & Release Pipeline
+  - ci: Migrate video scaler and Windows DXGI HDR pixel slice loops to fixed-size array slices (as_chunks / as_chunks_mut) and resolve collapsible_match lints for Rust 1.100 zero-warning Clippy (-D warnings) compliance across Linux, Windows MSVC, macOS arm64/x64, and Android 3 flavors, while enforcing CI (Zero-Warning Gate) completion in the OSS release pipeline
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0081
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: Security and signature verification
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: locale
+ManifestVersion: 1.28.0
