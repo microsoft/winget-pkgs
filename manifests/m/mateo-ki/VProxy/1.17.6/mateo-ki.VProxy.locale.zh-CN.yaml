@@ -1,0 +1,35 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: mateo-ki.VProxy
+PackageVersion: 1.17.6
+PackageLocale: zh-CN
+ShortDescription: Windows 桌面程序：采集订阅、解析成节点、跑代理，并把代理质量实测出来。
+Description: VProxy 是用 Rust + egui 编写的 Windows 桌面程序，负责采集免费或自建订阅、解析成节点、跑代理，并把代理质量实测出来。订阅入口包括带 `YYYY-MM-DD` 日期占位符的订阅 URL、Gist 搜索页发现，以及 Telegram 频道预览（裸节点链接和订阅链接两类都取，节点只增不删）。解析支持 `ss` `vmess` `vless` `trojan` `hysteria2/hy2` `socks5` `http(s)` 分享链接，以及 Clash / Clash Meta YAML、Base64 与混合文本。延迟以经内核访问 Google `generate_204` 的真实握手为准，24 小时出口健康条按实测绘制，而不是看内核上报的状态。Windows 上它同时管理系统代理、TUN（提权交接后只保留一个实例）和终端 `HTTP_PROXY` 环境变量，按 exe 路径添加防火墙允许规则，支持单实例互斥与托盘，记录出口切换历史并按天统计规则命中，同时提供强制 bearer 鉴权的本地 HTTP API 与 mihomo / sing-box / xray 配置导出。安装包不含内核，内核缺失时由程序按需下载。
+Tags:
+- clash
+- sing-box
+- 代理
+- 出口健康
+- 测速
+- 节点解析
+- 订阅
+ReleaseNotes: |-
+  🚀 VProxy v1.17.6 发布说明 / Release Notes
+  🎉 VProxy v1.17.6 正式发布！本版本重点根治 新机弱网下 Geo 规则下载慢导致 VP-Core 内核启动卡死 问题，引入 TUN 严格 DNS 守卫 / AmneziaWG / WARP 优选扫描 / 链式隧道自适应 等底层能力，并打磨 快捷规则热重载与规则命中明细展示：
+  🚀 VP-Core 与 Geo 分流库无阻塞极速启动
+  - 去掉内核阻塞拉取地址：vp_core 编译器不再往配置里写入会触发内核启动期同步下载的 geosite-url / geoip-url；即使新电脑尚未备好 .dat 库，VP-Core 也可在 0.5 秒内优雅跳过缺失规则先行监听端口；
+  - 多镜像阶梯对冲 + 流式断流检测：src/geo.rs 补全 ghfast.top 等镜像并改为分块读取（短 TTFB、断流即切、唯一 .part-<uuid> 临时文件原子落盘），启动期收口至统一的 10 秒预算，不再串行等待或卡死 runtime 状态锁；
+  - 代理就绪后后台补全与热重载：若弱网未能在启动窗口下完规则库，内核先照常拉起代理，随后后台通过已就绪的本地混合端口走代理补全并硬链接同步至全部内核目录，加锁串行化后自动触发热重载生效。
+  🛡️ TUN 严格 DNS 守卫与网络稳定性强化
+  - Windows TUN 可选严格 DNS 守卫：支持 strict_dns_guard（src/platform/dns_guard.rs）与物理网卡 IPv6 RA/RDNSS 旁路泄露体检巡检——启动前持久化物理网卡原 DNS 快照并重指至 198.18.0.2，经 UDP/53 探活验证不通则自动回滚，退出或异常恢复时按快照精准还原；
+  - 系统代理死快照与漂移防互斥守护：还原系统代理前再次过滤自指回环端口，防止遗留死代理；检测到系统代理被关闭时提示而不强行覆盖用户意愿，被其他工具篡改端口时自动写回限制最多连续 2 次以防死循环。
+  📡 AmneziaWG、WARP 优选与链式/测速优化
+  - AmneziaWG（awg://）解析导出与链式隧道适配：支持解析与重建带 jc/jmin/jmax/s1/s2/h1-h4 混淆参数的 awg:// 节点（映射到 amnezia-wg-option）；嵌套 WireGuard / MASQUE 链式代理自动错开冲突内网 IP（如双 172.16.0.2 → 内层 172.16.0.3）并下调内层 MTU 避免分片卡死；
+  - WARP UDP Endpoint 并发优选：warp://native 注册新增基于无权限 QUIC Version-Negotiation 的 UDP RTT 扫描与 6 小时本地缓存，自动把最低延迟接入点排在前面；
+  - 测速与冷启动改善：WireGuard / AWG / MASQUE / Hysteria / TUIC 等 UDP/QUIC 节点在 HTTP 204 测速前自动通过 SOCKS5 纯 IP 拨号预热，并将用户指定的首选测速内核排在首位先测。
+  🎛️ 规则与连接界面打磨
+  - 连接列表快捷加规则支持热重载：在「网络连接与 DNS 审计」列表直接快速添加规则时，同步更新规则文本、模板配置并实时热重载到运行中内核；
+  - 规则命中明细聚合计数与视觉优化：规则命中表展开箭头改用清晰矢量三角，按「目标 + 端口 + 进程 + 协议」合并重复连接并展示 ×N 次数与本轮摘要，移除展开区易引起歧义的 DNS 分组跳转按钮。
+ManifestType: locale
+ManifestVersion: 1.28.0
