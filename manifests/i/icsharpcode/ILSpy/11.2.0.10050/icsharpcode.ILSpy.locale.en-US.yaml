@@ -26,6 +26,23 @@ Tags:
 - pdb
 - unity
 ReleaseNotes: |-
+  In this point release, we kept focussing on improving decompilation accuracy and performance (raw performance as well as memory usage) across the board. This is why again a lot of work went in the category Testing / Infrastructure.
+  One major performance win to point out is that we now ship ilspycmd with native AOT packages for linux-x64 and win-x64. Measured on win-x64 against the same 3 MB input (ICSharpCode.Decompiler.dll), medians of five runs:
+  ────────────────────────────┬────────────┬───────────
+  Call shape                  │managed tool│AOT package
+  ────────────────────────────┼────────────┼───────────
+  --version                   │219 ms      │45 ms
+  ────────────────────────────┼────────────┼───────────
+  -l c (list classes)         │384 ms      │93 ms
+  ────────────────────────────┼────────────┼───────────
+  --type one large class      │1,446 ms    │199 ms
+  ────────────────────────────┼────────────┼───────────
+  --type one small class      │1,797 ms    │315 ms
+  ────────────────────────────┼────────────┼───────────
+  -p whole project (881 files)│6.3 s       │2.9 s
+  ────────────────────────────┴────────────┴───────────
+  For an agent loop that spawns ilspycmd per question that is a 4x to 7x reduction per call!
+
   New Features
   - PR #4248: Add a search box to the Options tab
   - PR #4241: Add opt-in RID-specific and Native AOT packages for ilspycmd
