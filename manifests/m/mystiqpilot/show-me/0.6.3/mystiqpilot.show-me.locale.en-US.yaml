@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mystiqpilot.show-me
+PackageVersion: 0.6.3
+PackageLocale: en-US
+Publisher: Mystiq Pilot
+PublisherUrl: https://github.com/mystiqpilot
+PublisherSupportUrl: https://github.com/mystiqpilot/show-me/issues
+PackageName: Show Me
+PackageUrl: https://github.com/mystiqpilot/show-me
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/mystiqpilot/show-me/blob/HEAD/LICENSE
+ShortDescription: Low-delay UVC video viewer and per-flight recorder for FPV pilots.
+Description: 'A bare window that shows a UVC video source (an analog 5.8 GHz USB receiver, an HDMI capture dongle on digital goggles, any webcam-class device) with as little delay as possible, and records it: one file per flight if you want, started by hand, on connect or by the signal. It can also stream over RTMP or RTMPS. There are no panels: everything is in the right-click menu. Recording and streaming use ffmpeg, which winget installs with it.'
+Tags:
+- capture
+- drone
+- fpv
+- low-latency
+- recorder
+- rtmp
+- streaming
+- uvc
+- video
+ReleaseNotes: |-
+  Show Me 0.6.3: object detection can play a short chime when something comes into view (Sound on detection, off by default). Everything else works as in 0.6.2.
+  What is new
+  Sound on detection
+  Object detection can now play a short two-note chime when something comes into view. Sound on detection in the Detection menu turns it on; it is off by default, and the choice is remembered. It sounds when boxes appear after none were there, or when a class that was gone comes back, at most once every four seconds, and stays silent while the same things stay in view. In the settings file, [detect] has sound_classes, the classes that may sound (for example "person, car"; empty: every shown box), and sound_volume (0 to 1). Windows, Linux and Android.
+  Android
+  0.6.3 installs over 0.6.0, 0.6.1 and 0.6.2. Coming from 0.5.0 or earlier, uninstall the old app once first: recordings in Movies/FPV stay, the settings start over.
+  Everything else is as in 0.6.2. The fix for the frozen picture is on the 0.6.2 page, and what 0.6.0 brought (anti-haze, focus assist, motion, object detection) is on its page.
+  What has been tested
+  These release files themselves were tested, not only the sources:
+  - Sound on detection: switched on in each package with looped cats in view. The Linux archive (in a hidden desktop session, through a silent sound device) chimed once for "cat" with only cat listed, then stayed silent while the cats stayed. The portable Windows zip under Wine (its sound drivers off) and the APK on an Android 15 emulator (no audio output) chimed once and kept detecting; on the emulator, where one detection took 12 seconds, the next results stayed silent. The AppImage in a clean container without any sound library logged that it stays silent and kept detecting. With the switch off, nothing sounded. Nothing was heard through real speakers.
+  - Windows: the portable zip under Wine on Linux (not on real Windows), with every DLL load traced. With detection off, it loads none of the files in its onnxruntime folder and records a complete MP4 with its ffmpeg.exe. With detection on, it loads them from that folder and boxes the objects. Turning anti-haze and focus assist on and off leaves the picture live. The winget zip holds the same show-me.exe.
+  - Linux AppImage: in a clean Ubuntu 24.04 container without network: with detection off, ONNX Runtime is not in the program's memory; with it on, it is loaded and boxes the objects. Both recordings are complete MP4s.
+  - Linux archive: the program from the .tar.gz in a hidden desktop session: object detection with boxes in the window and in the received stream; the picture stays live when the picture tools are switched.
+  - Android: the APK installs over 0.6.2, keeps the earlier recordings and detects objects; the menu has the new switch.
+  - The checksums match the files.
+  Every recording and stream was checked with ffprobe.
+  If you try it with real hardware, an issue with what you saw (device, system, what worked and what did not) is very welcome. To see the app without any hardware: SHOWME_TEST_SOURCE=pattern ./show-me.
+  Known limits
+  - The AppImage has been tried on one Linux desktop and in a clean Ubuntu 24.04 container so far. Where FUSE is missing, start it with --appimage-extract-and-run.
+  - Object detection runs on the processor: with the default model about a second per picture on a desktop processor and several seconds on a phone; smaller models such as D-FINE are faster. It has not run on real Windows or on a real phone yet. The model needs the internet once.
+  - The detection sound has been checked in automated runs only (on Linux through a silent sound device); it has not been heard on real Windows or a real phone yet.
+  - With zoom, images or the OSD burned into recordings, recordings are re-encoded rather than copied as they arrive.
+  - Resizing an image with two fingers has not been tried on a real touch screen yet.
+  - On Wayland: no state in the window icon (the title carries it) and no Always on top.
+  - Android: recordings have no sound yet, recording is only reliable while the app is in front, and only the shaders that come with the app can be picked. The OSD subtitle file is not written next to recordings: Android allows only media files in the Movies folder.
+  - A device that offers only H.264 is not supported (MJPEG, YUYV, UYVY and NV12 are).
+  - Interlaced analog video is shown as it arrives.
+ReleaseNotesUrl: https://github.com/mystiqpilot/show-me/releases/tag/v0.6.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
