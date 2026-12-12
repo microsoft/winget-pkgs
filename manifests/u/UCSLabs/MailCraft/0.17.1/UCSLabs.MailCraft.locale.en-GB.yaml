@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: UCSLabs.MailCraft
+PackageVersion: 0.17.1
+PackageLocale: en-GB
+Publisher: UCS Care Group
+PublisherUrl: https://github.com/UCSLabs
+PublisherSupportUrl: https://github.com/UCSLabs/mailcraft/issues
+PackageName: MailCraft
+PackageUrl: https://github.com/UCSLabs/mailcraft
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/UCSLabs/mailcraft#license
+Copyright: Copyright (c) 2026 the MailCraft contributors
+ShortDescription: An open-source mail, calendar, contacts and tasks program, written from scratch in Rust.
+Description: |-
+  MailCraft is a clean-room reimplementation of the mail client people already know how to use: the ribbon, the folder pane, the message list with its reading pane, conversations, flags, categories, rules, a calendar with recurring meetings, people and to-dos. It is a native, GPU-rendered app (no Electron, no web view), it also runs in a browser tab through WebAssembly, and every action in it is a command that scripts and AI agents can run too.
+  Mail accounts can be IMAP and SMTP over TLS or STARTTLS, Outlook.com or Microsoft 365 (signing in on Microsoft's page with OAuth 2.0), and an organisation's own Exchange server. Mail comes down, and what you do here goes back up: read marks, flags, moves, deletions and a copy of what you send. Passwords and sign-ins are kept by the system's credential store.
+  Search understands a query language (budget from:ada has:attachment -draft after:2026-10-01 is:unread) in one folder or every mailbox. Writing covers Reply, Reply All and Forward, attachments, drafts, signatures, recipient suggestions and rich text sent as HTML with a plain-text part. Rules move, categorise, flag and delete new mail. The calendar has day, work-week, week and month views, recurring meetings, reminders, Find a Time, and invitations answered from the calendar or the message. File handles .eml, .mbox, .ics, .vcf and Outlook .pst files in and out.
+  HTML mail is laid out with its tables, colours and pictures without running anything in it; pictures on the web are downloaded only when you ask, and links show where they go. The window comes in English with previews in French, German, Spanish, Italian, Dutch, Romanian and Simplified Chinese, in light and dark, with four accent colours and high contrast.
+  A CLI, a JSON control channel and an MCP server expose every command, so scripts and AI agents can drive the same actions as the ribbon and the keyboard.
+Tags:
+- calendar
+- contacts
+- email
+- imap
+- mail
+- smtp
+- tasks
+ReleaseNotes: |-
+      MailCraft 0.17.1 in short: new features and fixes for the public beta (testers welcome; sign up in #11)
+      - Sign in to your own IMAP mail server through your own identity provider (Keycloak, Authentik or any OpenID Connect page) (#1831).
+      - Exchange server accounts: the folder you are looking at is brought up to date first (#2367).
+      - Archive and Move to Folder in a message's own window (#2342).
+      - File › Options › Mail: mark a message as read after a few seconds, and choose whether the message above or below is selected after a move or delete (#1757, #1604).
+      - Signatures get bullets, numbering, alignment and the rest of the Basic Text buttons (#580).
+      - Folder › Clean Up › Senders: unsubscribe from many senders at once, or delete or move all their mail (#1207).
+      - Safer: removing a Google account revokes its access token too, removing a Microsoft account offers Microsoft's page to end access, and no access token is trusted for more than 24 hours (#2633).
+      - Sturdier: a temporary SMTP sign-in refusal no longer deletes the saved password (#2079).
+      - And one more fix, listed below.
+      What's new
+      - In a message's own window, Archive and Move to Folder file that message and close the window on success; the toolbar wraps in a narrow window (#2342).
+      - The folder you select in an Exchange server account comes up to date. As Outlook's cached mode gives the selected folder priority, a folder of an Exchange server (EWS) account that stays selected for a moment is read by itself, with the Inbox, quietly in the background: once a minute at most for each folder (one whose read stepped aside, as below, is read again sooner), never while working offline or with automatic Send/Receive off, and never asking for a password. During a Send/Receive of all of an account's folders, the folder on screen is read right after the Inbox, and one selected while it runs comes next unless that run has read it already; an online archive's folders keep their own read. The background read steps aside for a Send/Receive you start and for a change you make, and reads the folder again afterwards (#2367).
+      - File › Options › Mail › Mark it as read can wait some seconds before a message in the reading pane is marked read, so one you only pass over stays unread (#1757, #1650).
+      - File › Options › Mail › After moving or deleting chooses which message is selected next: the one below, as before, or the one above, for working through a folder from the bottom up (#1604).
+      - Sign in with your own identity provider: an IMAP account on your own mail server (Dovecot and Postfix, say) can sign in on your Keycloak, Authentik or other OpenID Connect page instead of with a password. Press Discover to find its addresses from its own, or type them; the mail servers get the token with OAUTHBEARER or XOAUTH2. Account Settings now shows every value a Microsoft, Google or own-provider sign-in uses. See Signing in with your own identity provider (#1831).
+      - MCP has a Save Attachment tool, so an agent can get an attachment's bytes without discovering the generic execute command; without a path the file comes back as base64 data, and with --files it is written only inside that folder.
+      - Folder › Clean Up › Senders lists who writes to the folder in view: how many messages, how many unread, the last one and how to unsubscribe. Tick several to unsubscribe from all their lists at once, or to delete or move all their messages (#1207).
+      - File › Signatures formats a signature with the Message tab's Basic Text buttons: bullets, numbering, indent, alignment, highlight and Clear All Formatting beside the font, size, colour, bold, italic, underline and link it had, and typing goes on in the signature after a click on any of them (#580).
+      Fixes
+      - Removing a Google account now also revokes the access token MailCraft holds in memory, alongside the refresh token (neither is revoked while another account in the mailbox signs in as the same Google user through the same application); removing a Microsoft account offers Microsoft's page to end MailCraft's access there; an access token is trusted for at most 24 hours after it was issued, and a new one is asked for when work next needs it (#2633).
+      - IMAP accounts can skip uploading sent copies in Account Settings when their provider already saves messages sent through SMTP (#2326).
+      - A temporary refusal of an SMTP sign-in ("454 4.7.0 Temporary authentication failure", or any other 4xx) no longer deletes the saved password: only a permanent refusal (5xx) asks for it again, and the outbox waits for the next Send/Receive (#2079).
+      Public beta. For Microsoft accounts (personal, or work or school) MailCraft is a working mail, calendar and contacts program, kept in step with Outlook on the web; keep Outlook to hand while you try it, and tell us in an issue if anything is lost or out of step. Much of what a daily mail program needs is still to come, and other kinds of account are welcome but not part of the beta. What works is in the README.
+      MailCraft keeps your mailbox in its settings folder and saves as you go; one window per mailbox. With a Microsoft 365 or Outlook.com account you sign in on Microsoft's page, and the sign-in is kept by the system's credential store (Windows, macOS, and the Secret Service of GNOME Keyring or KWallet on Linux). What works, and how far each part is from Outlook, is in the README and in docs/gaps.md.
+      The builds are not signed with a publisher certificate yet: Windows SmartScreen and macOS Gatekeeper will ask before running them.
+ReleaseNotesUrl: https://github.com/UCSLabs/mailcraft/releases/tag/v0.17.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
