@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: the-snowpear.OMPStudio
+PackageVersion: 0.2.16
+PackageLocale: en-US
+ShortDescription: A desktop GUI and arrangeable workbench for the oh-my-pi (omp) AI coding agent.
+Description: |-
+  OMP Studio is a cross-platform desktop GUI and arrangeable workbench for the oh-my-pi (omp) AI coding agent on Windows, macOS, and Linux. It brings parallel conversations, plan approvals, subagents, Git / worktrees, files, a terminal, a managed browser, computer use, MCP / Skills, and model configuration into a single window — talking directly to the Runtime through a typed Studio Bridge without scraping TUI text, parsing ANSI output, or simulating keystrokes.
+  Drag workbench conversations and tools into windows, snap them into split layouts, dock them to any side, or pin them as independent system windows. You can run several conversations side by side, each with its own tools.
+  Flexible Workbench
+  Conversations, tools, and web pages share the same window system: float, snap, split, group, minimize, or pin as standalone OS windows. Layouts restore across restarts.
+  Typed Bridge
+  The UI communicates with the Runtime via query / command / event. The renderer never receives tokens, process handles, or native paths; unknown mutations fail closed.
+  All-in-One Local Capabilities
+  Git / worktrees, files, terminal, managed browser, computer use, SSH / WSL 2 workspaces, LAN mobile access, Time Travel, BTW asides, evaluation, and voice dictation all live inside the workbench — no hopping between a TUI and a pile of web pages.
+Tags:
+- ai
+- coding-agent
+- computer-use
+- developer-tools
+- git
+- llm
+- mcp
+- oh-my-pi
+- omp
+- ssh
+- subagent
+- terminal
+- workbench
+ReleaseNotes: |-
+  December 11, 2026 · Bundled Runtime: 19.4.3-studio.6
+  OMP Studio 0.2.16 improves Composer drafts, conversation branches and workbench activity. Unsent drafts can be restored after restart. With a compatible Runtime, rewind and undo a rewind, navigate saved branches, or fork without interrupting the source conversation. Session references, an Activity Center and generation-speed charts are also included. The Runtime remains based on OMP 19.4.3; the Studio patchset advances from the previous public studio.1 to studio.6.
+  Conversation switching before and after the refactor
+  On the same Windows x64 machine, switching between two previously opened conversations took a median of 189.1 ms in v0.2.16, down 63.5% from 517.5 ms in v0.2.15. Slower warm switches also improved, with the 95th percentile falling from 763.8 ms to 548.9 ms. Opening a conversation for the first time fell from a median of 931.3 ms to 572.9 ms.
+
+  The test used the main process, Host and renderer extracted from each official Setup package with the same Electron 43.8.8 harness. The product code in v0.2.15 matches the refactor's starting point. Four runs followed the order old → new → new → old. Each used a fresh offline profile with 24 synthetic conversations of 160 messages each. All 24 cold and 48 warm switches per version counted. The test polled every 30 ms until the target transcript contained its final message and switching had finished. Background builds or tests were present during some measurements of both versions. These figures apply to local offline switching on this machine. Individual timings and test environment · Development traces for first paint and minimap CPU time
+  Conversations, drafts and branches
+  - Restore unsent Composer drafts after an app restart, with a sidebar indicator for conversations that have drafts. Supported attachments and references are stored separately; ephemeral secret values and references that exist only in the current Runtime process are not persisted.
+  - Insert a session reference with @, a session ID or a session:// URI. Lookup is scoped to the relevant Host/project, and selected message excerpts can accompany the reference.
+  - On a compatible Runtime, rewind before a user message, review Runtime-tracked file changes and choose whether to restore them, then undo the rewind if needed. Rewind requires an idle, persisted session. Shell side effects not tracked by the Runtime need separate handling; older Runtimes may support conversation-only rewind.
+  - Navigate saved conversation branches without changing workspace files, or fork from a user message, saved assistant reply or conversation head without interrupting generation in the source conversation. Some fork modes require a recent Runtime and a persisted session.
+  Activity, notifications and terminal
+  - The Activity Center brings together running or waiting conversations, background tasks and notification records, with links back to the relevant conversation or panel. Desktop taskbar/Dock attention indicators surface activity that needs review.
+  - Inspect session and current-turn generation-speed charts, including request samples and waiting/tool intervals. Some live speed values are estimated from visible output; missing timing data is omitted rather than invented.
+  - The terminal context menu supports copy, paste, select all, clear and terminal URLs, with a configurable right-click behavior. Ordinary right-click remains available to TUIs using mouse reporting; Shift provides a way to invoke Studio's menu.
+  Workbench and reliability
+  - Long streaming replies and conversation switches now release memory held by earlier renders. If the desktop workbench crashes, Studio tries to reload the window and reconnect to existing background sessions. After repeated failures, you can retry manually.
+  - More Runtime settings have Simplified Chinese names, descriptions and options. Switching languages preserves edits in progress.
+  - Conversation switches better preserve workbench/editor state, drafts and reading position; large transcripts are prepared in stages. No fixed session-switch speedup is claimed.
+  - Runtime recovery tries an existing Bridge before restarting where possible and bounds automatic recovery. Startup diagnostics distinguish workspace identity mismatches from Runtime launch failures; failure summaries are length-limited and redact sensitive information.
+  - Discovered skills are matched by file identity to avoid confusing same-named files. Fixes also address branch navigation, conversation switching and stale reads.
+  - A native Intel Mac can build a local darwin-x64 package from source; cross-builds remain unsupported. The official macOS downloads for this release are Apple Silicon (arm64) only; no Intel installer is included.
+  Scope and validation boundaries
+  Rewind only handles Runtime-tracked changes that pass its safety and conflict checks; it does not promise to undo arbitrary shell side effects or untracked files. Packaged-Electron clipboard behavior, macOS shortcuts, real TUI mouse reporting, independent windows and clipboard access in non-HTTPS Web UI require testing in their respective environments. macOS packages are ad hoc signed and not notarized. Cross-platform package audits do not constitute real-device acceptance for every OS, architecture, SSH environment or external service.
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/the-snowpear/omp-studio/tree/HEAD/docs
+- DocumentLabel: Getting Started
+  DocumentUrl: https://github.com/the-snowpear/omp-studio/blob/HEAD/docs/getting-started.md
+ManifestType: locale
+ManifestVersion: 1.28.0
