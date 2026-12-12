@@ -31,10 +31,20 @@ Tags:
 - 高刷新率
 ReleaseNotes: |-
   📋 中文更新说明
-  - [优化 · windows] 新增 Windows 主控端 WH_KEYBOARD_LL 低级键盘钩子系统组合快捷键直通：当聚焦远控画面（窗口化或全屏）时，自动拦截 Win、Alt+Tab、Alt+Shift+Tab、Win+D、Win+E、Win+R、Alt+Esc、Alt+F4、Ctrl+Shift+Esc、PrintScreen 等系统快捷键并直通发送至被控端（避免触发本机开始菜单或切出本机窗口，切出焦点或进入本地输入框时零延迟自动释放），同时在远控顶栏「鼠标与操控 → 系统组合键直通」及设置页提供实时开关
-  - [优化 · desktop] 新增主控端与被控端双向鼠标拖放文件/文件夹拷贝及快捷键（Ctrl+C / Cmd+C 与 Ctrl+V / Cmd+V）跨机文件与目录树复制粘贴：支持从主控端直接拖放文件或文件夹至被控端光标所在的桌面、访达（Finder）或资源管理器（Explorer）当前打开目录（自动防重名覆盖），支持从被控端直接鼠标拖出文件/文件夹至主控端（提供窗口边缘拖出、顶部接收坞及原生拖入本地任意窗口句柄），并升级双栏文件管理器左右面板直接鼠标互拖传输
-  - [优化 · remote-display] 在桌面端远控控制中心「画面与画质」、顶栏「画面缩放比例」菜单、「+ 添加虚拟扩展屏幕」以及移动端控制中心「显示与画质」中新增实时「开启 HiDPI 高清缩放」开关与分辨率 (HiDPI) 标识；对标 RustDesk 默认按系统环境自动开启并切换 Retina 2x HiDPI（含连接 macOS / 虚拟扩展屏自动优选 2x Retina 像素模式、CGVirtualDisplay 在线热切换 setHiDPI、Windows 单显示器 CCD DPI 动态缩放与断连自动还原，并修复切换 HiDPI 分辨率时推流高度上限误按 1x 逻辑分辨率截断的问题）
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0079
+  - [优化 · kuku-remote] 大幅优化 Windows 被控端活跃推流与托盘待机 CPU 占用：消除自启动状态查询高频创建 schtasks.exe 子进程风暴，将 Media Foundation 硬件异步编码器轮询升级为内核事件零自旋阻塞等待并支持双显卡笔记本自动绑定 IMFDXGIDeviceManager，新增 2K/带鱼屏显存回读阶段直缩、零清零帧缓冲池复用、被控安全浮窗 WDA_EXCLUDEFROMCAPTURE 防自触发 DWM 重绘、剪贴板序号缓存、静音音频门控及空闲动态释放 1ms 系统时钟精度；同时深度优化中继模式解码时延，采用主通道粘性优先 + 忙时多通道溢出调度消除多条带 TCP 乱序突发，WebCodecs 解码队列限流（深度<=2）并分离真实单帧硬解耗时与微任务合并 ACK，支持 X-KuKu-Relay-Caps 协商 udp_port 打通反代场景 KRP-UDP 直达
+  - [优化 · kuku-remote] 新增输入法上方快捷按键栏「始终显示 / 横屏自动隐藏（默认）/ 关闭」三档设置（全局设置与会话控制抽屉同步生效，隐藏时自动折叠为 28px 极简顶栏并挂载「快捷键」标签页）；优化移动端默认「屏幕触控 + 虚拟大鼠标」交互并持久化记忆，画面放大或软键盘遮挡时单指滑动屏幕直接 1:1 平移视口（单击点选、长按右键，零误触左键拖拽）、拖拽虚拟大鼠标控制远端鼠标与拖窗；修复横屏弹出系统输入法时远端画面被压缩成窄条及遮挡文本输入框问题，保持横屏全宽比例并自动将光标/点击输入框平移至键盘上方可视区，同时在 iOS 原生侧抑制冗余的 44pt WKWebView 表单附件条以释放更多画面空间。
+  - [优化 · input] Mac 控 Mac 与跨端触控板多指手势原生透传：扩展 KRP 二进制协议支持双指连续滚动/惯性相位（保留 Safari 双指返回前进与回弹）、双指捏合缩放/旋转/双击智能缩放、三指/四指调度中心与桌面空间切换及 Force Touch 重按速览，并自动适配被控 Windows / Linux / Android / KuKuVM（按住 Option/Alt + 双指捏合可缩放本地画布）
+  - [优化 · input] 妙控键盘（Magic Keyboard）全键与系统组合键直通：新增 macOS（按需 CGEventTap + NSEvent 本地拦截 + KUKU_SYNTHETIC_EVENT_MAGIC 防回环）与 iPadOS（UIPress 硬件键与间接触控板手势桥接）原生钩子，完整透传 Cmd+Tab、Cmd+Space、Ctrl+方向键、Cmd+Q/W/H/M、Fn/地球键、小键盘等号及媒体/亮度/音量键，修复 macOS CGEvent 方向键与功能键 SecondaryFn/NumericPad 原生修饰位
+  - [优化 · kuku-remote] 大幅提升超 2K（2.5K/2.8K/3.4K 带鱼屏/4K/5K）屏幕在 2K 电脑与 2K 手机主控端的画面清晰度：将 Windows DXGI/WGC 显存回读直缩升级为 L1 双行缓存中心对齐双线性/2×2 面积滤波消除 1px 字体丢笔与锯齿，解除 Windows 局域网 Auto 1080p 锁死、macOS ScreenCaptureKit H.264 2560 长边上限与 Android 原画 720p 误限并启用零延迟 H.264 High Profile 及 >2K 分辨率自适应码率；升级客户端 Canvas 为物理像素级高质量下采样（Direct2D Mitchell/Lanczos + 缩放动态解锁 4K 原生画布、WebGL 4-tap 盒式超采样 + CAS 锐化与 5K 缓冲）；新增桌面一键「1:1 全屏」（精准适配 Windows 125%/150% DPI 与 macOS Retina 物理像素、退出自动还原）及手机端「1:1 原生像素」「匹配本机屏幕」快捷操作，同时解除无线副屏 2K/DPR=2 限制
+  - [修复 · kuku-remote] 优化控制台 / OAuth 授权登录交互与反诈安全防线：发起登录时不再直接跳出拉起浏览器，改为端内直接展示 6 位配对码卡片、「打开授权页 / 复制链接 / 取消」三按钮及「复制链接可到其他设备授权，高危操作。」红色警示；点击「复制链接」时弹出高危操作二次确认窗口（「你正在执行高危操作，请勿泄露您的链接，确保本人使用。」）；点击任何开启被控入口（安全中心、协助页与系统托盘）时强制弹出红色反诈确认提示（「请确认本人行为，谨防诈骗，任何人让你开启被控都是非法行为。」）
+  - [优化 · kuku-remote] 在设置中心「网络与中继节点」点击「+ 添加自建节点」时弹出专属自建中继部署与配置面板（同时在免登录私有云与添加设备中继折叠栏同步支持）：内置开源 kuku-relay 的 Linux systemd 一键安装、Docker 容器一键启动及手动校验升级命令生成器，支持官方国内加速源与 GitHub 开源源切换、自定义监听端口与 NAT 公网端口，以及一键随机生成高强度访问密钥并自动同步填入下方节点表单。
+  - [优化 · windows] 深度降低 Windows 主控端与后台待机 CPU 占用及风扇功耗：将进程 ProcessPowerThrottling (EcoQoS) 改为仅在本地高刷采集推流期开启、空闲与主控态自动恢复系统能效节流，恢复 WebView2 原生遮挡窗口后台节流（CalculateNativeWinOcclusion）并暂停失焦主窗口的缩略图抓取与局域网扫描；将舞台边缘推屏改为按需事件唤醒消除双窗口 VSync 动画空转，引入局域网网卡 IP 10s 零系统调用缓存（跳过冗余 COMPUTERNAME 同步解析）与虚拟显示驱动 60s 拓扑感知缓存，采用 3 段零拷贝帧流发送、限界参数集扫描、空闲自适应 KRP-UDP/WebAudio 挂起与 D3D11 硬件双线性缩放并移除实时视频层高斯毛玻璃重绘
+  - [优化 · mobile] 新增移动端「远控默认屏幕方向（智能横屏默认 / 始终横屏 / 保持竖屏）」三档设置（全局设置与会话控制中心「显示」页同步生效）及顶栏一键旋转按钮：手机连接电脑桌面或横屏画面时自动旋转为横屏、连接竖屏设备保持竖屏，并优化 iOS 16+ 竖屏锁定与 Android 桌面平放场景下退出远控自动恢复竖屏
+  - [优化 · network] 新增「仅允许局域网连接（LAN-Only 纯内网模式）」开关与本机局域网 IP/机器名/端口一键复制展示：开启后主动切断公网云信令驻留并在 17582 TCP/UDP 监听层强制启用私网源 IP 白名单过滤；同时支持跨系统机器名自动回退 17588 局域网信标与 .local 解析，补齐添加设备弹窗 IP/机器名识别与局域网实时扫描列表
+  - [优化 · security] 受控端桌面安全提示浮窗新增「局域网连接自动静默（默认）/ 始终显示 / 始终静默至系统托盘」三档策略：纯局域网直连会话默认自动静默收敛至系统托盘（公网连接与手动授权确认仍保持提示），补齐 macOS ScreenCaptureKit 安全浮窗采集剔除，并将浮窗默认停靠改至右下角避让最大化窗口关闭热区且支持无焦点平滑拖拽
+  - [优化 · remote-display] 全面升级多显示器远控体验：消除同主机切换显示器时的中间加载过渡页与帧通道/解码器重建实现 <50ms 零黑屏瞬切；扩展 KRP 单连接多通道 stream_slot 并发流复用、OP_INPUT_TARGET_BIND 多窗口输入绑定及 macOS 多 SCStream 并行采集，支持将各远程显示器分别在独立窗口打开（一对一映射本地多物理显示器）以及「全部显示器（合并同屏）」虚拟桌面视图
+  - [修复 · desktop] 修复双显卡/软件光标下 EmbeddedInVideo 本地重复鼠标未自动隐藏导致的双鼠标叠加问题并支持按设备记忆「隐藏远程桌面鼠标」偏好；新增 Windows 主控端 WM_DROPFILES 跨权限 UIPI 文件拖放桥接（解决普通权限资源管理器拖入管理员权限远控窗口显示禁止图标问题），并支持远控窗口获焦与鼠标右键前自动预同步本地剪贴板以打通远端右键菜单「粘贴」
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0080
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
