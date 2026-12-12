@@ -30,6 +30,90 @@ Tags:
 - rest
 - rest-api
 - soap
+ReleaseNotes: |
+  Features and improvements
+  - ReadyAPI Compatibility: TestEngine 1.37.0 now supports ReadyAPI 4.4.0.
+  - JDK 25: TestEngine now runs on JDK 25. The bundled JDK version is 25.0.5.1.
+  - Proxy Configuration: You can now configure a proxy for TestEngine in the proxyConfiguration section of the readyapi-testengine.yaml settings file. TestEngine uses the proxy for SmartBear License Management (SLM) license activation and for test step HTTP requests. For more information, see Configuring a Proxy in the Settings File.
+  - Updated Docker Hub Documentation: The TestEngine page on Docker Hub now includes docker-compose and docker run examples, and a badge that shows the current version. For more information, see smartbear/readyapi-testengine.
+  - Library Updates: TestEngine 1.37.0 uses newer versions of several libraries than 1.36.0. If your scripts reference any classes from the libraries updated in TestEngine 1.37.0, review and update the scripts as needed.
+  Bug fixes
+  - Fixed an issue on Windows where TestEngine did not retain the SLM license after a user signed out. TestEngine now stores the license key in a file instead of the user’s registry hive, so the license stays active regardless of who is signed in.
+  - TestEngine 1.36.1 is a patch release.
+  - Security Mitigation for CVE-2026-114938
+    A high-severity vulnerability (CVE-2026-114938, CVSS 3.1 score 8.1) affects the OpenJDK Compiler component. The Java runtime in TestEngine relies on this component. On x86-64 systems with AVX-512 VBMI, the vulnerability allows remote code execution through memory corruption. Attackers can exploit it only by supplying data to affected APIs, for example, through a web service.
+    TestEngine 1.36.1 includes the JVM flags that mitigate the vulnerability. Upgrade to TestEngine 1.36.1 to apply the mitigation. TestEngine 1.37.0 will update the bundled OpenJDK version to fix the vulnerability.
+  - Workaround for Earlier Versions
+    If you cannot upgrade yet, add one of the following flags to the JVM startup parameters:
+    - Disable Base64 intrinsics (recommended): -XX:-UseBASE64Intrinsics
+    - Disable AVX-512 execution (x86-64 only): -XX:UseAVX=2
+    Both flags can affect application performance. Test them in your environment before a wide rollout.
+    To apply the flag, add it to the JVM options file for TestEngine, then restart the application:
+    - TestEngine: ReadyAPITestEngine.vmoptions or ReadyAPITestEngine-service.vmoptions
+    - Docker: Set the JAVA_TOOL_OPTIONS environment variable, for example, -e JAVA_TOOL_OPTIONS="-XX:-UseBASE64Intrinsics".
+    For help, contact SmartBear Support.
+  - ReadyAPI Compatibility: TestEngine 1.36.0 now fully supports ReadyAPI 4.1.0, ensuring seamless integration with the latest version.
+  - Library Updates: TestEngine 1.36.0 uses newer versions of several libraries than 1.35.0. If your scripts reference any classes from the libraries updated in TestEngine 1.36.0, review and update them as needed.
+  Updated the following dependencies:
+  - minimatch from 3.1.2 to 3.1.5 and from 9.0.5 to 9.0.7 (CVE-2026-26996, CVE-2026-27903, CVE-2026-27904)
+  - underscore from 1.3.17 to 1.3.18 (CVE-2026-27601)
+  - lodash from 4.17.21 to 4.17.23 (CVE-2025-13465)
+  - axios from 1.13.1 to 1.13.5 (CVE-2026-25639)
+  - Updated libraries:
+    - fast-xml-builder: from 1.1.4 to 1.2.0 (addresses CVE-2026-44665)
+  - Updated libraries:
+    - fast-xml-parser: from previous version to 5.5.7 (addresses CVE-2026-26278)
+  - Updated libraries:
+    - fast-xml-parser: from previous version to 5.3.4
+  - ReadyAPI Compatibility: TestEngine 1.35.0 now fully supports ReadyAPI 3.65.0, ensuring seamless integration with the latest version.
+  - Java 21 LTS Support: TestEngine now supports Java 21 LTS.
+  - SLM Licensing and Data-Driven Tests (TSERV-2261 and TSERV-2288): Fixed an issue introduced in version 1.34.0 that prevented SLM licenses from running data-driven tests after the removal of file-based licensing. Data-driven tests now execute as expected with SLM licenses.
+  - Database Growth and Runtime Exceptions (TSERV-2213): Fixed a memory leak that caused the testengine.mv.db file to grow excessively and trigger runtime exceptions. Updated the H2 configuration to improve memory management and prevent uncontrolled database growth.
+  - This release updates internal libraries to improve stability and compatibility. For details, see Libraries Updated in Azure Plugin 1.3.4.
+  - In version 1.3.2, we upgraded the execution node from node10 to node20_1. However, the agent’s minimum required version did not change, which caused runtime errors in build pipelines. Version 1.3.3 now enforces an agent version that supports node20_1 and resolves these runtime issues.
+  - Updated components:
+    - CVSTOJASON: from 2.0.13 to 2.0.14
+  - Upgraded execution node version from node10 to node20_1.
+  - Updated libraries and dependencies (see Libraries Updated in Azure Plugin 1.3.2).
+  - Removed JPROD support.
+  - Upgraded libraries:
+    - tmp: from 0.2.3 to 0.2.5
+    - eslint: from 9.26.0 to 9.37.0
+  - ReadyAPI Compatibility: TestEngine 1.34.0 now fully supports ReadyAPI 3.62.0, ensuring seamless integration with the latest version.
+  - File-Based Licensing Support Removed: As outlined in our File-Based License End-of-Support Policy, ReadyAPI no longer supports Protection LS or file-based license types. ReadyAPI now supports only SmartBear License Management (SLM) licenses. The licensing code is updated accordingly.
+  - SecurityManager Deprecation: TestEngine no longer supports Security Manager. You can now open any file or network socket permitted by your customer environment or network infrastructure. This enhancement simplifies workflows, reduces frustration, and lowers the number of support cases.
+  - Updated JDK in TestEngine to 17.0.12: TestEngine now uses JDK 17.0.12, ensuring access to the latest security patches and performance improvements.
+  - Regression Issue Resolved in TestEngine: After updating to version 1.32.0, TestEngine triggered a NoClassDefFoundError during project execution due to a regression. A dependency in TestEngine’s pom.xml used the test scope, which excluded it from the runtime classpath. Updated the dependency to use the correct scope, which resolves the error.
+  This release does not include any library updates. See the Libraries Updated in TestEngine page for a full history of library changes.
+  - Upgraded dependencies:
+    - mime to 2.6.0
+    - qs to 6.14.0
+    - ws to 8.18.2
+  - Removed outdated transitive packages:
+    - Cleaned up dependencies to eliminate hawk and hoek.
+  We recommend updating to this version to benefit from these security and maintenance improvements.
+  - Updated H2 Database to Version 2.2.24: TestEngine now uses H2 Database version 2.2.24, offering better security, performance, and compatibility. If you’re upgrading to TestEngine 1.32.0, you must complete the database migration process to ensure a smooth transition. For more information, visit this page.
+  - Environment Variable Support for Docker: Added support for environment variables in the TestEngine Docker image. For more information, visit this page.
+  - ReadyAPI Compatibility: TestEngine 1.32.0 now fully supports ReadyAPI 3.57.0 and 3.58.0, ensuring seamless integration with the latest version.
+  - H2 Migration Issue Resolution: We resolved a regression issue where incorrect logs were migrated when attempting to migrate an empty database.
+  TestEngine 1.32.0 includes newer versions of previously used libraries.
+  - SLM authentication migrated to use Auth0 for improved security.
+  - Improved the shutdown behavior so that the call to the unlock endpoint of the SLM server is sent during product shutdown, ensuring the license is correctly unlocked.
+  - Created a function to perform and parse CURL and CLI requests from the command line to TestEngine.
+  - After updating httpclient, ReadyAPI changed the way of building request URLs. TestEngine was modified to support this new behavior, ensuring duplicate ‘/’ symbols are not merged.
+  - Set the disableSniHostCheck flag to true by default to avoid issues with HTTPS communication.
+  - Fixed an error related to unmatched closing Regex Patterns when running test cases in RAPI 3.48. TestEngine was updated to support this fix.
+  - Fixed an error related to unmatched closing Regex Patterns when running test cases in RAPI 3.48. TestEngine was updated to support this fix.
+  - TestEngine is updated to support ReadyAPI 3.53.
+  TestEngine 1.31.0 includes newer versions of previously used libraries.
+  - The command-line interface (CLI) and console now feature updated error messages in case the test project fails to refresh the access token.
+  - TestEngine now provides compatibility for running gRPC tests that were created and updated in ReadyAPI.
+  - We added a checkbox to simplify the license installation process when working within private networks.
+  - TestEngine no longer removes users; instead, it deactivates them. We have redesigned the user interface to indicate that users are deactivated.
+  - In the test job result report, there is an additional “Success Ratio” column with the format <passed-count>/<total-count> next to the status.
+  - We added a new column in both the overview and history tables, showing “Run Time,” specifically dedicated to displaying the “Test Run Time.” This addition aims to provide users with a clear distinction between the run time while a test suite is being executed and the total time required to complete the test suite.
+  - We updated the Script library in TestEngine to ReadyAPITestEngine/bin/scripts, eliminating the need for TestEngine to search for scripts in the ReadyAPI installation folder.
+  - We provided installers for Mac X64 and ARM.
 ReleaseNotesUrl: https://support.smartbear.com/testengine/docs/version-history.html
 Documentations:
 - DocumentLabel: Documentation
