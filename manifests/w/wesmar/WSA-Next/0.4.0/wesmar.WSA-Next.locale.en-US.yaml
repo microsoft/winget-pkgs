@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.3.9
+PackageVersion: 0.4.0
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,10 +43,10 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - NFC reader for Android - discussion #115, asked for by @xrh0905. The background host plays the NFC controller (NCI 2.0) on top of the PC's PC/SC reader, and a new NFC HAL in Android talks to it. Android's own NFC service runs on it unchanged. Type 2 tags with NDEF and ISO-DEP cards (Type 4 NDEF too) work; MIFARE Classic, ISO 15693 and FeliCa don't. A modem's SIM and Windows Hello's virtual smart cards are never shared. Turning it on shows what apps can then read, in all 20 languages. WSA-Next.exe nfc --list-readers lists the readers, nfc reader "name" picks one by hand.
-  - USB devices in Android - PRs #157 and #158 by @sdy623. The device goes across as USB/IP straight over a Hyper-V socket into the Android kernel's VHCI driver. A USB serial adapter keeps its Windows driver, and Android sees a standard CDC-ACM device with the same VID:PID. Android's Settings don't list USB devices, only apps see them: in Serial USB Terminal, for one, open USB Devices, pick the CDC driver in the device's menu, then Connect and allow USB access. A FIDO key goes across with only its FIDO part. A device on Windows' WinUSB driver goes across with its real descriptors. For a vendor-specific device the window can switch Windows to its own WinUSB driver, if Windows offers it, and put the original driver back later; WSA-Next never installs a driver. Keyboards, mice, hubs, storage and network adapters are never shared, and nothing connects again by itself. WSA-Next.exe usb --list and usb --attach <id> do the same from the command line. Tested with a CH341A serial adapter: Android sees it, and after Disconnect its COM port works in Windows again right away.
-  - A hardened kernel - PR #84 by @maartix1, plus three more defaults: kernel stack offset randomization, hardened and randomized slab freelists, and unprivileged BPF off. The kernel also brings the two USB/IP modules, built in one go with it and with KernelSU-Next's module, and checked as one set before they go into the image.
-  - The ARM64 preview catches up - it gets all of the above, and also 0.3.8's Unity 6 fix (MONOPOLY GO and other Unity 6 games draw again) and the KernelSU-Next fix for restarts while Android starts.
+  - Screen lock for Android - discussion #172, asked for by @robster2001. The image declares a secure lock screen, the Windows Hello bridge tells Android when Windows locks and unlocks, and Android's lock screen follows it. After a start Android always asks for the PIN first, like a phone after a restart. Keep the PIN safe: Android can't be unlocked without it. The help is in all 20 languages.
+  - Faster updates - #171, asked for by @mian196. Each component is unpacked while the next one downloads, the biggest unpack first, so the disk work hides behind the network. With the numbers from #171 (about 1.85 MB/s down) that works out to about 619 s instead of 763 s for a full install.
+  - Readable command-line help - WSA-Next.exe --help is grouped by topic, the commands are green, and the descriptions sit in their own column at any console width instead of wrapping from the left edge. Help › Command line in the app shows the same, in both themes.
+  - Smaller fixes - unplugging an NFC reader at the wrong moment no longer stops NFC until the next restart, MIFARE Ultralight C tags are recognized, and if saving a USB device's original driver record fails half way, the device can still be switched to WinUSB later.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
