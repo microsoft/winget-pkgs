@@ -1,0 +1,84 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: athrvk.Vayu
+PackageVersion: 0.52.0
+PackageLocale: en-US
+Publisher: Atharva Kusumbia
+PublisherUrl: https://github.com/athrvk
+PublisherSupportUrl: https://github.com/athrvk/vayu/issues
+Author: Atharva Kusumbia
+PackageName: Vayu
+PackageUrl: https://github.com/athrvk/vayu
+License: AGPL-3.0
+LicenseUrl: https://github.com/athrvk/vayu/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 Atharva Kusumbia
+ShortDescription: Open-source API client with a native C++ load-testing engine - Postman-style requests and k6-level load tests in one local app.
+Description: Vayu is a free, open-source desktop app for Windows, macOS, and Linux that combines a full REST and GraphQL request builder - with collections, environments, and scripting - and a high-throughput load tester powered by a C++20 engine, with all data staying on your machine.
+Moniker: vayu
+Tags:
+- api
+- api-client
+- api-testing
+- benchmark
+- developer-tools
+- graphql
+- http
+- insomnia
+- load-testing
+- performance
+- postman
+- rest
+ReleaseNotes: |-
+  0.52.0 - 2026-11-28
+  Read before updating: this release moves the workspace database to schema version 11. Once 0.52.0 has opened a workspace, earlier versions refuse it, so downgrading means restoring a backup. New: you can import a live MCP server as a collection, send and load test MCP requests with per-tool figures and error budgets, and assert on a tool's output schema and on the shape of a server's tool list. Streamed and LLM API replies read as text with a time to first token, and a Console and a Logs tab join the bottom panel.
+  Added
+  - Import a live MCP server as a collection. The Import dialog has an MCP server source: give it the server's URL, headers and a bearer token, or choose OAuth sign-in. Vayu builds one request per tool, with sample arguments from the tool's input schema, an expected-status check and the tool's input and output schemas, and can add the server's resources and prompts. A server from the earlier protocol era, which needs a session, imports as an explicit sequence you can edit: initialize, the initialized notification, the calls with the session carried through, and a closing delete (#3838, #3839, #3840, #3843, #3983, #3986).
+  - Re-importing an MCP server shows what changed and can apply it. Importing a server you already imported compares it with the collection that import built: tools added, removed and changed, with a rename read as one change. Pick the rows and Update existing writes them into that collection, leaving your arguments, headers and assertions alone, instead of making a second collection. A rename guessed from a matching input schema alone is only suggested, for you to confirm (#3842, #3994, #3997).
+  - An MCP request mode. Choose MCP as a request's body and Vayu adds the headers the protocol requires and reads a reply sent as JSON or as an event stream, so assertions and extractions see the final response. A JSON-RPC error, or a tool result flagged as an error, fails the step. The response pane shows a tool result as text, images and an error banner, and a failure is classed as transport, protocol or tool, including on run_request and smoke rows. A 403 that asks for more scope names the scope the token lacks (#3762, #3841, #3809, #3795).
+  - MCP load tests report per tool. A scenario load run labels each MCP step with its call (tools/call search), so p50, p95 and p99 per tool show in the Steps table and the export, and the live dashboard shows the same label. The run summary counts failures by class. Tool errors, Protocol errors and Transport errors each take a count and a rate as budgets, so a run over its MCP error budget no longer reads Passed (#3829, #3987, #3828, #3830).
+  - Sign in to an MCP server's OAuth by its URL. Discover from the server URL finds the endpoints and registers a client when none is typed. The built-in mock issuer serves the discovery documents, so the flow can be tried offline (#3766, #3794).
+  - assert.jsonschema checks a result against a JSON Schema. It can check a part of the response chosen by JSONPath, such as an MCP tool's structured result, and a new element is prefilled from the tool's output schema. A schema keyword the validator does not evaluate fails the assertion and names the keyword (#3806).
+  - assert.snapshot fails when an MCP server's list changes. It compares a recorded baseline of tools/list, resources or prompts with the reply, follows the server's paging to read the whole list, and ignores order. Use the current reply as the baseline records one (#3807, #3824).
+  - MCP agents can page and compare stored bodies. read_body reads a stored response past the 32 KB inline cap, and diff_bodies returns the difference between two bodies in one bounded answer. create_request and update_request accept an MCP body's tool, and the tool list an agent loads is smaller (#3704, #3705, #3792, #3747, #3748, #3749).
+  - Read a streamed reply as text. A request can declare a Stream text path, with presets for OpenAI-compatible and Anthropic-style APIs. The Text view, pm.response.streamText and MCP all read the assembled reply (#3773).
+  - Time to first token. An API that opens a stream with a preamble event reads near zero for its first event. Set a First content marker on the request and a load run reports the time to the first content beside the first event (#3774).
+  - A streamed Send shows its timing. The status bar runs a live clock, the Events rows show offsets from the start, and the first event is in the Timing tab, also when the Send is reopened from History. A stream that fails partway with an error in its data is marked as an error (#3775, #3805, #3996).
+  - Load runs report each stream's pace. The stream card shows the largest gap between events and the event rate per stream (#3776). A metric.record element can read a value from a stream's last matching event, for token usage (#3780).
+  - Retry-After back-off for load runs. Wait out Retry-After, with a Longest Retry-After wait cap, is available on single-request and collection load runs, and a run dominated by 429s that did not opt in carries a warning (#3782, #3799).
+  - History > Compare lines up two runs' stream figures and the custom metrics both carry, for model against model (#3781).
+  - Templates for LLM APIs. New request from a template offers a Chat completion (OpenAI-compatible) and a Messages (Anthropic-style) request, and there is a "Testing an LLM API" page in the docs. Pasting a provider's curl command turns $OPENAI_API_KEY into {{OPENAI_API_KEY}}, and a reply that turns out to be an event stream shows an Enable event stream button (#3778, #3777).
+  - assert.contains text and assert.jsonpath expected values accept {{variable}} and {{data.column}} (#3779).
+  - A Logs tab in the bottom panel reads the engine and app log files: search, filter, Follow, jump to a time, copy a line as written, and export (#3635).
+  - A session Console tab lists what you sent in order, every Send, each script request and each collection-run step, with Copy as cURL and Open run (#3634, #3679).
+  - Each pm.sendRequest is recorded in full, with its headers, body, timing and redirects, as an expandable Console row (#3633). A failed Send or pm.sendRequest writes a warning to the log (#3677).
+  - A Send's script time is in the Timing tab, and in the status bar when it exceeds the wire time, so a script that waited on a token fetch no longer reads as a 1 ms request. History's step card and the Console show it too (#3676, #3739).
+  - The OAuth 2.0 JWT bearer grant (RFC 7523), signed RS256 or ES256, with the key held as a variable or a file path (#3632). The variable popover can mark a new variable secret (#3695).
+  - History has an Outcome filter, and the Failed filter finds every run drawn as failed, including a completed run that missed a budget (#3547, #3643).
+  - Settings > MCP has a Port field for a machine where 9877 is held (#3580).
+  Changed
+  - The workspace database is at schema version 11. It adds a run's outcome, a request's stream text path and its first content marker. Earlier versions refuse a workspace this version has opened (#3547, #3773, #3774).
+  - A load run no longer sends the seeded 200 ms p99 for a streaming request, which no stream can meet (#3772).
+  - A streamed response opens on Events, and Events now sits after Body (#3691).
+  - Electron 44.11.3.
+  - Internal: documentation, comment and test-file clean-ups, with the docs pages split by topic.
+  Fixed
+  - A JSON Schema with a $ref loop no longer crashes the engine when the loop sits under properties or items (#3810).
+  - A streamed Send keeps its reply, so assert.contains, assert.size and extract.regex pass on Send as they do in a run, the Body tab shows the finished stream, and diff_bodies tells two streamed replies apart (#3770).
+  - Scripts on a streaming step read pm.response.events in collection runs and inline load runs (#3769).
+  - A rate-limited streaming load run no longer counts 429 and 500 replies as streams that delivered no events (#3771). {{data.column}} resolves in a single-request load run's assertions (#3790). A load run whose every request fails its data bind no longer pins a core (#3592).
+  - An OAuth token is cached per grant type, so a client-credentials token is not handed to an authorization-code request (#3689). Stray spaces around an OAuth URL are trimmed (#3687), and an absurd expires_in is bounded (#3645).
+  - Typing Accept in a header name and pressing Tab keeps Accept instead of becoming Accept-Charset (#3667).
+  - Switching request tabs before an autosave no longer shows false "Changed elsewhere" banners (#3662, #3664, #3715), and Bulk edit drafts, form and URL-encoded rows and a chosen binary file stay with their request (#3666, #3665, #3663). Bulk edit names the lines it did not read (#3694).
+  - A pasted URL that wrapped across lines is joined instead of sent with a space (#3688), and a pasted cURL command that cannot be read says why (#3685).
+  - Editing a variable from its popover changes the variable where it is defined, not a copy in the request's collection (#3683).
+  - A run's copy and replay in History carry its stored scripts, and Save to request no longer overwrites the request's own with none (#3669).
+  - A form-data file part with no file chosen is recorded as a file problem, not as an internal error (#3693).
+  - A cut MCP call whose reply was already streaming ends with an error naming the cause instead of waiting out a timeout (#3598). A streamed run_request answer is bounded like a buffered one (#3758).
+  - The Code font setting reaches every monospace surface (#3692), the URL bar draws http:// correctly (#3783), the text in a field holding a {{variable}} scrolls with the caret (#3684), and the form-data Content type column has a usable width (#3690).
+  - An unnamed request's tab title leaves out its query (#3686).
+  - A redirect hop's URL in a Send's answer and trace marks a masked secret as <redacted> instead of reading blank (#3707).
+  Security
+ReleaseNotesUrl: https://github.com/athrvk/vayu/releases/tag/v0.52.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

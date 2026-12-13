@@ -1,0 +1,57 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: steipete.discrawl
+PackageVersion: 0.22.0
+PackageLocale: en-US
+Publisher: Peter Steinberger
+PublisherUrl: https://steipete.me/
+PublisherSupportUrl: https://github.com/steipete/discrawl/issues
+Author: Peter Steinberger
+PackageName: discrawl
+PackageUrl: https://github.com/steipete/discrawl
+License: MIT
+LicenseUrl: https://github.com/openclaw/discrawl/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Peter Steinberger
+CopyrightUrl: https://github.com/steipete/discrawl/blob/HEAD/LICENSE
+ShortDescription: CLI for Discord with SQLite backend
+Description: |-
+  discrawl mirrors Discord guild data into local SQLite so you can search, inspect, and query server history without depending on Discord search.
+
+  It is a bot-token crawler. No user-token hacks. Data stays local.
+
+  What It Does
+  - discovers every guild the configured bot can access
+  - syncs channels, threads, members, and message history into SQLite
+  - maintains FTS5 search indexes for fast local text search
+  - builds an offline member directory from archived profile payloads
+  - extracts small text-like attachments into the local search index
+  - records structured user and role mentions for direct querying
+  - tails Gateway events for live updates, with periodic repair syncs
+  - exposes read-only SQL for ad hoc analysis
+  - keeps schema multi-guild ready while preserving a simple single-guild default UX
+Moniker: discrawl
+ReleaseNotes: |-
+  0.22.0 - 2026-12-05
+  Highlights: Add resumable PostgreSQL acquisition and scoped retained snapshots, fix repeated Desktop cache receipts, and address vulnerable WebSocket masking randomness.
+  - Add acquire for bounded Discord message-creation windows with PostgreSQL API
+    checkpoints, restart recovery and retained message enrichment. It opens no
+    local archive or outbox; old-message edits still require a refresh owner.
+  - Add delivery prepare-retained for immutable, file-hash-bound snapshots of
+    explicitly selected guilds from older archives without a native journal.
+    Preserve full current rows without exporting unrelated DMs or inventing freshness.
+  - Stop unchanged Discord Desktop cache scans from appending duplicate receipts; preserve pending-message retries and recover accurate coverage after interrupted imports. Thanks @TheAngryPit.
+  - Fix vulnerable WebSocket masking randomness (GO-2026-6278), update SQLite and the Japanese IPA dictionary, and refresh CodeQL and TruffleHog action pins.
+  - Read PostgreSQL API message rows in cloud listing and search instead of
+    incorrectly displaying an empty archive for columnar responses.
+  - Reject local-only commands in cloud mode before opening SQLite or updating
+    Git shares. Cloud doctor now checks the remote archive.
+  - Add inactive five-minute PostgreSQL acquisition service templates with separate
+    publisher/bot credentials, API-owned progress and no SQLite fallback.
+  - Add an inactive selected-history service and two-hour timer using the report
+    owner's fixed channel manifest, UTC-yesterday window and native completion
+    receipts without changing GitHub Actions acquisition or delivery.
+  - Update crawlkit to v0.18.0 and refresh compatible Go dependencies and analyzers while retaining the Go 1.27.0 minimum and Go 1.27.4 toolchain.
+ReleaseNotesUrl: https://github.com/openclaw/discrawl/releases/tag/v0.22.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

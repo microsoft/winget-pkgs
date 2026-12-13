@@ -1,0 +1,88 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: PTRTECH.UVtools
+PackageVersion: 7.2.0
+PackageLocale: en-US
+Publisher: PTRTECH
+PublisherUrl: https://github.com/sn4k3
+PublisherSupportUrl: https://github.com/sn4k3/UVtools/discussions
+Author: Tiago Conceição
+PackageName: UVtools
+PackageUrl: https://github.com/sn4k3/UVtools
+License: AGPL-3.0
+LicenseUrl: https://github.com/sn4k3/UVtools/blob/HEAD/LICENSE
+Copyright: Copyright © 2020 PTRTECH
+ShortDescription: MSLA/DLP, file analysis, calibration, repair, conversion and manipulation
+Moniker: UVtools
+Tags:
+- 3d print
+- dlp
+- image analysis
+- msla
+- resin print
+- sla
+- slicer
+ReleaseNotes: |-
+  - 3D preview: Object tool (#1110)
+    - (Add) Object tool: click an object on the 3D model to select its connected group of slice pixels, then move,
+      duplicate or delete it on every layer, with undo and redo. The toolbar shows the selection size and accepts an
+      exact X/Y offset in mm
+    - (Add) Drag and drop the selected object to move it, with a translucent shadow at the drop position. The object
+      stays on the build plate and moves by whole pixels, Shift locks the movement to one axis and Esc cancels
+    - (Add) "Copy on drag" drops a copy and keeps the original, Ctrl (Cmd on macOS) inverts it for one drag and the
+      shadow turns green when the drop duplicates
+  - Memory RAM: (#1165)
+    - (Improvement) Layer clones share the compressed image instead of copying it, so opening a file, the undo snapshot
+      taken before each operation, undo/redo and file conversions no longer duplicate every layer in memory
+    - (Add) Disk cache: layers of the undo history that are no longer used by the file, and idle layers when the memory
+      is low, are moved to a disk cache and read back on demand. Settings: enable, folder (on Linux defaults to
+      ~/.cache/UVtools as /tmp is often in RAM), maximum size, and whether the undo history moves after each
+      operation. The cache is deleted on exit, and leftovers from a crash on the next start
+    - (Add) Adaptive memory management: the number of parallel tasks is limited to what fits in the available memory,
+      and when it runs low caches are trimmed, the large object heap is compacted and the work is throttled to one task at
+      a time. Operations keep running slower instead of freezing the system. Also active on the command line
+    - (Add) "Available RAM" hit action "Adaptive", the new default, never pauses or cancels the operation. The pause and
+      cancel actions now only run when the adaptive management fails to relieve the pressure for 15 seconds, and a
+      limit of 0 means an automatic reserve (8% of the memory RAM, from 1 to 3GB)
+    - (Add) Maximum undo history (default 50 operations), the oldest operations are merged and the original layers are
+      always kept
+    - (Improvement) Layer contours are no longer cloned into the undo history, they are recalculated on demand
+    - (Improvement) The layer cache used by mesh export is sized to the available memory instead of 5 layers per thread
+    - (Improvement) Zip based formats with duplicated layers write each layer as soon as it is encoded, instead of
+      holding the encoded images of every layer until the end
+    - (Improvement) "Free unused RAM" also moves the unused undo history to the disk cache
+    - (Improvement) Closing a file releases its space in the disk cache right away
+    - (Improvement) The number of parallel tasks is also limited to the available memory while a file is opened and in the
+      work outside the operations, such as the issues detection and the previews, not only in the operations
+    - (Fix) Replacing the image of a layer no longer holds the layer lock while it compresses the image and while the
+      property changed events are raised, a listener reading another layer could deadlock. The image is not moved to the
+      disk cache while it is being read or replaced
+  - (Add) Peel curve HUD (2D and 3D preview): mechanical layer analysis modes to plot the area change in percent, the
+    centroid drift in mm and a combined risk score of each layer relative to the layer below. The risk score is relative
+    to the loaded file, it shows which layers are unusual and does not predict print failure (#1164)
+  - (Add) Flashforge SVGX: When the file does not contain the resolution and display size (FlashDLPrint, VoxelPrint),
+    a dialog asks for the printer from the machine presets, searchable by name or resolution, and opens the file with its
+    values instead of failing. When the file has no machine name, the chosen name is set on the file (#1168)
+  - (Add) The 3D Model Estimates HUD shows estimated resin used through the selected layer and resin remaining
+    in mL and grams (#1167)
+  - (Add) Layer compression codec: TIFF (lossless, Adobe Deflate). It compresses layers less than PNG and is slower to
+    decompress, it is only an alternative for testing and comparison
+  - (Fix) PCB exposure: Gerber tracks, arcs and aperture macro vector lines now keep their physical width on printers
+    with non-square pixels, preserving gaps between tracks. Macro vector lines now have square ends (#1166)
+  - (Change) Default layer compression codec from Deflate@Optimal to Zstd@Fastest
+  - (Upgrade) AvaloniaUI from 12.1.4 to 12.2.0
+  - (Upgrade) .NET from 10.0.13 to 11.0.0
+    - (Breaking) x86/x64 processors must now support x86-64-v2 (SSE4.2 and POPCNT, CPUs from about 2009 onwards), older
+      processors fail to start UVtools with "The current CPU is missing one or more of the baseline instruction sets"
+    - (Change) Files inside ZIP based formats are now checked against their CRC32, a corrupted or truncated file fails
+      to open instead of loading damaged data
+  - (Upgrade) EmguCV from 5.0.0 to 5.1.0 (OpenCV 5.1)
+  - (Upgrade) Replace Avalonia DataGrid with ProDataGrid 12.2.0, themed to match SukiUI
+  - (Upgrade) SukiUI with fluent animations and improved performance 🐟
+ReleaseNotesUrl: https://github.com/sn4k3/UVtools/releases/tag/v7.2.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/sn4k3/UVtools/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

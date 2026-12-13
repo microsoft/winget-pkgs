@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: code2rich.Rigdepot
+PackageVersion: 0.1.0
+PackageLocale: zh-CN
+ShortDescription: 把团队的 AI 编码 Skill、MCP、工作流和 Agent 放进一个 Git 仓库，同步到 Claude Code、Codex 和 OpenCode。
+Description: |-
+  Rigdepot 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：它把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，装进每个人电脑上的 Claude Code、Codex 和 OpenCode，写入之前先给你看每一处改动，要撤销时能全部撤回。可选的自部署服务端再加上权限范围、个人密钥、评审、审计和反馈。本安装包安装的是命令行工具 rgd。
+  - 资源统一评审：Skill、MCP、工作流、Agent、知识库放在一个 Git 仓库里，走代码评审、带版本发布；入库检查拦住密钥和危险命令。
+  - 流程按团队规范下发：资源按研发环节组织，分必装、推荐、可选三档，工作流让 Agent 按团队步骤走、在检查点停下。
+  - 不绑定具体的 Agent 工具：资源只写一次，适配器把它翻译成每个工具自己的格式，换工具不丢团队的沉淀。
+  - 不做静默改动：rgd sync --plan 先列出将要动的每个文件和配置项，每处写入都记在本机清单里，rgd uninstall 按清单原样撤回。
+Tags:
+- mcp
+- 人工智能
+- 工作流
+- 智能体
+- 编程
+ReleaseNotes: |-
+  Rigdepot 的第一个版本：命令行 rgd，以及团队服务端 rgd-server 和它的网页控制台。两者出自同一个仓库，版本号相同。
+  包含什么
+  - 不连服务端的 rgd。 sync --repo 把一个 Git 仓库里的 Skill、MCP、工作流、Agent 和知识库装进 Claude Code、Codex 和 OpenCode。sync --plan 先列出要动的每个文件和每条配置；不经同意不改工具的全局配置。status（带 --diff）找出之后被改过的，uninstall 只撤销本机清单里记着的，check 跑八条入库检查规则，doctor 检查本机环境。另有 enable / disable、flow next、config 和命令补全。
+  - 连服务端的 rgd。 login（在浏览器里确认一个码）、从服务端目录 sync 并上报安装结果、按设备加密下发的个人密钥（secret）、填好密钥再启动的 MCP（mcp run，以及把它们合成一个入口的 mcp serve）、feedback。
+  - rgd-server。 初始化向导、本地账号、OIDC 和 GitLab 登录、邀请和开通申请、产品及其成员和角色、访问令牌、定时拉取的资源仓库、目录（草稿、入库检查、版本、发布和回滚）、上传资源包和在网页上登记 MCP、向 rgd 下发、静态加密的个人密钥、反馈、站内和邮件通知、带哈希链的审计日志、HTTPS（证书文件或 ACME）、备份、doctor、config check、指标，以及从自己的地址分发 rgd，给不能上外网的网络用。
+  - 网页控制台，嵌在 rgd-server 里：M1 的全部页面，中英文、亮色暗色。
+  已知限制
+  - Windows 是预览。 rgd 有 Windows 的 amd64 和 arm64 版本，但测试在 Windows 上还没全部通过：GitHub Actions 的 Windows 机器上有一些测试失败，多数在路径的显示方式和测试本身的假设上（比如 %USERPROFILE%\.rigdepot\backup/ 混用了分隔符）。install.ps1 没在 Windows 上跑过。在 Windows 上会有不顺手的地方，计划在 0.1.1 修复。Linux 在容器里和 GitHub Actions 上验证过，没在 Linux 真机上验证。发布之前，发版工作流在 GitHub Actions 的 Linux 上跑了完整的 go run ./tools/dev check，macOS 上也跑过；浏览器测试（tools/dev e2e-web）只在 macOS 上跑过。
+  - 可执行文件没有签名，也没有公证。 在 macOS 上用浏览器下载的 rgd 第一次运行会被 Gatekeeper 拦下；安装脚本和 Homebrew 不受影响（cask 会去掉它装的那一个文件的隔离标记）。在 Windows 上用浏览器下载可能出现 SmartScreen 警告；Scoop 和安装脚本不会。checksums.txt 也没有签名：下载后用 SHA-256 对照它核对。
+  - 发版的机器上装了 syft 才附带 SBOM。
+  - 单一入口的 MCP（rgd mcp serve）在 Claude Code 和 Codex 上验证过，OpenCode 上还没有。
+  - 没有无人值守的服务端初始化（rgd-server setup --from），请用初始化向导。
+  - 服务端有些文字只有英文：接口返回的错误说明、审计动作名、检查规则的名字。
+  升级
+  这是第一个版本，没有可以升级的旧版本。本机清单、资源仓库格式（schema: 1）和接口（/api/v1）从这里开始；以后的版本都能读这个版本写下的东西。
+ReleaseNotesUrl: https://github.com/code2rich/rigdepot/blob/HEAD/CHANGELOG.zh-CN.md
+Documentations:
+- DocumentLabel: 快速开始
+  DocumentUrl: https://github.com/code2rich/rigdepot/blob/HEAD/README.zh-CN.md#快速开始
+ManifestType: locale
+ManifestVersion: 1.28.0
