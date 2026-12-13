@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: Lsjwzh.MultiCC
-PackageVersion: 2.27.11
+PackageVersion: 2.27.12
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,17 +42,17 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.11 - Voice dictation pooling, classification hardening, and gateway turn refactor (2026-12-09)
-  - Reuse warm voice-dictation WebSocket connections across recordings on Web and Flutter with a prewarmed hot pool and lazy ticket fetch, and flush the audio worklet within 50 ms on stop so the last words are not lost.
-  - Auto-refine finished dictation transcripts in the Flutter composer with a debounced call, submitting the refined text and falling back to the raw transcript.
-  - Compress dictation audio frames with fast gzip to cut upstream bandwidth.
-  - Detach the chrome-proxy-launcher relay and kernel subprocesses from the MultiCC process group on Unix (setsid) so service restarts no longer kill the egress of already-launched browsers; re-triggering egress/probe rebuilds the exit on the original port.
-  - Speed up Aux classification (smart routing, turn classify, task board) with tightened single-line-JSON prompts, and treat a max_tokens truncation that emits no text as an error instead of an empty result.
-  - Preserve the idle state of cancelled scheduled tasks during task-state reconciliation instead of overwriting it from a newer classify letter.
-  - Warm the shared TLS root store in the background so the first outbound wss:// dial does not pay a cold keychain lookup; cache voice-settings dotenv reads by file stamp.
-  - Split native chat turn handling into explicit prepare/execute/finalization modules for auditable end-of-turn settlement.
-  - Upgrade Android and iOS to 2.50.18 (build 222).
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.11
+  v2.27.12 - Smart-switch provider routing, native crate split, and Codex capacity notices (2026-12-13)
+  - Add a Smart switch auto-provider routing mode to the run-config sheet: pick a model and reasoning effort per turn from task difficulty, model capability, and available quota, with a policy preference (Quality first / Balanced / Save quota), a choice of difficulty assessor (the AI Assistant model, the JEV assessment service, or on-device local rules), optional custom routing rules, and an official "Global Smart" preset that carries your saved rules and exclusions. Soft preferences never override hard limits such as exhausted quota or unhealthy lines.
+  - Re-publish the model catalog verified against vendor sites, drop the unused tierGroup, give GLM-5 a relative cost (catalog revision 6), and match relay model spellings loosely so DeepSeek V4.1-Flash ranks above V4-Pro.
+  - Surface a stalled Codex turn: after 90 seconds without a new protocol event, emit a warning that the line may be queued or waiting on upstream capacity (at capacity) and suggest switching lines, since Codex retries those sampling errors internally without any visible event. Pin per-provider request_max_retries/stream_max_retries/stream_idle_timeout_ms so a stuck stream cannot hang forever.
+  - Distinguish cancellation sources when settling a turn: only an explicit user/control-plane cancel resolves to idle, while a server restart, an upstream/CLI interruption, or a provider cancel is treated as a fault and resolves to error. Persist a precise cancelReason (user_cancelled/server_restart/interrupted/provider_cancelled) and apply the same rule in task-state reconciliation so a non-user interruption is no longer misread as a clean idle.
+  - Hydrate the active provider's upstream base URL directly from the init/switch payload (providerBaseUrl) on Web and Flutter, and add resolve_provider_base_url in native core so the gateway can look up a concrete provider's configured base URL by (app_type, id). Avoid a spurious provider-limit revision bump when only the base URL fills in, scope the in-flight quota key by revision, and drop a stale cached bar that no longer matches the incoming limit.
+  - Split client-side quota/limit bar handling into public/chat-rate-limit.js: bars are rendered once on the server and arrive as a bar field, while the client only caches, fetches, paints, and expands the two time-relative tokens ({cd:...} deadline and {ago:...} timestamp), rolling a passed deadline forward to its window's next reset so a long-cached bar never prints a stale percentage.
+  - Remove the language toggle button from the Web chat header.
+  - Internal: split the Rust gateway into focused workspace crates — extract relay-transport, cli-bridges, cli-relay, cli-runner, and terminal out of gateway, and break the largest gateway modules (app, session_routes/native, task_shell_advanced) into smaller files — to shrink the per-file surface and make the request path easier to audit.
+  - Upgrade Android and iOS to 2.50.19 (build 223).
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.12
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
