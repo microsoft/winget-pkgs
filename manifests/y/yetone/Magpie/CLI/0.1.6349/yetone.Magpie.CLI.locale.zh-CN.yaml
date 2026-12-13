@@ -1,0 +1,39 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6349
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  改进
+  - WorkBuddy 现在每次更改仅检查一次 models.json 中的 Magpie 设置，减少重复文件读取。
+  - 编辑 YAML 配置时，未更改的文件现在仅解析一次，从而提升性能。
+  性能
+  性能：Agents 页面的轮询不再反复解析 Goose 和 WorkBuddy 的配置
+  窗口开着时，会不停地检查每个 agent 的配置是否还指向 magpie。Goose 和 WorkBuddy（以及 CodeBuddy Code）每次检查都把整个配置文件重新解析一遍，即使文件根本没变：在作者的电脑上，35 分钟里 Goose 占了 42 MB、WorkBuddy 的 180 KB models.json 占了 34 MB 的内存分配。现在文件每变一次只读一次，改动依然立刻能看到。
+
+  | 指标                                                                              | 优化前    | 优化后  | 变化    |
+  | --------------------------------------------------------------------------------- | --------- | ------- | ------- |
+  | WorkBuddy「models.json 里有没有 magpie」检查，每次内存（124 KB 文件，Windows 11） | 423,830 B | 272 B   | −99.94% |
+  | WorkBuddy 检查，每次耗时（Windows 11）                                            | 1.66 ms   | 10.2 µs | −99.4%  |
+  | WorkBuddy 检查，每次分配次数（Windows 11）                                        | 4,226     | 2       | −99.95% |
+  | Goose 读取模型，每次内存（1.8 KB 配置，Windows 11）                               | 156,353 B | 1,192 B | −99.2%  |
+  | Goose 读取模型，每次耗时（Windows 11）                                            | 339 µs    | 38.5 µs | −89%    |
+  | Goose 读取模型，每次分配次数（Windows 11）                                        | 3,026     | 11      | −99.6%  |
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
