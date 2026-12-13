@@ -1,0 +1,75 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: finch-xu.GetCat
+PackageVersion: 1.5.0
+PackageLocale: en-US
+Publisher: finch-xu
+PublisherUrl: https://github.com/finch-xu
+PublisherSupportUrl: https://github.com/finch-xu/GetCat/issues
+Author: finch-xu
+PackageName: GetCat
+PackageUrl: https://getcat.io
+License: Apache-2.0
+LicenseUrl: https://github.com/finch-xu/GetCat/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 finch-xu
+ShortDescription: Native HTTP API client for building, running and automating requests without Electron or a WebView.
+Description: |-
+  GetCat is a native, cross-platform HTTP API client written in Rust with GPUI. Its window is rendered on the GPU instead of embedding a browser, which keeps memory and startup low while you work with large responses.
+
+  - Requests: build GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS calls with path parameters, query strings, headers, form-data, url-encoded, raw or binary bodies; streamed responses stay responsive up to very large payloads, with one-click copy and JSONPath filtering.
+  - Collections and environments: nest requests in folders that inherit base URL, auth, headers, variables and pre/post operations, and run a folder with iterations, delays, stop-on-failure and CSV or JSON data files, exporting JSON or JUnit reports.
+  - Variables and scripts: global, folder and environment scopes with {{var}} interpolation, masked secret variables, and sandboxed JavaScript pre-request and test scripts with expect-style assertions.
+  - Auth and network: Bearer, Basic, API key, Digest, AWS Signature V4 and OAuth 2.0 with token caching and refresh, client certificates for mTLS, system, manual or no proxy, and a cookie jar per environment.
+  - Beyond REST: GraphQL with schema introspection and field completion, WebSocket timelines with saved message templates, an MCP client that lists and calls tools, resources and prompts, SSE streaming views for LLM APIs, and side-by-side model comparison with token and cost statistics.
+  - Import, export and history: paste a cURL command to create a request or generate one back, import Postman Collections, OpenAPI 3.0/3.1 and Swagger 2.0, and search a request history with optional saved responses and line-by-line diff.
+  - Your data stays local: workspaces, folders, variables, history and settings are pretty-printed JSON files you can edit or track in Git, with optional encryption and remote sync for shared workspaces, and no account or upload.
+
+  Both packages install per-user into %LocalAppData%\Programs\GetCat with no administrator rights and add a Start menu entry. Windows 10 1803 or later, including ARM64, is required.
+Tags:
+- api
+- api-client
+- curl
+- developer-tools
+- graphql
+- http
+- http-client
+- mcp
+- model-context-protocol
+- openapi
+- rest-api
+- testing
+- websocket
+ReleaseNotes: |-
+  GetCat 1.5.0
+  ✨ Highlights
+  - Sandboxed JavaScript pre/post scripts & JSONC request bodies:
+    - A new Scripts tab on requests and script editors in folder settings run JavaScript inside a zero-host-I/O QuickJS sandbox (rquickjs) with memory, stack, timeout, and cancellation guards. Access env / globals / folder / vars, crypto, and console; mutate request (setHeader, setQuery, setBody, setUrl, etc.) before sending; and assert on response with test(name, fn) and expect(...) after receiving a reply.
+    - Folder scripts inherit from root to leaf, and both request and folder editors include one-click JS snippet templates. Script test results, errors, and secret-masked console logs surface in the response pane, Collection Runner reports, and getcat-cli, while the Code Generation sheet notifies you when a pre-request script is attached.
+    - JSONC body support: //, #, and /* */ comments plus trailing commas are stripped automatically during HTTP preparation, GraphQL variable parsing, and code generation whenever the result is valid JSON. {{variable}} interpolation skips comments, and HTTP / WebSocket editors format JSONC without losing comments.
+  - Workspace Overview, titlebar workspace switcher & streamlined Create wizard:
+    - A new Workspace Overview button in the left rail opens a dedicated dashboard without closing open request tabs, bringing together KPI counts, clickable environment groups, API folder summaries with quick run/settings actions, recent activity, storage / Git / remote sync status, security & vault state, and network overrides.
+    - The workspace switcher moved to the left side of the top titlebar (with a Workspace prefix label) so it stays visible even when the sidebar is collapsed and remains clickable on Windows without interfering with window dragging, while keeping the centered title aligned.
+    - The Create Workspace wizard is now split into Local Workspace (default, unencrypted by default with optional local-only encryption) and Shared Workspace (Git folder or S3 / WebDAV remote sync, all 4 encryption modes). The default admin name is now admin, and both the wizard and Workspace Details link directly to localized encryption and sync guides.
+  - Workspace archive export/import & guided directory migration:
+    - Export workspaces from Workspace Overview or Workspace Details via Export Workspace Archive as either a Team Share .zip (stripping or extracting secrets with Leak Guard scanning) or a Full Personal Backup (.zip / .getcat.enc), protected by SHA-256 manifests and Zip Slip / size guards. Import archives directly from Open Existing Workspace.
+    - A new 3-step Migrate Workspace Directory wizard transactionally migrates legacy single-file or app-managed workspaces to the three-layer split directory layout with pre-flight checks, Git repo / subdirectory detection, simultaneous encryption setup, secret vaulting, and automatic rollback on failure.
+  - Rendering & animations mode: Settings → General → Appearance now offers a segmented Rendering & animations toggle (Default vs Prioritize Quality). Default caps animation FPS and throttles live timers to save CPU and battery; Prioritize Quality unlocks native 120 Hz+ refresh rates, spring slide physics, and faster live progress / SSE updates while still respecting system reduce-motion preferences.
+  - Full German (de) and Spanish (es) localization: The entire desktop UI, built-in gpui-component strings, macOS Info.plist, documentation links, READMEs, and release notes now support 7 languages, backed by per-locale YAML catalogs with automated completeness tests.
+  🔄 Changes
+  - Deep startup, idle-power, large-response & SSE memory optimizations:
+    - Deferred initialization of the default HTTP client, client certificates, all 9 closed tool sheets, and the Command Palette; added a 10-second idle timeout to cursor blinking; switched external workspace watching to an event-driven async channel with zero idle polling wakeups; capped in-flight spinner animation at 30 FPS in Default render mode.
+    - Blank request tabs now allocate ~12 GPUI entities instead of ~133 by merging and lazily initializing body/response editors, auth fields, script/GraphQL/WebSocket/MCP sub-views, and filters. Switching away from or closing a tab dehydrates editors, selection buffers, and pretty-printed caches (keeping the raw response body intact), re-hydrating on demand and returning freed heap pages on macOS / Linux.
+    - Zero-copy large responses and incremental SSE streaming: raw response bodies wrap shared byte buffers directly; a new single-pass JSON pretty-printer cuts peak working set on 100 MiB payloads and avoids Windows VirtualAlloc reallocation copies; JSON responses over 16 MiB open immediately in zero-copy Raw mode and pretty-print asynchronously with a cancellable formatting indicator when requested (automatically restoring Pretty mode on subsequent smaller JSON responses); live SSE streaming now renders incrementally in an isolated sub-view with a zero-DOM parser.
+  🔧 Fixes
+  - Fixed a potential re-entrant Workspace state update when triggering archive export, directory migration, or Sync Now from Workspace Overview, and refined the export dialog layout and default file names.
+  - Fixed a render-time rehydration loop when response filtering is in an Error or Unavailable state, and fixed switching tabs during in-flight async JSON pretty-printing leaving the view stuck in Raw mode; avoided eager hidden editor allocation during Markdown / SSE Markdown preview and released live SSE view state once text exceeds the Markdown render limit.
+  - Improved ConnectionRefused error classification on non-English Windows systems (localized Winsock 10061 messages) by inspecting io::ErrorKind::ConnectionRefused across the error source chain, and skipped unnecessary heap-trim timers on platforms without an explicit purge hook.
+  ⚠️ Downgrade Notes
+  Older 1.4.x versions can still read workspaces, collections, and request files written by 1.5.0, but will ignore JavaScript pre/post scripts on requests or folders as well as render_mode; editing and re-saving scripted requests/folders or app settings in 1.4.x will drop those fields. In addition, if you select German (de) or Spanish (es) in 1.5.0 and downgrade to 1.4.x, the older version will not recognize that language code and will quarantine and reset settings.json—switch back to English or another 1.4.x-supported language before downgrading.
+ReleaseNotesUrl: https://github.com/finch-xu/GetCat/releases/tag/v1.5.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://getcat.io/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
