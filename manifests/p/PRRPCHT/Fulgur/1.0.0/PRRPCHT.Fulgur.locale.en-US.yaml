@@ -1,0 +1,91 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: PRRPCHT.Fulgur
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: PRRPCHT
+PublisherUrl: https://fulgur.app
+PublisherSupportUrl: https://github.com/fulgur-app/Fulgur/issues
+Author: Pierre Pichot
+PackageName: Fulgur
+PackageUrl: https://github.com/fulgur-app/Fulgur
+License: Apache-2.0
+LicenseUrl: https://github.com/fulgur-app/Fulgur/blob/HEAD/LICENCE
+Copyright: Copyright (c) 2025-2026 PRRPCHT
+ShortDescription: Fast native text editor with themes and end-to-end encrypted device sync.
+Description: |-
+  Fulgur is a native text editor written in Rust on GPUI, the GPU-accelerated UI framework behind Zed, rendering straight to the GPU with no webviews and no JavaScript. It starts instantly, edits instantly, and stays out of the way of the fifty small file edits an otherwise busy day contains.
+
+  Editing covers syntax highlighting for more than 60 languages through tree-sitter with code folding, an interactive Markdown preview in a side tab, CSV shown as an editable table, real-time log following, color picking and conversion with inline previews, search, jump to line, drag-and-drop, reorderable tabs, and multiple cursors with column selection. Windows, tabs and even unsaved content are restored after a restart, and a read-only mode is available from the command line.
+
+  Sync between your own machines is end-to-end encrypted and self-hostable: files move between devices like browser tabs through Fulgurant, an open source server that never sees your plaintext, using hybrid post-quantum keys (ML-KEM-768 plus X25519) held in the system keychain and age encryption. You can also edit files over SSH with an integrated file browser, and files changed on disk reload automatically with conflict handling.
+
+  Themes are a core feature rather than an extension: eight JSON-based themes ship with the app, hot-reload on save, and are easy to write yourself. The editor offers its own "Open with" entries for the supported text file types and never replaces your existing default handler.
+Tags:
+- code-editor
+- editor
+- gpui
+- markdown
+- multiplatform
+- rust
+- sync
+- syntax-highlighting
+- text-editor
+- themes
+ReleaseNotes: |-
+  Fulgur reaches 1.0! This (quite big) release finishes the work started 15 months ago toward a stable editor: post-quantum encryption for shares, portable builds and protection against overwriting changes made elsewhere. It also fixes a long list of bugs.
+  New features & functional improvements
+  - Post-quantum encrypted shares. Each device now gets a hybrid post-quantum key pair (ML-KEM-768 + X25519, age1pq1... public keys), and shares are encrypted to it. Existing X25519 keys are rotated automatically at startup. The old key stays in the keychain so earlier shares can still be decrypted. Devices still on an older release keep receiving shares encrypted to their classical key during the transition. Don't forget to update Fulgurant to 1.0.0 too!
+  - Recipient key pinning. The first key seen for each device is pinned. A share is only encrypted to a device whose key, as reported by the server, matches its pin. If a key changes, you are asked to confirm it, including when a device moves to a post-quantum key, so a server cannot quietly swap in its own key.
+  - Portable builds for Windows and Linux (windows-x86_64-portable.zip, linux-<arch>-portable.tar.gz). Settings, session and sync secrets live next to the executable, so Fulgur can run from a USB stick. File paths on the same volume are stored as relative paths, so they still resolve when the drive letter or mount point changes. A portable instance and an installed one run side by side without forwarding files to each other.
+  - Code folding commands. Toggle fold, Fold all, Unfold all and Fold level 1-7 are in a new Folding submenu in the editor context menu, the tab context menu, the app menu and the command palette. Shortcuts use chords: Cmd+K Cmd+L (toggle), Cmd+K Cmd+0 (fold all), Cmd+K Cmd+J (unfold all), Cmd+K Cmd+1..7 (fold level), with Ctrl instead of Cmd on Windows and Linux. Jump to line and search unfold hidden targets.
+  - Line endings. CRLF files now stay CRLF when saved. The status bar shows the file's line ending (LF, CRLF or Mixed), and a file can be converted from the status bar or the command palette. Files that mix styles are written back exactly as they were.
+  - One search bar per tab. Each editor tab has its own Find / Replace bar with its own query and matches. Switching tabs no longer rescans or moves the caret, and the bar keeps its state when a tab is sent to another window.
+  - Copy Markdown from the preview. Copying a selection in the Markdown preview puts the Markdown source on the clipboard, including the formatting markers, and not just the plain rendered text.
+  - Open config folder entry in the View menu and the command palette.
+  - Tabs in the title bar are now the default layout.
+  - Markdown toolbar: it has a close button. Line-level formats (headings, lists, quotes) replace or toggle a marker already on the line instead of stacking a new one. Tables are inserted on their own lines.
+  - The sync device key field is masked, with a show/hide toggle.
+  Performance & technical improvements
+  - Saving encodes the file off the UI thread. Large files are saved in the background when closing from the large-file warning.
+  - Session restore reads restored local files in the background. Autosave no longer calls stat on every open file.
+  - Search scans only the appended text while a buffer grows (for example a tailed log), instead of rescanning the whole buffer.
+  - Large-file mode now also turns on when a reload, a remote reload or a log tail crosses the size threshold. The Markdown preview is disabled for sources in large-file mode.
+  - Single instance: every launch is handed to the running instance. On Windows, the loopback TCP socket is replaced by a per-user named pipe.
+  - GPUI stack updated to gpui-kit 0.13.0.
+  - Panics are written to the log file with a backtrace.
+  - New end-to-end workflow tests drive the real UI through keyboard and mouse input.
+  Security
+  - Post-quantum TLS: every HTTP client uses the aws-lc-rs provider with post-quantum key exchange (rustls 0.23.48). On Windows, SSH uses the OpenSSL backend of libssh2 so ML-KEM key exchange is available.
+  - SSH host keys are also checked against the system-wide known_hosts files. Unparsable lines are skipped instead of failing the whole file.
+  - Input validation: sync server URLs must be http(s), share ids from the server are validated before they are used in request URLs, and imported themes are validated.
+  - Windows installer no longer takes over default file handlers. Fulgur is registered as an alternate handler only.
+  - Remote files larger than 1 GiB are refused on open, and shares are decompressed with a single size cap.
+  - All RUSTSEC advisories to date are fixed.
+  Bug fixes
+  - No more silent overwrites:
+    - A local save is refused when the file changed on disk since it was loaded, and a save-conflict dialog offers Overwrite / Load from file / Cancel.
+    - A remote save asks first if the file changed on the server.
+    - Saves requested while a write is in progress are queued. Quitting waits for in-flight saves in every window.
+  - Files and file watching:
+    - A file replaced by another program's "safe save" is reloaded, and on Linux a file recreated after deletion is detected again.
+    - The Watch Files toggle applies to every window.
+    - Each local file can be open in only one tab.
+    - Binary content is refused on reload and on session restore.
+    - Save As of a file that was decoded lossily asks for confirmation first.
+    - Non-UTF-8 command-line file arguments are accepted.
+  - SSH: remote saves keep the file's owner, group and special mode bits. Open remote tabs are found across windows.
+  - Sync: a failed initial sync is retried, including on unclassified network errors. Rejected JWTs are retried, and a profile can no longer get stuck after a worker panic.
+  - Windows and session: restored windows that are off every connected display are recentered, windows are persisted in a stable order, and the Linux close button works.
+  - Editor and UI: the jump-to-line column is 1-based, matching the status bar. CSV table edits keep all-fields quoting and no longer pad a short header row. Settings keep the selected page across tab switches, sheets follow window resizes, and Find / Find and Replace are separate entries in the Edit menu.
+  - Themes: deleting a user theme, or importing one over an existing theme, asks for confirmation.
+  - Jump list (Windows): paths with spaces reopen correctly, and removed entries stay removed.
+  - and more!
+  Full Changelog: https://github.com/fulgur-app/Fulgur/compare/v0.15.0...v1.0.0
+  New Contributors
+  - @bet4it made their first contribution in https://github.com/fulgur-app/Fulgur/pull/451
+  - @dependabot[bot] made their first contribution in https://github.com/fulgur-app/Fulgur/pull/495
+ReleaseNotesUrl: https://github.com/fulgur-app/Fulgur/releases/tag/v1.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
