@@ -31,8 +31,9 @@ Tags:
 - 高刷新率
 ReleaseNotes: |-
   📋 中文更新说明
-  - [修复 · remote] 修复 Windows 10 无边框全屏下 WebView2 DirectComposition 多平面叠加触发系统硬件光标冻结的问题（默认关闭 DirectComposition MPO 合成并保留硬件视频解码，同步增加全屏切换后光标可见性与窗口焦点刷新兜底）；修复智能选路将 Tailscale ULA IPv6（fd7a:115c::/32）误判为物理局域网第一梯队从而压制原生公网 IPv6 与 WAN P2P 直连并触发 3.5 秒黑洞退回中继的问题（改为归入 wan_direct 平级竞速）；补齐静态桌面下被控端 1100ms UDP 自动退守 TCP 的定时器触发，避免客户端同目标重订阅重置黑洞计数；将握手与中继等待耗时从网络 RTT 统计中剥离，并在直连纯 TCP 会话下通过 WebSocket Pong 时间戳持续刷新实时延时。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0086
+  - [修复 · remote] 将服务端 CreateVirtualDisplay / RemoveVirtualDisplay / SetDisplayResolution 改造为异步派发并补充 6.2 秒心跳回归测试，彻底解决 Windows 首次安装/初始化虚拟副屏驱动耗时超过 5.5 秒阻塞 WebSocket Ping/Pong 心跳导致报 remote connection closed while awaiting RPC 的问题；将 CreateVirtualDisplay RPC 等待超时扩展至 120s、UAC Bridge 与独立提权 helper 授权超时扩展至 95s、安装后管道就绪探测增至 5.6s，为 MttVDD 命名管道读写增加 OVERLAPPED 超时保护与证书导入诊断日志，并为 connect_remote_host 补充并发锁与同设备复用；当检测到 Windows 虚拟副屏驱动未就绪时自动打开远控桌面并悬浮非遮挡安装/重试提示条以便用户直接点击系统安全驱动授权框，同时在无线副屏弹窗与舞台顶部提供常驻可复制/可重试的报错视图与中文定位文案。
+  - [修复 · remote] 修复 Windows MttVDD 在 0 副屏时被驱动强制回退为 1 块常驻虚拟屏的问题（改为 DICS_DISABLE 禁用 Root\MttVDD 节点并补充启动孤儿清理与先停采集再移除顺序）；补齐宿主按会话追踪虚拟副屏与非阻塞断连清理、macOS 无头虚拟屏状态同步，以及主控端跨窗口追踪与断连/关窗前先异步移除虚拟副屏防竞态；将无线副屏入口与窄窗桌面远控统一改为独立原生远控窗口并在关闭后自动回到主菜单窗口；精简首页设备主卡顶排重复的「文件传输」「远程终端」按钮，并在「进入桌面」后新增「断开连接」按钮。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0088
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
