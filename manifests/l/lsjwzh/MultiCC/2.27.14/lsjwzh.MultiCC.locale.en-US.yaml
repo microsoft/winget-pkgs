@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: lsjwzh.MultiCC
-PackageVersion: 2.27.13
+PackageVersion: 2.27.14
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,12 +42,12 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.13 - Dispatch recovery backoff, dispatch-row retention, and process reclaim (2026-12-13)
-  - Back off per operation in cross-machine dispatch recovery: an unreachable peer is re-probed on a 2s → 8s → 30s → 120s ladder instead of every 2 seconds, and the recovery loop now sleeps until the earliest due retry, so a dead peer no longer turns recover_remote into a CPU hot loop (the mechanism behind a serve process spinning at 159% CPU for 26+ hours while a paired machine was down).
-  - Bring orchestration_operations into retention: terminal dispatch rows are pruned 7 days after both sides settled their receipts, with a 30-day hard TTL for terminal rows whose receipt is never acknowledged — unacked rows are never deleted inside the TTL, so receipt catch-up keeps working. Tune via MULTICC_ORCHESTRATION_RETENTION_OPERATION_DAYS and MULTICC_ORCHESTRATION_RETENTION_UNACKED_OPERATION_DAYS; the offline maintenance tool gained --operation-days / --unacked-operation-days and richer report counters.
-  - Reap the Codex turn subtree as a process group: the codex app-server now leads its own process group (its router-mcp child inherits it), and termination upgrades from single-pid SIGTERM to group-wide SIGTERM/SIGKILL, aligning the Codex path with the Claude path so bridge / app-server / router-mcp leftovers no longer survive a finished turn.
-  - Retire an idle mbrowser-daemon after 45 minutes without any IPC request instead of staying resident forever (override with MBROWSER_DAEMON_IDLE_MS, 0 restores the old behavior). Only headless Chrome instances the daemon launched itself are recycled — the daily browser, external attaches, and any headed window are always kept — and the next call transparently re-spawns and re-attaches via the profile SingletonLock.
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.13
+  v2.27.14 - One-shot smart tier nudge for Air auto-routing (2026-12-13)
+  - Add a one-shot tier nudge to the Air smart pool: an ↑ Up / ↓ Down button pair appears next to the capsule whenever routing is smart (Global Smart or Smart switch), and clicking it shifts the next smart re-evaluation exactly one demand rung (Simple ↔ Standard ↔ Complex ↔ Frontier, clamped at both edges) while skipping the 24-hour routing cache lock. The nudge is consumed on the next turn — turn_prepare reads smartTierNudge, applies it, drops a "已按用户要求升/降档重判" note into the decision, and clears the key so it never repeats.
+  - Accept and validate the nudge over the session PATCH route (smartTierNudge must be up/down, otherwise 400), persist it on the session record, and clear it alongside autoProviderLastRoute whenever routing state is reset, so a stale nudge cannot leak into a later turn.
+  - Ship the four bilingual airTierNudge* catalog keys and raise the i18n source-line budget accordingly (11448 lines / 748432 bytes).
+  - Upgrade Android and iOS to 2.50.20 (build 224).
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.14
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
