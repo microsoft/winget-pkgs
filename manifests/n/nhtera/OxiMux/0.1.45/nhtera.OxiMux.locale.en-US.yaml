@@ -1,0 +1,66 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: nhtera.OxiMux
+PackageVersion: 0.1.45
+PackageLocale: en-US
+Publisher: nhtera
+PublisherUrl: https://oximux.erai.dev
+PublisherSupportUrl: https://github.com/nhtera/OxiMux/issues
+Author: nhtera
+PackageName: OxiMux
+PackageUrl: https://github.com/nhtera/OxiMux
+License: Apache-2.0
+LicenseUrl: https://github.com/nhtera/OxiMux/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 nhtera
+CopyrightUrl: https://github.com/nhtera/OxiMux/blob/HEAD/NOTICE
+ShortDescription: Multi-agent development cockpit for parallel coding agents and reviewable git state.
+Description: |-
+  OxiMux is a Rust-native, multi-agent development cockpit for macOS and Windows: open a repository, spawn isolated git worktrees, run CLI coding agents in parallel, and review every change through a GitLens-grade Git experience. It is written in Rust with GPUI, the GPU-accelerated UI framework behind Zed, with no Electron and no bundled browser.
+
+  Each agent runs as its own subprocess using its own CLI and your existing login, so nothing is proxied, wrapped or resold. Supported surfaces include Claude Code through a stream-json adapter, Codex through app-server JSON-RPC, Pi over its RPC transport, OpenCode and Copilot session import, and any agent that speaks the Agent Client Protocol. Agents can also delegate: a chat can spawn its own helper agents, wait on them, send input, read their output, cancel them, list children, answer a permission prompt and share a small amount of state.
+
+  Every task gets its own git worktree and its own branch, so two agents never share a working tree and parallel work cannot step on itself. Worktrees can be created, switched, stashed and archived without touching your main checkout, and every change lands as reviewable git state: staged and unstaged review with word-level diffs.
+
+  Terminals run out of process in a relay daemon, so they survive an application relaunch. The bundled oximux command line is the scriptable client of a running host: it drives sessions, schedules, git and worktrees from a shell or a CI job, locally or over SSH, and oximux serve turns a headless machine into the host. The application also carries a built-in editor, Markdown preview, mobile emulator, dictation and a release updater that verifies a maintainer signature over the release manifest.
+
+  Windows support is x64. A short list of macOS-shaped features is not available on Windows, and the repository records which ones.
+Tags:
+- agent-orchestration
+- ai
+- claude-code
+- codex
+- coding-agent
+- developer-tools
+- git
+- git-worktree
+- multi-agent
+- pty
+- terminal
+- worktree
+ReleaseNotes: |-
+  Agents that delegate to helper agents
+  An agent OxiMux started can now start its own helper agents, wait on them, and hear from them when they finish or get stuck. Plus: Search results open in the editor.
+  - Delegation tools for agents. Claude, Codex and ACP chats get nine delegation tools: spawn, wait, send, read, cancel, list children, answer a permission, and a small shared state. The chat's credential is passed as a file path, never in argv. Turn them off with the Delegation tools for agents setting.
+  - Helpers open beside their parent as ↳ tabs, with a "Spawned by" tooltip.
+    - Limits: caps on depth, working children and lifetime budget. Hitting one shows a notice.
+    - Postures: default, review and verify, each self-checked when the agent starts.
+  - The parent hears from its helpers on its own. Events like finished and needs_permission arrive as a message, delivered exactly once, even across closing and reopening the tab or quitting and relaunching.
+    - They wait while you are typing a send or have stopped the chat.
+    - With Claude 2.1.310 or later they steer into a running turn, and a Stop takes back lines that have not started.
+    - A turn started by helper events cannot leave plan mode.
+  - CLI: oximux delegate spawn|children|cancel and oximux whoami.
+  - Search results open in the editor (#73). Clicking a match opens the file in a preview tab at that line with the match selected. A markdown file in Preview switches to Split so the line shows. Before, a click did nothing.
+  - Fixes:
+    - A chatty Codex app-server (for example with RUST_LOG set) no longer stalls a new chat.
+    - A spawn reply names a Codex helper by its real id.
+    - A Codex MCP approval answered from the CLI or a phone now closes its card.
+  Full changes: #72, #74 · v0.1.44...v0.1.45
+ReleaseNotesUrl: https://github.com/nhtera/OxiMux/releases/tag/v0.1.45
+Documentations:
+- DocumentLabel: CLI reference
+  DocumentUrl: https://github.com/nhtera/OxiMux/blob/HEAD/docs/cli-reference.md
+- DocumentLabel: Windows port exclusions
+  DocumentUrl: https://github.com/nhtera/OxiMux/blob/HEAD/docs/windows-port-exclusions.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
