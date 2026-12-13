@@ -30,11 +30,14 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复 Windows 无线副屏创建阻塞心跳触发 RPC 断连、自动切入远控授权及弹窗常驻报错、修复无线副屏断开残留、独立远控窗口分离与首页操作栏按钮优化
+  新增全平台端口映射与内网 SOCKS5 动态代理（含云端同步、跨账号拦截与套餐配额）、修复 Windows 主控端 Win 键与 Win+R/Win+Shift+S 穿透失效及 macOS Command 混合映射 Windows Win 键、修复退出/切换账号残留离线设备、设备删除复活及桌面端补齐移除设备入口等 5 项更新
   📋 中文更新说明
-  - [修复 · remote] 将服务端 CreateVirtualDisplay / RemoveVirtualDisplay / SetDisplayResolution 改造为异步派发并补充 6.2 秒心跳回归测试，彻底解决 Windows 首次安装/初始化虚拟副屏驱动耗时超过 5.5 秒阻塞 WebSocket Ping/Pong 心跳导致报 remote connection closed while awaiting RPC 的问题；将 CreateVirtualDisplay RPC 等待超时扩展至 120s、UAC Bridge 与独立提权 helper 授权超时扩展至 95s、安装后管道就绪探测增至 5.6s，为 MttVDD 命名管道读写增加 OVERLAPPED 超时保护与证书导入诊断日志，并为 connect_remote_host 补充并发锁与同设备复用；当检测到 Windows 虚拟副屏驱动未就绪时自动打开远控桌面并悬浮非遮挡安装/重试提示条以便用户直接点击系统安全驱动授权框，同时在无线副屏弹窗与舞台顶部提供常驻可复制/可重试的报错视图与中文定位文案。
-  - [修复 · remote] 修复 Windows MttVDD 在 0 副屏时被驱动强制回退为 1 块常驻虚拟屏的问题（改为 DICS_DISABLE 禁用 Root\MttVDD 节点并补充启动孤儿清理与先停采集再移除顺序）；补齐宿主按会话追踪虚拟副屏与非阻塞断连清理、macOS 无头虚拟屏状态同步，以及主控端跨窗口追踪与断连/关窗前先异步移除虚拟副屏防竞态；将无线副屏入口与窄窗桌面远控统一改为独立原生远控窗口并在关闭后自动回到主菜单窗口；精简首页设备主卡顶排重复的「文件传输」「远程终端」按钮，并在「进入桌面」后新增「断开连接」按钮。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0088
+  - [优化 · port-mapping] 新增跨端端口映射（TCP -L 与内网 SOCKS5 -D 动态代理），支持断线自愈与手动/自启分离、被控端热撤销即时断流、跨账号协助状态实时透传与硬拦截、目标连通性探测与一键排障、规则排序与云端 CRDT 同步、MCP/CLI 临时隧道统一纳管及 CLI SOCKS5 支持，覆盖桌面/移动端/无头 Linux 服务端及控制台套餐配额管理。
+  - [修复 · input] 修复 Windows 主控端 WebView2 失焦/输入框 focusout 导致 WH_KEYBOARD_LL 卸载或永久失活引发单点 Win 双端弹开始菜单、Win+R/Win+Shift+S 仅本地响应的问题；为本机被控 SendInput 注入专属 dwExtraInfo 标记（不再误放行华硕等厂商键盘过滤/重映射工具的 LLKHF_INJECTED Win 键），增加 WindowEvent::Focused(true) 钩子自动健康重挂与按需 DESKTOP_READOBJECTS 校验；同时在 macOS 端通过原生 FIFO 事件拦截支持 Command 及全部 Command 组合键，默认启用「智能混合」映射（单点 Command = Windows Win 打开开始菜单，Command+C/V/A/X/Z/点击仍对应 Ctrl 快捷操作，Control+R/D/E 对应 Win+R/D/E），并在设置页与远控工具栏提供可持久化的「智能混合 / 严格直通 / 全互换」三档切换。
+  - [修复 · device-lifecycle] 退出登录时同步云端解绑设备并吊销旧令牌；修复 App SSO 切换账号未通知原账号刷新设备目录的问题；云端移除/冻结设备时同步吊销该设备访问令牌、关闭旧信令连接并实时广播目录；修复移动端删除设备时网络重试与并发轮询竞态导致的回弹；桌面端工作台、设备管理页与设置中心补齐带二次确认的移除设备入口
+  - [优化 · relay] 1) 新增 kuku-relay/scripts/uninstall.sh 一键卸载脚本（含 install.sh/docker-start.sh --uninstall）、docker-compose.yml 及 GHCR 拉取失败自动降级构建，并修正 systemd 模式下 /etc/kuku-relay 权限 (0750 root:kuku-relay) 与 ProtectHome 以便读取证书目录；2) kuku-relay 新增 --tls-cert-dir / RELAY_TLS_CERT_DIR 证书目录自动识别与 30 秒零中断热更新；3) 修复控制台容器监听端口留空报错（默认跟随公网端口）、共享带宽上限与统计下限支持 1 Mbps 起（适配 3M 服务器）、探测成功误弹空白失败框、修改 IP->域名后旧告警残留、删除节点残留 404 孤儿告警（新增单条删除/清空告警接口与按钮）及 0.1.8.0080+ 节点误报旧版需升级问题；4) 云端调度新增贡献者自有健康节点优先调度；5) 修复 Windows 客户端禁用 DirectComposition 后原生 select 下拉框点击无反应的问题（全量替换为门户定位 KrSelect 组件并在进入设置/打开节点列表时自动刷新官方与贡献节点）。
+  - [修复 · relay] 修复网页版远控 resolveActiveWebSelfHostedRelay 忽略「私有云 / 自建私有中转」配置导致连接云端设备静默跳过自建直走官方中继的问题；修复网页端 /v1/mesh/relay/self-hosted-bridge 提前拼接 ?role=host&token= 导致 Mac 等被控端二次拼接后被 kuku-relay HTTP 400 (duplicate field 'role') 拒绝的致命缺陷；同时在被控端 RelayOpen 增加 query 去重防御与脱敏失败诊断日志、修复网页端私有云 9 位数字 peer_code 派生算法、修正 notifySelfHostedRelayBridge 吞错以及 BentoDeviceWorkbench 快捷连接漏传中继参数问题。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0089
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
