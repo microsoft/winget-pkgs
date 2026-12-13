@@ -1,0 +1,107 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: VoidZero.Vite+
+PackageVersion: 1.10.0
+PackageLocale: en-US
+Publisher: VoidZero Inc.
+PublisherUrl: https://voidzero.dev/
+PublisherSupportUrl: https://github.com/voidzero-dev/vite-plus/issues
+Author: VoidZero Inc.
+PackageName: Vite+
+PackageUrl: https://viteplus.dev/
+License: MIT
+LicenseUrl: https://github.com/voidzero-dev/vite-plus/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026-present, VoidZero Inc.
+ShortDescription: Unified web toolchain providing the vp CLI for runtime and package management, dev, check, test, build, pack, and task caching.
+Description: |-
+  Vite+ is the unified entry point for local web development. It combines Vite, Vitest, Oxlint, Oxfmt, tsrs, oxc-node,
+  Rolldown, tsdown, and Vite Task into one zero-config toolchain that also manages runtime and package manager workflows.
+
+  The global vp command-line tool provides:
+  - vp env: Manage Node.js and package managers globally and per project
+  - vp install: Install dependencies with automatic package manager detection
+  - vp dev: Run Vite's fast native ESM dev server with instant HMR
+  - vp check: Run formatting, linting, and type checks in one command
+  - vp test: Run tests through bundled Vitest
+  - vp build: Build applications for production with Vite + Rolldown
+  - vp run: Run package.json scripts and monorepo tasks with caching and dependency-aware scheduling
+  - vp pack: Build libraries for npm publishing or standalone app binaries
+  - vp toolchain: Show the versions of Vite+, Vite, Rolldown, Oxc, and other tools
+  - vp create / vp migrate: Scaffold new projects and migrate existing ones
+
+  Configuration lives in a single vite.config.ts at the project root, keeping the development server, build, test, lint,
+  format, task runner, and staged-file settings in one place with type-safe config and shared defaults. Vite+ wraps the
+  project's package manager (pnpm, npm, Yarn, or Bun) based on the packageManager field and lockfiles. It is fully
+  open-source under the MIT license.
+Tags:
+- build-tool
+- bundler
+- developer-tools
+- frontend
+- javascript
+- monorepo
+- nodejs
+- package-manager
+- task-runner
+- testing
+- toolchain
+- typescript
+- web-development
+ReleaseNotes: |-
+  Vite+ 1.10.0 lets vp create add a project to a directory that already has files, and vp check, vp pack, vp run, and vp staged read their settings without running Vite plugin hooks, so they start faster and plugins no longer change those settings. vp create also accepts public GitLab templates, and vp migrate offers to switch esbuild minification to Oxc.
+  Features
+  - vp create can add a project to a directory that already has files, such as an existing repository with a README.md and pyproject.toml. Pass --keep-existing, or select "Keep existing files and continue" in the prompt. Existing files are not replaced or formatted, template files that collide with them are skipped and listed, and an existing .gitignore gets the template patterns that it lacks. A directory with a package.json, a lockfile, or pnpm-workspace.yaml is pointed to vp migrate. .DS_Store, Thumbs.db, and desktop.ini no longer block a scaffold (#2981), by @kshanxs and @fengmk2.
+  - vp pack, vp run, and vp staged read their settings from vite.config.* without running Vite plugin hooks, and vp check reads its check, lint, and fmt settings the same way. When the settings are plain values, these commands read them without running the config file. vp create and vp migrate read template and lint settings the same way, and the new loadUserConfig API in vite-plus/config lets other tools read only the settings they need, such as fmt (#3684, #3687, #3685, #3733, #3735, #3765), by @fengmk2 and @liangmiQwQ:
+
+    | Command           | Config                            | Before   | After    |
+    | ----------------- | --------------------------------- | -------- | -------- |
+    | vp pack           | Settings written directly in pack | 162.2 ms | 126.2 ms |
+    | vp staged         | Rules written directly in staged  | 572.3 ms | 520.3 ms |
+    | vp run --no-cache | Async config function             | 96.2 ms  | 88.7 ms  |
+
+    - Each time is the median of 20 fresh processes for the whole command, on an Apple M4 Max with Node.js 24.23.0. Each PR compared builds of main before and after its change.
+    - Vite plugins can no longer add or change the check, pack, run, or staged settings. Move settings that a plugin supplies into the matching block of vite.config.*. If a plugin was the only source of staged rules, vp staged reports a missing block and exits with code 1. Plugins in pack.plugins still transform the bundle, and a task that starts a Vite build still runs its build plugins.
+  - vp create accepts public GitLab.com templates, as gitlab:<group>/<project> or as an https://gitlab.com/ URL (#3690), by @CoderSerio.
+  - vp migrate finds build.minify: 'esbuild' and build.cssMinify: 'esbuild' in vite.config.*, also under environments.<name>.build, and offers to switch them to Oxc and Lightning CSS. Vite 8 no longer installs esbuild, so these settings fail the first vp build. Switching is the default, and --no-interactive switches without a prompt. To keep esbuild, select "Keep esbuild", which adds esbuild to devDependencies. A warning names the esbuild options that the new minifier ignores (#3178), by @john-okeefe and @fengmk2.
+  - When a proxy or firewall blocks SHASUMS256.txt.asc on nodejs.org, managed Node.js installs verify the detached SHASUMS256.txt.sig signature with the same release keys. A signature that fails verification still stops the install. When both files fail to download, the error names the files to allow (#3705), by @fengmk2.
+  - When file tracking cannot record everything a cached task did, the Not cached line of the vp run summary names the reason, such as a full tracking channel (vite-task#1054, vite-task#1056), by @wan9chi.
+  - Upgrade the bundled tools (#3667, #3683, #3732, #3741, #3750, #3762), by @fengmk2 and @voidzero-guard[bot]:
+
+    | Tool        | Version                       | What changes for you                                                                                                                              |
+    | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | Vite        | 8.4.0 → 8.4.2                 | Startup errors name the plugin, and mergeConfig merges environment-level settings                                                                 |
+    | Rolldown    | 1.3.4 → 1.4.0                 | Adds experimental import defer support (experimental.importDefer)                                                                                 |
+    | tsdown      | 0.23.8 → 0.23.9               | Builds on Rolldown 1.4, and chunk hashes come from module ids                                                                                     |
+    | Oxlint      | 1.96.0 → 1.97.0               | Adds JSDoc rules such as jsdoc/require-hyphen-before-param-description, and no-unused-vars reports more unused self-updates                       |
+    | Oxfmt       | 0.81.0 → 0.82.0               | Prints <script> and <style> bodies that it cannot format as written, and fixes Angular template formatting                                      |
+    | tsrs        | 7.1.0-beta.tsrs7 → 7.1.0-rc.1 | typescript/consistent-return also reports a function that returns a value on one path and can end without one, and it follows TypeScript 7.1.1-rc |
+    | lint-staged | 17.6.3 → 17.7.0               | Unstaged changes stay out of the commit when restoring them needs a --3way retry                                                                  |
+
+    - If your CI runs vp check, run vp check --fix --continue-on-error after you upgrade: the new Oxlint, tsrs, and Oxfmt versions can report or reformat code that passed before.
+    - Vite 8.4.1 makes the options argument of the load and transform plugin hooks required in its types (vite#24257). Code that calls a plugin hook directly must pass it.
+    - Rolldown 1.4 removes experimental.nativeMagicString (native MagicString is always on), and a built-in plugin from another rolldown version now throws BUILTIN_PLUGIN_VERSION_MISMATCH instead of being ignored. Repeated require() calls of one bundled ES module return the same object, as in Node.js (rolldown#11961, rolldown#11991, rolldown#11818).
+  Bundled Versions
+
+  | Tool     | Version    | Source  | Changelog                                      |
+  | -------- | ---------- | ------- | ---------------------------------------------- |
+  | vite     | 8.4.2      | e6dcf98 | 8.4.1, 8.4.2                                   |
+  | rolldown | 1.4.0      | ba05c34 | 1.4.0                                          |
+  | oxc-node | 1.0.3      | 9030d29 | unchanged                                      |
+  | tsdown   | 0.23.9     | npm     | 0.23.9                                         |
+  | vitest   | 5.1.2      | npm     | unchanged                                      |
+  | oxlint   | 1.97.0     | npm     | 1.97.0                                         |
+  | tsrs     | 7.1.0-rc.1 | npm     | 7.1.0-beta.tsrs8, 7.1.0-beta.tsrs9, 7.1.0-rc.1 |
+  | oxfmt    | 0.82.0     | npm     | 0.82.0                                         |
+
+  Upgrade
+  vp upgrade
+  In each project, run vp migrate to update vite-plus and the vite alias to @voidzero-dev/vite-plus-core@8.4.2000 together (guide).
+ReleaseNotesUrl: https://github.com/voidzero-dev/vite-plus/releases/tag/v1.10.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://viteplus.dev/guide/
+- DocumentLabel: Global CLI
+  DocumentUrl: https://viteplus.dev/guide/global-cli
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
