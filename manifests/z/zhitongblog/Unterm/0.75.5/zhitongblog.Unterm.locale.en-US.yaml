@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: zhitongblog.Unterm
-PackageVersion: 0.75.4
+PackageVersion: 0.75.5
 PackageLocale: en-US
 Publisher: Alex
 PublisherUrl: https://github.com/zhitongblog
@@ -37,12 +37,12 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Fixed
-  - Single-Process Multi-Window Forwarding for "Open in Unterm" (unterm-app/src/forward.rs, unterm-app/src/lib.rs, unterm-app/src/window.rs).
-    - Forwarded non---tab launches (such as Windows Explorer's "Open in Unterm" / "Open Unterm here" or re-launching unterm.exe) to the running GUI instance via instance.new_window (carrying cwd and command) and brought the newly opened window to the foreground.
-    - Eliminated duplicate GUI processes attaching to the same unterm-core, which previously caused both windows to adopt identical copies of every tab, fight over PTY resizes, lag, and disrupt input in the original window when the second window closed.
-  - CI Gate Sync (ci/next-core-gui-pane.ps1).
-    - Updated sidebar::tests:: gate count to 38 and registered the new fit_subtitle and custom_title tests as required checks.
-ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0754--2026-12-13
+  - Windows PID-Reuse Resilience for Single-Process Multi-Window Forwarding (unterm-services/src/server_info.rs, unterm-app/src/forward.rs).
+    - Verified 127.0.0.1:<mcp_port> reachability in claim_compat_files_if_needed() so a stale active.json whose PID was recycled by Windows for an unrelated process is reclaimed instead of blocking new instances forever.
+    - Updated ForwardClient::connect_registered() to fall through across list_live_instances() when active.json points to an unreachable recycled-PID port.
+  - Windows MSI OpenConsole.exe Cleanup Escaping (installer/Unterm.wxs).
+    - Replaced [System.StringComparison] / { try { ... } } in WixQuietExec PowerShell command lines with brace-free Where-Object Path -like ($dir + '*') so Windows Installer's Formatted string parser no longer strips the filter block.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0755--2026-12-13
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://unterm.app/docs/
