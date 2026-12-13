@@ -31,12 +31,8 @@ Tags:
 - 高刷新率
 ReleaseNotes: |-
   📋 中文更新说明
-  - [修复 · remote] 修复 macOS 主控远控时按下 Caps Lock 切换大小写导致后台 CGEventTap 线程调用 [NSEvent eventWithCGEvent:] 触发 HIToolbox 主队列断言 SIGTRAP 闪退的问题（改为纯 CoreGraphics 字段解析与构建，同步加固 tap 线程锁与回调原子读写）；修复 Linux 桌面缺少 libayatana-appindicator3/libappindicator3 时启动即 panic 崩溃并在无托盘时关闭主窗口直接安全退出；修复 Android 13 仅主控端（controller）扫一扫相机权限竞态、WryActivity 空授权结果真空为真误放行黑屏及拒权重复弹窗锁定问题，补齐原生挂起授权、黑屏/超时检测、一键跳转系统相机权限设置与返回自动恢复；修复 Windows 客户端未读取系统 Internet Settings 代理导致分流/系统代理模式下无法登录与连自建节点而被迫开启全局 TUN 的问题，补齐 Windows/macOS 系统代理热刷新与 http=/https= 语法解析、登录/自建节点多源容灾与详细错误原因链，以及公网 WebSocket 直连受阻时的系统 HTTP 代理 CONNECT 回退
-  - [优化 · kuku-remote] 内置经 SHA-256 校验的离线 Windows 虚拟显示驱动包（x64/ARM64）并默认切换至 D3D11 SwapChain 与主硬件 GPU 自动绑定，显著提升 Win10/11、双显卡本及无网环境兼容性；打通 Windows 无显示器、仅基本显示适配器、物理关屏及 Winlogon 登录前自动拉起与常驻虚拟屏主屏接管，同步补齐 macOS 无头机 CGVirtualDisplay 自动兜底及设置页虚拟显示器自检与一键管理面板。
-  - [修复 · remote] 云端设备绑定升级为登录自动换绑：切换账号登录、扫码确认或临时设备登录时自动将设备换绑到当前账号并吊销原账号在该设备上的旧令牌与信令会话（同时保留异常跨公钥探测拦截）；补全移动端扫码确认错误原因精细提示、qr.login 诊断日志、401 令牌自动刷新与 128KB 局域网回调缓冲。修复被控端 VideoQosController 叠加计算解码延迟并在低帧率 DPB 缓存及高分流场景将交互帧率锁死在 1fps 的缺陷（设置 6fps 交互保底并消除 12 秒长冻结）；修复 Android WebCodecs pendingChunks 共享缓冲踩踏导致频繁重构解码器、burst backlog=18 卡死与错误零日志，防止 frame_ws 在 GOP 丢帧间隙误杀降级 IPC 轮询，并增加 TUN/VPN 激活后突发丢包退守 TCP 与大 IDR 包微步控发送。修复移动端左上角状态栏默认显示冗长实时参数、竖屏双行 62px 占高、展开后不自动收起及 CSS 旋转拖拽轴错位问题，实现首帧/点击画布/静置自动折叠为紧凑边缘窄条。
-  - [优化 · remote-cloud-admin] 在 KuKu 远程设置页（自建私有云与网络）新增独立的「网络代理」配置，支持跟随系统代理 / 自定义 HTTP(S) 代理 / 直连不使用代理三种模式，默认提供「仅代理登录与控制面（远控画面与直连保持直通）」开关、绕过地址列表及一键连通性测试（检测 /healthz 与 HTTP CONNECT 隧道），代理凭据以 ChaCha20-Poly1305 AEAD 加密 0600 权限持久化存储且全程脱敏不入日志，并同步打通 OTA 与网络画像请求；在云端服务与控制中心补齐社区贡献中继节点的活跃 TLS/明文错配与连通性自动/手动探测（识别 wss:// 宣告但端口返回明文等确定性故障立即自动下线停用而不误记反作弊违约，瞬时故障连续 3 次自动下线）、管理后台「立即探测 / 下线并通知 / 重新上线」操作以及「我的节点」站内告警横幅 + 6 小时去重冷却 SMTP 邮件 + 在线设备实时信令提醒，并允许贡献者直接在编辑页修正 TLS 开关/端口后一键重新探测恢复上线
-  - [优化 · feedback] 登录用户的“我的反馈”默认绑定账号（支持取消勾选匿名提交）并自动认领本机历史匿名工单，在任意登录设备实时同步全部反馈进度与官方回复（含信令跨端实时推送提醒）；已完成工单支持追评评分与说明，或在升级新版本后原单重开并自动附带新版本号、脱敏诊断日志与截图；同步升级云端工单接口、KuKu 远程五端、KuKuVM 与运营后台时间线视图。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0085
+  - [修复 · remote] 修复 Windows 10 无边框全屏下 WebView2 DirectComposition 多平面叠加触发系统硬件光标冻结的问题（默认关闭 DirectComposition MPO 合成并保留硬件视频解码，同步增加全屏切换后光标可见性与窗口焦点刷新兜底）；修复智能选路将 Tailscale ULA IPv6（fd7a:115c::/32）误判为物理局域网第一梯队从而压制原生公网 IPv6 与 WAN P2P 直连并触发 3.5 秒黑洞退回中继的问题（改为归入 wan_direct 平级竞速）；补齐静态桌面下被控端 1100ms UDP 自动退守 TCP 的定时器触发，避免客户端同目标重订阅重置黑洞计数；将握手与中继等待耗时从网络 RTT 统计中剥离，并在直连纯 TCP 会话下通过 WebSocket Pong 时间戳持续刷新实时延时。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.8.0086
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
