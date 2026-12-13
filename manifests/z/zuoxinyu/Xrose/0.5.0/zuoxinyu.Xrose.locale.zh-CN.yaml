@@ -1,0 +1,61 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zuoxinyu.Xrose
+PackageVersion: 0.5.0
+PackageLocale: zh-CN
+Publisher: zuoxinyu
+PublisherUrl: https://github.com/zuoxinyu
+PublisherSupportUrl: https://github.com/zuoxinyu/xrose/issues
+Author: zuoxinyu
+PackageName: Xrose
+PackageUrl: https://github.com/zuoxinyu/xrose
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/LICENSE
+ShortDescription: 基于 Rust 与 GPUI 构建的跨平台代理与组网客户端，附带 xrose-cli 命令行。
+Description: |-
+  Xrose 是一款使用 Rust 与 GPUI Kit 编写并直接渲染到 GPU 的跨平台桌面网络客户端，统一管理 sing-box 与 Xray 双代理内核和 EasyTier 与 Tailscale 异地组网，不依赖 Electron 或 WebView。
+
+  客户端在 Direct、Proxy、Mesh 三种工作模式之间切换时会保留已有的节点、出站分组与路由规则。Direct 模式随附 sing-box 内核与预设规则集，无需任何订阅即可监控实时连接、按进程查看流量、一键生成拦截规则并使用加密 DNS；Proxy 模式把同一份与内核无关的配置编译给 sing-box 1.12+ 或 Xray，覆盖 VLESS（XTLS Vision / Reality）、VMess、Trojan、AnyTLS、Shadowsocks、Hysteria2、TUIC、SOCKS、HTTP、WireGuard、OpenVPN 与 OpenConnect，并在切换前用所选内核校验配置，默认支持热重载与失败回滚；Mesh 模式让 EasyTier 与 Tailscale 两个组网后端同时在线并独立于代理内核运行，自动处理与 TUN、PAC 及 MagicDNS 的路由共存。
+
+  节点健康按可用性、延迟、稳定性、吞吐与可达性五个维度评分，给出可解释的 A–F 等级与扣分明细，并内置面向 AI 服务、流媒体平台与出口环境的可达性探测与按健康度自动切换。六阶段可视化链路诊断可在同一屏内直接创建规则。界面始终运行在非特权模式下，TUN、组网与系统网络改动交给隔离的提权助手按需执行；凭据、订阅令牌、组网密钥与流量统计都加密保存在本地。
+
+  本包安装 Windows 的 full 便携压缩包，内含 Xrose 主程序、xrose-cli、sing-box 1.14.4 内核与预设规则集，并发布 xrose-cli 命令。xrose-cli 是用于脚本化与诊断的无界面入口，可解析与导入订阅、编译与校验内核配置、查看节点健康、执行链路探测、诊断网卡路由 DNS 与端口，也能通过 xrose-cli mcp serve 提供本地 MCP 服务。
+Tags:
+- dns
+- easytier
+- mcp
+- mesh-网络
+- sing-box
+- tailscale
+- vless
+- vmess
+- wireguard
+- xray
+- 代理
+- 异地组网
+- 网络诊断
+- 节点订阅
+ReleaseNotes: |-
+  重点更新
+  出站协议、传输层与路由规则扩展
+  - 新增 sing-box 六种出站协议支持：WireGuard、AnyTLS、ShadowTLS（v1 / v2 / v3）、Naive、Tor 与 SSH，支持通过手动节点编辑器、节点订阅链接与配置导入创建和维护。
+  - 新增 XHTTP（SplitHTTP）传输协议、VLESS 后量子原生加密（vless_encryption）、Xray 原生 Hysteria2 编译（按已选内核版本自动识别能力边界并给出降级提示）、多路复用（sing-box smux / yamux / h2mux + Brutal 与 Xray mux.cool）、TLS ECH 以及 TLS 分片（Fragment）。
+  - 升级手动节点编辑器与 16 维路由规则编排器，覆盖域名、目标/源 IP CIDR、目标/源端口、传输网络、协议嗅探、进程名/路径、入站标识与规则集等匹配维度。
+  EasyTier 与 Tailscale 异地组网能力补全
+  - EasyTier：支持虚拟 IPv6 地址与 IPv4 / IPv6 双栈策略出口网关、内嵌 MagicDNS 解析、Zstd 压缩与加密算法选择、自定义监听与公网映射监听地址、中继白名单与带宽限制、faketcp 节点地址、X25519 安全模式（公私钥管理与节点公钥绑定）、ACL v1 访问控制规则编排，以及 WireGuard VPN Portal 接入与客户端配置预览复制（私钥默认脱敏）。
+  - Tailscale：新增通告 Tags、Shields Up（阻断入站连接）、Stateful Filtering、Netfilter 模式、SSH Server、自定义守护进程监听端口与状态文件路径等高级设置；设备列表实时展示直连 / DERP 中继状态、当前中继区域、链路 RTT、收发流量与最近握手时间（隐私模式下自动隐藏敏感端点）。
+  - 异地组网内部控制协议升级至 v3；已安装旧版提权助手的设备升级后会自动提示更新提权助手。
+  本地 MCP 服务与权限管理
+  - 新增本地 MCP（Model Context Protocol）服务与 xrose-cli mcp serve / mcp status 标准输入输出桥接，支持外部 AI 客户端在本地查询状态并按「预览计划 → 确认提交」流程变更配置，敏感凭据自动脱敏并记录本地审计日志。
+  - 「设置 → MCP」新增客户端授权管理界面，支持按作用域授予或撤销读写权限。
+  sing-box 订阅路由与 DNS 规则同步
+  - 核心服务与 xrose-cli parse 支持从完整 sing-box JSON 配置订阅中解析并同步出站组、路由规则、规则集与 DNS 服务器；订阅维护的规则分组与本地自定义规则相互独立，关闭同步或移除订阅时自动清理对应状态。
+ReleaseNotesUrl: https://github.com/zuoxinyu/xrose/releases/tag/v0.5.0
+Documentations:
+- DocumentLabel: 架构说明
+  DocumentUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/docs/ARCHITECTURE.md
+- DocumentLabel: 异地组网
+  DocumentUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/docs/MESH.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
