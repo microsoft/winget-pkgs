@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: jiacai2050.menshen
+PackageVersion: 1.6.0
+PackageLocale: en-US
+ShortDescription: A local-first AI gateway built as a single Go binary that manages upstream credentials and routes models with weighted failover.
+Description: |-
+  menshen is a lightweight, local-first AI gateway written in Go. One binary, one SQLite file: no Docker, no Postgres, no Redis.
+  Built for coding-agent workflows, it offers unified credentials, model routing with weighted failover, zero-token response caching, and automatic reconstruction of agent sessions from stateless HTTP traffic.
+  - One Port, Two Protocols: Native OpenAI and Anthropic API proxy (including SSE streaming) in a single binary.
+  - Keep Keys Local: Inject upstream API keys from config.toml; clients only see a local gateway token.
+  - Routing & Failover: Match models with wildcards, rewrite names, split traffic by weight, and keep cold standbys for errors and 429 rate limits.
+  - Zero-Token Caching: Identical requests cost zero upstream tokens, even across providers; replays both JSON and streaming SSE responses.
+  - Agent Session Reconstruction: Turns hundreds of stateless agent requests into multi-turn timelines that survive restarts and context compaction, exportable as Markdown/JSON.
+  - Offline Dashboard & Route Tester: Usage trends, full audit payloads, and dry-run routing decisions, all embedded with no CDN.
+Tags:
+- ai
+- anthropic
+- gateway
+- llm
+- local-first
+- openai
+ReleaseNotes: |-
+  v1.6.0 (2026-12-12)
+  Breaking Changes
+  - Config format overhaul. Migration map from v1.5.x:
+    - Routing: providers[].model / providers[].weight are replaced by [model_routes] (pattern → targets with provider, model, weight). Required with multiple providers; a single provider auto-routes "*".
+    - [web] listen → top-level dashboard_listen.
+    - [upstream] removed: timeout moves to each [providers.<name>]; max_idle_conns_per_host is gone (fixed at 8).
+    - [failover] removed: failover is always enabled.
+    - [logging] removed: request/response bodies are always persisted; verbose controls payload logging to stdout.
+    - [storage.sqlite] path → [storage] path.
+  - Duration and size fields now require unit strings. providers.<name>.timeout and cache.max_age accept Go duration strings only ("300s", "5m", "1h30m"); cache.max_body_bytes accepts size strings only ("5MB", "512KB"), case-insensitive and 1024-based. Plain integers are rejected at load time with a hint.
+  - /provider/<name> pinning removed. Such paths are now transparent passthrough (forwarded unchanged). The route-test provider query parameter and the Route Tester pin selector are gone.
+  Added
+  - Model routing ([model_routes]): exact keys beat wildcards, wildcards rank by literal character count, "*" is the catch-all (omit it for an allowlist). Target model templates support $0 (full model) and $1/${N} wildcard captures, validated at startup. Positive weights split traffic; weight = 0 targets are failover-only cold standby.
+  - Sessions: coding-agent conversations are grouped automatically via a 4-tier prefix hash chain (survives restarts, multi-day pauses, model switches, and context compactions). New session workspace UI with deduplicated timelines, permalinks, and Markdown/JSON export. Existing databases are backfilled on startup.
+  - Dashboard: Route Tester page (/routes, GET /__report/route-test) for dry-running routing decisions; effective config viewer (/config) with masked secrets and copyable TOML; server-side log search, status-class filter, and pagination (q, status, limit, offset, total count); deletion of single log entries and whole sessions (DELETE /__report/log, DELETE /__report/session-detail) with cascade cleanup; Overview auto-refresh (30s) and time-window URL sync.
+  - Documentation: mdBook documentation site under docs/src and a redesigned landing page. Config templates moved to docs/configs; release archives still ship them under configs/.
+  Changed
+  - Dashboard robustness and polish: inline error banners replace silent failures and alert(); clipboard copy works over plain-HTTP LAN (execCommand fallback); size/duration display unified (1024-based units, human-readable TTL); shared nav/footer partials and common JS helpers across pages; Chart.js deferred; unused Pico CSS removed (binary −83 KB); tab buttons expose aria-selected.
+  - Report API days parameter is clamped to 1–365 (invalid or larger values fall back to 14).
+  - GET /__report/logs now returns a page object {entries, total} instead of a bare array.
+  Fixed
+  - Sessions: corrected prefix-hash matching and startup backfill of legacy requests.
+  Commits
+  - c9854560fcd15da2061e5565c046ccbedfc2d90f docs(site): redesign landing page
+  - 132d983e99cee0e22b08f39cbe9e6bf0ca8c9af3 feat!: Drop provider pinning, add log paging
+  - 949e9cbceaed9601261089b470dc2ac92d9b2677 feat!: add model routing and mdBook docs
+  - a67ae146e1f0a9ff1eef3d0950fc20aaeceb8fef feat(config): accept duration and size strings
+  - aec6f260000a65874c528677c7a757e9a7637b5f feat(dashboard): add effective config viewer
+  - dd0cc559840a4eef5dca72acc2390abd34bde542 feat(dashboard): add route tester page
+  - baa618311750834eea289a45db3d485e66b318a5 feat(sessions): Add workflow session grouping
+  - 6cff60570b2278632241a6e6f94e9f54e1e3c9e8 feat(sessions): persist turns with 4-tier match
+  - 4d47ff7b07528769427cb3af42f1ab25a8510aee feat(web): redesign sessions workspace UI
+  - 34960d32b8718e033b9442db329a71e68c562a93 fix(sessions): correct hash match and backfill
+  - a01bcce127ab7635161b0dc4454e53931b5caf80 refactor(web): extract shared dashboard partials
+ReleaseNotesUrl: https://github.com/jiacai2050/menshen/releases/tag/v1.6.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://jiacai2050.github.io/menshen/docs/
+ManifestType: locale
+ManifestVersion: 1.28.0
