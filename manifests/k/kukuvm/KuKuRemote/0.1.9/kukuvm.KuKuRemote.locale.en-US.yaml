@@ -1,0 +1,44 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: en-US
+ShortDescription: A cross-platform P2P remote-control engine built for high refresh rates and low latency.
+Description: |-
+  KuKu Remote is a cross-platform remote-control engine written in Rust and Tauri for Windows, macOS, Linux, Android, iOS/iPadOS, and HarmonyOS NEXT, built for high refresh rates up to 144Hz and low latency.
+  Its three-tier transport (KRP v1, KRP-UDP, and striped relays) races a Happy-Eyeballs LAN/WAN direct path with UPnP, PCP, and NAT-PMP hole punching, Fake-IP TUN bypass, and XOR FEC with NACK/TLP tail recovery, then falls back to a self-hosted zero-telemetry relay or to sign-in based cloud mesh at remote.kukuvm.com.
+  End-to-end encryption is mandatory: every control, video, audio, file, clipboard, and PTY terminal packet uses X25519 with ChaCha20-Poly1305 and pins host identities with Ed25519, so relays cannot inspect a single pixel or keystroke.
+  On Windows the host engine captures through DXGI Desktop Duplication with WGC and GDI fallback, adds Media Foundation H.264 encoding, scRGB HDR tone mapping, and SSE4.1 row swizzle, and supports a pre-login Winlogon service with Secure Desktop through SendSAS plus a controlled-side banner and privacy curtain.
+  It also provides a multi-device screen wall, bidirectional file transfer, pinning remote Android apps as native desktop shortcuts, and a Zero-SSH persistent terminal with an MCP gateway.
+Tags:
+- e2ee
+- file-transfer
+- lan
+- low-latency
+- p2p
+- remote-control
+- remote-desktop
+- screen-mirroring
+- secure-desktop
+- streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.9.001 (2026-12-14)
+  Multi-Tab Drag-Detach/Merge Stage, Separate Stage Toggle, Clipboard Prompt Opt-Out & macOS Fullscreen/Shortcut Fixes, Boss Key, Custom Bidirectional P2P Port, Force Relay Anti-QoS & 2K Display Stability, Add KuKu Remote Lite Legacy Desktop Client & Website Download Pairing & 4 More Updates
+  🐛 Bug Fixes
+  - terminal,privacy: 1) Merge @jtao1395's Remote Terminal viewport fix (Issue #10): measure per-pane VT grid computed padding/lineHeight cleanly, push overflow rows to scrollback on resize to keep the active prompt visible, and adjust compact-grid scrolling & SGR mouse offsets; 2) Add global default toggles for Privacy Blackout and Auto-Lock on Disconnect under Settings → General → Remote Session & Background with per-device remembered overrides across reconnects and restarts (Issue #11).
+  - remote: 1. Fixed Windows host cursor cloak by upgrading from 1x1 CreateCursor + SetSystemCursor (which failed cleanly or leaked custom app cursors) to dynamic Magnification.dll MagShowSystemCursor(FALSE) primary cloaking with GetCursorInfo shape sync preserved for the controller, plus SM_CXCURSOR x SM_CYCURSOR SetSystemCursor fallback and watchdog/startup recovery; 2. Coordinated dual-source cursor cloaking between Privacy Blackout and manual host-cursor-hidden toggles across Windows, macOS, and Linux so enabling Privacy Blackout hides the physical host cursor by default and restores cleanly on exit, disconnect, or local emergency hotkeys; 3. Updated frontend effective cursor state sync and localization.
+  - kuku-remote: 1. Fixed false static-screen UDP drought triggers, controller/host UDP demotion cooldown desync lockouts, mid-session stall frame resets forcing unwanted Relay failover, and concurrent DirectP2P/Relay connection races; 2. Fixed macOS Screen Recording TCC live probe reset, HostGuardBanner missing-permission warnings with one-click settings navigation, zero-frame permission failover guards, lightweight permission polling, HiDPI 2x fit guard, and Boss Key recorder hardening; 3. Hardened Windows WH_KEYBOARD_LL capture (removed hot-path OpenInputDesktop probe, added multi-hop parent/owner matching, leaked Win-key auto-rearm telemetry) and added exponential backoff for DXGI transient access loss; 4. Added the formal KuKu Remote Lite engineering specification and three-digit build versioning (0.1.9.001+) with strictly monotonic mobile versionCode.
+  ✨ Improvements & Architecture
+  - remote: 1. Added Chrome-style multi-tab remote stage window with horizontal drag-to-detach and drag-to-merge plus integrated stage top-bar tab switcher and shortcuts; 2. Added Separate Stage Window setting toggle (auto-hides main console behind top-left stage restore button when off); 3. Added permanent Never-Show opt-out on local and remote file clipboard banners plus Settings toggle; 4. Fixed macOS-to-macOS Command+Left/Right key-hook state/focus sync and sticky release handling, and switched macOS fullscreen to true borderless mode with local menu bar and Dock suppression.
+  - remote: 1. Added cross-platform desktop Boss Key (global hotkey, fullscreen hook interception, temporary remote audio mute, optional stealth tray hide); 2. Added custom bidirectional P2P port pinning + optional WAN IP/DDNS/UPnP mapping reusing one forwarded port for both inbound and outbound P2P; 3. Added global & per-device Force Relay, pure multi-lane TCP/WSS mode skipping UDP, optional DSCP(0x88) disable, and fast Relay UDP degradation fallback against ISP QoS; 4. Fixed 1:1 fullscreen 2K/1080p oscillation and third-party VDD (e.g. UU Remote) conflicts with an oscillation circuit breaker, 2K Auto BBR bitrate preservation, and async HW MFT cooldown recovery.
+  - kuku-remote-lite,web: 1. Extract shared kuku-remote-backend and ship DEEIX-AI/cpui-based KuKu Remote Lite controller+host desktop client (sidebar layout, online/offline grouping, one-click connect, clean exit on close); 2. Support Windows 7 SP1 x64 without WebView2, macOS 11.0+ Big Sur (weak-linked ScreenCaptureKit + CGDisplayStream fallback, standalone .app/.dmg), and Linux x64/ARM64 ⇐ glibc 2.31 without WebKitGTK; 3. Pair Desktop Lite companion downloads & legacy OS compatibility guidance alongside every standard desktop option on kuku-remote-web and kuku-web.
+  - kuku-remote: 1) Added live macOS Accessibility & Screen Recording permission polling, banners, and one-click System Settings shortcuts across Home, Receive Assist, Security Settings, Host Guard Banner, and Remote Stage; 2) Added EasyTier-inspired fine-grained NAT classification (OpenInternet/Cone/SymmetricEasyInc/Dec/SymmetricHard), send-ordered STUN stride prediction, bidirectional Birthday Paradox UDP hole-punching, active UDP hairpinning detection with non-hairpin WAN skip, and same-NAT inter-VLAN RFC1918 direct candidate acceptance.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.001
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: Security and signature verification
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: locale
+ManifestVersion: 1.28.0

@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: zh-CN
+Publisher: kukuvm
+PublisherUrl: https://remote.kukuvm.com
+PublisherSupportUrl: https://github.com/kukuvm/kuku-remote/issues
+PrivacyUrl: https://kukuvm.com/privacy
+PackageName: KuKu Remote
+PackageUrl: https://github.com/kukuvm/kuku-remote
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 KuKuVM Contributors
+ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
+Description: |-
+  KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
+  三层传输（KRP v1 + KRP-UDP + 分条带中继）：Tier 0 为 LAN / WAN 直连 P2P，使用 Happy-Eyeballs 竞争与 UPnP/PCP/NAT-PMP 打洞、Fake-IP TUN 绕行、XOR FEC 与 NACK/TLP 尾包恢复；Tier 1 为可自部署的零遥测中继；Tier 2 为登录 remote.kukuvm.com 后免配置的云端组网。
+  强制端到端加密：控制、视频、音频、文件、剪贴板与 PTY 终端的每个数据包都使用 X25519 + ChaCha20-Poly1305 加密，并以 Ed25519 主机身份固定，中继无法读取任何画面或按键。
+  Windows 主机端使用 DXGI 桌面复制 → WGC → GDI 回退采集，配合 Media Foundation H.264 编码、scRGB HDR 色调映射与 SSE4.1 行重排；支持登录前 Winlogon 服务与安全桌面（SendSAS），以及受控端常驻提示与隐私幕布。
+  同时提供屏幕墙、双向文件传输、把远端 Android 应用固定为桌面快捷方式，以及 Zero-SSH 持久终端与 MCP 网关能力。
+Tags:
+- p2p
+- 低延迟
+- 屏幕墙
+- 文件传输
+- 游戏串流
+- 端到端加密
+- 远程控制
+- 高刷新率
+ReleaseNotes: |-
+  多标签拖拽分合窗、独立远控窗口开关、文件传输横幅不再提示与 macOS 全屏/快捷键穿透修复、支持老板键、自定义双向 P2P 端口、强制中继抗 QoS 与 2K 防闪烁优化、新增 KuKu Remote Lite 轻量桌面端（Win7/Big Sur/麒麟 V10 兼容）与官网配套下载等 7 项更新
+  📋 中文更新说明
+  - [优化 · remote] 1. 桌面端新增 Chrome 风格多标签远控舞台窗口，支持标签页横向拖拽分离为独立窗口或跨窗拖回合并，并在顶部工具栏内置轻量分页栏与全局快捷键切换；2. 设置中心新增“独立远控窗口”开关（默认开启，关闭时进入远控自动隐藏主控台为左上角一键呼出图标）；3. 本端与远端文件剪贴板横幅新增永久“不再提示”操作及对应设置开关；4. 修复 macOS 控 macOS 时 Command+左右键偶发未穿透及失焦/降级状态下按键粘滞问题，并将 macOS 全屏改为真无边框并隐藏本机顶部菜单栏与 Dock（切回主控台或退出全屏自动恢复）。
+  - [优化 · remote] 1. 新增跨平台桌面老板键（支持自定义全局热键、全屏独占拦截、临时静音远端音频与可选隐藏托盘深度隐身）；2. 新增自定义双向 P2P 固定端口与公网 IP/DDNS/UPnP 映射，单一映射端口同时用于入站被控与出站打洞；3. 新增全局及单设备强制中继、纯多路 TCP/WSS 跳过 UDP、可选禁用 DSCP(0x88) 与中继 UDP 持续高丢包/抖动快速降级抗运营商 QoS；4. 修复 1:1 全屏 2K/1080P 来回闪烁与 UU 远程等第三方虚拟屏冲突，增加外部改写熔断与 2K Auto BBR 自适应码率及异步硬编冷却恢复。
+  - [优化 · kuku-remote-lite,web] 1. 抽离跨端共享后端 kuku-remote-backend 并新增基于 DEEIX-AI/cpui 的轻量桌面双端（左侧边栏、设备在线/离线分层标识与一键连接、关闭即退出）；2. Windows 版兼容 Win7 SP1 x64（无 WebView2 环境），macOS 版最低部署目标降至 11.0 Big Sur（弱链接 ScreenCaptureKit 并支持 CGDisplayStream 动态采集回退，产出独立 .app/.dmg），Linux x64/ARM64 在 Ubuntu 20.04 容器内构建并校验满足 ⇐ GLIBC_2.31 与零 WebKitGTK；3. 同步更新 yc.kukuvm.com / remote.kukuvm.com 与 kukuvm.com 官网下载矩阵，在各桌面标准版旁提供对应 Lite 版下载入口与旧系统兼容说明。
+  - [修复 · terminal,privacy] 1) 合并 @jtao1395 贡献的终端视口修复补丁（Issue #10）：按各分屏 VT 网格真实内边距与行高测算行列数，缩行时优先滚入回滚历史保留活跃提示符并修正极矮屏光标跟随与 SGR 鼠标偏移；2) 实现 Issue #11「设置 → 通用 → 远控会话与后台设置」全局默认开启「隐私防窥黑屏」与「断开远控后自动锁屏」开关，并按设备 ID 独立持久化记忆会话内开关状态。
+  - [修复 · remote] 1. 修复 Windows 被控端此前使用 1×1 CreateCursor 易失败及 SetSystemCursor 无法隐藏应用自定义光标的问题，升级为动态加载官方 Magnification.dll（MagShowSystemCursor）隐身方案并保留 GetCursorInfo 主控端光标形状同步，同时修正 SM_CXCURSOR×SM_CYCURSOR SetSystemCursor 兜底及崩溃看门狗恢复逻辑；2. 建立防窥黑屏与主动“隐藏远程桌面鼠标”双来源协同状态机，开启防窥屏时默认自动隐藏被控端物理鼠标，支持会话内手动切换覆盖，退出黑屏、断连或触发 Win/macOS 本机紧急退出热键后自动恢复；3. 前端同步计算有效隐身状态，避免黑屏期间意外隐藏主控端自身指针。
+  - [优化 · kuku-remote] 1) 为 macOS 桌面端首页、接收协助、安全设置、被控悬浮横幅与远程控制阶段新增辅助功能及录屏权限实时轮询提醒与一键直达系统设置引导；2) 参考 EasyTier 实现细粒度 NAT 类型识别（OpenInternet/Cone/递增/递减对称/随机对称）、按发包序校准的端口步长预测、面向随机对称 NAT 的双向生日悖论打洞、同公网 IPv4 主动 UDP 发夹弯检测与跳过策略，以及同网关跨 VLAN 内网直连候选放行。
+  - [修复 · kuku-remote] 1. 修复弱网/跨网下静态桌面触发假 UDP 断流、控制端与被控端 UDP 降级冷却失配锁死、长停顿清帧误触发中继降级以及并发直连与中继建链相互覆盖的问题；2. 修复 macOS 被控端录屏权限未入库时无警告且误触发零帧降级问题，补全录制中与悬浮提示条的录屏状态识别与一键前往设置，并强化轻量化权限轮询、2x HiDPI 适配与老板键热键录屏防护；3. 加固 Windows 控制端底层键盘钩子（移除按键热路径桌面探测、增强多级窗口归属判定与 Win 键漏透自动重挂遥测）并优化 NVIDIA DXGI 瞬态失联指数退避；4. 新增 KuKu Remote Lite 正式工程规范并确立三位构建号（0.1.9.001 起）与全端严格单调 versionCode 规则。
+  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
+  - @jtao1395 (ref): Issue #10: Contributed Remote Terminal viewport measurement and resize prompt-preservation patch · Issue #10：提供 Remote Terminal 真实视口测量与缩行保留提示符修复补丁
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.001
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: 安全与签名验证
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
