@@ -1,0 +1,71 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: walterfr.USKMaker
+PackageVersion: 2.10.0
+PackageLocale: en-US
+Publisher: walterfr
+PublisherUrl: https://github.com/walterfr
+PublisherSupportUrl: https://github.com/walterfr/UltraStarKaraokeMaker/issues
+PackageName: USKMaker
+PackageUrl: https://github.com/walterfr/UltraStarKaraokeMaker
+License: MIT
+LicenseUrl: https://github.com/walterfr/UltraStarKaraokeMaker/blob/HEAD/LICENSE
+ShortDescription: AI-powered UltraStar karaoke package generator (lyric sync, pitch, and BPM detection)
+Description: USKMaker generates complete UltraStar Deluxe karaoke packages from a YouTube link or local audio file. It downloads/prepares the audio, separates vocals, aligns your provided lyrics to the singing using local AI (WhisperX + forced alignment), detects pitch and BPM, and writes a ready-to-play UltraStar .txt package - entirely offline after setup, no cloud APIs.
+Moniker: uskmaker
+Tags:
+- ai
+- karaoke
+- lyrics
+- ultrastar
+- whisper
+ReleaseNotes: |-
+  [2.10.0] - 2026-11-30
+  Contribuições de @FLoggedful (PRs #39, #41, #42 e #43). Obrigado!
+  Adicionado
+  - Teclado MIDI na Revisão:
+    - Novo botão "🎹 Teclado MIDI" conecta todas as entradas MIDI (teclado plugado depois também entra). No Windows a leitura é nativa (crate midir), porque o WebView2 só oferece a permissão de SysEx e o Web MIDI ficaria bloqueado; nos outros sistemas usa Web MIDI. A tecla segurada acende no piano e vira uma faixa na altura dela por cima das notas, para comparar com a nota sob o playhead.
+    - No Windows o teclado conecta sozinho ao abrir a Revisão; desligado no botão, fica desligado nas próximas vezes.
+    - Controle de volume "🔊 Teclas" (0 = mudo, lembrado entre sessões): as teclas tocam num sintetizador por cima da música, para achar a melodia de ouvido.
+    - Piano horizontal embaixo do editor (C2-C7, com o nome de cada tecla branca, como o piano lateral): acende as teclas apertadas no teclado MIDI ou com o mouse. Clicar toca a nota, arrastar faz glissando, e o mouse grava igual ao teclado MIDI, então dá para usar o "⏺ Gravar" sem teclado nenhum.
+    - "⏺ Gravar" (atalho R): com a música tocando, cada nota fica com o pitch da tecla segurada durante ela, no teclado MIDI ou no piano da tela. Ganha a tecla que mais durou dentro da nota, então apertar um pouco antes ou depois, ou um legato desleixado, não muda o pitch da vizinha. O timing não muda, só o pitch; notas freestyle ficam de fora; cada passe de gravação é um único Ctrl+Z.
+  - Edição estilo DAW na Revisão:
+    - "✂ Dividir" (atalho S, Esc sai): clicar numa nota divide ali, no beat mais perto (uma linha tracejada mostra onde). A 2ª parte vira ~, a continuação da mesma palavra, e recebe o espaço de fim de palavra, como o pipeline e o editor oficial gravam; a quebra de frase vai junto para o fim. Ctrl+E divide a nota selecionada no playhead.
+    - Ctrl+C, Ctrl+X e Ctrl+V copiam, recortam e colam notas, com as quebras de frase entre elas; a colagem começa no playhead.
+    - Ctrl+D duplica a seleção logo depois dela. Numa nota só, continua a palavra: uma nota ~ do mesmo tamanho, sem passar do início da nota seguinte.
+    - Cada ação é um único Ctrl+Z.
+  - Legenda da Revisão mais limpa: as cores das notas viram uma linha de itens com rótulos curtos, sem travessão, e os atalhos saem da linha corrida para um painel recolhível "⌨ Atalhos do teclado", em quatro grupos (Notas, Editar, Tocar e navegar, Tocar junto) com as teclas desenhadas. Entram atalhos que já existiam e não estavam listados (C…B, Tab, N, M, P).
+  - Clique de metrônomo na Revisão (controle de volume "🥁 Clique", 0 = desligado, que é o padrão; atalho T liga e desliga sem perder o volume): um clique a cada tempo durante o playback, no andamento do #BPM (dobrado/dividido para 70-180 por minuto) e alinhado aos ataques da música, medidos no áudio decodificado, já que o #GAP é onde a 1ª nota começa, não um tempo forte.
+  Alterado
+  - CI: PR vindo de fork compila sem assinar o updater (o GitHub não entrega a chave a forks, e o build falhava na assinatura).
+  Corrigido
+  - Configurar Ambiente de IA sem NVIDIA no Windows: desde a v2.2.0 a etapa das dependências falhava em toda máquina sem placa NVIDIA (Failed to parse: '-'): o PowerShell entregava o pacote audio-separator[cpu] ao uv uma letra por argumento. Com NVIDIA não acontecia.
+  - Auto-transcrição e detecção de trechos faltantes com o modelo "auto": o padrão do app para o modelo do Whisper é "auto", e essas duas etapas o passavam cru ao faster-whisper, que recusa o nome (Invalid model size 'auto'). Sem letra (auto-transcrição) a geração quebrava; com letra, a detecção de trechos faltantes falhava em silêncio em toda música (só no pipeline_debug.log). Agora as duas resolvem o modelo e o device do Whisper como o alinhamento já fazia (whisper_for).
+  [2.10.0] - 2026-11-30
+  Contributions by @FLoggedful (PRs #39, #41, #42 and #43). Thank you!
+  Added
+  - MIDI keyboard in the Review:
+    - New "🎹 MIDI keyboard" button connects every MIDI input (keyboards plugged in later are picked up too). On Windows input is read natively (midir crate), because WebView2 only offers the SysEx permission and Web MIDI would stay blocked; other systems use Web MIDI. The held key lights up on the piano strip and shows as a band at its pitch across the notes, to compare it with the note under the playhead.
+    - On Windows the keyboard connects by itself when the Review opens; turned off with the button, it stays off next time.
+    - "🔊 Keys" volume control (0 = mute, remembered between sessions): the keys play through a synth over the song, to find the melody by ear.
+    - Horizontal piano below the editor (C2-C7, each white key named like the side strip): lights up the keys pressed on the MIDI keyboard or with the mouse. Clicking plays the note, dragging plays a glissando, and the mouse records just like the MIDI keyboard, so "⏺ Record" works with no keyboard at all.
+    - "⏺ Record" (shortcut R): while the song plays, each note takes the pitch of the key held during it, on the MIDI keyboard or the on-screen piano. The key held longest within the note wins, so a press a little early or late, or a sloppy legato, does not move the neighbour's pitch. Timing does not change, only pitch; freestyle notes are skipped; each recording pass is a single Ctrl+Z.
+  - DAW-style editing in the Review:
+    - "✂ Slice" (shortcut S, Esc to leave): clicking a note splits it there, on the nearest beat (a dashed line shows where). The second part becomes ~, the same word carried on, and takes the end-of-word space, as the pipeline and the official editor write it; the phrase break moves to the end with it. Ctrl+E splits the selected note at the playhead.
+    - Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste notes, with the phrase breaks between them; pasting starts at the playhead.
+    - Ctrl+D duplicates the selection right after it. On a single note it carries the word on: a ~ note of the same length, stopping where the next note starts.
+    - Each action is a single Ctrl+Z.
+  - Tidier Review legend: note colours become one row of items with short labels and no dashes, and the shortcuts move from a run-on line into a collapsible "⌨ Keyboard shortcuts" panel in four groups (Notes, Edit, Play and navigate, Play along) with drawn keys. Shortcuts that already existed but were not listed are included (C…B, Tab, N, M, P).
+  - Metronome click in the Review ("🥁 Click" volume control, 0 = off, which is the default; shortcut T turns it on and off without losing the volume): a click on each beat during playback, at the #BPM tempo (folded into 70-180 per minute) and lined up with the song's attacks, measured from the decoded audio, since #GAP is where the first note starts, not a downbeat.
+  Changed
+  - CI: pull requests from forks build without signing the updater (GitHub does not hand the key to forks, and the build failed at signing).
+  Fixed
+  - AI Environment Setup Without NVIDIA on Windows: since v2.2.0 the dependencies step failed on every machine without an NVIDIA card (Failed to parse: '-'): PowerShell handed the audio-separator[cpu] package to uv one letter per argument. NVIDIA machines were not affected.
+  - Auto-transcription and missing-lyrics detection with the "auto" model: the app's default Whisper model is "auto", and these two steps passed it straight to faster-whisper, which rejects the name (Invalid model size 'auto'). Without lyrics (auto-transcription) generation failed; with lyrics, the missing-lyrics detection silently failed on every song (only visible in pipeline_debug.log). Both now resolve the Whisper model and device the way alignment already did (whisper_for).
+ReleaseNotesUrl: https://github.com/walterfr/UltraStarKaraokeMaker/releases/tag/v2.10.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/walterfr/UltraStarKaraokeMaker/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
