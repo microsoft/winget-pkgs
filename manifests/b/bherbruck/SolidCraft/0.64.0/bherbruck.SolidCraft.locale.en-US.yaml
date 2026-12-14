@@ -1,0 +1,496 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: bherbruck.SolidCraft
+PackageVersion: 0.64.0
+PackageLocale: en-US
+Publisher: SolidCraft contributors
+PublisherUrl: https://github.com/tangency-labs
+PublisherSupportUrl: https://github.com/tangency-labs/solidcraft/issues
+Author: Brennen Herbruck
+PackageName: SolidCraft
+ReleaseDate: 2026-12-14
+PackageUrl: https://github.com/tangency-labs/solidcraft
+License: 'MIT OR '
+LicenseUrl: https://github.com/tangency-labs/solidcraft#licence
+Copyright: Copyright (c) 2026 SolidCraft contributors
+ShortDescription: Open-source parametric 3D CAD built in Rust.
+Description: SolidCraft is an open-source parametric 3D CAD application built in pure Rust. Sketch, constrain, extrude, and change a parameter to watch the timeline rebuild. It runs on desktop and web, and can be automated through MCP with solidcraft-cli.
+Moniker: solidcraft
+Tags:
+- 3d-modeler
+- cad
+- engineering
+- parametric
+ReleaseNotes: |-
+  SolidCraft is open-source parametric 3D CAD in Rust: sketch, constrain, extrude, and change a
+  parameter to watch the timeline rebuild. [Documentation](https://docs.solidcraft.io/)
+  · [try it in the browser](https://solidcraft.io/app) ·
+  [contributing](https://github.com/bherbruck/solidcraft/blob/main/CONTRIBUTING.md) ·
+  [issues](https://github.com/bherbruck/solidcraft/issues). AI agents can model with it over MCP:
+  `solidcraft-cli mcp` ([how](https://docs.solidcraft.io/guide/mcp.html)).
+  
+  **What's new** in SolidCraft 0.64.0 is listed below, and the
+  [roadmap detail](https://github.com/bherbruck/solidcraft/blob/main/docs/roadmap-detail.md#known-limitations) lists
+  the known limitations. Designs from every earlier version open in this one.
+  
+  **Highlights**
+  - Drawings get a Center Line tool: a line between two picked holes, or a pitch circle through three or more ([#19943](https://github.com/tangency-labs/solidcraft/pull/19943), @CamWight). Views can be renamed in the Browser and the Edit View panel ([#31501](https://github.com/tangency-labs/solidcraft/pull/31501)), and a detail view of a section view keeps the cut and its hatching ([#31502](https://github.com/tangency-labs/solidcraft/pull/31502)), both by @sherbie182.
+  - Welds: a bead stops at a gap in the joint, and a fillet weld builds over a hole under its toe, each with a notice ([#28970](https://github.com/tangency-labs/solidcraft/pull/28970), [#29090](https://github.com/tangency-labs/solidcraft/pull/29090), @paulgcrabb).
+  - STEP import places Onshape assemblies where the file puts them, with their parts' names ([#31491](https://github.com/tangency-labs/solidcraft/pull/31491), @sethml).
+  - SolidCraft speaks Hindi, with a Devanagari font fallback ([#31788](https://github.com/tangency-labs/solidcraft/pull/31788), @ruchirguitar).
+  - New sketches remember your Sketch Grid choice ([#31992](https://github.com/tangency-labs/solidcraft/pull/31992), @tadeas66179); the bill of materials counts the copies a pattern or mirror makes of a placed part ([#31606](https://github.com/tangency-labs/solidcraft/pull/31606), @AXKore); bodies pasted from another design keep their material and look ([#31363](https://github.com/tangency-labs/solidcraft/pull/31363), @dholzric).
+  - Many fillet, shell, offset, boolean and surface fixes from the kernel work, and MCP agents get shorter replies for drawing and configuration commands ([#31403](https://github.com/tangency-labs/solidcraft/pull/31403), @Hainlein4711).
+  
+  Thanks to everyone who contributed to this release; the full list of changes and their authors is below.
+  
+  <details>
+  <summary>Download and installation, compatibility and migration</summary>
+  
+  **New app ID.** The app ID is now `io.tangencylabs.solidcraft` (it was `ai.storyteller.solidcraft`): `flatpak update` offers to replace the old app, the
+  `.deb`, `.rpm` and AppImage remove the old menu entry, and settings stay. On macOS the bundle ID
+  changed too, so macOS asks once more for the permissions it had granted.
+  
+  **Old names.** The zip container is the default save format. Want plain JSON? Use
+  **File ▸ Save As JSON…** or `--save design.json`. Designs saved by earlier versions, including
+  `.solvecraft` files, still open; the `solvecraft-cli` command, `SOLVECRAFT_*` variables and the
+  `.solvecraft` file association are gone. Details:
+  [compatibility notes](https://github.com/bherbruck/solidcraft/blob/main/docs/compatibility.md).
+  
+  Documentation, the browser app and the Flatpak feed use the SolidCraft project Pages URLs.
+  
+  **Which file?**
+  - **Windows:** install the `.msi`, or unzip the `-portable.zip` and run `solidcraft.exe`
+    (x64, x86 and arm64). IT admins: `solidcraft-0.64.0-windows-policy-templates.zip`
+    holds the Intune and Group Policy templates ([Managing SolidCraft in an organization](https://github.com/tangency-labs/solidcraft/blob/main/docs/book/src/guide/managed-deployment.md)).
+  - **macOS 11+**: open the `.dmg` for your Mac (`-macos-aarch64` for Apple silicon, `-macos-x86_64` for
+    Intel) and drag `SolidCraft.app` onto Applications. The CLI is in `solidcraft-cli-0.64.0-macos-<arch>.zip`.
+    `-macos-universal.dmg` runs on both and is there for SolidCraft 0.56 and older to update from.
+  - **Linux** (x86_64 and aarch64, glibc 2.35+): the `.AppImage` (`chmod +x`, then run it), the
+    `.deb` or `.rpm`, the `.flatpak` (`flatpak install --user <file>`), or the `.tar.gz`.
+    For Snap, download `solidcraft-0.64.0-linux-x86_64.snap` or `solidcraft-0.64.0-linux-aarch64.snap`
+    and run `sudo snap install --dangerous ./<file>` with that filename. Local Snap installs do not
+    update automatically ([installation instructions](https://docs.solidcraft.io/guide/getting-started.html#linux-snap)).
+  - **FreeBSD:** `tar -xzf solidcraft-0.64.0-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local`.
+  - **Web:** `solidcraft-web-0.64.0.zip` is a static site to host yourself.
+  - `SHA256SUMS.txt`: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
+  - Files without a version in the name (`solidcraft-windows-x64.msi`, `solidcraft-linux-x86_64.AppImage`, …)
+    are the same packages under fixed names, for download links that always fetch the latest release.
+  
+  For Flatpak feed installation and updates, add Flathub for the required runtime before
+  installing SolidCraft; keep both remotes in the same user installation:
+  
+  ```sh
+  flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  flatpak remote-add --user --if-not-exists solidcraft https://docs.solidcraft.io/flatpak/solidcraft.flatpakrepo
+  flatpak install --user solidcraft io.tangencylabs.solidcraft
+  flatpak run io.tangencylabs.solidcraft
+  ```
+  
+  A remote added from the old `bherbruck.github.io` address no longer finds updates: run
+  `flatpak remote-modify --user --url=https://docs.solidcraft.io/flatpak/repo/ solidcraft`, then
+  `flatpak update --user`.
+  
+  Flatpak installs under the old ID `ai.storyteller.solidcraft`: `flatpak update --user` offers to replace it with `io.tangencylabs.solidcraft`, and settings move along.
+  
+  Single-file `.flatpak` bundles include the runtime repository address; missing runtimes
+  still need an internet connection. [Linux installation details](https://docs.solidcraft.io/guide/getting-started.html#linux-flatpak).
+  
+  The macOS app and disk images are signed with a Developer ID and notarized by Apple, so they open
+  without a warning. The Windows files aren't signed yet: SmartScreen may say "Windows protected your PC":
+  **More info**, then **Run anyway**. The other packages are unsigned.
+  Licences are built in (Help ▸ About ▸ Licences, `solidcraft-cli licences`); the packages also
+  install `THIRD-PARTY-LICENSES.txt`.
+  
+  </details>
+  
+  <!-- Release notes generated using configuration in .github/release.yml at 40189b920eb77d274d3266567b6ee34d5688bbdd -->
+  
+  ## What's Changed
+  ### Sketcher and constraints
+  * perf(sketch): a profile search keeps the islands it used in the island cache by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31529
+  * Drawings: use system Indic and Lao fonts for fallback text and name their scripts by @ruchirguitar in https://github.com/tangency-labs/solidcraft/pull/31794
+  * Sketch text: fall back per run for Indic and complex scripts, and note fallback fonts in Edit Text by @ruchirguitar in https://github.com/tangency-labs/solidcraft/pull/31744
+  * Localization: add Hindi (hi) UI catalog and Devanagari font fallback by @ruchirguitar in https://github.com/tangency-labs/solidcraft/pull/31788
+  * Opening an older design: a sketch point written as a whole number past the range no longer crashes two upgrade steps by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31888
+  ### Kernel, booleans and blends
+  * Surface Trim: mutual trim works on sheets of several faces (stitched patches, multi-segment extrudes, extended sheets) by @thocsmith in https://github.com/tangency-labs/solidcraft/pull/31240
+  * Forms: a quad cap's certified support is a router call; geom keeps no kernel glue for it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31545
+  * Fillets: certified rounds on an earlier round use the feet's Taylor models by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/28339
+  * solidcore: a stitch works out its gap bounds on worker threads (tray and corner fillets 25-45% faster) by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/30607
+  * solidcore: a face's tight box searches its six extremes on worker threads by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/30608
+  * Fillet: a tab root rounds into both side rounds on a curved rim by @tinic in https://github.com/tangency-labs/solidcraft/pull/31411
+  * Kernel interface: a STEP crossing for a kernel that cannot read or write the record by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31487
+  * Kernel layer: name another kernel's cylinders and spheres from its face queries and topology by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31611
+  * Kernel layer: join pieces apart from each other through the kernel interface by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31564
+  * solidcore-kernel: the kernel's Vec3 converts to and from cad_values::Vec3 by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31504
+  * kernel-api: an import's report and hidden lines' values, so doc names them in both builds by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31509
+  * Tab and Slot: joints at a plate's flush edge and next to rounded holes no longer refuse as an open section (#24937) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/25381
+  * Chamfer, Fillet: skip a round's smooth edge whose tangency proof is undecided (#25628) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31547
+  * Fillet: a round on an open spline edge of an extrusion is built on the profile too, its rim one compact spline by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/27669
+  * solidcore: sort a body's faces for a draft away from a parting plane by @evilmoo in https://github.com/tangency-labs/solidcraft/pull/30362
+  * solidcore-offset: Stage S2 part (c) vertex mitre graphs and build_raw_offset_surface (#13827) by @3Djuche in https://github.com/tangency-labs/solidcraft/pull/31641
+  * solidcore: check a body on a copy when the check memo is on, so t4812 builds the same every run by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31584
+  * ui-egui: Forms soft selection, readouts and placement checks through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/28989
+  * io: Blender cage import's point maths through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31669
+  * solidcore-nurbs: the plan evaluator moves in, on cad_values::Vec3 by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31558
+  * Result families for the geometry operations that went round the router (surfaces, lofts, joins apart, meshes) by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31370
+  * Kernel layer: report each operation asked of a registered kernel, by feature by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31703
+  * Kernel layer: unite many bodies at once through the kernel interface by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31575
+  * Kernel: sin, cos, exp and the other transcendental functions give the same bits on Linux, macOS, Windows and the browser by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/28481
+  * Problem reports: a failed operation rebuilds as a kernel rig case that replays on solidcore alone by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/19546
+  * Kernel layer: walk a fillet's tangent chain through the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31726
+  * io: the Blender Mirror modifier's maths through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31737
+  * geom: tess is solidcore-nurbs' plan evaluator; the identity conversions go by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31560
+  * Preferences: choose the kernel the designs are built on, switched while the app runs by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31679
+  * Kernel loopback: answer a held body's mass with solidcore's own integration by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31747
+  * SolidCore nightly: det's pinned bits on macOS, Windows and wasm32 by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/28730
+  * ui-egui: Forms viewport picks through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/28990
+  * perf(clearance): one nearest mesh pair search per measured pair, stopped at the first contact by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31506
+  * Fillets: tests for a foot on a round's side and a stop in a definition part's second try by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31685
+  * Kernel layer: a shell's walls are read back by the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31791
+  * Kernel layer: join faces on one plane through the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31766
+  * solidcore: the goldens tests pass again after the pole-vertex merge and the seam-tolerance fix (#31075) by @sadgit in https://github.com/tangency-labs/solidcraft/pull/31566
+  * Fillet: an upright corner rounded after a drafted pocket's floor round builds the same at every corner (#30937) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31628
+  * ui-egui: Forms guide curve restrictions through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/28991
+  * Fillet: a closed tangent-chain round that pinches to a point at a vertex of three or four edges builds instead of failing (#31367) by @donmahallem in https://github.com/tangency-labs/solidcraft/pull/31422
+  * Shell: a threaded post narrower than two walls stays solid instead of refusing the shell by @theironchef in https://github.com/tangency-labs/solidcraft/pull/31523
+  * solidcore goldens: the nightly's goldens tests pass after #26706, #30942 and #30744 moved their pinned values by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31801
+  * STEP import: Onshape assemblies land where the file puts them, with their parts' names by @sethml in https://github.com/tangency-labs/solidcraft/pull/31491
+  * Delete Face: countersink strips, mitred rounds and rounds in a tangent chain stretch the curved faces beside them by @plexi32 in https://github.com/tangency-labs/solidcraft/pull/27130
+  * Kernel layer: points on a body (its faces at a point, nearest point, overlap) asked of the kernel holding it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31795
+  * Chamfer: a chain past its corner rounds' radius builds with sharp inner corners instead of being refused (#12127) by @thocsmith in https://github.com/tangency-labs/solidcraft/pull/28698
+  * Surface Extend: a trimmed edge of a curved sheet extends in Natural, Tangent and Curvature (#30989) by @thocsmith in https://github.com/tangency-labs/solidcraft/pull/31256
+  * engine: read topology, edges and vertices through Body queries, not the solidcore record by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31828
+  * Naming corpus: compare kernels on designs built from history, without their model cache by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31844
+  * Kernel layer: mirror and scale a body through the kernel holding it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31805
+  * Kernel layer: a face's exact area asked of the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31811
+  * Kernel layer: New Sketch's face plane asked of the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31824
+  * Fillet: a round along lines and arcs that meet just off tangent builds (#30357) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31569
+  * Chamfer: a concave chamfer as wide as its floor builds flush with the outer wall instead of being refused by @lucaci32u4 in https://github.com/tangency-labs/solidcraft/pull/31660
+  * Revolve: a hole 0.0001 mm in radius builds again far from the origin by @theironchef in https://github.com/tangency-labs/solidcraft/pull/31743
+  * ui-egui: Forms native-face region queries through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/29001
+  * Convert Mesh: a 200 000-triangle part converts about a sixth faster by @plexi32 in https://github.com/tangency-labs/solidcraft/pull/31777
+  * Kernel layer: a line meeting a face and a face square to a direction, asked of the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31853
+  * Booleans: a ball a hair past touching a cone or cylinder round it cuts and joins (#29896) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31687
+  * Boolean: a torus cut just past its doubly tangent plane keeps both seam crossings by @theironchef in https://github.com/tangency-labs/solidcraft/pull/31819
+  * Kernel layer: cut a body at a plane through the kernel holding it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31854
+  * ui-egui: Forms face picking ray proofs through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/29002
+  * Chamfer: one wider than the ring or ball beside its edge is refused past that face's top too (#31445) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31885
+  * Forms: feature-forms takes solidcore's Forms maths through the router, not geom by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31572
+  * Shell: a corner left as two vertices within their edge's tolerance is made one, so single walls are no longer refused (#31383) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31739
+  * Shell: a refusal names its wall limit to six decimals when no thinner wall builds by @theironchef in https://github.com/tangency-labs/solidcraft/pull/31809
+  * Kernel layer: a continuity check's seam picks on a body another kernel holds, from its topology and edge curves by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31858
+  * cad-geom: a cage's symmetry moves in from solidcore-forms; feature-forms names it directly by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31648
+  * doc: Forms editing frames, placement frames and preview normals through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31655
+  * Kernel layer: which side of a body a point lies on, and where on a face, asked of the kernel holding it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31864
+  * geom: no kernel services and no solidcore crate; the kernel-coupling baseline is empty by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31914
+  * Kernel stub: face and edge geometry reads exist without solidcore by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31654
+  * Kernel layer: a hole's run-on clearance proved by the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31865
+  * Offset Face: bound crossings accurately on rounded edges far from the origin by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31878
+  * STEP import: a spline with an extra unused end control point is read exactly instead of dropped by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30642
+  * STEP import: a no-length line edge is left out whether its LINE is bare or wrapped in a SURFACE_CURVE by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31943
+  * doc: Forms weld, wall, support and chart-station maths through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31656
+  * Kernel layer: classify many points at once through the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31868
+  * Fillet: a round whose edge starts where its two faces touch builds instead of being refused (#31466) by @donmahallem in https://github.com/tangency-labs/solidcraft/pull/31486
+  * Offset Face: a bore's wall moves when the plate around it was sketched with a line meeting an arc by @bnoa in https://github.com/tangency-labs/solidcraft/pull/31856
+  * Kernel layer: a face's normal at a point, asked of the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31872
+  * Surface Extend: keep a B-spline's continued surface a B-spline by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/32003
+  * kernel-solidcore: its tests take feature-forms with solidcore on by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/32008
+  * Engine: Parallel Edges, round sizes, hole stacks and stored picks ask the body instead of reading its record by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31995
+  * Kernel interface: an import kept as records in kernel-api by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31510
+  * Surface Extend: reach a smaller body when the whole extension folds by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/32033
+  * offset(mitres): settle #31641 S2 review findings (multi-edge splice, corner index, triple budget) by @3Djuche in https://github.com/tangency-labs/solidcraft/pull/31799
+  * offset(construction): add Stage S3 surface arrangement without skip list (#13827) by @3Djuche in https://github.com/tangency-labs/solidcraft/pull/31997
+  * Surface Extend: a side lengthened along part of a neighbour's edge grows along it (#30988) by @thocsmith in https://github.com/tangency-labs/solidcraft/pull/31294
+  * Kernel layer: a lip's band raised by the kernel holding the body by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/32010
+  * Shell: a box with rounded corners and a small bottom chamfer is no longer refused at walls thicker than 1.7 times the chamfer (#31609) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/32038
+  * Insert DXF: a DXF from a 3D scanner keeps its height in a 3D sketch when you tick Keep Z (#31898) by @OddmarDam in https://github.com/tangency-labs/solidcraft/pull/31901
+  * Kernel layer: stored face and edge picks on a held body, asked of its kernel by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/32022
+  * Problem reports: with consent, a failed operation's report attaches its kernel case by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/19558
+  * Kernel layer: which sides of a plane enter a body's material, asked of the kernel holding it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31875
+  * Offset Face: a cylinder's top moves beside a square pad whose corner touches the rim by @N3MI-DG in https://github.com/tangency-labs/solidcraft/pull/31561
+  * Fillet: a round whose rail crosses a smooth edge onto a plane before its end is built on the plane by @lucaci32u4 in https://github.com/tangency-labs/solidcraft/pull/31876
+  * doc: midsurface geometry through the router by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31657
+  * Welds: a fillet builds over a hole under its toe, with a notice (part of #24180) by @paulgcrabb in https://github.com/tangency-labs/solidcraft/pull/29090
+  * Surface Extend: trimmed edges at a corner of several faces grow together and stay sewn (#31079) by @thocsmith in https://github.com/tangency-labs/solidcraft/pull/31359
+  * Kernel layer: rays fired at a body and the face nearest a point, asked of the kernel holding it by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31884
+  * Shell: a box with a rounded bottom edge and a step is no longer refused where the hollow's ceiling meets the round's top (#31610) by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/32065
+  * Release 0.64.0: version bump and format fold by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/32192
+  ### Import and export
+  * STEP import: the Body names choice shows Automatic, "The solid's own name" can be chosen, and the help explains each by @sethml in https://github.com/tangency-labs/solidcraft/pull/31507
+  * perf(io): a kept design model reads its document once, under the design file limit by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31527
+  * Component links: a part another build saved is linked as saved when its rebuild here fails a feature by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31665
+  * Insert Design: a file typed in another case or Unicode form reuses its existing link instead of making a second one by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31955
+  * STEP split: part names that differ by an accent's case or Unicode form get separate files instead of a refusal or a replaced file by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31957
+  ### Timeline, components and parameters
+  * Sheet metal: an outward return keeps the rule's gap at its ends (#31196) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31274
+  * Bend notes: a sheet metal part moved or turned in an assembly gets its notes on its bends by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31279
+  * Move: a turn about an edge of a moved and turned part, made with the root or another component active, turns about that edge by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31339
+  * Mirror and Pattern: a body copy keeps its modelled threads' records, so the threads are listed on every copy by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31380
+  * Mirror: a body whose feature is suppressed is left out with a warning, as a pattern does, instead of failing the whole Mirror by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31302
+  * perf(doc): keep the fingerprint texts per evaluator, not in a store shared by every design by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31397
+  * perf(doc): a field that names a parameter evaluates only the parameters it reads by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31444
+  * Browser: group menus and search actions build a placed copy's body names once by @clacharm in https://github.com/tangency-labs/solidcraft/pull/31450
+  * Pattern and Mirror: put moved_copy's doc comment back above it (#31010) by @toddzilla1 in https://github.com/tangency-labs/solidcraft/pull/31448
+  * Drawings: a detail view of a section view keeps the section's cut and hatching by @sherbie182 in https://github.com/tangency-labs/solidcraft/pull/31502
+  * Sheet metal: Measure Sheet Metal Body gives a surface point inside its face, so picking it again reads the same face by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31551
+  * Model cache: decode the saved states' records in place instead of copying their JSON first by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31492
+  * Update Links: warn when a joint's linked face comes back with another radius, not round, or turned by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31620
+  * Opening an old design keeps a sketch's automatic face projection instead of reporting it lost by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30439
+  * Drawings: a mitred member's overall length is dimensioned to the mitre's far corner by @sherbie182 in https://github.com/tangency-labs/solidcraft/pull/31499
+  * Extrude: From a face two bodies name follows it when its height changes (#31231) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31270
+  * Hole: To the cut face of a split body ends where the axis meets it, instead of saying the face no longer exists by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31265
+  * Drawings: a view can be renamed, in the Browser and the Edit View panel by @sherbie182 in https://github.com/tangency-labs/solidcraft/pull/31501
+  * Pattern on Path, Pipe and Sweep: a path along the edges of a moved or turned part follows those edges where they are shown by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31386
+  * Drawings: linear dimensions on edge-on circular rims start extension lines outside the rim by @Tristan117 in https://github.com/tangency-labs/solidcraft/pull/31612
+  * Convert to Sheet Metal: the faces a refusal says to skip are named, so skipping them leaves them out by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31670
+  * Named selections: a face an edit moved is selected with a point that picks the same face again by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31688
+  * Emboss: a sketch drawn at the top level on a moved part is raised where it is drawn, not as if the part had not moved by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31549
+  * perf(engine): keep a drawing view's hardware hole list instead of unfolding every sheet on every frame by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31706
+  * Adopting a saved model keys each feature with the walk's one feature map and body offsets by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31728
+  * Dogbone: a skipped face is reported at a point inside it, so the point picks the face again by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31752
+  * Share sheet metal bodies made from surfaces between model states instead of copying them into every state by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31633
+  * Evaluation: work out each model's digest once for the cache keys, not again for every evaluation by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31787
+  * perf(engine): name a placement asked for on its own with the placement index's kept name index by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31830
+  * Opening a design: recover projected arcs of a revolve's rim saved under old half names by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30635
+  * Thicken: a cut or join into a solid in another component meets it where it is shown by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31348
+  * Split Face: a sketch drawn at the top level on a moved part splits its face where the line is drawn by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31570
+  * Model cache: opening a thinned model keys each feature once by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31707
+  * Drawing ribbon: Center Mark, Pictorial, Flat Pattern, Model Dimensions, Image, Balloon, Revision Tag and Move/Copy to Sheet run their commands (#25430) by @CamWight in https://github.com/tangency-labs/solidcraft/pull/25431
+  * Thicken: a cut or join of a mirrored sheet follows a joint drive by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31940
+  * Surface Extend: up to a body in another component stops where that body is shown by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31347
+  * Surface Loft: a body section's edges in another, moved component are found where they are shown by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31538
+  * Rib (In plane): no wedge gap against a slanted wall (#31260) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31285
+  * Bill of materials: count the copies a body pattern or mirror makes of a placed part by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31606
+  ### Interface
+  * New Component: picking the design's row no longer moves another component's body into it by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31360
+  * fix(ui-egui): allow Claude Code read tools inside Preferences Allowed Folders (#30904) by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31379
+  * Boss: Edit Feature keeps the rib sizes a boss gives its own ribs, instead of writing 1, 3 and 1 mm by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31427
+  * Command search: the open palette ranks the commands once per query, not at every frame by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31435
+  * Rib and Web take a name as they are made (#31409) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31463
+  * Assistant: repaint a working turn at the pace it visibly changes by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31440
+  * feat(ui-egui): reflect Claude Code autoCompactWindow in Assistant context gauge by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31429
+  * Snap Fit: Edit Feature keeps a catch direction the dialog does not list, instead of turning it to the first one by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31439
+  * Extrude: a cut sketched on one body's face cuts every body of its part it meets again by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31309
+  * Rib and Web: a sketch line selected before opening them is taken as their curve by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31465
+  * Freeze: an agent's batch measures its clearance and interference pairs off the window thread, with its joint drives by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31532
+  * Fix: the menu shows every sketch an extrude consumed, not just the first by @0rdnungsamt in https://github.com/tangency-labs/solidcraft/pull/31623
+  * Tests: a sketch line on an offset construction plane starts outside the plane's drawn square by @LakerNetman in https://github.com/tangency-labs/solidcraft/pull/31601
+  * perf(ui): design lock files are written off the window thread by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31579
+  * document.close: say that the document_id names a tab that is not the active one, instead of "the active document changed" by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31594
+  * doc.open: say when the Assistant's design opened behind the one shown (follow-tabs off) by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31581
+  * document.close: an explicit discard closes a design and throws away its unsaved changes, after the user says yes by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31622
+  * UI scenarios: wait for a Form's source curves before the next step, so forms_make_symmetric stops failing under load by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31674
+  * Plugin panels: text and buttons line up with the tables instead of touching the panel's edge (#29501) by @berrymat in https://github.com/tangency-labs/solidcraft/pull/31629
+  * Freeze: the model scene plans a new body before its box's mesh, so it plans each body once by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31653
+  * Extrude: keep the keyboard in the view's box after a taper drag by @Sakman2323 in https://github.com/tangency-labs/solidcraft/pull/31574
+  * Edit Feature: sizes saved in millimetres stay the same after the design is switched to inches by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31667
+  * Edit Feature: Cell Grid and Sweep made from every profile keep using every profile after an unchanged OK by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31686
+  * Coincident: a 3D line can be made to pass through an included point by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31741
+  * document.activate: say when the Assistant's design stays behind the one shown (follow-tabs off) by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31173
+  * Edit Feature: Cone, Scale and two-point Fold or Jog in a moved component keep their saved placement by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31815
+  * fix(ui-egui,engine): document.list names the design a background Assistant turn acts on by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31469
+  * Freeze: an agent's batch of readings is answered beside the window by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31677
+  * Edit Feature: a circular pattern about an edge in a moved component keeps its axis by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31880
+  * UI: Use consistent compact ribbon label for Surface Loft by @marcenGC in https://github.com/tangency-labs/solidcraft/pull/31879
+  * Browser: V shows and hides a selected feature row (#31675) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31681
+  * Edit Feature: a Cell Grid anchor in a moved component keeps its place by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31952
+  * Plugins: a ribbon group can put separator lines between its entries (#29501) by @berrymat in https://github.com/tangency-labs/solidcraft/pull/31730
+  * Edit Feature: a turn about a picked edge in a moved component keeps the edge by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31881
+  * Sketch: new sketches remember your Sketch Grid choice, and selecting a plane respects the Grid switch by @tadeas66179 in https://github.com/tangency-labs/solidcraft/pull/31992
+  * Sketch Dimension: clicking the far side of a body's hole or round edge measures to that side by @tadeas66179 in https://github.com/tangency-labs/solidcraft/pull/31887
+  * Graphics: fall back to AutoFinish when Windows OpenGL fences time out during start-up by @cdhigh in https://github.com/tangency-labs/solidcraft/pull/32037
+  * Graphics: the chosen graphics card stays chosen after switching between OpenGL and Direct3D 12 by @Islari in https://github.com/tangency-labs/solidcraft/pull/32014
+  ### Documentation, CI and tooling
+  * CI: run the naming corpus on the loopback kernel nightly by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31495
+  * Control client: don't give up on a reply the app is still holding (Windows read timeout, patient endpoint) by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31399
+  * Kernel layer: planar face roles of another kernel's bodies from its face queries by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31573
+  * Plugin docs: a ribbon slot that names Model or no Design tab adds no extra button by @AlpDmr in https://github.com/tangency-labs/solidcraft/pull/31534
+  * Relink names sync: a body whose new name is taken gets a numbered name, not the replaced part's name by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31596
+  * CI: run the loopback's unit tests in the kernel loopback nightly by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31637
+  * Emboss: text wrapped round a cylinder carries on onto a tangent flat side that a cut has notched by @erlis in https://github.com/tangency-labs/solidcraft/pull/31967
+  * MCP: a headless `running` answers at once while a call is in progress, naming that call (#31945) by @meros in https://github.com/tangency-labs/solidcraft/pull/31968
+  ### Other changes
+  * Revolve: a nearly flat cone whose top is on its axis builds instead of failing the cone check (tangency-labs/solidcore#3689) by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31133
+  * Export: the Browser's Export… of the whole design keeps the STEP assembly (#31156) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31171
+  * Paste New: keep edits made to a component's body from outside the component by @KratuSamidha in https://github.com/tangency-labs/solidcraft/pull/31215
+  * Sew: the sewn body is the same, and valid, whichever body comes first by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31241
+  * Drive Joints keeps a floating part in place after unrelated edits by @cfaulkingham in https://github.com/tangency-labs/solidcraft/pull/31245
+  * Cylinder, Cone, Hole: reference edges and circles on a moved part are found by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31250
+  * Thin extrude: a sketch pattern whose quantity a parameter lowers leaves the wall building, as editing the pattern does by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31271
+  * Fillet: speed up oversize refusal sizing on rolled sharp rims by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31280
+  * Fillet: a small round along a crease that fades to tangent is no longer refused as too small by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31296
+  * Inspect Holes: a mirrored body's tapped hole is reported with the hand its copy turns, not its source's by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31343
+  * Sketch: snapping to a corner or edge of a moved part lands on it instead of being refused by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31345
+  * Sketch: Fit Curves to Section fits a part's further placement instead of refusing its name by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31371
+  * Sketch menu: the Arc Length Dimension row shows no shortcut, as D makes a radius by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31389
+  * Construction: picks on a part whose move is not captured, made with the root or another component active, are found by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31391
+  * Tests: a plane tangent to the side of an extruded circle is made by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30498
+  * Paste from another design: pasted bodies keep their material and look, instead of becoming default material by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31363
+  * Open: never keep another build's thinned model as this build's own by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31433
+  * Fillet: a closed tangent-chain round that pinches to a point at a revolved boss's top builds instead of being refused by @donmahallem in https://github.com/tangency-labs/solidcraft/pull/31213
+  * STEP import: weigh the distinct parts on several threads on the queue's first fill by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31400
+  * German UI: move 32 preference translations to the shared catalog by @marcenGC in https://github.com/tangency-labs/solidcraft/pull/31461
+  * Tests: a plane hinged on a model edge splits a box and follows a height edit by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30450
+  * Kernel layer: a held kernel's history of faces only gets its edges from the faces either side by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31496
+  * fix(engine): a save evaluates nothing after it writes its file, so the design stays saved by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31471
+  * Tests: a cut from a sketch on a cube's face, and a pattern of a parameter-length extrusion by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30559
+  * Tests: shell two cylinders joined by a short Loft by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30580
+  * Tests: a downward cut from the top face of a cylinder with a rounded rim by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30586
+  * Offset Curve: face and edge picks on a moved or turned part are read where it is shown by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31278
+  * Chamfer: fix concave bottom corners on smooth lofts by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31415
+  * Tessellation: a ball cut where its seam touches a face meshes, so the body is valid by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31455
+  * Ribbon: Send to Slicer and Save Mesh open without moving the ribbon to the Insert tab (#31430) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31503
+  * Fillet: a refusal blocked by a small corner round says the largest radius the geometry allows by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30513
+  * Mirror and Pattern: combining open surfaces that close a shell exports a closed surface body by @KratuSamidha in https://github.com/tangency-labs/solidcraft/pull/31242
+  * inspect.interference and inspect.clearance: say when a screw sits in a tapped hole of the other hand by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31475
+  * component.insert_design: say in the reply when a plain-number angle is read as radians by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31476
+  * Paste: a pasted feature keeps its kept material, touching pieces and suppression by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31480
+  * Pick by Ray: a ray passes over what a Section Analysis cuts away and meets the cut face, as in the viewport by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31481
+  * Sketch: an emptied dimension value box leaves the value as it was, with no error by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31539
+  * Ribbon: a group name wider than its group is shortened instead of drawn over its neighbours (#31460) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31542
+  * Replace with Link: a placement moved onto the link gets a name no other placement has by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31544
+  * Select All: bodies of a placed part or folder that is hidden, as by Isolate, are no longer selected by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31559
+  * Plugin dialogs: the card widens so a dropdown shows its longest choice in full (#30979) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31586
+  * Kernel layer: resolve edge picks on another kernel's bodies from its mesh flags and edge curves by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31643
+  * browser.visibility: `changed` counts only the states that really change by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31592
+  * Joints: changing a joint's type is refused while a motion link on it would be left in the wrong units, naming the link by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31603
+  * Open: do not freeze linked component bodies behind Remove and Saved Model by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31618
+  * Fit and Home: a body at 0% opacity is no longer framed, as the view does not draw it by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31645
+  * Kernel layer: ask the kernel holding a body which of its edges join smoothly by @bherbruck in https://github.com/tangency-labs/solidcraft/pull/31650
+  * perf(kernel-solidcore): decode a kept STEP import where its bytes are, without copying them by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31395
+  * Combine: tool faces picked to offset on a moved or turned part are found where it is shown by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31649
+  * Welds: tests for a projection's edge zone thinner than the zone tolerance by @0rdnungsamt in https://github.com/tangency-labs/solidcraft/pull/29296
+  * STEP import: copies of one part share its geometry until it is read, instead of each loading a full copy by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30446
+  * DXF: test elliptical arcs, text and tiny lines inside blocks, and say what Drawing Bounds counts by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30447
+  * Delete Face: a round or bevel between two surface bodies comes off, the sheets meeting in a sharp edge by @Werner1303 in https://github.com/tangency-labs/solidcraft/pull/31085
+  * Shell: thin walls on a part whose cylinders meet below the open face now build (tangency-labs/solidcore#3454) by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31251
+  * Units: in an inch design, a sketch command accepts a radius, width, height or offset like 1 - w as the rebuild reads it by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31106
+  * Hole: two modelled threaded holes that cross are both threaded, instead of the second being refused (#28931) by @DenisChpt in https://github.com/tangency-labs/solidcraft/pull/31232
+  * Pick by Ray: a ray passes through a disabled placed part to the enabled part behind it, as a click in the viewport does by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31557
+  * Replace with Link: the replaced bodies' edge-line and print-face settings go with them by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31604
+  * Plugins: plugin check reports a ribbon group icon the app would refuse to draw by @berrymat in https://github.com/tangency-labs/solidcraft/pull/31644
+  * Offset Face: move a modeled thread at a sketch-extruded shoulder (#31237) by @Guenni1975 in https://github.com/tangency-labs/solidcraft/pull/31238
+  * Sketch: a fillet or chamfer refusal names the curves it did not count (#31467) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31533
+  * Take the rebuild beside the window with one pass over the timeline by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31746
+  * Emboss: a cylinder takes more than 64 profiles (#31715) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31748
+  * Paste: a copy pasted with the history rolled back no longer takes the name of a body made later by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31426
+  * Appearance: a face picked on a moved part is painted on that part, not on a root body at the same spot by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31243
+  * Fillet: fix rounds on helical slot lips crossing a cylinder seam by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31552
+  * STEP import: let go of the pinned text copy before the file is read by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31626
+  * Edit a feature: a new body name no longer breaks the sketch on the body's face by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31616
+  * Joints: changing a joint's type clears a limit whose value becomes an angle or a distance, as it already did for a limit typed as an expression by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31666
+  * Edge Flange: redefining it after a sketch change moved its edges finds them where they are now by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31582
+  * Joints: changing a joint's type clears simulator settings whose value becomes an angle or a distance by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31693
+  * Fillet: a round wider than a step rolls on its rim however the step's cylinders turn (tangency-labs/solidcore#3683) by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31123
+  * Tests: Mirror takes a Revolve with its pattern, and a hole with its earlier mirror by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30553
+  * IGES import: an arc or ellipse placed by a mirror trims the face on the side the mirror puts it, instead of the opposite side by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31449
+  * Occurrence properties: a part of a flexible subassembly reports the placement its pose shows, where its mass is measured by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31694
+  * Pattern of components: giving both `components` and `occurrences` is refused, instead of dropping the placements picked by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31700
+  * Motion trace: a point that stands still because a joint cannot move (its face is gone) says why by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31729
+  * Inspect Holes: a mirrored body's countersunk holes are measured along their labels' axes by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31765
+  * perf(engine): interference lets go of the kernel forms it makes, as clearance does by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31782
+  * Tests: a thicker shell can be applied after deleting a thin one on a triangular prism by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30540
+  * Paste New: a copy keeps its bodies' names when a configuration suppresses the original, instead of taking the original's by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31600
+  * Exploded views: a part of a flexible subassembly is lifted from the pose its hinge gives it, not from the saved design by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31775
+  * Tests: a 2 mm shell opens the bottom of a box with rounded top edges by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30503
+  * Clarify drawing regression test names and remove duplicate coverage by @Benny1496 in https://github.com/tangency-labs/solidcraft/pull/31755
+  * Offset Face: a flat cut across a rounded rim can move inward (tangency-labs/solidcore#3667) by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31431
+  * Motion Study: the window opens at the normal width and widens only when it has keys to show (#31525) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31556
+  * Hole: at a sketch with nothing to drill at, the message says so instead of naming `points` by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31630
+  * German UI: tools such as Coil, Counterbore and Web get their correct German names by @ElPaule in https://github.com/tangency-labs/solidcraft/pull/31798
+  * Tests: four engine tests that failed on macOS compare against the temp folder's real path by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31800
+  * Fillet: fix rounds on the foot of one of two overlapping bosses by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31661
+  * Motion export: a study keying a joint that can move nothing (its face is gone) says why its samples stand still by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31813
+  * Units: in an inch design, sheet metal and plastic rules read a bare thickness or radius in inches by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31219
+  * Sketch: Delete after a box round two of three joined lines keeps the third by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31731
+  * Mirror and Pattern: face, edge and thread edits that name a body act on each copy of that body by @KratuSamidha in https://github.com/tangency-labs/solidcraft/pull/31704
+  * Drawings: Print leaves out the sheets marked as not printed (#31807) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31812
+  * Rename Body: renaming a piece a join split off renames that piece, not the original body by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/30856
+  * Paste New: a component with a cut that keeps its removed material is copied, its kept body named as the copied features use it by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31550
+  * Shell: a block with a half-ball dimple in a side face is hollowed by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31672
+  * selection.delete: name the occurrences that go in the reply, dry_run included by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31588
+  * Drawings: the Projected View panel disables Orientation when it projects from a projected view (#31852) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31857
+  * Update Links and Relink: match a linked body by the names of its faces before its name by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31663
+  * Joint origins: `body` puts a picked side on that body's placement, and an unknown body is refused by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31690
+  * Kernel: prove a surface lies on a swept or turned conic section, the first step to storing two-distance fillets' definitions (#30689) by @CiN7919 in https://github.com/tangency-labs/solidcraft/pull/30695
+  * Fillet: a traced round's edges drop the control point at each smooth station by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31126
+  * STEP import: a line edge of no length between two vertices at one point is left out, and the solid stays closed by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31793
+  * MCP accepts quoted booleans for bodies in inspect_design (#31797) by @cfaulkingham in https://github.com/tangency-labs/solidcraft/pull/31845
+  * perf(interference): mesh each body once for the contact pre-test, not once per pair by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31577
+  * Fillet: fix rounds on a half lofted tube holding the loft seam by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31627
+  * Split Face: a dense face split by a closed 3D spline takes about a fifth less time (#26359) by @Ledzz in https://github.com/tangency-labs/solidcraft/pull/31810
+  * Czech: translate the 1271 newest messages by @potuzai in https://github.com/tangency-labs/solidcraft/pull/31882
+  * Edit Feature: a trim in a turned component reads a world plane as Trim does by @dholzric in https://github.com/tangency-labs/solidcraft/pull/30501
+  * perf(engine): clearance keeps nearest-neighbour distances and body boxes between calls by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31640
+  * German UI: tooltips and messages of newer tools appear in German by @ElPaule in https://github.com/tangency-labs/solidcraft/pull/31803
+  * Units: in an inch design, a hole, chamfer or other feature command accepts a size like 1 - w as the rebuild reads it by @dholzric in https://github.com/tangency-labs/solidcraft/pull/30852
+  * Mesh export: a chord-only mode for curved faces (#25950) by @CiN7919 in https://github.com/tangency-labs/solidcraft/pull/30363
+  * Convert Mesh: Reconstruct refuses a mesh whose rebuilt solid fails the validity check, instead of making a body no feature can use (#31225) by @ChrisNourse in https://github.com/tangency-labs/solidcraft/pull/31780
+  * Shell: the last walls refused with "Bad CurveCusp" where one round ends on another now build (#26766) by @Ledzz in https://github.com/tangency-labs/solidcraft/pull/31822
+  * Drawings: a datum feature close to its face keeps its triangle (#31808) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31861
+  * Boolean: fix notch whose wall runs through a cone's tip and axis by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31866
+  * Export a flat face as DXF from its right-click menu by @ElPaule in https://github.com/tangency-labs/solidcraft/pull/31482
+  * Extract to File: a part placed only inside the component goes with it, even if it was made outside by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31698
+  * Sketch Solve: a sheet sketch's reply carries planar_dof and wires_solve, as the output schema says by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31889
+  * Timeline: a body named with the history rolled back skips the names of later bodies, so later features keep their body by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31894
+  * Fillet/Chamfer: allow a boss's foot to run out over the rim of a round disc by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31804
+  * Feature panels: offer Create variable when a parameter name is unknown by @bciuca in https://github.com/tangency-labs/solidcraft/pull/31407
+  * Combine: editing a cut or join preserves other placements of the tool by @cfaulkingham in https://github.com/tangency-labs/solidcraft/pull/31712
+  * Assembly view: planning the joint marks no longer takes time that grows with the square of the joint count (#31636) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31867
+  * solidcore: a surface creased in both U and V is split in both, so each face lies on a smooth piece (#31814) by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31870
+  * Boolean: accept crossing cylinders far from the origin in face seam test 36 by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31897
+  * Hole: a clearance hole takes the ISO 273 sizes M18, M22, M27, M33, M39, M45, M52, M3.5 and M4.5 by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31956
+  * Drawings: a Center Line tool, a line between two picked holes and a pitch circle through three or more (#19942) by @CamWight in https://github.com/tangency-labs/solidcraft/pull/19943
+  * Import report: a wider window shows most notes and every type label in full by @spem-de in https://github.com/tangency-labs/solidcraft/pull/31848
+  * Basque: 29 new messages by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31960
+  * Align: a plane given as an object lands the bodies on it in a moved or turned part by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31980
+  * Configurations: saving a rule builds only the rows it changes (#31847) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31926
+  * Spanish (es-ES): 46 new messages by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31959
+  * Boolean: name the void-only solid result refusal on kernel rig 23570 top wall by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31969
+  * Finger Joint: the refusal of a plate with an enclosed cavity or a second piece names the cause (#31877) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31974
+  * Export: model cosmetic threads in the exported file only, so a part stays light and prints with real threads (#24613) by @CiN7919 in https://github.com/tangency-labs/solidcraft/pull/30145
+  * MCP: drawing and configuration commands can return short replies by @Hainlein4711 in https://github.com/tangency-labs/solidcraft/pull/31403
+  * Command scripts: three "unknown" errors name the command to use instead (#31963) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31984
+  * Extrude: an extent that is not a keyword is refused, not dropped (#31759) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31784
+  * Tests: split a face with a sketched line or a surface by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30618
+  * Sketch: copying a rounded outline's offset works after its distance changes by @JZiegener in https://github.com/tangency-labs/solidcraft/pull/31488
+  * Project: a Split Face edge on a curved face projects itself, not the face's nearest rim by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31938
+  * Shell a tapered extrusion with one spline wall (tangency-labs/solidcore#3685) by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31651
+  * Sketch Dimension: the picked line's highlight follows a typed value (#31937) by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31987
+  * Tests: the STEP export bytes test passes on Linux and macOS with one table, now that the maths is the same by @sethml in https://github.com/tangency-labs/solidcraft/pull/31990
+  * Assemblies: Measure and the other read-only commands no longer ask to capture a moved component's position first (#31977) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31999
+  * Tests: a half-overlapping revolved cut, a hole through a shelled rim and a rounded floor pull keep their volumes by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30390
+  * Tests: a closed shell of a block with touching pads of different heights keeps both pads solid by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30406
+  * Clearance and interference try the other operand order when one misreads a pair by @AXKore in https://github.com/tangency-labs/solidcraft/pull/31911
+  * Tests: the many-joint lookup tests count passes over the design instead of timing them, so load cannot fail them by @dholzric in https://github.com/tangency-labs/solidcraft/pull/31994
+  * Show/Hide refuses a body in a later placement of nested components: "` (#32032) by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/32054
+  * Links: Update Links says a configuration row the source deleted was deleted, not replaced by @dholzric in https://github.com/tangency-labs/solidcraft/pull/32066
+  * Tests: a rectangular pattern of a joined boss and its chamfer chamfers every copy, in either pick order by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30425
+  * Revolve: keep tiny revolved holes oriented correctly far from the origin by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31951
+  * Linked subassemblies: refusing to change a linked joint no longer suggests making the occurrence rigid, which removes the joint (#31970) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/32017
+  * Construction planes: a face pick on the cut face of a split body finds the half it was picked on by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/31342
+  * Drawings: a datum feature on a size dimension gets its triangle on the dimension line (#31806) by @phobicdotno in https://github.com/tangency-labs/solidcraft/pull/31883
+  * Tests: a thread-entry chamfer trims the thread in either order, and moving it after the thread builds by @thocsmith in https://github.com/tangency-labs/solidcraft/pull/32018
+  * Fillet: a round on a wave face is refused for the face's bend at the edge, not where the ball touches it by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31740
+  * Welds: a bead stops at a gap in the joint with a notice (part of #24180) by @paulgcrabb in https://github.com/tangency-labs/solidcraft/pull/28970
+  * Construction: the origin picked in a construction dialog is the origin, not the nearest body corner by @felixkarevo in https://github.com/tangency-labs/solidcraft/pull/32015
+  * Tests: sketch Extend reaches the next curve again, and works from a joined corner by @raykholo in https://github.com/tangency-labs/solidcraft/pull/30538
+  * CLI: run and eval report import warnings on stderr by @PaddleStroke in https://github.com/tangency-labs/solidcraft/pull/30735
+  * Basque: 22 new messages by @Ehuntabi in https://github.com/tangency-labs/solidcraft/pull/31792
+  * Shell: walls 0.375 to 0.62 mm on a part whose cylinders meet below the open face build (tangency-labs/solidcore#3454) by @MarkusReichart in https://github.com/tangency-labs/solidcraft/pull/31893
+  * Flat pattern DXF per body: bodies whose names differ only in Unicode form get separate files, and a very long body name is cut by @dholzric in https://github.com/tangency-labs/solidcraft/pull/32063
+  * Boolean: keep short circular arcs' polar-to-NURB conversion exact on near-tangent cuts by @ancientastronauttheorist in https://github.com/tangency-labs/solidcraft/pull/31931
+  
+  ## New Contributors
+  * @tinic made their first contribution in https://github.com/tangency-labs/solidcraft/pull/31411
+  * @berrymat made their first contribution in https://github.com/tangency-labs/solidcraft/pull/31629
+  * @Tristan117 made their first contribution in https://github.com/tangency-labs/solidcraft/pull/31612
+  * @ElPaule made their first contribution in https://github.com/tangency-labs/solidcraft/pull/31798
+  * @spem-de made their first contribution in https://github.com/tangency-labs/solidcraft/pull/31848
+  * @OddmarDam made their first contribution in https://github.com/tangency-labs/solidcraft/pull/31901
+  
+  **Full Changelog**: https://github.com/tangency-labs/solidcraft/compare/v0.63.0...v0.64.0
+ReleaseNotesUrl: https://github.com/tangency-labs/solidcraft/releases/tag/v0.64.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0
