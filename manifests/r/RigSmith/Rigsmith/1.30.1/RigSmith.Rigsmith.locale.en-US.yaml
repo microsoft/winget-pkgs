@@ -1,0 +1,31 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: RigSmith.Rigsmith
+PackageVersion: 1.30.1
+PackageLocale: en-US
+Publisher: RigSmith
+PublisherUrl: https://rigsmith.dev/
+PublisherSupportUrl: https://github.com/rigsmith/rigsmith/issues
+Author: John Campion Jr
+PackageName: RigSmith
+PackageUrl: https://rigsmith.dev/
+License: MIT
+LicenseUrl: https://github.com/rigsmith/rigsmith/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 John Campion Jr
+ShortDescription: 'The rigsmith toolchain: rig, changerig, shiprig, clauderig'
+Description: The rigsmith toolchain in one package — rig (convention-first dev launcher), changerig (changesets), shiprig (releases/publish), and clauderig (sync Claude Code config). One install drops all four commands on PATH.
+Moniker: rigsmith
+Tags:
+- cli
+- developer-tools
+- dotnet
+- go
+- rust
+ReleaseNotes: |-
+  🩹 Fixes
+  - shiprig: shiprig pushes .NET packages to nuget.org by URL when no dotnet.packageSource is set. It used to push with dotnet nuget push --source nuget, a source name that a GitHub runner doesn't have (setup-dotnet registers nuget.org as nuget.org), so the push failed with "source 'nuget' is invalid". The default is now https://api.nuget.org/v3/index.json; a configured packageSource, URL or NuGet.config name, is pushed to as before. A publish --dry-run now prints the exact dotnet nuget push command it would run, source included, so a source that won't resolve shows before a real release. It still packs and pushes nothing.
+  - shiprig: .NET projects that set IsPackable to false are no longer released. Before, a project that inherited its version from a shared Directory.Build.props was listed, versioned, packed and pushed whatever its IsPackable said, so a repo's test and sample projects went out beside its libraries. IsPackable is read across the project and the Directory.Build.props files it inherits, as it already was for projects with no version in the tree, and a test project that references Microsoft.NET.Test.Sdk without setting IsPackable is left out too, as dotnet pack would leave it. dotnet.user now takes env:NAME the way dotnet.auth does, so a workflow can pass the nuget.org account name from a secret; an OIDC publish whose variable is unset or empty fails with an error naming it. When dotnet.user isn't set, NuGet trusted publishing reads the account from the NUGET_USER environment variable, so a GitHub workflow publishing to nuget.org needs only id-token: write and NUGET_USER from a secret: no dotnet.auth, no NuGet login step, and no config. With neither set, the error names both. The shiprig docs and the rigsmith-tools skill now walk through NuGet.org trusted publishing, including the policy naming the repository and workflow file, and checking with publish-plan or a dry run first.
+ReleaseNotesUrl: https://github.com/rigsmith/rigsmith/releases/tag/v1.30.1
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
