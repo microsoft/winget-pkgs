@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gfire-sigs.GVX
+PackageVersion: 0.41.10002026120704
+PackageLocale: en-US
+Publisher: gFire Special Interest Group
+PublisherUrl: https://github.com/gfire-sigs
+PublisherSupportUrl: https://github.com/gfire-sigs/gvx/issues
+PackageName: gvx
+PackageUrl: https://gvx.gfire.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/LICENSE
+ShortDescription: Run unmodified Linux containers and ELF64 binaries in one unprivileged process with a gVisor-based runtime.
+Description: |-
+  GVX (gvx) executes guest code directly on the host CPU while a memory-safe Go kernel derived from gVisor serves Linux system calls. Unlike Docker Desktop, Lima or WSL2, it boots no persistent Linux virtual machine, installs no kernel driver and runs no background daemon.
+
+  The rungvx command-line tool runs OCI containers, unmodified docker:dind and local k3s clusters with Docker-compatible flags. The embeddable Go SDK (pkg/gvx) executes untrusted Linux code in process with pure Go (CGO_ENABLED=0) and zero C dependencies in the root module. Each sandbox is confined before guest entry with macOS Seatbelt, Windows Restricted Tokens and Job Objects, or Linux Landlock and seccomp, and guest instructions run through Hypervisor.framework, WinHvPlatform or the systrap backend.
+
+  GVX compiles OCI image layers into cached read-only EROFS files, backs persistent volumes with single-file ext4 images, and syncs with weekly upstream gVisor releases under an audited diff budget so Linux compatibility and security fixes stay current. Hosts include macOS on Apple Silicon, Windows amd64 and arm64, Linux amd64 and arm64, and Android arm64.
+Tags:
+- containers
+- gvisor
+- oci
+- sandbox
+ReleaseNotes: |-
+  This minor release adds Linux read-only direct file mapping in hostfs, host transparent huge pages for the Sentry memory file, and the pure-Go io_uring engine. It also hardens hostfs, pgalloc, checkpoint restore, and resource bounds. Existing v0.40.x checkpoint archives remain compatible.
+  Performance and Memory
+  - Linux read-only direct host file mapping in hostfs (pkg/sentry/fsimpl/hostfs, pkg/gvx, docs/) (#517, #535):
+    - Maps read-only and private hostfs mappings directly through fsutil.MmapPreciseFile on 4 KiB Linux systrap mounts without MS_NOEXEC.
+    - Adds GVX_DIRECT_MMAP (off, 0, or false to disable). Falls back to the chunk cache on writable shared mappings, noexec mounts, 16 KiB hosts, Android, KVM, and non-Linux hosts.
+    - Caps optional direct-mmap readahead at 4 MiB, requires O_RDONLY host handles, and clears pending mmap handles on FD release.
+  - Host transparent huge pages for the Sentry memory file (pkg/gvx, pkg/sentry/pgalloc, docs/) (#518):
+    - Adds GVX_HUGEPAGES (auto default, on, or off) on 4 KiB Linux hosts with 2 MiB huge pages, matching runsc pre-lockdown THP probing.
+    - Fixes a multi-hugepage partial-edge release leak in pgalloc.MemoryFile.releaseLocked that dropped sub-release counts.
+    - Hardens THP sysfs probing with O_NOFOLLOW, regular-file checks, a 4 KiB cap, and strict token validation. Sets MADV_NOHUGEPAGE when off on forced-shmem hosts.
+  Sentry, io_uring, and Filesystems
+  - Pure-Go io_uring engine package (pkg/sentry/iouring, pkg/gvx) (#409, #520):
+    - Adds the pkg/sentry/iouring engine package implementing ring state, worker lanes, polling, timeouts, linked requests, and save/restore quiesce, not yet wired to guest syscalls.
+    - Drops teardown references before signaling actor exit during ring shutdown.
+  - Side-effect tracking across soft interruptions in rpcfs (pkg/sentry/fsimpl/rpcfs) (#533):
+    - Implements SideEffectTracker and ReportsSideEffects() so sent mutating RPCs wait through soft interruptions while refusing new RPCs after abandonment.
+    - Preserves ctx.Block in acquireClient during save quiesce to prevent deadlocks with rpcfs.QuiesceForSave.
+  - Restore, kernel log, and resource boundary hardening (pkg/gvx, pkg/sentry/kernel, pkg/sentry/pgalloc, pkg/sentry/fsimpl/chunkcache) (#518, #535):
+    - Uses saturating arithmetic in restoreFileLimit, adds MaxCommittedBytes, and validates MemAcct.Kind, Unfree*.Refs, void-tail coverage, and Subreleased bounds in pgalloc metadata loading.
+    - Re-applies AllowSUID, SetReportedMemory, and ResizeKernelLogBufLen after Kernel.LoadFrom, clamps restored KernelLog state in afterLoad, and caps manifest layer counts at 256.
+    - Fixes ParseCPUs overflow and negative-zero edge cases, guards PageRoundUp overflow in chunkcache, and locks s.cfg.Tuning in Checkpoint.
+  Testing, CI, and Documentation
+  - CI, Android, and release workflow hardening (.github/workflows/, pkg/cpuid, scripts/) (#519, #529, #535):
+    - Compiles all Android-divergent package tests in CI, uses exported cpuid accessors, and adds isolated diff-lint and 16 KiB io_uring CI coverage.
+    - Hardens scripts/test-darwin-hvf.sh and .github/workflows/release.yml with ext/<tag> commit parity and changelog validation before build and attestation.
+  - Documentation and website updates (README.md, docs/, website/) (#522, #523, #524, #525, #526, #527, #530, #531):
+    - Adds the Blink ARM64 recipe, runtime comparison guide, community ecosystem showcase, and platform-specific README commands.
+    - Enforces HTTPS in normalizeSiteUrl and improves website landing page metadata.
+ReleaseNotesUrl: https://github.com/gfire-sigs/gvx/releases/tag/v0.41.10002026120704
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
