@@ -1,0 +1,74 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 3899.ncmm
+PackageVersion: 1.2.12
+PackageLocale: zh-CN
+Publisher: "3899"
+PublisherUrl: https://github.com/3899
+PublisherSupportUrl: https://github.com/3899/ncmm/issues
+PackageName: ncmm
+PackageUrl: https://github.com/3899/ncmm
+License: MIT
+LicenseUrl: https://github.com/3899/ncmm/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 chaunsin
+ShortDescription: 网易云音乐一站式任务管理工具。
+Description: ncmm 是一个基于 Go 开发的网易云音乐一站式任务管理工具，同时提供命令行与 WebUI。支持日常签到、云贝与成长值任务、音乐人任务、歌曲播放、图文动态、每日推歌、会员礼品和乐迷团打卡，并提供多账号管理、定时调度、收益统计、运行日志与失败通知。
+Tags:
+- 任务
+- 签到
+- 网易云
+- 网易云音乐
+- 自动化
+ReleaseNotes: |-
+  版本信息
+  - 版本：v1.2.12
+  - 构建时间：2026-12-06 12:43:18 (北京时间)
+  - 发布类型：最新正式版（latest release）
+  更新记录
+  ✨ 新增功能
+  - 动态易盾 checkToken 全面替代静态抓包配置：
+    - 新增 pkg/anticheat 纯 Go 易盾协议实现（/v2/m/b 会话签发 + encode_check_token），自动通过独立无 Cookie 的隔离通道实时生成有效 checkToken（同时继承账号代理池配置）；
+    - 全局替换原有 5 处静态 Token 依赖（每日推歌、音乐人、乐迷团、黑胶会员礼品、云贝任务），并从 config.yaml 及 WebUI 中移除废弃的 accounts.antiCheatTokens 字段；旧配置升级时自动清理该字段且无需手动修改。
+  - 独立 Aegis C/S/R 协议引擎与 Android UA 自动解析：
+    - 在 api/xeapi 中并行新增独立 AegisSession（/eapi/bsr/sk/get + coin/info 预热 + X25519/AES-GCM C/S/R 封装），与既有 B/S/R 通道完全隔离，不影响每日推歌与黑胶会员礼品链路；
+    - network.user_agent.xeapi 留空时，云贝任务自动回退内置 Android 16 UA（NeteaseMusic/9.6.05.260923162310(9006005);Dalvik/2.1.0 (Linux; U; Android 16; 23127PN0CC Build/BP2A.250605.031.A3)）并自动提取 appver、buildver、osver、model、manufacturer 及 WebView UA；
+    - 云贝协议客户端完全内存隔离运行，绝不将 Android 设备 Cookie 回写污染 cookie.json。
+  - 全量云贝协议任务体系（实验性，默认关闭）与独立 ncmm yunbei 命令：
+    - 新增独立命令 ncmm yunbei（支持 --tasks chest,rain,... 与 --cookie-file），同步接入 WebUI 定时任务下拉选项与调度器，可将云贝高频巡检与日常 VIP 签到解耦；
+    - 新增 sign.yunbeiTask.enableMain / sign.yunbeiTask.enableSecondaries 独立账号控制开关（旧配置升级时自动继承 sign.enableMain / sign.enableSecondaries）；
+    - 新增并重构实验性云贝子任务（全部默认 false，WebUI 已标注「实验性」徽标）：
+      - 定时宝箱（enableTreasureChest）：自动检测倒计时并领取宝箱奖励；
+      - 预约明日奖励升级（enableReserveUpgrade）：预约后观看 source=503 激励视频提升次日可领云贝；
+      - 红包雨自动领（enableRedPacket）：自动巡检当前场次并固定最高档 rank=1 领取；
+      - 三活动看视频补次数与抽奖（enableLottery / enableLotteryWatchVideo / lotteryChanceParallel / lotteryMaxDraws）：通过完整激励视频广告监控链路循环补足刮刮乐（+1）、好运翻卡（+3）、扭蛋抽奖（+1）次数，支持三活动独立会话并发提速，抽奖每次动态获取 checkToken 并自动捕获阶梯奖励（已移除未经验证的 128 秒杀分支）；
+      - 看视频赚云贝（enableWatchVideoYunbei / videoMaxStages）：完整接入激励视频协议，按服务端阶梯逐阶领取并核验流水；
+      - 奖励后广告翻倍续领（enableAdDouble / adMaxLayers）：每笔基础云贝到账后自动追踪并续领服务端下发的多层翻倍奖励，配备 BadgerDB（7 天 TTL）防重放账本与延迟流水复核机制。
+  - iOS App 免滑块短信验证码登录（CLI + WebUI 默认推荐）：
+    - 新增 iOS App EAPI 短信登录通道，按手机号确定性派生稳定 iPhone 设备画像，直连发码无需滑块验证码并支持海外区号；
+    - ncmm login phone 默认使用 ios 模式（传入 -p 时自动切换 pc，传入 --addr 时自动切换 web，也可通过 --mode ios|web|pc 显式指定）；
+    - WebUI 账号中心「手机验证码登录」同步新增 iOS App 模式（推荐 · 免滑块） 并设为默认选卡。
+  - 全量分页云贝收益与只读今日提现统计：
+    - 今日云贝收入升级为全量分页拉取，避免单页 50 条截断导致统计偏低；
+    - 新增只读今日提现统计（/api/ad/listening/new/yunbei/withdraw/history），实时汇总今日 FINISH 提现金额与笔数并同步展示至 CLI 日志与 WebUI 仪表盘/账号列表（提现操作继续由 plugins/ncmm-withdraw 插件独立负责）。
+  💫 体验优化与协议对齐
+  - 云贝互动任务安全增强：红心歌曲（LikeSong）与关注歌手（FollowArtist）改为先拉取原始红心/关注列表防误撤销，完成并优先领取奖励后再撤销并轮询确认状态恢复；ListenIndie 保持原有稳定听歌链路，温和补充实时进度与单首金额动态查询及可选翻倍衔接。
+  - 协议请求头精准对齐：Aegis、云贝协议与 iOS 短信登录均保留与移动端一致的原始 Header 大小写（如 x-music-u、X-MUSIC-LOC-SITE、X-antiCheatToken、cm_no_encrypt_native_tag_20220105），并补齐 Accept、Referer 与系统 TLS 证书校验。
+  - WebUI 策略配置体验升级：签到与云贝配置页将「常规云贝子任务」与「实验性云贝任务与广告协议」拆卡展示，所有实验性开关及配套参数均附带醒目「实验性」标签。
+  🐞 Bug 修复
+  - 修复批量任务 task.go 漏判部分云贝子任务账号开关：补全 TreasureChest、RedPacket、Lottery、WatchVideoYunbei 的主/辅账号启用校验。
+  - 修复 yunbei_tasks.go 重复调用 handleWatchVideoYunbei 的历史缺陷。
+  - 修复常规任务领奖 depositCode 空值误传 "0" 的问题：协议运行时优先通过 /new/yunbei/task/list/all 与 claimTaskForm 构造领奖表单并传递 ad_response。
+  - 修复每抽循环内误触发 30 秒延迟复核阻塞：拆分单次无等待 ReconcilePendingOnce 供抽间调用，整轮结束后统一执行 0/5/10/15s 延迟复核。
+ReleaseNotesUrl: https://github.com/3899/ncmm/releases/tag/v1.2.12
+Documentations:
+- DocumentLabel: WebUI 使用说明
+  DocumentUrl: https://github.com/3899/ncmm/blob/HEAD/docs/webui.md
+- DocumentLabel: 命令行使用说明
+  DocumentUrl: https://github.com/3899/ncmm/blob/HEAD/docs/cli.md
+- DocumentLabel: 配置文件详解
+  DocumentUrl: https://github.com/3899/ncmm/blob/HEAD/docs/configuration.md
+- DocumentLabel: Windows 运行指南
+  DocumentUrl: https://github.com/3899/ncmm/blob/HEAD/docs/windows.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

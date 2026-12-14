@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.1.20261203.0200
+PackageLocale: en-US
+Publisher: wyc studios
+PublisherUrl: https://runnersh.dev/
+PublisherSupportUrl: https://github.com/yicheng47/runner/issues
+Author: Yicheng Wang
+PackageName: Runner
+PackageUrl: https://runnersh.dev/downloads/
+License: MIT
+LicenseUrl: https://github.com/yicheng47/runner/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Yicheng Wang (Jason Wang)
+ShortDescription: Runs Claude Code, Codex, Copilot CLI and other terminal coding agents together on one mission.
+Description: 'Runner is a native desktop application where terminal agents work together. Claude Code, Codex, OpenCode, Cursor CLI, Grok Build, Antigravity CLI, Copilot CLI and pi can take the same task in one mission, and each agent keeps its own TUI in a real terminal while the lead brings the decisions back to you. Everything in Runner is also a `runner` command: missions, crews, roles, projects, chats, sessions and messages are all addressable from the command line, with `runnerd` as the background service. Agents run natively on Windows without WSL, and PowerShell 7 is optional. Status: alpha, actively shipping. Native builds target macOS (Apple Silicon) and Windows (x64) on Windows 10 version 1809 or later; Intel Macs, Windows ARM64 and Linux are not supported. The installer, the application and the CLI sidecars are Authenticode-signed with a Certum open-source certificate issued to Open Source Developer Yicheng Wang.'
+Tags:
+- ai
+- claude-code
+- codex
+- command-line
+- console
+- terminal
+ReleaseNotes: |-
+  Runner 0.21.1 is a feature release for macOS, Windows and Linux on top of 0.21.0. It introduces a pill-scoped command palette with live theme previews and direct Settings jumps, moves terminal rendering onto an integer device-pixel grid for sharp seams and 1:1 Kitty graphics, updates sidebar tab shortcut pills to modifier + number keycaps, adds bundled Nerd Font fallback on Windows, and fixes launch-resume/shutdown blocking, remote wake churn, and wrapped-paste draft detection.
+  New
+  - Pill-scoped command palette. Rebuilt the command palette around scoped capsule pills (Search, Switch theme, and Settings) alongside a Root catalog of 41 commands with live rebound shortcuts, scope-gated pane/mission/terminal dispatch, terminal font-size steppers (8–32 px), zoom controls, and appearance actions. On macOS, ⌘K and the sidebar button open directly into Search (places only) while ⇧⌘P opens Root Commands; on Windows and Linux, Ctrl+Shift+P opens Root Commands and the sidebar button opens Search. Press Backspace on an empty input or click × on a pill to step back to Root, live-preview all 12 dark and light themes with swatches before applying (Esc, Backspace, ×, or closing the window reverts cleanly), jump straight to any of the 16 Settings pages, and keep separate recent commands and recent places (isolated per remote host). (#559)
+  - Integer device-pixel terminal grid and grid-locked rendering. Terminal cells, glyphs, backgrounds, selections, Find highlights, underlines/strikethroughs, procedural box-drawing/Powerline glyphs, and Kitty Graphics Protocol placements now share one authoritative integer device-pixel grid (DeviceGrid), eliminating 1 px seams at fractional display scales and app zoom levels while preserving calt ligatures and isolating focused block-cursor glyphs so ligatures stay intact under the cursor. Kitty graphics map 1:1 to physical device pixels when cell metrics match, SGR-Pixels (1016) mouse reporting and hit testing use the exact same grid, and columns/rows derive from pane interior width rather than screen origin so dragging a sidebar or split divider at a constant pane width no longer triggers SIGWINCH storms. (#1551, #1549)
+  - Modifier + number sidebar tab shortcut pills. Holding ⌘ on macOS or Ctrl on Windows and Linux now reveals bordered recessed keycap pills (⌘1–⌘9 with the command glyph on macOS, Ctrl+1–Ctrl+9 on Windows and Linux) for visible rows 1–9 across both Projects and Active sidebar views without shifting row height, and suppresses pills in both views when the tab-jump shortcuts are unbound in Settings. (#1567)
+  Bug fixes
+  - Non-blocking launch resume and fast daemon shutdown. Moved automatic launch resume (resumeOnLaunch) onto bounded concurrent workers so a stalled or slow storage volume cannot block healthy sessions from resuming, hang daemon/launch-resumed, or delay runner daemon stop and app quit. Missing working directories on non-shell mission slots are now rejected cleanly instead of spawning in the home directory, while plain shells keep their fallback-directory behavior. (#1512)
+  - Coalesce remote terminal wakes and scope latency updates. Batched rapid remote terminal wakes and narrowed root view notifications so they fire only when a pane's title, working directory, or control state changes, and routed periodic remote/latency ticks so steady-state remote sessions skip full cross-window UI rebuilds unless the slow-link indicator changes or the computer picker is open. (#1535)
+  - Windows: fall back to bundled Nerd Font for missing terminal icons. When an installed Windows terminal font such as Consolas or Cascadia Code lacks Nerd Font or Powerline icons, Runner now falls back to the bundled JetBrainsMono Nerd Font Mono instead of drawing missing-glyph boxes or mismatched system symbols, while preserving native glyphs, CJK fallback, and emoji. (#1154)
+  - Fix wrapped-paste draft hold in Claude Code prompts. Improved trimmed empty-prompt matching and shifted-row guards in InputTracker so pasting and submitting a wrapped single-line prompt in Claude Code clears Drafting immediately instead of holding addressed crew notices for up to 10 minutes, while still holding notices behind genuine unsent wrapped drafts until cleared. (#1404)
+ReleaseNotesUrl: https://github.com/yicheng47/runner/releases/tag/v0.21.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

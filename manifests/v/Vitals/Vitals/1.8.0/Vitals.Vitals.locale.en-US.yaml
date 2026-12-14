@@ -1,0 +1,152 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: Vitals.Vitals
+PackageVersion: 1.8.0
+PackageLocale: en-US
+Publisher: Vitals contributors
+PublisherUrl: https://github.com/dragoscv
+PublisherSupportUrl: https://github.com/dragoscv/vitals/issues
+PrivacyUrl: https://github.com/dragoscv/vitals/blob/main/PRIVACY.md
+Author: Dragos Catalin Vladulescu
+PackageName: Vitals
+PackageUrl: https://github.com/dragoscv/vitals
+License: MIT
+LicenseUrl: https://github.com/dragoscv/vitals/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Vitals contributors
+ShortDescription: Lightweight, private Windows system monitor.
+Description: |-
+  Vitals shows what is slowing your computer down, in plain language: CPU, GPU, memory, disks,
+  network, temperatures and per-process usage, with history, alerts and a compact overlay.
+  Optional read-only access from your phone on the local network. No account, no telemetry.
+Moniker: vitals
+Tags:
+- cpu
+- gpu
+- hardware-monitor
+- performance
+- system-monitor
+- task-manager
+ReleaseNotes: |-
+  Added
+  - Fan control gained its foundation without gaining a way to do harm. The
+    privileged helper is no longer a stub: it runs a service entry point, a
+    named pipe, a frame codec with a hard size limit, a protocol that validates
+    before anything is acted on, and a client the app can call. Beside it sits a
+    planner that knows what a fan write would be for the Super-IO families
+    whose encoding is actually known, refuses rather than guesses anywhere else,
+    and can put back the value it found. Nothing writes to a fan yet, on
+    purpose: a wrong register here is not a crash but a fan that stops turning,
+    so the plan is complete and tested while the act stays unbuilt until it can
+    be validated on the board it would run on.
+  - Fans can be driven by readings from outside the machine. A room thermometer
+    reaching Vitals over the network is listed with its age and its source, and a
+    reading that has stopped — or a value that was never there — is treated as
+    unknown rather than as a zero, so an automation on a dead sensor holds still
+    instead of driving the fans. A profile may be drawn against the rise above the
+    room rather than against absolute temperature, which is what a liquid cooler
+    actually responds to: in a cooler room the fan slows down with it, because the
+    same 60 °C means something different in an 18 °C room and a 30 °C one.
+    Scenarios link a reading to a profile, with a margin so a room sitting on the
+    threshold cannot set and reset the fans all evening, an optional schedule, and
+    a rule that a scenario may only apply a profile you have accepted. Every
+    refusal is named on the page. Nothing writes to a fan yet: the apply control is
+    disabled and says why. The Thermals page also reports, from what it has
+    measured, whether more fan speed was buying any temperature at all.
+  - Vitals can read a room sensor back from an MQTT broker — the same broker it
+    may already publish to — so the readings those fans are driven by no longer
+    need another copy of Vitals on the network. It is its own switch, off by
+    default and independent of publishing, and each reading is named with the
+    topic it comes from and the unit it carries; a reading whose unit cannot be
+    interpreted is refused rather than guessed at. A message that carries no
+    number — a status word, a key that is not there, NaN — produces nothing at
+    all rather than a zero, so a sensor that has stopped is never mistaken for a
+    room at 0 °C. It subscribes again on every reconnect, since a broker forgets
+    the subscriptions when the link drops, and it uses its own client id so it
+    can never evict the publisher Home Assistant is watching. A message read here
+    can only ever lead to a fan profile you have already accepted.
+  - The iPhone widget can be aimed at a machine and led by a reading of its own.
+    App Store review rejected 1.3.0 under guideline 4.4 — "there are insufficient
+    features or functionality in your widgets" — and the widget was one fixed view
+    of the headline PC's processor and memory. It is a configurable widget now:
+    the machine comes from the pairing's own list, the reading it leads with is
+    one of six (processor, memory, disk, network, temperature, alerts), the large
+    family adds programs, disk space and how long the PC has been up, and the
+    accessory families put it on the Lock Screen. The snapshot the app publishes
+    carries the disk, network, process-count and uptime fields those views read.
+    A CI gate (VitalsWidgetTests, on the Apple job) asserts the six readings
+    with their raw values and the large plus accessory families, so the
+    configurability the review asked for cannot be removed without a red build.
+  Fixed
+  - vitals serve no longer prints a pairing URL for a page it does not have.
+    Its start-up notes carried the desktop's http://<ip>:<port>/mobile.html#t=…
+    link, and a browser that followed one got 404 no web app is bundled with this server — the CLI embeds no web assets, only the desktop does. The notes
+    now give the address a device pairs against and say plainly that the mobile
+    page ships with the app, and --json reports address instead of a url
+    that could never resolve (measured on a phone, 2026-11-29).
+  Security
+  - cross-spawn is held on the fixed 7.1.x line rather than the vulnerable
+    7.0.x the lockfile had resolved it to (GHSA-ghv9-86vm-4v8m, critical: command
+    injection on Windows when spawning a batch file). It arrives transitively and
+    this application spawns processes on Windows, so the vulnerable range was not
+    something to wait out. The pin is bounded above at 8 so the fix does not drag
+    in an unreviewed major version of a dependency nobody here chose directly;
+    the constraint lives in pnpm-workspace.yaml beside the other advisory pins,
+    with the reason beside it.
+  - Three Dependabot advisories in the lockfile are cleared by moving four direct
+    dependencies rather than by adding overrides, because each fix is now inside a
+    version the dependant itself asks for. minimatch (>= 7.0.0 and < 11.0.1,
+    denial of service through glob-part amplification) reached us through ESLint's
+    @eslint/config-array, @typescript-eslint/typescript-estree and rimraf's
+    glob, so eslint 10.11.0 → 10.16.0, typescript-eslint 8.71.0 → 8.74.0 and
+    rimraf 6.1.3 → 6.1.4 move every one of those paths onto minimatch ^11,
+    and one minimatch@11.0.9 remains in the tree. Both @vitest/mocker
+    advisories (code injection through an unauthenticated manual mock, and a
+    Windows backslash traversal bypassing the mock redirect allowlist) are fixed
+    by vitest and @vitest/coverage-v8 5.0.2 → 5.1.2. Every one of the three
+    was reachable only from a development or build-time path; nothing Vitals ships
+    contained them.
+  Downloads
+  ──────────────────────────────────┬───────────────────────────────
+  Platform                          │Download
+  ──────────────────────────────────┼───────────────────────────────
+  Windows, Intel / AMD (x64)        │Vitals_x64-setup.exe
+  ──────────────────────────────────┼───────────────────────────────
+  Windows, ARM64 (Snapdragon)       │Vitals_arm64-setup.exe
+  ──────────────────────────────────┼───────────────────────────────
+  macOS 13+, Apple silicon and Intel│Vitals_universal.dmg
+  ──────────────────────────────────┼───────────────────────────────
+  Android phone (APK)               │Vitals_1.8.0_android.apk
+  ──────────────────────────────────┼───────────────────────────────
+  Android watch, Wear OS (APK)      │Vitals_1.8.0_wear.apk
+  ──────────────────────────────────┼───────────────────────────────
+  Android TV (APK)                  │Vitals_1.8.0_tv.apk
+  ──────────────────────────────────┼───────────────────────────────
+  Windows command line (x64)        │vitals-cli_1.8.0_x64.zip
+  ──────────────────────────────────┼───────────────────────────────
+  Windows command line (ARM64)      │vitals-cli_1.8.0_arm64.zip
+  ──────────────────────────────────┴───────────────────────────────
+  The Android downloads are the github flavour — the one allowed to scan
+  folders; the Play builds have no all-files access.
+  Verifying this download
+  Windows may show a SmartScreen warning on first run (Windows protected your
+  PC) because the installer is not yet signed with a commercial certificate.
+  Choose More info → Run anyway. That is expected — see
+  docs/distribution.md.
+  You do not have to take our word for what is in the binary. With the
+  GitHub CLI:
+  gh attestation verify .\Vitals_x64-setup.exe --repo dragoscv/vitals
+  This proves the file was built by this repository's release workflow from the
+  tagged commit, and nowhere else. Checksums for every file are in
+  SHA256SUMS.txt:
+  (Get-FileHash .\Vitals_x64-setup.exe -Algorithm SHA256).Hash.ToLower()
+  Software bills of materials (CycloneDX) for the Rust and JavaScript
+  dependencies are attached as sbom-rust.cdx.json and sbom-js.cdx.json,
+  and one for the command-line tool as sbom-cli.cdx.json.
+  What's Changed
+  Other
+  - fix(deps): close the ws memory-exhaustion DoS (GHSA-37g9-w4hg-h9qr) by @dragoscv in #62
+  Full Changelog: v1.7.0...v1.8.0
+ReleaseNotesUrl: https://github.com/dragoscv/vitals/releases/tag/v1.8.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

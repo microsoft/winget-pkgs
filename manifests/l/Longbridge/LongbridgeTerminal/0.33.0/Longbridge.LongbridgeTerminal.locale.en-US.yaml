@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: Longbridge.LongbridgeTerminal
+PackageVersion: 0.33.0
+PackageLocale: en-US
+Publisher: Longbridge
+PublisherUrl: https://longbridge.com/
+PublisherSupportUrl: https://github.com/longbridge/longbridge-terminal/issues
+Author: Longbridge
+PackageName: Longbridge Terminal
+PackageUrl: https://github.com/longbridge/longbridge-terminal
+License: MIT
+LicenseUrl: https://github.com/longbridge/longbridge-terminal/blob/HEAD/LICENSE
+ShortDescription: AI-native CLI for Longbridge Securities — real-time market data, portfolio, and trading for HK/US/A-share/SG markets
+Description: |-
+  Longbridge Terminal is an AI-native command-line tool for the Longbridge Securities platform.
+  It provides real-time market data, portfolio management, and trading across HK, US, A-share, and
+  Singapore markets. Outputs structured JSON for AI-agent tool-calling and also ships a full-screen
+  TUI for interactive monitoring.
+
+  Key capabilities:
+  - Real-time quotes, depth, K-lines, options, and warrants
+  - Account balances, stock and fund positions
+  - Order submission, modification, cancellation, and execution history
+  - Designed for scripting, AI-agent integration, and daily trading workflows
+Moniker: longbridge
+Tags:
+- cli
+- finance
+- longbridge
+- market-data
+- portfolio
+- rust
+- securities
+- trading
+- tui
+ReleaseNotes: |-
+  ### Added
+
+  • **Account commands for Hong Kong (AP) accounts** — `edda list` / `edda status` (eDDA authorizations and applications), `stock-transfer in` / `stock-transfer out` (stock transfer applications), `reward list` (campaign reward records) and `coupon list` / `coupon orders` (coupons and the orders they were applied to). Their output matches the Longbridge MCP account tools：account numbers masked to the last 4 digits, labels next to status codes, Hong Kong (+08:00) times. A US-account session gets an error saying the command is not available in the US data center.
+  • **`bank-cards`, `deposits` and `withdrawals`** — `bank-cards` shows each card's review, witness and binding state and its authorizations; `deposits` and `withdrawals` gain `--start` / `--end` and accept `--size` as an alias of `--count`.
+
+  ### Breaking changes
+
+  Update any script that reads the old JSON:
+
+  • `bank-cards` prints `{"cards"：[...]}` instead of a bare array; `status` is replaced by `verification` (`unverified` / `under_review` / `verified`), `account` is masked to the last 4 digits, and the holder's name, address and SWIFT fields are no longer printed.
+  • `deposits` no longer prints `total` (it followed the page size, not the record count) — use `has_more`. It returns at most 20 records per page.
+  • `deposits` and `withdrawals` items carry only the documented fields.
+  • Times are RFC 3339 in Hong Kong time (`+08:00`); `--count` is capped at 50 (20 for `deposits`).
+  • `bank-cards`, `deposits` and `withdrawals` fail for US data-center accounts instead of sending the request.
+  • `deposits --states` rejects codes other than `0`–`5` before sending a request.
+
+  ### Fixed
+
+  • **`finance-calendar --end` is honoured** — date groups after `--end` are no longer listed.
+
+  ### Other
+
+  • SDK moved to 5.6 (the account APIs above).
+ReleaseNotesUrl: https://github.com/longbridge/longbridge-terminal/releases/tag/v0.33.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

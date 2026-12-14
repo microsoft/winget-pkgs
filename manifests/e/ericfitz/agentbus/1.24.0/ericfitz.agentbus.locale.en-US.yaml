@@ -1,0 +1,129 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ericfitz.agentbus
+PackageVersion: 1.24.0
+PackageLocale: en-US
+Publisher: Trojan Unicorn Ventures LLC
+PublisherUrl: https://www.trojanunicorn.com/
+PublisherSupportUrl: https://github.com/ericfitz/agentbus/issues
+Author: Eric Fitzgerald
+PackageName: agentbus
+PackageUrl: https://github.com/ericfitz/agentbus
+License: Apache-2.0
+LicenseUrl: https://github.com/ericfitz/agentbus/blob/HEAD/LICENSE
+Copyright: Copyright (c) Trojan Unicorn Ventures LLC
+ShortDescription: A local message bus, ecosystem-independent shared memory, and shared task queue that allow multiple agents to work together to accomplish your goals.
+Description: Enable your coding agents to "swarm" locally by giving them a communication channel, shared memory and shared task queues.
+Moniker: agentbus
+Tags:
+- ai-agent
+- ai-agents
+- ai-coding
+- ai-security
+- ai-tools
+ReleaseNotes: |-
+  This release ships schema 17 together with a coordinated upgrade, and it is a
+  breaking release: running 1.23.x servers are not expected to keep working
+  after it. All existing data is kept. It also adds session-key identity and
+  workspace binding (ADR 0035) and Antigravity support (ADR 0036): hooks and
+  waits find their session by conversation ID, so several conversations in one
+  process, restarts, resumes and /clear keep their names.
+  Coordinated upgrade
+  - New command agentbus upgrade (ADR 0037). It posts a notice on general
+    and sends every live agent a direct message from agentbus-upgrade asking
+    it to finish or checkpoint its step and reply. The command shows who is
+    pending, ready or gone. When every agent is ready or gone, when
+    upgrade_drain_minutes (new setting, default 30, 1 to 1440) passes, or
+    with --force, each agent is told to restart and its old MCP server
+    exits. --status prints the state once, --cancel ends the drain.
+    An attached run exits 130 when detached (Ctrl-C) and 6 when its drain is
+    canceled or replaced, so agentbus upgrade && <install> does not go on.
+  - macOS and Linux: the command prints the install command as soon as the
+    drain starts, so the restart loads the new binary, and the TUI restarts
+    itself when the new build appears at its path. Windows: install when the
+    command prints the install command, after every old process has exited; the
+    TUI shows a dialog and exits. Agentbus never runs a package manager.
+  - TUI key U starts or watches the same drain; the status bar shows
+    UPGRADE while one runs.
+  - During a drain a new top-level session cannot register
+    (upgrade_in_progress). Agents that were part of it can. After the final
+    message every tool of an old server except receive returns
+    restart_required, and agentbus wait and agentbus watch exit 5.
+  - Every participant gets the final message and, if the drain is canceled, the
+    cancellation, whether or not its session is live, so an agent that left
+    during the drain is released when it returns. A closing line on general
+    announces a finished drain. A drained server exits about a minute after the
+    final phase starts at the latest, even inside a waiting receive; one whose
+    agent has already restarted in another process exits after about 5 s.
+  - A drain cannot wedge: the deadline is stored in the database and forces the
+    final phase by itself, and a crashed command leaves state that the next
+    agentbus upgrade attaches to.
+  - A newer build that would raise the compatibility floor does not open the
+    database while a drain is draining and its deadline has not passed
+    (#71, ADR 0037): hooks fail open, agentbus wait and agentbus watch wait
+    for the final phase, other commands exit 1. No release raises the floor
+    past schema 17 yet.
+  - One open question is recorded in ADR 0037: /clear in agy versus a
+    second tab in a host process of the same name (#72).
+  Session keys and Antigravity
+  - Hooks and waits find their session by the harness's conversation ID (the
+    session key) and workspace, not by process ancestry, so several
+    conversations in one process, restarts, resumes and /clear keep their
+    names (ADR 0035). register takes session_key and cwd; the
+    SessionStart hook hands the workspace to register.
+  - Antigravity (agy, and the same layout for Desktop and the IDE) is a
+    supported harness: agentbus install --harness antigravity writes the MCP
+    entry, hooks and skill (ADR 0036; see the
+    install guide).
+    identity, stop-hook and unpark take -format antigravity; an unknown
+    value makes identity print one line to stderr and exit 2, and stop-hook
+    and unpark print one line to stderr, do nothing and exit 0.
+  - register without session_key is refused, with or without rename, in a
+    process that holds several keyed conversations (Desktop and IDE tabs sharing
+    one MCP server).
+  - min_compatible_schema is new, set to 17. A process of this build returns
+    restart_required when the database needs a newer build, and waits and
+    writers honor it too.
+  Fixes
+  - A receive or another read that met a busy database returned internal: database is locked (SQLITE_BUSY). The bus now retries twice more, at the
+    start of a transaction and on a standalone read, before it reports the
+    error (about 15 s in all, #65). A statement inside a transaction is never
+    retried.
+  - agentbus no longer asks the terminal for its background color at start. On
+    a terminal that does not answer (expect, script, some CI ptys) every
+    command, the TUI included, used to wait 5 s (#74). The trade-off: agentbus no
+    longer detects a light background, so the TUI compose box uses fixed colors
+    that read on both.
+  - agentbus install no longer panics when a hooks file (Claude Code
+    settings.json, Codex hooks.json, Grok's hooks file) holds the JSON
+    literal null: it counts as empty, in uninstall too. A hooks entry of the
+    wrong type is refused with a message that names the file (#67).
+  Changes that can break scripts
+  - agentbus identity now reads the hook's JSON from stdin, never from a
+    terminal. A caller that leaves a pipe open without closing it waits 500 ms.
+  - agentbus wait and agentbus watch exit 5, with one line on stderr, when
+    an upgrade has reached its final phase or the build is too old for the
+    database. Restart or reconnect the session, register again, then wait.
+  - Waits follow their session: a wait exits 3 (with one line on stderr) when
+    another harness process holds its identity, and exits 0 with a wake line
+    when its identity has no live session on two consecutive polls. Top-level
+    waits from one harness no longer replace each other; only a newer wait for
+    the same identity does.
+  Windows packages
+  The Windows zips and install.ps1 are in this release, and the Scoop
+  bucket is updated. This version is submitted to winget (ericfitz.agentbus);
+  it reaches winget upgrade after Microsoft's review.
+  Upgrading
+  The upgrade from 1.23.x is not coordinated. Stop every agent session and the
+  TUI, install this version, then start them again. Nothing stops a 1.23.x
+  process that is left running: it has no compatibility check, knows nothing of
+  the new schema or of drains, and must be stopped by hand. A 1.23.x binary
+  started afterward refuses to open the database ("database schema version 17
+  is newer than this binary supports"). No data is lost. Upgrade with brew upgrade agentbus, winget upgrade ericfitz.agentbus, scoop update agentbus or the install script. Then run agentbus install again: the skill
+  ships inside the binary, and the new text is what tells agents about
+  agentbus-upgrade messages, exit 5 and session_key. Later upgrades use
+  agentbus upgrade (run agentbus install after each one).
+ReleaseNotesUrl: https://github.com/ericfitz/agentbus/releases/tag/v1.24.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,36 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: eladser.mtop
+PackageVersion: 1.7.0
+PackageLocale: en-US
+Publisher: Elad Sertshuk
+PublisherUrl: https://github.com/eladser
+PublisherSupportUrl: https://github.com/eladser/mtop/issues
+PackageName: mtop
+PackageUrl: https://github.com/eladser/mtop
+License: MIT
+LicenseUrl: https://github.com/eladser/mtop/blob/HEAD/LICENSE
+ShortDescription: htop for your local AI
+Description: A terminal dashboard for local AI servers (Ollama, llama.cpp, LM Studio, vLLM). Shows loaded models and their VRAM, the GPU, and every request with its tok/s. Unloads models that overstay.
+Tags:
+- gpu
+- llamacpp
+- local-llm
+- ollama
+- tui
+ReleaseNotes: |-
+  See how much context still fits on your GPU, and which context brings a spilled model back.
+  demo
+  Ollama picks the context from total VRAM: 4k on cards under 23 GB, 32k up to 47 GB. So on a 12 or 16 GB card you're often running 4k with room for a lot more, and when a model spills to CPU the fix is usually a smaller num_ctx, but nothing tells you which.
+  Added
+  - For each loaded Ollama model, the largest context it could load with and stay all on the GPU. The selected model gets a line under the models table: ctx 4k · up to 22k fits on GPU, ctx 4k · full 40k fits on GPU, or no room to grow on GPU.
+  - The CPU verdict says what to set: 38% of model on CPU · fits at ctx 16k, or GPU too full when even a small context wouldn't fit next to what else is loaded.
+  It's worked out from what a token of context costs in KV cache (layer and head counts from /api/show; sliding-window, MLA and hybrid models counted the way llama.cpp allocates them), the VRAM free right now, and the 1 GB margin llama.cpp keeps free when it places layers. Checked on a 5090 with Ollama 0.32: a model forced 24% onto CPU got fits at ctx 29k, and reloaded at 29k it sat entirely on the GPU. It errs low, never high.
+  Ollama doesn't report its KV cache type or parallel slots, so mtop reads OLLAMA_KV_CACHE_TYPE and OLLAMA_NUM_PARALLEL from its own environment. An Ollama on another machine, and llama.cpp, LM Studio and vLLM rows, don't get a fit yet.
+  Changed
+  - mtop --demo runs on a simulated 16 GB card, with qwen3:8b at its full 40k context spilling 38% to CPU.
+  Install: brew install eladser/tap/mtop, scoop install mtop, winget install eladser.mtop, or a zip below. Full list in the changelog.
+ReleaseNotesUrl: https://github.com/eladser/mtop/releases/tag/v1.7.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

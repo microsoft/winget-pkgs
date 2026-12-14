@@ -1,0 +1,58 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.12
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  New
+  - Experimental, opt-in: GPUWM_RRTMG_FAST=1 runs legacy RRTMG (ra_rrtmg_variant = "rrtmg_legacy") with a one-kernel shortwave solver, a one-kernel longwave march that sums across the block, and binary32 hardware math. A radiation call took 127 ms against 142 to 154 ms on a 16 GB card of compute capability 12.0 on the 3 km 200 x 160 x 49 case with classic Thompson, YSU, revised MM5 and Noah-MP; at 3 h it moved 2 m temperature by RMS 0.0053 K (largest 0.16 K).
+  - Experimental, opt-in: GPUWM_THOMPSON_FAST_POW=1 computes classic Thompson's (mp_physics = 8) constant-exponent powers as products and cube roots. On the same case at 3 h it moved 2 m temperature by RMS 0.0050 K (largest 0.17 K). Only classic Thompson reads it; an mp_physics = 28 run is unchanged by it.
+  - Experimental, opt-in: GPUWM_DYCORE_FAST_ACOUSTIC=1 runs the acoustic substep's two column kernels fused, keeping the stage's reference mass divergence and solving the vertical in two passes. On the same case at 3 h it moved 2 m temperature by RMS 0.0050 K (largest 0.16 K).
+  - Experimental, opt-in: GPUWM_DYCORE_FAST_ADVECTION=1 forms each scalar face flux once, multiplies by reciprocals, fuses the first two Runge-Kutta stages' moisture update into the advection kernel, and runs the last stage's positive-definite limiter as three kernels (two more domain-sized buffers in the memory plan). On the same case at 3 h it moved 2 m temperature by RMS 0.0052 K (largest 0.16 K).
+  - Experimental, opt-in: GPUWM_DYCORE_FAST_DEFORMATION=1 forms the km_opt = 4 Smagorinsky deformation tensors in one contracted-arithmetic kernel: 0.36 ms against 0.68 ms on 48 x 160 x 200 fields on that card. On the same case at 3 h it moved 2 m temperature by RMS 0.0055 K (largest 0.17 K).
+  - Each of the five changes forecast values and is off by default; GPUWM_FWD_SPEED=1 does not turn it on. Strict numerics and GPUWM_WRF_EXACT=1 refuse each by name where the scheme reads it (the three dycore switches at their first use, after the first history frame), and the regional adjoint refuses all but GPUWM_RRTMG_FAST.
+  - docs/regional-fast.md
+
+  Changed
+  - Split runs ([devices]) whose slabs step on their own threads exchange the fields each Runge-Kutta stage advances between the stages, so a slab's halo covers one stage instead of the whole step: 12 cells instead of 22 on the 3 km 200 x 160 x 49 HRRR-route case. With the other split-run changes below, the median step of two slabs sharing one 16 GB card of compute capability 12.0 on that case went from 60.7 and 61.9 ms to 58.0 and 58.2 ms (two runs each). Chemistry (chem_sets), the fire grid (ifire = 2) and the sequential step mode keep the whole-step halo. History and checkpoint arrays are unchanged, in default and strict numerics.
+  - docs/public/MULTIGPU.md
+  - The exchange after each step of a split run leaves out the carriers no slab reads in its halo (accumulators, history-only diagnostics, static geography, the shared zero radiation components, cumulus tendencies with no cumulus scheme, PBL tendencies when the PBL runs every step, and outside strict numerics the diagnostics each step rebuilds): 100 of 299 carriers on the 3 km HRRR-route case, where with the narrower halo the bytes it moves between two slabs fell from 89.8 MB to 28.9 MB. Sea-ice and ocean carriers stay on it whenever such a model runs. Forecast values are unchanged; the receipt counts the carriers moved and left out.
+  - With three or more slabs along an axis that does not wrap, the axis is cut so every slab computes the same width, halo included. Forecast values are unchanged.
+  - A split run spends less host time on every step: each slab's seam arrays are read where they live, a seam's copy table is uploaded again only when its arrays move, a step whose adaptive time step changed no longer waits for every card first, and the Davies weights go to the card in one pinned asynchronous copy. Forecast values are unchanged.
+  - A split run with legacy RRTMG computes radiation on each slab's own columns and copies the halo columns from the slabs that own them, instead of computing them twice. Forecast values are unchanged.
+  - Legacy RRTMG runs its longwave radiance march and flux sums as one kernel in the same order, and McICA draws and walks subcolumns only in columns with cloud. Forecast values are unchanged. On the 3 km case with classic Thompson, YSU and Noah-MP a radiation call took 142 to 154 ms instead of 170 to 178 ms on one 16 GB card of compute capability 12.0 (three runs each), and on two slabs of the HRRR-route case 193 to 194 ms instead of 245 to 256 ms with the owned-column change above.
+  - Noah-MP steps only its land columns, from a column list built once, when no step changes the surface type (no prognostic sea ice, ocean model or sst_update), and skips the glacier unit on a domain with no glacier. Forecast values are unchanged.
+  - Noah-MP's land step replays one CUDA graph per domain and card from its third step on, under a fixed or an adaptive time step. With the land-column change above, a Noah-MP call on the 3 km case took 1.43 to 1.44 ms instead of 3.4 to 4.1 ms on one 16 GB card of compute capability 12.0 (three runs each). It takes a grid or rank of up to 262,144 columns in one chunk, whatever GPUWM_NOAHMP_SLAB_CHUNK sets for the eager step, and keeps the step's working arrays on the card (174 MiB for the 3 km case's 32,000 columns on a 24 GB card of compute capability 8.9), which the memory preflight prices at 8,192 bytes a column. GPUWM_NOAHMP_CUDA_GRAPH=0 (or false, off, no) turns it off; another value is refused by name. History and checkpoints are the eager step's bytes in default and strict numerics.
+  - docs/manual/03-physics.md
+  - diff_opt = 1 horizontal mixing writes its rows whole, eight scalar rows to a launch, with no zeroing passes. The radiation guards read a device flag instead of compiling a CuPy reduction inside the forecast. A domain whose ocean ice lies in only some row slabs builds its start state once instead of twice. Forecast values are unchanged. With all the changes above, the median step of the 3 km case with classic Thompson, YSU and Noah-MP on one 16 GB card of compute capability 12.0 was 29.45 to 29.54 ms against 31.94 to 32.89 ms for 3.0.11 on the same inputs (three runs each); the HRRR-route case's step is unchanged (51.24 to 51.58 ms against 51.33 to 51.51 ms).
+
+  Fixed
+  - Under strict numerics (GPUWM_WRF_EXACT=1) a split run ([devices]) completes. It stopped after writing its history and checkpoints: first with RestartManifestError on the history frame flag _wrf_history_has_children, and with that classified, at the end-of-run seal, because the split road's setup fingerprint hashed the strict T carrier's base theta instead of the preparation's.
+  - On a split run ([devices]) the physics schemes' health words are read once per step from each rank's own ledger, as on one card, instead of at every scheme site. A sick rank's refusal reaches the health recovery as on one card.
+  - Experimental, opt-in [devices] runs: under transport auto on a machine whose cards span NUMA nodes, card pairs joined by NVLink (directly or through NVSwitch, read in both directions) keep peer copies; pairs with no NVLink there stay staged. 3.0.11 staged every cross-card pair through host memory on such a machine. The receipt's auto_reason says why each pair took its path, and says so when the NVLink state could not be read.
+  - docs/public/MULTIGPU.md
+  - The Noah-MP CUDA graph (GPUWM_NOAHMP_CUDA_GRAPH=1 in 3.0.11) under an adaptive time step: the step and the surface layout's addresses were baked into each capture, so a new graph and memory pool were built on most steps and the old pools were not freed; on the 3 km case it ran out of memory on a 16 GB card. One graph now serves every step.
+  - With the Noah-MP graph, two ranks on one card, or a parent and its nest, keep a graph each instead of replacing each other's on every step; a capture refused by CUDA runs that step without the graph and is tried again (after three refusals the domain runs without it and says so); another thread's work on the default stream no longer breaks the one-time capture; rank threads build their graphs one at a time; and a glacier column that appears after the capture is solved.
+  - A split run ([devices]) wrote a different W_MEAN from the one-card run in every history frame under nwp_diagnostics = 1 with the adaptive clock: its slabs divided the window's accumulation by elapsed time over the current dt, which is not the step count once dt changes. The slabs now take the domain's step counter. On the 3 km HRRR-route case (200 x 160 x 49, 3 h), split over two ranks on one card, every history field is now byte-identical to the one-card run's.
+  - A split run's checkpoints ([devices]), and a one-card [tiles] run's, held zeros for UP_HELI_MAX, HAIL_MAX2D and HAIL_MAXK1 under nwp_diagnostics = 1: the reset after each history frame did not see that the native NWP package resets these windows itself on the next step. Both roads' checkpoints, and so their final state digests, now hold the resident run's values. History frames are unchanged, and a split forecast resumed from such a checkpoint was not affected. The [tiles] road is opt-in for one domain, and the tree door picks it by itself when a tree does not fit the card.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.12
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
