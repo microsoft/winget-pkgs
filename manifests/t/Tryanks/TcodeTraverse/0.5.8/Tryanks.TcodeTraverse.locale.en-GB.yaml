@@ -1,0 +1,107 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Tryanks.TcodeTraverse
+PackageVersion: 0.5.8
+PackageLocale: en-GB
+Publisher: Tryanks
+PublisherUrl: https://github.com/Tryanks
+PublisherSupportUrl: https://github.com/Tryanks/tcode/issues
+PackageName: tcode-traverse
+PackageUrl: https://github.com/Tryanks/tcode
+License: MIT
+LicenseUrl: https://github.com/Tryanks/tcode/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Tryanks
+ShortDescription: Self-host a Traverse instance that routes Tcode connections between your machines and devices.
+Description: Host a Traverse server to relay Tcode connections between machines and paired devices. Update connected devices together when the protocol changes.
+Tags:
+- acme
+- iroh
+- pkarr
+- prometheus
+- quic
+- relay
+- self-hosted
+- tls
+ReleaseNotes: |-
+  Release notes
+  These notes cover everything since v0.5.7.
+  Update every device together
+  The host–client protocol changes from version 37 to 38. A desktop host, phone app or browser tab on v0.5.7 cannot connect to a v0.5.8 host, and the reverse. Update the machine and every paired device together, and reload browser clients after updating the host. Every machine of a group needs this release before the machines can start threads on, or move projects to, each other.
+  Tcode starts again after a Claude Code fork
+  A thread holding a Claude Code fork could make Tcode crash on every start: the fork was recorded as its own nested subagent, and the host overflowed its stack walking that loop. Forks are no longer mistaken for their own subagents, and a store that already holds such a thread opens again.
+  Switching a thread back to Claude Code no longer fails with "No conversation found"
+  After a thread was switched from one agent to another (for example Claude Code to Antigravity and back), the switch waits to hand the conversation over until the next message. That waiting state was only held in memory. If the thread sat idle for an hour or Tcode restarted before the next message, it was lost, and Claude Code was started with the other agent's session id. Every message then failed with "No conversation found with session ID". The pending handover is now saved with the thread, so the next message hands the conversation over as intended.
+  Antigravity: no model warning at the Extra thinking level
+  At the Extra thinking level, every Antigravity turn showed a warning that the served model differed from the requested one. Antigravity reports the model with the level appended (gemini-4-neon-xhigh), and Tcode did not recognise that suffix. It does now; the model was never actually different.
+  Shared spaces: Open in Zed on a Windows machine
+  A space member whose policy allows the editor always got "This can't be done in a shared space" when opening a Windows machine's folder in Zed. It opens now. Every attached device, viewers and space members included, now learns the machine's home path; they already saw absolute project paths.
+  iOS: Pinyin keeps composing after a paste
+  After pasting with the edit menu's Paste control, Pinyin and other composing keyboards stopped composing and typed raw letters until the composer lost focus.
+  Platform notes
+  - macOS 27+ (Apple silicon): release builds are Developer ID signed and notarized when the maintainer has configured signing credentials. If you downloaded an unsigned build, clear Gatekeeper quarantine after moving the app to Applications with:
+    xattr -dr com.apple.quarantine /Applications/Tcode.app
+  - Windows 11+: the embedded preview uses the WebView2 runtime that ships with Windows.
+  - Linux: requires ALSA, Fontconfig, Wayland/X11 client libraries, libgbm, the Vulkan loader and a working Vulkan ICD/graphics driver. The side-panel preview browser is optional and needs WebKitGTK 4.1, which brings GTK 3 (libwebkit2gtk-4.1-0; webkit2gtk-4.1 on Arch); without it everything else works and the preview panel says it is unavailable. On a Wayland session the embedded preview runs WebKitGTK on a nested compositor of its own (experimental); start Tcode with WAYLAND_DISPLAY unset to embed it through XWayland instead.
+  - Android: the arm64 APK is signed with the project's release key and installs over previous releases signed with it. A build signed with a different key (a local build, or a release from before the key existed) must be uninstalled first.
+  - iOS / iPadOS 27+: the arm64 IPA is unsigned. Re-sign it with your own Apple ID, or install it with a sideloading tool such as AltStore or Sideloadly, before it runs on a device.
+  Packages are uploaded as soon as each platform build completes. Windows MSI/NSIS and
+  Linux AppImage packages are not currently produced. SHA256SUMS.txt is added after every platform package has finished.
+  Docker (Linux amd64 / arm64)
+  Images: ghcr.io/tryanks/tcode-headless:0.5.8 and ghcr.io/tryanks/tcode-traverse:0.5.8. The agent CLIs named in TCODE_AGENTS (all six by default) install into the data volume on first start.
+  Save this as docker-compose.yml, set TCODE_PASSWORD in .env, then run docker compose up -d. Set TCODE_VERSION=0.5.8 in .env to pin this release.
+  Container login methods and NAS setup: https://github.com/Tryanks/tcode/blob/v0.5.8/docs/docker.md
+  services:
+    tcode:
+      # Pin TCODE_VERSION in .env to a release. TCODE_IMAGE names a local build
+      # instead (docs/docker.md).
+      image: ${TCODE_IMAGE:-ghcr.io/tryanks/tcode-headless}:${TCODE_VERSION:-latest}
+      restart: unless-stopped
+      # Stopping flushes every running agent session first.
+      stop_grace_period: 30s
+      environment:
+        # Run `id -u` / `id -g` on the host. Agents write projects as these IDs.
+        PUID: ${PUID:-1000}
+        PGID: ${PGID:-1000}
+        TZ: ${TZ:-UTC}
+        TCODE_PASSWORD: ${TCODE_PASSWORD:?Set TCODE_PASSWORD in .env}
+        # Installed into the data volume on first start, then updated by each CLI.
+        # Unset means all six; an explicitly empty value means none.
+        TCODE_AGENTS: ${TCODE_AGENTS-claude,codex,pi,opencode,cursor,grok}
+        # Optional API keys, or log in from a Tcode terminal pane (docs/docker.md).
+        # ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+        # OPENAI_API_KEY: ${OPENAI_API_KEY}
+        # CURSOR_API_KEY: ${CURSOR_API_KEY}
+        # XAI_API_KEY: ${XAI_API_KEY}
+        # With the optional socket mount, set this to `stat -c %g /var/run/docker.sock`:
+        # DOCKER_GID: ${DOCKER_GID:?Set DOCKER_GID in .env}
+      # The name devices show for this machine. Add `--traverse https://your.instance`
+      # for a self-hosted Traverse, or `--traverse off` for LAN only.
+      command: [serve, --name, "${TCODE_NAME:-NAS}", --browser-listen, "0.0.0.0:47420"]
+      ports:
+        - "47420:47420/tcp" # Password-protected browser app: http://<host>:47420/
+        - "47420:47420/udp" # Native clients: Traverse and direct LAN connections
+      # For Linux LAN/mDNS discovery, replace ports above with host networking:
+      # network_mode: host
+      volumes:
+        # Contains traverse.json (machine key + pairings), threads and CLI logins.
+        # Keep and back up this volume; `down -v` destroys the machine identity.
+        - tcode-data:/data
+        # Add projects in Tcode using paths under /projects.
+        - ${TCODE_PROJECTS:-./projects}:/projects
+        # Optional sibling containers, NOT Docker-in-Docker. Host-root-equivalent:
+        # - /var/run/docker.sock:/var/run/docker.sock
+        # Install a Docker CLI in a derived image; see docs/docker.md.
+
+  volumes:
+    tcode-data:
+  What's Changed
+  - iOS: tell the keyboard about a paste so Pinyin keeps composing by @Tryanks in https://github.com/Tryanks/tcode/pull/1248
+  - Remote: a space member opens a Windows machine's folder in Zed by @Tryanks in https://github.com/Tryanks/tcode/pull/1251
+  - Subagents: a fork is never its own nested subagent, and a store holding one still opens by @Tryanks in https://github.com/Tryanks/tcode/pull/1252
+  - Relay: a pending provider switch survives a restart; Antigravity xhigh is not a model change by @Tryanks in https://github.com/Tryanks/tcode/pull/1253
+  - Cut v0.5.8: PROTOCOL_VERSION 38 by @Tryanks in https://github.com/Tryanks/tcode/pull/1254
+  Full Changelog: https://github.com/Tryanks/tcode/compare/v0.5.7...v0.5.8
+ReleaseNotesUrl: https://github.com/Tryanks/tcode/releases/tag/v0.5.8
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
