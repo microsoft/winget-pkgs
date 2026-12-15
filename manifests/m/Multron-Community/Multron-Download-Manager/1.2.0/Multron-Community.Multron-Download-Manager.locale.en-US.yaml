@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Multron-Community.Multron-Download-Manager
+PackageVersion: 1.2.0
+PackageLocale: en-US
+Publisher: Multron Community
+PublisherUrl: https://github.com/Multron-Community
+Author: Multron Community
+PackageName: Multron Download Manager
+PackageUrl: https://github.com/Multron-Community/Multron-Download-Manager
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/Multron-Community/Multron-Download-Manager/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 Multron Community
+CopyrightUrl: https://github.com/Multron-Community/Multron-Download-Manager/blob/HEAD/LICENSE-EXCEPTION.md
+ShortDescription: Free, open-source download manager and IDM alternative.
+Description: |-
+  Multron Download Manager is a free, open-source download manager and Internet Download Manager (IDM) alternative for Windows, macOS and Linux. It accelerates downloads with multiple connections, downloads videos from YouTube and 1,800+ other sites, and bundles a BitTorrent client. A browser extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox sends browser downloads to the app, where you can pause, resume and organize them.
+
+  Features:
+  - Multi-connection download acceleration
+  - Video downloads from YouTube and other sites using yt-dlp
+  - Built-in BitTorrent client with magnet links, .torrent files, DHT, seeding rules and more
+  - Browser extension integration for Chrome, Firefox and other browsers
+  - Local, open-source application available in 37 languages
+Tags:
+- browser-extension
+- download-manager
+- downloads
+- idm-alternative
+- magnet
+- torrent
+- video-downloader
+- youtube
+- yt-dlp
+ReleaseNotes: |-
+  Multron Download Manager v1.2.0
+  Multron Cloud reports where malware comes from, yt-dlp, FFmpeg and Deno are checked before they are installed, Gentoo has a package, the AppImage has an installer, and every release goes through many more automatic checks.
+  Changes
+  - Multron Cloud sends the address of malware it finds (#82). When a download is found malicious or suspicious, the address it was downloaded from and the page it came from are sent to viruskov.com with the file's SHA-256, so that new malware sites are found and blocked sooner. The part after ? (which may hold sign-in tokens), user names and passwords in the address and addresses on your computer or local network are never sent, and nothing is sent for clean files. Settings → Multron Cloud → Send the download address of threats is on by default and turns it off. Multron Download Manager now has its own Cloud Malware Scan License Agreement that describes this; it is asked once more because it changed.
+  - yt-dlp, FFmpeg and Deno are checked before they are installed. yt-dlp is installed only when its list of checksums carries a valid signature of the yt-dlp developers (the signing key is built into the app) and the download matches it; before, a missing list only gave a warning. Deno must match the checksum Deno publishes next to each release. FFmpeg is installed only from a list of builds that is checked every day and signed with a Multron Download Manager key, with a fixed download address and checksum for each build. A download that fails a check is deleted and not installed. Settings → Media → Check helper programs before installing them is on by default and can be turned off if a check keeps a helper program from being installed.
+  - Gentoo Linux. Multron Download Manager has a Gentoo package, net-misc/multron-download-manager-bin, which installs the official build on amd64 and arm64. It is published in its own overlay after every release. When the app is installed with Portage, it leaves its updates to emerge --update instead of updating itself.
+  - An installer for the AppImage. install-appimage.py is now attached to every release. It downloads the AppImage for your processor and checks it against the release checksums, or installs one you already have (--file). It adds Multron Download Manager to the application menu and search of every desktop (GNOME, KDE Plasma, Xfce, Cinnamon, MATE, LXQt and others) with its icon, and adds a multron-download-manager command. It checks that the system has the libraries the AppImage needs and installs the missing ones with --install-deps (apt, dnf, zypper and pacman). Without FUSE, it starts the app by unpacking it. update, status and uninstall work as their names say, and --system installs for all users. Run it with curl -fsSL https://github.com/Multron-Community/Multron-Download-Manager/releases/latest/download/install-appimage.py | python3 -.
+  - Starts on systems without CA certificates or without OpenSSL 3. On a system without the ca-certificates package (such as a minimal Ubuntu 22.04) Multron Download Manager closed right after starting; the .deb, .rpm, AUR and Gentoo packages now install ca-certificates with it. On Ubuntu 26.10 and other systems that moved to OpenSSL 4 it did not start at all, because it needed libssl.so.3; the torrent engine now uses the same cryptography library as the rest of the app, so OpenSSL is no longer needed.
+  - Torrents with large pieces show their progress while pieces arrive. The size and percentage of a torrent counted only pieces that were complete and checked, so a large torrent with 16 MB pieces stayed at 0 B and 0.0% for minutes while it was downloading. Data that has arrived but whose piece is not complete yet is now counted too.
+  - Torrents made with Create torrent are valid in every client. When the last file of a folder was empty, the hash of the last piece was left out, so the torrent could not be shared, not even by Multron Download Manager; when the size was an exact multiple of the piece size, an extra piece hash was added, which other clients such as qBittorrent refuse. Torrents are now made by Multron Download Manager itself: the files of a folder are listed in name order, so the same folder always gives the same torrent, the piece size follows the size of the files when it is left on automatic, every tracker gets its own tier, and a file name that a torrent cannot hold gives an error instead of closing the app.
+  - Pausing a torrent while it is checked. A torrent paused while its files were checked sometimes went on downloading after the check, or stayed in the check until it was resumed. The pause now waits for the check and takes effect when it ends; resuming before that cancels it.
+  - Choosing more files of a torrent later. A file chosen after the download had started kept the size it had on disk: an older, longer file kept its extra bytes at the end, and an empty file was never created. Such files now get their right size when they are chosen, and choosing files while the torrent is checked waits for the check instead of failing.
+  - Withdrawn library versions are replaced. Six Rust libraries that Multron Download Manager is built with (among them serde, sha2 and parts of the async runtime used by notifications and the window) were at versions that their authors had withdrawn from crates.io. They are updated to the fixed releases.
+  - The Rust dependencies are checked for security advisories and licenses. Every change to the dependencies, and every two days, they are checked against the RustSec security database, for licenses compatible with the GPL-3.0 and for coming only from crates.io. Three advisories that do not affect Multron Download Manager are documented with the reason: an AVX-512 bug in curve25519-dalek that only exists in nightly builds, a ringbuf bug inside the torrent library that needs a panicking destructor, and chrono being unmaintained without a known vulnerability.
+  - Every package is installed and started before a release is published. Each release is now installed on clean systems and started for 30 seconds on each: the .deb, .rpm and AppImage packages on openSUSE Leap 16 and Tumbleweed, Fedora 42 and 43, Debian 12 and 13, Ubuntu 22.04, 24.04 and the newest Ubuntu and Arch Linux, on both x86_64 and arm64; the Windows installer (install, start, uninstall) and the portable version on Windows Server 2022 and 2025; and both macOS disk images, with their code signature checked. The packages are also started inside running GNOME, KDE Plasma, Cinnamon, MATE, Xfce and LXQt desktops, with a check that the window is shown. The AppImage installer is tested on Arch Linux, CachyOS, Manjaro, Ubuntu, Fedora and Tumbleweed. A missing library, a crash, an app that quits early or an error in its log stops the release; warnings in the log are shown on the release run. The packages of the latest release are tested again every two days, so a distribution update that breaks Multron Download Manager is noticed and opens an issue.
+  - Download speed is measured on every engine change. Changes to the download engine are measured on Linux, Windows and macOS against a test server that limits each connection like many real sites do, and against a public speed-test server. A change that stops extra connections from making downloads faster fails its check, and the results are shown on the run.
+  - Downloads from real servers are tested every two days. On Windows, Linux (x86_64 and arm64) and macOS, the tests that download from real servers now run every two days: reading a magnet link from torrent peers, segmented downloads, the download pages of VideoLAN, Eclipse and Apache, installing yt-dlp, FFmpeg and Deno, the built-in torrent search sites and the custom DNS resolver. When a site changes how it serves its files, an issue is opened automatically.
+  - Stricter automatic checks. Compiler and lint warnings, Svelte warnings and known vulnerabilities in the npm packages now fail the checks, the Firefox add-on is checked with Mozilla's add-on linter, the GitHub workflows are checked with actionlint, the tests also run on arm64 Linux, the Intel Mac build is compiled on every change, and new dependencies in pull requests are checked for vulnerabilities. Every check also makes random torrents (one or many files, empty files, sizes right at piece edges, names with spaces and non-Latin letters, piece sizes from 16 KB to 1 MB), shares them between two torrent engines on the same computer and downloads them, choosing only some files, choosing more files later, pausing and resuming, and with damaged, cut short or too long files already on disk; every file is then compared byte for byte. The seed of each run is printed, so a failure can be repeated exactly. The live tests download a file from a random open movie torrent, and a random file of a random Internet Archive torrent, from its peers or, when it has none, from the web seed address Multron Download Manager makes for it, and compare it with the SHA-1 Internet Archive publishes.
+ReleaseNotesUrl: https://github.com/Multron-Community/Multron-Download-Manager/releases/tag/v1.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
