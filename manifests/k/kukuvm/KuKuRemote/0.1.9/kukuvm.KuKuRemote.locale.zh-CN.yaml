@@ -30,18 +30,22 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复跨网扫码登录误降级局域网与未登录远控私有中继报错提示、新增远控系统缩放倍率调节与每次连接持久化、合并社区 PR #12–#16：外观设置与 shadcn 调色板/圆角、macOS 原生窗口对齐、设备平台与浏览器图标、就地公告弹窗与 macOS DMG 拖拽安装布局（感谢 @WilliamWang1721）等 7 项更新
+  新增自定义开机 Webhook、便携版/PIV 硬件密钥同步、直连分级加密，并修复键盘闪退、3K 花屏与多网卡卡顿
   📋 中文更新说明
-  - [修复 · remote] 1. 修复电脑端生成登录二维码时 4.5s 超时截断代理回退与多域名容灾（含 502/503/504）导致静默降级为仅局域网二维码的问题，放宽扫码/轮询/确认超时，在降级局域网模式时桌面端显式提示并支持重试，手机跨网扫到仅局域网二维码时即时给出明确原因；2. 修复 Web 端 9 位设备码连接跳过官方云解析且直接抛出英文 Private WSS relay URL is not configured 报错的问题，补齐已登录官方解析与自建中继回退，统一走本地化错误提示并修正未登录状态下 9 位 ID 适用范围说明。
-  - [优化 · remote] 保留原有本地画面缩放比例的同时，在画面缩放弹窗、控制中心及移动端控制抽屉新增被控端「系统缩放倍率」调节（支持 Windows 物理/虚拟屏 100%–300% 原生 CCD DPI 缩放及 macOS Retina/虚拟屏系统缩放档位），并支持按设备与虚拟屏自动持久化记忆、每次连接与重建虚拟屏自动应用。
-  - [优化 · ui] 感谢社区贡献者 @WilliamWang1721：1) PR #12：将调色板与恢复默认整合至「设置 → 通用」，新增 5 套 shadcn 基础色阶与 0–16 px 圆角并保留本机持久化；2) PR #13：在 macOS 原生主窗口精准对齐交通灯、品牌与标题，消除 Web 端标题栏多余左留白；3) PR #14：在设备列表、卡片与屏幕墙区分 Windows/macOS/Linux/iOS/Android/HarmonyOS 与 Chrome/Safari/Firefox/Edge 网页设备图标；4) PR #15：点击顶部公告铃铛就地弹出公告阅读对话框（含未读/批量已读/离线重试）而不离开当前页面；5) PR #16：为 Full 与 Lite 版 macOS DMG 增加 660×390 双语拖拽「应用程序」安装背景图与 HFS+ Finder 视图布局。
-  - [优化 · docs] 全面重写开源仓库中英文 README：新增版本对比、完整功能导览（首页/远程连接/远控舞台/屏幕墙/零 SSH 终端与 MCP/文件与 APK/工具箱与端口映射/安全隐私/个性化/移动端）、KuKu Remote Lite 专章、下载校验与仓库结构说明；全部截图与 GIF（含新的 Lite 远控演示）基于新界面与虚构演示数据重新生成，并提供仅在构建开关下启用的 README 演示模式与一键截图脚本（不进入正式包）；修复屏幕墙卡片底部按钮文字重叠；CONTRIBUTING 新增 Lite 构建与截图再生指南，修正 SECURITY 文档链接。
-  - [修复 · remote] 1. 网络与 P2P：支持同在 10.0.0.0/8 或 172.16.0.0/12 校园网跨三层子网直连识别与 VPN TUN 旁路；将后台 P2P 升级探测超时由 2.8s 放宽至 5.2s，移动网 STUN 采样等待与 DNS 超时分别放宽至 120ms/250ms，修复并发打洞 socket 被首个候选抢占的问题；后台 P2P 升级严格遵守全局与设备强制中继设置，并对自建/官方中继增加 RTT 质量门禁；2. 移动端与外设：Android 蓝牙键盘原生放行上下左右方向键与 Home/End/PgUp/PgDn/Insert/Delete 并补齐数字键码兜底，同时保留本地弹窗输入编辑行为；iPhone 虚拟鼠标新增右上角明确 × 收起按钮，PC 键盘改为抬手确认且 >=10px 滑动取消以消除划动切页误触并放大底部切页条，竖屏下常驻保留快捷键标签；3. 显示器与分辨率：macOS 接入 IOKit IOPMAssertionDeclareUserActivity 在受控时主动唤醒休眠显示器，通过 CGGetOnlineDisplayList 区分物理屏休眠与真实无头环境并重连 0 帧采集流；Android 控 Win11 新增实时解码流分辨率震荡防护、手动分辨率会话锁定、断连 2.5s 恢复宽限期、平板桌面 UA 识别与 Windows 切分辨率二次校验；4. 崩溃与脱敏修复：修复 Windows 非 UI 线程 SetWindowLongPtrW 破坏 comctl32 子类链堆头及 MFT 输入缓冲越界/关闭顺序导致的 0xC0000374、退出时未先终止 VBlank/WASAPI 线程导致 0xC0000005、macOS VideoToolbox 回调野指针 UAF、Tauri set_var 后初始化 Tokio 以及 3 位版本号 0.1.9.001 被误脱敏为 /0.1.. 的问题。
-  - [修复 · lite] 1) 修复 Lite 版检查更新误用标准版槽位（如 darwin-arm64）导致可能被推送完整版安装包的问题：Lite 现按 win-x64-lite / darwin-arm64-lite / darwin-x64-lite / linux-x64-lite / linux-arm64-lite 专属槽位检查，禁用 UI 热更新与核心静默补丁，并改为「前往下载新版」浏览器引导更新；2) 修复 Lite 全屏模式下工具栏折行为两行时，鼠标移到工具栏底部会被误判离开而自动隐藏的问题，改为按实际工具栏高度判定；3) 完整版进入远程终端时，左侧栏改为高亮当前终端所属设备，而不再错误高亮「工具箱」；4) 将「默认开启隐私防窥黑屏」「断开远控后自动锁屏」从「设置 → 通用」移至「设置 → 安全」新的「远控会话隐私默认值」卡片。
-  - [优化 · kuku-remote] 1) iOS 与 Android 远控默认屏幕方向调整为跟随手机系统自动旋转（保留智能横屏 / 始终横屏切换选项）；2) 新增纯软件 Wake-on-LAN 远程开机（在线设备自动上报物理网卡 MAC 与子网广播地址，离线设备点击远程开机后同步发送局域网魔术包并经云端 /v1/mesh/nodes//wake 调度同账号 LAN 在线同伴设备代发，支持手动填写自定义 MAC）；3) 在设备详情页、桌面与移动端实时信号浮窗及移动端控制中心接入单设备连接路由策略切换（跟随全局 / P2P 优先 / 强制中继）并支持即时重连生效。
+  - [优化 · remote] 合并社区 PR #17（感谢 @Sunakier）：在主控端状态栏与连接详情中按真实 Socket 与网卡子网掩码区分同子网局域网 P2P、跨子网局域网 P2P 与公网 P2P，规避 HTTP 代理误判，支持路径切换实时刷新，并同步适配桌面端、移动端、Lite 与鸿蒙端。
+  - [修复 · terminal] 修复远程终端无法选中复制及粘贴失效问题（Issue #18，感谢 @jtao1395 补丁）：为终端网格启用跨平台 -webkit-user-select: text，macOS WKWebView 下延迟左键鼠标上报以保留拖拽选区，分屏切焦不再清空选区，新增窗口级快捷键兜底（拖拽选区导致隐藏输入框失焦后 Cmd+C/Cmd+V、Ctrl+Shift+C/V、Shift+Insert 仍可用），并在底部工具栏粘贴旁新增不丢失选区的「复制」按钮。
+  - [修复 · mobile] 修复移动端打开虚拟键盘触发 React #310 闪退；修正手机虚拟鼠标靠边突变与非线性拖拽手感；修复安卓粘贴远端文件卡在 0%，支持实时分块进度并直存系统「Download/KuKuRemote」目录。
+  - [修复 · ui] 修复首页「添加设备 → 局域网」切换标签时误关闭弹窗与手机窄屏溢出；为移动端设备列表与详情页补齐「远程开机（WoL）」快捷入口。
+  - [修复 · windows] 修复 Windows 3120×2080 等高分屏周期关键帧下半屏马赛克及解码震荡（新增分辨率感知码率缓冲、多 Slice 拼接与 WebCodecs 软解兜底）；修复多网卡/高 RTT UDP 局域网丢关键帧停流死锁与误重传，并补全直连持续劣化自动降级 TCP。
+  - [修复 · lite] 修复麒麟 V10 ARM64 / Linux Wayland 下 KuKu Remote Lite 深浅主题与语言未持久化、托盘「显示主界面」无响应、搜狗麒麟 Next 中文输入法无法唤起（优先 XWayland + 纯 Wayland 重开窗口兜底并保留宿主录屏环境）及界面/远控滚轮过慢问题。
+  - [修复 · auth-session] 修复同时登录多端时，踢出/远程退出网页端或其他控制端设备后正在进行的远控会话未立即切断、且网页端刷新后仍显示已登录但设备列表为空的安全与状态割裂问题：云端信令将网页端 AuthenticateSession 纳入可踢出与广播追踪，踢出设备时同步切断内置中继/待配对/HTTP 隧道、向边缘中继下发切片熔断并向同账号及被控主机推送 PeerDeviceRevoked 立即中断对应 KRP 会话并吊销本地信任与旧离线租约；绑定并按设备吊销 refresh_token 防止跨设备刷新；网页端修复 401/403 与信令 unauthorized 吞错导致残留登录态并主动断开 Worker 会话；Lite 版补齐远程踢出轮询。
+  - [优化 · remote] 局域网与 P2P 直连音视频及 256KiB 文件分片默认启用零拷贝前缀弱加密（WS 0x7D 256B + IoSlice / KRP-UDP KW 64B）并可选局域网不加密（方案 B 默认跨公网 P2P 保底弱加密，可显式放开），新增被控端「禁止无加密连入本机」安全底线开关与舞台顶栏实时加密等级徽标；握手鉴权、控制信令、键鼠输入、远程终端与端口映射永久锁定 0x7F/KU 全加密 AEAD，且官方/贡献/自建全系中继边缘挂载 O(1) 全加密帧防火墙（拦截弱加密或明文帧返回 4403），确保弱网直连与中继切换零泄漏无缝衔接
+  - [优化 · portable-piv] 实现 KuKu 远程绿色便携模式（同目录 ./kuku-data/ 零宿主落盘、只读 U 盘内存态回退、默认关闭被控与开机自启，覆盖 Lite 与 Tauri --portable）、NIST SP 800-73-4 硬件安全密钥 PIV 鉴权与片上引导存储（9A/9D/9C/0x5FC109 及企业卡 82/83 自动回退、拔卡 ❤️00ms 锁屏零化内存），以及双平面账号配置同步（Plane A 明文 LWW 偏好 + Plane B 多 Keyslot ChaCha20-Poly1305 零知识加密保险库，默认 piv_or_passphrase，支持硬件密钥吊销后 SyncDEK 前向安全轮换与控制台管理）。
+  - [优化 · remote] 面向纯外网且无在线局域网辅助设备的场景（如智能插座 + BIOS 通电自启），桌面端与移动端为每台桌面设备新增「自定义开机 Webhook」：支持 HTTP/HTTPS URL、Method（POST/GET/PUT）、自定义 Headers、JSON/文本 Body、WoL+Webhook/仅 Webhook 策略与一键「测试触发」，配置与凭据仅保存在本地客户端不上传云端，并通过 Tauri 原生 HTTP 命令直接派发
   🙏 Community Contributors & Acknowledgements / 社区贡献致谢
-  - @WilliamWang1721 (ref): PRs #12-#16: Contributed shadcn base palettes/radius, macOS titlebar alignment, OS/browser device markers, in-place announcements dialog, and macOS DMG drag-to-Applications layout · PR #12–#16：贡献 shadcn 调色板与圆角、macOS 标题栏对齐、设备/浏览器图标、就地公告弹窗及 macOS DMG 安装布局
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.002
+  - @Sunakier (#17): PR #17: Contributed same-subnet LAN / routed LAN / WAN P2P connection indicator across clients · PR #17：贡献同子网局域网 / 跨子网局域网 / 公网 P2P 连接标识与多端适配
+  - @jtao1395 (ref): Issue #18: Contributed macOS remote terminal drag-selection patch and cross-platform copy/paste fix · Issue #18：贡献 macOS 远程终端拖拽选区补丁并推动跨平台复制粘贴修复
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.003
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
