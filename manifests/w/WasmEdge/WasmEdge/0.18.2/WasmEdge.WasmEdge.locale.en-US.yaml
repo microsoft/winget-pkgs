@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: WasmEdge.WasmEdge
+PackageVersion: 0.18.2
+PackageLocale: en-US
+Publisher: WasmEdge
+PublisherUrl: https://github.com/WasmEdge/WasmEdge
+PublisherSupportUrl: https://github.com/WasmEdge/WasmEdge/issues
+Author: WasmEdge
+PackageName: WasmEdge
+PackageUrl: https://wasmedge.org/
+License: Apache-2.0
+LicenseUrl: https://github.com/WasmEdge/WasmEdge/blob/HEAD/LICENSE
+CopyrightUrl: https://github.com/WasmEdge/WasmEdge/blob/master/LICENSE
+ShortDescription: WasmEdge is a lightweight, high-performance, and extensible WebAssembly runtime for cloud native, edge, and decentralized applications.
+Tags:
+- artificial-intelligence
+- cloud
+- cloud-native
+- cncf
+- container
+- docker
+- edge-computing
+- ewasm
+- hacktoberfest
+- hacktoberfest2023
+- kubernetes
+- rust-lang
+- serverless
+- wasm
+- webassembly
+ReleaseNotes: "### 0.18.2 (2026-12-16)\n\nFixed issues:\n\n• [Loader]\n  • Left the AOT section empty when its loading fails or is repeated (#5615), and stopped the walk of the macOS unwind section at a record which does not fit (#5678).\n• [Validator]\n  • Checked the type of the locals with a zero count. (#5581)\n• [Executor]\n  • Bounded the growth of the 64-bit memories within the region which the allocator reserves. (#5584)\n  • Reported the allocation failures of the tables and the arrays by the new `AllocationFailed` error instead of terminating the process. (#5577)\n  • Kept the compiled functions written into an imported table valid after a failed instantiation. (#5600)\n  • Made the compare and the enqueue of `memory.atomic.wait` atomic against `memory.atomic.notify`. (#5612)\n• [AOT]\n  • Popped the address operand of the atomic store instructions. (#5593)\n  • Ran the code compiled with the instruction counting or the gas measuring when the statistics are disabled, which trapped on its first call. (#5779)\n• [VM]\n  • Kept the tag types valid in the module copied by the VM, which dangled after the caller released its module. (#5661)\n• [CAPI]\n  • Returned `NULL` from `WasmEdge_TagTypeGetFunctionType()` for a tag without a defined type. (#5661)\n  • Checked the null and the unsupported inputs (#5561), and corrected `wasm_val_vec_copy()` (#5496), the re-exported imports in `wasm_module_exports()` (#5695), the function imports that follow a host function of the same module name in `wasm_instance_new()` (#5712), and the empty result of `wasm_instance_exports()` for the modules which export a tag (#5739) in the WASM C API.\n• [WASI]\n  • Corrected `poll_oneoff` blocking on a failed subscription, its stale `epoll` registrations, and its overwritten subscription errors. (#5626)\n  • Accepted the `guest::host[::readonly]` form of the preopened directories for the paths with colons, such as the Windows drive paths, and rejected the unknown preopen modes instead of binding them read-write. (#5628)\n• [WASI-NN]\n  • Loaded a model from a `preload:` path only when the host registered it, and wrote the models given as bytes into the unique temporary files. (#5582)\n  • Failed the model loading of the Piper backend instead of exiting the process when espeak-ng finds no data, and released the synthesizer when the model loading throws. (#5447)\n• [Plugin]\n  • Opened the file of a logging context in the `wasi_logging` plug-in through the WASI filesystem of the calling module, which resolves the path within the preopened directories, and printed the message to stdout when the module has no writable preopened directory for it. (#5582)\n  • Skipped the empty entries of `WASMEDGE_PLUGIN_PATH` and separated it by `;` on Windows (#5587), searched the plug-in install directory under the custom prefixes (#5665) and on Windows (#5675), and locked the registry in the plug-in registration (#5616).\n• [Installer]\n  • Checked that the release package exists before uninstalling the previous installation in `install.py` and `install_v2.sh`, which left no installation when the package is missing. (#5811)\n• [Build]\n  • Packed `libLLVMDTLTO.a` into the static library on LLVM 22 or later, without which the applications failed to link against it. (#5633)\n  • Turned off the new Clang 22 and 23 warnings that fail the Windows build, and stopped adding the source C API headers to the include path. (#5642)\n  • Built the MLX backend against the fmt package that spdlog uses, instead of the fmt which MLX fetches, without which the plug-in failed to link on macOS with a packaged fmt. (#5736)\n\nMisc:\n\n• [macOS]\n  • Stopped releasing the packages of WasmEdge and the plug-ins for macOS x86_64, of which `0.18.2-rc.2` and `0.19.0-alpha.1` are the last releases. The installers reject the later versions on Intel macOS, and the users there should build WasmEdge from source. (#5811)\n• [Dependencies]\n  • Upgraded libpiper of the Piper backend to v1.8.0, which the plug-in build images carry. (#5447)\n  • Downloaded ONNX Runtime 1.22.0 of the Piper backend from NuGet with a pinned checksum, as its GitHub release archives are no longer available, and dropped the unused ONNX Runtime 1.14.1 from the plug-in build images. (#5447, #5677)\n\nCI:\n\n• [Runner]\n  • Started the sccache server up front with a fallback to the plain compiler (#5509), and built the WASI test suite for the `wasm32-wasip1` target (#5657).\n  • Updated the Windows runners to LLVM 23.1.6, which the STL of Visual Studio 18.12 needs (#5642), pinned CMake 4.4.5 in the Ubuntu 20.04 test jobs (#5602), and ran the Windows tests with ctest 4.5.1 (#5642) to avoid the slow ctest 4.5.0.\n  • Added the linking check of the Debian static library. (#5633)\n  • Unlinked the Homebrew fmt in the macOS plug-in builds, so that the plug-ins link the fmt fetched with WasmEdge statically instead of depending on the Homebrew fmt library. (#5743)\n  • Installed `libtbb-dev` in the Debian testing job, which the CMake package of the system BLAKE3 needs. (#5770)\n  • Removed the macOS x86_64 jobs (#5811), and installed only the dependencies which each macOS plug-in job needs (#5807).\n• [dependabot]\n  • ci(dependabot)：bump github/codeql-action from 4.39.0 to 4.39.6 (#5504, #5506, #5570, #5662, #5713, #5827)\n  • ci(dependabot)：bump step-security/harden-runner from 2.22.1 to 2.24.0 (#5507, #5525, #5571, #5663, #5763)\n  • ci(dependabot)：bump cachix/install-nix-action from 31.11.2 to 32.1.0 (#5511, #5629, #5664, #5714)\n  • ci(dependabot)：bump actions/setup-python from 7.0.0 to 7.1.0 (#5505)\n  • ci(dependabot)：bump crazy-max/ghaction-chocolatey from 4.1.0 to 4.2.0 (#5785)\n  • ci(dependabot)：bump docker/login-action from 4.6.0 to 4.8.0 in the docker group (#5503, #5569)\n\nThank all the contributors who made this release possible!\n\nama2in9, Ebel Thomas Seiko, Fayez Bast, hydai, Shen-Ta Hsieh(BestSteve), SHIVA SHARMA, Tuhin Mondal, Yi Huang, Yi-Ying He\n\nIf you want to build from source, please use WasmEdge-0.18.2-src.tar.gz instead of the zip or tarball provided by GitHub directly."
+ReleaseNotesUrl: https://github.com/WasmEdge/WasmEdge/releases/tag/0.18.2
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
