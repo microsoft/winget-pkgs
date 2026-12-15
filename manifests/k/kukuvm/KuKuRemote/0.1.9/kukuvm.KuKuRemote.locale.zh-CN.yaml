@@ -30,20 +30,34 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  新增热更单级防砖回退、动态平衡 QoS v2、被控 WoL 向导、统信 UOS 20 Lite 支持及便携 PIV 全面加固
+  移动端触控鼠标手势增强（支持自定义单指长按动作）与 Linux 权限状态引导修复、新增移动端与桌面端命令行 Termux 风格全屏模式、Linux Wayland Portal + PipeWire + EIS 与 Root DRM/KMS 预登录无人值守采集及全链路加固等 12 项更新
   📋 中文更新说明
-  - [优化 · wol] 默认对所有设备隐藏远程开机(WoL)按钮，取消无条件网卡 MAC 自动上报与控制端手动填 MAC 绕过；新增被控端 4 步 WoL 配置向导与可用性幻数据包自检（涵盖 Windows UTF-8/MAC 探测与快速启动检查、macOS 管理员授权与 womp 检测、Linux ethtool 与 agent-cli wol 子命令、链路在线校验及本地化折叠卡片），仅在被控端完成检测验证、BIOS 确认并开启后才同步云端并展示开机按钮；手机端设备列表默认不显示 WoL 按钮，仅在点击进入设备详情/工作台后展示。
-  - [优化 · ota-rollback] 新增全栈热更新单级回退（N → N-1）、线程崩溃隔离与防闪退架构：引入受保护线程工厂（thread_guard）与有序关机协调器，补齐桌面与 Lite 端三阶段纯 std 启动门禁（Stage-0 Boot Gate）与独立崩溃看门狗；在 UI/Core 热更前自动归档上一版安全快照（Windows 支持 KuKuRemoteService 提权免 UAC 安全回退，macOS 使用 APFS CoW 克隆与签名校验，Linux 校验 ELF 与 SHA-256），并通过已知良好旧版二进制启动守护（--ota-boot-guard）实现 2 次启动异常自动回退与版本静默防乒乓；在更新卡片新增手动回退入口、自动回退恢复提示以及完全可选的回退原因反馈（回退前本地抓取脱敏日志，回退至健康旧版后自动补发至反馈中心）。
-  - [优化 · kuku-remote,kuku-relay] 完成局域网/P2P 三档直连加密（默认弱加密、不加密默认仅局域网、中继强制完全加密且 0x7F 永久保护控制/键鼠/终端/端口映射）的零拷贝与安全加固：UDP b"KC" 独立防重放与跳跃上限、WS 原地解密与类型化 BulkText、4 套中继双端 4403 与 16MiB 乱序内存上限、桌面端在线 Make-Before-Break 重协商并发锁保护，以及将加密选择卡片常驻展开至「设置 → 安全」与「设置 → 网络」顶部并升级主机三档最低加密门槛。
-  - [优化 · kuku-remote-lite] 将 Linux Lite（x64/ARM64）编译基线降级至 Debian 10（GLIBC ⇐ 2.28 / GLIBCXX ⇐ 3.4.25 / CXXABI ⇐ 1.3.11 / 零 OpenSSL），修复 .deb 版本号 0.1.8 前缀错误、根目录 0700 权限、强制 -Zxz 压缩并补齐 libxkbcommon-x11-0 等 UOS 20 运行依赖与 PNG 图标/postinst 钩子，同步加固 Linux 主线程 XInitThreads、DDE 托盘启动重试、--autostart 与 CJK 字体回退，并在 install-linux.sh 支持自动回退至 Lite；同时在 KuKu Remote Lite 完整支持官方签名中继节点选择与持久化、自建/私有云与官方中继切换、节点延迟测速、P2P/强制中继/TCP-WSS/DSCP 传输策略及设备页快捷中继切换栏。
-  - [优化 · qos] 升级动态平衡（Auto）为 QoS v2 算法：引入 BBR/GCC 真实交付率 BtlBw 估计、25s 基线最小延迟与排队延迟梯度控制；中继 Auto 默认遵循 1080p 上限且分辨率阶梯引入 12s/15s 升级门槛、滞回及指数退避（连续 2 次回落自动锁定 1080p，消除 4K/1080p 无限震荡）；按 BDP 自适应缩放 TCP 在途窗口、解除 FPS 对总码率连乘折损、修复 UDP 降级 TCP 后误报 UDP_LOSS_HINT 并将顶部信号格与真实链路健康度解耦。
-  - [优化 · linux] Linux 被控端新增低延迟 H.264/HEVC 编码器（优先 NVENC，自动回退 VAAPI/QSV/libx264，无编码器走脏矩形差分替代全帧 ZlibRgba）；解除 Linux TCP SO_SNDBUF 锁定以恢复内核 4MiB 自动调优并启用 TCP_NOTSENT_LOWAT=128KiB；新增 TCP 视频链路 140ms 轻量 Pong 防 slow_start_after_idle 重置 cwnd 及基于实际 UDP 缓冲水位的 IDR 突发平滑发包。
-  - [修复 · android] 禁止对安卓被控端自动或手动启用遮挡 MediaProjection 的黑屏防窥遮罩并修正能力声明；断开安卓被控端时跳过自动锁屏指令；Android 14+ 默认申请整屏录屏，修复 MediaProjection 回调竞态、空闲仅停 AudioRecord 及系统回收录屏时不抹除被控记忆态。
-  - [修复 · net] 优化 10.0.x.x / 10.1.x.x 跨网段局域网发现与直连：扫描支持已知私网 IP 单播定向探测、修复 TUN 代理下跨网段信标回包与 is_local_socket_peer 判定并将跨网段候选排序提升至公网之前；补全全链路直连不使用代理并在设置页切换系统/直连模式时即时生效。
-  - [修复 · remote] 修复通过 9 位数字识别码连接跨账号/未登录/自建中继设备后历史记录与 ID 丢失：SavedHostBookmark 持久化 peer_code 与 updated_at_ms（覆盖桌面端、网页版与 Lite），移除 DHCP 同 IP 误删旧设备逻辑并修复同步时间戳回退；同时修复折叠屏（如 2480×2200）Windows MttVDD 2160 高度截断、未注入自定义分辨率及移动端画布顶部强制刘海边距导致的上下黑边。
-  - [修复 · kuku-remote] 修复桌面被控端安全提示浮窗默认定位被写死在右下角的问题，恢复默认锚定右上角（macOS 紧贴菜单栏下方 12dp、Windows/Linux 位于窗口标题栏按钮下方 44dp）；同时优化 Windows 远程指针防误触避让逻辑，改为局部小幅让位并在指针移开约 900ms 后自动归位右上角，折叠/展开未手动拖拽的浮窗时也不再固化临时避让坐标。
-  - [修复 · portable-piv] 对绿色便携版、硬件 PIV 鉴权与双平面 E2EE 同步进行全链路安全审计与加固：1) 硬件协议与加密层补齐 PIV 9B 管理密钥 3DES 双向认证、多字节 BER-TLV 与 Case 3 PUT DATA / SW=61/6C 分块、0x5FC109 保留 YubiKey 0x88 管理密钥、GZIP 证书解压、企业 OID 62990 修正、Windows System32\winscard.dll 防劫持、Windows VirtualLock 与核心转储禁止、全路径 RAII 敏感内存零化、PC/SC 事务与热拔插/同型号换卡竞态修复，以及 E2EE sync_policy/revision AAD 绑定与幂等 CRDT 归并；2) 后端与 Lite/Tauri 客户端切换内存配置存储并在便携模式下重封存 vault.enc（彻底消除 .host_pin_master.key 与明文 JSON 泄漏、禁止便携安装宿主机系统服务与被控自启）、移除内存 PIN 缓存、实现拔卡即刻断开 Lite/Tauri 活动远控会话与全量零化、打通被控端硬件 PIV 准入开关并优化锁屏自动读卡与低重试告警；3) 云端与控制台封堵 X-Forwarded-Host 来源绕过、为 /v1/auth/piv/* 增加 16KB 限制与限流防 DoS、对齐 30 分钟便携租约 TTL、严格执行 hardware_only 防降级与 If-Match 乐观锁、修复用户删除清理与 Postgres 部分唯一索引，并在个人中心新增 hardware_only 确认弹窗与 DEK 轮换提示。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.004
+  - [优化 · mobile] 合并 PR #20（移动端 6 键虚拟鼠标条、Android 无缓冲触控调度与平滑指针优化），并新增持久化设置“单指长按动作”，默认保持右键点击、可在控制中心与设置中切换为长按拖拽。
+  - [修复 · linux] 修复 Linux 桌面端点击录屏与输入权限按钮静默无反应的问题（Issue #21），补充会话类型与权限诊断提示字段、Wayland/X11 内联引导卡片及操作 Toast 反馈。
+  - [优化 · terminal] 为移动端与桌面端远程命令行新增类 Termux 全屏沉浸模式：隐藏系统状态栏、外部导航与冗余顶栏，支持边缘无边框全屏终端画布、防误触顶角悬浮胶囊、左缘右滑呼出 Termux 风格多会话与字体缩放（A-/A+）侧滑抽屉，以及贴合输入法顶部的紧凑双排 Termux 扩展键栏（ESC/TAB/CTRL/ALT/方向键/HOME/END/PGUP/PGDN 与一键收起），切换全屏或缩放字号时自动重算远端 PTY 行列尺寸。
+  - [优化 · linux-desktop] 完善 Linux Wayland xdg-desktop-portal（ScreenCast + RemoteDesktop + RestoreToken 持久化、PipeWire DMA-BUF 两段式 modifier 协商、ConnectToEIS 能力位变参绑定）与 systemd Root DRM/KMS + Helper IPC（memfd 密封与持久化映射、SO_PEERCRED 鉴权与并发上限、systemd 目录/权限与 GUI yield keeper 生命周期、EGL 去瓦片多节点与 DRM 拓扑缓存）、VA-API 渲染节点驱动排序探测、zbus 锁屏监听及 React/Lite 双端 UI 状态同步。
+  - [修复 · terminal] 修复从设备页仅点击「打开终端」连入远端后返回首页时，首页后台轮询仍触发远端桌面截屏唤醒采集并展示远程桌面缩略图的问题：按连接通道隔离（desktop/terminal/transfer），仅终端或仅文件传输会话期间禁止首页桌面抓图与非桌面舞台下的路线重连视频订阅，首页设备卡片与侧边栏同步展示终端预览图及「终端已连接」「仅连接终端 · 未获取画面」状态。
+  - [修复 · ui] 1) 校准 kuku-remote macOS 窗口 trafficLightPosition（x:14, y:32）与 --ku-mac-leading（88px），使左上角红黄绿三点与 60px 顶栏 Logo、KuKu 远程字样及页面标题垂直居中对齐；2) 拆分桌面端设置超长卡片并新增每个设置页右侧「本页目录」菜单（支持分节图标、滚动联动高亮、平滑跳转定位、折叠项自动展开、网络页一键展开/收起全部、一键返回顶部与窄窗自适应顶部切换）；3) 更新完整版与 Lite 版 README 演示脚本及中英文截图/GIF 为浅色主题，并适配新设置目录与首页桌面缩略图作用域逻辑。
+  - [修复 · multi-platform] 1. Linux GPU 编码探测与兼容：移除 rawvideo 输入前误加的 -fflags nobuffer（消除 1 帧丢弃导致全部编码器返回 None）、将探测分辨率从 64×64 提升至 320×192×2 帧以跨过 NVIDIA NVENC 硬件最小宽高门槛，补齐旧版 FFmpeg 预设回退（ModernUll/LegacyLlhp/Minimal）、限缩 QSV look_ahead 作用域、超时增至 4s 并记录 stderr 尾部与净化 AppImage LD_LIBRARY_PATH。
+  2. Linux .deb 自动更新：区分 .deb 与 AppImage 安装形态，使 .deb 正确匹配 linux-deb/linux-arm64-deb 槽位且禁止拉取 AppImage 核心补丁（保留用户态前端热更）；修复更新误调 xdg-open 弹出浏览器问题，改为安全参数传递的 pkexec dpkg -i 提权升级并普通用户重启，Root AppImage 补丁与回滚同样先用户态解压校验再提权原子替换。
+  3. Windows 全屏热键穿透与系统缩放漂移：提升 WH_KEYBOARD_LL 钩子线程优先级、移除回调线程阻塞诊断 I/O、消除 WM_APP_REFRESH_HOOK 卡死重装、补齐空前景窗口与 Ctrl+Shift+Del 拦截及全屏切换后重挂载/前端泄漏自愈；保存绝对 DPI 缩放百分比、先恢复分辨率再恢复 DPI 并在切分辨率后增加 CCD 稳定校验与重连防竞态逻辑。
+  4. Android 平板物理分辨率与侧栏持久化：通过原生物理显示像素桥接直接读取物理分辨率（如 3096×2064，消除 DPR 2.75 截断为 3094×2062）并动态解析匹配本机屏幕，同时持久化左侧边栏快捷键触发区与工具栏偏好的本地开关状态。
+  5. 极速版扫码卡死、云端踢下线与报错汉化：修复极速版扫码后状态切换为 scanned 时停止轮询并新增异步后台轮询、状态中文化及云端扫码结果 30s 幂等缓存；补全密码修改/重置与管理员封禁/删号在全端接口的客户端/控制台令牌清理及实时踢下线；统一将客户端与极速版未汉化英文报错弹窗纳入本地化映射。
+  - [修复 · auth] 修复从「设备」列表连接并输入安全码时误报安全码错误的问题：Hello 握手新增向后兼容的 expected_host_id 校验以拦截同网段 IP 碰撞主机并避免污染 ExplicitPinHelloGate；仅在已验证主机身份的探针或中继失败时阻断回退；修复自建私有节点设备走官方信号桥接误报 unauthorized 的路径分流；修复前端 pinInput 跨设备残留、PinPromptModal 自动填充与 duplicate auth_pending 覆盖、non-PIN unauthorized 误判、Web Worker 交互认证回执等待及 Lite 版 direct_pin_input 残留。
+  - [优化 · multi-platform] 1. 真彩 YUV 4:4:4 / 清晰文字模式：新增双流色度无损拆分编码 H264Yuv444Dual（兼容全端硬件 H.264 编解码、WebCodecs+WebGL2/WebGL1/Canvas2D 渲染及极速版双 OpenH264 还原），解决暗底红字发虚并在开启时自动绕过中继 1080p 降采样，支持弱网自动回退 4:2:0 与状态徽标提示。
+  2. 移动端「铺满裁切（Cover）」与比例不匹配自动虚拟屏：桌面与移动端新增「铺满裁切」显示模式并完善 1x 溢出边缘单指平移、触控及虚拟鼠标精准坐标映射；移动端可选开启「比例不匹配时自动切入虚拟屏（MttVDD）」，消除非标平板比例留黑边并支持开关还原。
+  3. 客户端内嵌第三方 OAuth 账号绑定：云端新增客户端 Token 鉴权的 /v1/auth/oauth/{identities,bind/start,bind/status,provider} 全套绑定/解绑接口与桌面回跳页，客户端「账号」设置页支持直连绑定与解绑 LinuxDo 等第三方账号（保留唯一登录方式解绑防护）。
+  4. 极速版（Lite）远程分辨率与 DPI 缩放切换：顶部工具栏新增显示器弹窗，支持实时拉取并切换远端分辨率、macOS HiDPI、Windows 系统缩放比例与临时/永久作用域，并支持 4:4:4 开关。
+  5. 全局交互与设置页精简：全端（Tauri/Web .ku-toast 与极速版 cpui）提示弹窗统一移至顶部居中；合并左下角「设置」与头像下拉重复的「设置与安全」入口；全面去冗余精简设置页文案与多层小字副标题。
+  - [修复 · windows] 1. Windows 键盘钩子彻底加固与第三方全局热键拦截（fb_4d85c4ba / fb_95e67568）：WH_KEYBOARD_LL 扩展拦截 Ctrl+<非修饰键>（阻止 PixPin/微信截图等本机 RegisterHotKey 劫持，同时保留老板键、双击 Ctrl/Esc 释放与 Shift 输入法切换；同步镜像本地舞台缩放热键并收紧可编辑输入框拦截）；新增零开销原子死钩首键看门狗（Watchdog）与 Make-Before-Break 先装后卸重挂载机制，区分焦点刷新与真实泄漏/看门狗遥测等级并记录进程提权状态（is_elevated）。
+  2. 解决连接单台桌面端 WebView2 CPU 占比 31.9% 过高的核心热点（fb_6eead10c）：恢复 Windows WebView2 默认 DirectComposition 与 DCompPresenter 开关（保留 --disable-direct-composition-video-overlays 规避 Win10 MPO 光标冻结，并保留 KUKU_DISABLE_DIRECT_COMPOSITION=1 兼容兜底），使 D3D11VideoDecoder 恢复 hw=prefer-hardware 硬件解码；消除 crispCanvas 活帧每秒 15~60 次全分辨率双绘及高精度双三次滤镜（改用 low 双线性，静态重绘保留 high）；移除盖在 60fps 视频上方的 .kr-pro-topbar-pull-tab 常驻 backdrop-filter: blur(12px)；补充 prefer-hardware 回退日志并合并 App 根组件高频遥测重绘及失焦冗余轮询。
+  - [修复 · windows] 将 Windows 主程序运行清单由强制管理员（requireAdministrator）切换为按需提权（asInvoker），普通标准用户与主控端可零 UAC 弹窗直接打开并保存在当前用户目录；需要控制任务管理器/UAC/防火墙/虚拟屏/预登录服务/OTA 时再按需提权，并在「以管理员身份重启」时自动透传原用户 --data-dir 以保留账号与配置（Issue #22）。
+  - [修复 · windows] 修复 Windows 跨账户提权（OTS）或 Roaming 目录权限受限时 WebView2 弹出「无法创建数据目录（EBWebView）」的问题：分离普通/高权限 WebView2 配置目录（webview2-user / webview2-elevated），优先使用当前用户对应的 LocalAppData 路径并实测可写性，重试最终兜底隔离至系统临时目录；同时修复非提权启动下不会重复写入 HKCU Run 与高权限计划任务的问题。
+  - [修复 · desktop-lan] 1) 鼠标与键鼠输入改为统一经 TCP_NODELAY 有序可靠通道下发并恢复高频移动合并，消除 KRP-UDP 丢包/乱序造成的点击不跟手与鼠标闪现；2) 前端桌面指针改用 6ms 领先边直发与点击前丢弃过期悬停包，并将渲染立即绘制阈值从 18ms 降至 10ms、Windows 2D 离屏快照周期延至 500ms；3) 服务端纯悬停 OP_INPUT_ACK 节流至 25ms，LAN P-frame 突发免睡眠阈值提至 64 分片且拥塞探测门槛放宽至 30ms；4) UDP RTT 改用微秒时间戳 + 3 样本中位数滤波及 1000ms 周期，已确认保活回包缩至 16B；5) 新增 CursorShapeKind::Progress (14) 区分 Win32 IDC_APPSTARTING 与阻塞转圈，新增 150ms 忙碌光标防抖、自定义 HCURSOR 2.5s 缓存过期、frameWsCursorLiveRef 防轮询回退竞态，并缩短 WM_NCHITTEST 超时与异步化守卫条躲避；6) 修复无头 MttVDD 静态桌面 WGC 在 800ms 误判 init_wedge 假卡死。
+  - [优化 · clipboard] 支持 Windows/macOS/Linux 桌面端双向无损 PNG 剪贴板图片同步（上限 4 MiB，自动兼容 Win32 PNG/CF_DIBV5/CF_DIB、macOS PNG/TIFF 及 Linux Wayland/X11），并完成多窗口防重入、跨主机粘贴、空转轮询零开销探针、WGC 静态误判防护与 OOM 上限加固
+  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
+  - @Sunakier (#20): Contributed mobile virtual mouse bar, gesture enhancements, Android unbuffered input dispatch, and pointer/video fixes · 贡献移动端虚拟鼠标条、手势增强、Android 输入延迟优化及多端指针/视频流修复
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.005
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
