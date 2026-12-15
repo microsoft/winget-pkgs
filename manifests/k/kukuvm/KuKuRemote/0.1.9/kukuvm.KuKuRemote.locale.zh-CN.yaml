@@ -30,22 +30,20 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  新增自定义开机 Webhook、便携版/PIV 硬件密钥同步、直连分级加密，并修复键盘闪退、3K 花屏与多网卡卡顿
+  新增热更单级防砖回退、动态平衡 QoS v2、被控 WoL 向导、统信 UOS 20 Lite 支持及便携 PIV 全面加固
   📋 中文更新说明
-  - [优化 · remote] 合并社区 PR #17（感谢 @Sunakier）：在主控端状态栏与连接详情中按真实 Socket 与网卡子网掩码区分同子网局域网 P2P、跨子网局域网 P2P 与公网 P2P，规避 HTTP 代理误判，支持路径切换实时刷新，并同步适配桌面端、移动端、Lite 与鸿蒙端。
-  - [修复 · terminal] 修复远程终端无法选中复制及粘贴失效问题（Issue #18，感谢 @jtao1395 补丁）：为终端网格启用跨平台 -webkit-user-select: text，macOS WKWebView 下延迟左键鼠标上报以保留拖拽选区，分屏切焦不再清空选区，新增窗口级快捷键兜底（拖拽选区导致隐藏输入框失焦后 Cmd+C/Cmd+V、Ctrl+Shift+C/V、Shift+Insert 仍可用），并在底部工具栏粘贴旁新增不丢失选区的「复制」按钮。
-  - [修复 · mobile] 修复移动端打开虚拟键盘触发 React #310 闪退；修正手机虚拟鼠标靠边突变与非线性拖拽手感；修复安卓粘贴远端文件卡在 0%，支持实时分块进度并直存系统「Download/KuKuRemote」目录。
-  - [修复 · ui] 修复首页「添加设备 → 局域网」切换标签时误关闭弹窗与手机窄屏溢出；为移动端设备列表与详情页补齐「远程开机（WoL）」快捷入口。
-  - [修复 · windows] 修复 Windows 3120×2080 等高分屏周期关键帧下半屏马赛克及解码震荡（新增分辨率感知码率缓冲、多 Slice 拼接与 WebCodecs 软解兜底）；修复多网卡/高 RTT UDP 局域网丢关键帧停流死锁与误重传，并补全直连持续劣化自动降级 TCP。
-  - [修复 · lite] 修复麒麟 V10 ARM64 / Linux Wayland 下 KuKu Remote Lite 深浅主题与语言未持久化、托盘「显示主界面」无响应、搜狗麒麟 Next 中文输入法无法唤起（优先 XWayland + 纯 Wayland 重开窗口兜底并保留宿主录屏环境）及界面/远控滚轮过慢问题。
-  - [修复 · auth-session] 修复同时登录多端时，踢出/远程退出网页端或其他控制端设备后正在进行的远控会话未立即切断、且网页端刷新后仍显示已登录但设备列表为空的安全与状态割裂问题：云端信令将网页端 AuthenticateSession 纳入可踢出与广播追踪，踢出设备时同步切断内置中继/待配对/HTTP 隧道、向边缘中继下发切片熔断并向同账号及被控主机推送 PeerDeviceRevoked 立即中断对应 KRP 会话并吊销本地信任与旧离线租约；绑定并按设备吊销 refresh_token 防止跨设备刷新；网页端修复 401/403 与信令 unauthorized 吞错导致残留登录态并主动断开 Worker 会话；Lite 版补齐远程踢出轮询。
-  - [优化 · remote] 局域网与 P2P 直连音视频及 256KiB 文件分片默认启用零拷贝前缀弱加密（WS 0x7D 256B + IoSlice / KRP-UDP KW 64B）并可选局域网不加密（方案 B 默认跨公网 P2P 保底弱加密，可显式放开），新增被控端「禁止无加密连入本机」安全底线开关与舞台顶栏实时加密等级徽标；握手鉴权、控制信令、键鼠输入、远程终端与端口映射永久锁定 0x7F/KU 全加密 AEAD，且官方/贡献/自建全系中继边缘挂载 O(1) 全加密帧防火墙（拦截弱加密或明文帧返回 4403），确保弱网直连与中继切换零泄漏无缝衔接
-  - [优化 · portable-piv] 实现 KuKu 远程绿色便携模式（同目录 ./kuku-data/ 零宿主落盘、只读 U 盘内存态回退、默认关闭被控与开机自启，覆盖 Lite 与 Tauri --portable）、NIST SP 800-73-4 硬件安全密钥 PIV 鉴权与片上引导存储（9A/9D/9C/0x5FC109 及企业卡 82/83 自动回退、拔卡 ❤️00ms 锁屏零化内存），以及双平面账号配置同步（Plane A 明文 LWW 偏好 + Plane B 多 Keyslot ChaCha20-Poly1305 零知识加密保险库，默认 piv_or_passphrase，支持硬件密钥吊销后 SyncDEK 前向安全轮换与控制台管理）。
-  - [优化 · remote] 面向纯外网且无在线局域网辅助设备的场景（如智能插座 + BIOS 通电自启），桌面端与移动端为每台桌面设备新增「自定义开机 Webhook」：支持 HTTP/HTTPS URL、Method（POST/GET/PUT）、自定义 Headers、JSON/文本 Body、WoL+Webhook/仅 Webhook 策略与一键「测试触发」，配置与凭据仅保存在本地客户端不上传云端，并通过 Tauri 原生 HTTP 命令直接派发
-  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
-  - @Sunakier (#17): PR #17: Contributed same-subnet LAN / routed LAN / WAN P2P connection indicator across clients · PR #17：贡献同子网局域网 / 跨子网局域网 / 公网 P2P 连接标识与多端适配
-  - @jtao1395 (ref): Issue #18: Contributed macOS remote terminal drag-selection patch and cross-platform copy/paste fix · Issue #18：贡献 macOS 远程终端拖拽选区补丁并推动跨平台复制粘贴修复
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.003
+  - [优化 · wol] 默认对所有设备隐藏远程开机(WoL)按钮，取消无条件网卡 MAC 自动上报与控制端手动填 MAC 绕过；新增被控端 4 步 WoL 配置向导与可用性幻数据包自检（涵盖 Windows UTF-8/MAC 探测与快速启动检查、macOS 管理员授权与 womp 检测、Linux ethtool 与 agent-cli wol 子命令、链路在线校验及本地化折叠卡片），仅在被控端完成检测验证、BIOS 确认并开启后才同步云端并展示开机按钮；手机端设备列表默认不显示 WoL 按钮，仅在点击进入设备详情/工作台后展示。
+  - [优化 · ota-rollback] 新增全栈热更新单级回退（N → N-1）、线程崩溃隔离与防闪退架构：引入受保护线程工厂（thread_guard）与有序关机协调器，补齐桌面与 Lite 端三阶段纯 std 启动门禁（Stage-0 Boot Gate）与独立崩溃看门狗；在 UI/Core 热更前自动归档上一版安全快照（Windows 支持 KuKuRemoteService 提权免 UAC 安全回退，macOS 使用 APFS CoW 克隆与签名校验，Linux 校验 ELF 与 SHA-256），并通过已知良好旧版二进制启动守护（--ota-boot-guard）实现 2 次启动异常自动回退与版本静默防乒乓；在更新卡片新增手动回退入口、自动回退恢复提示以及完全可选的回退原因反馈（回退前本地抓取脱敏日志，回退至健康旧版后自动补发至反馈中心）。
+  - [优化 · kuku-remote,kuku-relay] 完成局域网/P2P 三档直连加密（默认弱加密、不加密默认仅局域网、中继强制完全加密且 0x7F 永久保护控制/键鼠/终端/端口映射）的零拷贝与安全加固：UDP b"KC" 独立防重放与跳跃上限、WS 原地解密与类型化 BulkText、4 套中继双端 4403 与 16MiB 乱序内存上限、桌面端在线 Make-Before-Break 重协商并发锁保护，以及将加密选择卡片常驻展开至「设置 → 安全」与「设置 → 网络」顶部并升级主机三档最低加密门槛。
+  - [优化 · kuku-remote-lite] 将 Linux Lite（x64/ARM64）编译基线降级至 Debian 10（GLIBC ⇐ 2.28 / GLIBCXX ⇐ 3.4.25 / CXXABI ⇐ 1.3.11 / 零 OpenSSL），修复 .deb 版本号 0.1.8 前缀错误、根目录 0700 权限、强制 -Zxz 压缩并补齐 libxkbcommon-x11-0 等 UOS 20 运行依赖与 PNG 图标/postinst 钩子，同步加固 Linux 主线程 XInitThreads、DDE 托盘启动重试、--autostart 与 CJK 字体回退，并在 install-linux.sh 支持自动回退至 Lite；同时在 KuKu Remote Lite 完整支持官方签名中继节点选择与持久化、自建/私有云与官方中继切换、节点延迟测速、P2P/强制中继/TCP-WSS/DSCP 传输策略及设备页快捷中继切换栏。
+  - [优化 · qos] 升级动态平衡（Auto）为 QoS v2 算法：引入 BBR/GCC 真实交付率 BtlBw 估计、25s 基线最小延迟与排队延迟梯度控制；中继 Auto 默认遵循 1080p 上限且分辨率阶梯引入 12s/15s 升级门槛、滞回及指数退避（连续 2 次回落自动锁定 1080p，消除 4K/1080p 无限震荡）；按 BDP 自适应缩放 TCP 在途窗口、解除 FPS 对总码率连乘折损、修复 UDP 降级 TCP 后误报 UDP_LOSS_HINT 并将顶部信号格与真实链路健康度解耦。
+  - [优化 · linux] Linux 被控端新增低延迟 H.264/HEVC 编码器（优先 NVENC，自动回退 VAAPI/QSV/libx264，无编码器走脏矩形差分替代全帧 ZlibRgba）；解除 Linux TCP SO_SNDBUF 锁定以恢复内核 4MiB 自动调优并启用 TCP_NOTSENT_LOWAT=128KiB；新增 TCP 视频链路 140ms 轻量 Pong 防 slow_start_after_idle 重置 cwnd 及基于实际 UDP 缓冲水位的 IDR 突发平滑发包。
+  - [修复 · android] 禁止对安卓被控端自动或手动启用遮挡 MediaProjection 的黑屏防窥遮罩并修正能力声明；断开安卓被控端时跳过自动锁屏指令；Android 14+ 默认申请整屏录屏，修复 MediaProjection 回调竞态、空闲仅停 AudioRecord 及系统回收录屏时不抹除被控记忆态。
+  - [修复 · net] 优化 10.0.x.x / 10.1.x.x 跨网段局域网发现与直连：扫描支持已知私网 IP 单播定向探测、修复 TUN 代理下跨网段信标回包与 is_local_socket_peer 判定并将跨网段候选排序提升至公网之前；补全全链路直连不使用代理并在设置页切换系统/直连模式时即时生效。
+  - [修复 · remote] 修复通过 9 位数字识别码连接跨账号/未登录/自建中继设备后历史记录与 ID 丢失：SavedHostBookmark 持久化 peer_code 与 updated_at_ms（覆盖桌面端、网页版与 Lite），移除 DHCP 同 IP 误删旧设备逻辑并修复同步时间戳回退；同时修复折叠屏（如 2480×2200）Windows MttVDD 2160 高度截断、未注入自定义分辨率及移动端画布顶部强制刘海边距导致的上下黑边。
+  - [修复 · kuku-remote] 修复桌面被控端安全提示浮窗默认定位被写死在右下角的问题，恢复默认锚定右上角（macOS 紧贴菜单栏下方 12dp、Windows/Linux 位于窗口标题栏按钮下方 44dp）；同时优化 Windows 远程指针防误触避让逻辑，改为局部小幅让位并在指针移开约 900ms 后自动归位右上角，折叠/展开未手动拖拽的浮窗时也不再固化临时避让坐标。
+  - [修复 · portable-piv] 对绿色便携版、硬件 PIV 鉴权与双平面 E2EE 同步进行全链路安全审计与加固：1) 硬件协议与加密层补齐 PIV 9B 管理密钥 3DES 双向认证、多字节 BER-TLV 与 Case 3 PUT DATA / SW=61/6C 分块、0x5FC109 保留 YubiKey 0x88 管理密钥、GZIP 证书解压、企业 OID 62990 修正、Windows System32\winscard.dll 防劫持、Windows VirtualLock 与核心转储禁止、全路径 RAII 敏感内存零化、PC/SC 事务与热拔插/同型号换卡竞态修复，以及 E2EE sync_policy/revision AAD 绑定与幂等 CRDT 归并；2) 后端与 Lite/Tauri 客户端切换内存配置存储并在便携模式下重封存 vault.enc（彻底消除 .host_pin_master.key 与明文 JSON 泄漏、禁止便携安装宿主机系统服务与被控自启）、移除内存 PIN 缓存、实现拔卡即刻断开 Lite/Tauri 活动远控会话与全量零化、打通被控端硬件 PIV 准入开关并优化锁屏自动读卡与低重试告警；3) 云端与控制台封堵 X-Forwarded-Host 来源绕过、为 /v1/auth/piv/* 增加 16KB 限制与限流防 DoS、对齐 30 分钟便携租约 TTL、严格执行 hardware_only 防降级与 If-Match 乐观锁、修复用户删除清理与 Postgres 部分唯一索引，并在个人中心新增 hardware_only 确认弹窗与 DEK 轮换提示。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.004
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
