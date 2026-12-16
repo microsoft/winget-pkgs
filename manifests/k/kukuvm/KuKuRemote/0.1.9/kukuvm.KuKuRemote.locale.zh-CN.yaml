@@ -30,19 +30,23 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  新增 Linux 进程内 dlopen 四级硬编、智能相对指针、免提权 UAC 桥接与严格连接安全模式，修复 UI 热更回退、Windows 亮屏掉线/HDR 过曝及 Wayland 黑屏
+  修复 Android 滚轮误触点击、仅局域网状态/Tailscale 多地址池与虚拟组网控制、横屏控件重叠、加密状态显示及 Windows 隐私屏预览穿透（Issues #24–#30）、Windows 分辨率必还原与虚拟屏适配选项、文件传输分块及任务栏进度条、Win 键透传与双光标修复、Lite 云信令重连增强、设备绑定会话持有证明（RFC 9449 DPoP）、时钟偏差自动校准与内网端口映射安全域等 9 项更新
   📋 中文更新说明
-  - [修复 · full-stack] 1. 修复 v0.1.9.008 UI 热更新入口清单 kuku-ui-entry.json 错指 boot.ts 引发的自导入空返、未挂载界面黑屏及 8 秒看门狗回退（fb_3a477909 / fb_d79a4916）：隔离 ErrorBoundary 拆包使 main.tsx 保持独立入口并移除高危 isEntry 兜底，在客户端热更引导与暂存阶段补充防重复自导入门禁及回退日志捕获顺序修复。\n2. 修复 Linux FFmpeg 每 0.5 秒连环强杀重启卡顿（fb_9e395671）：修复 SharedStreamHub force_keyframe 16ms 重装竞态；为关键帧触发的进程重启增加 3 秒冷却并提高码率重配迟滞与 5 秒防抖、收紧自然 GOP；修复 DualYuv444 4:4:4 主/辅双流自然关键帧互杀及首帧预热空输出误重同步，并将双路编码与重启并行化。\n3. 修复同时连接 A、B 两台远控时从 A 复制纯文本切至 B 无法同步（fb_119aa0ad）：消除切标签页时陈旧 pollMeta(0) 重放覆盖本机剪贴板；启用 remote-clipboard-updated 实时纯文本拉取并支持标签切换防竞态刷新与滞后接力；补充跨窗口 local-clipboard-changed 监听、seq 感知去重及按来源设备隔离的纯文本防回环抑制。
-  - [修复 · full-stack] 1. 修复 Windows 开启 HDR 后远程画面泛白过曝与色彩异常（fb_b3759968）：读取显示器 DISPLAYCONFIG_SDR_WHITE_LEVEL 并动态缩放 scRGB FP16 至 sRGB，补全 HDR10 PQ BT.2020→BT.709 高光肩压色调映射、格式切换时重建 staging 纹理，并支持 WGC FP16 采集与 HDR 热切换重绑。\n2. 修复同局域网手机连本机但列表中显示离线（fb_fb82c91f）：桌面端「我的设备」列表合并局域网活信标，移动端补充后台休眠墙钟断线检测、5 秒 WS 写超时、前台恢复主动重连云端信令及扫码续期后同步注册。\n3. 修复公网 NAT1 误认跨网段/VPN 设备为局域网直连及同局域网旧版 Mac（0.1.8.0089）走中继（fb_278f79fc）：区分 DifferentWan/虚拟网卡为 P2P 直连并透传 direct_network 至前端总览，同时兼容零令牌旧版打洞探测包、修正镜像站长连接查找并拉长打洞监听与超时窗口。\n4. 修复 macOS 主控游玩 3D 游戏开启锁定鼠标后移动极慢与甩枪失灵（fb_5d97723b Track A）：通过 AppKit 免权限本地事件监听直采浮点相对增量、消除 CGWarp 250ms 输入抑制并隔离误触发的 90ms 回中兜底与大位移过滤，桌面浏览器回退路径补充 getCoalescedEvents 聚合。
-  - [优化 · video-encoder] 立项并落地 Linux 进程内 dlopen 原生硬编架构（docs/26）及 M0+M1 阶段实现：将原 linux_hw 拆分为 kuku-remote/crate/src/linux_enc/{mod.rs, dl_loader.rs, nvenc_abi.rs, nvenc.rs, ffmpeg_cli.rs}；新增零编译依赖 dlopen(libcuda.so.1 + libnvidia-encode.so.1) NVENC H.264/HEVC 编码器（v12.0/v11.1 双基线协商、cuDevicePrimaryCtxRetain + RAII CudaCtxGuard 跨线程共享与 DualYuv444 单上下文复用、nvEncReconfigureEncoder 零重启热调码率/FPS/QP/分辨率、NV_ENC_PIC_FLAG_FORCEIDR 1 帧瞬时 IDR、锁页缓冲直写彻底消除 4:4:4 每帧 2×5.53 MB 管道拷贝），并保持静态 musl 隔离与外部 ffmpeg CLI 300s 降级兜底。
-  - [优化 · cursor] 新增桌面指针模式三段式切换（智能视角锁定 / 主控常规指针 / 强制视角锁定），Windows 被控端可自动识别 3D 游戏/指针限域并下发相对鼠标 hints；将桌面端灵敏度调节解耦为独立参数，支持最高 20.0x 自定义输入。
-  - [优化 · video-encoder] 完成 docs/26 M2+M3 全部代码落地与编译门禁验证：新增 dlopen(libva.so.2 + libva-drm.so.2) 纯 VA-API 硬件 H.264 编码器（vaapi_abi.rs + vaapi.rs：纯 Rust Exp-Golomb AUD/SPS/PPS/Slice 打包头、1 槽 DPB 参考管理、每帧 VAEncMiscParameterRateControl/HRD/FrameRate 零重启调码率与瞬时 IDR、vaDeriveImage / vaCreateImage+vaPutImage 降级写入与 DRM renderD 节点探针）及 dlopen(libavcodec.so.62..58 + libavutil.so.60..56) 进程内编码器（lavc_abi.rs + lavc.rs：av_opt_set* 反射与 FFmpeg 4.4-8.0 跨版本 AVFrame 布局适配与 2 帧启动探针），并在 linux_enc/mod.rs 建立 NVENC → VA-API → libavcodec → ffmpeg CLI 四级 300s 冷却自愈降级链。
-  - [修复 · security] 彻底消除后台被动剪贴板轮询触发 macOS 桌面文件夹隐私弹窗，在设置中新增独立「权限管理」菜单并将剪贴板文件同步默认关闭（需显式授权开启）；优化应用内 UI 热更提示流程，改为重载且健康自检通过后再提示成功，被回滚黑名单拦截的坏热更版本将自动降级至核心或完整安装包。
-  - [修复 · capture] 1. 修复 Windows v0.1.9.008 严重回归（fb_2cb2f44b）：移除误用 GUID_MONITOR_POWER_ON 充当低功耗休眠监听及 Away Mode 触发信号断连的分支，恢复 S3/Modern Standby 原生睡眠监听，解决亮屏即主动掉线、断开即显示离线的问题。\n2. 修复 Linux Wayland 双屏黑屏无画面与锁竞争（fb_bdcd98aa）：移除 PipeWire 消费端越权固定 EnumFormat 导致卡死在 PAUSED（零帧产出）的缺陷、修正 SPA_CHOICE_None 解析并支持 SHM 优先及 DMA-BUF 失败自动回退 SHM；释放等待首帧时的互斥锁，并在编码线程区分无采集帧等待与真实编码器卡死。
-  - [优化 · security] 为 KuKuRemoteService 系统安全桌面桥接器新增内核 PID、控制台会话与安装目录路径严格校验的 Named Pipe 通道（限制 Medium-IL 及以上且屏蔽远程客户端，高危驱动操作仍严格限管理员调用），配合活动会话控制管道心跳唤醒，使标准权限安装的 Windows 被控端无需「以管理员身份重启」即可直接点击 UAC 弹窗与提权窗口（fb_2cb2f44b）。
-  - [修复 · connection] 1. 修复通过识别码连接自建私有云设备时被官方云端抢先劫持及中继节点忽略 UI 选择的问题（fb_9d08fb4d）：配置自建私有云且未手动锁定官方中继时，缓存命中的私有云节点优先走自建智能连接；\n2. 修复识别码直连成功后在「已保存的设备」书签中保存原始 P2P IP 导致下次重连绕过自建中继的问题，统一保留 peer:识别码 路由地址；\n3. 去重前后台双定时器并发重连请求，并在前 2 次快速 IP 探测超时后跳过死 IP 直探，加速恢复可用节点；同步将 8 位动态安全码旧文案从“6 位”修正为“8 位”。
-  - [优化 · security] 动态安全码验证改为仅授予当前单次会话权限，不再自动写入 90 天信任列表或签发重连票据；安全设置新增「允许外部手动弹窗请求连接」独立开关，关闭动态码、长期密码与手动弹窗时彻底屏蔽未信任外部连接；桌面端新增按本机独立生效的「纯被控模式」，开启后立即断开并禁用对外主动连接，已设长期密码时需校验密码方可解除。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.009
+  - [修复 · android] 修复 Android 滚轮滑动偶发误触点击：改用系统 ViewConfiguration.scaledTouchSlop 与最小滑动位移约束，并在取消/越界/超时释放时清空 SCROLL_SLOT（Issue #24）
+  - [修复 · net] 修复开启“仅局域网模式”后多端局域网设备仍显示离线的问题：排除本机回环提前截断发现、合并局域网广播节点并同步离线缓存视图、补齐 Android MulticastLock 与强制直连拨号（Issue #25）
+  - [修复 · ui] 优化移动端远程横屏工具栏与侧边唤醒控件布局：右侧工具栏改为紧凑纯图标按钮、左侧唤醒触发器紧贴边缘半透明停靠并支持折叠持久化（Issue #26）
+  - [修复 · ui] 修正控屏状态栏与详情面板中的“传输加密”真实状态展示：移除硬编码假加密文案，按实际直连与本地中继链路真实显示加密/不加密状态（Issue #27）
+  - [优化 · net] 支持同设备多直连地址池（LAN/虚拟组网自动采集与手动增删）及“仅局域网下允许虚拟组网直连”子开关与计量网络提示（Issue #28）
+  - [修复 · windows] 修复 Windows 隐私屏在任务栏缩略图悬停/Aero Peek/Alt+Tab 实时预览时穿透暴露桌面与图标的问题，并增强 TokenUIAccess 诊断日志（Issue #30）
+  - [修复 · full-stack] 1. 修复 Windows 断开/OTA 更新/提权重启/Lite 退出及带 DPI 缩放参数时物理屏分辨率未还原的问题（落盘完整原始分辨率与缩放比并在还原后校验）；并在设置页新增「适配当前分辨率目标」（默认物理显示器 / 可选实验性虚拟显示器，启用后者时绝不改动物理屏）。\n2. 修复拖放与剪贴板 Ctrl+C/Ctrl+V 传输文件进度长期卡在 0% 的问题：打通端到端分块进度回调与节流上报、修复下载侧缺少 size 跳 100% 与结束竞态、在悬浮条内展示可视化进度条与字节计数，并接入系统任务栏/Dock 原生进度条。\n3. 修复部分 Windows 安全软件拦截前景键盘钩子导致 Win / Alt+Tab 漏回主控的问题：恢复模块句柄归属并叠加内核级 RIDEV_NOHOTKEYS 拦截双保险与按键看门狗；同时禁用全屏 WebView2 引发 WDDM MPO 双鼠标冻结的 DCompPresenter，修复 DXGI/WGC 软件光标标记与静态残留，恢复纯悬停 UDP 快路径并将桌面硬解在途缓冲降至 2 帧。\n4. 增强极速版（Lite）云信令：点击「重连云端」同时唤醒离线信令句柄、启动同步云端网络配置、离线态定时刷新界面，并区分仅局域网模式与信令离线状态。
+  - [修复 · auth-net] 新增设备绑定会话持有证明（RFC 9449 DPoP）与服务端单调时钟偏差自动校准，防止本地会话凭据被跨机窃取重放，同时兼容系统时钟偏差、U 盘便携零残留模式与 Windows 预登录服务；新增端口映射内网安全作用域（lan_private_only），在完整放行回环与局域网/虚拟组网地址的同时阻断公网开放代理滥用。
+  - [修复 · ui] 修复点击人工紧急暂停后顶部出现多条「人工已接管并暂停 AI」重复横幅且点击「恢复 AI 操作」无法解除卡住的问题：全局暂停时不再为空闲已连接设备堆叠重复横幅，点击任意恢复按钮或全局开关均同步解除全局与单机暂停态并清理空闲状态项。
+  - [修复 · ui] 为全局 SelectTrigger 增加 min-w-0/max-w-full/overflow-hidden 与单行截断约束，避免超长选项文本撑破多列网格并遮挡相邻控件；将 PowerWebhookModal 触发策略与 HTTP 方法行改为自适应 minmax(0,1fr) + 8.5rem 列宽，补齐内部容器 min-w-0、弹出层对齐（position=popper）、关闭按钮及桌面/移动端响应式排版；为端口映射 .kr-pm-field 补充 min-width: 0 防溢出保护。
+  - [修复 · mobile-ui] 在 SettingsCenterView 中排除移动端误渲染 macOS 文件夹权限卡片，并将文件范围、剪贴板、语言行与动态网络配置头部改为 flex: 1 1 200px 与 flexWrap: wrap 以消除窄屏竖排挤压；在 workspace.css 与 PowerWebhookModal 中为应用顶栏、确认弹窗、端口映射弹窗及 Termux 扩展键栏统一接入 --kuku-safe-top/bottom/left/right 与弹窗工具栏按钮换行。
+  - [优化 · ui] 1. 移动端鼠标指针模式下支持长按鼠标滚轮旁的中键按钮连同右侧竖轴滚轮作为一个整体自由拖动移位（短按与静止长按保持原有中键点击/拖拽语义，拖动时双控件同步高亮并按横/竖屏独立持久化位置，防越界裁切）；\n2. 补全移动端控制抽屉与连接信息面板/复制详情中的动态传输加密状态展示，按实际协商链路区分完全加密（X25519 + ChaCha20-Poly1305）、弱加密与不加密。
+  - [优化 · qos] 深度优化动态平衡（Auto）画质与帧率闭环自适应算法、静止画面精修与多端硬件编码码控策略，修复固定清晰度档位在动态帧率下的码率与画质跳变问题，并在桌面端、移动端、极速版（Lite）与设置中心新增独立的「省流模式」开关。
+  - [优化 · remote-ui] 在设备管理「操作」菜单与首页右侧设备快捷操作区新增「端口映射」入口；点击后若目标设备在线且尚未连接，将自动静默建立无桌面隧道（含已保存直连书签）并直接打开该设备的端口映射管理面板，无需打开远程桌面窗口。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.010
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
