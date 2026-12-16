@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: mizorewww.course2md.CLI
+PackageVersion: 3.0.3
+PackageLocale: zh-CN
+ShortDescription: 命令行工具，把 YouTube、哔哩哔哩或本地的课程、会议录像转成带幻灯片截图的 Markdown 与 HTML 笔记。
+Description: |-
+  course2md 命令行工具在终端或脚本中完成与桌面应用相同的转换。它可以与桌面应用并排安装，两者共用哔哩哔哩、YouTube 和 ChatGPT 登录以及已下载的语音模型，各自保留自己的设置。
+  用法
+  course2md ./lecture.mp4 转换本地文件，course2md https://www.youtube.com/watch?v=… 转换 YouTube 或哔哩哔哩链接，course2md ./lecture.mp4 -o ./notes 指定笔记输出位置。首次运行会询问几项设置。
+  每个视频对应一条笔记，即输出目录下的 platform/ID/ 文件夹。重复转换同一视频会就地替换该笔记；若新的运行失败，原有笔记保持不变。
+  命令
+  - course2md doctor 检查工具、语音识别后端和设置。
+  - course2md models list 与 models prepare 查看或提前下载语音模型。
+  - course2md --login bilibili 或 youtube 登录，--logout 移除已保存的登录。
+  - course2md llm setup、llm status 与 llm disable 配置、查看或关闭 AI 校对。
+  - course2md summarize 为已有笔记添加 AI 摘要。
+  - course2md config init 与 config show 创建或显示配置文件。
+  语音识别可在 GPU、CPU 或 Intel Core Ultra NPU 上本地运行，也可通过兼容 OpenAI 的云端接口。视频自带字幕时直接采用。本工具需要 ffmpeg；处理在线链接还需要 yt-dlp，本地 gpu 或 cpu 识别需要 llama-server。
+Tags:
+- bilibili
+- markdown
+- youtube
+- 人工智能
+- 字幕转写
+- 笔记
+- 语音转文字
+- 课程笔记
+ReleaseNotes: |-
+  3.0.3 是 3.0.2 的修复版。
+  修复
+  - GPU/CPU 识别模型一直“下完 → 校验失败 → 删掉重下”：程序原先在代码里写死了 Qwen3-ASR GGUF 模型的大小和 SHA-256。模型发布方 ggml-org 在 2026-11-21 重新上传了这两个文件（更新了 chat template 和元数据，模型权重没变），Hugging Face、hf-mirror 和 ModelScope 随后都换成了新文件。从那以后，所有新下载都过不了校验，GPU/CPU 识别模型没法准备（#99，感谢 @xiaominglei001 报告）。现在程序不再内置这些值：下载前先向下载地址查询文件的大小、SHA-256 和版本，再按查到的值校验，上游重新发布时不会再全部失败。已经下载好的模型不受影响，也不用重新下载。
+  其他
+  - 导出的 HTML 笔记在浅色和深色模式下都更易读：正文栏收窄、标题层级更清楚，摘要标题去掉了图标（#98）。
+  - 笔记库加载更快：扫描结果会缓存，大量截图的笔记不再逐张重复解析路径；同时加强了导出与存储的可靠性（#96）。
+  - 界面组件库升级到 gpui-kit-material 0.6.0（#95、#97）。
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://github.com/mizorewww/course2md/wiki
+- DocumentLabel: CLI 指南
+  DocumentUrl: https://github.com/mizorewww/course2md/wiki/CLI-%E6%8C%87%E5%8D%97
+- DocumentLabel: 故障排查
+  DocumentUrl: https://github.com/mizorewww/course2md/wiki/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5
+ManifestType: locale
+ManifestVersion: 1.28.0
