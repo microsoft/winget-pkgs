@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: JustArchiNET.ArchiSteamFarm
+PackageVersion: 7.0.0.11
+PackageLocale: en-US
+Publisher: JustArchi.net
+PublisherUrl: https://justarchi.net/
+PublisherSupportUrl: https://github.com/JustArchiNET/ArchiSteamFarm/issues
+Author: https://github.com/JustArchiNET/ArchiSteamFarm/graphs/contributors
+PackageName: ArchiSteamFarm
+PackageUrl: https://github.com/JustArchiNET/ArchiSteamFarm
+License: Apache-2.0
+LicenseUrl: https://github.com/JustArchiNET/ArchiSteamFarm/blob/HEAD/LICENSE.txt
+ShortDescription: ASF is a C# application with primary purpose of farming Steam cards from multiple accounts simultaneously.
+Description: |-
+  ASF is a C# application with primary purpose of farming Steam cards from multiple accounts simultaneously.
+  Unlike Idle Master which works only for one account at given time, while requiring Steam client running in the background and launching additional processes imitating "game playing" status, ASF doesn't require any Steam client running in the background, doesn't launch any additional processes and is made to handle unlimited Steam accounts at once.
+  In addition to that, it's meant to be run on servers or other desktop-less machines, and features full cross-OS support, which makes it possible to launch on any operating system with .
+  NET Core runtime, such as Windows, Linux and macOS.
+  ASF is possible thanks to gigantic amount of work done in marvelous SteamKit2 library.
+Moniker: ASF
+Tags:
+- automation
+- c-sharp
+- cli
+- cli-app
+- crowdin
+- csharp
+- linux
+- steam
+- steam-account
+- steam-api
+- steam-cards
+- steam-client
+- steam-games
+- steam-network
+- steambot
+- steamkit2
+ReleaseNotes: "### Changelog\n\n#### :sparkles：**This release has took a tremendous amount of effort and time to become possible**, as can be seen from the amount of changes in the source code. If you appreciate the good work being done, we'd be very grateful for your **[support](https://github.com/JustArchiNET/ArchiSteamFarm#donate)**. Thank you in advance! :purple_heart: \n\nChanges since **[V6.3.11.7](https://github.com/JustArchi/ArchiSteamFarm/releases/tag/6.3.11.7)**:\n\n#### Breaking changes:\n• ASF has received a long overdue major cleanup of its internal APIs, which fixes several outstanding issues that we had until this point. This unfortunately causes all existing plugins to stop working, as they'll need to be adapted to new signatures - therefore, a decision to open a new V7.0 release family was made (@JustArchi).\n• ASF is now based on .NET 11. As usual, generic users will require .NET 11 upgrade, OS-specific users are covered by our built-in runtime. .NET 11 brings a lot of under-the-hood features, bugfixes and other improvements (@JustArchi #3617).\n• Users running ASF in our `systemd` service will need to `systemctl daemon-reload && systemctl restart ArchiSteamFarm@asf` after this update, since .NET 11 has a breaking change related to `~/.dotnet` folder creation (@JustArchi).\n• Likewise, users running docker are advised to rebuild their containers to ensure clean environment. If you're been using `--user` flag, consider switching to `ASF_UID` instead, or strictly ensure that your permissions are in fact correct, as .NET has some new hard requirements in this regard (@JustArchi).\n\nCore:\n• Adapted init scripts for `docker` and `systemd` to new .NET 11 requirements (@JustArchi).\n• Added support for fallback mechanism of resolving GitHub-based updates for ASF and plugins (@JustArchi #3634).\n• Improved `ItemsMatcher` active matching code, it should find slightly more matches on usual basis now (@JustArchi).\n• Fixed various task-related regressions introduced in V6.3.11.5, causing e.g. disconnect issues (@JustArchi).\n• Fixed `ASF_UID` in init scripts not being respected when given uid did not exist on target machine (@JustArchi).\n• Fixed ASF not returning plugin's `WebPath` in `GET /Api/Plugins` ASF API call (@JustArchi #3631).\n• Latest ASF-ui with new features, improvements and bugfixes (@MrBurrBurr).\n• Updated **[localization](https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Localization)** provided by our community (@JustArchi-ArchiBot).\n• Usual amount of other core improvements, optimizations and bugfixes (@JustArchi).\n\nChanges for plugins creators:\n• All async methods across ASF API have received a `CancellationToken` as last argument, with primary function being `OnLoaded()`, which causes all existing plugins to stop working. You'll need to update signatures of the implemented plugin functions, while majority of ASF API calls just need a recompilation, since the parameter is always the last and has a default value (@JustArchi, f806c5d6a4c57195fc1b6889bf664daa1855fa54).\n• Public enums that were part of the classes before have been extracted into standalone definitions, some have also changed enum name. Existing value names and semantics were left untouched, a slight refactor may be needed (@JustArchi, 84963b627f05118cb3574d7d9e5f16a3b9acc0d8).\n• `IBotCommand2` and `IBotTradeOffer2` were updated to original name. Just drop `2` from the name and you're good to go (@JustArchi, 84a7ca1bd5aa4970386d04708a7e30da2d1433cb).\n• Removed `.ToEnumerable()` helper, just use `[item]` instead (@JustArchi, 20c88d6eb37637aa3d34383fd9cc8ba3ba899bfb).\n• Functionalities previously marked obsolete have been removed (@JustArchi, fb157795e84e5e10fb26ecef6dc32700df08bfa7).\n• ASF is now based on .NET 11 - if you've closely followed our plugin template, all of the above changes should be **[minimal](https://github.com/JustArchiNET/ASF-PluginTemplate/commit/0e3a1ebb9f7ba12f47bae8971fdf668977cc0230)** (@JustArchi, 984926d83727f799d8f6558e45bedd65cc63777a).\n\n---\n\n### Development notice\n\nFor plugin developers specifically, once again we're highlighting a possibility of having multiple zip files in the release with appropriate name, which will tell ASFs which file to target. For example, keep your current version as `YourPlugin-V6.zip` for existing stable users, while already having `YourPlugin-V7.zip` for upcoming release. This way stable users will **not** update to V7 just yet, but if it becomes available, ASF V6 will automatically update your plugin to V7 just before updating itself to V7, offering completely smooth transition with no user action needed. More info can be found on the **[wiki](https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Plugins-development#igithubpluginupdates)**.\n\nIn case you stumble upon any problem or question while updating, remember we have a dedicated `#dev-plugins` channel on our Discord server where you can reach us with all matters that consider custom plugin development. We're happy to help!\n\n---\n\n### Support\n\nASF is available for free, this release was made possible thanks to the people that decided to support the project. If you're grateful for what we're doing, please consider a donation. Developing ASF requires massive amount of time and knowledge, especially when it comes to Steam (and its problems). Even $1 is highly appreciated and shows that you care. Thank you!\n\n[![GitHub sponsor](https://img.shields.io/badge/GitHub-sponsor-ea4aaa.svg?logo=github-sponsors)](https://github.com/sponsors/JustArchi) [![PayPal.me donate](https://img.shields.io/badge/PayPal.me-donate-00457c.svg?logo=paypal)](https://paypal.me/JustArchi) [![PayPal donate](https://img.shields.io/badge/PayPal-donate-00457c.svg?logo=paypal)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=HD2P2P3WGS5Y4) [![Revolut donate](https://img.shields.io/badge/Revolut-donate-0075eb.svg?logo=revolut)](https://pay.revolut.com/justarchi) [![Steam donate](https://img.shields.io/badge/Steam-donate-000000.svg?logo=steam)](https://steamcommunity.com/tradeoffer/new/?partner=46697991&token=0ix2Ruv_)\n\n[![BTC donate](https://img.shields.io/badge/BTC-donate-f7931a.svg?logo=bitcoin)](https://www.blockchain.com/explorer/addresses/btc/3HwcgZbtoF5vSxJkNUvThVSJipKi7r5EqU) [![ETH donate](https://img.shields.io/badge/ETH-donate-3c3c3d.svg?logo=ethereum)](https://www.blockchain.com/explorer/addresses/eth/0xA1F7Ba62C5a3A8b93Fe6656936192432F328a366) [![LTC donate](https://img.shields.io/badge/LTC-donate-a6a9aa.svg?logo=litecoin)](https://live.blockcypher.com/ltc/address/MJCeBEZUsNgDhRhqbLFfPiDcf7CSrdvmZ3) [![USDC donate](https://img.shields.io/badge/USDC-donate-2775ca.svg?logo=cashapp)](https://etherscan.io/address/0xCf42D9F53F974CBd7c304eF0243CAe8e029885A8)"
+ReleaseNotesUrl: https://github.com/JustArchiNET/ArchiSteamFarm/releases/tag/7.0.0.11
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

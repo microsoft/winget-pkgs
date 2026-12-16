@@ -1,0 +1,80 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Niko1221.Strata
+PackageVersion: 0.2.31
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/Niko1221
+PublisherSupportUrl: https://github.com/Niko1221/Strata/issues
+PrivacyUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/SAFETY.md
+Author: Niko1221
+PackageName: Strata
+PackageUrl: https://github.com/Niko1221/Strata
+License: MIT
+LicenseUrl: https://github.com/Niko1221/Strata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors
+ShortDescription: Runs AI models on your own computer for chat, coding and image work.
+Description: |-
+  Strata runs powerful AI models on your own computer. Chat, code and work with images locally, with an OpenAI and Anthropic compatible API served on localhost. No account is needed.
+
+  The installer carries the app, the App Host, Node and Strata Control. On first start the app shows the inference engine for your graphics card with its size and one Download button, and then fetches the model you choose.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  Strata 0.2.31
+  App 0.2.31 and Control 0.1.80 for Windows, Linux and the Mac. This release fixes the v3 update of 0.2.30 and brings the Mac up to date: the Mac gets the app, the Terminal and the Qwen4 engine 0.1.79 for the first time since 0.2.29. The Qwen4 engines for NVIDIA, AMD and Intel stay at 0.1.79. Strata updates itself: press Update in the app or run strata update.
+  What's new
+  - The v3 update works from a 0.2.29 install. On NVIDIA PCs that came from 0.2.29, Update to v3 stopped with "could not be prepared for the new file" and v2 kept running (#9572). The update now finds the tokenizer files where 0.2.29 put them, and if a file is really missing, the message names it. Tested by updating real 0.2.29 installs on Windows and Linux (NVIDIA), Intel Arc and the Mac.
+  - Update brings the newer Qwen4 engine first. If you use the app, you could keep the old Qwen4 engine after updating the app, so v3 ran on the slower route. Update to v3 now installs the newer Qwen4 engine first, then downloads v3. The size shown includes the engine. If the engine can't be downloaded, the update doesn't start and v2 keeps working on the old engine.
+  - Load model just loads. In 0.2.30, Load model on an installed Qwen4 tier ran setup again every time, and could download a newer engine without saying so. Now Load model starts the model as it is installed. In our tests, a clean 0.2.29 install updated to 0.2.31 was ready in 48 s (Windows) and 27 s (Linux), with nothing downloaded, even though a newer engine was on offer. Changing the context, the K/V cache, the draft layer or Loop still prepares the model first.
+  - Faster engine downloads. Engine packages of 256 MB and more (every NVIDIA package and the AMD RX 9070 ones) now download over 16 connections, like the model files. Measured: 0.76 GB in about 12 s on Windows and 0.74 GB in about 4 s on a Linux box, where they used to come over a single connection. If a download stops, it resumes from where it stopped.
+  - ModelScope as a download source for Qwen4-35B-A3B. The .strata files (v2 and v3 tiers, PLE tables, draft layer, Vision, Loop, tokenizer) can now come from ModelScope (www.modelscope.cn and www.modelscope.ai) as well as Hugging Face. The files are byte-for-byte the same, and every file is checked against the same SHA-256 whichever site it comes from. Choose in Settings → General → Download source: Automatic (the faster source) (the default), Hugging Face or ModelScope. Automatic measures the three hosts for a few seconds when a download starts. It keeps Hugging Face unless another host is at least 1.25 times faster, and it switches host if a download slows to a crawl. Measured from five places: Hugging Face was the fastest almost everywhere; on a box in mainland China, www.modelscope.cn gave 110 MB/s against Hugging Face's 18 MB/s. From a repository clone: setup.py --set-source auto|huggingface|modelscope saves the setting, and --source or STRATA_SOURCE sets it for one run.
+  - New Qwen4 builds (community-made GGUFs, prepared for the engine at install, from app 0.2.31):
+    - UD-Q4_K_M: Unsloth's UD-Q4_K_M, a little smaller than UD-Q4_K_XL.
+    - GSQ-RCO-IQ3_XXS-abliterated (15.54 GB) and GSQ-RCO-IQ2_S-abliterated (13.39 GB): SC117's abliterated versions of ISTA-DASLab's GSQ-RCO IQ3_XXS and IQ2_S, with fewer refusals.
+    - UkisAI-GSQ-RCO-IQ2_S, -Q2_K_XL, -IQ3_XXS and -IQ3_S: UkisAI's Swift fine-tune as GSQ-RCO GGUFs, from 16 GB cards (IQ2_S) up to 24 GB (IQ3_S). The build ids start with UkisAI- because swift- is already the tag of the Flash-Next Swift family.
+  - Pictures:
+    - Qwen4 on strata-q4-lite now tells the web chat, the API (/v1/models) and the OpenCode setup from Connect that it reads pictures (#9522, #9378).
+    - A picture sent while another request is running waits for a free slot instead of failing with HTTP 400.
+    - Running setup again keeps a GGUF build's picture budget and GPU picture reader (#9359), and a .strata tier's picture budget, also through the v3 update. Before, they went back to the defaults, and small digits in pictures could be misread.
+    - If Read pictures is ticked but the installed model has no picture reader, Load model sets it up once, then pictures work.
+  - Linux with an Intel Arc card, Terminal: the Pictures screen now offers pictures for Qwen4 (the known issue of 0.2.30).
+  - Local files:
+    - A local Compact-v3.strata from a folder is used as it is, instead of asking for the v2 download (#9588).
+    - Changing the context or K/V of a local Qwen4 GGUF build prepares the local files again instead of starting a 38 GB download (#9511).
+  - Draft layer:
+    - A custom Qwen4 GGUF keeps its MTP draft layer (decode was about 2 times slower without it, #8937).
+    - A first install with DRAFTING=mtp builds the draft layer (#9402).
+  - Engine updates in Settings. Settings now offers updates for the installed model engines, and Update engine reports them (#9559).
+  Fixes from the community, with thanks
+  - Federico Marras: the v3 update finds the 0.2.29 tokenizer files (#9575); a local Compact-v3.strata is used as it is (#9590); the OpenCode setup says the model reads pictures (#9384); a setup re-run keeps a GGUF's picture budget and GPU reader (#9362); a context change on a local GGUF build needs no download (#9524); Settings offers the model engines' updates (#9565).
+  - david_zh: Qwen4 on strata-q4-lite reports that it reads pictures (#8952).
+  - nopeee535: a picture request waits for a slot instead of failing with HTTP 400 (#9353).
+  - mschoi0411: a custom Qwen4 GGUF keeps its MTP draft layer (#9376).
+  - Gary Neitzke: DRAFTING=mtp builds the draft layer at a first install (#9407).
+  - depthark: Unsloth's UD-Q4_K_M as a Qwen4 build (#9246).
+  - ivan: SC117's abliterated GSQ-RCO builds (#9579).
+  - Reginald Steward: UkisAI's Swift GSQ-RCO builds (#9455).
+  Known issues
+  - First Load after the v3 update, with pictures: on NVIDIA PCs where v3 moves to the main route, the v3 update leaves the picture reader out of the model's settings. The first Load model afterwards sets it up again, which took 33 to 64 s in our tests, with nothing downloaded; after that, Load model just loads. The next update keeps the picture reader in the update itself.
+  - Smaller packages: packages under 256 MB still download over one connection: the Control packages (60 to 100 MB) and the other AMD and Intel engine packages (68 to 252 MB).
+  - v3 on a card that does not hold it: v3 on strata-q4-lite (forced with STRATA_QWEN4_ON_MAIN=0) is 2.5 to 3 times slower than v2 when the experts do not fit the card. The default avoids that on NVIDIA, and on Intel with pictures off; on AMD you choose.
+  - Very short context: Compact v3 on the main route decodes about 18% slower than v2 at a context of about 100 tokens (RTX 5070); it is faster from 1K up.
+  - Intel Windows: the Windows Intel package is built for the Arc Pro B70 / B65 only (no fallback for other Arc cards); other cards keep the previous engine.
+  - AMD and pictures: pictures stay off for Qwen4 on AMD cards.
+  - Mac-format packs on NVIDIA: a pack made for the Mac is refused on NVIDIA with a message that names the repack; the Control never builds one for NVIDIA.
+  - Draft layer download: the first load of a build can download the draft layer once; the progress panel can stay on "Saving the model's settings 100%" while it does.
+ReleaseNotesUrl: https://github.com/Niko1221/Strata/releases/tag/v0.2.31
+Documentations:
+- DocumentLabel: Installation guide
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: Supported models
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/MODELS.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/TROUBLESHOOTING.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
