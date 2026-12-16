@@ -1,0 +1,52 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: juejijianghuaa.CoDock
+PackageVersion: 0.6.15
+PackageLocale: zh-CN
+Publisher: CoDock
+PublisherUrl: https://github.com/juejijianghuaa
+PublisherSupportUrl: https://github.com/juejijianghuaa/CoDock-Release/issues
+PackageName: CoDock
+PackageUrl: https://codock.pages.dev/
+License: MIT
+LicenseUrl: https://github.com/juejijianghuaa/CoDock-Release/blob/HEAD/LICENSE
+ShortDescription: 本地 Coding Agent 桌面工作台与终端集成中心。
+Description: |-
+  CoDock 是一个面向专业开发者的本地 Coding Agent 桌面工作台与终端控制台：
+  - 多 Agent 并行执行：支持在一个窗口内多 Tab 运行 Claude Code、Codex、Gemini CLI、Antigravity、Grok Build、Pi、Opencode 等，告别杂乱的独立黑窗口。
+  - 全历史与用量看板：本地直接解析各 Agent 的原生日志与 SQLite/JSONL 数据，聚合按项目、模型、日期的 Token 用量与成本统计。
+  - 专为 Coding 打造的终端增强：基于 xterm.js 与原生 ConPTY 封装，支持滚轮穿透、图片快速粘贴、拖拽文件注入绝对路径、全局快捷键呼出。
+  - Markdown Composer 独立浮窗：专为长提示词编写设计的全功能 Markdown 输入层，支持模板复用、提示词优化与一键投递。
+  - 手机/平板与局域网协同：自适应移动端 Web 交互、配对令牌安全门禁与受控只读/可写会话分享。
+Tags:
+- claude-code
+- codex
+- gemini-cli
+- 人工智能
+- 终端
+ReleaseNotes: |-
+  v0.6.15 (2026-12-03)
+  这一版让「有没有新版本」「Agent 是不是还在跑」都变成看得见的信号，历史树与 Tab 栏也随之重做；顺带修掉了几个认错会话、把终端冻住的问题。
+  新功能
+  - 关于页可以检查新版本：启动 15 秒后后台查一次发布页，只有真的出了新版本才提示，不下载也不安装。侧栏齿轮与「关于」页签上出蓝点（与 Tab 未读点无关，不计入 Dock 徽标），可以跳过某一版，也可以关掉自动检查后手动查；npm 装的 Server 版给的是升级命令。只有主机本机能写，已配对设备、手机端与分享页只看得到结果。
+  - Codex 的回合状态可以走 hook：「任务状态实时通知」从一个总开关改成按 Agent 各一个，新增 Codex。默认关——Codex 要用户在 /hooks 里审阅并信任后才执行，条目写进去不该先替用户招来提示；信任与否 CoDock 不知道，所以在此之前照旧按输出静默判断，收到第一条 hook 才切过去。
+  - 历史树可以直接定位当前会话：标题行加定位按钮，展开通往当前 Tab 的项目组（含 worktree 父组与归档面板）并滚到中间闪一下，不收起别的组、不切 Tab；被搜索或筛选挡住时给「清除并定位」。
+  - 历史树的「全部收起」与组头标记：标题行可把所有组连归档面板一起收起；项目组收起时，组头左缘用与会话行同一种竖条标出里面的当前会话 / 已开会话（系统终端与未认领 ID 的新会话按 cwd 归到所在组）。
+  - 筛选面板改版：状态改成两列开关（已打开 / 已分享），开了的用选中态；「只看已打开」只留开着 Tab 的会话并全部展开。面板底部加「按最近活跃重新排序」，只重排左侧树、不刷新页面、不动终端，已是最新时不可点。
+  - Tab 过多时横向滚动：压到 112px 不再继续变窄，隐藏原生滚动条、悬停显示底部细条、竖向滚轮转横向，放不下的一端渐隐，激活 Tab 自动滚进可见区。激活横杠在切换时从旧 Tab 拉伸过去（约 220ms）。右侧按钮独立成一组，新增「全部任务」下拉，只列本窗格的 Tab，被滚出视野的 Tab 有未读时按钮亮点。
+  - 视频背景可选清晰度：视频比屏幕大、或高于 1080p 时，设置 → 外观多一行「视频清晰度」。选低档会在页内转换成较低分辨率（不依赖外部工具），原片始终保留，转换失败照样播原片；4K 视频配 1080p 屏实测 GPU 内存从约 292 MB 降到约 110 MB。
+  - 新版程序接到旧实例时说明一下：升级后旧实例还在跑（托盘常驻、开机后台运行、npm 全局安装后没重启）时，新程序会提示正在运行的是哪个、你打开的是哪个，之后照旧接到旧实例上，不自动接管。
+  - 刷新页面前先存编辑器草稿：点顶部「刷新页面」会先让内嵌编辑器立刻存一遍（最多等 3 秒），都存上了直接刷新，存不下来的才问，取消则不刷新、草稿保留。
+  调整
+  - Claude 新会话由 hook 自报 ID：不再只靠「记录目录里多出来的那个」猜。同一目录同时起两个会话、或在 CoDock 之外跑同目录 CLI 时不再认错会话；hook 关着或失效时行为与以前完全一样。
+  - 删除会话改用各 CLI 自己的命令：Codex 走 codex delete --force，Antigravity 走 agy conversations clean --yes，已删会话留下的陈旧记录一并过滤。
+  - 翻译 key 加了类型约束：key 写错现在会在编译期报错；顺带修好交付失败且拿不到错误信息时，界面直接露出一串 key 的问题。
+  修复
+  - 一个不读的客户端不再冻住整个终端：写客户端带超时（实时帧 10 秒、回放快照 30 秒），写不动就断开让对端重连。手机息屏、浏览器挂起的页面、停在断点上的调试器都会留下这种「连着但不读」的连接，以前会让 CLI 卡在自己的 stdout 上，同会话所有窗口一起停止输出。
+  - Claude /clear 后 Tab 与分享链接跟到新会话：以前一直绑着旧 UUID，重启恢复与 hook 路由都落在旧会话上，分享链接打开的是 clear 前的对话。
+  - 认领会话 ID 前建的分享链接补上 UUID：会话列表的分享标记不再永远不显示，链接也能落盘、重启后还在，关 Tab 时不再被当成系统终端的链接撤销。
+  - 液态玻璃风格下点页签不再多出一条横线：抬起时的放大副本被算进滚动宽度，自绘滚动条误判为可滚动。
+ReleaseNotesUrl: https://github.com/juejijianghuaa/CoDock-Release/releases/tag/v0.6.15
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
