@@ -1,0 +1,90 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gkurt.agent-hardware
+PackageVersion: 0.6.0
+PackageLocale: en-US
+Publisher: gkurt
+PublisherUrl: https://gkurt.com
+PublisherSupportUrl: https://github.com/gkurt/agent-hardware/issues
+Author: Gokhan Kurt
+PackageName: agent-hardware
+PackageUrl: https://gkurt.com/agent-hardware
+License: MIT
+LicenseUrl: https://github.com/gkurt/agent-hardware/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Gokhan Kurt
+ShortDescription: Command line that plugs virtual keyboards, mice, gamepads, cameras and other devices an OS treats as real hardware.
+Description: |-
+  agent-hardware plugs emulated keyboards, mice, gamepads, touchscreens, pens, webcams, microphones, speakers, headsets, USB sticks, serial ports, security keys, GPS receivers, motion and light sensors, batteries, smart card readers, printers, scanners, MIDI keyboards and monitors into a computer, or into a virtual machine. The operating system enumerates them and binds its own drivers, so applications cannot tell them apart from physical hardware. An agent drives each device from the command line with one JSON envelope per command, and the program contains no model of its own: the loop lives in your agent.
+
+  - Devices: plug, unplug, list, get and configure; press, hold, release, type, move, click, scroll, stick, trigger, tap, swipe, pinch, touch and pen; feed, record and screenshot; files, send, read, expect, signal, jobs, printer, load, scans and scanner; midi and play; approve, card, position, sensor and battery; monitor and display backends.
+  - Sessions: each session runs a daemon that keeps its devices plugged between commands until unplug or stop, and --session keeps separate sets apart.
+  - Backends: on Windows the keyboards and mice run over usb or SendInput, gamepads, touchscreens and pens over usb, webcams over usb, Media Foundation or DirectShow, audio over usb or a virtual cable, serial ports over usb or com0com, and displays over an indirect display driver. plug falls back to a lighter backend when the faithful one is unavailable and warns what applications will see differently; status reports the fix for every backend that does not work yet.
+  - Virtual machines: vm start boots a QEMU guest and --vm plugs any device into it, so a guest sees the same hardware.
+  - Scripting and observation: every command prints one JSON envelope, timeline shows what the operating system did to each device and when, and batch and wait drive longer sequences.
+  - Agent integration: agent-hardware mcp serves every command as an MCP tool over stdio, and agent-hardware skills get prints the agent guide that matches the installed binary.
+
+  A one-time elevated agent-hardware setup is needed only for the most faithful backends; --print shows what it would do. Windows 11 x64 and arm64 are supported.
+Tags:
+- automation
+- gamepad
+- hid
+- keyboard
+- mcp
+- model-context-protocol
+- mouse
+- testing
+- usb
+- virtual-devices
+- webcam
+ReleaseNotes: |-
+  The Xbox Series and Elite 2 gamepads work on Windows
+  plug gamepad --model xbox-series and --model xbox-elite2 now work on Windows, on the computer and in a guest. Windows' own Xbox controller driver starts them, and games and browsers see them as XInput controllers, with rumble. The pads now speak the whole start of the protocol, and list the interface with which a controller for a PC opts out of Xbox authentication, as Microsoft's specification says. Windows' gamepad APIs do not show the Series' share button or the Elite 2's paddles; Linux does.
+  BLE peripherals
+  plug ble puts a BLE peripheral in range of one of the session's Bluetooth adapters, and the host's scans find it with its name, services, appearance, manufacturer data and signal strength. --gatt gives its services: a preset (heart-rate, battery, thermometer, uart) or a JSON file. With no adapter plugged, it fails with the new NO_ADAPTER error. Unplugging an adapter unplugs its peripherals too. A host connects to a peripheral, discovers its services, reads and writes its characteristics, long values included, and subscribes to them, and get shows what it did. ble <id> changes a peripheral while a host uses it: set and notify a characteristic's value, fail its reads and writes with an ATT error, advertise on|off, rssi, range out|in and disconnect. A characteristic whose UUID is in several services is named <service>/<uuid>. A host pairs with a peripheral and bonds, by LE Secure Connections or legacy pairing (--legacy), and --io decides how: Just Works, a passkey the peripheral shows, a passkey the agent types with ble <id> passkey, or a number the agent confirms with ble <id> confirm. observed.pairing says what a pairing waits for. A characteristic can ask for an encrypted or authenticated link with security in the GATT file, and the host is refused until it pairs. ble <id> pair asks the host to pair, and forget drops the bond.
+  Bluetooth earbuds
+  plug headset --via bluetooth is a pair of wireless earbuds in range of a Bluetooth adapter: a Bluetooth Classic A2DP sink with AVRCP and a hands-free unit. A host pairs with them and plays to them as to any Bluetooth headphones, and record gets what it plays, decoded from SBC at 44.1 or 48 kHz. press sends play, pause and volume buttons over AVRCP, and with absolute volume the earbuds keep the volume the host sets and tell the host when their own buttons change it.
+  Calls go over the Hands-Free Profile: in a call, record gets the call's audio and the microphone hears what feed gives it, and press hs1 hook answers and hangs up. With --battery, the host shows the earbuds' charge, and battery hs1 changes it. With --ear-detection, the earbuds know whether each is in an ear, out of it or in the case, and the new wear command moves them. They tell the host by AirPods' protocol, so software that reads AirPods' ear detection sees it, and they tell it their name. The USB Bluetooth adapter now carries voice (SCO) on its isochronous endpoints.
+  A Bluetooth adapter
+  plug bluetooth plugs a USB Bluetooth adapter that the OS's own Bluetooth stack drives: BlueZ through btusb on Linux, BthUSB on Windows. It is a Bluetooth 4.2 dual-mode controller, and get shows what the host set it to. Windows 11 and BlueZ both take it. On Windows it is refused while the computer has a radio of its own, since Windows uses one at a time. It works in QEMU guests too (--vm): an event that ends on a full USB packet is followed by a zero-length one, which QEMU's USB redirection waits for.
+  DualSense Edge, Switch 2 Pro and Steam Controller
+  plug gamepad --model takes three more controllers. dualsense-edge is a DualSense with function buttons (fn1, fn2) and two paddles. switch2-pro has the C button and the GL and GR paddles. steam-controller is Valve's 2026 controller, with four paddles, a quick access button and two trackpads: finger 0 of touch is on the left one and finger 1 on the right. All three have motion sensors, rumble and a battery that battery sets.
+  Games that use SDL 3 read all three (the Switch 2 Pro where SDL can use libusb), and so do Linux's own drivers. The Steam Controller needs Linux 7.3 for that and the Switch 2 Pro Linux 7.4. Windows has no driver of its own for the last two, so a browser there does not read them.
+  setup installs the display driver on a new Windows
+  setup could not trust the display driver's test certificate on a Windows that had never trusted a publisher before, so installing the driver failed with "Access is denied". It now adds the certificate in a way that works there.
+  A Windows guest says which devices it cannot use
+  plug display with --vm now carries a warning when the guest was started with --os windows, as it does on a Windows computer, because Windows has no driver for the display.
+  Xbox Series and Elite 2 pads on macOS
+  plug gamepad --via iohid --model xbox-series and --model xbox-elite2 work on macOS, from an entitled AgentHardware.app. A wired Xbox pad is not a HID device, so each is what the real one is over Bluetooth: the Series pad 045e:0b13 and the Elite 2 045e:0b05, with the real pads' report descriptors, and get shows the protocol xbox-bluetooth-hid. The GameController framework takes each for the real controller. On macOS 27.2 a GameController app read every button, both sticks and triggers, the Series' share button and the Elite's paddles, and rumbled both grips and both triggers, which get shows. Chrome gives the pads the standard mapping. The Xbox button opens the Games app, as a real one's does, and apps do not see it. --model xbox360 is still refused there, since that pad was never HID.
+  Bluetooth serial ports
+  plug serial --via bluetooth is a Bluetooth Classic device with the Serial Port Profile, in range of a Bluetooth adapter, as an HC-05 module is. A host finds it by inquiry, pairs by Secure Simple Pairing (Just Works, numeric comparison or passkey entry, as --io chooses), finds its service through SDP and opens RFCOMM channel 1. send, read, expect and signal then work as on any serial port, and ble <id> changes what the host hears of it, as it does for a BLE peripheral.
+  macOS releases leave out the backends that wait on Apple
+  iohid and dext need entitlements Apple grants only to development builds, so a release could never use them. A release now leaves them out: status does not list them, plug does not mention them, and install and setup --print no longer list the Ethernet driver. On a release, plug touchscreen and the other HID kinds say macOS has no backend for them, as it has none. A development build of AgentHardware.app has both, and the guide's new development-builds reference (agent-hardware skills get development-builds) covers them. There, plug gamepad --model dualsense with no --via now goes to iohid, rather than asking for a usb backend.
+  Browsers on Windows see an Xbox 360 gamepad plugged after a HID gamepad
+  On Windows 11, browsers did not see a gamepad plugged with --model xbox360 (or --xinput) if a plain plug gamepad had come before it. Both gamepads had the same USB id. The Xbox 360 controller now has its own, 1209:0017. If your app or test looks for the old id, 1209:0003, pass --product-id 0003.
+  A busy computer no longer makes a USB device stop answering
+  plug, get and unplug could hang for minutes when the OS was slow. The daemon asked the OS about a device, such as a USB stick's drive letter, on the same thread that had to answer the OS for that device, so each waited for the other. Devices now answer on threads of their own.
+  Unplugging a smart card reader no longer blocks other devices on Windows
+  With --via usb on Windows, unplugging a smart card reader while Windows was still reading its card kept every other USB device from working for a minute: plug failed with "Windows did not configure the device". unplug now takes the card out first and waits until Windows has finished with it, which takes about a quarter of a second.
+  A blue screen in usbip-win2 is avoided
+  usbip-win2 0.9.8.1 has a bug that can crash Windows (PFN_LIST_CORRUPT) while any device plugged with --via usb sends data. agent-hardware now attaches devices in usbip-win2's low-latency mode, which does not have the bug.
+  A USB stick has its drive letter once plug returns
+  On Windows, plug storage --via usb sometimes returned a moment before the disk had its drive letter, so os.disks was empty. It now waits for the letter, for up to three seconds.
+  Bluetooth keyboards and mice
+  plug keyboard --via bluetooth and plug mouse --via bluetooth are BLE keyboards and mice in range of a Bluetooth adapter, with the HID service (HID over GATT), a Battery service and a PnP ID. A host pairs with them as with any Bluetooth keyboard, and type, press, move, click and scroll send the USB device's reports to it. Until a host is connected and subscribed, input fails with the new NOT_CONNECTED error. A keyboard's observed.leds is what the host wrote to its output report. A GATT file's characteristics can have descriptors of their own, and where one service has several characteristics of one UUID, the second is named <service>/<uuid>#2.
+  stop waits until everything is unplugged
+  stop returned while the daemon was still unplugging devices and powering off VMs. A command sent right after it could reach that daemon and fail with DAEMON_UNAVAILABLE. It now returns once the daemon is done, so the next command starts a new one.
+  Windows guests
+  vm start --os windows gives a guest hardware that Windows has drivers for: a SATA disk, an Intel network card, and a serial port for the guest agent. With --cdrom and an empty image, its seed disk installs Windows unattended, and --guest-agent adds the QEMU guest agent's installer, which vm wait and vm exec need. The install wipes the image and accepts Windows' licence.
+  vm exec takes any characters in a Windows guest
+  vm exec failed in a Windows guest when an argument had a character outside ASCII, because the guest agent's serial port there carries only seven bits of each byte.
+ReleaseNotesUrl: https://github.com/gkurt/agent-hardware/releases/tag/v0.6.0
+Documentations:
+- DocumentLabel: API and backends
+  DocumentUrl: https://github.com/gkurt/agent-hardware/blob/HEAD/API.md
+- DocumentLabel: Agent guide
+  DocumentUrl: https://github.com/gkurt/agent-hardware/blob/HEAD/skills/agent-hardware/SKILL.md
+- DocumentLabel: Design
+  DocumentUrl: https://github.com/gkurt/agent-hardware/blob/HEAD/docs/DESIGN.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
