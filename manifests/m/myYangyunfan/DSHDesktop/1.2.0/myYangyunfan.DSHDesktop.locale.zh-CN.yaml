@@ -1,0 +1,107 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: myYangyunfan.DSHDesktop
+PackageVersion: 1.2.0
+PackageLocale: zh-CN
+Publisher: deepseek
+PublisherUrl: https://github.com/myYangyunfan
+PublisherSupportUrl: https://github.com/myYangyunfan/dsh_desktop/issues
+PrivacyUrl: https://github.com/myYangyunfan/dsh_desktop/blob/HEAD/PRIVACY.md
+PackageName: DSH Desktop
+PackageUrl: https://github.com/myYangyunfan/dsh_desktop
+License: MIT
+LicenseUrl: https://github.com/myYangyunfan/dsh_desktop/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 DSH Desktop contributors
+ShortDescription: 把 DeepSeek Harness (dsh) CLI 与内置 Node.js 运行时打包在一起的桌面客户端。
+Description: |-
+  DSH Desktop 把 DeepSeek Harness (dsh) CLI、完整 Node.js 运行时与全部官方插件打包为开箱即用的桌面客户端。双击即可在原生窗口中启动 dsh web，无需安装 Node.js；关闭窗口后服务在系统托盘中继续运行。提供会话管理、桌面宠物、余额小组件、插件守护与带 sha256 校验的自动更新。
+
+  ✨ 特性
+  开箱即用
+  - 零依赖 — 内置独立 Node 运行时与 npm CLI，目标机器无需安装任何环境
+  - 完整 dsh — 打包 @deepseek-ai/dsh 及全部官方插件，离线可用
+  - 一键启动 — 双击即启 dsh web，优先复用上次端口，就绪后载入原生窗口
+  - 双形态 — 便携版（免安装、可放 U 盘）+ 安装版（桌面/开始菜单快捷方式）
+  体验增强
+  - 深色玻璃无边框窗口 — 自绘标题栏、Win11 圆角，关闭默认隐藏到系统托盘
+  - 桌面宠物 — 随行小鲸鱼常驻桌面，陪伴工作（设置 → 插件可一键开关）
+  - 侧边会话浮窗 — 随时唤起独立会话窗口，与主会话互不干扰
+  - 会话管理 — 归档 / 恢复 / 删除对话，历史不再堆积
+  - 余额小部件 — 对话底部实时显示「本轮费用 · 余额」，支持 OpenCode Go 订阅额度，点击直达充值
+  - 完成通知 — 任务跑完弹系统通知，一分钟内回到主窗口自动跳到对应会话（Windows 通知无点击回调，聚焦即跳转）
+  工程韧性
+  - 守护瀑布 — 内核 boot 链逐级自愈：坏插件自动修复、坏配置自动重建、内核崩溃环原地重启，任何不兼容形态都不退出（v0.5.0 Tauri 架构核心特性）
+  - 崩溃自愈 — 渲染层假死心跳检测自动重载；内核由 supervisor 探活 + 指数退避拉起
+  - 历史兼容 — 自动修补会话事件词汇表，第三方插件写入的事件不破坏会话历史
+  - 自动更新 — 右上角 ⋯ 菜单一键检查并安装客户端更新（双源 GitHub/Gitee Releases 自动切换，sha256 校验 fail-closed，离线静默）；升级安装自动装回旧位置，零配置丢失；内核随客户端整体分发（无独立更新链）
+  - 快捷方式自愈 — 桌面与开始菜单快捷方式缺失即自动补建
+Tags:
+- deepseek
+- deepseek-harness
+- dsh
+- 大模型
+- 大语言模型
+- 智能体
+- 自主智能
+ReleaseNotes: |-
+  DSH Pack 1.2.0（内核 0.3.0-rc.2 + 内置件随代升级）
+  本版是正式版：进入 GitHub 的 releases/latest，客户端右上角 ⋯ 菜单的在线更新检查轮询的正是
+  latest，所以存量用户会收到推送。随包内核 0.2.2-rc.5 → 0.3.0-rc.2，内置件同步到支持 0.3.0 的
+  作者最新版；在册伴插件仍是 33 条。
+  🎯 本版重点
+  1. 随包内核 0.2.2-rc.5 → 0.3.0-rc.2：离线内核闭包、kernel-pin.json、package.json/
+     package-lock.json、pristine 闭包全部换代；补丁注册表退役 plugin-inventory-tab-merge
+     （目标包 dsh-client-ui-settings-plugin-inventory 已在 0.3.0 删除），净数 60 → 59；
+     patch-surface.snapshot.json 重新取快照为 121 个被干预文件 / 87 个标记家族。
+  2.  0.3.0 契约适配（重点：插件中心重构）：0.3.0 把设置里的插件页重构为独立
+     plugin-manager 面板，删除了 dsh-client-ui-settings-plugins /
+     dsh-client-ui-settings-plugin-inventory 与旧槽 settings.plugins.tab；新增
+     plugins.tab / plugins.bundle.config / plugins.row.config 等槽。
+     - 自研 dsh-builtin-manager 从 settings.plugins.tab 迁到 plugins.tab（仍是「内置插件」页，id 仍为 builtin）。
+     - dsh-prompt-optimizer 更新到上游 0.7.1，设置卡改挂 plugins.bundle.config；旧
+       settings.plugins.tab / settings.plugin.item 只保留 legacy.inject 守卫回退。
+     - 其余 0.3.0 变化（PTC 工具执行器迁 dsh-tool-registry-ptc、dsh-llm 移除
+       assertUsableApiKey、dsh-llm-pi-ai 的 apply 会构造 cordis Service、会话持久化新
+       readListedHeader 形态 / 新导出、loader isolation 失败形态等）均在补丁、自研件与测试
+       夹具中逐项适配。
+  3. 内置件同步到作者最新版（兼容 0.3.0-rc.2）：
+
+     | 插件（loader id） | 上一版  | 本版    | 说明                                                                                |
+     | ----------------- | ------- | ------- | ----------------------------------------------------------------------------------- |
+     | dsh-pocket        | 2.13.2  | 2.13.3  | 重放本仓 :has(textarea, [data-composer-input]) 并代锚                               |
+     | web-search-free   | 0.9.82  | 1.3.0   | 重放 lib/cache.js 的 DSH_HOME 缓存落点 fork                                         |
+     | shop              | 0.9.4   | 0.9.6   | —                                                                                   |
+     | mcp-manager-ui    | 1.14.0  | 2.0.2   | 适配 0.3.0（宿主管辖 MCP 只读并列、让位检测改读 loaderEntryActive）                 |
+     | dsh-context       | 0.87.0  | 0.95.3  | —                                                                                   |
+     | ds-harness-remote | 0.6.7   | 0.6.11  | 内层 schemastery 升 3.20.0-alpha.3；client inject 改挂 dsh-client-ui-plugin-manager |
+     | bili-native       | 0.1.213 | 0.1.219 | 仍随包默认关闭（bili-native）；bili-compaction-gate 保持启用                        |
+     | prompt-optimizer  | 3.0.0   | 3.1.0   | vendored 上游 Y1X1n/dsh-prompt-optimizer 0.6.1 → 0.7.1（0.7.0/0.7.1 JS 同字节）     |
+
+     - better-sidebar 维持 0.24.2 本地重建件（策略排除，见 inventory §4.4）：上游 0.35.1
+       是整包骨架重建（502 个源文件，替换掉我们的常驻左栏与六个自研子系统），按既有决定不
+       整包覆盖；本轮只把 14 条 peer 放宽到 ^0.2.0-rc.1 || ^0.3.0-rc.1 以通过 0.3.0 兼容判定，
+       五套 unit-better-sidebar-* 回归全绿。
+     - dsh-notify 0.4.5 上游尚无 0.3.0 更新；本仓把 engines.dsh 与 peer 放宽为
+       ^0.2.1-rc.2 || ^0.3.0-rc.1，不改行为字节。
+  4. 附记：bili-native 0.1.219 的 dist/ 改为共享 chunks 结构，随包保留整棵 dist
+     并继续摘掉 mysql2/zod 与其它 harness 适配器；bundle patch 新增 command-compact disabled，
+     其余四条 preset inject / auto:false / retryPolicy 行为面不变。
+  🔧 兼容与自愈
+  - 0.3.0-rc.2 的 dsh-llm-pi-ai apply 会 new PiAiProviderRegistry（cordis Service），
+    scripts/lib/pi-ai-settings-heal.js 的探针 ctx 补 reflect.provide 与 effect（仍只用来
+    判定非法 provider，不改变自愈策略）。
+  - React 19 客户端测试夹具改用 React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H
+    兼容旧 ReactCurrentDispatcher 形状（四套客户端测试通过）。
+  - 发版链路 dsh-tauri/scripts/build-client-compat.mjs 的种子守卫按 0.3.0 平台模块表改造：外壳静态种子只校验 cordis / zod / client-store，RC8_SEED 扩为 11 项并与 payload 内 dsh-client-web 的 PLATFORM_MODULES 逐项对账（修首轮 Windows / Linux / macOS stage payload 因旧 7 项守卫失败）；对应回归锁已加入 unit-companion-client-rc8。
+  - 发版正文按仓库流程写入 .github/release-notes/v1.2.0.md，版本号三处同步为 1.2.0
+    （dsh-desktop/package.json、dsh-tauri/src-tauri/Cargo.toml、tauri.conf.json）。
+  ✅ 门禁
+  - npm test：2270 例 / pass 2261 / skip 9 / fail 0（skip 全为既有环境缺料）。
+  - check-syntax.js 全部入口通过；validate-pin ✓ dsh-v0.3.0-rc.2；
+    patch-surface verify 121 文件零漂移。
+  - dsh-tauri/sidecar/cli.test.js 通过（21 例）。
+  - Rust 全量（cargo test --workspace --target x86_64-pc-windows-gnu，已清 DSH_HOME/DSH_TAURI_USERDATA）：608 passed / 0 failed / 4 ignored（33 个套件）。
+ReleaseNotesUrl: https://github.com/myYangyunfan/dsh_desktop/releases/tag/v1.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
