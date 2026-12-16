@@ -1,0 +1,53 @@
+# Created by Anthelion using komac v0.0.91
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mostlygeek.llama-swap
+PackageVersion: '282'
+PackageLocale: en-US
+Publisher: mostlygeek
+PublisherUrl: https://mostlygeek.com/
+PublisherSupportUrl: https://github.com/mostlygeek/llama-swap/issues
+PackageName: llama-swap
+PackageUrl: https://github.com/mostlygeek/llama-swap
+License: MIT
+LicenseUrl: https://github.com/mostlygeek/llama-swap/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2024 Benson Wong
+ShortDescription: Model swapping for llama.cpp
+Description: llama-swap is a light weight, transparent proxy server that provides automatic model swapping to llama.cpp's server.
+Moniker: llama-swap
+Tags:
+- golang
+- llama
+- llamacpp
+- localllama
+- localllm
+- openai
+- openai-api
+- vllm
+ReleaseNotes: |-
+  Activity gains charts and diagnostics, authFile keys can be stored as SHA-256 hashes, and secrets are redacted more thoroughly.
+  This release is mostly about visibility and credentials. The Activity page now graphs token usage, throughput and errors so a slow or misbehaving model is obvious without reading logs. API keys can be written to an authFile as hashes instead of clear text, and config redaction now catches passwords in proxy URLs and GitHub fine-grained tokens.
+  Thank you go all the new contributors in this release.
+  Features
+  - Activity graphs and diagnostics: searchable model filters, time windows, token usage charts, a model usage donut, an hourly heatmap and diagnostics for cache use, request duration, prompt speed, errors, speculative decoding and reasoning tokens. #1435 @mostlygeek
+  - Hashed API keys in authFile: a key can be stored as sha256: plus its hash so the file, its backups and any repo holding it no longer contain usable keys; a key containing : must now be written plain:<key>. #1449 @alron
+
+  Fixes
+  - CRLF streaming responses: Messages and Responses streams delimited by CRLF showed no text at all in the playground; either line ending now parses. #1440 @Chorispora
+  - Unusable startup URL: the startup log printed http://:8080 when listening on all interfaces, which terminals could not turn into a link; an empty host now prints as localhost. #1444 @sarankumar1325
+  - Passwords in proxy URLs redacted: a password in a model or peer proxy URL such as http://user:pass@host was printed in full by the redacted config output. #1445 @sarankumar1325
+  - GitHub fine-grained tokens redacted: github_pat_ tokens in an env entry, macro or cmd string were shown unredacted, unlike classic ghp_ tokens. #1446 @sarankumar1325
+  - Alias as group member rejected: naming a model alias instead of its model ID in members loaded silently and dropped the model into the default group, so swap, exclusive and persistent settings never applied; it is now a load error naming the model ID to use. #1447 @pacocartones
+  - Activity token totals: requests whose backend reported no usage counted as -1 and subtracted from the prompt, output, cache and draft totals. #1439 @Chorispora
+  - Upload file type preserved: with useModelName, a rewritten multipart upload sent image/png or audio/wav parts upstream as generic octet-stream, which strict upstreams rejected. #1443 @sarankumar1325
+  - Playground editor height: a long draft grew the inline editor to the full message height and pushed its buttons off screen; long drafts now scroll, and touch devices get a viewport-aware dialog. #1434 @drone540
+  - Prefill speed chart scale: a few large-prompt samples stretched the linear axis until typical prefill rates looked like zero; wide ranges now use a labeled log scale with sample counts. #1437 @mostlygeek
+
+  Other
+  - Animated README tour: the static Web UI screenshots are replaced by a 60 second pure-CSS SVG tour of llama-swap's main benefits, with a still end card for reduced-motion users. #1450 @mostlygeek
+  - svg-generator tool: a new cmd/svg-generator program writes the README tour SVG and its reduced-motion still, with a frames renderer for video and a test that fails when the assets are stale. #1451 @mostlygeek
+  - README cleanup: removes the redundant installation link from the README. 4a5ec57 @mostlygeek
+  - Commit rules: drops the hard wrap guideline for commit messages. 0a362af @mostlygeek
+ReleaseNotesUrl: https://github.com/mostlygeek/llama-swap/releases/tag/v282
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
