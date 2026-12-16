@@ -30,21 +30,19 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复 Linux NVENC 零帧循环、macOS 显存占用与 P2P 120FPS 锁帧，新增远控窗口尺寸记忆、macOS 托盘隐藏程序坞、Lite 15FPS 档位及本地码率上限覆盖
+  新增 Linux 进程内 dlopen 四级硬编、智能相对指针、免提权 UAC 桥接与严格连接安全模式，修复 UI 热更回退、Windows 亮屏掉线/HDR 过曝及 Wayland 黑屏
   📋 中文更新说明
-  - [修复 · full-stack] 1. 修复 Linux 端 NVENC/FFmpeg 首帧强制关键帧 120ms 无限杀进程重开死循环（fb_ce43ae0e）：首帧产出前不再因 force_keyframe 杀死子进程，放大首帧等待预算并记录启动/异常退出码与 stderr，增加硬件编码运行时自动降级链及推流线程 5 秒零帧看门狗。
-  2. 修复极速版退出自重启与银河麒麟 ARM64 缺陷（fb_bd58387d #2 / fb_f753c35a）：补全所有退出路径干净退出标记并早期识别拦截 --crash-dialog；修复远程连接中点击托盘「显示主界面」仅闪退全屏的视图切换问题；缓存更新槽位避免每帧外部查询并轻量化 EGL 探测；修复后台阻塞线程探测 Wayland Portal 返回陈旧 false 并增加授权失败提示。
-  3. 修复私有云设备丢在线状态、BBR 卡在 720p 模糊及云端网络策略提示（fb_9d08fb4d）：自建中继在 40s 清理后不再伪造心跳确认，客户端增加 35s ACK 超时与代理弹性通道并保留私有云离线前快照；修复 BBR 恢复探测被 !frame_app_limited 卡死的缺陷；明确全局只读云端网络策略文案与同步提示并消除双定时器与官方离线态覆盖。
-  4. 修复 Windows 防窥屏漏出输入法与 tip 浮层（fb_2d3ef3f4）：引入 SetWinEventHook 与 WM_WINDOWPOSCHANGING 毫秒级置顶重排，并在系统服务活跃时通过 UIAccess（ZBID_UIACCESS）托管遮罩覆盖高层级输入法窗口。
-  5. 修复反馈框输入法漂移左下角、远控端输入法与快捷键、流畅挡位高延迟及安卓 VPN 下 WoL 与远程关机加强（fb_fad9f035 / fb_f38589a5）：移除文本框动态改高；Windows 完整版远控获焦抑制本地输入法且极速版补齐独立 Ctrl/Shift 透传；流畅挡位启用拥塞降载与 720p 上限；安卓端通过物理 Wi-Fi/Ethernet socket 绑定绕过 VPN 拦截并发出警告，新增移动端/桌面端一键远程关机重启入口与关机前秒级离线通知兜底。
-  - [优化 · qos-and-lite] 1. 极速版（KuKu Remote Lite）远程画面工具栏帧率选择新增 15 FPS 省流档位（15 FPS / 30 FPS / 60 FPS）（fb_bd58387d #1）。
-  2. 「通用 → 云端网络策略」开放本机自适应码率上限自定义覆盖（fb_9d08fb4d #3）：支持分别配置内网、公网 P2P 与中继自动码率上限（kbps/Mbps 范围安全钳制），云端同步与对端握手不会覆盖本机自定义值，也不会将本机覆盖透传给对端，并支持一键恢复云端全局默认基线。
-  - [修复 · full-stack] 1. 优化 macOS 内存与 WindowServer 显存占用（fb_a921559f）：为原生采集/权限/编码 FFI 与 GCD 队列补全 @autoreleasepool 并释放 _rgbaBuf 与断连帧缓存；移除 60-240Hz 辅助功能高频检查与无条件 2 秒 CPU 回读，默认切至 NV12 采集与 queueDepth=3、去掉自适应帧率导致的 SCStream 重配置抖动并将无头虚拟屏描述按需减负；闲置时直接销毁 host-guard WebView 并拆分为轻量独立入口。
-  2. 修复公网 P2P UDP 卡死 6fps 与设置 120fps 仍被限制在 60fps（fb_1a1498ea / fb_9ba315ff）：将可靠 UDP 子流窗口扩至 256 分片，消除客户端在可靠流传输期间误判 UDP 静默及服务端永久降级锁死，并在可用带宽 >=1.2Mbps 时避免跌至 6fps；同时放开前端 10ms rAF 门限、多屏合成器 60fps 上限、Windows MFT 60fps 探针/局中升帧重配与服务端 15ms 漏唤醒瓶颈。
-  3. 修复输入 kcremote-* 设备 ID 报 DNS 11001 错误与 Lite 识别码/云端在线同步（fb_c85c36d7）：全端识别 kcremote-* 设备 ID 并跳过域名直连与去横杠破坏，服务端支持同/跨账号按 Host ID 安全检索；Lite「本机被控」与侧边栏改为主显 9 位数字识别码、诚实区分“云端就绪 / 仅局域网（云信令离线）”、3.5s 轮询实时刷新在线态并支持启动自动续期。
-  4. 修复左下角“我的设备”已连接在线设备圆点显示灰色的问题（fb_2602d2d1）：在默认主题下将 .controlled 在线圆点统一设为绿色、离线设为柔和浅灰，并为自定义分组行补齐在线/离线圆点。
-  - [优化 · desktop-ux] 新增远控独立窗口按被控设备持久化记忆窗口尺寸、位置与最大化状态（含横竖屏全局回退、多屏可见区域边界钳位及标签拖拽分离继承原窗口尺寸）；新增 macOS 专属“驻留托盘时隐藏程序坞图标”开关（默认关闭），支持在设置页与顶部菜单栏托盘勾选切换并在重新打开窗口时自动恢复程序坞与前台焦点
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.008
+  - [修复 · full-stack] 1. 修复 v0.1.9.008 UI 热更新入口清单 kuku-ui-entry.json 错指 boot.ts 引发的自导入空返、未挂载界面黑屏及 8 秒看门狗回退（fb_3a477909 / fb_d79a4916）：隔离 ErrorBoundary 拆包使 main.tsx 保持独立入口并移除高危 isEntry 兜底，在客户端热更引导与暂存阶段补充防重复自导入门禁及回退日志捕获顺序修复。\n2. 修复 Linux FFmpeg 每 0.5 秒连环强杀重启卡顿（fb_9e395671）：修复 SharedStreamHub force_keyframe 16ms 重装竞态；为关键帧触发的进程重启增加 3 秒冷却并提高码率重配迟滞与 5 秒防抖、收紧自然 GOP；修复 DualYuv444 4:4:4 主/辅双流自然关键帧互杀及首帧预热空输出误重同步，并将双路编码与重启并行化。\n3. 修复同时连接 A、B 两台远控时从 A 复制纯文本切至 B 无法同步（fb_119aa0ad）：消除切标签页时陈旧 pollMeta(0) 重放覆盖本机剪贴板；启用 remote-clipboard-updated 实时纯文本拉取并支持标签切换防竞态刷新与滞后接力；补充跨窗口 local-clipboard-changed 监听、seq 感知去重及按来源设备隔离的纯文本防回环抑制。
+  - [修复 · full-stack] 1. 修复 Windows 开启 HDR 后远程画面泛白过曝与色彩异常（fb_b3759968）：读取显示器 DISPLAYCONFIG_SDR_WHITE_LEVEL 并动态缩放 scRGB FP16 至 sRGB，补全 HDR10 PQ BT.2020→BT.709 高光肩压色调映射、格式切换时重建 staging 纹理，并支持 WGC FP16 采集与 HDR 热切换重绑。\n2. 修复同局域网手机连本机但列表中显示离线（fb_fb82c91f）：桌面端「我的设备」列表合并局域网活信标，移动端补充后台休眠墙钟断线检测、5 秒 WS 写超时、前台恢复主动重连云端信令及扫码续期后同步注册。\n3. 修复公网 NAT1 误认跨网段/VPN 设备为局域网直连及同局域网旧版 Mac（0.1.8.0089）走中继（fb_278f79fc）：区分 DifferentWan/虚拟网卡为 P2P 直连并透传 direct_network 至前端总览，同时兼容零令牌旧版打洞探测包、修正镜像站长连接查找并拉长打洞监听与超时窗口。\n4. 修复 macOS 主控游玩 3D 游戏开启锁定鼠标后移动极慢与甩枪失灵（fb_5d97723b Track A）：通过 AppKit 免权限本地事件监听直采浮点相对增量、消除 CGWarp 250ms 输入抑制并隔离误触发的 90ms 回中兜底与大位移过滤，桌面浏览器回退路径补充 getCoalescedEvents 聚合。
+  - [优化 · video-encoder] 立项并落地 Linux 进程内 dlopen 原生硬编架构（docs/26）及 M0+M1 阶段实现：将原 linux_hw 拆分为 kuku-remote/crate/src/linux_enc/{mod.rs, dl_loader.rs, nvenc_abi.rs, nvenc.rs, ffmpeg_cli.rs}；新增零编译依赖 dlopen(libcuda.so.1 + libnvidia-encode.so.1) NVENC H.264/HEVC 编码器（v12.0/v11.1 双基线协商、cuDevicePrimaryCtxRetain + RAII CudaCtxGuard 跨线程共享与 DualYuv444 单上下文复用、nvEncReconfigureEncoder 零重启热调码率/FPS/QP/分辨率、NV_ENC_PIC_FLAG_FORCEIDR 1 帧瞬时 IDR、锁页缓冲直写彻底消除 4:4:4 每帧 2×5.53 MB 管道拷贝），并保持静态 musl 隔离与外部 ffmpeg CLI 300s 降级兜底。
+  - [优化 · cursor] 新增桌面指针模式三段式切换（智能视角锁定 / 主控常规指针 / 强制视角锁定），Windows 被控端可自动识别 3D 游戏/指针限域并下发相对鼠标 hints；将桌面端灵敏度调节解耦为独立参数，支持最高 20.0x 自定义输入。
+  - [优化 · video-encoder] 完成 docs/26 M2+M3 全部代码落地与编译门禁验证：新增 dlopen(libva.so.2 + libva-drm.so.2) 纯 VA-API 硬件 H.264 编码器（vaapi_abi.rs + vaapi.rs：纯 Rust Exp-Golomb AUD/SPS/PPS/Slice 打包头、1 槽 DPB 参考管理、每帧 VAEncMiscParameterRateControl/HRD/FrameRate 零重启调码率与瞬时 IDR、vaDeriveImage / vaCreateImage+vaPutImage 降级写入与 DRM renderD 节点探针）及 dlopen(libavcodec.so.62..58 + libavutil.so.60..56) 进程内编码器（lavc_abi.rs + lavc.rs：av_opt_set* 反射与 FFmpeg 4.4-8.0 跨版本 AVFrame 布局适配与 2 帧启动探针），并在 linux_enc/mod.rs 建立 NVENC → VA-API → libavcodec → ffmpeg CLI 四级 300s 冷却自愈降级链。
+  - [修复 · security] 彻底消除后台被动剪贴板轮询触发 macOS 桌面文件夹隐私弹窗，在设置中新增独立「权限管理」菜单并将剪贴板文件同步默认关闭（需显式授权开启）；优化应用内 UI 热更提示流程，改为重载且健康自检通过后再提示成功，被回滚黑名单拦截的坏热更版本将自动降级至核心或完整安装包。
+  - [修复 · capture] 1. 修复 Windows v0.1.9.008 严重回归（fb_2cb2f44b）：移除误用 GUID_MONITOR_POWER_ON 充当低功耗休眠监听及 Away Mode 触发信号断连的分支，恢复 S3/Modern Standby 原生睡眠监听，解决亮屏即主动掉线、断开即显示离线的问题。\n2. 修复 Linux Wayland 双屏黑屏无画面与锁竞争（fb_bdcd98aa）：移除 PipeWire 消费端越权固定 EnumFormat 导致卡死在 PAUSED（零帧产出）的缺陷、修正 SPA_CHOICE_None 解析并支持 SHM 优先及 DMA-BUF 失败自动回退 SHM；释放等待首帧时的互斥锁，并在编码线程区分无采集帧等待与真实编码器卡死。
+  - [优化 · security] 为 KuKuRemoteService 系统安全桌面桥接器新增内核 PID、控制台会话与安装目录路径严格校验的 Named Pipe 通道（限制 Medium-IL 及以上且屏蔽远程客户端，高危驱动操作仍严格限管理员调用），配合活动会话控制管道心跳唤醒，使标准权限安装的 Windows 被控端无需「以管理员身份重启」即可直接点击 UAC 弹窗与提权窗口（fb_2cb2f44b）。
+  - [修复 · connection] 1. 修复通过识别码连接自建私有云设备时被官方云端抢先劫持及中继节点忽略 UI 选择的问题（fb_9d08fb4d）：配置自建私有云且未手动锁定官方中继时，缓存命中的私有云节点优先走自建智能连接；\n2. 修复识别码直连成功后在「已保存的设备」书签中保存原始 P2P IP 导致下次重连绕过自建中继的问题，统一保留 peer:识别码 路由地址；\n3. 去重前后台双定时器并发重连请求，并在前 2 次快速 IP 探测超时后跳过死 IP 直探，加速恢复可用节点；同步将 8 位动态安全码旧文案从“6 位”修正为“8 位”。
+  - [优化 · security] 动态安全码验证改为仅授予当前单次会话权限，不再自动写入 90 天信任列表或签发重连票据；安全设置新增「允许外部手动弹窗请求连接」独立开关，关闭动态码、长期密码与手动弹窗时彻底屏蔽未信任外部连接；桌面端新增按本机独立生效的「纯被控模式」，开启后立即断开并禁用对外主动连接，已设长期密码时需校验密码方可解除。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.009
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
