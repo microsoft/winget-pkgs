@@ -1,0 +1,91 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.8.0
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  The Feishu / Lark channel is removed, and a live test of Slack fixed file sending, approval prompts and setup's token checks. MicroClaw now talks to Telegram, Discord, Slack, the Web console and the generic webhook channel.
+  Removed
+  - The Feishu / Lark channel (channels.feishu) is gone. Nobody on the project could test it against a live Feishu tenant any more, and an adapter that is not tested breaks without anyone noticing. MicroClaw now talks to Telegram, Discord, Slack, the Web console and the generic webhook channel itself; every other platform connects through the webhook channel and a bridge you run.
+    - What happens on upgrade: a config that still has a channels.feishu section does not load. microclaw start and microclaw config check print the reason, and microclaw upgrade --dry-run prints the channels.webhook.accounts.feishu block to start from (secrets are named, never printed). Delete the section to keep running without Feishu.
+    - Keeping Feishu through the webhook channel: you need a small bridge that receives Feishu events (im.message.receive_v1), posts each message to /api/v1/channels/webhook/feishu/messages, and sends each reply with the Feishu Open API. MicroClaw does not ship one. See Migrating from the removed channels.
+    - What a bridged Feishu loses: a reply is one text message. Approval prompts are text (reply 1 / 2 / 3) instead of card buttons; there is no edit-in-place progress message, no pinning, no reaction replies, no file sending or receiving, no topic mode, and the long-connection mode is the bridge's job.
+    - Also removed with it: the Feishu step in microclaw setup, the Feishu section of the Web console's channel settings, the channel-feishu cargo feature, the feishu_bot_username field of PUT /api/v1/config, the legacy show_progress switch, and the Feishu-only rules around send_message (the reaction protocol in the system prompt and the text-reply restriction).
+    - Existing data stays: Feishu chats, messages and memories already in the database are kept and stay visible in the Web console; nothing is deleted.
+  Added
+  - microclaw setup checks Slack fully. The app-level token (xapp-…) is now checked too, by opening a Socket Mode connection; before, only the bot token was checked and a wrong app-level token showed up later as a bot that never answers. Setup also lists the scopes the bot token lacks. --yes runs can set Slack up with --slack-bot-token-env and --slack-app-token-env.
+  Fixed
+  - Slack: the bot could not send files. Slack retired the files.upload call, so every attachment and voice reply failed with method_deprecated. The bot now uses Slack's current upload calls (files.getUploadURLExternal, files.completeUploadExternal); the bot token needs the files:write scope.
+  - An approval prompt could arrive as buttons with no text. When a send_message call had run earlier in the same turn, the final reply was held back as a duplicate, including the text that says which tool and command wait for approval. An approval prompt is now always shown. A send_message call that failed no longer counts as a delivered reply either, so the answer is not swallowed after a failed upload.
+  - send_message attachments: a relative attachment_path was looked up in the server's start folder, not in the chat's workspace where the bot's file tools and shell commands write. It is now looked up in the chat's workspace and its tmp/ folder. Sensitive paths (.ssh, .env, credentials) are refused as attachments, as they already were in the file tools.
+  - Web console, role picker: a role chosen right after typing a chat id could snap back to "Default persona" and leave Apply disabled, because the answer to an earlier keystroke's request arrived late and replaced the choice. Only the newest answer counts now, and it never replaces a role picked in the meantime.
+  Full changelog: https://github.com/microclaw/microclaw/compare/v1.7.1...v1.8.0
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.8.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

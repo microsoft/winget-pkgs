@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Alibaba.DingTalkWorkspaceCLI
+PackageVersion: 1.0.71
+PackageLocale: en-US
+Publisher: DingTalk (Singapore) Private Limited
+PublisherUrl: https://www.dingtalk.io/
+PublisherSupportUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/issues
+PrivacyUrl: https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202102181006_34132.html
+Author: DingTalk (Singapore) Private Limited
+PackageName: DingTalk Workspace CLI
+PackageUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Alibaba Group
+CopyrightUrl: https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202010161503_40649.html
+ShortDescription: dws — DingTalk Workspace on the command line, built for humans and AI agents.
+Description: |-
+  dws — DingTalk Workspace on the command line, built for humans and AI agents.
+  Why dws?
+  - For humans — --help for usage, --dry-run to preview requests, -f table/json/raw for output formats.
+  - For AI agents — structured JSON responses + built-in Agent Skills, ready out of the box.
+  - For enterprise admins — zero-trust architecture: OAuth device-flow auth + domain allowlisting + least-privilege scoping. Not a single byte can bypass authentication and audit.
+Moniker: dws
+Tags:
+- dingding
+- dingtalk
+ReleaseNotes: |-
+  本版本将已交付的 v1.0.71-beta.1 晋级正式版，并纳入冻结基线前已合入的 beta 后变更。
+  Changed
+  - beta 修复晋级 — 缩短 dingtalk-misc 描述以符合 Agent Skills 长度限制；完善 NO_PROXY 的 IPv6、域名尾点与环境变量兼容性，显式参数和已保存配置继续严格校验（#1663、#1666）。
+  - SafeChat 临时凭据 — 支持使用 --token 完成无状态 SafeChat 认证，身份查询使用同一临时凭据，并逐次清理调用状态；密钥清理失败继续返回错误（#1660）。
+  - 持续集成 — 纳入截至 #1691 的测试启动、覆盖率依赖、精确基线分片与竞态测试分区优化，以及审计写入器关闭后的快速失败；保留九项准入检查和独立评审要求。
+  Changes since v1.0.71-beta.1
+  Added
+  - Add opt-in dashboard chart component contracts. Read type schemas with --include-schema on chart templates or +chart-templates, and bind a version with --component-contract-version on chart create, chart update, or +charts-create. Writes with unconfirmed delivery preserve candidate chart IDs for readback.
+  - Clarify when to create a board view or a dashboard, how to choose stacked and combination charts, and how to verify dashboard filters, ordering, and numeric results.
+  - AI 表格对象事件 — 支持记录、字段、视图、数据表和仪表盘的 15 类事件。订阅前用 --preflight-base-id 通过同一身份预检管理员资格和服务端能力。创建和更新保留源值及显式 null，删除仅输出对象标识和事件元数据。优先使用公开 baseId，旧版内部文档 ID 单独输出。
+  - AI 表格记录更新 — 更新和 upsert 的更新分支会跳过 null 字段。用空字符串清空文本，用空数组清空附件。创建项仍保留 null。
+  - AI 表格 App 只读查询 — 使用 aitable app inspect 和 aitable app page list-readonly 查询一个身份下的现有 App 和页面。CLI 在查询前检查服务端是否支持 autoCreate=false。原有 App 查询入口保留默认初始化行为，Shortcut 仍要求确认。
+  - Contact employee change personal event — registers user_contact_emp_modify (category contact, ruleType=all, public) so dws event list --category contact, dws event schema user_contact_emp_modify --flatten, and dws event consume user_contact_emp_modify --flatten -f ndjson cover organization-member title and dept changes delivered by the organization service. The flattened projection aligns with the publisher body (bizid, corpid, orgId, targetUid, staffId, changedFields, title{prev,curr}, dept{prevChains,curChains}, occurTime) and fails closed on a missing business identity, empty changedFields, a changed field without its section, or an unsupported field, emitting the raw envelope with a warning instead of an empty projection. Event delivery still requires platform event registration and the org subscription provider; catalog visibility does not mean the event is live in the current environment.
+  - AI 表格问数与导出 — 用 aitable ask 提问并按问数 ID 续等。导出默认以短等待发起请求并按任务 ID 续等。
+  - 群管理与查询 — 同一群可以批量审批 1–50 条入群申请。支持按群类型筛选群搜索。
+  - 定时日志 — 支持创建、列出和取消日志发送计划。
+  - 文档节点事件 — 支持订阅 11 种文档节点、评论、成员和共享范围变化事件。
+  - A2UI 卡片发送支持可选 --xpn-content 通知文案，适用于 chat message send-a2ui-card 与 chat +messages-send --a2ui-messages，并与卡片降级摘要独立。省略时沿用默认通知，显式空白会被拒绝。
+  - 群消息 @群身份（IM-1263）：dws chat message send 和 dws chat +messages-send --as user --markdown 支持用 --at-open-group-role-ids 提及群身份，正文需写对应的 <@openGroupRoleId>。快捷指令带群身份时使用 --markdown。
+  Changed
+  - dws chat emotion favorite --file-path compresses oversized animated GIFs faster by reusing palette lookups across pixels.
+  - 钉盘文件夹浏览 — 使用 dws chat +messages-resource-folder --folder <文件夹 ID 或 URL> 浏览目录，可选 --recursive。原有 chat message resource-folder 和按消息或会话定位的参数已移除。
+  - VoIP caller openDingTalkId — dws event consume user_voip_call_receive_invite --flatten now projects
+    body.callerOpenDingTalkId as the top-level caller_open_dingtalk_id
+    field: the caller's openDingTalkId from the subscriber's perspective
+    (prefix D). The field is omitted when the server does not provide it.
+  Removed
+  - VoIP internal identifiers removed — the flattened VoIP invite output no
+    longer emits org_id or target_uid. Both were transport-internal identity
+    fields; the subscribing user already has their own identity and the callee
+    is available as callee_uid. Confirmed by author review that no consumer
+    of the VoIP event flatten output depends on them.
+  Fixed
+  - dws drive +rename now verifies the display name of a knowledge-base file when Drive still returns its storage filename after a rename (#1557).
+  - 修复群聊引用回复的成员和全员提及。两条个人身份回复命令现在保留字面提及标记，并在引用内容中同步提及对象（#1610）。
+  - dws dev mcp credential list now preserves credentials on the final page when the server returns hasMore: false with a non-string cursor (#1664).
+  - Developer list commands such as dws dev mcp service list now return a usable string next_token when the server sends an integer cursor for the next page (#1664).
+  - 审计日志写入器关闭后，同一进程再次写入会立即返回已关闭错误，避免每条事件等待三秒文件锁超时。
+ReleaseNotesUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/releases/tag/v1.0.71
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
