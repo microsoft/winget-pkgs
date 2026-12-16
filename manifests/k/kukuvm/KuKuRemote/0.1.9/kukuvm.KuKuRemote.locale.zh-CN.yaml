@@ -30,16 +30,21 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复安卓帮助与反馈/二级操作弹窗系统返回栈、修复 VPN 下 WoL 穿透与云端自转发并优化开机引导、移动端状态栏常驻、快速切屏、一键断开与智能插座向导、修复设备休眠/Windows 现代待机后仍显示在线无法操作等 5 项更新
+  修复 Linux NVENC 零帧循环、macOS 显存占用与 P2P 120FPS 锁帧，新增远控窗口尺寸记忆、macOS 托盘隐藏程序坞、Lite 15FPS 档位及本地码率上限覆盖
   📋 中文更新说明
-  - [修复 · mobile-and-network] 1. 修复安卓系统返回栈缺陷（fb_13ad7f8e / fb_fec053e9）：补全帮助与反馈（AboutAndFeedbackModal）及端口映射、无线副屏、断连确认等弹窗的系统返回优先拦截（优先于设置子页与退出桌面提示）；在移动端控制中心注册二级子页面回退回调并在关闭时重置回一级菜单，在二级页面手势返回时先回到一级控制面板。
-  2. 修复远程开机（WoL）在手机 VPN/TUN 下失效、云端误统计自转发及开机交互反馈（fb_5c148c70）：发送魔术包时强制枚举物理网卡并绑定物理接口以绕过 tun0 隧道，并补齐 Android/iOS 物理网段定向广播计算与 [net.wol] 本地诊断日志；云端唤醒转发过滤排除发起唤醒请求的控制器设备本身（停止回传给手机自己并消除假「1 节点转发」计数）；未配置过自定义开机 Webhook 时默认关闭启用开关并标注“智能插座等高阶可选”，同时在手机离线设备页内置实时唤醒发送状态与同网段/BIOS 排查提示。
-  - [优化 · mobile-ui] 放开移动端顶部状态栏常驻固定模式并新增一键固定/取消固定图标；桌面与移动端快速切屏循环跳过合成全屏目标并新增移动端侧边上下滑动快速切屏手柄；移除移动端普通已连接设备断开二次确认（保留删除设备与活跃端口转发确认）；桌面与移动端新增一键关闭全部连接按钮；远程开机 Webhook 弹窗内置 Home Assistant、巴法云、Tasmota 与自定义/米家联动预设向导及 BIOS 来电自启提示。
-  - [修复 · host-power-and-signal] 1. Windows/macOS/Linux 被控端监听系统休眠/睡眠事件（Windows 覆盖 PBT_APMSUSPEND、动态加载 RegisterSuspendResumeNotification 兼容 Win7 且支持 Win10/11 现代待机 S0ix、GUID_LOW_POWER_EPOCH / GUID_SYSTEM_AWAYMODE 及系统服务 SERVICE_ACCEPT_POWEREVENT；macOS 监听 NSWorkspaceWillSleepNotification/DidWakeNotification），休眠前释放防休眠锁并主动发送 WebSocket Close(1000) 帧及 TCP FIN 使设备秒级离线，唤醒后自动重连上线。
-  2. 修复云端信令网关空闲读超时被服务端周期 Ping 重置导致僵尸连接长期在线的问题，改为追踪最后有效收包时间并收紧空闲断开（40s）与僵死设备清理（45s/15s 调度），彻底消除休眠或断网后持续显示在线无法操作的问题。
-  - [修复 · mobile-ui] 修复移动端顶栏标题始终显示 KuKu 远程并恢复设备页分组入口按钮；补齐移动端终端工具栏顶部状态栏安全区避让；修复连接信息弹窗首行与传输通道长文本挤压溢出并支持自动两行展开/收缩；将文件与应用页重复的设备选择入口合并为单一「选择设备」单行选择器，支持直接选择离线设备并给出未连接引导提示。
-  - [修复 · ui] 将远程开机 (WoL) 拆分为安全设置页独立选项并加入右侧本页目录；将自定义开机 Webhook 配置收敛至安全设置 → 远程开机内（默认折叠），移出桌面与移动端首页设备信息中的网卡 MAC 与开机 Webhook 配置入口，同时保留首页离线开机按钮对已配置 WoL/Webhook 的正常触发。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.006
+  - [修复 · full-stack] 1. 修复 Linux 端 NVENC/FFmpeg 首帧强制关键帧 120ms 无限杀进程重开死循环（fb_ce43ae0e）：首帧产出前不再因 force_keyframe 杀死子进程，放大首帧等待预算并记录启动/异常退出码与 stderr，增加硬件编码运行时自动降级链及推流线程 5 秒零帧看门狗。
+  2. 修复极速版退出自重启与银河麒麟 ARM64 缺陷（fb_bd58387d #2 / fb_f753c35a）：补全所有退出路径干净退出标记并早期识别拦截 --crash-dialog；修复远程连接中点击托盘「显示主界面」仅闪退全屏的视图切换问题；缓存更新槽位避免每帧外部查询并轻量化 EGL 探测；修复后台阻塞线程探测 Wayland Portal 返回陈旧 false 并增加授权失败提示。
+  3. 修复私有云设备丢在线状态、BBR 卡在 720p 模糊及云端网络策略提示（fb_9d08fb4d）：自建中继在 40s 清理后不再伪造心跳确认，客户端增加 35s ACK 超时与代理弹性通道并保留私有云离线前快照；修复 BBR 恢复探测被 !frame_app_limited 卡死的缺陷；明确全局只读云端网络策略文案与同步提示并消除双定时器与官方离线态覆盖。
+  4. 修复 Windows 防窥屏漏出输入法与 tip 浮层（fb_2d3ef3f4）：引入 SetWinEventHook 与 WM_WINDOWPOSCHANGING 毫秒级置顶重排，并在系统服务活跃时通过 UIAccess（ZBID_UIACCESS）托管遮罩覆盖高层级输入法窗口。
+  5. 修复反馈框输入法漂移左下角、远控端输入法与快捷键、流畅挡位高延迟及安卓 VPN 下 WoL 与远程关机加强（fb_fad9f035 / fb_f38589a5）：移除文本框动态改高；Windows 完整版远控获焦抑制本地输入法且极速版补齐独立 Ctrl/Shift 透传；流畅挡位启用拥塞降载与 720p 上限；安卓端通过物理 Wi-Fi/Ethernet socket 绑定绕过 VPN 拦截并发出警告，新增移动端/桌面端一键远程关机重启入口与关机前秒级离线通知兜底。
+  - [优化 · qos-and-lite] 1. 极速版（KuKu Remote Lite）远程画面工具栏帧率选择新增 15 FPS 省流档位（15 FPS / 30 FPS / 60 FPS）（fb_bd58387d #1）。
+  2. 「通用 → 云端网络策略」开放本机自适应码率上限自定义覆盖（fb_9d08fb4d #3）：支持分别配置内网、公网 P2P 与中继自动码率上限（kbps/Mbps 范围安全钳制），云端同步与对端握手不会覆盖本机自定义值，也不会将本机覆盖透传给对端，并支持一键恢复云端全局默认基线。
+  - [修复 · full-stack] 1. 优化 macOS 内存与 WindowServer 显存占用（fb_a921559f）：为原生采集/权限/编码 FFI 与 GCD 队列补全 @autoreleasepool 并释放 _rgbaBuf 与断连帧缓存；移除 60-240Hz 辅助功能高频检查与无条件 2 秒 CPU 回读，默认切至 NV12 采集与 queueDepth=3、去掉自适应帧率导致的 SCStream 重配置抖动并将无头虚拟屏描述按需减负；闲置时直接销毁 host-guard WebView 并拆分为轻量独立入口。
+  2. 修复公网 P2P UDP 卡死 6fps 与设置 120fps 仍被限制在 60fps（fb_1a1498ea / fb_9ba315ff）：将可靠 UDP 子流窗口扩至 256 分片，消除客户端在可靠流传输期间误判 UDP 静默及服务端永久降级锁死，并在可用带宽 >=1.2Mbps 时避免跌至 6fps；同时放开前端 10ms rAF 门限、多屏合成器 60fps 上限、Windows MFT 60fps 探针/局中升帧重配与服务端 15ms 漏唤醒瓶颈。
+  3. 修复输入 kcremote-* 设备 ID 报 DNS 11001 错误与 Lite 识别码/云端在线同步（fb_c85c36d7）：全端识别 kcremote-* 设备 ID 并跳过域名直连与去横杠破坏，服务端支持同/跨账号按 Host ID 安全检索；Lite「本机被控」与侧边栏改为主显 9 位数字识别码、诚实区分“云端就绪 / 仅局域网（云信令离线）”、3.5s 轮询实时刷新在线态并支持启动自动续期。
+  4. 修复左下角“我的设备”已连接在线设备圆点显示灰色的问题（fb_2602d2d1）：在默认主题下将 .controlled 在线圆点统一设为绿色、离线设为柔和浅灰，并为自定义分组行补齐在线/离线圆点。
+  - [优化 · desktop-ux] 新增远控独立窗口按被控设备持久化记忆窗口尺寸、位置与最大化状态（含横竖屏全局回退、多屏可见区域边界钳位及标签拖拽分离继承原窗口尺寸）；新增 macOS 专属“驻留托盘时隐藏程序坞图标”开关（默认关闭），支持在设置页与顶部菜单栏托盘勾选切换并在重新打开窗口时自动恢复程序坞与前台焦点
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.008
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
