@@ -1,0 +1,66 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: masterhej.Cybercenter
+PackageVersion: 1.5.0
+PackageLocale: en-US
+Publisher: masterhej
+PublisherUrl: https://github.com/masterhej
+PublisherSupportUrl: https://github.com/masterhej/cybercenter/issues
+Author: Aleksandr Oreskin
+PackageName: Cybercenter
+PackageUrl: https://github.com/masterhej/cybercenter
+License: MPL-2.0
+LicenseUrl: https://github.com/masterhej/cybercenter/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 ALEKSANDR ORESKIN and CYBERFRACTURE.COM
+ShortDescription: Terminal control wall with GPU-rendered graphics, live global feeds, system telemetry, and audio DSP.
+Description: |-
+  Cybercenter is a native, single-binary terminal dashboard for Linux, macOS and Windows. It renders pixel graphics straight into the terminal through the Kitty graphics protocol and falls back to Braille or ASCII on terminals without it, so the same interface runs in Ghostty, Kitty, WezTerm, Konsole, Windows Terminal, or over SSH.
+
+  - Control wall: a single window with 27 live and procedural channels, switchable layouts and theme wipes, and a deterministic demo mode that needs no network at all.
+  - System telemetry: six pages covering overview, per-core utilization and interrupts, memory, GPU, network and disk I/O, and a sortable live task list, read from native OS interfaces. On Windows that is NtQuerySystemInformation, CallNtPowerInformation, GetIfTable2, IOCTL_DISK_PERFORMANCE and ToolHelp32, plus display-adapter and nvidia-smi GPU readings.
+  - Live global feeds: orbital objects with satellite pass prediction, air traffic, maritime and airspace views, and network threat visualizations, all keyless by default. Optional tokens raise rate limits and unlock authenticated overlays.
+  - Audio deck: real-time capture through WASAPI loopback on Windows, PipeWire or PulseAudio on Linux and Core Audio on macOS, feeding a seven-mode analyzer with waveform, FFT spectrum, phase goniometer, waterfall, polar radar, VU/RTA and 3D terrain views.
+  - Local and private: no account, no telemetry, and credentials stored only on the machine behind protected user-private ACLs. The whole thing is one stripped native binary with no third-party runtime.
+
+  Run cybercenter for live mode, or cybercenter --demo for a fully offline showcase. Themes, layouts, frame rate and an alternate configuration file are set with --theme, --layout, --fps and --config.
+Tags:
+- audio-visualizer
+- dashboard
+- monitoring
+- network-monitor
+- system-monitor
+- terminal
+- tui
+ReleaseNotes: |-
+  Highlights
+  - HOLOCORE Engine Performance Overhaul (2.5–8.9× Faster GPU Rendering, Bit-Exact VFX):
+    - 2.47× mean speedup on Kitty SHM (7.17 ms → 2.90 ms, 345 FPS mean across all 33 scenes at 160×50), 5.09× faster Linux SHM flush via persistent hardlink-mmap buffers (1.85 ms → 0.36 ms), and 4.25× faster worst-case frame time (127 FPS floor) — plus 2.46× faster Kitty Direct with −7.3 MiB lower peak RSS and 1.18–1.21× faster Unicode fallback.
+    - Persistent multi-threaded worker pool + AVX2 / NEON / SWAR RGBA blending, rgb24 packing, scanline shading, base64 encoding, and a unified 12 MiB LRU backdrop cache (scope-waterfall 8.89×, plasma-aurora 7.84×, radar-2d 5.31×, plasma-tiedye 4.79×, opsec-maze3d 4.64×, wireframe 3.77×, wireframe-lorenz 3.52×, starfield-galaxy 3.22×, radar-3d 2.98×) with bit-exact GPU & byte-identical Unicode parity.
+  - Slim Flush HOLOCORE Top Bar & Opt-In Usage HUD (U):
+    - Flush-left 1-row HOLOCORE Command Canopy mounted at row 0 with zero top padding — reclaiming 3–4 vertical rows.
+    - Press U anytime to toggle between the clean standard top bar (default for new users) and the pluggable, vendor-neutral Usage HUD fed by any local JSON snapshot (ai_source) or local command (ai_command) — fully customizable in ~ → Configurations → Top Bar (Auto/Compact/Dual/Hidden, show/hide/reorder/row move with live preview).
+  - 11 SEISMOLOGY — Global Tectonic & Seismic Observatory (5 Categories):
+    - Live USGS earthquakes, NASA EONET + USGS HANS + GDACS active surface & submarine volcanoes, and 1,582 embedded PB2002 tectonic plate boundaries (SUB/DIV/TRF) rendered on a rotating 3D holographic Earth with P/S-wave shockwaves, 3D calderas, ROV sonar rings, and category-specific Orbital Seismic PIPs.
+  - 03 WEATHER RADAR — 2D 6-Projection & 3D Fresnel Globe Doppler Radar:
+    - Live NASA EONET / NOAA NHC / GDACS cyclones enriched with Open-Meteo storm-eye data and pure-Rust decoded RainViewer Doppler tiles across 6 selectable 2D projections (Mercator, Equirectangular, Ortho 3D, Azimuthal, Mollweide, Sinusoidal) and a mouse-orbitable 3D holographic Fresnel globe, with 177 country borders, decluttered coastal/city landmarks, Coriolis rainbands, 72h forecast cones, and an Orbital Hurricane PIP.
+  - Interactive Air Traffic Search (F//), Permanent Target Tracking ([TOUR]/[LOCK]) & Unified ~ Deck:
+    - Live local + keyless global adsb.lol flight search (callsign, ICAO24, reg, type, operator, squawk) with upgraded Flight Telemetry Dossier.
+    - Clickable [TOUR] / [LOCK] pills, T toggle, and click-to-track any storm, aircraft, satellite, seismic event, country, weather station, or ticker permanently by ID.
+    - Unified ~ Commands + Configurations deck with Configurations → Channels enable/disable; OPSEC Mainframe is now strictly a standard channel (--opsec removed).
+  - Bug Fixes:
+    - Fixes #2: Automatic dashboard rotation switches silently without replaying the full-screen manual-switch wipe transition.
+    - Fixes #3: Weather and Feeds settings show item counts, ellipsized previews at 80 columns, and widget scope hints.
+  Install
+  Linux / macOS
+  curl -fsSL https://github.com/masterhej/cybercenter/releases/download/v1.5.0/install.sh | sh
+  Native Linux packages are attached for Arch (.pkg.tar.zst), Debian/Ubuntu (.deb), and Alpine (.apk) on both x86_64 and aarch64.
+  Windows (PowerShell)
+  irm https://github.com/masterhej/cybercenter/releases/download/v1.5.0/install.ps1 | iex
+  Multi-OS Verification (Rust 1.99.0)
+  - Linux (x86_64 / aarch64): 484/484 tests passed, Clippy (-D warnings & +avx2) clean, Lizard CCN <= 10 clean, static musl ELF binaries verified via readelf and pty_check.py (7.9 ms first frame, 11.5 MiB peak RSS, 8.1% CPU).
+  - macOS (aarch64-apple-darwin, Apple M4): 478/478 tests passed, Clippy clean, native Mach/sysctl/IOAccelerator hardware telemetry + Darwin POSIX shm_open verified, pty_check.py passed, stock Apple system libs only.
+  - Windows 11 (x86_64-pc-windows-msvc): 471/471 tests passed (+1 Unix-only SHM test ignored), Clippy clean, live Win32/NT hardware telemetry verified, install.ps1 parsed cleanly, ZIP SHA-256 verified.
+ReleaseNotesUrl: https://github.com/masterhej/cybercenter/releases/tag/v1.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
