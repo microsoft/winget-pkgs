@@ -1,0 +1,97 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: EpicGames.Lore
+PackageVersion: 0.15.0
+PackageLocale: en-US
+Publisher: Epic Games
+PublisherUrl: https://lore.org/
+PublisherSupportUrl: https://github.com/EpicGames/lore/issues
+PrivacyUrl: https://legal.epicgames.com/epicgames/privacy-policy
+Author: Epic Games, Inc.
+PackageName: Lore
+PackageUrl: https://lore.org/
+License: MIT
+LicenseUrl: https://github.com/EpicGames/lore/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Epic Games, Inc.
+CopyrightUrl: https://legal.epicgames.com/epicgames/tos
+ShortDescription: Next-Generation Open Source Version Control
+Description: Lore is an open source version control system designed for unprecedented scalability of both data and teams. It is optimized for projects that combine code with large binary assets, including games and entertainment, and caters for the needs of developers and artists alike.
+Tags:
+- vcs
+ReleaseNotes: |-
+  Changes since v0.14.0.
+  Breaking changes
+  - lore branch list lists only local branches; pass --remote to list the remote's instead (C API: lore_branch_list with remote set)
+  - The Lore service refuses a client from another build, which fails with Lore service unavailable (32). Stop a running service with lore service stop after upgrading
+  - C API: LORE_EVENT_ERROR is gone, so failures arrive in Complete.status and Complete.error. lore_error_code_t now names every error code
+  - C API: lore_branch_create_args_t (scope), LoreRepositoryCloneArgs (max_capacity, max_size), lore_file_dirty_args_t (check_dirty), lore_shared_store_create_args_t and lore_service_status_event_data_t grow. Rebuild against the new lore.h
+  - C API: lore_storage_close and lore_revision_tree_close complete only after the store flush finishes (skip_flush skips it)
+  - Branch metadata key scope is reserved for branch scopes
+  - New error codes: pushes refused because the remote branch moved on fail with BranchAdvanced (41), over-long names with Oversized (118), and metadata from a newer version with NotSupported (9). lore link add refusals exit with 82 or 3
+  - lore link add refuses a repository URL whose host differs from the remote's, a second mount of a folder another mount already exposes, and a second mount with another branch or flags
+  - While a merge involving links is open, it is stored in a format older builds refuse. Finish or abort it before downgrading
+  - Instances on a shared store collect to the limits in its shared_store.toml, not the instance's config.toml
+  - lore file dirty --check-dirty marks only files whose name, size, mode or modified time differ from the revision
+  - SWFS requires EpicVFS 0.48.0
+  - LORE_USER_AGENT names the application in front of lore/<version> rather than replacing the whole user agent
+  - lore-server (AWS store): no longer reads ~/.aws/config. Region and credentials come from settings, the environment, container or web identity, EC2 metadata or ~/.aws/credentials, and the AWS SDK's other AWS_* variables have no effect
+  - lore-server: lock requests naming more resources than the lock store takes at once (100) fail with OUT_OF_RANGE, and requests naming a resource twice fail with INVALID_ARGUMENT
+  - lore-server: request handler and authorization timeouts answer DEADLINE_EXCEEDED instead of CANCELLED
+  - lore-server: changing the unmergeable repository metadata key needs owner or admin
+  Features
+  - Branch scopes: lore scope create|info|rename|archive and lore branch create --scope (needs an updated server)
+  - Link conflicts in a merge stay open for resolving with lore branch merge resolve mine|theirs <link>. lore branch merge conflicts list lists the open conflicts
+  - lore branch merge start --link and abort --link take links nested in links
+  - Repositories can declare unmergeable file types in the unmergeable metadata key, e.g. uasset,umap,psd
+  - FUSE virtual clones serve links read-only at their pin, and support lore sync --reset, lore branch switch --reset and lore repository instance clone
+  - SWFS instances support links and layers and serve only their view. A service mounts up to 64 of them, up from 8
+  - lore service set-external-directory <path> moves the virtual instances' external directories
+  -  --no-block fails a command with WouldBlock (55) instead of waiting for another process using the instance
+  -  --no-background-flush holds the local store's index writes until the command ends
+  - lore clone --max-capacity --max-size and lore shared-store create --max-size --max-capacity set store limits
+  - lore auth info --with-claims prints the claims of the repository's access token
+  - lore service status shows the service's process ID, its virtual instances and their external directories
+  - C API: lore_repository_rename, a revision graph API for branches and revisions without an instance, and merge commits through lore_revision_tree_commit (parent_other)
+  - C API: storage puts can skip file holes (skip_holes) and first ask the remote which fragments it already holds (remote_query). Gets keep holes on macOS and Windows, and resume interrupted writes of 32 MiB or more
+  - LORE_FRAGMENT_BUDGET_MIB caps the fragment data a process holds in memory. LORE_QUIC_CONGESTION_ALGORITHM picks bbr or cubic
+  - lore-server (AWS store): connection limits (max_connections, s3_max_connections, dynamodb_max_connections, connection_acquire_timeout_millis) with in-flight metrics
+  - lore-server: concurrent BranchList calls share their store reads (branch_list_share_window_millis)
+  - lore-server: the lock service's Lock, Status and Unlock can be forwarded to a remote server, and max_lock_batch sets the lock batch size
+  - lore-server: QUIC congestion_algorithm, [tokio] io_threads, [topology.fixed] self_address and max_parallel_background_flushes
+  - lore-server: a set-protected action protects branches without owner or admin
+  - lore-server: new metrics for QUIC streams, replication, the I/O pool, open file descriptors and local store flushes
+  - helm: edge servers (backend.type: edge) that cache in front of another Lore deployment
+  Fixes & Improvements
+  - Faster clones: files are written straight to their paths in tree order. --direct-file-write now takes effect, and on Windows it bypasses the file cache
+  - Faster merges, branch diffs and history walks, which fetch history a page at a time. Merges with many conflicts no longer appear to hang
+  - Faster scans, stages and syncs under views and ignore files, and for large directories
+  - Fixed commits, merges and aborts across links, nested links and several mounts of one linked repository. Mounts of one repository no longer drift apart
+  - Removing a link's mount no longer deletes local edits, untracked files, or files outside the repository reached through a symbolic link
+  - Fixed many cases of lore file dirty, lore file dirty move, lore stage, lore status and lore reset losing or misreporting changes
+  - Fixed many case-only renames on case-sensitive and case-insensitive file systems
+  - SWFS: fixed freeze and thaw failures, files reading as zeros or empty, merges and resolves not taking effect, and service hangs. Reads are faster
+  - FUSE: fixed links, moves and removals through the mount, stale file times after syncs, and mounts stalling or hanging
+  - A killed lore commit or lore revision amend can now be finished by the next command
+  - Push, merge and restore back off on SlowDown, and fail with SlowDown once retries run out
+  - Re-running lore push after a killed push no longer fails with Branch has diverged, and --fast-forward-merge of several revisions keeps changes others pushed meanwhile
+  - Commands no longer fail for a caller without access to a linked repository
+  - Fixed stored tokens failing when the client clock is skewed
+  - lore auth info --local and --offline no longer connect to the remote, and lore auth info reports the identity the repository records
+  - Idle clients and servers give back unused memory, and the Lore service encodes events much faster
+  - Log files rotate at midnight UTC
+  - Smaller -debug archives (line tables only)
+  - Fixed a stack overflow in OIDC discovery (RUSTSEC-2026-0592)
+  - lore-server (AWS store): S3 and DynamoDB go through Lore's own client instead of the AWS SDK. Fixed throttled lock queries, obliterations of objects with more than 1,000 versions, and retried compare-and-swaps reported as conflicts
+  - lore-server: cancelled requests stop pushes, diffs, tree walks and streaming RPCs without writing, and diffs no longer run for hours
+  - lore-server: QUIC requests and responses on busy connections are sent sooner
+  - lore-server: connections to the auth and registry services are reused
+  - lore-server: presigned redeem tokens are no longer recorded in traces
+  - lore-server: repository lookups and deletes no longer reveal whether a repository exists, and concurrent creates no longer overwrite each other's names
+  - lore-server: OTLP export keeps running while the blocking pool is busy, and export failures are logged at warn
+ReleaseNotesUrl: https://github.com/EpicGames/lore/releases/tag/v0.15.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://epicgames.github.io/lore/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
