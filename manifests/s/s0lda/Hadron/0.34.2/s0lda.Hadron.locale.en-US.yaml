@@ -1,0 +1,66 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: s0lda.Hadron
+PackageVersion: 0.34.2
+PackageLocale: en-US
+Publisher: s0lda
+PublisherUrl: https://github.com/s0lda
+PublisherSupportUrl: https://github.com/s0lda/hadron/issues
+PackageName: Hadron
+PackageUrl: https://github.com/s0lda/hadron
+License: Apache-2.0
+LicenseUrl: https://github.com/s0lda/hadron/blob/HEAD/LICENSE
+ShortDescription: Run parallel AI coding agents in isolated git worktrees behind a fail-closed merge gate.
+Description: |-
+  Hadron lets several AI coding agents work on the same repository without colliding. Each agent edits its own branch inside an isolated git worktree under .hadron/trees rather than your primary checkout, and its processes are confined to that worktree by native OS sandboxing: Bubblewrap on Linux and WSL, Apple Seatbelt on macOS, or PowerShell and Job Object containment on Windows.
+
+  Nothing reaches main until the Merge Gate passes it. hadron-gluon rebases the branch onto main, audits the diff for secrets and invariant violations, applies optional .hadron/rules.json rules, and runs the affected workspace tests; a gate that fails keeps the change off main and leaves structured diagnostics behind. Agents working over the Agent Client Protocol edit through hadron-forge-mcp, which addresses Tree-Sitter syntax blocks by blake3 hash instead of line numbers, so a stale edit is rejected rather than silently clobbering your changes.
+
+  The guards also work as drop-in tools in any repository, without opening the desktop workspace. hadron and hadron-gluon share one parser and exit-code contract for auditing a staged diff, a working tree or a commit range, installing managed pre-commit and pre-push hooks, seeding and validating rule files, and emitting GitHub Actions annotations or SARIF 2.1.0 reports. hadron eval reports gate pass rates and reliability from the append-only field log, and hadron mcp exposes swarm status and dispatch over stdio MCP for clients such as Claude Code or Cursor.
+
+  The desktop side is a GPUI workspace that spawns the daemon and drives resident ACP agents, OpenAI-compatible and local HTTP providers, and coding CLIs wrapped over stdio alongside interactive terminal sessions.
+
+  This package installs the Windows x64 archive, which places hadron.exe, hadron-gluon.exe and hadron-forge-mcp.exe in one directory and registers all three as commands. The binaries are not code-signed, so SmartScreen may ask before the first run.
+Tags:
+- acp
+- agent
+- agent-client-protocol
+- agentic
+- ai
+- code
+- code-review
+- coding
+- git-worktree
+- mcp
+- model-context-protocol
+- multi-agent
+- programming
+- sandbox
+- sarif
+- secret-scanning
+ReleaseNotes: |-
+  Added
+  - Native Upstream Inline ChatTokenPlugin for 5 Foreground-Only Chat Token Colors (hadron-chamber):
+    - Added ChatTokenPlugin (MarkdownPlugin::render_inline → InlineElement in crates/hadron-chamber/src/app/chat_tokens.rs), registered in OnceLock-cached chamber_markdown_extensions() (crates/hadron-chamber/src/mermaid/plugin.rs), rendering @mentions ([@Name](hadron-mention:Name)) in bold theme::mention(), /commands ([/cmd](hadron-cmd:cmd)) in bold theme::command(), and file:// links ([label](file://... "title")) in clickable theme::file_link() with hover underline and full-path tooltip — all foreground-only with no background boxes and plain-text copy fidelity (@Name, /cmd, file label).
+    - Added dark/light WCAG-checked theme::mention() (#f472b6 / #be185d) and theme::command() (#2dd4bf / #0f766e) tokens in crates/hadron-chamber/src/theme.rs (reused by diagram_palette()), restored Theme::link = theme::link() (blue #38bdf8 / #0969da) for https:// web links in crates/hadron-chamber/src/app/mod.rs, and retained style.inline_code (theme::accent() on theme::bg_elevated()) for `inline code`.
+    - Replaced HTML <mark> pill and inline-code command rewrites in crates/hadron-chamber/src/app/mentions.rs and removed theme-color cache invalidation from ParsedMarkdownCache in crates/hadron-chamber/src/app/render/chat.rs.
+  - Built-In /upgrade Command & Skill + /release & /evolve Dependency Freshness Hooks (hadron-gluon, hadron-chamber, docs):
+    - Added built-in upgrade skill (crates/hadron-gluon/invariants/skills/upgrade.md, crates/hadron-gluon/src/skills.rs, crates/hadron-gluon/testdata/builtins_index_snapshot.txt) providing a 3-tier semver risk policy across ecosystems (safe patch/minor auto-apply behind full gates, breaking major plan/explicit opt-in, exact/git pin lag reporting, plus --check read-only mode), wired into COMMANDS (crates/hadron-chamber/src/text.rs), app/input.rs, and docs/commands.md.
+    - Added a read-only pre-flight dependency and security advisory check to the built-in release skill (crates/hadron-gluon/invariants/skills/release.md) so releases flag critical CVEs or major lag without auto-mutating manifests inside /release.
+  Changed
+  - Upgrade to crates.io gpui 0.3.0, gpui-component 1.0.0, gpui-kit-assets 1.0.0 & Rust 1.100 MSRV (hadron-chamber, hadron-forge, deps, docs):
+    - Migrated hadron-chamber from git-pinned gpui 0.2.2 / gpui-component 0.5.2 to official crates.io releases gpui = "=0.3.0", gpui_platform = "=0.3.0", gpui-component = "1.0.0", gpui-base = "1.0.0", gpui-kit-assets = "1.0.0", and dev gpui_renderer_wgpu = "=0.3.0" (zero git+ dependencies remaining in Cargo.lock).
+    - Unified workspace tree-sitter on 0.27 (crates/hadron-forge/Cargo.toml), bumped workspace rust-version = "1.100" in Cargo.toml (gpui-macros 0.3.0 requires str::trim_prefix), and adapted Chamber APIs (Textarea/TextareaState, ScrollbarMode, gpui_base::TextSelection, WindowBounds::centered, async open_window, CosmicTextSystem, Root border alignment, ScrollEvent/on_scroll) while retaining StuckSelectionGuard as defence-in-depth (crates/hadron-chamber/src/window_frame.rs).
+    - Updated MSRV and upstream GPUI documentation in README.md, docs/development/building-from-source.md, docs/architecture/engineering-deep-dive.md, and docs/architecture/system-diagrams.md.
+  Fixed
+  - Concurrent CLI Version Probe Timeout Headroom (hadron-gluon):
+    - Raised the shared probe timeout in probe_cli_versions_concurrent_executes_real_probes_and_bounded_timeouts (crates/hadron-gluon/src/adapter/cli_version.rs) from 120ms to 2s (with < 15s elapsed guard and diagnostics) to prevent flakes under loaded parallel builds while still verifying bounded timeout cancellation.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.2
+Documentations:
+- DocumentLabel: Engineering deep-dive
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
+- DocumentLabel: Commands reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
