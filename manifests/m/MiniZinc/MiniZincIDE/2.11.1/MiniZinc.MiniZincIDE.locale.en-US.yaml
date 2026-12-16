@@ -25,10 +25,58 @@ Tags:
 - programming-language
 - solver
 ReleaseNotes: |-
-  Please refer to the change log for details:
-  https://docs.minizinc.dev/en/2.11.1/changelog.html
-  These bundles contain the MiniZinc IDE, compiler and solvers. Command line only packages are available at https://github.com/MiniZinc/libminizinc/releases.
-ReleaseNotesUrl: https://github.com/MiniZinc/MiniZincIDE/releases/tag/2.11.1
+  Changes:
+  - Find the Gurobi, CPLEX and SCIP libraries by listing their install directories and the library search path, instead of trying a fixed list of versions, so that new solver releases (such as Gurobi 14) are found without a MiniZinc update (issue 1110). Gurobi also uses GUROBI_HOME, and CPLEX also finds Community edition installs. The newest version in the first location that has one is loaded.
+  - Allow ranges in set literals whose members are all number literals, such as {1, 3..1000, 50000..50100} and {0.0..<1.0, 2.5}. The parser constructs such sets directly, which makes reading large sets from data files faster. Sets are now printed in this form (e.g. by show and in the .ozn file), so sets with few holes no longer list all their elements. FlatZinc keeps listing all elements unless the solver configuration sets supportsFznSetRanges (or --fzn-set-ranges is given).
+  - Add the half-open float ranges a..
+    , a<..b and a<..
+    .
+  - Print floats (in FlatZinc, show and solution output) with as many digits as needed to read back as the same value, instead of always rounding to 16 significant digits. For example, show(0.1 + 0.2) now prints 0.30000000000000004. Use format to print fewer digits.
+  - Add the index_sets builtin, which returns the index sets of an array of up to six dimensions as a tuple.
+  - Move the par versions of arg_val, arg_val_weak and first_duplicate into the standard library, so that they can be used without including arg_val.mzn or globals.mzn. The var versions of arg_val and arg_val_weak remain global constraints.
+  - Add the trace_warn(kind, message) function, which reports a compiler warning from a model or library. The kind of the warning is currently ignored.
+  - Add the empty tuple (), with corresponding type tuple(). The empty tuple is the identity of merging records with ++, for values ((x: 1) ++ () is (x: 1)) and for type-insts (record(int: x) ++ tuple() is record(int: x)).
+  - Add all_equal for arrays of optional integers and optional sets, which constrains the elements that occur to be all equal.
+  - Decompose all_equal into a linear number of constraints, where it used a quadratic number. This makes reified all_equal constraints much smaller, and all_equal on sets much faster to compile.
+  - Require that the arguments to the relational sort constraint have the same index set rather than just the same length (issue 1131).
+  Bug fixes:
+  - Keep the model paths (--output-paths, --keep-paths) of linear constraints that compare a sum written with +, such as x[i] + x[i+1] <= 4, to a constant. These constraints are posted at the end of flattening and previously had no path.
+  - Free the root space, the last solution and the stop object of the built-in Gecode solver interface (used for presolving and by tools that link libminizinc, such as FindMUS). They were never freed, so every solve leaked memory in proportion to the size of the model.
+  - Apply the time, node and failure limits of the built-in Gecode solver interface to the search it runs for introduced variables once the model’s variables are fixed. That search had no limits, so a solve could run far beyond --time-limit. When it is stopped by a limit, the result is reported as unknown rather than unsatisfiable.
+  - Load Gurobi and CPLEX libraries from paths with non-ASCII characters on Windows.
+  - Load lib.dylib for a base name given to --gurobi-dll or --cplex-dll on macOS.
+  - Link the libraries that mimalloc needs, such as libatomic, which fixes the build on 32-bit targets such as PowerPC (issue 1112).
+  - Keep the defines_var annotation on a linear equality that defines a variable, such as the objective, when the compiler rebuilds the equality to inline an intermediate sum (issue 1115).
+  - Fix -O2 and -O3 making some models with linear expressions unsatisfiable (issue 1114).
+  - Fix a wrong “multiple fields with the name” type error for a var record whose first four or more fields have the same type (issue 1119).
+  - Evaluate top-level parameters in the arguments of a blackbox_exec or blackbox_dll annotation, which gave invalid FlatZinc or an internal error (issue 1123).
+  - Fix a crash when checking the declared type of a function that returns nested tuples or arrays built during evaluation, such as an array of tuples containing an array comprehension (issue 1122).
+  - Fix a crash in the optimiser after it unifies two variables, caused by an ordering of variable occurrences that changed with the unification (issue 1124).
+  - Fix the var opt bool decomposition of the arg_max_weak constraint.
+  - Fix a crash when outputting an array of more than 10 tuples or records that is defined by a let expression.
+  - Fix lb and ub of a variable field of a tuple or record in a parameter declaration of a let expression, which were infinite for an integer field and crashed for a float or set field.
+  - Keep the par fields of tuples and records in an array comprehension whose elements have var fields, which made every field var and caused an “undeclared function or predicate” error or a call to the wrong overload.
+  - Fix constraints in a let in a branch of a tuple or record if-then-else with a var condition being ignored.
+  - Fix comparisons of tuples or records ignoring whether their operands are defined in non-root contexts (e.g. an array access with a variable index inside a disjunction).
+  - Fix negated <, <=, > and >= comparisons of tuples or records having no solutions or failing to compile.
+  - Ensure par variable declarations with definitions containing var expressions (such as reflection function calls) are flattened.
+  - Fix incorrect typing of comprehensions of opt values during flattening.
+  - Fix a syntax error for a cardinality bound on a par optional set, such as opt set(2..3) of 1..3.
+  - Fix tuples and records that are not literals (e.g. identifiers, function results, or the result of ++) not being coerced to a type with float or int fields, which made them print as 2 instead of 2.0, or as false instead of 0.
+  - Fix set comprehensions not being coerced to arrays when passed for an array argument, which caused an evaluation error (e.g. in sum({i | i in 1..3})) or a type error for a generic array parameter.
+  - Fix sets of Booleans not being coerced to arrays, as in exists(s), set2array(s) or a call to a function with an array [$T] of $X parameter.
+  - Fix union, intersect, diff and symdiff failing with an evaluation error on sets of Booleans.
+  - Allow sets of Booleans as generator expressions in comprehensions.
+  - Fix in for a (var or opt) Boolean and a set of Booleans, which failed with a type error or treated an absent value as not contained in the set.
+  - Fix min, max, min_weak and max_weak of optional integer or float variables without a finite bound, which made it impossible for an element to be absent.
+  - Fix min and max of par Booleans failing with a missing builtin error, and make min and max of two var bool arguments, and lb and ub of a var bool or a set of Booleans, return Booleans.
+  - Fix the decomposition of reified regular to correctly return false for symbols outside the alphabet (issue 1131).
+  - Fix decompositions of increasing, table, value_precede_chain, and sort to handle empty arrays (issue 1131).
+  - Fix decomposition of seq_precede_chain to handle negative numbers (which do not participate in the chain) (issue 1131).
+  - Fix the behaviour of disjuctive to succeed for empty arrays (issue 770).
+  - Fix a memory alignment bug which caused crashes on 32-bit platforms such as WebAssembly.
+  - Fix computation of argument types involving type-inst identifiers passed buttom types, which could cause boolean variables to be passed to integer FlatZinc constraints such as all_different (issue 1131).
+ReleaseNotesUrl: https://docs.minizinc.dev/en/2.11.1/changelog.html
 Documentations:
 - DocumentLabel: Handbook
   DocumentUrl: https://docs.minizinc.dev/en/stable/
