@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: EveningStudy.verre
-PackageVersion: 0.7.1
+PackageVersion: 0.7.2
 PackageLocale: en-US
 Publisher: EveningStudy
 PublisherUrl: https://github.com/EveningStudy
@@ -34,12 +34,13 @@ Tags:
 - opencode
 ReleaseNotes: |-
   What's changed
-  - Optional GPU speech recognition (Qwen3-ASR 1.7B Q8_0): Adds an optional high-accuracy Qwen3-ASR 1.7B voice preset powered by the CrispASR runtime with automatic GPU acceleration (NVIDIA CUDA, Apple Metal, and Vulkan, with safe CPU fallback). All voice models and runtimes remain strictly opt-in and zero-download by default.
-  - Cleaner capture, Silero VAD & natural-pause segmentation: Upgrades microphone downsampling to an anti-aliased sinc filter alongside browser noise suppression and echo cancellation, adds Silero VAD with non-destructive energy fallback to protect soft speech openings, and streams long dictations across natural pauses with boundary overlap deduplication.
-  - Developer-aware formatting & spoken units: Formats spoken Chinese numbers, versions, technical units, and developer terminology while protecting file paths, URLs, code spans, and CLI flags from unintended edits.
-  - Optional AI transcript polishing (off by default): Supports local polishing with an optional Qwen3-4B-Instruct model or a user-configured OpenAI-compatible endpoint, featuring one-click Undo, semantic and negation guardrails, CUDA VRAM eviction and timeouts to avoid GPU memory spill or stalls, and strict context isolation so external endpoints never receive workspace or agent names.
-  - Resilient voice model installs & clearer settings: Validates native runtimes before downloading large weights, makes partial installs resumable and cleanable, displays accurate first-download sizes and verified GPU backend status, adds one-click Silero VAD installation for existing lightweight voice models, and clarifies that automatic thread titles apply only to supported agents.
-ReleaseNotesUrl: https://github.com/EveningStudy/verre/releases/tag/v0.7.1
+  - Faster, more reliable auto-titling for Codex and Claude Code: When Title new conversations automatically is enabled (off by default), Verre now requests a short title in parallel as soon as the first message is sent using only the opening prompt in an isolated, non-persistent side request (codex exec --ephemeral / claude -p --no-session-persistence --tools "") with one transient retry. This eliminates Codex thread/sample timeouts on large first turns, extends auto-titling to Claude Code with live native rename_session persistence (falling back to detached /rename on older CLIs), and updates the sidebar immediately.
+  - Cleaner Antigravity sub-conversation grouping: Marks Antigravity native sub-conversations (parent_conversation_id) as internal sessions so deleting a parent removes its child sessions together and orphaned sub-conversations stay hidden from the top-level thread list.
+  - Better offline voice formatting & safer AI transcript cleanup:
+    - Expands deterministic spoken-number formatting to everyday time, currency, percentage, bare multi-part version numbers (22.14.0), and spoken dotted names (Node.js), fixes 7-character four-digit Chinese numbers (1299 元), and preserves idioms like 打八五折.
+    - Wraps transcript input in explicit <transcript> data boundaries and adds a first-person pronoun-flip guard (我/我的 → 你/你的) plus tighter length bounds so small local models no longer answer dictated questions or invert speaker perspective.
+    - Upgrades light cleanup to remove immediate stuttering and resolve cross-clause self-corrections while preserving natural wording and English dev terms verbatim, and caps CrispASR default hotwords to keep dynamic context terms sharp.
+ReleaseNotesUrl: https://github.com/EveningStudy/verre/releases/tag/v0.7.2
 Documentations:
 - DocumentLabel: Remote access
   DocumentUrl: https://github.com/EveningStudy/verre/blob/HEAD/docs/remote.md
