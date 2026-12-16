@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: qorvyx.tmpmail
+PackageVersion: 0.3.8
+PackageLocale: en-US
+Publisher: qorvyx
+PublisherUrl: https://github.com/qorvyx
+PublisherSupportUrl: https://github.com/qorvyx/tmpmail/issues
+PackageName: tmpmail
+PackageUrl: https://github.com/qorvyx/tmpmail
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/qorvyx/tmpmail/blob/HEAD/LICENSE
+ShortDescription: 'Disposable email in one command: make a temporary address and get the verification code back.'
+Description: |-
+  tmpmail is a disposable email tool for the command line: it creates a temporary address and gets the verification code back. It supports seven free services (mail.tm, DropMail, DuckMail, Guerrilla Mail, tempmail.lol, mail.gw and Maildrop) with automatic fallback, and mail arrives live on mail.tm and DropMail.
+
+  For scripts and CI, a code comes back in one line: otp --wait and wait --link block until the mail arrives and print just the code or the link, and every command has --json and clear exit codes. For people, a full-screen terminal view (tmpmail tui) browses the inbox. A built-in MCP server lets AI agents make an inbox, sign up somewhere and read the code by itself.
+
+  HTML mail is cleaned, remote images are blocked, hidden characters cannot change the terminal, and saved attachments cannot leave the chosen folder. Inboxes and settings are kept in a state file only the user can read. tmpmail only receives mail; it never sends.
+Tags:
+- disposable-email
+- email
+- email-verification
+- mcp
+- otp
+- temporary-email
+ReleaseNotes: |-
+  tmpmail 0.3.8 adds DuckMail as a new provider, brings tempmail.lol back with your own free API key, and gives clearer errors when a service is down.
+  Added
+  - DuckMail (duckmail). A new free provider: your own username, a choice of domains, attachments, raw source, delete and login. Addresses last 24 hours. It is third in the default order, after mail.tm and DropMail.
+  - tempmail.lol with your own key. tempmail.lol now makes inboxes only for accounts, free ones included. Get a free key at https://tempmail.lol/account and set it in TMPMAIL_TEMPMAIL_LOL_KEY or as tempmail_lol_key in config.toml (the desktop app has a field for it in Settings). Without a key, new skips tempmail.lol and says why, new -p tempmail_lol explains where to get one (exit 64), and providers shows that it needs a key. The key is sent only to tempmail.lol, never printed, and config errors hide any line that may hold it; on Linux and macOS tmpmail warns when other users can read a config file that holds it, and the desktop app saves it readable only by you.
+  - providers says what a provider needs. needs your own free API key when it can't make inboxes as set up; --json has needs_setup.
+  Changed
+  - Clearer errors when a service can't be reached. tmpmail used to report only its last attempt, often an IPv6 "Network is unreachable" on a machine without IPv6. It now tries each of the service's addresses and reports the most telling error, for example Connection refused (os error 111) at 135.181.20.167:443.
+  - mail.tm: under its request limit. mail.tm now allows 40 requests a minute. Each running tmpmail keeps below that on its own, so checking several mail.tm inboxes from one process no longer runs into it; a request waits at most a few seconds for a slot, and wait keeps its own timeout.
+  - DropMail: the token in a header. The session token is sent in the Authorization header, as DropMail now advises, instead of in the URL. A RATE_LIMIT_EXCEEDED answer is waited out like a 429.
+  - Default order: mailtm, dropmail, duckmail, guerrilla, tempmail_lol, mailgw.
+  - Minimum Rust 1.88 (ratatui 0.30), for cargo install and the library.
+  Security
+  - url 2.5.9 (RUSTSEC-2026-0592).
+  Library
+  Additions only: config::ApiKey, config::hide_key_lines, config::TEMPMAIL_LOL_KEY_ENV, Config::tempmail_lol_key, provider::configure, provider::missing_body_note, and the Provider methods setup_missing and degraded (both with defaults).
+ReleaseNotesUrl: https://github.com/qorvyx/tmpmail/releases/tag/v0.3.8
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
