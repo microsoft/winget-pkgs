@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: razecrs.Windissect
+PackageVersion: 1.0.1
+PackageLocale: en-US
+Publisher: razecrs
+PublisherUrl: https://github.com/razecrs
+PublisherSupportUrl: https://github.com/razecrs/windissect/issues
+PackageName: Windissect
+PackageUrl: https://github.com/razecrs/windissect
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/razecrs/windissect/blob/HEAD/LICENSE
+Copyright: Copyright (C) razecrs. Licensed under AGPL-3.0.
+ShortDescription: Turns Windows binaries and their PDBs into proven C, C++, and Rust interfaces, with per-build history and diffs
+Description: |-
+  Windissect turns a Windows PE binary (DLL, EXE, or SYS) and its matching Microsoft PDB into a build-anchored, machine-readable map of that binary's internals, then generates C, C++, and Rust interfaces you can build against.
+  It only emits what it can prove. Every fact carries its evidence, and anything that is not proven stays marked as a candidate instead of showing up as a callable declaration. When Windows updates, Windissect records the new build and diffs it against the last one.
+  What it produces:
+  - JSON IR for exports and private PDB procedures, tied to the exact build (image SHA-256, timestamp, PDB GUID, and age)
+  - MSVC-demangled signatures parsed into structured C++ types
+  - Function sizes, implementation hashes, call edges, and imported APIs
+  - Class layouts, inheritance, vtable slot order, and enum values, verified against the binary and round-tripped through a compiler
+  - C/C++ headers and Rust FFI crates, split into verified and candidate output
+  - Typed call helpers for x64, emitted only when both the address and the signature are proven
+  - C symbol tables with RVAs
+  - Per-build history and semantic diffs between Windows builds
+Tags:
+- binary
+- binary-analysis
+- diff
+- ffi
+- interface
+- pdb
+- reverse-engineering
+- symbols
+- windows-internals
+ReleaseNotes: |-
+  Windissect 1.0.1 fixes the first two bugs reported after launch, and Windissect now runs on Linux.
+  Fixed
+  - A PDB next to the binary is used instead of downloaded again. The pull step only looked in its own cache. It now checks next to the binary and in the working directory first, and uses that PDB only if its GUID and age match the binary. Thanks to u/pfak on r/ReverseEngineering.
+  - windissect with no arguments works on an installed copy. It failed with "TUI is not built", because the terminal UI only existed in a source checkout. The TUI now ships as windissect-tui, a standalone executable that needs no Node.js. Thanks to w.y.d.
+  New: Linux
+  - The CLI and the PDB downloader run on any x86-64 distro. They pass the same verify checks as on Windows.
+  - The desktop app runs on Wayland and X11. It has its own title bar and resizable edges, file dialogs with a zenity or kdialog fallback, and Discord status (including Flatpak and Snap Discord). The DLL list can read a mounted Windows install, such as WSL's /mnt/c, or a folder you choose.
+  - Windows-only for now: runtime semantic probing, and finding IDA automatically for decompile.
+  Also
+  - Filenames are matched case-insensitively wherever Windows binaries meet a case-sensitive disk.
+  - Cancelling a run stops everything it started, on Linux too.
+  - The installer and zip are bigger than 1.0.0's because the terminal UI carries its own runtime.
+ReleaseNotesUrl: https://github.com/razecrs/windissect/releases/tag/v1.0.1
+Documentations:
+- DocumentLabel: Quick Start
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/quickstart.md
+- DocumentLabel: Architecture
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/architecture.md
+- DocumentLabel: Fleet Runs
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/fleet.md
+- DocumentLabel: Known Issues
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/known-issues.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
