@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Processing mode
+        type: choice
+        options:
+          - observe
+          - mark
+          - close
+        default: observe
 
 permissions: {}
 
@@ -34,9 +43,11 @@ jobs:
       - name: Install locked dependencies
         working-directory: .github/stale-pr
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Mark and close stale pull requests
+      - name: Process stale pull requests
         working-directory: .github/stale-pr
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
-        run: node stale-pr.js
+          WORKFLOW_BATCH_SIZE: '20'
+          MODE: ${{ inputs.mode || 'observe' }}
+        run: node stale-pr.js "$MODE"
