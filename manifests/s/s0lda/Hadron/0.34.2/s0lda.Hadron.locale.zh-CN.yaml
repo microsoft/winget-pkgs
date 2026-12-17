@@ -4,38 +4,50 @@
 PackageIdentifier: s0lda.Hadron
 PackageVersion: 0.34.2
 PackageLocale: zh-CN
-ShortDescription: 让多个 AI 编程智能体在相互隔离的 git worktree 中并行工作，并通过合并门禁把关每一次改动。
+ShortDescription: 为并行 AI 编程智能体提供隔离 Git 工作树、操作系统沙箱、按哈希定位的 AST 编辑工具与自动化合并门禁。
 Description: |-
-  Hadron 让多个 AI 编程智能体在同一个仓库上并行工作而不会互相踩踏。每个智能体都在 .hadron/trees 下属于自己的 git worktree 与分支里编辑文件，不会碰到你的主工作区；进程再由操作系统原生沙箱限制在该 worktree 内：Linux 与 WSL 用 Bubblewrap，macOS 用 Apple Seatbelt，Windows 用 PowerShell 与 Job Object 容器。
+  为并行 AI 编程智能体提供隔离 Git 工作树、操作系统沙箱、按哈希定位的 AST 编辑 MCP 与自动化合并门禁。
 
-  改动在通过合并门禁之前不会进入 main。hadron-gluon 会把分支变基到 main，对差异做密钥与不变量审计，应用可选的 .hadron/rules.json 规则，并运行受影响的工作区测试；未通过的改动会被留在 main 之外，并给出结构化诊断信息。通过 Agent Client Protocol 工作的智能体使用 hadron-forge-mcp 编辑代码，它以 blake3 哈希而非行号定位 Tree-Sitter 语法块，因此过期的编辑会被拒绝，而不是悄悄覆盖你的修改。
+  在同一个仓库中同时运行多个 AI 编程智能体通常会在两处出问题：智能体在共享工作目录里互相覆盖文件，未经测试的改动直接进入当前分支。Hadron 通过只追加的事件日志（.hadron/field.jsonl）协调多个智能体，所有改动在通过合并门禁之前始终保持隔离。
 
-  这些守护能力也可以作为独立工具用在任意仓库里，不必打开桌面工作区。hadron 与 hadron-gluon 共用同一套解析与退出码约定，可审计暂存差异、工作树或提交区间，安装由工具托管的 pre-commit 与 pre-push 钩子，生成并校验规则文件，还能输出 GitHub Actions 注解或 SARIF 2.1.0 报告。hadron eval 依据只追加的 field 日志统计门禁通过率与可靠性，hadron mcp 则通过 stdio MCP 暴露集群状态与任务派发，可接入 Claude Code、Cursor 等客户端。
+  单轮工作流程
+  - 每个智能体独立 Git 工作树：各智能体在 .hadron/trees/<id> 下的自有分支中工作，不会改动主检出目录。
+  - 原生操作系统沙箱：智能体进程被限制在各自的工作树内，Windows 使用 PowerShell 与 Job Object 隔离，Linux/WSL 使用 Bubblewrap，macOS 使用 Apple Seatbelt。
+  - 哈希校验的 AST 编辑：ACP 智能体通过 hadron-forge-mcp 以 blake3 哈希而非行号定位 Tree-Sitter 语法块，过期编辑会被拒绝而不是悄悄覆盖改动。
+  - 失败即阻断的合并门禁：提交进入 main 之前，hadron-gluon 先将分支变基到 main，执行静态密钥与不变量差异审计（RedTeamAuditor、InvariantLinter 以及可选的 .hadron/rules.json），并运行受影响的工作区测试；未通过门禁的改动留在 main 之外并给出结构化诊断。
 
-  桌面端是一个 GPUI 工作区，会自行拉起守护进程，并驱动常驻 ACP 智能体、OpenAI 兼容与本地 HTTP 服务，以及以 stdio 包装的编程 CLI 和交互式终端会话。
+  支持的智能体与接入方式
+  - ACP（Agent Client Protocol）：常驻智能体进程，复用会话并挂载 hadron-forge-mcp 工具。
+  - OpenAI 兼容与本地 HTTP：OpenAI、Anthropic、OpenRouter、Ollama、LM Studio、vLLM。
+  - 编程 CLI 与伪终端：通过 stdio 包装本地 CLI 智能体，并可在智能体旁使用交互式 PTY 终端。
 
-  本包安装 Windows x64 压缩包，会把 hadron.exe、hadron-gluon.exe 与 hadron-forge-mcp.exe 放入同一目录，并把三者注册为命令。二进制尚未做代码签名，首次运行时 SmartScreen 可能会询问。
+  Windows 版包含三个程序：hadron 桌面工作台、无界面的 hadron-gluon 守护进程，以及 hadron-forge-mcp 工具服务。
 Tags:
-- acp
-- agent-client-protocol
-- git-worktree
+- ast
+- git
 - mcp
-- sarif
+- model-context-protocol
+- tree-sitter
+- worktree
 - 人工智能
 - 代码
-- 代码审查
 - 多智能体
-- 密钥扫描
+- 敏感信息扫描
 - 智能体
-- 模型上下文协议
 - 沙箱
 - 编程
-- 自主智能
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.2
 Documentations:
 - DocumentLabel: 工程架构详解
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
+- DocumentLabel: 解耦架构
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/decoupled-architecture.md
+- DocumentLabel: 系统架构图
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/system-diagrams.md
+- DocumentLabel: 按哈希编辑语法树
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/edit-by-hash.md
 - DocumentLabel: 命令参考
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+- DocumentLabel: 术语表
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/concepts/vocabulary.md
 ManifestType: locale
 ManifestVersion: 1.28.0

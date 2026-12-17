@@ -7,38 +7,44 @@ PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
 PublisherSupportUrl: https://github.com/s0lda/hadron/issues
+Author: Jake Solda
 PackageName: Hadron
 PackageUrl: https://github.com/s0lda/hadron
 License: Apache-2.0
 LicenseUrl: https://github.com/s0lda/hadron/blob/HEAD/LICENSE
-ShortDescription: Run parallel AI coding agents in isolated git worktrees behind a fail-closed merge gate.
+Copyright: Copyright 2026 Jake Solda and the Hadron contributors
+ShortDescription: Coordinates parallel AI coding agents with isolated git worktrees, OS sandboxing, hash-addressed AST editing, and an automated merge gate.
 Description: |-
-  Hadron lets several AI coding agents work on the same repository without colliding. Each agent edits its own branch inside an isolated git worktree under .hadron/trees rather than your primary checkout, and its processes are confined to that worktree by native OS sandboxing: Bubblewrap on Linux and WSL, Apple Seatbelt on macOS, or PowerShell and Job Object containment on Windows.
+  Isolated git worktrees, OS sandboxing, AST edit-by-hash MCP and an automated Merge Gate for parallel AI coding agents.
 
-  Nothing reaches main until the Merge Gate passes it. hadron-gluon rebases the branch onto main, audits the diff for secrets and invariant violations, applies optional .hadron/rules.json rules, and runs the affected workspace tests; a gate that fails keeps the change off main and leaves structured diagnostics behind. Agents working over the Agent Client Protocol edit through hadron-forge-mcp, which addresses Tree-Sitter syntax blocks by blake3 hash instead of line numbers, so a stale edit is rejected rather than silently clobbering your changes.
+  Running multiple AI coding agents on the same repository usually breaks in two ways: agents overwrite each other's files in a shared working tree, and untested edits land directly on your active branch. Hadron coordinates multiple agents over a plain append-only log (.hadron/field.jsonl) while keeping every edit isolated until it passes a Merge Gate.
 
-  The guards also work as drop-in tools in any repository, without opening the desktop workspace. hadron and hadron-gluon share one parser and exit-code contract for auditing a staged diff, a working tree or a commit range, installing managed pre-commit and pre-push hooks, seeding and validating rule files, and emitting GitHub Actions annotations or SARIF 2.1.0 reports. hadron eval reports gate pass rates and reliability from the append-only field log, and hadron mcp exposes swarm status and dispatch over stdio MCP for clients such as Claude Code or Cursor.
+  How a Turn Works
+  - Isolated git worktree per agent: each agent works on its own branch inside .hadron/trees/<id>, never in the main checkout.
+  - Native OS sandboxing: agent processes are confined to their worktree via Bubblewrap on Linux/WSL, Apple Seatbelt on macOS, or PowerShell/Job Object containment on Windows.
+  - Hash-verified AST edits: ACP agents use hadron-forge-mcp, which addresses Tree-Sitter AST blocks by blake3 hash instead of line numbers, rejecting stale edits rather than silently clobbering changes.
+  - Fail-closed Merge Gate: before any commit reaches main, hadron-gluon rebases the branch onto main, runs static secret and invariant diff auditing (RedTeamAuditor, InvariantLinter, and optional .hadron/rules.json), and executes affected workspace tests. Failed gates stay off main with structured diagnostics.
 
-  The desktop side is a GPUI workspace that spawns the daemon and drives resident ACP agents, OpenAI-compatible and local HTTP providers, and coding CLIs wrapped over stdio alongside interactive terminal sessions.
+  Supported Agents & Transports
+  - ACP (Agent Client Protocol): resident agent processes with session reuse and attached hadron-forge-mcp tools.
+  - OpenAI-Compatible & Local HTTP: OpenAI, Anthropic, OpenRouter, Ollama, LM Studio, and vLLM.
+  - Coding CLIs & PTYs: local CLI agents wrapped over stdio, plus interactive PTY terminals alongside agents.
 
-  This package installs the Windows x64 archive, which places hadron.exe, hadron-gluon.exe and hadron-forge-mcp.exe in one directory and registers all three as commands. The binaries are not code-signed, so SmartScreen may ask before the first run.
+  The Windows package ships three programs: the hadron desktop workspace, the headless hadron-gluon daemon, and the hadron-forge-mcp tool server.
 Tags:
-- acp
 - agent
-- agent-client-protocol
-- agentic
 - ai
+- ast
 - code
-- code-review
 - coding
-- git-worktree
+- git
 - mcp
 - model-context-protocol
 - multi-agent
-- programming
 - sandbox
-- sarif
 - secret-scanning
+- tree-sitter
+- worktree
 ReleaseNotes: |-
   Added
   - Native Upstream Inline ChatTokenPlugin for 5 Foreground-Only Chat Token Colors (hadron-chamber):
@@ -58,9 +64,17 @@ ReleaseNotes: |-
     - Raised the shared probe timeout in probe_cli_versions_concurrent_executes_real_probes_and_bounded_timeouts (crates/hadron-gluon/src/adapter/cli_version.rs) from 120ms to 2s (with < 15s elapsed guard and diagnostics) to prevent flakes under loaded parallel builds while still verifying bounded timeout cancellation.
 ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.2
 Documentations:
-- DocumentLabel: Engineering deep-dive
+- DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
-- DocumentLabel: Commands reference
+- DocumentLabel: Decoupled Architecture
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/decoupled-architecture.md
+- DocumentLabel: System Diagrams
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/system-diagrams.md
+- DocumentLabel: Edit-by-Hash Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/edit-by-hash.md
+- DocumentLabel: Commands Reference
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+- DocumentLabel: Vocabulary
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/concepts/vocabulary.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
