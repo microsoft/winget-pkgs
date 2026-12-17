@@ -14,9 +14,13 @@ License: GPL-3.0-or-later
 LicenseUrl: https://github.com/eas4ai/system-pulse/blob/HEAD/COPYING
 ShortDescription: Native system monitor for CPU, memory, GPU, disks, network, energy, thermals, and processes
 Description: |-
-  System Pulse is a native system monitor providing Summary, CPU, Memory, GPU, Disks, Network, Energy, Thermals, Processes, and Settings screens in a fixed tab strip with live charts, segmented meters, device selectors, process search and sorting, named presets, and light and dark themes.
-
-  A system tray graph shows combined CPU load and keeps monitoring running while the window is closed. On Windows, System Pulse discovers Intel, AMD, and NVIDIA GPU adapters (including integrated graphics and multiple GPUs), displays supported power readings in watts, supports optional CPU package temperatures on compatible Intel systems via PawnIO, and offers confirmed End task and Force quit process actions.
+  System Pulse is a native system monitor providing Summary, CPU, Memory, GPU, Disks, Network, Energy, Thermals, Processes, and Settings screens in a fixed tab strip. Native charts and segmented meters, device selectors, process search and sorting, confirmed task actions, named presets, and dark/light themes use live host data and saved preferences.
+  A small system tray graph shows combined CPU load. Closing the dashboard keeps monitoring and history running while the tray is available.
+  On Windows, End task requests graceful closure and permits an application to decline; Force quit terminates the selected process after warning about unsaved work. An access-denied action can request one UAC-authorized helper while the dashboard keeps its normal privileges.
+  Windows monitoring
+  - GPU: discovers Intel, AMD and NVIDIA adapters, including integrated graphics and multiple GPUs. Supported readings include utilization, dedicated GPU memory and shared system memory.
+  - Energy: shows supported power readings in watts with clear labels such as CPU package power, CPU cores power, Memory power and Integrated GPU power.
+  - Thermals: reads CPU package temperature on supported Intel systems with one physical CPU package using an optional PawnIO driver.
 Tags:
 - cpu
 - gpu
@@ -26,7 +30,7 @@ Tags:
 - resource-monitor
 - system-monitor
 - task-manager
-- telemetry
+- temperature
 ReleaseNotes: |-
   System Pulse 1.0.0 is a native desktop system monitor built with Rust and GPUI Kit 0.6.1, with live charts, a system tray monitor, saved preferences, and light and dark themes.
   What's new
@@ -37,6 +41,13 @@ ReleaseNotes: |-
   - A Developer ID signed, Apple-notarized and stapled macOS app for Apple Silicon.
   - Linux .deb, AppImage and portable binary packages, with corresponding source and dependency notices.
   - Unavailable sensors hidden across monitoring screens, wider Summary meters with values on one line, and removal of the unavailable Threads column from Processes.
+  Verification and limits
+  Native tests passed on Linux (326), Windows (278, plus explicit live WDDM and real-driver helper checks), and macOS (282). Clippy and packaging checks passed on all three platforms; existing warnings remain visible. All builds ran locally, and hosted CI was skipped for this release.
+  The final signed Windows installer passed install, reinstall and uninstall with temperature support deselected, preserving the existing PawnIO state; a fresh driver installation was not tested in that smoke. The Mac app passed fresh-extraction signature, notarization, stapling and Gatekeeper checks, then an isolated launch with fresh diagnostics and an owned native window. Screenshot capture was unavailable for that Mac launch.
+  Linux launch checks showed a painted window and fresh diagnostics for the installed .deb on Ubuntu 24.04, raw binary and extracted AppImage on Arch, and normal AppImage launch on Ubuntu 26.04. Ubuntu package removal also preserved application state.
+  Generic portable-package instructions retain CI-stage wording; the assets attached here are the locally built and verified 1.0.0 release from f1be5d51d24c21fa8c740be79200bdda3df3a00c.
+  Windows CPU temperatures were observed on the Intel tablet, including the real-driver regression. The complete scripted UAC temperature-helper lifecycle remains unfinished; these checks do not claim its completion.
+  Linux GUI smoke checks cover X11. Debian 12's headless rendering check remains unresolved; the Debian build baseline does not establish Debian 12 GUI compatibility. Sensor availability depends on the hardware, operating system and drivers. Intel Macs and Linux ARM builds are not included.
 ReleaseNotesUrl: https://github.com/eas4ai/system-pulse/releases/tag/v1.0.0
 Documentations:
 - DocumentLabel: User Guide
