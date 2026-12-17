@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: lsjwzh.MultiCC
-PackageVersion: 2.27.17
+PackageVersion: 2.27.18
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,13 +42,14 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.17 - OpenRouter usage bridge fail-fast diagnostics (2026-12-17)
-  - Make the scripts/openrouter-usage isolated-browser bridge fail fast with a specific cause: a Chrome network error page (chrome-error://) now reports its ERR_* code and a Cloudflare block page reports that the egress IP was refused, instead of both waiting out the 45-second polling deadline behind a generic timeout; the top-level error line now carries the actual reason (up to 400 characters) instead of one fixed message.
-  - Auto-start the isolation environment when it is not running: the bridge probes it first and only runs mbrowser start on an explicit not-running verdict, so any other probe failure still surfaces instead of masking the real cause. The default profile is now iso:openrouter-usage (override with OPENROUTER_BROWSER_PROFILE).
-  - Execute mbrowser directly rather than through process.execPath, because it is a POSIX shell wrapper now rather than a Node script, and wait up to 5 seconds of stable readings when the upstream chart first serves its latest-two preview, so the full history can hydrate before the snapshot is taken.
-  - Ignore the repository-root tmp/ scratch directory in .gitignore so throwaway screenshots and dumps are never committed.
-  - Add regression tests for the network error page, the Cloudflare block page, and the transient latest-two preview.
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.17
+  v2.27.18 - Antigravity missing-conversation recovery (2026-12-17)
+  - Recover when an Antigravity native conversation is gone: if an agy turn resumes a conversation (--conversation <id>) that no longer exists on the active account or remote host (for example after switching or deleting an AGY account, or pruning remote brain state), the gateway clears the stale conversation id, builds a bounded checkpoint from the MultiCC chat history (the active turn is excluded), and retries the same message once as a fresh native conversation. A system warning says that the context was rebuilt and the message was retried.
+  - If the turn can no longer be replayed safely inside the same turn, the dead conversation id is still cleared, so the next user message starts cleanly instead of failing with conversation not found forever.
+  - Do not count a missing native conversation against route health: it is a stale session reference, not a provider or account fault.
+  - Clear stale native session ids when an AGY or CodeBuddy account changes: changing the account of a session, or deleting an account that sessions still reference, now clears that CLI lane's stored native session ids even when the lane is not the active one, and also clears the prompt ledger together with the session ids when it is the active CLI, so a session never resumes a conversation that belongs to a different account.
+  - Keep failed-turn error text readable: stderr that only echoes the error line already reported on stdout (such as error: conversation "<id>" not found) is no longer appended a second time.
+  - Add a regression test for the missing-conversation recovery.
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.18
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
