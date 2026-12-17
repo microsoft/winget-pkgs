@@ -7,29 +7,23 @@ PackageLocale: zh-CN
 ShortDescription: 在上下文窗口层面测试 AI 智能体变更的命令行工具，可代理、录制、回放并评估智能体与大模型的交互。
 Description: |-
   rsim 是一款本地命令行工具，用于在上下文窗口层面测试 AI 智能体的变更。它可以直接作为 MITM 代理接入你的智能体框架，对大模型提供商的请求进行代理、抓取或伪造，也可以用历史轨迹（例如生产环境记录）替代实时流量进行回放，从而在已上线的智能体上快速迭代提示词、工具定义、技能、护栏、记忆块与模型选择——在这些场景下，细微的上下文变化也可能带来意外影响。
-
   交互数据可以来自生产轨迹、现有测试或模拟用户，因此你可以在回放轮次的同时修改变量、量化效果，确认改动是否真正有效。各命令会输出纯 JSON（--json）、JSONL（run、proxy、import）、单文件 HTML 报告（run、report）以及 CI 退出码，便于组合进持续集成测试、提示词评估和低成本寻优流程。
-
   抓取与回放：
   - 使用 rsim proxy 记录 OpenAI 与 Anthropic 的实时流量，或使用 rsim import 转换 OpenTelemetry（OTLP）与 Runtype 轨迹导出。
   - 使用 rsim step-replay 将已录制的轮次回放到候选模型或提示词上，在上线前精确度量下一步动作的偏移。
   - 使用 rsim fork 从第 k 轮恢复 .simpack.json 录制并结合已保存的 SQLite 快照，在数秒内验证修复。
-
   检查与评分：
   - 使用 all/any/not 组合器，把 decision 模型与 llm_rubric 评审放在免费的确定性 SQL、工具、正则与自定义 exec 检查之后短路执行。
   - 使用 rsim regrade 在已保存的运行结果上收紧检查或调整评分标准，无需再次调用智能体。
   - 使用 rsim guards 静态校验工具护栏规则是否存在死锁与不可达工具，或用已录制轨迹进行回测。
-
   成本与上下文调试：
   - 在本地复用已缓存的 episode 与生成结果，在试点批次后剪掉落后变体或限制试验次数，并按提示词/KV 缓存局部性调度批次。
   - 使用 rsim diagnose 按提示词分段统计 token 用量、检查 KV 缓存前缀断裂，并通过 --ablate 消融提示词块。
   - 使用 jq 或任意脚本直接查看 episodes.jsonl、report.json 与静态 report.html。
-
   统计化发布门禁：
   - 使用 rsim diff 对两个 git 分支或变体运行同一测试集，精确查看配对的胜出、落败与持平。
   - 基于集群级有限样本边界（source-rule/v1）、最坏情况缺失数据边界与显式弃权设置 CI 门禁，而不是依赖噪声较大的原始差值。
   - 使用 rsim calibrate --suite 直接检查误报率、覆盖率与功效曲线。
-
   已知限制：
   - rsim 不是沙箱：只有经 rsim 代理或 PATH 垫片转发的调用会被拦截，未映射的调用会访问真实外部服务，请务必使用测试凭据。
   - SQLite 世界是测试替身，只建模检查所需的表与规则，不模拟 Postgres 扩展、后台工作者或支付结算。
@@ -40,6 +34,7 @@ Tags:
 - 发布门禁
 - 回归测试
 - 场景测试
+- 大模型
 - 大语言模型
 - 提示词测试
 - 智能体
@@ -50,8 +45,6 @@ Tags:
 Documentations:
 - DocumentLabel: 命令行实操指南
   DocumentUrl: https://github.com/runtypelabs/rsim/blob/HEAD/docs/walkthroughs.md
-- DocumentLabel: 示例
-  DocumentUrl: https://github.com/runtypelabs/rsim/blob/HEAD/examples/README.md
 - DocumentLabel: 接入现有智能体
   DocumentUrl: https://github.com/runtypelabs/rsim/blob/HEAD/docs/integrating-an-agent.md
 - DocumentLabel: CI 与发布决策
