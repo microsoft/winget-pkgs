@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jorgeio.flaco
+PackageVersion: 0.1.1
+PackageLocale: en-US
+Publisher: Jorge Jimenez Ibarra
+PublisherUrl: https://jorge.io/
+Author: Jorge Jimenez Ibarra
+PublisherSupportUrl: https://github.com/jorgeio/flaco/issues
+PackageName: flaco
+PackageUrl: https://jorge.io/flaco
+License: MIT
+LicenseUrl: https://github.com/jorgeio/flaco/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Jorge Jimenez Ibarra
+ShortDescription: A lean FLAC encoder and decoder written in plain C.
+Description: |-
+  flaco turns PCM audio into FLAC and back. The encoder is one C file of 2,000 lines that builds unchanged for a desktop and for a microcontroller, written from the specification alone. Its decoder, flacod, is a second file that can be taken on its own. One program, flaco, does both.
+  - Smaller files than flac, written faster: at each of flac's nine presets flaco's files are smaller, and the plain build takes up to 23% less processor time than flac.exe at every level.
+  - Two levels past -8. Level 9 writes the smallest files that stay inside FLAC's streamable subset; level 10 leaves the subset where that is smaller still.
+  - The same bytes everywhere: integer arithmetic only, so one input gives one file on every processor, compiler and build flag.
+  - Nothing but C99: no assembly, no intrinsics, no per-processor code paths, no libraries, and no allocation.
+  - Threads if you want them: an optional second file puts blocks on several threads and writes byte for byte the file one thread writes.
+  - Levels -0 to -10, tags through -T NAME=VALUE, cover art through --picture, verification with -V, decoding with -d, integrity testing with -t, and metadata listing with --list.
+  On Windows the program reads its arguments as UTF-16, so file names in any language work whatever the system code page, paths longer than 260 characters work, and wildcards are expanded by the program.
+Tags:
+- audio
+- codec
+- decoder
+- encoder
+- flac
+- lossless
+- music
+- pcm
+- wav
+ReleaseNotes: |-
+  The encoded audio is the same as 0.1.0's, byte for byte, at every level and with every build
+  switch.
+  The flaco program
+  - Every file it writes carries a Vorbis comment block whose vendor string is flaco 0.1.1
+    (FLACO_VENDOR_STRING in flaco.h), also when there are no tags; re-encoding a FLAC file
+    replaces the old vendor string and keeps the tags.
+  - Windows: arguments are read as UTF-16 and every file is opened with the wide-character
+    calls, so file names in any language work, whatever the system code page. Paths longer than
+    260 characters work (the \\?\ prefix, local and network paths). Wildcards are expanded by
+    the program (flaco *.wav in cmd.exe and PowerShell). Names print correctly in the console.
+  - Replacing a file in place (the same name for input and output) is one step on every system
+    (MoveFileExW on Windows, rename elsewhere); the old file is no longer removed first.
+  -  -T refuses a tag name that FLAC does not allow and a value that is not UTF-8; a damaged
+    Vorbis comment block in a FLAC input is reported instead of copied.
+  Library
+  - FLACO_VENDOR_STRING in flaco.h; examples/encode_simple.c writes it.
+  - No change to the interface, the structures, the memory needed or the output.
+  Source
+  - Formatted with clang-format (.clang-format): four spaces, 100 columns, braces on every
+    block. Internal names made clearer (pl to subplan, lm to lpc_workspace, pmax to
+    max_partition_order where it is not the public Flaco.pmax). Each source file opens with a
+    map, a glossary and its invariants.
+  - New: docs/SOURCE-MAP.md, docs/PORTABILITY.md, docs/VERIFICATION.md, docs/DEFERRED.md.
+  - The machine code of 141 builds (GCC, Clang, ARM Cortex-M3, MinGW; -O2, -O3, -Os; every
+    build switch) is identical before and after these changes: tools/gate/.
+  Releases
+  - Ready-made programs for Windows (x64, x64 with AVX2, x86, ARM64), macOS (one universal
+    program for Apple silicon and Intel) and Linux (static: x64, x64 with AVX2, ARM64, ARMv7,
+    RISC-V), built and tested by .github/workflows/release.yml, with SHA-256 checksums.
+  - A test of non-ASCII and long file names in ctest (unicode_names).
+  Downloads: pick the file for your system below; SHA256SUMS.txt lists every checksum. See the README for which build to choose.
+ReleaseNotesUrl: https://github.com/jorgeio/flaco/releases/tag/v0.1.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
