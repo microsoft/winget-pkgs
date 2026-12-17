@@ -1,0 +1,103 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: amacneil.dbmate
+PackageVersion: 2.39.0
+PackageLocale: en-US
+Publisher: Adrian Macneil
+PublisherUrl: https://github.com/amacneil
+PublisherSupportUrl: https://github.com/amacneil/dbmate/issues
+PackageName: Dbmate
+PackageUrl: https://github.com/amacneil/dbmate
+License: MIT
+LicenseUrl: https://github.com/amacneil/dbmate/blob/HEAD/LICENSE
+ShortDescription: A lightweight, framework-agnostic database migration tool
+Tags:
+- clickhouse
+- database
+- database-migrations
+- database-schema
+- docker
+- go
+- golang
+- migration
+- migrations
+- mysql
+- nodejs
+- postgres
+- postgresql
+- python
+- sqlite
+ReleaseNotes: |-
+  ⚠️ Breaking change: duplicate migration versions are now an error
+  Migration files that applied without an error in v2.38.2 and earlier can now fail. Starting in v2.39.0, if two migration files have the same version, every dbmate command that reads migrations (up, migrate, rollback, status) stops with an error before it connects to the database, with or without --strict (#904):
+  Error: duplicate migration version `20260528` in `db/migrations/20260528_phase1.sql` and `db/migrations/20260528b_move_triggers.sql`
+  A migration's version is the leading digits of its filename, and nothing else. Letters or other characters after the digits are not part of the version, so these files all have version 20260528 and collide with each other:
+  20260528_phase1.sql
+  20260528_add_users.sql
+  20260528b_move_triggers.sql
+  The check covers all directories passed with --migrations-dir, so the same version in two different directories is also a duplicate.
+  Why this changed
+  Earlier versions never checked for duplicate versions, and two files sharing a version could never both be applied correctly. On PostgreSQL, MySQL and SQLite, dbmate applied one file and then failed on the other, and a retry exited successfully with the second file's SQL never run. dbmate status showed both files as applied. See #903 for the full report.
+  Am I affected?
+  Run this in each migrations directory. It prints any version used by more than one file:
+  ls db/migrations | grep -E '^[0-9]+.*\.sql$' | grep -oE '^[0-9]+' | sort | uniq -d
+  If it prints nothing, you're not affected. You can also run dbmate status with v2.39.0: the duplicate check runs before dbmate connects, so it reports the error without touching your database.
+  Scenario 1: a later file shares a version with an applied migration (PostgreSQL, MySQL, SQLite)
+  This is the most likely case, for example a migration from an abandoned branch that was named after an existing one:
+  db/migrations/20260528_phase1.sql           <- applied
+  db/migrations/20260528b_move_triggers.sql   <- added later, same version 20260528
+  Before v2.39.0: dbmate up exited 0 and skipped 20260528b_move_triggers.sql, because version 20260528 was already recorded. dbmate status showed both files as [X] applied, but the SQL in 20260528b_move_triggers.sql never ran.
+  In v2.39.0: up, status and rollback all fail with the duplicate version error.
+  To fix it: first check whether the objects that file would create exist in your database, in case someone applied it by hand. Then:
+  - If its SQL should run, rename it to a new, unused version. A current timestamp is safest, because --strict rejects versions lower than the newest applied one:
+    mv db/migrations/20260528b_move_triggers.sql db/migrations/20261202120000_move_triggers.sql
+    The next dbmate up applies it.
+  - If it's abandoned, delete the file.
+  Scenario 2: two files share a version on a new database (PostgreSQL, MySQL, SQLite)
+  db/migrations/20260528_create_a.sql
+  db/migrations/20260528_create_b.sql
+  Before v2.39.0: dbmate up applied 20260528_create_a.sql and then failed on 20260528_create_b.sql with a duplicate key error, leaving the database partly migrated. A retry then exited 0 without running 20260528_create_b.sql, which leaves you in Scenario 1.
+  In v2.39.0: dbmate up fails before running any SQL, and keeps failing the same way until the files are fixed.
+  To fix it: rename one of the files to a new, unused version. If the database was already partly migrated by an earlier version of dbmate, follow Scenario 1 instead.
+  Scenario 3: two files share a version on ClickHouse
+  db/migrations/20260528_create_a.sql
+  db/migrations/20260528_create_b.sql
+  Before v2.39.0: ClickHouse's migrations table doesn't enforce unique versions, so dbmate up ran both files and exited 0, recording version 20260528 once. Everything appeared to work, but a dbmate rollback ran only 20260528_create_b.sql's down migration and then marked 20260528 as not applied, so both files showed as pending even though 20260528_create_a.sql's table still existed.
+  In v2.39.0: every command fails with the duplicate version error.
+  To fix it: both files have already run, so renaming one is not enough on its own: dbmate would treat the renamed file as pending and run its SQL a second time. Rename the file and record its new version as applied:
+  mv db/migrations/20260528_create_b.sql db/migrations/20260529_create_b.sql
+  INSERT INTO schema_migrations (version) VALUES ('20260529');
+  Use your own table name if you set --migrations-table. Afterwards, dbmate status shows both files as applied, and dbmate up has nothing to run.
+  BigQuery's migrations table doesn't enforce unique versions either, so the ClickHouse steps likely apply there too, but this hasn't been tested on BigQuery.
+  If you use dbmate as a Go library
+  DB.FindMigrations(), DB.Migrate(), DB.CreateAndMigrate(), DB.Rollback() and DB.Status() return the same duplicate version error.
+  Other notable changes
+  - migrate --strict now counts applied migrations whose file is missing (#901). If the newest applied version no longer has a file (for example, it was applied from another branch), a pending migration with a lower version is now rejected as out of order, the same as when the file is present. The error marks the missing file:
+    Error: migration `005` is out of order with already applied migrations, the version number has to be higher than the applied migration `010` (file not found) in --strict mode
+    Without --strict, nothing changes.
+  - A failed close no longer panics (#899). If closing the database connection fails after a command finishes, for example on a TLS connection the server has already closed, dbmate now prints a warning instead of panicking, and the error from the command itself is never hidden.
+  - PostgreSQL URLs with an IPv6 host now work (#909). A DATABASE_URL such as postgres://user:pass@[::1]:5432/db lost the brackets around the address, so connecting failed (dialing [::1:5432]:5432) and so did dbmate dump. With PGPORT set and no port in the URL, pg_dump failed with invalid integer value ":1".
+  - Schema dumps skip whitespace-only header lines (#895). When writing schema.sql, dbmate strips the comments and blank lines at the top of the dump. A line containing only spaces or tabs used to stop that early, leaving later header comments in the file. Dumps from standard pg_dump, mysqldump, mariadb-dump and sqlite3 don't contain such lines, so their output is unchanged.
+  - Documentation: the README now explains that session state, such as MySQL user variables, can carry over between migrations in a single run (#902), and lists --strict and --verbose as command options that go after the command name (#905).
+  What's Changed
+  - build(deps-dev): fix npm audit findings in /typescript by @dossy in #897
+  - fix: warn instead of panicking when closing a connection fails by @dossy in #899
+  - fix: count applied migrations without a file in migrate --strict by @mansur-akhmadi in #901
+  - docs: explain how session state carries across migrations by @rayw-lab in #902
+  - docs: list --strict and --verbose as command options in README by @PRIMITIFA in #905
+  - fix: reject duplicate migration versions before applying SQL by @rayw-lab in #904
+  - build(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 in /typescript by @dependabot[bot] in #906
+  - fix: trim whitespace-only SQL dump preamble lines by @evann986 in #895
+  - build(deps-dev): bump minimatch from 11.0.9 to 11.0.10 in /typescript by @dependabot[bot] in #908
+  - fix(postgres): keep brackets around IPv6 hosts in connection URL by @pcbeingused33 in #909
+  - v2.39.0 by @dossy in #907
+  New Contributors
+  - @mansur-akhmadi made their first contribution in #901
+  - @rayw-lab made their first contribution in #902
+  - @PRIMITIFA made their first contribution in #905
+  - @evann986 made their first contribution in #895
+  Full Changelog: v2.38.2...v2.39.0
+ReleaseNotesUrl: https://github.com/amacneil/dbmate/releases/tag/v2.39.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

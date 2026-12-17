@@ -1,0 +1,91 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: g0orx.hpsdr-rs
+PackageVersion: 0.17.0
+PackageLocale: en-US
+Publisher: John Melton
+PublisherUrl: https://github.com/g0orx
+PublisherSupportUrl: https://github.com/g0orx/hpsdr-rs/issues
+Author: John Melton
+PackageName: hpsdr-rs
+PackageUrl: https://github.com/g0orx/hpsdr-rs
+License: GPL-2.0-or-later
+LicenseUrl: https://github.com/g0orx/hpsdr-rs/blob/HEAD/LICENSE
+ShortDescription: Desktop client for openHPSDR Protocol 1/2 SDR radios.
+Description: |-
+  A Rust/egui desktop client for openHPSDR Protocol 1 and Protocol 2 radios (Metis/Ozy-style and Hermes/Orion-style boards), using WDSP for DSP.
+
+  - Protocol 1 (Metis/Ozy) and Protocol 2 (Hermes/Orion) support, with standard openHPSDR UDP discovery
+  - Multiple simultaneous receivers, each with its own VFO, mode, filter width, and band memory
+  - Spectrum/waterfall display with adjustable dB range, palette, and Click-to-Tune (CTUN)
+  - SSB/CW/AM/FM/digital modes, per-mode/per-band filter width and mode memory
+  - Noise blanker (NB/NB2), noise reduction (NR/NR2/NNR), and SNB, independently switchable
+  - AGC with selectable Off/Long/Slow/Medium/Fast modes
+  - TX: mic audio through WDSP's TXA chain, ALC, TX power/SWR meter with per-band PA calibration, and a Tune button
+  - PureSignal (PA linearization/predistortion), on both Protocol 1 and Protocol 2
+  - rigctl (Hamlib-compatible), TCI (WebSocket), and CAT (Kenwood TS-2000 emulation) control servers
+  - Dual VFO (VFO A/B) with Split -- transmit on VFO B while receiving on VFO A
+  - Selectable RX output / TX input audio devices, independent of the OS default
+  - Per-radio settings persistence, keyed by the radio's MAC address
+  - FPGA firmware upload and static IP configuration
+Tags:
+- amateur-radio
+- dsp
+- ham-radio
+- openhpsdr
+- sdr
+ReleaseNotesUrl: https://github.com/g0orx/hpsdr-rs/releases/tag/v0.17.0
+ReleaseNotes: |-
+  ## ANAN G2 (Saturn) over XDMA
+
+  - **Receive confirmed on a real G2**, and transmit tested with G2 owners through a series of test builds. Thanks to everyone who tried them.
+  - **G2 Ultra front panel**: the Arduino panel on the serial line (ANDROMEDA CAT), ported from piHPSDR: encoders, buttons, the VFO knob and the LEDs, including the 2TONE button and lamp.
+  - **TX monitor** to the radio's headphones, straight from the radio's mic packets, with no lag behind the transmission.
+  - No more pops in the radio's own audio (the speaker FIFO is kept half full).
+  - Default PA gain 53 dB, as piHPSDR. The Radio Mic Connector settings (PTT enable, tip/ring, bias) are shown for the G2.
+  - Front-panel knobs: every click now moves the setting, even where it is rounded (drive in whole watts, attenuation, CW speed); filter width moves in 10 Hz steps.
+
+  ## Transmit
+
+  - **End of each transmission**: the radio now stays keyed until the last of the audio has been sent, so the end of the last word is no longer cut off. Tune and Two-Tone stop cleanly, with no carrier left over for the next transmission.
+  - **No burst of the Tune carrier** in the receiver after unkeying.
+  - **Radio PTT input** (footswitch, mic PTT) keys MOX in every mode, not only CW.
+  - **Tune on dial frequency**: option in Settings → TX to send the Tune carrier on the dial frequency instead of the middle of the TX filter.
+  - **CW stuck-key protection** times the key contacts, not PTT, so long overs and macros with break-in are no longer cut off after 10 s.
+  - **TX watchdog**: if the TX thread ever stops mid-transmission, MOX is dropped after 2 s instead of leaving the radio keyed.
+  - Default TX Tail Delay 75 ms and TX Delay 30 ms for radios with no saved values.
+  - TCI, CAT and MIDI mode and filter changes now reach the transmitter too, not only the receiver.
+  - WDSP now waits for its DSP thread, as Thetis and piHPSDR do, instead of inserting silence when the machine is busy. This avoids dropouts in receive audio and gaps in the transmitted signal on a loaded computer such as a Raspberry Pi.
+
+  ## Receive
+
+  - **No click when changing the sample rate**: the radio sends a near full-scale spike when its DDC changes rate, and it no longer reaches the audio.
+  - **Recording** carries on through a sample rate change.
+  - With **Split**, the panadapter's frequency scale follows VFO B (the transmit frequency) while transmitting; it also follows XIT.
+
+  ## Power and Discover
+
+  - **Power** button (as Thetis's): off stops the radio and any transmitting but keeps the window, DSP and the rigctl/TCI/CAT/web servers; on starts it again. Red while off, green while on.
+  - **Discover**: **Autostart** starts the radio last used, 3 seconds after hpsdr-rs starts, and **Start powered off** connects without starting the radio.
+
+  ## Protocol 1
+
+  - ANAN-100D (and other Angelia/Orion) at 384K no longer loses sync: the receivers reserved for PureSignal are skipped when they would not fit on 100 Mbit Ethernet, and the rates they can't fit are greyed out while a reservation is in place.
+
+  ## TCI, CAT and rigctl
+
+  - TCI (requested by ThetisLink users): `start`/`stop` follow Power; silence is sent while transmitting (no click after TX); the second receiver respects CTUN; receive audio no longer keeps extra delay after a rate change, a stall or a client connecting before the radio starts.
+  - Requests from TCI, CAT, MIDI and the web clients, and the safety checks, are handled even when the screen isn't being redrawn (e.g. a Raspberry Pi with its monitor off).
+  - Plain CW from CAT, rigctl and TCI selects CWU, CWL or by band (Settings → Network).
+
+  ## Web client
+
+  - On an iPad, audio comes back after switching to another app and returning.
+
+  ## Platforms
+
+  - New icons.
+  - An arm64 .deb built on Debian 11 Bullseye, for a G2's Raspberry Pi still running Bullseye.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
