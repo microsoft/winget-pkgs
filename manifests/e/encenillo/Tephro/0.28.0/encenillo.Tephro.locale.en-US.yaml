@@ -1,3 +1,4 @@
+# Created with YamlCreate.ps1 Dumplings Mod
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: encenillo.Tephro
@@ -6,9 +7,9 @@ PackageLocale: en-US
 Publisher: Tephro
 PublisherUrl: https://tephro.chat/
 PublisherSupportUrl: https://tephro.chat/guide/contact.html
-PrivacyUrl: https://gitlab.com/encenillo/tephro/-/blob/HEAD/docs/YOUR-DATA.md
+PrivacyUrl: https://tephro.chat/guide/privacy.html
 Author: Nicolas Ramirez-Diaz
-PackageName: Tephro 0.28.0
+PackageName: Tephro
 PackageUrl: https://tephro.chat/
 License: AGPL-3.0-or-later
 LicenseUrl: https://gitlab.com/encenillo/tephro/-/blob/HEAD/LICENSE.md
@@ -16,27 +17,22 @@ Copyright: Copyright (C) 2026 Tephro contributors
 ShortDescription: Desktop client for self-hosted group chat with voice, video and screen sharing
 Description: |-
   Group chat with voice, video and screen sharing, on a server you run yourself. Point a client at an address and you're in: accounts live on the servers you join, not on someone else's service.
-
   Text
   - Channels in groups, threads, replies, forwards, reactions, pins and bookmarks.
   - Markdown with headings, lists, quotes, code, tables and spoilers.
   - Search ignores accents, and in direct messages it runs on your computer.
   - Files of any size, resumed after a dropped connection; custom emoji, stickers and GIFs you keep across servers.
-
   Voice
   - Persistent voice channels you drop into, with echo cancellation, RNNoise suppression and push-to-talk.
-  - A volume per person up to 200 %, and calls that reconnect by themselves after a network or VPN change.
-
+  - A volume per person up to 200%, and calls that reconnect by themselves after a network or VPN change.
   Video and sharing
   - Cameras and screens in layers, so only the sizes someone watches are encoded, and nothing streams until you open it.
   - Screen shares up to 2160p at 60 fps, carrying the sound of the applications you pick rather than the whole system.
   - AV1, VP9, VP8 and H.264.
-
   Privacy
   - Calls and direct messages are end-to-end encrypted, with no clear fallback; device keys are pinned and compared as 30-digit codes.
   - A key per server, made on your machine: no email, no phone number, no password, and no shared identity between servers.
   - No directory, no telemetry and no push relay. Update checks stay off until you turn them on.
-
   Hosting
   - One binary holds the chat gateway, REST API, SQLite database, media forwarder, TCP fallback and TLS, needing one folder and one config file.
   - Media is forwarded, never re-encoded. One port carries everything over TCP and UDP, and it works on a bare IP address.
@@ -56,9 +52,7 @@ Tags:
 - webrtc
 ReleaseNotes: |-
   Tephro is now Rust: the server and a native client
-
   Server 0.26.0 and client 0.28.0 ship together: the server rebuilt in Rust, the desktop app rebuilt native with no browser inside, same accounts and same data.
-
   Heads up
   - Update the server and the app together. Server 0.25 must have opened your database first, or this release refuses to start and says so.
   - Servers are invite-only. A personal key lets its person in, a public link always waits for approval, and registering with no invite is refused. Hand out invites first. Home's box takes an invite link or a device link, and a bare address is refused.
@@ -70,20 +64,16 @@ ReleaseNotes: |-
   - key_cap is now device_limit, default 3 (was 2). The old key is still read, with a warning.
   - No macOS build. A server on macOS stays on 0.25.0.
   - The app copies your profile to client/<profile>_legacy on first start and removes Chromium's leftovers once. Voice view layout choices reset once.
-
   New
   - Server: A person asking to join can leave a 200-character note, never stored or logged. Invite managers see it.
   - Server: A left or kicked member can delete their kept account to free the name.
   - Server: A device removed elsewhere, or whose account was deleted, is told at its next sign-in.
   - Server: admin storage old-formats [--list] counts what the first start removes.
-
   - A thread reply can be pinned.
-
   - Client: Illustrated campfire scenes in the voice view (forest or desert), picked in Settings › Appearance. The fire follows how loudly people speak, and a still button freezes it.
   - Client: The tray menu has Mute and Deafen during a call.
   - Client: Unlink this device removes this device from the account and the server from this client.
   - Client: A video sent in a direct message gets a poster, forwarded with it. A sound in a message shows a music visualizer.
-
   Changed
   - admin commands that change something go through the running server: members see it at once, no SIGHUP.
   - Second factor: approving a join asks for yours, and a device confirmed with it signs in the first time without asking again. Ask for my second factor when I connect again replaces Sign out.
@@ -98,7 +88,28 @@ ReleaseNotes: |-
   - Large files are read in parts: history copies carry files of any size, and the 1 GiB limit on forwarding a direct message's file is gone.
   - AV1 videos decode in a memory-safe decoder, up to 1440p at 30 fps (4K falls behind its sound). Old VP9 GIFs no longer play.
   - No Hardware acceleration row. The menu entry is Tephro and the app id is chat.tephro.Tephro.
+  Benchmarks
+  Same machine, server pinned to cores 0 to 3. Blank means not measured yet.
 
+  |                                                                                          | Before                               | Now                    |
+  | ---------------------------------------------------------------------------------------- | ------------------------------------ | ---------------------- |
+  | Server memory idle, no sockets                                                           | 29.2 MB (Go 0.25.0)                  | 15.1 MB                |
+  | Server memory per call member (50 in the call)                                           | 2.46 MB                              | 1.54 MB                |
+  | Server memory, 1,000 sockets                                                             | 176 MB                               | 116 MB                 |
+  | Server CPU, 5 speakers to 50 listeners                                                   | 22.6 % of a core                     | 12.2 %                 |
+  | Server CPU, one 3 Mbit video to 50 watchers                                              | 25.7 % of a core                     | 14.6 to 15.0 %         |
+  | Server CPU idle, 50 in a silent call                                                     | 8.1 % of a core                      | 1.8 to 2.8 %           |
+  | Server join time, Chromium member                                                        | 10.7 ms                              | 13.6 ms                |
+  | Server start to first request, warm                                                      | 24.1 ms                              | 5.2 ms                 |
+  | Server binary, stripped                                                                  | 27.77 MB                             | 22.86 MB               |
+  | Client memory idle / in a call / watching a stream (PSS, software display, same machine) | 339 / 436 / 462 MB (Electron 0.27.0) | 170 / 290 / 215 MB     |
+  | Client memory idle / in a call / watching a stream (PSS, a real GPU)                     |                                      | 118 / 173 / 168 MB     |
+  | Client CPU idle / in a call (a real GPU)                                                 |                                      | 0.04 % / 9 % of a core |
+  | Client start to first frame                                                              | 353 ms                               | 140 ms                 |
+  | Client threads idle                                                                      | 169                                  | 61                     |
+  | Client AppImage / .deb                                                                   | 131 / 105 MB                         | 48 / 51 MB             |
+
+  Client figures: make bench-client medians of 5 runs, 2026-12-09 (Electron 0.27.0 and native on the headless software display, same machine) and 2026-12-10 (REAL=1 on the maintainer's desktop GPU); Electron was not measured on a GPU. PSS counts shared memory once across processes, fair to Electron's several. Package sizes from the 2026-12-10 test release. Sources: Go figures from spikes/server-rs/README.md Results (2026-11-28); Rust CPU rows are the forwarder thread only (same README, 2026-11-28); 1,000 sockets and join time from docs/ROADMAP.md P7 progress (2026-11-28), join time read as Rust 13.6 against Go 10.7; the 99 MB from ROADMAP Phase 5 (2026-11-28). Rust idle memory, memory per call member, start time: spikes/server-rs/loadgen/bench.sh mem startup idle0 on the 0.26.0 test release binary, 2026-12-10, medians of 3 runs (idle: RSS 10 s after a warm start, as Go's 29.2 MB; a minute into a fresh instance it is 16.5 MB against Go's 35.0 MB); binary size of that release's tephro-0.26.0-linux-amd64.
   Upgrade
   - Operators: Go 0.25.0 upgrades itself to 0.26.0 with its own updater (selfcheck first, tephro.old kept), or use your package manager. To go back, put tephro.old back.
   - Members: Electron 0.27.0 updates itself to 0.28.0, or use your package manager: same package names, file names and tephro command. Your accounts and messages come along, and 0.27.0's files stay on the releases page.
@@ -107,5 +118,9 @@ ReleaseNotesUrl: https://gitlab.com/encenillo/tephro/-/releases/client%2Fv0.28.0
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://gitlab.com/encenillo/tephro/-/tree/HEAD/docs
+- DocumentLabel: FAQ
+  DocumentUrl: https://tephro.chat/guide/faq.html
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://tephro.chat/guide/troubleshooting.html
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
