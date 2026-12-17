@@ -30,30 +30,15 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复固定帧率误入静帧降频与悬浮球一键隐藏入口、修复极速版输入法候选框漂移左下角与远端输入法直传、优化 Windows WebView2 光标同步、升级 IPC ABI 至 14 与原生壳缺失命令自愈引导等 19 项更新
+  安卓硬件证书路径对齐与物理指纹风控联动、优化 Linux KDE Wayland 4K60 零拷贝采集与局域网 UDP 步进性能、修复 macOS 滚轮中键与音频诊断、Windows 登录前离线与翻转屏、局域网帧率限制、设置搜索、自建设备分组及模拟器异常退出回收等 6 项更新
   📋 中文更新说明
-  - [修复 · stream-fps] 修复手动选择固定帧率（60/90/120/144 FPS）在画面短暂静止 900ms 后仍被静帧节拍器降频至 4 FPS，且恢复操作时编码线程未即时唤醒导致 125-250ms 卡顿与帧率掉到个位数的问题；同时修复软件编码器将静帧 4 FPS 写入采集上限的隐患。
-  - [修复 · stream-fps] 悬浮球展开菜单新增一键「隐藏悬浮球」按钮，并在「控制中心 → 键鼠与操作」提供清晰的 ON/OFF 开关（顶栏处于锁定隐藏时自动保护防止误关无法恢复）。
-  - [修复 · ime-input] 修复极速版（统信 UOS / Linux / Windows / macOS Lite）远控画布无条件启用本地输入法且未上报光标矩形导致候选框固定弹出在窗口左下角，以及普通字母/标点未以物理键码直传而无法使用被控端输入法的问题：桌面被控端默认切换为「远端输入法」物理键码直传（顶部栏提供一键「远端输入法 / 本机输入法」切换），开启本机输入法时候选框自动锚定至最近点击坐标。
-  - [修复 · ime-input] 优化 Windows 完整版 WebView2 在分辨率切换（如 2560×1440 切 1920×1080）、DPI 变更、窗口缩放及重获焦点时主动同步 NotifyParentWindowPositionChanged，并将弹窗背景模糊隔离至伪元素层，降低反馈弹窗等输入框输入法候选框坐标偏移概率。
-  - [修复 · ota-ipc-abi] 递增 KUKU_REMOTE_IPC_ABI 至 14 并修复智能更新在热点版本相同但原生版本落后时的判断逻辑，避免旧版原生壳加载调用新 Tauri IPC 命令的界面热更包；当发生缺失命令报错时自动本地化提示并弹出完整包覆盖安装升级引导。
-  - [修复 · macos-capture] 修复 macOS 远控退出后 ScreenCaptureKit 视频/音频流异步启停竞态及主屏幕/音频闲置未回收导致系统菜单栏持续显示「当前正在共享」的问题，并在检测到系统「停止共享」(-3817) 时立即清理全部音视频捕获流并断开活跃远控会话。
-  - [修复 · session-pop] 新增 /v1/signal 长连接心跳轮换 PoP 续验与服务端时钟校准，以及 Web 控制端基于不可导出 SubtleCrypto ECDSA P-256 的请求级会话签名绑定。
-  - [修复 · mobile-ui] 修复不支持 color-mix(in lab) 的老版本安卓 WebView 将 Tailwind v4 的 bg-destructive/10、bg-destructive/15 回退渲染为不透明纯红导致手机端反诈确认弹窗倒计时角标、警示说明框与按钮文字被纯红遮挡的问题；改为兼容全版本 WebView 的 rgba 半透明警示底色变量并对确认主按钮强制高对比度白字。
-  - [优化 · self-hosted-relay] 未登录且未启用免登录私有云时，在添加/导入自建中继节点弹窗默认勾选「同时启用为免登录私有云（9 位 ID 跨网组网）」，并在已保存自建节点卡片新增一键「设为免登录私有云」按钮；首页「被控端 → 本机识别码」检测到仅配置了中继节点时改用精确提示并提供一键启用私有云与直达「私有网络」设置的引导，消除“已配自建节点仍提示未配置”的歧义。
-  - [优化 · file-transfer] 1. 桌面端默认开启完整文件系统（全部磁盘）访问并在「设置 → 权限 / 安全」新增文件访问范围切换（完整文件系统 / 仅用户目录 / 仅共享沙箱），修复 macOS/Linux/Android 完整目录与根目录浏览及 @drives 错误本地化，Android 官网版（full/agent）新增全部文件访问权限（MANAGE_EXTERNAL_STORAGE）授权引导；2. Windows 开启被控时弹窗提示建议提权为管理员并支持一键「提权到管理员并开启」，受限权限下持续警示 UAC 与登录界面不可用；3. 全部设备列表与自定义分组均按在线置顶排序并细分「在线 / 离线」子分组。
-  - [优化 · quality] 在桌面端与移动端「画面与帧率」画质选择中新增 1.5K（1260P）与 3K（1800P）档位，并将画质选项优化为 4×2 对称网格布局，同时补齐 Web/Rust 端预设解析、偏好持久化与码率阶梯适配。
-  - [修复 · private-cloud-auth] 1. 修复 kuku-relay 私有云静态房间中待命预连接在 90 秒未配对超时清理时误杀已配对活跃主会话及媒体子流的问题，改为仅清理当前未配对等待槽位；2. 修复使用 5 分钟动态安全码验证后重连缺失会话级临时重连凭据导致反复弹出安全码框的问题（仅签发最长 15 分钟内存态临时重连凭据，绝不永久信任设备），默认保持勾选并明确提示差异，同时在取消弹窗时立即终止自动重连循环。
-  - [修复 · lan-discovery] 修复开启 Tailscale/VPN（tun_active=true）时 172.19.. 物理网卡局域网 IP 被无条件当作虚拟网卡过滤的问题（区分真实物理网卡归属与真实 TUN/198.18 假 IP）；修复切换仅局域网模式时确保开启本地监听并保留账号绑定信息、被踢下线触发局域网扫描，并在识别码与设备列表连接（含云端离线或仅中继设置下）补全书签/缓存/UDP 局域网直连回退。
-  - [修复 · linux-video] 修复 Linux 进程内 NVENC 初始化预设配置时未设置内层 preset_cfg.version 及 P1/tuning_info/CUDA buffer_format 参数不匹配导致的 NV_ENC_ERR_UNSUPPORTED_PARAM (12) 降级失效问题（避免 GTX 1660 SUPER 等独显误退化至核显 VA-API）；同时固定 VA-API H.264 SPS VUI 时钟基准并在每个关键帧重载实时帧率码控参数，消除动态帧率切换触发客户端解码器频繁重建导致的卡顿。
-  - [修复 · ota-updater] 新增单飞更新协调器与全局单调进度状态库（get_app_update_state），修复切换设置标签页重头下载与 6 线程分段下载/镜像回退导致的进度条来回跳动、移除 20 秒误判卡死定时器与重复横幅；补齐镜像与失败诊断落盘及界面 Toast/失败详情展示；加固 Linux 更新临时文件 RAII 清理、sync_data 落盘、原子 rename 替换及 pkexec 提权取消保护。
-  - [优化 · self-hosted-relay] 移除独立私有云配置与中继目录发现，全面收敛为统一自建中继：输入 9 位识别码跨网直连并自动保存至本机书签；加固自建中继 URL 校验（拦截官方域名及 IMDS/链路本地地址）并强制至少 8 位访问密钥；新增测速验签与服务端 Ed25519 公钥一键固定、真实待命连接遥测状态栏；移动端（Android/iOS/HarmonyOS 手机）在自建中继下严格收敛为仅主控模式。
-  - [优化 · build] 为开源自托管构建新增编译期可选去云端开关（前端 KUKU_ENABLE_CLOUD=0、Rust --no-default-features 关闭 cloud 特性），官方发布包默认完整开启云端服务。
-  - [修复 · diag-crash] 1. 修复 kuku-proto 诊断日志脱敏按字节长度切片版本号前缀时切中多字节中文 UTF-8 字符边界引发 panic（并导致 Linux ARM64 极速版从磁盘重载旧告警日志时首帧秒退死循环）的严重问题，改为安全的原始字节后缀比对；2. 补齐同一行多个用户主目录路径与 Bearer 凭据脱敏循环；3. 极速版启动刷新仅在诊断标签页激活时按需预拉取日志快照，彻底阻断首帧启动崩溃链路。
-  - [修复 · lan-only-scope] 修复 0.1.9.010 起将本机被控端的「仅允许局域网连接」误扩展为主控端出站连接拦截（且将本机拦截提示与对端拒绝复用同一 lan_only_mode 错误码，导致界面误报“目标被控设备已开启仅允许局域网连接”）的问题：恢复本机仅局域网开关只约束入站被控防线，保留对离线/仅局域网目标的局域网直连回退，并为本机拦截分配独立错误码与准确文案。
-  - [修复 · macos-audio] 1. 修复 macOS 专用系统音频 SCStream 未注册 SCStreamOutputTypeScreen 虚拟接收器且 onScreenWindowsOnly=YES 导致 ScreenCaptureKit 丢包/断流无声的问题；2. 增加 CoreAudio 默认输出设备切换（扬声器/耳机/HDMI）监听与 3 秒零回调看门狗自动重绑，并补充 audio.macos 全链路诊断日志；3. 为 KuKu Remote 完整版与极速版新增 NSAudioCaptureUsageDescription 与屏幕/事件权限描述清单。
-  - [修复 · windows-session-vdd] 1. 修复无外接显示器主机通过 Windows 远程桌面（RDP）关闭连接进入 WTSDisconnected 状态后，OpenInputDesktop 返回空被误判为 UAC 安全桌面而永久卡在 0 帧等待的问题；2. 在 Session 0 系统服务新增受鉴权的控制管道（SVC_OP_REATTACH_SESSION_TO_CONSOLE），当有远控连接活跃时通过 WinStationConnectW/tscon 自动将断连 RDP 会话安全回迁至 Console 并拉起 MttVDD 虚拟显示器（同时排除 RDP 虚拟显示适配器对 MttVDD 探测的误导并订阅 WM_WTSSESSION_CHANGE 拓扑事件）。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.012
+  - [修复 · security] 修复安卓端 Kotlin KeyStore 证书桥梁（context.dataDir）与 Rust 核心（app_data_dir）路径错位导致的硬件证书链无法上报及冷启动指纹升级问题；五端客户端与 Web 控制端会话绑定及反馈请求附带脱敏硬件指纹（X-KuKu-Device-FP / hw_fp）。
+  - [优化 · linux-wayland-4k] 修复 Linux Wayland 4K60 远控帧率卡顿与单核打满问题：PipeWire 改为优先宣告 GPU 真实 DMA-BUF modifier（eglQueryDmaBufModifiersEXT + 单格式 pod 前置、SHM 兜底并带 800ms 超时回退）；采集流水线新增 LINUX_RGBA_POOL 内存池、Arc 零拷贝传递与 Tokio Notify 事件唤醒，跳过 PipeWire 重复 33MB clone 与全帧哈希并实现 AVX2/SSSE3/NEON RGBA 转换向量化；VA-API 优先复用预分配 VAImage + vaPutImage 并移除 12MB split_off，修复 libavcodec 直写标记；clean <10ms 局域网 4K UDP 跳过冗余强制 FEC 并启用 10ms/400Mbps 微步进且避免单次发送毛刺触发 tier=3 24fps 暴跌。
+  - [修复 · client] 1. 修复 PC 控 Mac 鼠标滚轮无响应与中键失效（补齐滚轮事件光标坐标与离散滚轮轴值、持久化私有 CGEventSource 并拦截主控端浏览器中键自动滚动），完善系统音频采集丢帧诊断；2. 修复 Windows 11 开机登录前（Winlogon 桌面）离线及进程快速重启循环，支持 DXGI 90°/180°/270° 旋转屏幕自动正向回正与远控端 4 向画面旋转；3. 修复 Windows 异步硬件 MFT 瞬时等待误降级及局域网自动模式下回退软编被锁 10 FPS 的问题；4. 修复 macOS 左下角账户与设置侧栏错位，新增设置中心跨标签实时搜索（Cmd/Ctrl+F），并支持自建中继保存设备在设备管理中自定义分组及显示可连接状态；5. 修复物理显示器 EDID 自动吸附或被控端拒绝改分辨率时误触发“外部虚拟屏冲突”提示并优化提示文案；6. 修复 KuKuVM 模拟器底层进程异常退出后前端状态卡在运行中的问题，自动回收实例并恢复为已停止。
+  - [修复 · macos-audio-clipboard] 1. 修复 macOS 专用系统音频 SCStream 解析非交错浮点 PCM（flags=0x29）时向 CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer 传入超过 neededSize 的缓冲区长度并启用 16 字节对齐标志导致持续返回 -12737、frames_pushed=0 全丢包无声的问题，改为精确传入 neededSize（flags=0）并补充细分丢帧原因/状态码诊断及单元测试自检；2. 修复多个 tokio-rt-worker 与主线程并发无锁调用 NSPasteboard 引发 -[NSPasteboard _updateTypeCacheIfNeeded] SIGSEGV/SIGTRAP 及 ObjC 异常跨 FFI 触发 ___rust_foreign_exception abort 崩溃的问题，统一通过主线程限时调度（无 NSApp 时回退 pthread_mutex_t）+ @try/@catch 隔离异常，并在写入文件剪贴板后同步失效缓存。
+  - [修复 · mobile-host] 加强安卓风控管理。
+  - [修复 · crash-resilience] 串行化 Win32 剪贴板访问并先 Lock 后 GlobalSize、修正 WM_NCDESTROY 子类卸载顺序与 32 字节 PowerCreateRequest 上下文、拆分 Moved 冗余 WebView 重定位；新增 Windows VEH + RtlCaptureStackBackTrace 致命异常堆栈采样；防重入关闭远控窗口并清理 VideoToolbox 帧队列、主线程序列化 macOS 光标/无边框全屏收尾。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.013
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
