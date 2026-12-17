@@ -11,14 +11,48 @@ PackageName: Clyr
 PackageUrl: https://clyr-privacy.vercel.app/download
 License: Proprietary
 LicenseUrl: https://clyr-privacy.vercel.app/license
-ShortDescription: Local-first clipboard privacy tool for Windows with offline image OCR and text masking.
+Copyright: Copyright © 2026 Madhur Prakash Mangal and Nandika Gupta. All Rights Reserved.
+ShortDescription: Local-first clipboard privacy tool for Windows that masks credentials, PII, and sensitive images offline.
 Description: |-
-  Clyr is a local-first clipboard privacy application for Windows that runs offline and supports image OCR and text masking.
+  Clyr is a local-first clipboard privacy tool for Windows that intercepts credentials, personally identifiable information (PII), and sensitive images before they reach any AI platform or paste destination. All detection runs 100% offline with zero data egress.
+  Key capabilities:
+  - Always-on Clipboard Guard: System-tray agent using a native Windows clipboard-change listener to automatically mask sensitive text and images on copy and restore real values on paste-back via session-scoped tokens.
+  - Text Detection: 80+ offline regex patterns covering API keys and tokens, database and broker connection strings, JWTs, PEM private keys, emails, phone numbers, Aadhaar/PAN, passport and payment card numbers, IP addresses, and file paths.
+  - Image Masking: Offline OCR (user-selectable PaddleOCR or Tesseract) combined with YuNet DNN face detection to sanitize screenshots and photos directly in the clipboard.
+  - Local Configuration & Session Control: Native settings window for backend port and OCR engine selection, plus tray controls to pause or resume masking, inspect session token mappings, clear sessions, or restart the engine.
 Tags:
 - clipboard
+- credential-redaction
 - ocr
 - offline
+- pii
 - privacy
+- redaction
 - text-masking
+ReleaseNotes: |-
+  Clyr is a Windows privacy tool that automatically masks sensitive information - API keys, personal IDs, faces, and more - before it ever reaches an AI tool, a screenshot, or a paste. This is the first tagged release.
+  Highlights
+  - Always-on Clipboard Guard: A lightweight system tray agent watches your clipboard continuously. Copy something with an API key, an email, a phone number, or an ID document photo in it, and Clyr masks it before you paste - automatically, no manual steps. Paste an AI's response back and Clyr restores the real values. It reacts instantly through a native Windows clipboard-change notification, not by polling, so there's no lag and no wasted CPU.
+  - Image masking, not just text: Screenshots and photos get the same treatment as text: OCR extracts the text in the image, faces get pixelated or black-boxed depending on context, and everything is written back to the clipboard as a sanitized image, ready to paste.
+  - 100% offline detection: No LLM is used anywhere in Clyr - not Groq, not Ollama, nothing. Every detection (80+ regex patterns for text, PaddleOCR + a 13-detector pipeline for images) runs entirely on your machine. Nothing you copy is ever sent anywhere.
+  - Dual OCR engine - your choice: Choose the OCR engine for image masking: PaddleOCR (default, more accurate) or Tesseract (lighter). Switch anytime in Settings - it applies to the next image, no restart required.
+  Added
+  - Clipboard Guard - an always-on system tray agent that masks sensitive text and images the instant they're copied to the clipboard, and restores real values on paste-back into an AI tool. Runs via a native Windows clipboard-change listener (AddClipboardFormatListener / WM_CLIPBOARDUPDATE) rather than polling, so there's no latency or idle CPU wakeup, and a single shared listener dispatches to the text or image handler by format - avoiding a race between two independent pollers.
+  - Text detection: 80+ regex patterns (API keys, AWS keys, JWTs, private keys, connection strings, emails, phone numbers, credit cards, Aadhaar/PAN, Windows/Unix file paths, and more), all offline with zero external calls. Windows paths are recognized with either single- or double-backslash escaping.
+  - Image detection: PaddleOCR text extraction (pytesseract as automatic per-image fallback - a single failed image never disables PaddleOCR for the session) feeding the same detector set, plus YuNet DNN face detection (Haar cascade fallback) with smart pixelate/black-box masking. Tuned for real screenshots with the lightweight PP-OCRv5_mobile_det model (~3.7x faster, no accuracy loss) and document-orientation/unwarping preprocessing disabled - that preprocessing distorted flat screenshots and silently missed ~two-thirds of the text.
+  - Session-based token mapping ([SP_TYPE_N] tokens) so masked values can be restored later in the same session.
+  - 100% offline, no LLM - no Groq, no Ollama, no external API calls of any kind. All detection is regex- and computer-vision-based; nothing you copy is ever sent to a third party.
+  - Streamlit dashboard with three tabs - Image Shield, Text Masker, and CV/Resume field masking - a browser-based alternative to the tray agent, for testing only. Not included in the packaged installer; deployed separately at https://clyr.share.zrok.io/.
+  - Native Settings window built with CustomTkinter (Tkinter fallback) - exposes the backend port and OCR engine choice, with a clickable link to Tesseract's download page. Config lives in ~/.clyr/settings.json; no .env or environment-variable configuration.
+  - User-selectable OCR engine (Settings -> Image OCR): PaddleOCR (default, more accurate) or Tesseract (lighter). Takes effect on the next image, no restart; selecting Tesseract also skips PaddleOCR startup warm-up.
+  - FastAPI backend with REST endpoints for text/image masking and unmasking, an in-memory session store with TTL-based expiry, and an hourly purge loop.
+  - Tray menu: pause/resume masking, clear session, open Settings, view the session's token -> value mappings, restart the whole engine (backend + tray + clipboard watcher) without quitting, and quit.
+  - Windows installer (Inno Setup): non-admin per-user install, optional "launch at Windows startup" and desktop-shortcut tasks, LZMA2-compressed.
+  - PyInstaller packaging of the background service (tray + backend) as a standalone Clyr.exe - the Streamlit dashboard is intentionally excluded from the packaged build.
+  Known Limitations
+  - Windows only.
+  - Image masking speed depends on the size and text density of the image, and your CPU - a large, text-dense screenshot will take noticeably longer than a small one. This is expected, not a bug.
+  - pytesseract (the OCR fallback used only if PaddleOCR is unavailable) requires a separate Tesseract install if you want that fallback available.
+ReleaseNotesUrl: https://clyr-privacy.vercel.app/release-notes
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
