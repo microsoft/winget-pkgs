@@ -1,0 +1,97 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ProjectHax.muxel
+PackageVersion: 0.4.5
+PackageLocale: en-US
+Publisher: ProjectHax LLC
+PublisherUrl: https://projecthax.com
+PublisherSupportUrl: https://github.com/ProjectHax/muxel/issues
+PrivacyUrl: https://muxel.sh/legal.html#privacy
+Author: ProjectHax LLC
+PackageName: muxel
+PackageUrl: https://muxel.sh/
+License: GPL-3.0-only
+LicenseUrl: https://github.com/ProjectHax/muxel/blob/HEAD/LICENSE
+Copyright: © 2026 ProjectHax LLC
+CopyrightUrl: https://muxel.sh/legal.html
+ShortDescription: Native multi-agent terminal multiplexer for running AI coding agents and shells side by side.
+Description: |-
+  muxel is a native, GPU-accelerated multi-agent terminal multiplexer for running many AI coding agents (Claude, opencode, Amp, Grok, Hermes, Ollama, Pi and more) and shells side by side, built in Rust on GPUI. It is shaped like an agent manager, not "another terminal app": a tiled, tabbed workspace where each pane is a real terminal running a coding agent or shell, with first-class git worktrees, live agent-status tracking, scheduled runs, and notifications. It is a native desktop GUI (not a TUI) — every pane embeds a real terminal emulator over a PTY.
+
+  Features
+  - Tiled, tabbed panes — split horizontally or vertically, drag tabs and panes to re-dock, pop a pane out into its own window, maximize, and double-click a divider to even out a split.
+  - Agents and presets — each pane launches from a preset (program, args, model, system prompt, env, status markers). Built-ins for Claude, opencode, Amp and more, all editable in Settings.
+  - Live agent status — each pane shows running, working, awaiting-input or done, detected from the terminal output, with desktop and in-app notifications on transitions and a cross-project dashboard.
+  - Git worktrees — first-class, named, color-coded worktrees shared by panes, with a review/dispose flow and GitHub PR helpers via the gh CLI.
+  - Runners and Loops — save a prompt and agent as a runner to launch on demand, or a Loop to run it on a schedule.
+  - Shared memory — opt a project into a .muxel/MEMORY.md that agents read and append lessons to across runs.
+  - Remote development (SSH) — projects that live on a remote host: shells and agents run there over one multiplexed SSH connection, with remote git, a remote file browser, persistent tmux sessions, and roaming layouts.
+  - Editor and tools — a built-in code editor, a git-diff viewer, a file and command palette, and per-project startup-agent sets.
+  - Persistence and workspaces — projects, pane layouts, split sizes, tabs, and window geometry are saved and restored.
+  - In-app updates — official release builds can check for and apply updates from within the app.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- multi-agent
+- programming
+ReleaseNotes: |-
+  Added
+  - Oh My Pi is a built-in agent — omp, the pi fork, now has its own
+    preset beside pi, with optional model and thinking-level overrides. muxel's
+    instructions go into its system prompt instead of being typed in as a first
+    turn, and a pane reopens its conversation after a restart. omp doesn't save
+    a conversation until you send it a first message, so a pane you never typed
+    into would otherwise fail to reopen with "Session not found"; muxel checks
+    for the saved conversation first and, when there isn't one, starts the pane
+    fresh under the same id. Oh My Pi also appears in Settings → Skills, reading
+    the same skill folders omp itself does, and existing installs get the preset
+    on upgrade.
+  - Give each project its own text color — right-click a project in the
+    sidebar and choose Text color…, or open Settings → Projects, to pick a
+    color for its name from a palette, sliders or a hex value. The color shows
+    in the sidebar and on the All Agents dashboard and is saved with the
+    workspace; Reset puts the theme's color back.
+  Fixed
+  - Remote files open with their contents in the editor — opening a file of
+    a remote project could show an empty editor, with no error. On a Windows
+    client, the file tree asked the host for a path with backslashes in it,
+    like /home/me/proj\src\main.rs, which a Mac or Linux host doesn't have, and
+    the read quietly came back empty. On any client, an editor pane restored at
+    startup or when switching projects read your own disk instead of the remote
+    host and stayed blank, and opening the same file again reused that blank
+    pane. Saving one would have overwritten the remote file with nothing. Now
+    the file tree keeps the host's forward slashes, every remote editor pane
+    fetches its file from the host whether it's new, restored or reopened, and
+    anything you type while it loads is kept. If the file can't be read, the
+    pane says so, and muxel won't save a remote file — by hand or when you close
+    the pane — until its contents have arrived. Thanks to
+    @0xc0nn1e (#217).
+  - A timed-out muxel ctl send can't run later — when muxel ctl send
+    gave up waiting for the app to pick it up, the request could stay queued,
+    and once the app caught up it typed the command and pressed Enter anyway. A
+    script that retried after the timeout could then run the command twice. Now
+    a request that times out before muxel starts on it is dropped for good, and
+    the caller is told so (host_unavailable, reason expired_before_start),
+    so retrying is safe. If muxel had already started on it, the timeout means
+    it may still finish, so check the pane before retrying. Thanks to
+    @railapex (#218).
+  What's Changed
+  - Prevent ctl requests from starting after a dispatch timeout by @railapex in https://github.com/ProjectHax/muxel/pull/218
+  - Fix blank editors for remote project files by @0xc0nn1e in https://github.com/ProjectHax/muxel/pull/217
+  New Contributors
+  - @0xc0nn1e made their first contribution in https://github.com/ProjectHax/muxel/pull/217
+  Full Changelog: https://github.com/ProjectHax/muxel/compare/v0.4.4...v0.4.5
+ReleaseNotesUrl: https://github.com/ProjectHax/muxel/releases/tag/v0.4.5
+Documentations:
+- DocumentLabel: Feature catalogue
+  DocumentUrl: https://github.com/ProjectHax/muxel/blob/HEAD/FEATURES.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
