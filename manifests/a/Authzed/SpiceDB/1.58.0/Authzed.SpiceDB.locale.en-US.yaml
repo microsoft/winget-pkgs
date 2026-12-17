@@ -13,16 +13,18 @@ PackageName: SpiceDB
 PackageUrl: https://authzed.com/spicedb
 License: Apache-2.0
 LicenseUrl: https://github.com/authzed/spicedb/blob/HEAD/LICENSE
-Copyright: Copyright 2026 Authzed, Inc.
-ShortDescription: A permissions database inspired by Google Zanzibar for storing and querying fine-grained authorization data.
+Copyright: Copyright 2022 Authzed, Inc
+ShortDescription: Open-source, Google Zanzibar-inspired database for scalably storing and querying fine-grained authorization data.
 Description: |-
-  SpiceDB is the most mature open source project inspired by Google's internal authorization system, Zanzibar.
-
+  SpiceDB is an open-source database inspired by Google's Zanzibar paper for storing and querying fine-grained authorization data.
   Similar to a relational database, developers define a schema, write data in the form of relationships, and then use SpiceDB's clients to issue permission checks in their application to determine what actions a user can take on a resource. Other queries are also possible, such as "What can subject do?" or "Who can access resource?".
-
-  SpiceDB combines relationship-based (ReBAC) and attribute-based (ABAC) access control, provides a permission-checking API, and scales to answer authorization questions for large systems. It is focused purely on authorization and is designed to be fully agnostic to authentication solutions and identity providers.
-
-  This package contains the SpiceDB server binary and command-line interface. SpiceDB collects anonymous opt-out telemetry; it can be disabled with the --telemetry-endpoint="" option.
+  SpiceDB is often run as a centralized service shared across product suites and microservice architectures. It is focused purely on authorization and is designed to be fully agnostic to authentication solutions and identity providers.
+  Key capabilities:
+  - Authentic Zanzibar design: mature and feature-complete implementation of Google's Zanzibar paper
+  - Global consistency: consistency configured per-request unlocks correctness while maintaining performance
+  - Multi-paradigm: caveated relationships combine attribute-based (ABAC) and relationship-based (ReBAC) access control
+  - Safety in tooling: design schemas with real-time validation or validate in your CI/CD workflow
+  - Reverse indexes: query what a subject can do or who can access a resource
 Tags:
 - abac
 - authorization
@@ -34,9 +36,89 @@ Tags:
 - rebac
 - security
 - zanzibar
+ReleaseNotes: |-
+  What's Changed
+  - chore: roll changelog by @tstirrat15 in https://github.com/authzed/spicedb/pull/3422
+  - chore: bump grpc_health_probe to v0.4.60 and the base images for CVE-2026-111943 by @vroldanbet in https://github.com/authzed/spicedb/pull/3424
+  - fix(crdb): derive the gc window from the zone config of SpiceDB's relationships by @vroldanbet in https://github.com/authzed/spicedb/pull/3423
+  - fix(schema): qualify wildcard cache keys by definition by @josephschorr in https://github.com/authzed/spicedb/pull/3421
+  - fix(cache): expire dispatch cache entries a fixed TTL after they are written by @josephschorr in https://github.com/authzed/spicedb/pull/3432
+  - fix(tls): reload certificate authorities when they rotate on disk by @oleksii-udovychenko in https://github.com/authzed/spicedb/pull/3296
+  - feat: establish a matched-work Check performance baseline by @josephschorr in https://github.com/authzed/spicedb/pull/3387
+  - chore: bump go-jose to v4.1.6 for CVE-2026-116587 by @vroldanbet in https://github.com/authzed/spicedb/pull/3437
+  - fix(dispatch): lock LookupResources cursors to the dispatcher that produced them by @vroldanbet in https://github.com/authzed/spicedb/pull/3435
+  - fix(graph): prevent read pool deadlocks from nested connection acquisition by @josephschorr in https://github.com/authzed/spicedb/pull/3434
+  - test(datastores): stop a slow write failing the quantized revision test by @vroldanbet in https://github.com/authzed/spicedb/pull/3368
+  - refactor(query): isolate optimizations and add semantic property tests by @josephschorr in https://github.com/authzed/spicedb/pull/3396
+  - fix(schema): preserve annotations on unchanged definitions during schema writes by @josephschorr in https://github.com/authzed/spicedb/pull/3440
+  - feat(query): add reusable planning signals by @josephschorr in https://github.com/authzed/spicedb/pull/3444
+  - otel: add --otel-ignore-remote-sampling by @vroldanbet in https://github.com/authzed/spicedb/pull/3452
+  - feat(query): add context and execution planning signals by @josephschorr in https://github.com/authzed/spicedb/pull/3445
+  - chore: fix trivy/gosec issues by @tstirrat15 in https://github.com/authzed/spicedb/pull/3463
+  - chore: use synctest for hedging tests by @tstirrat15 in https://github.com/authzed/spicedb/pull/3471
+  - feat(query): add typed planning recommendations by @josephschorr in https://github.com/authzed/spicedb/pull/3456
+  - feat(query): record completion-aware execution observations by @josephschorr in https://github.com/authzed/spicedb/pull/3457
+  - feat(query): add signal-driven planning optimizations by @josephschorr in https://github.com/authzed/spicedb/pull/3458
+  - feat(query): connect planning signals to permission checks by @josephschorr in https://github.com/authzed/spicedb/pull/3459
+  - fix(postgres): stop read-only SpiceDB from writing heartbeat rows by @vroldanbet in https://github.com/authzed/spicedb/pull/3479
+  - chore: get rid of gofumpt by @tstirrat15 in https://github.com/authzed/spicedb/pull/3469
+  - chore: roll changelog by @tstirrat15 in https://github.com/authzed/spicedb/pull/3480
+  - chore: fix flaky tests by @miparnisari in https://github.com/authzed/spicedb/pull/3317
+  - chore(postgres): drop PostgreSQL 14 from the test matrix by @josephschorr in https://github.com/authzed/spicedb/pull/3486
+  - test: speed up the slowest unit tests by @josephschorr in https://github.com/authzed/spicedb/pull/3485
+  - chore(deps): bump OpenTelemetry to v1.47.0 for CVE-2026-128085 by @ostafen in https://github.com/authzed/spicedb/pull/3496
+  - feat(dispatch): make secondary dispatch strategies pluggable per query by @ostafen in https://github.com/authzed/spicedb/pull/3468
+  - feat(cmd): add --grpc-max-conn-age-grace by @ecordell in https://github.com/authzed/spicedb/pull/3499
+  - feat(query): bound parallel Check execution by @josephschorr in https://github.com/authzed/spicedb/pull/3473
+  - chore: fix test flake in race logic by @tstirrat15 in https://github.com/authzed/spicedb/pull/3504
+  - fix(datastore): release watch buffer bytes when changes are sent by @julianleonard123 in https://github.com/authzed/spicedb/pull/3501
+  - fix(docker): update grpc_health_probe to v0.4.63 for CVE-2026-97054 by @ostafen in https://github.com/authzed/spicedb/pull/3507
+  - feat(dispatch): let programs that embed SpiceDB add secondary dispatch strategies by @ostafen in https://github.com/authzed/spicedb/pull/3506
+  - refactor(dispatch): stop recovering panics from external strategies by @ostafen in https://github.com/authzed/spicedb/pull/3508
+  - fix(graph): give each LookupResources3 producer its own caveat runner by @ostafen in https://github.com/authzed/spicedb/pull/3509
+  - chore: fix test panic by @tstirrat15 in https://github.com/authzed/spicedb/pull/3503
+  - fix(watch): emit schema Watch events from the unified stored schema in read-new modes by @vroldanbet in https://github.com/authzed/spicedb/pull/3513
+  - feat: batched streaming responses for LookupResources by @ostafen in https://github.com/authzed/spicedb/pull/3517
+  - fix: single schema store reads wrong schemahash at revision boundaries by @tstirrat15 in https://github.com/authzed/spicedb/pull/3510
+  - fix(lookupsubjects): stop combining found subjects into a shared slice by @mazdakb in https://github.com/authzed/spicedb/pull/3522
+  - test: add schema variant generator for property-based tests by @josephschorr in https://github.com/authzed/spicedb/pull/3515
+  - chore(lint): add ctxkeycheck analyzer and migrate context keys to ctxkey by @josephschorr in https://github.com/authzed/spicedb/pull/3524
+  - chore(deps): bump the go-mod group across 2 directories with 39 updates by @dependabot[bot] in https://github.com/authzed/spicedb/pull/3523
+  - docs(serve): explain preshared key ordering for dispatch by @julianleonard123 in https://github.com/authzed/spicedb/pull/3530
+  - test: deflake TestGenerateVariantWithMutationKindWeight by @ostafen in https://github.com/authzed/spicedb/pull/3544
+  - fix(cmd): treat a stop before Serve as a clean gRPC shutdown by @nikolauspschuetz in https://github.com/authzed/spicedb/pull/3541
+  - fix: reduce validation window for writeschema in postgres by @tstirrat15 in https://github.com/authzed/spicedb/pull/3528
+  - chore: use fake for release test by @tstirrat15 in https://github.com/authzed/spicedb/pull/3550
+  - chore: make release check failures more legible by @tstirrat15 in https://github.com/authzed/spicedb/pull/3551
+  - chore: fix timing flake by @tstirrat15 in https://github.com/authzed/spicedb/pull/3549
+  - chore: fix test flake by @tstirrat15 in https://github.com/authzed/spicedb/pull/3548
+  - fix: avoid full schema reads for at_least_as_fresh requests with write ZedTokens by @ecordell in https://github.com/authzed/spicedb/pull/3495
+  - fix(compiler): use slash-separated fs.FS paths for composable schema imports by @zaidrain06 in https://github.com/authzed/spicedb/pull/3529
+  - fix(caveats): compare map values by value in isSubtreeOf by @Yogeshwaran-Projects in https://github.com/authzed/spicedb/pull/3512
+  - fix(datastore): do not yield after consumer stops in QueryRelationships by @adhikbuilds in https://github.com/authzed/spicedb/pull/3521
+  - feat(datastore): record query errors dropped after the consumer stops on the span by @adhikbuilds in https://github.com/authzed/spicedb/pull/3559
+  - fix(datasets): clone SubjectSet in non-merge branch of SubjectByTypeSet.Map by @jeranaias in https://github.com/authzed/spicedb/pull/3545
+  - fix(datastore): reject out-of-range HLC logical clocks instead of corrupting or leaking by @Yogeshwaran-Projects in https://github.com/authzed/spicedb/pull/3555
+  - fix(tuple): anchor subject ID validation so it rejects malformed IDs by @saluc28 in https://github.com/authzed/spicedb/pull/3482
+  - fix(crdb): stop forcing subject-relation index for resource ID filters by @ivanauth in https://github.com/authzed/spicedb/pull/3566
+  - fix(datastore): register the expired-relationships GC metric by @xianshujun in https://github.com/authzed/spicedb/pull/3537
+  - fix(postgres): stop Watch delivering transactions again when a short write commits during a longer one by @edouardhamoniere in https://github.com/authzed/spicedb/pull/3532
+  - fix(v1): include optional resource ID prefix in ReadRelationships cursor hash by @khaledmoayad in https://github.com/authzed/spicedb/pull/3567
+  - chore(deps): bump golang.org/x/net to v0.64.0 and klauspost/compress to v1.20.3 by @ostafen in https://github.com/authzed/spicedb/pull/3573
+  - fix(datalayer): report a stored schema write concurrent with the watch start by @ostafen in https://github.com/authzed/spicedb/pull/3570
+  - fix: stop LR2 and LR3 dispatches from sharing cache entries by @willianpaixao in https://github.com/authzed/spicedb/pull/3554
+  - fix(postgres): make the strict read guard correct on hot standbys by @guilhermesimas in https://github.com/authzed/spicedb/pull/3543
+  - fix(postgres): use snapshot visibility for schema hash lookup and guard schemaHashCache by @danizord in https://github.com/authzed/spicedb/pull/3536
+  - chore: use new buf action by @tstirrat15 in https://github.com/authzed/spicedb/pull/3578
+  - chore: 1.57.2 mergeback by @tstirrat15 in https://github.com/authzed/spicedb/pull/3576
+  - fix(postgres): do not fail garbage collection when no transaction is older than the window by @antomy-gc in https://github.com/authzed/spicedb/pull/3493
+  - fix: removing a type from a union with wildcard no longer fails by @tstirrat15 in https://github.com/authzed/spicedb/pull/3516
+  - fix(datastore): share a head revision call only with callers that arrive before it starts by @ecordell in https://github.com/authzed/spicedb/pull/3575
+  - fix: prevent PostgreSQL watch and pool regressions by @josephschorr in https://github.com/authzed/spicedb/pull/3579
+  Full Changelog: https://github.com/authzed/spicedb/compare/v1.57.0...v1.58.0
 ReleaseNotesUrl: https://github.com/authzed/spicedb/releases/tag/v1.58.0
 Documentations:
-- DocumentLabel: Authzed documentation
+- DocumentLabel: Authzed Documentation
   DocumentUrl: https://authzed.com/docs
 - DocumentLabel: Install SpiceDB on Windows
   DocumentUrl: https://authzed.com/docs/spicedb/getting-started/install/windows
