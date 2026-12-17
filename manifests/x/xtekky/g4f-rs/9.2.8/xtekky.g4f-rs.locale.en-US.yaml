@@ -1,0 +1,77 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: xtekky.g4f-rs
+PackageVersion: 9.2.8
+PackageLocale: en-US
+Publisher: gpt4free
+PublisherUrl: https://github.com/xtekky
+PublisherSupportUrl: https://github.com/xtekky/gpt4free/issues
+PrivacyUrl: https://g4f.dev/privacy.html
+PackageName: g4f-rs
+PackageUrl: https://g4f.dev/
+License: GPL-3.0
+LicenseUrl: https://github.com/xtekky/gpt4free/blob/HEAD/LICENSE
+ShortDescription: Native Rust client and server for gpt4free with an OpenAI-compatible API, web GUI, and CLI.
+Description: |-
+  g4f-rs is the Rust edition of gpt4free. It provides a native HTTP server with an OpenAI-compatible API, the web GUI backend, and a CLI for chat, model, and provider commands. It also includes the launcher command surface shared with g4f-go, covering browser, sandbox, TURN, and runtime management.
+
+  Providers remain Python and are run by a small worker process built into the binary, while request handling, response formatting, streaming, and the GUI backend are implemented in Rust.
+
+  Key features:
+  - OpenAI-compatible API with streaming chat completions
+  - Terminal chat plus model and provider listing
+  - Web GUI backend and bundled chat interface
+  - Launcher commands for browser, sandbox, TURN, and runtime management
+  - Cross-platform release targets, including Windows
+Tags:
+- ai
+- api
+- chat
+- g4f
+- gpt4free
+- llm
+- openai-compatible
+- sandbox
+ReleaseNotes: |-
+  ✨ Highlights
+  📱 Android: on-device model and one secure origin
+  - On-device llama.cpp model: the APK ships llama.cpp's llama-server. On first use the LlamaCpp provider downloads Qwen3 0.6B (397 MB, checksum-pinned) and runs it over a private Unix socket, so no port is opened. Two threads give about 24 tokens/s on a Galaxy S24.
+  - One origin, https://g4f.local, for the classic chat and the container. The chat and the container tabs now share login and cake credits. The app's own server moved to port 1339, so it no longer clashes with the container's API on 1337.
+  - HTTPS only: the app's server speaks TLS with the pinned g4f.local certificate and opens no plain-HTTP port.
+  - APK without the container for smaller downloads and 32-bit phones: g4f-<version>-no-container.apk. Each variant updates to its own release asset.
+  🔌 MCP over WebSocket
+  - The API and the standalone MCP server accept JSON-RPC over a WebSocket at /mcp (alias /mcp/ws). Send one request per frame and get one response frame back. With G4F_API_KEY set, the handshake is checked.
+  - The g4f.dev MCP client uses this WebSocket transport.
+  🧪 Strict typing for the whole package
+  - g4f now passes strict mypy without exemptions and ships py.typed. CI enforces it, and it has already caught real bugs, such as the Google, Google AI and YouTube searches in browse that always failed.
+  🔌 Providers
+  - GitHub Copilot: no longer lists models the account can't call (disabled policy, Experimental aliases).
+  - Copilot / CopilotSession share one browser implementation; behaviour is unchanged.
+  - Pollinations: when an image request fails, its real error is reported (such as the free-tier rate limit), not "Unexpected content type".
+  - Login status updated for several providers, and new providers added to the provider list.
+  🛠️ Improvements and fixes
+  - API
+    - /v1/images/generations with a provider field in the body no longer fails with "multiple values for keyword argument 'provider'".
+    - The quota endpoint answers 501 for providers without a quota check, instead of a 500 with a logged traceback.
+    - Messages without text content (tool calls only) serialize content as null, not "None".
+  - Request log (/logs): a new Credits column shows the caller's credits sent by the g4f.space worker: the cake credit and this request's charge for anonymous callers, and tokens left and used in the day window for members.
+  - pass.g4f.space loop guard: when the server falls back to a provider's g4f.space URL, the worker now answers 508 routing_loop instead of sending the request back to the server until it times out.
+  - MCP sandbox
+    - shell_execute timeouts kill the whole command, including child processes.
+    - In workspace modules, a relative open() now resolves next to the module, keeping subfolders. This fixes "WASM file not found" for PA providers that ship data files.
+    - A folder whose name only starts with the workspace's name (like workspace2) no longer counts as inside the workspace.
+  🌐 g4f.dev
+  - Local models without WebGPU: where WebGPU is missing (Android WebView, many phones), Bonsai runs Qwen3 0.6B or SmolLM2 360M on the CPU through WebAssembly.
+  - Cake credits: after every 20 cakes an IP bakes in a day, cakes get harder and earn double the credit. You get the same credit per unit of work in fewer requests.
+  - Fixes:
+    - The pass proxy's concurrency limiter could hang requests, which showed up as empty 500s on /backend-api/v2/version. Fixed.
+    - The session header is kept for backends that serve no public key.
+    - Temporary login keys now live as long as their session.
+  Full Changelog: https://github.com/xtekky/gpt4free/compare/v9.2.7...v9.2.8
+ReleaseNotesUrl: https://github.com/xtekky/gpt4free/releases/tag/v9.2.8
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://g4f.dev/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
