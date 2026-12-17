@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: lsjwzh.MultiCC
-PackageVersion: 2.27.16
+PackageVersion: 2.27.17
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,10 +42,13 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.16 - Paired-machine client TLS reuse (2026-12-17)
-  - Load the OS root certificate store once per process for paired-machine HTTPS clients instead of re-reading and re-parsing every root certificate each time a client is built; the shared copy is loaded off the async workers, and the client falls back to reqwest's built-in native roots if the shared load fails or comes back empty.
-  - Reuse the pooled machine client for stream requests: streams no longer build a fresh reqwest client (and a new rustls root store) per call, so they share one TLS configuration and connection pool while request deadlines stay per-request. Together these remove a large share of the gateway's CPU spent on certificate parsing under paired-machine traffic.
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.16
+  v2.27.17 - OpenRouter usage bridge fail-fast diagnostics (2026-12-17)
+  - Make the scripts/openrouter-usage isolated-browser bridge fail fast with a specific cause: a Chrome network error page (chrome-error://) now reports its ERR_* code and a Cloudflare block page reports that the egress IP was refused, instead of both waiting out the 45-second polling deadline behind a generic timeout; the top-level error line now carries the actual reason (up to 400 characters) instead of one fixed message.
+  - Auto-start the isolation environment when it is not running: the bridge probes it first and only runs mbrowser start on an explicit not-running verdict, so any other probe failure still surfaces instead of masking the real cause. The default profile is now iso:openrouter-usage (override with OPENROUTER_BROWSER_PROFILE).
+  - Execute mbrowser directly rather than through process.execPath, because it is a POSIX shell wrapper now rather than a Node script, and wait up to 5 seconds of stable readings when the upstream chart first serves its latest-two preview, so the full history can hydrate before the snapshot is taken.
+  - Ignore the repository-root tmp/ scratch directory in .gitignore so throwaway screenshots and dumps are never committed.
+  - Add regression tests for the network error page, the Cloudflare block page, and the transient latest-two preview.
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.17
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
