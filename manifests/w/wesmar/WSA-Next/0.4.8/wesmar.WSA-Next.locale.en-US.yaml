@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wesmar.WSA-Next
+PackageVersion: 0.4.8
+PackageLocale: en-US
+Publisher: Marek Wesolowski - wesmar
+PublisherUrl: https://kvc.pl/
+PublisherSupportUrl: https://github.com/wesmar/wsa-next/issues
+Author: Marek Wesołowski
+PackageName: WSA-Next
+PackageUrl: https://kvc.pl/wsa-next
+License: MIT
+LicenseUrl: https://github.com/wesmar/wsa-next/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026 Marek Wesołowski (wesmar)
+ShortDescription: Android 15 for the Windows Subsystem for Android on Windows 11, built from AOSP with Google Play.
+Description: |-
+  Android 15 for the Windows Subsystem for Android 2407 host, built from AOSP source (android-15.0.0_r36, build BP1A.250505.005.D1).
+
+  Microsoft ended WSA with Android 13 (2407.40000.4.0). The Windows side of WSA (WsaClient, WsaService, the Hyper-V VM, the kernel and the vendor partition with the Windows HALs) still works on current Windows 11, so the Android side can move on by itself. WSA-Next replaces only the Android system, system_ext and product images and keeps everything else from Microsoft.
+
+  What works, tested on a clean install with the stock WSA 2407 kernel, the stock vendor partition and SELinux enforcing:
+  - Android apps as Windows windows (open, move, resize, close)
+  - Launching apps from Windows, Start menu shortcuts after install
+  - APK install with Windows package verification
+  - ARM apps: 32-bit through Intel Houdini, 64-bit through Houdini or Google's ndk_translation in the Google Play variant
+  - Google Play variant: Play services, Play Store, Chrome and Google WebView, kept current by Google Play
+  - App data backup to the Google account
+  - Notifications as Windows toasts, clipboard from Windows to Android
+  - Windows user folder in Android (/sdcard/Windows, virtiofs)
+  - Network: Ethernet with the host's Wi-Fi, metered and roaming state
+  - GPU: OpenGL ES 3.0, Vulkan 1.1, hardware video decoding for H.264, HEVC, VP9 and AV1
+  - Audio output and input, crash reports and ANR traces in WSA's Windows diagnostics folder
+  - Bluetooth (in progress): the PC's adapter with LE scanning, GATT and pairing through Windows
+  - Fingerprint: Windows Hello (fingerprint, face or PIN) as Android's fingerprint sensor
+  - SIM, SMS and MMS (in testing): a PC with a mobile broadband modem gives Android its SIM, network, SMS and MMS
+  - Root for apps: uid 0 confirmed on Windows with Windows Hello for every request, without Magisk
+Tags:
+- android
+- android-apps
+- google-play
+- play-store
+- windows-subsystem-for-android
+- wsa
+ReleaseNotes: |-
+  - Mouse for games that capture it (#140, asked for by @WoozyDev): a game that wants the raw mouse (a shooter with mouse controls, a remote desktop) found no mouse in WSA, because WsaClient sends the Windows mouse as touches. Turn on Android › Keys and mouse in games › Mouse for games that capture it (or native-mouse on) and Android gets a mouse of its own: when a game asks for the cursor, WSA-Next holds it in the game's window and sends the movement, the buttons and the wheel to the game as a mouse. Hold Left Alt to get the cursor back for a moment. Off by default, as a game that sees a mouse may switch its controls.
+  - Memory back to Windows: vmmemWSA no longer holds the whole VM once Android has filled it with file cache. Each time no Android window is left on the screen (all closed or minimized), Android drops the clean file cache no app maps and compacts its memory, and Hyper-V hands the free memory back to Windows: on a 6 GB VM vmmemWSA went from 6.1 GB to 2.4 GB half a minute after the window was minimized, and the app went on where it was. It gives the most with Android › Running in the background › Keep Android running in the background (keep-running on): with every window closed, Android goes on and vmmemWSA stays small. The file cache comes back, the memory apps really use does not. On by default (Android › Performance and graphics › Give unused memory back to Windows, return-memory on|off).
+  - Screenshot and mute keys (discussion #216, asked for by @Mandrake158): over any Android window, with the keymapper on or off, Ctrl+Shift+S saves a PNG of the app at Android's own resolution, without WSA's title bar, in Pictures\Screenshots, and Ctrl+Shift+M turns WSA's sound off and on in Windows; Android's own volume stays as it is. Both keys and the folder can be changed under Android › Keys and mouse in games.
+  - Setup closes WSA-Next before it replaces it: the window and the background host are asked to close first, and only what still runs after 10 seconds is ended, so an update or removal no longer finds WSA-Next.exe in use.
+  The mouse and giving memory back need both parts of this release: WSA-Next 0.4.8 and Android 15.0.20261216.2.
+  Tip
+  The mouse for games is new. It is tested with a test app, not yet in real shooters: tell us how it works in your game in #140.
+ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

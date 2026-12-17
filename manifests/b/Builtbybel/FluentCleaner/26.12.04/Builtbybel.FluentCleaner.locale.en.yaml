@@ -1,0 +1,89 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Builtbybel.FluentCleaner
+PackageVersion: 26.12.04
+PackageLocale: en
+Publisher: Builtbybel
+PublisherUrl: https://github.com/builtbybel
+PublisherSupportUrl: https://github.com/builtbybel/FluentCleaner/issues
+PackageName: FluentCleaner
+PackageUrl: https://github.com/builtbybel/FluentCleaner
+License: MIT
+LicenseUrl: https://github.com/builtbybel/FluentCleaner/blob/HEAD/LICENSE
+ShortDescription: A real WinUI desktop cleaner with terminal control and multi-database support.
+Moniker: fluentcleaner
+Tags:
+- built-with-winui3
+- deaktopcleaner
+- desktop-cleaner
+- fcleaner
+- fluent-cleaner
+ReleaseNotes: |-
+  FluentCleaner 26.12.04 · Now in the Store, now with all of Disk Cleanup
+
+  Was meant to be a quick one after the big one. Well.
+
+  FluentCleaner is in the Microsoft Store now, and the first week there taught me more about MSIX than I ever wanted to know (scroll down to Under the hood if you like a good fail story).
+
+  The other big thing is Winsys2.ini. Together with Winsys, FluentCleaner now does everything Disk Cleanup and Settings > Storage > Temporary files do: Recycle Bin, Thumbnails, Temp, DirectX Shader Cache, Delivery Optimization, crash dumps, setup logs, Windows.old, update leftovers, old drivers. Same Windows handlers, same results, just without the window from 1998. Only Downloads is left out on purpose, I'm not emptying your Downloads folder. It's optional, if you want it grab Winsys2.ini from the assets below and drop it next to the exe
+  Besides that: warnings you can finally read before you tick something, and a bunch of fixes you guys found. Thanks for the issues, PRs and translations, keep them coming
+  Modern 26.12.04, Classic 1.22.312. Downloads at the bottom.
+
+  Fixed
+  - [Fixed] [Modern, Classic] Cleaning anything under Storage (by Windows) gave you a running bar and that's it. Update Cleanup can take minutes, so you had no idea if it was doing anything. Now the status line shows live percent, like Windows Update Cleanup 42 %, straight from the handler, same numbers cleanmgr uses. Some handlers jump in big steps or sit on one number for a while, Update Cleanup loves that. That's Windows, not us
+  - [Fixed] [Modern] Select all / none / defaults from the menu while a search was active wiped every pick the search was hiding. Search "chrome", hit Select none, clear the search: everything gone, not just Chrome. Now only what you see changes, the rest stays as it was. Spotted in #268
+  - [Fixed] Four browser rules were ticked on a fresh install although they cost you more than they free: Edge Sync Data, Edge Storage Quota Manager, Firefox Privacy Sandbox (site logins) and Firefox Website Permissions (camera, mic, notifications). Unticked now, each with a warning that says what you lose. Also from #268. Database fix, so older versions get it too.
+  - [Fixed] The Caches rules of Firefox, Thunderbird and 13 other Gecko browsers deleted cert9.db. Firefox rebuilds it, but certificates you imported yourself and your security exceptions were gone. Not a cache, so it's out. Database fix as well.
+  - [Fixed] [Modern] Right-click a category > Clean couldn't be cancelled, the Cancel button just did nothing. And if anything went wrong mid-run, the page stayed locked until you restarted. Cancel works now, and the page always unlocks.
+  - [Fixed] [Modern, Classic] With Winapp3 on and Winsys2.ini next to the exe, Delivery Optimization and Downloaded Program Files ended up under "Dangerous Windows" instead of Storage (by Windows). Winapp3 has entries with the exact same names, and the first file loaded wins. Winsys now loads before Winapp3, so Windows' own handler wins.
+  - [Fixed] [Modern] Settings > History cut off the item count in longer languages: "1365 elementos" turned into "365 elementos". The column had a fixed width, now it's as wide as the text needs. Spotted in #270
+  - [Fixed] [Modern] The orange triangles only had a tooltip, and that often didn't show up, the name tooltip on the text kept winning. Now you click the triangle and the warning pops up right there, before you tick anything. Ticking works as before, no nagging. Spotted in #281
+  - [Fixed] [Classic] The warning tooltip on entries with a * never showed up, not once. The text was there all along, tooltips on the tree were just switched off. Hover a * entry now and the tooltip tells you what you're about to break. Also #281
+  - [Fixed] [Classic] "Storage (by Windows)" got cut off to "Storage (by Window". The tree measures bold category names with the regular font, four spare spaces were enough for "Windows", not for this one. Now it pads as much as the bold text actually needs. Spotted in #278
+
+  Added
+  - [Added] [Modern, Classic] Winsys2.ini, the rest of Disk Cleanup as an optional download: Recycle Bin, Temporary Files, Thumbnails, Temporary Internet Files, DirectX Shader Cache, Delivery Optimization, Error Reporting, memory dumps, setup logs, Downloaded Program Files. Drop it next to the exe, FluentCleaner finds it by itself. Same idea as Winapp3 next to Winapp2. These work without admin too, so they show up even when the system ones from Winsys.ini don't. Together that's all of cleanmgr, minus the window from 1998.
+    > [!WARNING]
+    > Winapp2 cleans most of those everyday ones too, so they show up twice: once under Windows, once under Storage (by Windows). Tick one or the other, not both, or the size is counted twice. "Downloads" is left out on purpose, that handler empties your whole Downloads folder.
+
+  Translations
+  - [Translation] [Modern, Classic] Lithuanian updated, thanks @Tichij (#283)
+  - [Translation] [Classic] Spanish updated, thanks @dracp (#282)
+
+  Under the hood
+  - [Refactor] [Modern] Cleaned up CleanerPageViewModel, the fattest class in the app. Threw out some code that existed twice, post-clean stuff moved to its own PostCleanService. Nothing changes for you
+  - [Store] Round two with Microsoft. The first try got bounced over allowElevation, the permission that lets a Store app ask for admin rights by itself. Fair enough, it's out. What that means for the Store version:
+    - It starts as a normal user and never elevates itself. The "Restart as administrator" button doesn't show up there.
+    - You can still right-click FluentCleaner > Run as administrator yourself. Then Storage (by Windows) and Windows.old are back, same as the ZIP.
+    - Except Windows Update Cleanup. Inside the Store package it spins for over two minutes and finds nothing, even as admin, while the ZIP gets 199 MB in a second and a half on the same PC. Windows' component store just won't talk to Store apps. So the Store version hides it, ZIP only.
+    - 26.12.3.0 made it into the Store. Cleaning worked, the tweaks didn't, not even the taskbar ones. Turns out Store apps write to their own private copy of the registry by default. Every tweak landed in there, and Windows never looks there.
+    - 26.12.4.0 switches that off (unvirtualizedResources, registry and file system write virtualization disabled). Tweaks now hit the real registry, same as the ZIP. Tested locally, works. Microsoft has to approve that one too, so round three is in review 🤞
+  The ZIP build doesn't change at all.
+
+  Two editions, one cleaner
+  Same cleaning engine, two independent builds, three ways to get them. All free, no ads.
+  ─────────────────────────┬───────────────────────────────────────────────────────┬──────────────────────────────────────────────┬───────────────────────
+                           │For whom                                               │Needs                                         │Latest
+  ─────────────────────────┼───────────────────────────────────────────────────────┼──────────────────────────────────────────────┼───────────────────────
+  🛍️ Modern · Microsoft    │just want it to work and update itself                 │Windows 10 1809+, nothing else                │26.12.4 ¹ — Get it
+  Store                    │                                                       │                                              │
+  ─────────────────────────┼───────────────────────────────────────────────────────┼──────────────────────────────────────────────┼───────────────────────
+  📦 Modern · ZIP          │portable, full admin features, tabs, tweaker, debloater│Windows 10 1809+ · Windows App Runtime 2.0    │26.12.04 — Download
+  ─────────────────────────┼───────────────────────────────────────────────────────┼──────────────────────────────────────────────┼───────────────────────
+  🧰 Classic · WinForms    │older or slower PCs, USB sticks, locked-down machines  │.NET 4.8, already on your PC · 2 MB           │1.22.312 — Download
+  ─────────────────────────┴───────────────────────────────────────────────────────┴──────────────────────────────────────────────┴───────────────────────
+  ¹ the Store gets the same version, but when exactly is up to Microsoft's review. sometimes a few days after this release, sometimes it's even out first. I don't control that one.
+  Tip
+
+  🧹 Extra: Winsys2.ini
+  The rest of Windows' Disk Cleanup, for Modern, Store and Classic. Recycle Bin, Thumbnails, Temp, DirectX Shader Cache, Delivery Optimization, crash dumps, setup logs. No admin needed.
+  Drop it next to the exe (Store: %LocalAppData%\FluentCleaner), restart, done. Shows up under Storage (by Windows).
+  winget install --id Builtbybel.FluentCleaner --exact installs the Modern ZIP.
+  Not sure which one? Modern vs. Classic
+  Tip
+  Free, no ads, no paid version. If FluentCleaner saved you a few GB, buy me a coffee and it keeps going.
+  ☕ Ko-fi · 💙 PayPal
+ReleaseNotesUrl: https://github.com/builtbybel/FluentCleaner/releases/tag/26.12.04
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

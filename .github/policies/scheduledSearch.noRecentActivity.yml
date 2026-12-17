@@ -8,23 +8,115 @@ where:
 configuration:
   resourceManagementConfiguration:
     scheduledSearches:
+      # Keep each PR search below GitHub Search's 1,000-result limit. The creation-age
+      # filters are mutually exclusive, cover every PR, and do not change stale timing.
       - description: >-
-          Search for PR where -
-          * Pull Request is Open
-          * Pull request has the label Needs-Author-Feedback
-          * Pull request does not have the label No-Recent-Activity
-          * Pull request does not have the label Blocking-Issue
-          * Has not had activity in the last 5 days
-
-          Then -
-          * Add No-Recent-Activity label
-          * Add the PR specific reply notifying the issue author of pending closure
+          Mark stale PRs created within the last 21 days
         frequencies:
           - hourly:
               hour: 6
         filters:
           - isPullRequest
           - isOpen
+          - created:
+              after: 21
+          - hasLabel:
+              label: Needs-Author-Feedback
+          - isNotLabeledWith:
+              label: No-Recent-Activity
+          - isNotLabeledWith:
+              label: Blocking-Issue
+          - noActivitySince:
+              days: 5
+        actions:
+          # Guard retries with the label before posting the warning
+          - addLabel:
+              label: No-Recent-Activity
+          - addReply:
+              reply: >-
+                Hello ${issueAuthor},
+
+
+                This pull request has been automatically marked as stale because it has been marked as requiring author feedback but has not had any recent activity. It will be closed if no further activity occurs **within 3 days of this comment**.
+
+
+                ###### Template: msftbot/noRecentActivity
+      - description: >-
+          Mark stale PRs created between 21 and 42 days ago
+        frequencies:
+          - hourly:
+              hour: 6
+        filters:
+          - isPullRequest
+          - isOpen
+          - created:
+              before: 21
+          - created:
+              after: 42
+          - hasLabel:
+              label: Needs-Author-Feedback
+          - isNotLabeledWith:
+              label: No-Recent-Activity
+          - isNotLabeledWith:
+              label: Blocking-Issue
+          - noActivitySince:
+              days: 5
+        actions:
+          # Guard retries with the label before posting the warning
+          - addLabel:
+              label: No-Recent-Activity
+          - addReply:
+              reply: >-
+                Hello ${issueAuthor},
+
+
+                This pull request has been automatically marked as stale because it has been marked as requiring author feedback but has not had any recent activity. It will be closed if no further activity occurs **within 3 days of this comment**.
+
+
+                ###### Template: msftbot/noRecentActivity
+      - description: >-
+          Mark stale PRs created between 42 and 63 days ago
+        frequencies:
+          - hourly:
+              hour: 6
+        filters:
+          - isPullRequest
+          - isOpen
+          - created:
+              before: 42
+          - created:
+              after: 63
+          - hasLabel:
+              label: Needs-Author-Feedback
+          - isNotLabeledWith:
+              label: No-Recent-Activity
+          - isNotLabeledWith:
+              label: Blocking-Issue
+          - noActivitySince:
+              days: 5
+        actions:
+          # Guard retries with the label before posting the warning
+          - addLabel:
+              label: No-Recent-Activity
+          - addReply:
+              reply: >-
+                Hello ${issueAuthor},
+
+
+                This pull request has been automatically marked as stale because it has been marked as requiring author feedback but has not had any recent activity. It will be closed if no further activity occurs **within 3 days of this comment**.
+
+
+                ###### Template: msftbot/noRecentActivity
+      - description: >-
+          Mark stale PRs created more than 63 days ago
+        frequencies:
+          - hourly:
+              hour: 6
+        filters:
+          - isPullRequest
+          - isOpen
+          - created:
+              before: 63
           - hasLabel:
               label: Needs-Author-Feedback
           - isNotLabeledWith:
@@ -85,22 +177,109 @@ configuration:
 
                 ###### Template: msftbot/noRecentActivity
       - description: >-
-          Search for PR where -
-          * Pull Request is Open
-          * Pull request has the label Needs-Author-Feedback
-          * Pull request has the label No-Recent-Activity
-          * Pull request does not have the label Blocking-Issue
-          * Has not had activity in the last 3 days
-
-          Then -
-          * Close the PR
-          * Add the PR specific closure reply
+          Close stale PRs created within the last 21 days
         frequencies:
           - hourly:
               hour: 6
         filters:
           - isPullRequest
           - isOpen
+          - created:
+              after: 21
+          - hasLabel:
+              label: Needs-Author-Feedback
+          - hasLabel:
+              label: No-Recent-Activity
+          - isNotLabeledWith:
+              label: Blocking-Issue
+          - noActivitySince:
+              days: 3
+        actions:
+          # Guard retries with the closed state before posting the closure reply
+          - closeIssue
+          - addReply:
+              reply: >-
+                Hello ${issueAuthor},
+
+
+                This pull request has been automatically closed because the requested author feedback was not provided within 3 days of the stale warning.
+
+
+                ###### Template: msftbot/noRecentActivity/close
+      - description: >-
+          Close stale PRs created between 21 and 42 days ago
+        frequencies:
+          - hourly:
+              hour: 6
+        filters:
+          - isPullRequest
+          - isOpen
+          - created:
+              before: 21
+          - created:
+              after: 42
+          - hasLabel:
+              label: Needs-Author-Feedback
+          - hasLabel:
+              label: No-Recent-Activity
+          - isNotLabeledWith:
+              label: Blocking-Issue
+          - noActivitySince:
+              days: 3
+        actions:
+          # Guard retries with the closed state before posting the closure reply
+          - closeIssue
+          - addReply:
+              reply: >-
+                Hello ${issueAuthor},
+
+
+                This pull request has been automatically closed because the requested author feedback was not provided within 3 days of the stale warning.
+
+
+                ###### Template: msftbot/noRecentActivity/close
+      - description: >-
+          Close stale PRs created between 42 and 63 days ago
+        frequencies:
+          - hourly:
+              hour: 6
+        filters:
+          - isPullRequest
+          - isOpen
+          - created:
+              before: 42
+          - created:
+              after: 63
+          - hasLabel:
+              label: Needs-Author-Feedback
+          - hasLabel:
+              label: No-Recent-Activity
+          - isNotLabeledWith:
+              label: Blocking-Issue
+          - noActivitySince:
+              days: 3
+        actions:
+          # Guard retries with the closed state before posting the closure reply
+          - closeIssue
+          - addReply:
+              reply: >-
+                Hello ${issueAuthor},
+
+
+                This pull request has been automatically closed because the requested author feedback was not provided within 3 days of the stale warning.
+
+
+                ###### Template: msftbot/noRecentActivity/close
+      - description: >-
+          Close stale PRs created more than 63 days ago
+        frequencies:
+          - hourly:
+              hour: 6
+        filters:
+          - isPullRequest
+          - isOpen
+          - created:
+              before: 63
           - hasLabel:
               label: Needs-Author-Feedback
           - hasLabel:

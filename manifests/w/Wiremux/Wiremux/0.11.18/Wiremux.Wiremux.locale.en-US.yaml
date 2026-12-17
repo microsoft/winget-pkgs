@@ -1,0 +1,36 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Wiremux.Wiremux
+PackageVersion: 0.11.18
+PackageLocale: en-US
+Publisher: Wiremux
+PublisherUrl: https://github.com/wiremuxhq/wiremux
+PublisherSupportUrl: https://github.com/wiremuxhq/wiremux/issues
+PackageName: Wiremux
+PackageUrl: https://github.com/wiremuxhq/wiremux
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/wiremuxhq/wiremux/blob/v0.9.3/LICENSE
+ShortDescription: Wiremux maps Chat Completions, Messages, Responses, Gemini, and Converse through one IR.
+Moniker: wiremux
+Tags:
+- anthropic
+- llm
+- openai
+- proxy
+- rust
+ReleaseNotes: |-
+  wiremux 0.11.18
+  Highlights
+  A Gemini stream can send the rest of a tool call after the call has already started. Those arguments, and the signature the next request must send back, stay on that call.
+  Bug fixes
+  - A later Gemini argument chunk was attached to the first call. decode_stream_events starts its call count at 0, so a chunk with an empty function name and no call id was reported as index 0 even after earlier chunks had opened other calls. Pass the number of calls already opened to decode_stream_events_seq, or decode the stream with StreamDecoder. A frame decoded by itself still reports index 0 (#772).
+  - That later chunk dropped thoughtSignature, and a repeated call id started a second call. The signature is now ToolCallSignature on the open call, and response encode writes it back on the function call. StreamDecoder keeps an empty name that repeats an open call id on that call. A chunk that still names the function starts a new call (#772).
+  Upgrading
+  Set wiremux and wiremux-auth to 0.11.18.
+  No field was added to an existing public struct or enum variant, so existing literals still compile. decode_stream_events_seq is new. A signature that arrives on a later function-call chunk is the new event ToolCallSignature. The enum is already non_exhaustive, so a match that has a wildcard still compiles. Read ToolCallSignature when you need that signature on the open call. StreamDecoder remembers call ids. decode_stream_events_seq only receives the call count, so a repeated id stays on the open call only when you use StreamDecoder.
+  Full changelog
+  v0.11.17...v0.11.18
+ReleaseNotesUrl: https://github.com/wiremuxhq/wiremux/releases/tag/v0.11.18
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
