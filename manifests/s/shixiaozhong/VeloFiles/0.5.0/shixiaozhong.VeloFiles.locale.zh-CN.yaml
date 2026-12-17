@@ -4,22 +4,64 @@
 PackageIdentifier: shixiaozhong.VeloFiles
 PackageVersion: 0.5.0
 PackageLocale: zh-CN
-ShortDescription: 基于 NSH 和 Rust 构建的原生 Windows 文件资源管理器
+ShortDescription: 基于 Native Shell (NSH) 与 Rust 构建的轻量级原生 Windows 文件管理器
 Description: |-
-  VeloFiles 是一款基于 NSH 和 Rust 构建的原生 Windows 文件资源管理器。
-  它支持多标签页浏览、双栏视图、Git 状态显示、3D 与 PDF 预览以及 NTFS 搜索功能。
+  基于 Native Shell (NSH) 与 Rust 构建的轻量级原生 Windows 文件管理器。
+  标签页工作区、双栏分屏与文件暂存架
+  - 自定义标题栏标签页与多窗口：支持固定/复制标签页、将标签页拖出窗口独立成新窗口、启动会话恢复、Ctrl+Shift+T 恢复已关闭标签页、主页总览以及相互隔离的多窗口实例（Ctrl+N）。
+  - 多视图与按目录记忆：支持详细信息、网格（超大 / 大 / 中 / 小图标）、分栏（Miller Columns）、紧凑视图以及按名称 / 修改日期 / 类型 / 大小分组，并自动按目录记忆布局、图标大小、排序与分组方式。
+  - 左右双栏分屏（Alt+Shift+P）与文件暂存架（Alt+Shift+S）：支持直接将顶部标签页拖拽到另一标签页或工作区左/右半区完成分屏，一键拆回独立标签页，支持互换/同步路径、Tab 切换活动面板；底部可折叠文件暂存架支持跨目录暂存文件并一键批量复制/移动/压缩。
+  - 智能地址栏与实时刷新：Ctrl+L 编辑路径时提供实时路径自动补全与 Tab 最长公共前缀补全；基于 ReadDirectoryChangesW 实时监听目录变更；详细信息视图支持按需或自动计算文件夹大小（带 LRU 缓存）。
+  Git 状态角标、云盘与 WSL 发现
+  - TortoiseGit 风格 Git 状态叠加（ext/git）：文件与文件夹左下角展示 Fluent 状态角标，支持祖先目录状态向上冒泡、父目录多仓库并发扫描、状态栏分支与领先/落后状态胶囊、带 .gitignore 过滤的防抖实时仓库监听，以及独立 Git 设置页。
+  - 云盘与零唤醒 WSL 探测：侧边栏自动识别 OneDrive、iCloud、Dropbox、Google Drive、Proton、MEGA、坚果云、Nextcloud、Synology 及 Windows CfApi 同步根目录，并直接从 HKCU 注册表发现已安装的 WSL 发行版（\\wsl.localhost\...），不唤醒已休眠的虚拟机。
+  空格键 Quick Look 与交互式 3D 预览
+  - 极速空格预览（Space）：预览时可用 ← / → 快速切换文件，支持代码/文本语法高亮（含行号与折叠）、Markdown（自动解析本地相对图片）、CSV/TSV 表格、图片、原生音视频内联播放，以及基于 Windows WinRT 的原生 PDF 多页预览。
+  - 交互式 3D 模型（.stl、.obj、.glb、.gltf）：纯 Rust 解析器配合水密 O(N) 顶点聚类简化算法，在 Quick Look 与右侧详细信息面板中均提供硬件加速 3D 视口。
+  - 文件属性（Alt+Enter）：支持查看详细属性并按需计算 SHA-256 校验和。
+  压缩包虚拟目录与 .3mf 检视器
+  - 像普通文件夹一样浏览压缩包（archive://）：原生只读浏览 .zip、.7z、.3mf、.tar、.tar.gz/.tgz、.tar.bz2/.tbz2、.tar.xz/.txz、.tar.zst/.tzst 与 .rar，支持面包屑导航、空格键直接预览内部文件、外部程序打开临时文件、按选区解压以及拖出即解压。
+  - 专属 .3mf 3D 打印包检视器：顶部横幅展示内嵌缩略图、切片软件/设计师/标题等元数据、模型/G-code/图片数量，一键跳转 3D / Metadata，对大型 .model XML 提供流式结构摘要，支持原生「在应用中打开」与「打开方式…」。
+  - 多格式异步压缩与解压：支持 .zip、.7z、.tar.*、.gz、.rar，提供顶部进度横幅、Windows 任务栏进度与中途取消。
+  磁盘空间分析（DiskTree）
+  - 按需启用的内置分析器：在设置（Ctrl+,）中开启后，可从命令栏、目录/磁盘右键菜单或快速启动器一键扫描。
+  - 紧凑 Rust CSR Arena 扫描引擎：多线程扫描并内置性能预设，支持瞬时下钻、删除到回收站后的增量树更新，以及关闭标签页时的即时内存释放与空闲 LRU/TTL 清理。
+  - 交互式矩形树图（Treemap）：支持 Depth 1–3 下钻与右键菜单、分类胶囊筛选、子树文件搜索、大小 / 文件数 指标切换、最大 / 最旧 / 最新 排序以及 项目 / 最大文件 / 最多文件 视图。
+  快速启动器与零 UAC 全盘秒搜
+  - 快速启动器（Alt+Space）与窗口内全盘搜索（Ctrl+K）：同时索引开始菜单、桌面快捷方式、系统工具与全盘文件；支持 MRU 频次排序、中文拼音全拼/首字母匹配、首字母缩写、前缀筛选以及内联计算器。
+  - 零 UAC 后台索引服务（VeloFilesIndexService.exe）：一次性 UAC 安装为 LocalSystem 服务后，利用 NTFS MFT + 实时 USN 日志与 ReFS / exFAT 并行 ReadDirectoryChangesW 维护索引，通过仅限本机的命名管道提供毫秒级查询。
+  - 全局唤醒快捷键：支持自定义系统级热键与最小化到系统托盘。
+  可靠文件操作与 Windows 原生集成
+  - 并发传输（暂停/恢复）与安全删除：支持多组异步分块复制/移动任务并发、暂停/恢复与取消；永久删除与回收站均提供非阻塞进度横幅；基于原子备份交换的命名冲突处理，以及完整的 Ctrl+Z / Ctrl+Y 撤销/重做栈。
+  - 拖拽操作与批量重命名：支持跨目录、跨标签页、双栏、文件暂存架、侧边栏收藏夹/标签/磁盘及顶部标签栏拖拽；选中 2 个及以上文件按 F2 进入两阶段批量重命名，实时预览重名冲突。
+  - 原生 Windows 体验：应用内回收站（trash://）、Finder 风格彩色文件标签、实时磁盘容量刷新、一键导入 Windows 快速访问、STA COM 原生系统图标与「打开方式…」、Windows Terminal / VS Code 集成、内置整包自动更新、中英双语（zh-CN / en）、Windows Mica / Mica Alt 材质、4 套主题预设与 6 种强调色。
 Tags:
-- explorer
-- file-explorer
-- file-manager
+- 3d预览
 - git
 - ntfs
-- rust
+- pdf
+- wsl
+- 压缩包
 - 双栏
+- 快速预览
 - 搜索
 - 文件管理器
 - 文件资源管理器
 - 标签页
-- 预览
+- 磁盘分析
+ReleaseNotes: |-
+  Added
+  - 原生 wgpu 3D 模型预览（ext/file-preview）：使用基于 nsh-gpu（wgpu）的原生硬件加速渲染器替代 WebView2 3D 查看器，流畅预览 .stl、.obj、.glb、.gltf 模型。
+  - 首次启动 5 步欢迎与初始化向导：新增涵盖语言、外观主题、Windows 系统集成、快速启动器快捷键与启动行为的首次运行引导弹窗（可随时在「设置 → 关于」重新打开）。
+  - 签名自动更新、加速代理线路与后台更新通知：切换至 Ed25519 签名的运行时更新清单，支持选择 GitHub 直连或加速代理线路（含自定义 HTTPS 代理）、后台更新通知，并在「设置 → 关于」重构分组式更新控制项。
+  - 视频封面缩略图、点击重命名与系统悬浮提示（#17、#19）：网格视图与详细信息窗格支持通过 Windows Shell 提取视频及已安装解码器格式的封面缩略图，优化视频卡片样式并加入原生 Shell 悬浮信息提示，同时支持点击已选项进入行内重命名。
+  - 跟随系统强调色、原生字号缩放、平滑滚动与像素风预览：支持跟随 Windows 系统强调色、基于原生 setFontScale 的全局字号缩放与跟随系统选项、平滑滚轮开关（smoothWheel）、Quick Look 像素化图片渲染模式、开机静默最小化到托盘、中键新标签页打开文件夹、Ctrl+D 移至回收站快捷键以及 Windows 交互式卸载数据/注册表清理选项。
+  Changed
+  - 升级至 NSH 0.10.0 与统一实时快速启动器：升级至 NSH 0.10.0（全面迁移 linkedSignal / computed / 异步 computed、列表 onPrefetch 缩略图预取、原生拖拽排序右键固定项与横向滚动边缘渐隐），并将应用搜索与文件搜索统一纳入快速启动器实时索引并新增最近使用目录徽标。
+  - 设置页宽屏居中排版与 What's New 层级优化：宽屏下居中展示设置内容列并将搜索框整合进左侧分类栏，统一更新说明弹窗的视觉层级，同时改用缓存的 Intl.Collator 自然排序与系统短日期格式。
+  Fixed
+  - DWM 材质切换防闪烁、视频进度条与右键菜单响应：跨 DWM 帧分阶段切换 Mica / Mica Alt / 纯色材质消除窗口闪烁，统一 Quick Look 视频控制条与 60fps 顺滑拖动并消除启动闪白，支持右键菜单开启状态下二次右键直接重开，并将鼠标侧键导航迁移至 onMouseUp 提升响应。
+  - 系统剪贴板、拖拽、工作目录与详情列宽修复（#11–#16）：同步复制/剪切文件至 Windows 剪贴板（#13）、打开外部文件/应用时使用父目录作为工作目录（#11）、修复系统选择器关闭后窗口焦点恢复（#12）、新建文件夹弹窗自动选中默认名称（#14）、支持拖宽详情视图名称列并同步横向滚动（#15）、修复外部文件拖入子文件夹定位（#16）、隔离缩略图失败缓存，并修复快速启动器全局热键焦点与失焦关闭同步问题。
+ReleaseNotesUrl: https://github.com/shixiaozhong/VeloFiles/blob/v0.5.0/CHANGELOG.zh-CN.md#050---2026-12-17
 ManifestType: locale
 ManifestVersion: 1.28.0
