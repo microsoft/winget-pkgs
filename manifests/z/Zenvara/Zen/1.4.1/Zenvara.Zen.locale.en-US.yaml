@@ -1,0 +1,55 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Zenvara.Zen
+PackageVersion: 1.4.1
+PackageLocale: en-US
+Publisher: Zenvara
+PublisherUrl: https://zenvara.ai/
+PublisherSupportUrl: https://github.com/zenvara-platform/cli/issues
+PackageName: Zenvara CLI
+PackageUrl: https://github.com/zenvara-platform/cli
+License: Proprietary
+LicenseUrl: https://github.com/zenvara-platform/cli/blob/main/LICENSE.md
+Copyright: (c) Zenvara. All rights reserved.
+ShortDescription: Lightweight cross-platform CLI for Zenvara — one native binary to install, run, and operate Zenvara.
+Description: |-
+  zen is the cross-platform command-line tool for Zenvara. It manages the full lifecycle of a
+  Zenvara deployment (install, service/IIS hosting, updates, rollbacks) and transparently forwards
+  flow commands to a local installation or a remote server. It also registers the MCP bridge that
+  connects Claude Code, Gemini, and OpenCode to a running Zenvara. Ships as a single self-contained
+  native executable with no runtime dependencies.
+Tags:
+- cli
+- deployment
+- devops
+- mcp
+- zenvara
+ReleaseNotes: |-
+  zen 1.4.1
+  zen is the Zenvara command-line interface: a single self-contained native binary (NativeAOT, no
+  .NET runtime required) for installing, operating, and talking to a Zenvara instance.
+  This is a patch release with fixes only. There are no breaking changes, and it works against every
+  server release 1.4.0 works against, including Zenvara server 3.3.1.
+  Fixes
+  - zen extension list, enable, disable and uninstall work on server 3.3.0 and later. They
+    now address installed extensions on the live entity route, which every supported server release
+    answers. On 3.3.0 they could fail with 404.
+  - zen entity list flow and zen entity list run return complete pages on larger estates. When
+    the server shortens a page to fit its output budget, the command fetches that same page in full
+    from the server's collection route, instead of refusing or printing the shortened page as if it
+    were complete. It does this only when the filter means the same on both routes; otherwise it
+    refuses as before and sends no extra request.
+  - A 401 from a saved local host now says why. When a command used a saved loopback host,
+    without --host and without an API key, the error adds one line: run zen login, or run
+    zen config unset host to use the local socket if it is enabled.
+  - zen service install --force --dir can move an installation again. The relocation check no
+    longer refuses the appsettings.user.yaml that zen service install itself wrote when a named
+    administrator ran the install.
+  - A dead leftover install no longer blocks moving another instance. On Windows, a Zenvara
+    service whose application directory is gone, and on Linux, a systemd unit whose ExecStart
+    binary is gone, no longer counts as a possible owner of the data directory. A leftover whose
+    binary is still present, or whose state cannot be read, still refuses as before.
+ReleaseNotesUrl: https://github.com/zenvara-platform/cli/releases/tag/1.4.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

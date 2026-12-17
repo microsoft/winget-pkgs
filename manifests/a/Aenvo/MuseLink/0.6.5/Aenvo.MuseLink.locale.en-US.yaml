@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.6.5
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Improvements
+  - Native streaming archived-log exports & coverage metadata: Turning on “Include older archived logs” now filters and streams retained archives directly from Rust to the target file instead of buffering large snapshots over IPC, records coverage metadata in the environment snapshot, and exports the latest matching logs even while the live table stays paused.
+    - Added log_history.rs with open_log_history / preview_log_history / close_log_history (single-pass row metadata indexing, 15-minute session TTL, automatic cleanup on window close), path/domain redaction before CSV escaping, and atomic handle::write_user_export_file writes that support user reparse folders such as Windows OneDrive Desktop/Documents while refusing symlink overwrites.
+  - Mixed local + network search pagination & subfolder token isolation: Searches spanning both local drives and SMB/UNC network shares now support cursor pagination and require a fresh query when the index or scope changes, while subfolder-scoped Muse tokens no longer see sibling directories under the same root.
+    - Added core/search/mixed.rs and SearchIndex generations with single-use cursors, per-principal cursor quotas, 48 KiB response byte budgets, and strict 403 Forbidden responses for unauthorized callers; added AgentPrincipal::allows_relative_path and enforced it in access_runtime.rs search filtering.
+  - Sticky timed-grant confirmation summary, host-anchored timers & accessible announcements: Both desktop and remote approval views now drive countdowns from host server time, keep the selected Muse, tier, and duration visible above scrollable confirmation controls with intact risk descriptions and keyboard focus handling, and separate live status announcements from per-second timer ticks.
+    - Added src/components/grant-time.tsx (useServerTime, GrantTime, GrantAnnouncements), added monotonic run_id / revision snapshot and poll ordering across use-bridge.ts and remote_approval_assets/app.js, and refreshed remote state on tab resume while retiring stale responses on re-pairing or sign-out.
+  Fixes & Security Hardening
+  - Optimistic concurrency for timed grants & atomic token reconciliation: Grant submissions now verify host run_id plus per-target grant_version and grant_id, returning 409 and requiring fresh consent after token rotation, permission changes, grant replacement, or restart; token updates, disables, rotations, and revocations now reconcile active jobs atomically under one lock.
+    - Added GrantExpectation, *_and_reconcile token mutation helpers, and single-critical-section admission in core/exec_runtime.rs, core/access_runtime.rs, service.rs, and core/remote_approval_api.rs; unified dual-clock expiry scheduling across approvals, sessions, and timed grants.
+  - Cross-platform sandbox recheck & Windows-safe log cleanup: Fixed sharing-violation edge cases after deleting archived Muse logs on Windows, guarded selective cleanup behind token-store verification while keeping unlinked historical records intact under “Unlinked Muse”, and ensured runtime sandbox backend launch failures release execution slots immediately before triggering a bounded async recheck.
+    - Explicitly dropped staged handles before unlocking in core/audit.rs, used exclusive preflight open on Windows to prevent STATUS_DELETE_PENDING, preserved oversized lines, and removed emptied archives; added Windows WRITE_RESTRICTED probing and fixed Unix wrapper executability checks and Linux Landlock ENOLINK reporting in core/sandbox/.
+  - macOS hardening & legacy Intel / WebKit compatibility (#54): Fixed silent-autostart notifier registration ordering, hardened macOS Seatbelt write protection for .git/config, .git/config.worktree, and .git creation/worktree overwrites, made Unix atomic writes resilient to macOS ExFAT inode reassignment, distinguished EPERM vs EACCES errors with streamlined privacy guidance, and improved compatibility with older Intel Macs (macOS 10.13+) and older WebKit runtimes.
+    - Moved spawn_supervisor after notifier registration and guarded stale switch prompt events in lib.rs; added .git/config, .git/config.worktree, and .git creation/worktree write denials in core/sandbox/macos.rs; verified live temp-file handle identity in core/handle/unix.rs; pinned security-framework to 3.6.0 (< 3.7) in Cargo.toml / Cargo.lock with automated verification via tests/mac-compat.sh in the macOS release workflow; added targeted JS polyfills in src/lib/webkit.ts, a safari11.1 Vite JS target, and safe scrollTo fallback (macOS 13+ recommended for full desktop UI styling; macOS 10.13–12.2 may have degraded CSS due to legacy WKWebView), and streamlined the macOS Full Disk Access prompt in File Access (falling back to the Privacy pane on macOS 10.13).
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.6.5
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
