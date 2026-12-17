@@ -30,15 +30,17 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  安卓硬件证书路径对齐与物理指纹风控联动、优化 Linux KDE Wayland 4K60 零拷贝采集与局域网 UDP 步进性能、修复 macOS 滚轮中键与音频诊断、Windows 登录前离线与翻转屏、局域网帧率限制、设置搜索、自建设备分组及模拟器异常退出回收等 6 项更新
+  全端流畅度、安卓保活锁屏与输入体验升级：修复 Windows DXGI/MFT 30FPS 瓶颈、Linux 双显卡 EGL 与 2K 帧节拍、安卓折叠保活悬浮窗、无线副屏及修饰键映射自定义
   📋 中文更新说明
-  - [修复 · security] 修复安卓端 Kotlin KeyStore 证书桥梁（context.dataDir）与 Rust 核心（app_data_dir）路径错位导致的硬件证书链无法上报及冷启动指纹升级问题；五端客户端与 Web 控制端会话绑定及反馈请求附带脱敏硬件指纹（X-KuKu-Device-FP / hw_fp）。
-  - [优化 · linux-wayland-4k] 修复 Linux Wayland 4K60 远控帧率卡顿与单核打满问题：PipeWire 改为优先宣告 GPU 真实 DMA-BUF modifier（eglQueryDmaBufModifiersEXT + 单格式 pod 前置、SHM 兜底并带 800ms 超时回退）；采集流水线新增 LINUX_RGBA_POOL 内存池、Arc 零拷贝传递与 Tokio Notify 事件唤醒，跳过 PipeWire 重复 33MB clone 与全帧哈希并实现 AVX2/SSSE3/NEON RGBA 转换向量化；VA-API 优先复用预分配 VAImage + vaPutImage 并移除 12MB split_off，修复 libavcodec 直写标记；clean <10ms 局域网 4K UDP 跳过冗余强制 FEC 并启用 10ms/400Mbps 微步进且避免单次发送毛刺触发 tier=3 24fps 暴跌。
-  - [修复 · client] 1. 修复 PC 控 Mac 鼠标滚轮无响应与中键失效（补齐滚轮事件光标坐标与离散滚轮轴值、持久化私有 CGEventSource 并拦截主控端浏览器中键自动滚动），完善系统音频采集丢帧诊断；2. 修复 Windows 11 开机登录前（Winlogon 桌面）离线及进程快速重启循环，支持 DXGI 90°/180°/270° 旋转屏幕自动正向回正与远控端 4 向画面旋转；3. 修复 Windows 异步硬件 MFT 瞬时等待误降级及局域网自动模式下回退软编被锁 10 FPS 的问题；4. 修复 macOS 左下角账户与设置侧栏错位，新增设置中心跨标签实时搜索（Cmd/Ctrl+F），并支持自建中继保存设备在设备管理中自定义分组及显示可连接状态；5. 修复物理显示器 EDID 自动吸附或被控端拒绝改分辨率时误触发“外部虚拟屏冲突”提示并优化提示文案；6. 修复 KuKuVM 模拟器底层进程异常退出后前端状态卡在运行中的问题，自动回收实例并恢复为已停止。
-  - [修复 · macos-audio-clipboard] 1. 修复 macOS 专用系统音频 SCStream 解析非交错浮点 PCM（flags=0x29）时向 CMSampleBufferGetAudioBufferListWithRetainedBlockBuffer 传入超过 neededSize 的缓冲区长度并启用 16 字节对齐标志导致持续返回 -12737、frames_pushed=0 全丢包无声的问题，改为精确传入 neededSize（flags=0）并补充细分丢帧原因/状态码诊断及单元测试自检；2. 修复多个 tokio-rt-worker 与主线程并发无锁调用 NSPasteboard 引发 -[NSPasteboard _updateTypeCacheIfNeeded] SIGSEGV/SIGTRAP 及 ObjC 异常跨 FFI 触发 ___rust_foreign_exception abort 崩溃的问题，统一通过主线程限时调度（无 NSApp 时回退 pthread_mutex_t）+ @try/@catch 隔离异常，并在写入文件剪贴板后同步失效缓存。
-  - [修复 · mobile-host] 加强安卓风控管理。
-  - [修复 · crash-resilience] 串行化 Win32 剪贴板访问并先 Lock 后 GlobalSize、修正 WM_NCDESTROY 子类卸载顺序与 32 字节 PowerCreateRequest 上下文、拆分 Moved 冗余 WebView 重定位；新增 Windows VEH + RtlCaptureStackBackTrace 致命异常堆栈采样；防重入关闭远控窗口并清理 VideoToolbox 帧队列、主线程序列化 macOS 光标/无边框全屏收尾。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.013
+  - [修复 · linux-egl-and-udp] 修复 v0.1.9.013 实测反馈的两个核心问题：1) 双显卡（如 Intel i915 + NVIDIA）Linux 下无头 EGL DMA-BUF 自动优先绑定主显连线非 NVIDIA 显卡（支持 EGL_DRM_RENDER_NODE_FILE_EXT 与渲染节点直接 GBM 回退，并开放 KUKU_EGL_DRM_DEVICE 环境变量），显式 LINEAR(modifier=0) 优先走零 EGL mmap+SIMD 转换，新增 kuku-egl-detile 独立工作线程及 500ms/1500ms 超时熔断并自动触发 PipeWire SHM 回退，同步将 is_portal_session_active 改为无锁原子读取、为 set_active_streams 增加无变化早退与 active_portal_input_backend_label 非阻塞锁防止主线程与采集线程互锁卡死；2) 修复 Tailscale/跨 NAT 路径下 KRP-UDP 退化回 TCP 后因无恢复探测导致的激活死锁：扩大客户端直连 UDP 预检对 IPv6 ULA 支持、Host 流控窗放宽至 5s、TCP 视频流期间每 2s 发送轻量恢复探针并在收到 PROBE_ACK 且未激活/未冷却时回传 rx_confirmed=1 确认包，同时扩展非中继直连未激活诊断日志。
+  - [修复 · desktop-perf-and-compat] 1. 修复 Mac 运行内存统计将 File-backed 已缓存文件算入已用内存的问题，改用 Mach host_statistics64(HOST_VM_INFO64) 对齐活动监视器口径；2. 修复 Linux 高分辨率远控一顿一顿：剥离帧采集热路径权限检查与 XOpenDisplay、将 xrandr --query 改为 --current 并延长缓存 TTL、新增 LINUX_RGBA_POOL 延迟回收消除 14.74MB/帧缺页风暴、修复 PipeWire 唤醒丢失、批处理去抖 NVENC nvEncReconfigureEncoder、并修复 UDP 亚毫秒睡眠被 Tokio 1ms 定时器量化放大的问题；3. 为 Linux ARM64 默认启用 WEBKIT_DISABLE_DMABUF_RENDERER=1 避免国产 GPU 崩溃。
+  - [修复 · remote] 修复平板/手机端连接 macOS 时无线副屏自动创建重复实例、关闭后残留及取消自动适配无效的问题；修复 Windows 150% 缩放下 2D 渲染强制低质量双线性采样导致的文字模糊；修复纯鼠标悬停误触局域网 UDP 降级及软件编码自动模式 30FPS/低帧率上限
+  - [优化 · macos-tray] 为 KuKu 远程 macOS 完整版与 Lite 版新增原生单色模板托盘图标（基于品牌 K-闪电标志轮廓），自动适配系统浅色/深色菜单栏与点击高亮，视觉风格与系统菜单栏图标保持一致。
+  - [修复 · remote] 1) 修复 Windows DXGI 采集每 360+220ms 误判静默停顿重绑及 3s 静默回收导致每数秒重建采集会话的问题，改在 CopyResource 后立即 ReleaseFrame、放宽 VBlank 等待与节拍器消除 60Hz 折半 30FPS；2) 修复 Intel QSV/NVIDIA 异步硬件 MFT 3ms 信用等待丢帧与高负载预设导致的帧率折半；3) 修复宿主侧单帧/静态画面 UDP 无 ACK 误降级 TCP 及公网 P2P BtlBw 速率螺旋掉帧
+  - [优化 · remote-input] 在「设置 → 通用 → 远控快捷键与手势」及远控顶栏新增 Windows/Linux → Mac 物理修饰键映射自定义。保留现有方案（Ctrl→Command ⌘、Win→Control ⌃、Alt→Option ⌥）作为默认方案，新增「物理位置一致（Ctrl→Control ⌃、Win→Option ⌥、Alt→Command ⌘）」与「严格直通」一键预设及 Ctrl/Win/Alt 逐键独立自定义，并同步适配自定义映射到 Command 后的复制/粘贴剪贴板快捷键（如 Alt+C/V/X）。
+  - [修复 · remote] 1) 修复开启“仅局域网模式”后“账号与设备”一直显示“正在连接云端……”误导用户的问题，改为明确提示“已暂停连接云端（仅局域网模式已开启）”并提供一键关闭按钮；2) 云端设备列表请求遇到 401 凭证过期时自动调用 refresh_token 刷新并重试；3) 修复 Linux 通过 sudo/精简环境启动缺失 DBUS_SESSION_BUS_ADDRESS 与 GTK_IM_MODULE 导致托盘报错 dbus-launch 失败及 Fcitx/IBus 中文输入法失效的问题
+  - [修复 · android-remote] 安卓被控悬浮守护条支持一键收起与后台保活悬浮球模式，修复断开按钮竖排换行；修复竖屏远程控屏底部栏与被控画面重叠及桌面窄窗顶部无法拖动窗口；官方同账号移动端首次完成防诈确认后支持按账号记住，减少重开 App 重复声明与无障碍被系统频繁回收；优化安卓锁屏后 MediaCodec/VirtualDisplay 恢复、自动清黑帧缓存、重连自动唤醒与重新授权通知引导。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.014
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
