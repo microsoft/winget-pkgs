@@ -5,26 +5,32 @@ PackageIdentifier: finch-xu.GetCat
 PackageVersion: 1.5.0
 PackageLocale: en-US
 Publisher: finch-xu
-PublisherUrl: https://github.com/finch-xu
+PublisherUrl: https://pidan.dev
 PublisherSupportUrl: https://github.com/finch-xu/GetCat/issues
 PackageName: GetCat
 PackageUrl: https://getcat.io
 License: Apache-2.0
 LicenseUrl: https://github.com/finch-xu/GetCat/blob/HEAD/LICENSE
 Copyright: Copyright (c) 2026 finch-xu
-ShortDescription: Native HTTP API client for building, running and automating requests without Electron or a WebView.
+ShortDescription: A native, cross-platform HTTP API client built with Rust and GPUI
 Description: |-
-  GetCat is a native, cross-platform HTTP API client written in Rust with GPUI. Its window is rendered on the GPU instead of embedding a browser, which keeps memory and startup low while you work with large responses.
-
-  - Requests: build GET, POST, PUT, PATCH, DELETE, HEAD and OPTIONS calls with path parameters, query strings, headers, form-data, url-encoded, raw or binary bodies; streamed responses stay responsive up to very large payloads, with one-click copy and JSONPath filtering.
-  - Collections and environments: nest requests in folders that inherit base URL, auth, headers, variables and pre/post operations, and run a folder with iterations, delays, stop-on-failure and CSV or JSON data files, exporting JSON or JUnit reports.
-  - Variables and scripts: global, folder and environment scopes with {{var}} interpolation, masked secret variables, and sandboxed JavaScript pre-request and test scripts with expect-style assertions.
-  - Auth and network: Bearer, Basic, API key, Digest, AWS Signature V4 and OAuth 2.0 with token caching and refresh, client certificates for mTLS, system, manual or no proxy, and a cookie jar per environment.
-  - Beyond REST: GraphQL with schema introspection and field completion, WebSocket timelines with saved message templates, an MCP client that lists and calls tools, resources and prompts, SSE streaming views for LLM APIs, and side-by-side model comparison with token and cost statistics.
-  - Import, export and history: paste a cURL command to create a request or generate one back, import Postman Collections, OpenAPI 3.0/3.1 and Swagger 2.0, and search a request history with optional saved responses and line-by-line diff.
-  - Your data stays local: workspaces, folders, variables, history and settings are pretty-printed JSON files you can edit or track in Git, with optional encryption and remote sync for shared workspaces, and no account or upload.
-
-  Both packages install per-user into %LocalAppData%\Programs\GetCat with no administrator rights and add a Start menu entry. Windows 10 1803 or later, including ARM64, is required.
+  GetCat is a native, cross-platform HTTP API client built with Rust and GPUI. GPU-rendered, light on resources, no account required, and your data stays local.
+  Highlights
+  - Native and fast: a GPU-rendered native window — not Electron, Tauri, or a WebView. One interface across macOS, Linux, and Windows.
+  - Large responses stay smooth: streamed reception, live progress, cancel at any time. Up to 5 MB opens in the highlighted editor, up to 64 MB is line-virtualized (still selectable and copyable with ⌘C), and anything larger spills to disk with a preview and one-click save — a few hundred MB won't lock up the UI. Body and headers each have a one-click copy.
+  - Complete request building: GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS; path parameters ({name} in the URL), query, and headers; bodies as form-data (text and file fields, files streamed with a known length), x-www-form-urlencoded, raw JSON / Text / XML, or a whole binary file.
+  - LLM streaming debugging: SSE (text/event-stream) responses render as they arrive — no waiting for the stream to finish. The stream formats of OpenAI Chat Completions / Responses and Anthropic Messages are recognized automatically, with three views (event list / assembled text / raw) plus TTFT, event count, token usage, and generation-rate stats. The sidebar ships request templates for all three APIs (plain text / with image / streaming), and for both MCP protocol eras.
+  - Commands in and out: the right-hand rail turns the current request into a cURL / Python snippet, and takes one back — paste a curl command (a browser's "Copy as cURL" works as-is) and it becomes a new tab, with anything that couldn't be carried over listed explicitly.
+  - Collections in folders: nest saved requests in folders as deep as you like, drag to move, and give each folder a base URL, auth, headers, variables, and pre/post operations that everything inside inherits.
+  - Auth and network: Bearer, Basic, API key, Digest, AWS Signature V4, and OAuth 2.0 (client credentials, authorization code + PKCE, with token caching and refresh); client certificates (mTLS); system / manual / no proxy; a cookie jar per environment.
+  - Import and export: Postman Collection v2.0 / v2.1, OpenAPI 3.0 / 3.1 and Swagger 2.0 (JSON or YAML) with a preview before importing; re-sync a folder from its OpenAPI spec; export folders back to Postman.
+  - History that helps: searchable request history (URL, method, status, time window), optional saved responses with a line-by-line diff, JSONPath filtering of JSON responses, and a ⌘K command palette.
+  - Collection runner and CLI: run a folder in order with iterations, delays, stop-on-failure, and CSV / JSON data files; export JSON or JUnit reports. getcat-cli runs the same collections from a terminal or CI.
+  - Beyond REST: GraphQL bodies with schema introspection and field completion; WebSocket connections with a message timeline and saved message templates; an MCP client that lists tools / resources / prompts and calls tools through generated forms; side-by-side model comparison with TTFT, token usage, throughput, and cost estimates.
+  - Variables, pre/post operations & scripts: global / folder / environment scopes with {{var}} and {{$timestamp}}; set variables before sending, extract response fields and assert afterwards without scripting, or write sandboxed JavaScript pre/post scripts (request, response, test / expect, crypto); JSONC comments (//, #, /* */) in JSON bodies are stripped automatically before sending; Postman environment import/export; secret variables are masked in the UI.
+  - Your data is yours: no account, nothing uploaded anywhere. Saved requests, folders, variables, history, and settings are pretty-printed JSON files you can hand-edit and track in Git; storing response bodies in history is opt-in.
+  - Theme and language follow the system, or pin them to light / dark and English / Simplified Chinese / Traditional Chinese / Japanese / French / German / Spanish. The title bar is custom-drawn, so all three platforms look the same.
+  - Accessible: every control has an accessible name and works with screen readers.
 Tags:
 - api
 - api-client
@@ -37,6 +43,7 @@ Tags:
 - model-context-protocol
 - openapi
 - rest-api
+- sse
 - testing
 - websocket
 ReleaseNotes: |-
@@ -66,9 +73,10 @@ ReleaseNotes: |-
   - Improved ConnectionRefused error classification on non-English Windows systems (localized Winsock 10061 messages) by inspecting io::ErrorKind::ConnectionRefused across the error source chain, and skipped unnecessary heap-trim timers on platforms without an explicit purge hook.
   ⚠️ Downgrade Notes
   Older 1.4.x versions can still read workspaces, collections, and request files written by 1.5.0, but will ignore JavaScript pre/post scripts on requests or folders as well as render_mode; editing and re-saving scripted requests/folders or app settings in 1.4.x will drop those fields. In addition, if you select German (de) or Spanish (es) in 1.5.0 and downgrade to 1.4.x, the older version will not recognize that language code and will quarantine and reset settings.json—switch back to English or another 1.4.x-supported language before downgrading.
+  Full Changelog: https://github.com/finch-xu/GetCat/compare/v1.4.0...v1.5.0
 ReleaseNotesUrl: https://github.com/finch-xu/GetCat/releases/tag/v1.5.0
 Documentations:
-- DocumentLabel: Docs
+- DocumentLabel: Documentation
   DocumentUrl: https://getcat.io/docs
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
