@@ -12,8 +12,10 @@ PackageUrl: https://github.com/iFence/steward
 License: MIT
 LicenseUrl: https://github.com/iFence/steward/blob/HEAD/LICENSE
 Copyright: Copyright (c) 2026 Steward contributors
-ShortDescription: Windows launcher and plugin platform that searches apps and Settings pages from one hotkey.
-Description: Press Ctrl+Alt+Space to find installed applications and open Windows Settings pages. Steward runs in the notification area and hosts signed plugins in separate processes. Bundled commands cover the calendar, clipboard history, Git repositories, local files and network checks.
+ShortDescription: Windows launcher and plugin platform that searches installed applications and Windows Settings pages from one hotkey.
+Description: |-
+  Steward is a Windows launcher and plugin platform that runs in the notification area and opens with Ctrl+Alt+Space.
+  Search installed applications and common Windows Settings pages from one launcher and jump directly to matching settings. Plugin commands run signed TSX plugins in isolated host processes with memory, CPU, and least-privilege capability controls, covering workflows such as calendar, clipboard history, Git repositories, local file inspection, and network checks.
 Tags:
 - app-launcher
 - clipboard
@@ -28,161 +30,55 @@ Tags:
 - tray
 ReleaseNotes: |-
   Plugin Ecosystem
-  - Publisher and marketplace operations: public-marketplace operators can
-    register root-certified publishers, rotate or recover release keys without
-    affecting unrelated publishers, and inspect a tamper-evident operator audit.
-    Exact packages, plugin versions, release keys, or publishers can be
-    quarantined; public sync and installation recheck quarantine state, and an
-    incident can produce a root-signed NSH revocation response.
-  - Release admission evidence: steward-plugin review can compare a release
-    with its predecessor and write a machine-readable report containing stable
-    checks and capability additions/removals. The release workflow uploads these
-    reports beside the signed plugin archives.
-  - Developer loop: new isolated developer mode runs alongside the installed
-    app with its own data, plugins, trust roots, and instance lock. Settings can
-    install local ZIPs or package folders, reload a plugin from its static
-    bundle, and show plugin-scoped first-frame, host-call, capability, exit,
-    crash, and log diagnostics without storing request payloads.
-  - One-command rebuilds: steward-plugin --developer-mode dev <project>
-    rebuilds, signs, packages, validates, replaces unchanged development
-    versions, and reopens the plugin. steward-plugin doctor identifies the
-    failing launch stage for an ID, ZIP, or package directory.
-  - Stable plugin API v1: host API 1.0.0 freezes the command-oriented
-    bridge, keeps 0.3.x through 0.5.x packages compatible, documents quotas
-    and failure behavior for every API family, and publishes a reference
-    generated directly from the machine-readable contract.
-  - Native Shell 0.7.0: Steward now runs on NSH 0.7.0 with GPUI Fast
-    0.1.19 and GPUI Kit 0.11.0, including refreshed TSX build tooling and
-    runtime keyboard-scope handling.
-  - Encrypted plugin secrets: host API 1.1.0 adds plugin-private
-    getSecret, setSecret, deleteSecret, and listSecrets helpers. Values
-    are encrypted for the current Windows user with DPAPI, isolated by plugin,
-    key, and data profile, and never written to SQLite or diagnostics. Network
-    Check can optionally retain a GitHub token, and the new Secret Notes plugin
-    demonstrates the complete lifecycle.
-  - Plugin management: Settings now has a Plugins page showing installed
-    package versions, signature/trust status, publisher key IDs, package hashes,
-    policy review items, rollback history, and local marketplace entries.
-  - Safe package lifecycle: install, update, remove, and rollback operations
-    use staged writes and a managed five-version history. Updates require a newer
-    semantic version and NSH build; rollback remains subject to NSH's
-    anti-downgrade rule.
-  - Local marketplace: verified plugin zips can be indexed from
-    %APPDATA%\Steward\marketplace\packages and installed or updated in-app.
-  - Publisher and revocation operations: the new steward-plugin CLI can
-    inspect publisher identity, create or apply root-signed revocation lists, and
-    scaffold NSH plugins.
-  - Plugin SDK distribution: @steward/extension-api now ships with compiled
-    JavaScript, declarations, explicit package exports, and a versioned release
-    tarball. steward-plugin new creates an external project with a released SDK
-    dependency, a capability example, and a headless interaction plus mocked
-    host-call test. CI verifies the SDK, external installation, signing,
-    admission, and Steward store installation without a workspace SDK link.
-  - Automated policy checks: package inspection reports the release
-    capability ceiling, and the release workflow checks every production plugin
-    archive with Steward's installability policy in addition to nsh verify.
-  - Public admission review: steward-plugin review now returns stable,
-    machine-readable signature, trust, publisher, host-version, and capability
-    checks. Public marketplace synchronization rejects wildcards and any
-    declaration that needs manual policy review.
-  - Capability contract foundation: new third-party packages declare
-    minHostVersion, use named Steward permissions, and discover supported
-    features at runtime. Launches are narrowed by active user grants, revoked
-    grants take effect immediately, capability updates report new sensitive
-    permissions, and allowed/denied host operations are audited without storing
-    call payloads.
-  - Capability controls: Settings > Plugins now lists each declared
-    capability with its explanation and Allow/Revoke controls. Calendar,
-    Clipboard History, and UI Showcase use named host permissions with
-    minHostVersion; older installed builds retain migration compatibility
-    until updated.
-  - Plugin preferences and feedback: plugins can declare host-rendered text,
-    boolean, select, folder, and application preferences that survive updates.
-    Settings validates and edits these values without opening a plugin VM. The
-    extension API now provides hosted toast, confirmation, and progress helpers,
-    backed by the launcher across the isolated plugin process boundary.
-  - Scoped filesystem and system resources: plugins can ask the user to pick
-    files or folders, then read, write, and recursively list bounded metadata
-    under those exact grants. Paths are canonicalized on every call, revocation
-    takes effect for open plugins, and walks support deadlines, result limits,
-    and cancellation without following reparse points.
-  - Host-owned system opening: plugins can open a selected path, reveal it in
-    Explorer, or open it with an installed application from Steward's catalog.
-    The new Local File Inspector and Git Repositories examples validate the same
-    APIs from unrelated document and repository workflows.
-  - Scoped network and controlled tools: plugins can request exact HTTPS
-    host/method/path grants and run user-approved executables without a shell.
-    The launcher owns process-tree limits, timeout, cancellation, environment
-    scrubbing, and bounded output while the plugin VM remains isolated. Network
-    Check and Git Repositories validate the new APIs across unrelated workloads.
-  - Embedded plugin pages: schema-v3 manifests can open a command as a
-    launcher-positioned embedded page instead of a separate window. Back, Esc,
-    and close restore launcher focus and destroy the isolated plugin process.
-    Plugins can update the page title and observe visibility changes, while the
-    QuickJS VM remains outside the launcher process.
-  - Calendar refresh: Calendar now opens as an embedded page with dynamic
-    title and Back navigation, supports Monday or Sunday week starts and optional
-    week numbers, refreshes the current-day marker when shown again, retries
-    unavailable holiday data, and refreshes stale holiday-schedule caches.
-  - Clipboard History refresh: Clipboard History now opens directly as an
-    embedded launcher page with search, pinned-first ordering, keyboard
-    selection and copy, localized labels, theme-aware styling, and refresh when
-    the page becomes visible again.
+  - Publisher and marketplace operations: public-marketplace operators can register root-certified publishers, rotate or recover release keys without affecting unrelated publishers, and inspect a tamper-evident operator audit. Exact packages, plugin versions, release keys, or publishers can be quarantined; public sync and installation recheck quarantine state, and an incident can produce a root-signed NSH revocation response.
+  - Release admission evidence: steward-plugin review can compare a release with its predecessor and write a machine-readable report containing stable checks and capability additions/removals. The release workflow uploads these reports beside the signed plugin archives.
+  - Developer loop: new isolated developer mode runs alongside the installed app with its own data, plugins, trust roots, and instance lock. Settings can install local ZIPs or package folders, reload a plugin from its static bundle, and show plugin-scoped first-frame, host-call, capability, exit, crash, and log diagnostics without storing request payloads.
+  - One-command rebuilds: steward-plugin --developer-mode dev <project> rebuilds, signs, packages, validates, replaces unchanged development versions, and reopens the plugin. steward-plugin doctor identifies the failing launch stage for an ID, ZIP, or package directory.
+  - Stable plugin API v1: host API 1.0.0 freezes the command-oriented bridge, keeps 0.3.x through 0.5.x packages compatible, documents quotas and failure behavior for every API family, and publishes a reference generated directly from the machine-readable contract.
+  - Native Shell 0.7.0: Steward now runs on NSH 0.7.0 with GPUI Fast 0.1.19 and GPUI Kit 0.11.0, including refreshed TSX build tooling and runtime keyboard-scope handling.
+  - Encrypted plugin secrets: host API 1.1.0 adds plugin-private getSecret, setSecret, deleteSecret, and listSecrets helpers. Values are encrypted for the current Windows user with DPAPI, isolated by plugin, key, and data profile, and never written to SQLite or diagnostics. Network Check can optionally retain a GitHub token, and the new Secret Notes plugin demonstrates the complete lifecycle.
+  - Plugin management: Settings now has a Plugins page showing installed package versions, signature/trust status, publisher key IDs, package hashes, policy review items, rollback history, and local marketplace entries.
+  - Safe package lifecycle: install, update, remove, and rollback operations use staged writes and a managed five-version history. Updates require a newer semantic version and NSH build; rollback remains subject to NSH's anti-downgrade rule.
+  - Local marketplace: verified plugin zips can be indexed from %APPDATA%\Steward\marketplace\packages and installed or updated in-app.
+  - Publisher and revocation operations: the new steward-plugin CLI can inspect publisher identity, create or apply root-signed revocation lists, and scaffold NSH plugins.
+  - Plugin SDK distribution: @steward/extension-api now ships with compiled JavaScript, declarations, explicit package exports, and a versioned release tarball. steward-plugin new creates an external project with a released SDK dependency, a capability example, and a headless interaction plus mocked host-call test. CI verifies the SDK, external installation, signing, admission, and Steward store installation without a workspace SDK link.
+  - Automated policy checks: package inspection reports the release capability ceiling, and the release workflow checks every production plugin archive with Steward's installability policy in addition to nsh verify.
+  - Public admission review: steward-plugin review now returns stable, machine-readable signature, trust, publisher, host-version, and capability checks. Public marketplace synchronization rejects wildcards and any declaration that needs manual policy review.
+  - Capability contract foundation: new third-party packages declare minHostVersion, use named Steward permissions, and discover supported features at runtime. Launches are narrowed by active user grants, revoked grants take effect immediately, capability updates report new sensitive permissions, and allowed/denied host operations are audited without storing call payloads.
+  - Capability controls: Settings > Plugins now lists each declared capability with its explanation and Allow/Revoke controls. Calendar, Clipboard History, and UI Showcase use named host permissions with minHostVersion; older installed builds retain migration compatibility until updated.
+  - Plugin preferences and feedback: plugins can declare host-rendered text, boolean, select, folder, and application preferences that survive updates. Settings validates and edits these values without opening a plugin VM. The extension API now provides hosted toast, confirmation, and progress helpers, backed by the launcher across the isolated plugin process boundary.
+  - Scoped filesystem and system resources: plugins can ask the user to pick files or folders, then read, write, and recursively list bounded metadata under those exact grants. Paths are canonicalized on every call, revocation takes effect for open plugins, and walks support deadlines, result limits, and cancellation without following reparse points.
+  - Host-owned system opening: plugins can open a selected path, reveal it in Explorer, or open it with an installed application from Steward's catalog. The new Local File Inspector and Git Repositories examples validate the same APIs from unrelated document and repository workflows.
+  - Scoped network and controlled tools: plugins can request exact HTTPS host/method/path grants and run user-approved executables without a shell. The launcher owns process-tree limits, timeout, cancellation, environment scrubbing, and bounded output while the plugin VM remains isolated. Network Check and Git Repositories validate the new APIs across unrelated workloads.
+  - Embedded plugin pages: schema-v3 manifests can open a command as a launcher-positioned embedded page instead of a separate window. Back, Esc, and close restore launcher focus and destroy the isolated plugin process. Plugins can update the page title and observe visibility changes, while the QuickJS VM remains outside the launcher process.
+  - Calendar refresh: Calendar now opens as an embedded page with dynamic title and Back navigation, supports Monday or Sunday week starts and optional week numbers, refreshes the current-day marker when shown again, retries unavailable holiday data, and refreshes stale holiday-schedule caches.
+  - Clipboard History refresh: Clipboard History now opens directly as an embedded launcher page with search, pinned-first ordering, keyboard selection and copy, localized labels, theme-aware styling, and refresh when the page becomes visible again.
   Launcher
-  - Settings styling: the settings window now uses a #1e1e1f base
-    surface, with white switch thumbs, gray off tracks, and no focus glow around
-    switches.
-  - General settings layout: General settings now aligns titles and controls
-    on opposite sides and separates each item with a subtle divider and roomier
-    vertical spacing.
-  - General settings dividers: the language dropdown no longer overlaps the
-    divider below its row.
-  - Plugin settings header: the Plugins page no longer shows the redundant
-    management summary above its actions and installed-plugin details.
-  - Plugin card layout: Settings > Plugins now presents installed plugins as
-    compact cards with colored icons, versions, authors, and actions. A search
-    field replaces the former management and marketplace controls.
-  - Redesigned About page: Settings > About now has a centered brand
-    presentation, a compact updates card, and a direct changelog link.
-  - Localized update dialogs: manual update checks now select the release
-    notes matching the current interface language and show an available release
-    in a Markdown-rendered dialog. Up-to-date checks remain inline.
-  - SVG result icons: calendar plugin results and URL actions once again show
-    their SVG icons instead of leaving the icon column blank.
-  - Tray version: the tray context menu now shows the running Steward version
-    using the same system menu style as the other items.
+  - Settings styling: the settings window now uses a #1e1e1f base surface, with white switch thumbs, gray off tracks, and no focus glow around switches.
+  - General settings layout: General settings now aligns titles and controls on opposite sides and separates each item with a subtle divider and roomier vertical spacing.
+  - General settings dividers: the language dropdown no longer overlaps the divider below its row.
+  - Plugin settings header: the Plugins page no longer shows the redundant management summary above its actions and installed-plugin details.
+  - Plugin card layout: Settings > Plugins now presents installed plugins as compact cards with colored icons, versions, authors, and actions. A search field replaces the former management and marketplace controls.
+  - Redesigned About page: Settings > About now has a centered brand presentation, a compact updates card, and a direct changelog link.
+  - Localized update dialogs: manual update checks now select the release notes matching the current interface language and show an available release in a Markdown-rendered dialog. Up-to-date checks remain inline.
+  - SVG result icons: calendar plugin results and URL actions once again show their SVG icons instead of leaving the icon column blank.
+  - Tray version: the tray context menu now shows the running Steward version using the same system menu style as the other items.
   Security and Reliability
-  - Controlled process SDK: fixed runProcess() to send the numeric request
-    ID required by the plugin host while preserving the public string ID for
-    cancellation and result correlation.
-  - Plugin contract reliability: the TypeScript SDK and Rust plugin host now
-    share one machine-readable call contract and fixture set. Host rejections
-    return stable structured error codes, and every official plugin has a CI
-    test path.
-  - Contained plugin processes: each open plugin now runs under a Windows Job
-    Object with memory, CPU, process-count, and handle limits. Unexpected plugin
-    exits leave the launcher running, and repeated launches use a short backoff
-    instead of entering a crash loop.
-  - Windows support diagnostics: steward-app.exe --write-diagnostics now
-    creates a support report covering display DPI, autostart state, database
-    schema, installed plugin package hashes, trust-root identity, and recent
-    errors without reading clipboard contents or plugin-private storage.
-  - Windows support regression coverage: automated acceptance now exercises
-    tray and hotkey lifetime, single-instance activation, autostart repair and
-    removal, mixed-DPI monitor placement, Unicode keyboard input, and structured
-    package-verification failures.
-  - Plugin verification failures stay contained: an invalid or unsigned
-    package now records a structured launch failure and keeps the launcher alive
-    instead of panicking while publishing the error notice.
+  - Controlled process SDK: fixed runProcess() to send the numeric request ID required by the plugin host while preserving the public string ID for cancellation and result correlation.
+  - Plugin contract reliability: the TypeScript SDK and Rust plugin host now share one machine-readable call contract and fixture set. Host rejections return stable structured error codes, and every official plugin has a CI test path.
+  - Contained plugin processes: each open plugin now runs under a Windows Job Object with memory, CPU, process-count, and handle limits. Unexpected plugin exits leave the launcher running, and repeated launches use a short backoff instead of entering a crash loop.
+  - Windows support diagnostics: steward-app.exe --write-diagnostics now creates a support report covering display DPI, autostart state, database schema, installed plugin package hashes, trust-root identity, and recent errors without reading clipboard contents or plugin-private storage.
+  - Windows support regression coverage: automated acceptance now exercises tray and hotkey lifetime, single-instance activation, autostart repair and removal, mixed-DPI monitor placement, Unicode keyboard input, and structured package-verification failures.
+  - Plugin verification failures stay contained: an invalid or unsigned package now records a structured launch failure and keeps the launcher alive instead of panicking while publishing the error notice.
 ReleaseNotesUrl: https://github.com/iFence/steward/releases/tag/v0.4.0
 Documentations:
 - DocumentLabel: Architecture
   DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/architecture.md
-- DocumentLabel: Plugin ecosystem
+- DocumentLabel: Plugin Ecosystem
   DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/plugin-ecosystem.md
-- DocumentLabel: NSH plugin API
+- DocumentLabel: NSH Plugin API
   DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/nsh-plugin-api.md
-- DocumentLabel: Plugin manifest spec
+- DocumentLabel: Plugin Manifest Spec
   DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/plugin-manifest-spec.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
