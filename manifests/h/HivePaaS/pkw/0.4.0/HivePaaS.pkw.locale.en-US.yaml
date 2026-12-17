@@ -5,19 +5,45 @@ PackageIdentifier: HivePaaS.pkw
 PackageVersion: 0.4.0
 PackageLocale: en-US
 Publisher: HivePaaS
-PublisherUrl: https://github.com/hivepaas
-PublisherSupportUrl: https://github.com/hivepaas/packwing/issues
+PublisherUrl: https://hivepaas.com/
+PublisherSupportUrl: https://packwing.app/support
+PrivacyUrl: https://packwing.app/privacy
 PackageName: pkw
-PackageUrl: https://github.com/hivepaas/packwing
-License: GPL-3.0-or-later with additional permission for RAR
-LicenseUrl: https://github.com/hivepaas/packwing/blob/HEAD/LICENSE
-ShortDescription: Command-line archive manager for packwing
-Description: Use pkw to create, extract and convert archives from the command line. It ships separately from the packwing desktop app.
+PackageUrl: https://packwing.app/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/hivepaas/packwing#license
+Copyright: Copyright © 2026 HivePaaS.
+ShortDescription: Multi-core command-line archive manager for packwing.
+Description: |-
+  pkw is the standalone command-line interface of packwing for terminals, servers, and scripts, shipping independently of the desktop application.
+  Key capabilities:
+  - Multi-core compression and extraction: Splits supported archive workloads across CPU cores while respecting available memory limits.
+  - Broad format support: Opens ZIP, 7z, RAR, tar and its compressed variants, ISO and UDF images, Debian/RPM/macOS packages, cpio, XAR, age-encrypted files, self-extracting .exe archives, disk images (.img, .vhd, .vhdx, .qcow2, .vmdk, .vdi), and Windows WIM images; creates and edits ZIP, 7z, and tar archives with AES-256 encryption.
+  - Safe extraction by default: Prevents path traversal outside the destination directory, stops archive bombs, handles damaged data and platform-invalid filenames cleanly, and verifies checksums and signatures.
+  - Archive workflows: Supports listing, inspecting, extracting, creating, updating in place, format conversion, splitting/joining, checksum calculation, signing/verification, audit log queries, shell completions, and reading configured S3, WebDAV, and SFTP storages.
 Tags:
+- 7z
 - archive
-- cli
+- archiver
 - compression
 - extraction
+- iso
+- rar
+- tar
+- zip
+- zstd
+ReleaseNotes: |-
+  packwing 0.4.0 opens disk images and Windows images down to the files inside them, reads a self-extracting .exe as the archive it carries, gives light and dark styles of their own, and tells a screen reader what every control is.
+  - Disk images, down to the files: a card's .img, an Android ROM's sparse image (super.img), a .vhd, a .vhdx (Hyper-V's and WSL2's), a .qcow2, a .vmdk or VirtualBox's .vdi opens to the partitions its table names, each partition a folder named by its number and what it holds (1-EFI, 2-ext4, 1-exfat), with the files of its FAT, exFAT, ext or NTFS file system under it. A partition whose file system packwing does not read is one file of its bytes (3-swap.img), so it can still be taken off the disk; a disk with no table is one file system over its whole length, as WSL2's ext4.vhdx is. Read only: packwing writes no disk image and changes none. NTFS files that Windows compressed or encrypted, and its reparse points, are refused rather than written wrongly.
+  - Windows images, each image a folder: install.wim and boot.wim from a Windows disc, and what DISM, wimlib and 7-Zip write, open to the images the archive holds, each image a folder named by its number and the name the archive gives it (1-Windows 11 Pro, 2-Windows 11 Home) — the number DISM's /Index: counts by — with its files under it; an archive of one image is that tree with no folder in front of it. The names an image says share a file come out as hard links, which a Windows image is full of, so an installation comes out once rather than a dozen times over, and every file is held to the SHA-1 the image names it by, which is the only check a WIM carries. A reparse point, a file whose data is in a solid block or compressed with LZMS (what an .esd from Windows Update holds), and one part of a split image (.swm) are refused and say why: what cannot come out whole does not come out.
+  - Self-extracting archives: a .exe that unpacks itself opens as the ZIP, 7z or RAR it holds, read from after the program. The program itself is never run.
+  - Light and dark in styles: seven styles for light and nine for dark, in Settings > General, changing the page, the cards, the fields and the lines; the defaults are the palettes as they were, to the value.
+  - A screen reader is told: every desktop control says what it is, its name and whether it is on, chosen or open — buttons, switches, check boxes, option cards, segments, menus and the select — over AT-SPI, UI Automation and NSAccessibility, so VoiceOver, Narrator and Orca read the window instead of one empty frame. A password field says it is one and never says what it holds.
+  - Pro by subscription in the Mac App Store: a month or a year, in place of the one-time purchase there. packwing is Pro while a subscription is current, and Free once it ends. The license bought outright is unchanged everywhere else.
+  Disk images and Windows images are in the right-click menu and Open With for the names they are known by, and pkw list, pkw extract and pkw test open them as they open any archive.
 ReleaseNotesUrl: https://github.com/hivepaas/packwing/releases/tag/v0.4.0
+Documentations:
+- DocumentLabel: Command Line Reference
+  DocumentUrl: https://github.com/hivepaas/packwing/blob/HEAD/docs/cli.md
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
