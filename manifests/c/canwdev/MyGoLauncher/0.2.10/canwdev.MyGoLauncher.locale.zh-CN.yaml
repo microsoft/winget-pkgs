@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: canwdev.MyGoLauncher
+PackageVersion: 0.2.10
+PackageLocale: zh-CN
+Publisher: canwdev
+PublisherUrl: https://canwdev.github.io/
+PublisherSupportUrl: https://github.com/canwdev/mygo-launcher/issues
+PackageName: MyGo Launcher
+PackageUrl: https://github.com/canwdev/mygo-launcher
+License: MIT
+LicenseUrl: https://github.com/canwdev/mygo-launcher/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Canwdev
+ShortDescription: 用 Go 和 MyGo 编写的 Windows 便携式应用启动器，原生界面，无 WebView
+Description: |-
+  MyGo Launcher 是用 Go 和 MyGo 编写的 Windows 便携式桌面启动器，原生界面，无 WebView，支持 Windows 10/11 的 x64 与 arm64。
+  功能
+  - 页面：用页面分组常用程序、文件和文件夹；页面可新建、重命名、复制、移除和拖动排序。
+  - 网格：图标分小、中、大三挡，可用「空白」格安排位置；条目名称自动换行，最多两行。
+  - 启动：单击启动，运行中的程序可以停止；文件夹条目单击展开内容，可逐层进入；.lnk 按保存的目标和参数启动，.url 添加时解析成里面的网址；条目可以「以管理员身份运行」，启动时弹出 Windows UAC。
+  - 添加：从资源管理器拖入文件即可添加；右下角 + 可选择运行中的窗口、文件或手动创建，也能直接加入回收站、此电脑、控制面板、用户文件夹、网络等常用位置。
+  - 图标：自动提取程序、文件或快捷方式的图标；拖入图片或 .ico 时显示图片本身，也可指定图片、.ico、.exe、.dll 里的某个图标，或从 Windows 的图标选择窗口里挑一个。
+  - 整理条目：在网格中拖动换位，拖到页面标签上稍停会切页，再继续放到想要的位置（按住 Ctrl 为复制）。
+  - 计时：默认关闭；开启后自动累计运行时长，点击时长可按 ±1 小时、±30 分钟或分钟修正；关闭后立即停止计时，同一程序可以重复启动。文件夹、文件和网址不计时。
+  - 搜索与键盘：Ctrl+F 搜索，回车启动；方向键选择条目并翻页，字母按条目在网格中的顺序选中；PgUp/PgDn、Tab、Home/End、1~9 切换页面；Esc 隐藏或最小化；Ctrl+, 打开设置。
+  - 全局快捷键：可录制（功能键可单独使用），在任意窗口显示或隐藏启动器；唤出、再次启动或从托盘还原时，窗口按「窗口位置」出现：鼠标指针处（默认）、鼠标所在屏幕的中央或上次的位置。
+  - 托盘与自启动：关闭窗口后留在系统托盘继续运行，也可改为关闭即退出；可开启「不在任务栏显示」及开机自启动。
+  - 外观：启动条目后最小化、窗口置顶、浅色 / 深色 / 跟随系统、可自定义强调色；可更换程序图标和主界面背景图片，可调整窗口透明度、Windows 11 背景材质（云母 / 亚克力）及自定义窗口标题。
+  - 滚轮、触屏与右键：默认滚轮切换页面，Shift+滚轮滚动网格；支持触屏手势、文件与文件夹属性及系统原生右键菜单。
+  - 语言与迁移：支持简体中文与 English，首次启动按 Windows 显示语言选定；支持从 CLaunch.ini 导入页面。
+Tags:
+- 便携应用
+- 全局快捷键
+- 启动器
+- 应用启动器
+- 快捷启动
+- 桌面启动器
+ReleaseNotes: |-
+  界面
+  - 空白格：空白格本身也能拖动，把空位挪到别处（后面的条目依次让位）；拖到页面空白处落到末尾，拖到页面胶囊上不生效——空位属于它所在的页面。拖动时指针旁边跟着一个灰色的空框，原来的位置淡出。
+  修复
+  - 空白格悬停：指针停在空白格上时不再点亮任何东西。以前空白格自己画一块悬停底色，指针刚离开的条目又还留着选中底色，两格同时亮，看上去像选中了空白；现在空白格不画底色，并把选中清掉，与键盘导航一致（空白永远不被选中）。清除只在指针刚进空白那一帧发生，指针停着不动时不会把方向键刚选中的条目擦掉。空白仍然是拖放的落点：条目或文件被拖到它上面时它照常亮起并画出插入线。
+  - 数据文件：启动时 go-launcher-data.json 不是合法 JSON（例如手工编辑到一半），或存在却读不出来（被别的程序占用），不再当成空数据继续运行、让下一次保存把它盖掉：文件先改名为 go-launcher-data.json.corrupt-<时间戳> 留底，应用以默认数据启动。运行中手改到一半仍保留当前数据并提示，与以前一致。
+  工程
+  - 数据格式版本：go-launcher-data.json 新增 version 字段，每次保存都写入；没有这个字段的旧文件照常读取，设置缺键时取该设置的默认值。
+  - 持续集成：向 master 推送和开 PR 时自动跑 gofmt、go vet、文案检查、go mod tidy -diff、全部测试和 Linux 桩编译；发版工作流在打包前也跑一遍测试，不再可能命中测试缓存。
+ReleaseNotesUrl: https://github.com/canwdev/mygo-launcher/releases/tag/v0.2.10
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
