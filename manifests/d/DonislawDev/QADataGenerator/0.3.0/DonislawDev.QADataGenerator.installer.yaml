@@ -1,0 +1,45 @@
+# Rendered by .github/scripts/build_packages.py - do not edit the generated copy.
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: DonislawDev.QADataGenerator
+PackageVersion: 0.3.0
+ReleaseDate: 2026-12-09
+# Two installers, and their ORDER is load-bearing (DEC-377).
+#
+# Only the Windows installer puts QA Data Generator in the Start menu. A
+# portable package cannot have a Start menu entry at all: the manifest schema
+# has no field for one and WinGet's portable installer makes none
+# (microsoft/winget-cli#2299, open since 2022). The installer comes FIRST
+# because that decides a fresh install: recent clients prefer it over portable
+# when the user has set no preference, and older ones take the first installer
+# that applies.
+#
+# The archive comes SECOND, for --scope user: the installer is for the whole
+# machine and asks for administrator rights, the archive needs neither.
+Installers:
+- Architecture: x64
+  InstallerType: wix
+  Scope: machine
+  # Windows Installer asks for elevation itself.
+  ElevationRequirement: elevatesSelf
+  InstallerUrl: https://github.com/donislawdev/qadatagenerator/releases/download/v0.3.0/qadg-setup_0.3.0_windows_amd64.msi
+  InstallerSha256: B443229E8A2B88A052733FAED84A7574A37E2A63E4EEC86E2FFE27F36A4EF120
+  # How WinGet recognises the installed program from one release to the next:
+  # the UpgradeCode never changes, while every build gets a new ProductCode.
+  AppsAndFeaturesEntries:
+  - UpgradeCode: '{929C63C8-F396-4781-B4F3-33B8A485BAA1}'
+- Architecture: x64
+  InstallerType: zip
+  NestedInstallerType: portable
+  NestedInstallerFiles:
+  - RelativeFilePath: qadg-gui.exe
+  # Load-bearing. Without it WinGet reaches the window through a symbolic link
+  # in its links folder, and the window started that way does not find the
+  # software renderer in the opengl folder, which it looks for beside the path
+  # it was started from (os.Executable). With it, WinGet makes no link and puts
+  # this package's own folder on PATH, which puts the command line there too.
+  ArchiveBinariesDependOnPath: true
+  InstallerUrl: https://github.com/donislawdev/qadatagenerator/releases/download/v0.3.0/qadg-gui_0.3.0_windows_amd64.zip
+  InstallerSha256: 986B2E34CAF03A86DAB94CDB98894370901FC4F1ABBD4A2FB9E30B83708DF7D5
+ManifestType: installer
+ManifestVersion: 1.28.0
