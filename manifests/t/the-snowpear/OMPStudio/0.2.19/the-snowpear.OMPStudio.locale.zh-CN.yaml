@@ -1,0 +1,75 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: the-snowpear.OMPStudio
+PackageVersion: 0.2.19
+PackageLocale: zh-CN
+Publisher: snowpear
+PublisherUrl: https://github.com/the-snowpear
+PublisherSupportUrl: https://github.com/the-snowpear/omp-studio/issues
+Author: snowpear
+PackageName: OMP Studio
+PackageUrl: https://the-snowpear.github.io/omp-studio/
+License: MIT
+LicenseUrl: https://github.com/the-snowpear/omp-studio/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 snowpear and OMP Studio contributors
+CopyrightUrl: https://github.com/the-snowpear/omp-studio/blob/HEAD/NOTICE
+ShortDescription: oh-my-pi（omp）AI 编程智能体的桌面图形界面与可自由摆放的工作台。
+Description: |-
+  OMP Studio 是 oh-my-pi（omp）AI Coding Agent 的跨平台桌面 GUI 与可视化工作台（支持 Windows、macOS 与 Linux）。将多会话并行对话、审批、子 Agent、Git / Worktree、文件、终端、托管浏览器、电脑操作（Computer Use）、MCP / Skills 与模型配置放进同一扇窗口，通过类型化的 Studio Bridge 直接对接 Runtime，不解析 TUI 文本或 ANSI 输出，也不模拟按键。
+  工作台里的对话和工具都可以拖成窗口、吸附分屏、停到任意一侧，或钉成独立系统窗口。 你可以同时开几场对话，每场各带自己的工具。
+  自由的工作台
+  对话、工具和网页使用同一套窗口：浮动、吸附、分屏、成组、最小化，或钉成独立系统窗口。布局在重启后恢复。
+  类型化 Bridge
+  界面通过 query / command / event 与 Runtime 通信。Renderer 拿不到 token、进程句柄或本机路径；未知写操作一律失败关闭。
+  一站式本机能力
+  Git / Worktree、文件、终端、托管浏览器、电脑操作、SSH / WSL 2 工作区、局域网手机访问、Time Travel、BTW、评测与语音输入都在工作台内，不必在 TUI 和一堆网页之间切换。
+Tags:
+- git
+- mcp
+- oh-my-pi
+- omp
+- ssh
+- 人工智能
+- 大模型
+- 大语言模型
+- 子智能体
+- 工作台
+- 开发者工具
+- 电脑操作
+- 终端
+- 编程智能体
+ReleaseNotes: |-
+  对话架构升级 · 从发出第一条消息到读完长回复
+  新建会话后按下回车，Studio 先在时间线显示你的消息，再由独立的 Host 进程跟踪投递和落盘。发送状态改变时，正文和图片留在同一个气泡里。模型仍在生成时，你可以往上翻、展开日志，或切到别的项目查看进度。
+
+  长回复收尾时，读到的位置更稳。 时间线会复用已经渲染完的段落和标题。20 份长 Markdown 样本中，已显示标题被移除再创建的次数从 340 次降到 0 次。对于可展开的大段输出，Studio 先显示预览或摘要，点击展开时再分块读取正文。停止和审批请求有独立预留的传输容量。
+  会话多时，只更新受影响的行。 侧栏按项目维护索引，用可重建的 SQLite 缓存加快重启后的读取。15 个项目、5,000 条会话的测试中，759 像素高的视口最多挂载 34 行。修改一个标题时，只重算所属项目，更新一行。
+  实时查看和重开历史用同一套规则。 实时事件、Runtime 历史和本地归档共用正文筛选、脱敏与截断规则。界面按 11 个类别展示 43 种工具。文件变更和计划评审跟随发起调用的消息，避免不同消息里编号相同的工具串到一起。
+  运行长命令时，减少重复传输。 持续追加的输出只发送新增部分。遇到 Bash 反复改写的滚动预览，Studio 合并中间更新，结束时再补齐最后一帧。后台任务跨轮完成时，结果仍回到原来的工具卡。
+  测试方法、复测结果与适用范围
+  - 界面数据取自 Windows x64 上三组架构改造前后对照，各行使用各自的基线。P95 是第 95 百分位，数值越低越好。首条消息每组测 30 次，采用模拟 Runtime，计时止于用户自己的正文可见。该项不含模型首字延迟或应用启动时间。
+  - 回复收尾使用相同浏览器与开发模式。侧栏使用旧布局对照和生产模式的新组件，滚动采样 59 个帧间隔。小列表未观察到一致提速。详见桌面响应记录、正文渲染记录和侧栏基准。
+  - 用本版源码另跑 npm run perf:streaming，28 项通过。在 Windows x64 上用 Chrome 159 加载开发版，向上滚动后展开工具卡，连续 115 帧中行头最大位移为 0 px。
+  - Bash 对照直接使用两个发布标签的 Runtime 源码，各运行三次同一测试。模拟时钟每 50 ms 输入 4 KiB，共 256 块，结束时刷新一次。两版均保留最后的预览。统计 conversation.tool.updated 事件序列化为 JSON 后的 UTF-8 字节数，分别为 12,568,328 和 2,619,025。此指标只反映工具更新开销，不含底层网络封装，也不代表命令执行时间。
+  对话架构与数据流 · 流式性能测试
+  在 SSH / WSL 会话里用这台电脑上的模型
+  假设模型服务运行在 Windows 的 127.0.0.1:3425，项目在 WSL 中。更新执行端环境后，在 工作位置 → 本机模型网关 为该供应商选择 使用本机网关。Studio 通过现有连接转发请求，Windows 端添加凭据。SSH 连接也可以单独设置。
+  - 新增或变化的回环供应商默认停用。 可先跳过，继续使用文件、终端和其他模型。公网出口设置独立生效。
+  - 只授权可信目标。 使用本机网关时，该供应商的密钥留在本机。两端都会处理输入和输出，目标可使用你的额度。选择 使用远端同地址 时，执行端直接访问该地址，密钥可能保存在执行端。升级前已同步的密钥可能仍有副本，请按需清理和轮换。
+  - 网关支持 OpenAI Responses 和 Chat Completions 的模型目录和 HTTP 流式推理。原生 Ollama、Anthropic Messages 与 WebSocket 暂不支持。详见 SSH 和 WSL 设置。
+  启动进度、参数预览与计划评审
+  - 启动时可查看本地环境的安装、校验和恢复进度，进入工作台后可从标题栏继续查看。
+  - 写入、编辑、求值和 Bash 工具生成参数时可查看预览，长预览保留末尾 32 KiB。支持展开的长输出可在原处阅读，也可打开独立阅读窗口。
+  - 收起计划评审后，点击标题卡即可继续标注、修改或执行。对已执行或已请求修改的版本，优先打开 Markdown 文件。文件不可用时可查看历史正文。
+  登录与文件变更
+  - GitHub Copilot 等设备登录流程会显示设备码，支持复制并打开登录页。已禁用的内置模型供应商可以重新启用。
+  - 修复 Windows 以盘符根目录作为项目后重启可能连不上本地服务的问题。修复同一命令连续编辑同一文件时遗漏变更、大型写入显示零新增行的问题。
+ReleaseNotesUrl: https://github.com/the-snowpear/omp-studio/releases/tag/v0.2.19
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://github.com/the-snowpear/omp-studio/tree/HEAD/docs
+- DocumentLabel: 安装指南
+  DocumentUrl: https://github.com/the-snowpear/omp-studio/blob/HEAD/docs/getting-started.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

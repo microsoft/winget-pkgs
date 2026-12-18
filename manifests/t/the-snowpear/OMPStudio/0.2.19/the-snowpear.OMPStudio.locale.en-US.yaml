@@ -1,0 +1,63 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: the-snowpear.OMPStudio
+PackageVersion: 0.2.19
+PackageLocale: en-US
+ShortDescription: A desktop GUI and arrangeable workbench for the oh-my-pi (omp) AI coding agent.
+Description: |-
+  OMP Studio is a cross-platform desktop GUI and arrangeable workbench for the oh-my-pi (omp) AI coding agent on Windows, macOS, and Linux. It brings parallel conversations, plan approvals, subagents, Git / worktrees, files, a terminal, a managed browser, computer use, MCP / Skills, and model configuration into a single window — talking directly to the Runtime through a typed Studio Bridge without scraping TUI text, parsing ANSI output, or simulating keystrokes.
+  Drag workbench conversations and tools into windows, snap them into split layouts, dock them to any side, or pin them as independent system windows. You can run several conversations side by side, each with its own tools.
+  Flexible Workbench
+  Conversations, tools, and web pages share the same window system: float, snap, split, group, minimize, or pin as standalone OS windows. Layouts restore across restarts.
+  Typed Bridge
+  The UI communicates with the Runtime via query / command / event. The renderer never receives tokens, process handles, or native paths; unknown mutations fail closed.
+  All-in-One Local Capabilities
+  Git / worktrees, files, terminal, managed browser, computer use, SSH / WSL 2 workspaces, LAN mobile access, Time Travel, BTW asides, evaluation, and voice dictation all live inside the workbench — no hopping between a TUI and a pile of web pages.
+Tags:
+- ai
+- coding-agent
+- computer-use
+- developer-tools
+- git
+- llm
+- mcp
+- oh-my-pi
+- omp
+- ssh
+- subagent
+- terminal
+- workbench
+ReleaseNotes: |-
+  Conversation architecture · From the first message to the final frame
+  Press Enter in a new conversation and Studio shows your message while a separate Host process tracks delivery and saves it. The same bubble keeps your text, attachments and delivery status together. While a reply streams, you can scroll back, expand a log or check progress in another project.
+
+  Keep your place in long replies. The timeline reuses paragraphs that have finished rendering. Across 20 Markdown samples, Studio recreated previously displayed headings 340 times before the change and zero times after it. Large expandable outputs show a preview or summary first and load in chunks when you open them. Stop and approval requests have reserved transport capacity.
+  Update just the rows that changed. The sidebar indexes conversations by project and reuses a rebuildable SQLite cache after restarts. With 5,000 conversations across 15 projects, a 759-pixel viewport mounted at most 34 rows. Changing a title recalculated one project and updated one row.
+  Reopen a conversation with the same display rules. Live events, Runtime history and local archives share the same rules for selecting, redacting and truncating content. Studio groups 43 tools into 11 categories. File changes and plan reviews follow the message that initiated the call, even when a later message reuses its tool ID.
+  Send less repeated output. Studio sends just the new text when logs grow by appending. When Bash rewrites a rolling preview, Studio combines intermediate updates and flushes the final frame. Background jobs that finish in a later turn still report back to their original tool cards.
+  Test methods, release checks and limits
+  - The three UI comparisons come from separate Windows x64 architecture tests, each with its own baseline. P95 is the 95th percentile. Lower is better. The first-message test used a simulated Runtime and 30 samples per group. Timing stopped when the user's text became visible. These measurements exclude model time to first token and app startup.
+  - Reply completion used the same browser and development mode for both runs. The sidebar test compared the old layout with the new production component over 59 scroll intervals. Smaller lists showed mixed results. See desktop responsiveness, content rendering and sidebar benchmarks.
+  - A separate run of npm run perf:streaming on the release source passed all 28 checks. On Windows x64 using Chrome 159 and the development build, expanding a tool card after scrolling up kept its header in place across 115 frames (0 px maximum drift).
+  - The Bash comparison used the same test three times per tagged Runtime. A simulated clock fed 256 chunks of 4 KiB at 50 ms intervals, with one final flush. Both versions displayed the final preview. UTF-8 JSON for conversation.tool.updated events totaled 12,568,328 and 2,619,025 bytes respectively. This measures tool updates only, excluding network framing and command execution time.
+  Conversation architecture and data flow · Streaming performance tests
+  Use a model on this computer from SSH or WSL
+  Suppose your model server listens on 127.0.0.1:3425 on Windows and your project lives in WSL. Update the remote environment, open Local model gateway for the distribution and choose Use local gateway for that provider. Studio forwards requests over the existing connection and adds credentials on Windows. Each SSH connection has its own settings too.
+  - New or changed loopback providers start disabled. Skip setup to keep working with files, terminals and other models. Public network settings are independent.
+  - Authorize only trusted targets. Gateway mode keeps that provider’s keys on this computer. Both sides handle prompts and responses, and the target can use your quota. Use same remote address connects directly from the target and may store keys there. Check for copies synced by earlier versions and rotate keys if needed.
+  - The gateway supports model discovery and HTTP streaming for OpenAI Responses and Chat Completions. Native Ollama, Anthropic Messages and WebSocket are currently unsupported. See the SSH and WSL guides.
+  Startup progress, tool previews and plan reviews
+  - Follow local setup, verification and recovery during startup or from the title bar after the workbench opens.
+  - Watch arguments appear for Write, Edit, Eval and Bash. Long previews show the last 32 KiB. Expand supported long outputs inline or open them in a separate reader.
+  - Select a collapsed plan’s title card to resume annotating, editing or executing a pending plan. After execution or a request for changes, the card opens the Markdown file, with the saved plan available if the file cannot be opened.
+  Sign-in and file changes
+  - Device sign-in for GitHub Copilot and other providers shows the code and lets you copy it and open the login page. Disabled built-in providers can be enabled again.
+  - Fixed a local service startup failure after reopening a Windows drive root as a project, missing file changes after repeated edits in one command and incorrect zero line counts for large writes.
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/the-snowpear/omp-studio/tree/HEAD/docs
+- DocumentLabel: Getting Started
+  DocumentUrl: https://github.com/the-snowpear/omp-studio/blob/HEAD/docs/getting-started.md
+ManifestType: locale
+ManifestVersion: 1.28.0
