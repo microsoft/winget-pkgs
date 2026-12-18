@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { createClient, warningState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
+import { createClient, markerState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
 
 const now = Date.parse('2026-12-17T00:00:00Z');
 const old = '2026-12-10T00:00:00Z';
@@ -29,16 +29,31 @@ const comment = (actor = 41898282, createdAt = old) => ({
 function fakeClient(issue, events = [], finalIssue = issue) {
   const calls = [];
   let reads = 0;
+  let state = finalIssue;
+  let timeline = [...events];
   return {
     calls,
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
     async request(path, method = 'GET', body) {
       calls.push({ path, method, body });
-      if (method === 'GET') return reads++ === 0 ? issue : finalIssue;
+      if (method === 'GET') return reads++ === 0 ? issue : state;
+      if (path.endsWith('/labels')) {
+        state = { ...state, labels: [...state.labels, label('No-Recent-Activity')] };
+        timeline.push(labeled);
+      }
+      if (path.endsWith('/comments') && method === 'POST') {
+        const createdAt = new Date(now).toISOString();
+        state = { ...state, updated_at: createdAt };
+        timeline.push({ event: 'commented', actor: { id: 41898282, type: 'Bot' }, body: body.body, created_at: createdAt });
+      }
+      if (method === 'PATCH') {
+        state = { ...state, state: 'closed' };
+        timeline.push({ event: 'closed', actor: { id: 41898282, type: 'Bot' } });
+      }
       return {};
     },
     async pages() {
-      return events;
+      return timeline;
     },
   };
 }
@@ -52,13 +67,13 @@ test('only inactive open PRs needing feedback without a blocking issue are eligi
   assert.equal(eligible(makeIssue({ updated_at: '2026-12-13T00:00:00Z' }), 5, now), false);
 });
 
-test('a warning must be trusted and follow the current stale-label application', () => {
-  assert.equal(warningState([labeled, comment()]).warning, old);
-  assert.equal(warningState([comment(), labeled]).warning, null);
-  assert.equal(warningState([labeled, comment(123)]).warning, null);
-  assert.equal(warningState([labeled, comment(), { event: 'unlabeled', label: label('No-Recent-Activity') }, labeled]).warning, null);
+test('markers must be trusted and belong to the current stale-label cycle', () => {
+  assert.equal(markerState([labeled, comment()]).warning, old);
+  assert.equal(markerState([comment(), labeled]).warning, null);
+  assert.equal(markerState([labeled, comment(123)]).warning, null);
+  assert.equal(markerState([labeled, comment(), { event: 'unlabeled', label: label('No-Recent-Activity') }, labeled]).warning, null);
   const legacy = { ...comment(77245923), body: warningBody('author').replace('<!-- winget-stale-pr-warning -->', '') };
-  assert.equal(warningState([labeled, legacy]).warning, old);
+  assert.equal(markerState([labeled, legacy]).warning, old);
 });
 
 test('marks an eligible PR before posting its warning', async () => {
@@ -70,7 +85,7 @@ test('marks an eligible PR before posting its warning', async () => {
   assert.match(client.calls.at(-1).body.body, /<!-- winget-stale-pr-warning -->/);
 });
 
-test('does not close without a trusted warning and repairs missing warnings after five days', async () => {
+test('does not close without a trusted warning and repairs missing warnings', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = fakeClient(issue, [labeled]);
   assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
@@ -79,21 +94,21 @@ test('does not close without a trusted warning and repairs missing warnings afte
   assert.equal(await processPullRequest(unknown, 123, now), 'skipped');
 });
 
-test('does not close after subsequent activity even if the stale label was not reset', async () => {
+test('allows closure after activity predating the three-day inactivity period', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const activity = { event: 'commented', actor: { id: 123 }, body: 'Author response', created_at: old };
   const client = fakeClient(issue, [labeled, comment(), activity]);
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'closed');
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 
-test('does not close when updated_at shows activity missing from the timeline', async () => {
+test('allows closure when activity missing from the timeline is older than three days', async () => {
   const issue = makeIssue({
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
     updated_at: '2026-12-11T00:00:00Z',
   });
   const client = fakeClient(issue, [labeled, comment()]);
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'closed');
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 test('closes only after the current warning and inactivity have both aged three days', async () => {
@@ -102,7 +117,7 @@ test('closes only after the current warning and inactivity have both aged three 
   assert.equal(await processPullRequest(recent, 123, now), 'pending');
   const ready = fakeClient(issue, [labeled, comment()]);
   assert.equal(await processPullRequest(ready, 123, now, 'close'), 'closed');
-  assert.deepEqual(ready.calls.filter(call => call.method !== 'GET').map(call => call.method), ['PATCH', 'POST']);
+  assert.deepEqual(ready.calls.filter(call => call.method !== 'GET').map(call => call.method), ['PATCH']);
   assert.equal(ready.calls.find(call => call.method === 'PATCH').path, '/pulls/123');
 });
 
@@ -144,7 +159,7 @@ test('observation and mark modes log intended actions without unintended writes'
     const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
     const close = fakeClient(issue, [labeled, comment()]);
     assert.equal(await processPullRequest(close, 123, now, mode, message => logs.push(message)), 'closed');
-    assert.equal(close.calls.filter(call => call.method !== 'GET').length, mode === 'close' ? 2 : 0);
+    assert.equal(close.calls.filter(call => call.method !== 'GET').length, mode === 'close' ? 1 : 0);
     assert.equal(logs[1], `${mode !== 'close' ? '[Dry Run] ' : ''}Closing stale PR - https://github.com/owner/repo/pull/123`);
   }
 });
@@ -268,7 +283,7 @@ test('quota ceiling prevents processing an underfunded batch and a rate limit re
   const logs = [];
   await assert.rejects(run(client, now, { log: message => logs.push(message) }), /quota for next batch/);
   assert.equal(processed, 0);
-  assert.match(logs[1], /processing ceiling: 2 PRs/);
+  assert.match(logs[1], /processing ceiling: 0 PRs/);
 
   processed = 0;
   client.rateLimit = async () => 5000;
@@ -296,13 +311,14 @@ test('writes the Actions summary even when quota stops a run', async t => {
   assert.match(summary, /- errors: 1/);
 });
 
-test('reports activity after a warning and never closes that PR', async () => {
-  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+test('recent activity after a warning delays closure', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-16T00:00:00Z',
+  });
   const activity = { event: 'commented', actor: { id: 123 }, body: 'Response', created_at: old };
   const client = fakeClient(issue, [labeled, comment(), activity]);
-  const logs = [];
-  await processPullRequest(client, 123, now, 'close', message => logs.push(message));
-  assert.match(logs[0], /^Activity detected since stale warning/);
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'pending');
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 
@@ -316,6 +332,271 @@ test('timeline pagination is bounded before any mutations', async () => {
   });
   await assert.rejects(processPullRequest(client, 123, now, 'close'), /Pagination limit exceeded/);
   assert.equal(timelinePages, 10);
+});
+
+function apiResponse(status, headers = {}, body = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: { get: name => headers[name] ?? null },
+    json: async () => body,
+  };
+}
+
+test('rate limit responses honor Retry-After and retry the rejected request', async () => {
+  let time = 100000;
+  const waits = [];
+  let calls = 0;
+  const client = createClient('token', 'owner/repo', async () => {
+    calls++;
+    return calls === 1
+      ? apiResponse(429, { 'retry-after': '360' }, { message: 'secondary rate limit' })
+      : apiResponse(200, {}, { ok: true });
+  }, { now: () => time, wait: async delay => { waits.push(delay); time += delay; }, deadline: 1000000, log: () => {} });
+  assert.deepEqual(await client.request('/issues'), { ok: true });
+  assert.deepEqual(waits, [360000]);
+  assert.equal(calls, 2);
+});
+
+test('secondary limits without headers back off and stop after three retries', async () => {
+  let time = 100000;
+  const waits = [];
+  let calls = 0;
+  const client = createClient('token', 'owner/repo', async () => {
+    calls++;
+    return apiResponse(403, {}, { message: 'You have exceeded a secondary rate limit' });
+  }, { now: () => time, wait: async delay => { waits.push(delay); time += delay; }, log: () => {} });
+  await assert.rejects(client.request('/issues'), error => error.rateLimited === true);
+  assert.deepEqual(waits, [60000, 120000, 240000]);
+  assert.equal(calls, 4);
+});
+
+test('primary limits wait until reset, but long waits stop before the workflow deadline', async () => {
+  let time = 100000;
+  const waits = [];
+  let calls = 0;
+  const response = apiResponse(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '120' });
+  const client = createClient('token', 'owner/repo', async () => {
+    calls++;
+    return calls === 1 ? response : apiResponse(200, {}, { ok: true });
+  }, { now: () => time, wait: async delay => { waits.push(delay); time += delay; }, deadline: 150000, log: () => {} });
+  await client.request('/issues');
+  assert.deepEqual(waits, [21000]);
+  calls = 0;
+  time = 100000;
+  const limited = createClient('token', 'owner/repo', async () => { calls++; return response; },
+    { now: () => time, wait: async () => assert.fail('must not sleep'), deadline: 120000, log: () => {} });
+  await assert.rejects(limited.request('/issues'), /exceeds workflow deadline/);
+  assert.equal(calls, 1);
+});
+
+test('permission 403s and ambiguous write failures are not retried', async () => {
+  let calls = 0;
+  const client = createClient('token', 'owner/repo', async () => {
+    calls++;
+    return apiResponse(403, {}, { message: 'Resource not accessible by integration' });
+  }, { wait: async () => {}, log: () => {} });
+  await assert.rejects(client.request('/issues'), error => error.status === 403 && !error.rateLimited);
+  assert.equal(calls, 1);
+  const broken = createClient('token', 'owner/repo', async () => { calls++; throw new Error('connection lost'); },
+    { wait: async () => {}, log: () => {} });
+  await assert.rejects(broken.request('/issues/1/comments', 'POST', {}), error => error.ambiguousWrite === true);
+  assert.equal(calls, 2);
+});
+
+test('a rejected write is rechecked before a rate-limit retry', async () => {
+  let time = 100000;
+  let calls = 0;
+  let checks = 0;
+  const client = createClient('token', 'owner/repo', async () => {
+    calls++;
+    return calls === 1 ? apiResponse(429, { 'retry-after': '1' }) : apiResponse(201, {}, {});
+  }, { now: () => time, wait: async delay => { time += delay; }, log: () => {} });
+  await client.request('/issues/1/comments', 'POST', {}, false, async () => { checks++; });
+  assert.equal(calls, 2);
+  assert.equal(checks, 1);
+  calls = 0;
+  await assert.rejects(client.request('/issues/1/comments', 'POST', {}, false, async () => {
+    throw new Error('PR changed');
+  }), /PR changed/);
+  assert.equal(calls, 1);
+});
+
+test('a failed warning is repaired on a later run after the label changed updated_at', async () => {
+  const issue = makeIssue();
+  const first = fakeClient(issue);
+  const original = first.request;
+  first.request = async (path, method, body) => {
+    if (path.endsWith('/comments') && method === 'POST') throw new Error('comment rejected');
+    return original(path, method, body);
+  };
+  await assert.rejects(processPullRequest(first, 123, now, 'mark'), /label applied but warning may be missing/);
+  const recent = makeIssue({
+    updated_at: '2026-12-16T23:59:00Z',
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+  });
+  const second = fakeClient(recent, [labeled]);
+  assert.equal(await processPullRequest(second, 123, now, 'mark'), 'warned');
+  assert.equal(second.calls.filter(call => call.method === 'POST').length, 1);
+});
+
+test('repairs a recent missing warning, including a policy-service label', async () => {
+  const issue = makeIssue({
+    updated_at: '2026-12-16T23:59:00Z',
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+  });
+  const policyLabel = { ...labeled, actor: { id: 77245923, type: 'Bot' } };
+  const client = fakeClient(issue, [policyLabel]);
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/comments']);
+});
+
+test('repairs a missing warning while the marker label remains present', async () => {
+  const issue = makeIssue({
+    updated_at: '2026-12-16T23:59:00Z',
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+  });
+  const reply = { event: 'commented', actor: { id: 10, type: 'User' }, body: 'Working on it' };
+  const client = fakeClient(issue, [labeled, reply]);
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
+  assert.equal(client.calls.filter(call => call.method === 'POST').length, 1);
+});
+
+test('does not post a second warning when one appears during the recheck', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled]);
+  let reads = 0;
+  client.pages = async () => ++reads === 1 ? [labeled] : [labeled, comment()];
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'skipped');
+  assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);
+});
+
+test('does not duplicate a warning after an ambiguous response', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled]);
+  const request = client.request;
+  client.request = async (path, method, body) => {
+    if (method === 'POST') {
+      client.calls.push({ path, method, body });
+      throw Object.assign(new Error('connection lost'), { ambiguousWrite: true });
+    }
+    return request(path, method, body);
+  };
+  let pages = 0;
+  client.pages = async () => ++pages < 3 ? [labeled] : [labeled, comment()];
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
+  assert.equal(client.calls.filter(call => call.method === 'POST').length, 1);
+});
+
+test('retries a rate-limited close after rechecking state', async () => {
+  let time = 100000;
+  let closed = false;
+  let patches = 0;
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = createClient('token', 'owner/repo', async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith('/timeline')) {
+      return apiResponse(200, {}, [labeled, comment()]);
+    }
+    if (options.method === 'PATCH') {
+      patches++;
+      if (patches === 1) return apiResponse(429, { 'retry-after': '1' });
+      closed = true;
+      return apiResponse(200, {}, {});
+    }
+    assert.equal(options.method, 'GET');
+    return apiResponse(200, {}, { ...issue, state: closed ? 'closed' : 'open' });
+  }, { now: () => time, wait: async delay => { time += delay; }, log: () => {} });
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'closed');
+  assert.equal(patches, 2);
+  assert.equal(closed, true);
+});
+
+test('does not retry a rate-limited close after intervening activity', async () => {
+  let time = 100000;
+  let patches = 0;
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = createClient('token', 'owner/repo', async (url, options) => {
+    if (new URL(url).pathname.endsWith('/timeline')) return apiResponse(200, {}, [labeled, comment()]);
+    if (options.method === 'PATCH') {
+      patches++;
+      return apiResponse(429, { 'retry-after': '1' });
+    }
+    return apiResponse(200, {}, { ...issue, updated_at: patches ? '2026-12-16T23:59:59Z' : old });
+  }, { now: () => time, wait: async delay => { time += delay; }, log: () => {} });
+  await assert.rejects(processPullRequest(client, 123, now, 'close'), /PR changed before retrying closure/);
+  assert.equal(patches, 1);
+});
+
+test('recovers a failed close on the next run without posting a closure comment', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled, comment()]);
+  const request = client.request;
+  client.request = async (path, method, body) => {
+    if (method === 'PATCH') throw new Error('close failed');
+    return request(path, method, body);
+  };
+  await assert.rejects(processPullRequest(client, 123, now, 'close'), /closure outcome unresolved/);
+  client.request = request;
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'closed');
+  assert.equal(client.calls.filter(call => call.method === 'POST').length, 0);
+  assert.equal(client.calls.filter(call => call.method === 'PATCH').length, 1);
+});
+
+test('recognizes a close that succeeded despite an ambiguous response', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled, comment()]);
+  const request = client.request;
+  client.request = async (path, method, body) => {
+    if (method === 'PATCH') {
+      await request(path, method, body);
+      throw Object.assign(new Error('connection lost'), { ambiguousWrite: true });
+    }
+    return request(path, method, body);
+  };
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'closed');
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['PATCH']);
+});
+
+test('a removed label requires five days before remarking and three days before closure', async () => {
+  const recent = fakeClient(makeIssue({ updated_at: '2026-12-16T00:00:00Z' }));
+  assert.equal(await processPullRequest(recent, 123, now, 'mark'), 'skipped');
+  assert.equal(recent.calls.filter(call => call.method !== 'GET').length, 0);
+
+  const freshCycle = fakeClient(makeIssue());
+  assert.equal(await processPullRequest(freshCycle, 123, now, 'mark'), 'marked');
+  assert.deepEqual(freshCycle.calls.filter(call => call.method !== 'GET').map(call => call.path), [
+    '/issues/123/labels', '/issues/123/comments',
+  ]);
+  assert.equal(await processPullRequest(freshCycle, 123, now, 'close'), 'pending');
+  assert.equal(await processPullRequest(freshCycle, 123, now + 3 * 24 * 60 * 60 * 1000, 'close'), 'closed');
+  assert.deepEqual(freshCycle.calls.filter(call => call.method !== 'GET').map(call => call.method), [
+    'POST', 'POST', 'PATCH',
+  ]);
+});
+
+test('activity arriving during the final recheck prevents the close', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled, comment()]);
+  const request = client.request;
+  let reads = 0;
+  client.request = async (path, method, body) => {
+    if (!method || method === 'GET') {
+      reads++;
+      if (reads === 3) return { ...issue, updated_at: '2026-12-16T23:59:59Z' };
+    }
+    return request(path, method, body);
+  };
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'skipped');
+  assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);
+});
+
+test('does not close when the marker label is removed during processing', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const withoutLabel = { ...issue, labels: [label('Needs-Author-Feedback')] };
+  const client = fakeClient(issue, [labeled, comment()], withoutLabel);
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'skipped');
+  assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);
 });
 
 test('does not accept an invalid author for a warning', () => {
