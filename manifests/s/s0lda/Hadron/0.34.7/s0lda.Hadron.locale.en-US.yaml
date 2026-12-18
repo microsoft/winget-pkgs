@@ -1,0 +1,85 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: s0lda.Hadron
+PackageVersion: 0.34.7
+PackageLocale: en-US
+Publisher: s0lda
+PublisherUrl: https://github.com/s0lda
+PublisherSupportUrl: https://github.com/s0lda/hadron/issues
+Author: Jake Solda
+PackageName: Hadron
+PackageUrl: https://github.com/s0lda/hadron
+License: Apache-2.0
+LicenseUrl: https://github.com/s0lda/hadron/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Jake Solda and the Hadron contributors
+ShortDescription: Isolated git worktrees, OS sandboxing, hash-addressed AST editing, and an automated merge gate for parallel AI coding agents
+Description: |-
+  Isolated git worktrees, OS sandboxing, AST edit-by-hash MCP and an automated Merge Gate for parallel AI coding agents.
+  Running multiple AI coding agents on the same repository usually breaks in two ways: agents overwrite each other's files in a shared working tree, and untested edits land directly on your active branch. Hadron coordinates multiple agents over a plain append-only log (.hadron/field.jsonl) while keeping every edit isolated until it passes a Merge Gate.
+  How a Turn Works
+  - Isolated git worktree per agent: Each agent works on its own branch inside .hadron/trees/<id>, never in your main checkout.
+  - Native OS sandboxing: Agent processes are confined to their worktree via Bubblewrap on Linux/WSL, Apple Seatbelt on macOS, or PowerShell/Job Object containment on Windows.
+  - Hash-verified AST edits: ACP agents use hadron-forge-mcp, which addresses Tree-Sitter AST blocks by blake3 hash instead of line numbers, rejecting stale edits rather than silently clobbering changes.
+  - Fail-closed Merge Gate: Before any commit reaches main, hadron-gluon rebases the branch onto main, runs static secret and invariant diff auditing (RedTeamAuditor, InvariantLinter, and optional .hadron/rules.json), and executes affected workspace tests. Failed gates stay off main with structured diagnostics.
+  Supported Agents & Transports
+  - ACP (Agent Client Protocol): Resident agent processes (such as Claude Code or other ACP-compatible agents) with session reuse and attached hadron-forge-mcp tools.
+  - OpenAI-Compatible & Local HTTP: OpenAI, Anthropic, OpenRouter, Ollama, LM Studio, and vLLM.
+  - Coding CLIs & PTYs: Local CLI agents wrapped over stdio, plus interactive PTY terminals alongside agents.
+  The Windows archive includes three binaries: the hadron desktop workspace, the headless hadron-gluon daemon, and the hadron-forge-mcp tool server.
+Tags:
+- agent
+- ai
+- ast
+- code
+- coding
+- git
+- harness
+- mcp
+- model-context-protocol
+- multi-agent
+- sandbox
+- secret-scanning
+- tree-sitter
+- worktree
+ReleaseNotes: |-
+  Changed
+  - Modularized engine/run/ & chamber/vcs/ (hadron-gluon, hadron-chamber):
+    - Split the 4,271-line crates/hadron-gluon/src/engine/run.rs monolith into crates/hadron-gluon/src/engine/run/{mod,in_flight,dispatch,join,tests}.rs, replacing 6 hand-synchronized in-flight maps with a single typed InFlight table (HashMap<(QuarkId, Lane), Slot> with Phase::Turn | Phase::Gate) wired across run/mod.rs, reboot.rs, and engine/tests.rs.
+    - Split the 4,520-line crates/hadron-chamber/src/vcs.rs monolith into crates/hadron-chamber/src/vcs/{mod,diff,branches,graph,github,tests}.rs preserving the exact crate::vcs::* re-export surface.
+  - Unified Non-WSL Deferred Startup & Cached resolved_team (hadron-chamber):
+    - Unified non-WSL Chamber::new (crates/hadron-chamber/src/app/mod.rs) onto the deferred background startup path (StartupReadinessInput::deferred_initial(), immediate initial FieldPoll/WorkspaceScan, and background archive/skill/theme loading) matching WSL startup responsiveness.
+    - Cached resolved_team on Chamber (updated on Chamber::new, reproject, and reload_if_changed) to eliminate per-row resolve_team cloning in chat.rs.
+  - Tightened InvariantLinter Allowlists (hadron-gatekeeper, hadron-forge):
+    - Removed obsolete is_mcp_root_join_exempt_path and dead InvariantLinter::lint_file, migrated crates/hadron-forge/src/nucleus.rs to hadron_lattice::wsl::git_command (dropping its WSL exemption), and expanded is_backend_subprocess_guarded_path to cover workspace_io.rs, wsl.rs, symbols.rs, and crates/hadron-chamber/src/vcs/.
+  Fixed
+  - Single-Quark Panic Isolation & Truthful Checkpoint / Archive Reporting (hadron-gluon):
+    - Switched run_until_quiesce to JoinSet::join_next_with_id so a panicking turn marks only the panicking quark as Error instead of erroring every concurrent sibling, and aligned the pre-turn lease radar path (engine/run/mod.rs) with .hadron/locks/intent_locks.json.
+    - Inspected checkpoint_atomic_step and superseded-branch WIP commit/detach/archive results instead of discarding them, reporting accurate failure notices while preserving detach_at_base's dirty-tree refusal guard.
+  - Local-Origin SSRF, Screenshot-Jail Traversal & Honest Unimplemented Web Stubs (hadron-forge, hadron-forge-mcp, hadron-gluon):
+    - Added SSOT hadron_forge::browser_bridge::{is_allowed_local_origin, strip_file_url_prefix} (UTF-8 char-boundary safe via .get(..7), rejecting userinfo @ SSRF bypasses, supporting IPv6 [::1], and trimming whitespace before file:// jail dispatch), hardened is_jailed_screenshot_path against non-existent parent .. traversal and symlink escapes, and routed tools/screenshot.rs reads strictly through resolve_jailed_path.
+    - Replaced hardcoded fake success responses in stubbed browser_*, visual_smoke, screenshot_capture, and e2e_assert tools with explicit unimplemented errors (post security checks), removed dead VisualDiffReport::compute_dummy_diff, pruned stub tool names from AVAILABLE_FORGE_TOOLS_DESCRIPTION, and updated docs/forge/power-tools.md.
+  - Serialized Intent Leases, Corrupt Lock Table Protection & Ledger Parse Warnings (hadron-lattice, hadron-forge-mcp):
+    - Added IntentLockTable::try_load_from_file and update_file guarded by a WSL-9P-safe OpenOptions::create_new sidecar lockfile with stale eviction and RAII cleanup so concurrent lease updates cannot race or overwrite a corrupt intent_locks.json, wired is_locked_by_other into try_acquire and ForgeMcpServer::peers_detect_conflicts, and warned via hadron_lattice::term::warn when io::read_new skips unparseable or non-UTF-8 ledger lines.
+  - Chamber Flex-Overflow Wrapping & UTF-8 Cursor Safety (hadron-chamber):
+    - Fixed flex overflow/wrapping in render_toasts (overlays.rs), composer footer, and message headers (chat.rs), and guarded UTF-8 cursor slicing (clamp_cursor_to_char_boundary, is_cursor_on_first_line, is_cursor_on_last_line) against multi-byte panics.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.7
+Documentations:
+- DocumentLabel: Engineering Deep-Dive
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
+- DocumentLabel: Decoupled Architecture
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/decoupled-architecture.md
+- DocumentLabel: System Diagrams
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/system-diagrams.md
+- DocumentLabel: Edit-by-Hash Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/edit-by-hash.md
+- DocumentLabel: Power Tools
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/power-tools.md
+- DocumentLabel: Commands Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+- DocumentLabel: Git Worktrees
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/development/git-worktree-usage.md
+- DocumentLabel: Vocabulary
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/concepts/vocabulary.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
