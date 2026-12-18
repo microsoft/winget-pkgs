@@ -160,6 +160,20 @@ test('out-of-scope retry clears when the stale label was already removed', async
   assert.deepEqual(checkpoint.manual, []);
 });
 
+test('out-of-scope deferred activity reviews remain visible for manual follow-up', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 1, manual: false, pendingReview: true });
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async () => [],
+    request: async () => issue(1, { labels: [label('No-Recent-Activity')] }),
+  };
+  await run(client, now, { mode: 'mark', checkpoint, log: silent });
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true, pendingReview: true }]);
+  assert.deepEqual(checkpoint.manual, [1]);
+});
+
 test('scope changes during a pending-label recheck retain manual follow-up', async () => {
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
@@ -488,6 +502,7 @@ test('checkpoint validation resets progress on mode changes and checks provenanc
   const state = newCheckpoint('owner/repo', 'mark', source);
   state.retry.push({ number: 123, manual: false });
   state.retry.push({ number: 124, manual: false, pendingLabel: true });
+  state.retry.push({ number: 125, manual: false, pendingReview: true });
   state.manual.push(456);
   state.cursor = { updatedAt: old, numbers: [123] };
   state.turn = 'retry';
@@ -496,7 +511,7 @@ test('checkpoint validation resets progress on mode changes and checks provenanc
   assert.equal(validateCheckpoint(state, 'owner/repo', 'observe', source), false);
   assert.equal(validateCheckpoint(state, 'owner/repo', 'mark', { ...source, attempt: 1 }), false);
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', source, silent), {
-    ...newCheckpoint('owner/repo', 'observe'), manual: [456, 124],
+    ...newCheckpoint('owner/repo', 'observe'), manual: [456, 124, 125],
   });
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', { ...source, attempt: 1 }, silent),
     newCheckpoint('owner/repo', 'observe'));

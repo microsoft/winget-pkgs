@@ -318,15 +318,112 @@ test('activity after labeling invalidates the cycle even after three days', asyn
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 
-test('unattributed activity older than three days invalidates the cycle', async () => {
+test('non-response timeline events do not count as meaningful activity', async () => {
+  const warningTime = '2026-12-16T00:00:00Z';
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: warningTime,
+  });
+  const excludedEvents = [
+    'committed',
+    'cross-referenced',
+    'deployed',
+    'mentioned',
+    'referenced',
+    'subscribed',
+    'unsubscribed',
+    'user_blocked',
+  ].map(event => ({
+    event, actor: { type: 'User' }, created_at: '2026-12-16T00:00:02Z',
+  }));
+  const client = fakeClient(issue, [labeled, comment(41898282, warningTime), ...excludedEvents]);
+  assert.equal(activityState(
+    [labeled, comment(41898282, warningTime), ...excludedEvents], [], issue,
+  ).activity, null);
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'pending');
+  assert.equal(client.calls.some(call => call.method === 'DELETE'), false);
+
+  const updated = { ...issue, updated_at: '2026-12-16T00:00:02Z' };
+  const unexplained = fakeClient(updated, [labeled, comment(41898282, warningTime), ...excludedEvents]);
+  const details = {};
+  assert.equal(await processPullRequest(unexplained, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(details.deferReview, true);
+  assert.equal(unexplained.calls.some(call => call.method !== 'GET'), false);
+});
+
+test('unattributed activity defers warning and closure without removing the label', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:00Z',
+  });
+  for (const events of [[labeled], [labeled, comment()]]) {
+    const client = fakeClient(issue, events);
+    const details = {};
+    assert.equal(await processPullRequest(client, 123, now, 'close', () => {}, details), 'skipped');
+    assert.equal(details.deferRetry, true);
+    assert.match(details.reason, /deferred for review/);
+    assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+  }
+});
+
+test('unattributed updates stay queued until meaningful human activity is observed', async () => {
   const issue = makeIssue({
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
     updated_at: '2026-12-11T00:00:00Z',
   });
   const client = fakeClient(issue, [labeled, comment()]);
-  assert.equal(await processPullRequest(client, 123, now, 'observe'), 'removed');
-  assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
+  client.rateLimit = async () => 5000;
+  let human = false;
+  client.pages = async path => path.startsWith('/issues?') ? [issue] :
+    path.startsWith('/pulls/') ? [] : [
+      labeled, comment(),
+      ...(human ? [{ event: 'commented', actor: { type: 'User' }, created_at: issue.updated_at }] : []),
+    ];
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  const logs = [];
+  const first = await run(client, now, { mode: 'mark', checkpoint, log: message => logs.push(message) });
+  assert.equal(first.skipped, 1);
+  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false, pendingReview: true }]);
+  assert.match(logs.at(-1), /Unattributed update; deferred for review/);
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+
+  human = true;
+  const second = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.equal(second.removed, 1);
+  assert.deepEqual(checkpoint.retry, []);
 });
+
+test('does not remove a label if human activity becomes unattributed during recheck', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:00Z',
+  });
+  const client = fakeClient(issue);
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: issue.updated_at };
+  let reads = 0;
+  client.pages = async path => path.startsWith('/pulls/') ? [] :
+    ++reads === 1 ? [labeled, comment(), human] : [labeled, comment()];
+  const details = {};
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(details.deferRetry, true);
+  assert.equal(client.calls.some(call => call.method === 'DELETE'), false);
+});
+
+test('warning and closure rechecks defer when activity becomes unattributed', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const unknown = { event: 'renamed', actor: null, created_at: old };
+  for (const [mode, events] of [['mark', [labeled]], ['close', [labeled, comment()]]]) {
+    const client = fakeClient(issue);
+    let reads = 0;
+    client.pages = async path => path.startsWith('/pulls/') ? [] :
+      ++reads === 1 ? events : [...events, unknown];
+    const details = {};
+    assert.equal(await processPullRequest(client, 123, now, mode, () => {}, details), 'skipped');
+    assert.equal(details.deferRetry, true);
+    assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+  }
+});
+
 test('closes only after the current warning and inactivity have both aged three days', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const recent = fakeClient(issue, [labeled, comment(41898282, '2026-12-16T00:00:00Z')]);
