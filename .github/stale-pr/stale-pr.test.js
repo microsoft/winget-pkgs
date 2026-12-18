@@ -262,7 +262,7 @@ test('retains a deferred PR for later cleanup when activity appears after labeli
     mode: 'mark', batchSize: 1, checkpoint, log: message => logs.push(message),
   });
   assert.equal(first.skipped, 1);
-  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false }]);
+  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false, pendingLabel: true }]);
   assert.match(logs.at(-1), /Label applied; warning deferred for a later recheck/);
   assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/labels']);
 

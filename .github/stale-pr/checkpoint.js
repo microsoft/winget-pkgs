@@ -13,7 +13,8 @@ export function validateCheckpoint(state, repository, mode, source) {
   if (!state || state.version !== 2 || state.repository !== repository ||
       !['observe', 'mark', 'close'].includes(state.mode) || state.mode !== mode ||
       !['fresh', 'retry'].includes(state.turn) || !Array.isArray(state.retry) ||
-      state.retry.some(item => !item || !validNumber(item.number) || typeof item.manual !== 'boolean') ||
+      state.retry.some(item => !item || !validNumber(item.number) || typeof item.manual !== 'boolean' ||
+        item.pendingLabel !== undefined && typeof item.pendingLabel !== 'boolean') ||
       new Set(state.retry.map(item => item.number)).size !== state.retry.length ||
       !Array.isArray(state.manual) || state.manual.some(number => !validNumber(number)) ||
       new Set(state.manual).size !== state.manual.length) return false;
@@ -32,8 +33,9 @@ export async function loadCheckpoint(path, repository, mode, source, log = conso
     if (!validateCheckpoint(state, repository, state?.mode, source)) throw new SyntaxError('invalid or incompatible checkpoint');
     if (state.mode !== mode) {
       log(`Checkpoint reset: mode changed from ${state.mode} to ${mode}.`);
-      // Do not replay an unresolved ambiguous write after changing modes.
-      return { ...newCheckpoint(repository, mode), manual: state.manual };
+      // Do not lose possibly applied labels or replay unresolved writes after changing modes.
+      const manual = [...new Set([...state.manual, ...state.retry.filter(item => item.pendingLabel).map(item => item.number)])];
+      return { ...newCheckpoint(repository, mode), manual };
     }
     log('Checkpoint restored.');
     return state;

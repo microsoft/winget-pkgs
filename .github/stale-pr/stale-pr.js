@@ -221,7 +221,17 @@ function normalMutationReserve(action, mode) {
 
 // Capture the issue and, for labeled PRs, its current warning cycle.
 async function inspectPullRequest(client, path, now, details) {
+  const checkUnresolvedLabel = issue => {
+    if (details.pendingLabel) {
+      details.pendingLabelResolved = Array.isArray(issue.labels) && !hasLabel(issue, STALE);
+    }
+    if (details.pendingLabel && (hasLabel(issue, STALE) || !Array.isArray(issue.labels)) &&
+        (issue.state !== 'open' || !issue.pull_request || !hasLabel(issue, FEEDBACK) || hasLabel(issue, BLOCKING))) {
+      details.manualFollowUp = true;
+    }
+  };
   const issue = await client.request(path);
+  checkUnresolvedLabel(issue);
   let exclusion = '';
   if (issue.state !== 'open') exclusion = 'PR is not open';
   else if (!issue.pull_request) exclusion = 'No longer a pull request';
@@ -242,6 +252,7 @@ async function inspectPullRequest(client, path, now, details) {
       return { notStale: true };
     }
     const current = await client.request(path);
+    checkUnresolvedLabel(current);
     if (current.updated_at !== issue.updated_at || !eligible(current, 5, now) ||
         hasLabel(current, STALE)) {
       details.reason = 'PR changed during inspection';
@@ -252,6 +263,7 @@ async function inspectPullRequest(client, path, now, details) {
 
   const state = await readActivity(client, path, issue);
   const current = await client.request(path);
+  checkUnresolvedLabel(current);
   if (current.updated_at !== issue.updated_at || !validStaleIssue(current)) {
     details.reason = 'PR changed during inspection';
     return null;
@@ -616,7 +628,8 @@ export async function run(client, now = Date.now(), {
     try {
       let result;
       const details = {
-        beforeAction: async () => {
+        pendingLabel: checkpoint.retry.some(item => item.number === number && item.pendingLabel),
+        beforeAction: async action => {
           if (actionCount >= batchSize) {
             const error = new Error('Action limit reached');
             error.actionLimit = true;
@@ -627,6 +640,9 @@ export async function run(client, now = Date.now(), {
           checkpoint.turn = retry ? 'fresh' : 'retry';
           // Record the in-flight PR before the first write; later runs re-inspect it.
           rememberRetry(number);
+          if (action === 'mark' && mode !== 'observe') {
+            checkpoint.retry.find(item => item.number === number).pendingLabel = true;
+          }
           await persist();
         },
         beforeRemoval: async () => {
@@ -635,7 +651,7 @@ export async function run(client, now = Date.now(), {
           await persist();
         },
       };
-      if (!retry && isRecentUnlabeled(issue, now)) {
+      if (!retry && !details.pendingLabel && isRecentUnlabeled(issue, now)) {
         result = 'skipped';
         details.notStale = true;
         details.reason = 'Updated less than 5 days ago';
@@ -644,9 +660,16 @@ export async function run(client, now = Date.now(), {
       }
       counts[result]++;
       if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
+      if (details.manualFollowUp) {
+        rememberRetry(number, true);
+        details.reason += '; stale label needs manual follow-up';
+      } else if (details.pendingLabel && result === 'skipped' && !details.pendingLabelResolved) {
+        details.deferRetry = true;
+        details.reason += '; pending stale-label recheck queued';
+      }
       recordDetermination(number, determinationLabel(result, mode),
         result === 'marked' || result === 'closed' ? '' : details.reason);
-      if (!details.deferRetry) removeRetry(number);
+      if (!details.deferRetry && !details.manualFollowUp) removeRetry(number);
       log(`#${number}: ${result}${retry ? ' (retry)' : ''}`);
     } catch (error) {
       if (error.actionLimit || (error.quota || error.deadline) && !started) {
@@ -719,7 +742,7 @@ export async function run(client, now = Date.now(), {
             seen.add(issue.number);
             counts.candidates++;
             counts.skipped++;
-            recordDetermination(issue.number, 'Skipped', 'Manual follow-up required for an unresolved warning');
+            recordDetermination(issue.number, 'Skipped', 'Manual follow-up required for an unresolved action');
           }
         } else await inspect(issue);
         if (canAdvance) advanceCursor(checkpoint, issue);
