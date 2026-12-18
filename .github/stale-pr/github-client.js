@@ -75,71 +75,80 @@ export function createClient(token, repository, fetchImpl = fetch, {
 
   // Only definite throttle responses are retried; ambiguous writes are returned to the caller.
   async function request(path, { method = 'GET', body, root = false, beforeRetry = async () => {} } = {}) {
-    for (let attempt = 0; ; attempt++) {
-      checkDeadline();
-      if (method !== 'GET') {
-        await wait(Math.max(0, lastWrite + 1000 - now()));
+    let writeMayHaveSucceeded = false;
+    try {
+      for (let attempt = 0; ; attempt++) {
         checkDeadline();
-        lastWrite = now();
-      }
-      if (!root) {
-        ensureBudget(1);
-        observedRemaining = Math.max(0, observedRemaining - 1);
-      }
-      let response;
-      try {
-        response = await fetchImpl(`${root ? api : base}${path}`, {
-          method,
-          headers: {
-            accept: 'application/vnd.github+json',
-            authorization: `Bearer ${token}`,
-            'content-type': 'application/json',
-            'user-agent': 'winget-stale-pr-policy',
-            'x-github-api-version': '2022-11-28',
-          },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
-      } catch (error) {
-        // A lost response does not establish whether GitHub applied the write.
-        if (method !== 'GET') error.ambiguousWrite = true;
-        throw error;
-      }
-      const header = response.headers?.get('x-ratelimit-remaining');
-      const resource = response.headers?.get('x-ratelimit-resource');
-      const reset = response.headers?.get('x-ratelimit-reset');
-      if (!root && (!resource || resource === 'core') && header !== null && header !== undefined && /^\d+$/.test(header)) {
-        if (reset && /^\d+$/.test(reset)) updateCoreWindow(Number(reset));
-        observedRemaining = Math.min(observedRemaining, Number(header));
-      }
-      if (response.ok) {
-        if (response.status === 204) return null;
+        if (method !== 'GET') {
+          await wait(Math.max(0, lastWrite + 1000 - now()));
+          checkDeadline();
+          lastWrite = now();
+        }
+        if (!root) {
+          ensureBudget(1);
+          observedRemaining = Math.max(0, observedRemaining - 1);
+        }
+        let response;
         try {
-          return await response.json();
+          if (method !== 'GET') writeMayHaveSucceeded = true;
+          response = await fetchImpl(`${root ? api : base}${path}`, {
+            method,
+            headers: {
+              accept: 'application/vnd.github+json',
+              authorization: `Bearer ${token}`,
+              'content-type': 'application/json',
+              'user-agent': 'winget-stale-pr-policy',
+              'x-github-api-version': '2022-11-28',
+            },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          });
         } catch (error) {
+          // A lost response does not establish whether GitHub applied the write.
           if (method !== 'GET') error.ambiguousWrite = true;
           throw error;
         }
+        const rejected = [400, 401, 403, 404, 405, 410, 415, 422, 429].includes(response.status);
+        if (!response.ok && rejected) writeMayHaveSucceeded = false;
+        const header = response.headers?.get('x-ratelimit-remaining');
+        const resource = response.headers?.get('x-ratelimit-resource');
+        const reset = response.headers?.get('x-ratelimit-reset');
+        if (!root && (!resource || resource === 'core') && header !== null && header !== undefined && /^\d+$/.test(header)) {
+          if (reset && /^\d+$/.test(reset)) updateCoreWindow(Number(reset));
+          observedRemaining = Math.min(observedRemaining, Number(header));
+        }
+        if (response.ok) {
+          if (response.status === 204) return null;
+          try {
+            return await response.json();
+          } catch (error) {
+            if (method !== 'GET') error.ambiguousWrite = true;
+            throw error;
+          }
+        }
+        const details = await response.json().catch(() => ({}));
+        const retry = retryDelay(response, details.message ?? '', attempt, now());
+        const error = new Error(`GitHub API ${method} ${path.split('?')[0]} failed: ${response.status}`);
+        error.status = response.status;
+        error.rateLimited = retry !== null;
+        error.ambiguousWrite = method !== 'GET' && !rejected;
+        if (!retry || retry.delay === null || attempt >= MAX_RETRIES) throw error;
+        const retryAt = now() + retry.delay;
+        if (retryAt >= deadline) {
+          error.message += `; retry after ${new Date(retryAt).toISOString()} exceeds workflow deadline`;
+          throw error;
+        }
+        log(`Rate limited; retrying ${method} ${path.split('?')[0]} after ${new Date(retryAt).toISOString()}`);
+        await wait(retry.delay);
+        if (retry.primary) {
+          observedRemaining = Infinity;
+          if (!root) await rateLimit();
+        }
+        // Recheck state after backoff, even when the rejected write was safe to retry.
+        if (method !== 'GET') await beforeRetry();
       }
-      const details = await response.json().catch(() => ({}));
-      const retry = retryDelay(response, details.message ?? '', attempt, now());
-      const error = new Error(`GitHub API ${method} ${path.split('?')[0]} failed: ${response.status}`);
-      error.status = response.status;
-      error.rateLimited = retry !== null;
-      error.ambiguousWrite = method !== 'GET' && response.status >= 500;
-      if (!retry || retry.delay === null || attempt >= MAX_RETRIES) throw error;
-      const retryAt = now() + retry.delay;
-      if (retryAt >= deadline) {
-        error.message += `; retry after ${new Date(retryAt).toISOString()} exceeds workflow deadline`;
-        throw error;
-      }
-      log(`Rate limited; retrying ${method} ${path.split('?')[0]} after ${new Date(retryAt).toISOString()}`);
-      await wait(retry.delay);
-      if (retry.primary) {
-        observedRemaining = Infinity;
-        if (!root) await rateLimit();
-      }
-      // Recheck state after backoff, even when the rejected write was safe to retry.
-      if (method !== 'GET') await beforeRetry();
+    } catch (error) {
+      if (method !== 'GET' && !writeMayHaveSucceeded) error.writeNotApplied = true;
+      throw error;
     }
   }
 

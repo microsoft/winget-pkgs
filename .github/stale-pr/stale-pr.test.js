@@ -328,7 +328,7 @@ test('pending label repair removes the label for a human review comment', async 
 test('a trusted warning clears pending label without duplication despite timestamp lag', async () => {
   const issue = makeIssue({
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
-    updated_at: '2026-12-11T00:00:01Z',
+    updated_at: '2026-12-11T00:01:31Z',
   });
   const client = fakeClient(issue, [labeled, comment(41898282, '2026-12-11T00:00:00Z')]);
   client.rateLimit = async () => 5000;
@@ -337,7 +337,7 @@ test('a trusted warning clears pending label without duplication despite timesta
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   checkpoint.retry.push({ number: 123, manual: false, pendingLabel: true, pendingReview: true });
   const counts = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
-  assert.equal(counts.skipped, 1);
+  assert.equal(counts.blocked, 1);
   assert.deepEqual(checkpoint.retry, []);
   assert.equal(client.calls.some(call => call.method !== 'GET'), false);
 });
@@ -500,10 +500,11 @@ test('non-response timeline events do not count as meaningful activity', async (
   assert.equal(await processPullRequest(client, 123, now, 'mark'), 'pending');
   assert.equal(client.calls.some(call => call.method === 'DELETE'), false);
 
-  const updated = { ...issue, updated_at: '2026-12-16T00:00:02Z' };
+  const updated = { ...issue, updated_at: '2026-12-16T00:01:31Z' };
   const unexplained = fakeClient(updated, [labeled, comment(41898282, warningTime), ...excludedEvents]);
   const details = {};
-  assert.equal(await processPullRequest(unexplained, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(await processPullRequest(unexplained, 123, now, 'mark', () => {}, details), 'pending');
+  assert.match(details.reason, /Unattributed update blocks closure/);
   assert.equal(details.deferReview, undefined);
   assert.equal(unexplained.calls.some(call => call.method !== 'GET'), false);
 });
@@ -516,9 +517,10 @@ test('unattributed activity defers warning and closure without removing the labe
   for (const events of [[labeled], [labeled, comment()]]) {
     const client = fakeClient(issue, events);
     const details = {};
-    assert.equal(await processPullRequest(client, 123, now, 'close', () => {}, details), 'skipped');
+    assert.equal(await processPullRequest(client, 123, now, 'close', () => {}, details),
+      events.length === 1 ? 'skipped' : 'blocked');
     assert.equal(details.deferRetry, undefined);
-    assert.match(details.reason, /deferred for review/);
+    assert.match(details.reason, /deferred for review|automatic closure blocked/);
     assert.equal(client.calls.some(call => call.method !== 'GET'), false);
   }
 });
@@ -539,13 +541,14 @@ test('timestamp-only unattributed updates do not stay queued and still block clo
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   const logs = [];
   const first = await run(client, now, { mode: 'mark', checkpoint, log: message => logs.push(message) });
-  assert.equal(first.skipped, 1);
+  assert.equal(first.blocked, 1);
   assert.deepEqual(checkpoint.retry, []);
-  assert.match(logs.at(-1), /Unattributed update; deferred for review/);
+  assert.match(logs.at(-1), /Already marked,Closure blocked,1/);
+  assert.match(logs.at(-1), /Unattributed update; automatic closure blocked/);
   assert.equal(client.calls.some(call => call.method !== 'GET'), false);
 
   const unchanged = await run(client, now, { mode: 'close', checkpoint, log: () => {} });
-  assert.equal(unchanged.skipped, 1);
+  assert.equal(unchanged.blocked, 1);
   assert.deepEqual(checkpoint.retry, []);
   assert.equal(client.calls.some(call => call.method !== 'GET'), false);
 
@@ -553,6 +556,59 @@ test('timestamp-only unattributed updates do not stay queued and still block clo
   const second = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
   assert.equal(second.removed, 1);
   assert.deepEqual(checkpoint.retry, []);
+});
+
+test('a young warning with a timestamp-only gap is pending, then blocks closure', async () => {
+  const warning = '2026-12-16T00:00:00Z';
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-16T00:01:31Z',
+  });
+  const client = fakeClient(issue, [labeled, comment(41898282, warning)]);
+  client.rateLimit = async () => 5000;
+  const pages = client.pages;
+  client.pages = async path => path.startsWith('/issues?') ? [issue] : pages(path);
+  const checkpoint = newCheckpoint('owner/repo', 'close');
+  const logs = [];
+  const pending = await run(client, now, { mode: 'close', checkpoint, log: message => logs.push(message) });
+  assert.equal(pending.pending, 1);
+  assert.match(logs.at(-1), /Already marked,Pending,1/);
+  assert.match(logs.at(-1), /Warning is less than 3 days old; Unattributed update blocks closure/);
+  assert.deepEqual(checkpoint.retry, []);
+  const blocked = await run(client, Date.parse('2026-12-20T00:00:00Z'),
+    { mode: 'close', checkpoint, log: () => {} });
+  assert.equal(blocked.blocked, 1);
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+});
+
+test('bot events explain updates within 90 seconds, but not explicit activity', async () => {
+  const warning = '2026-12-16T00:00:00Z';
+  const botWarning = comment(41898282, warning);
+  const timedIssue = timestamp => makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')], updated_at: timestamp,
+  });
+  const within = timedIssue('2026-12-16T00:01:30Z');
+  const beyond = timedIssue('2026-12-16T00:01:31Z');
+  assert.equal(activityState([labeled, botWarning], [], within).activity, null);
+  assert.equal(activityState([labeled, botWarning], [], beyond).activity, 'Unattributed update after stale label');
+  const human = { event: 'reviewed', user: { type: 'User' }, submitted_at: '2026-12-16T00:00:30Z' };
+  const unknown = { event: 'renamed', actor: null, created_at: '2026-12-16T00:00:30Z' };
+  assert.equal(activityState([labeled, botWarning, human], [], within).activity,
+    'Meaningful activity after stale label');
+  assert.equal(activityState([labeled, botWarning, unknown], [], within).activity,
+    'Unattributed update after stale label');
+  const botLabel = { ...labeled, actor: { type: 'Bot' } };
+  assert.equal(activityState([botLabel], [], timedIssue('2026-12-10T00:01:30Z')).activity, null);
+  assert.equal(activityState([{ ...labeled, actor: { type: 'User' } }], [],
+    timedIssue('2026-12-10T00:01:30Z')).activity, 'Unattributed update after stale label');
+
+  const current = timedIssue('2026-12-16T00:00:59Z');
+  const client = fakeClient(current, [labeled, botWarning,
+    { event: 'mentioned', actor: { type: 'User' }, created_at: '2026-12-16T00:00:02Z' },
+    { event: 'subscribed', actor: { type: 'User' }, created_at: '2026-12-16T00:00:02Z' }]);
+  assert.equal(await processPullRequest(client, 123, now, 'close', () => {}), 'pending');
+  assert.equal(await processPullRequest(client, 123, Date.parse('2026-12-20T00:00:00Z'), 'close', () => {}), 'closed');
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['PATCH']);
 });
 
 test('does not remove a label if human activity becomes unattributed during recheck', async () => {
