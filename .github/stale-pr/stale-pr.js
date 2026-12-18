@@ -696,7 +696,7 @@ export async function run(client, now = Date.now(), {
         const time = Date.parse(issue.updated_at);
         if (!Number.isFinite(time) || time < lastTime) {
           // Never advance beyond an anomalous listing: replay is safer than omission.
-          if (canAdvance) log('Candidate ordering or timestamp anomaly; retaining the last safe checkpoint.');
+          if (canAdvance) log('Candidate ordering or timestamp anomaly; cursor advancement disabled for this pass.');
           canAdvance = false;
         }
         if (Number.isFinite(time)) lastTime = time;
@@ -737,7 +737,10 @@ export async function run(client, now = Date.now(), {
       complete = canAdvance;
       summaryCounts.searchComplete = true;
       // Reaching the end starts the next pass at the oldest result again.
-      if (canAdvance) checkpoint.cursor = null;
+      checkpoint.cursor = null;
+      if (!canAdvance) {
+        log('Candidate listing exhausted with unsafe ordering; resetting cursor so the next run restarts from the beginning.');
+      }
       while (actionCount < batchSize && await nextRetry()) {}
     }
     await persist();

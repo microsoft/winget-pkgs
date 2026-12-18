@@ -249,8 +249,9 @@ test('a failed removal is retained for retry without consuming the action cap', 
   assert.match(logs.at(-1), /actionable attempts: 0/);
 });
 
-test('out-of-order and invalid timestamps do not advance the checkpoint', async () => {
+test('out-of-order and invalid timestamps reset the cursor after exhausting candidates', async () => {
   const checkpoint = newCheckpoint('owner/repo', 'observe');
+  checkpoint.cursor = { updatedAt: '2026-12-07T00:00:00Z', numbers: [99] };
   const first = issue(1, { updated_at: '2026-12-09T00:00:00Z' });
   const backward = issue(2, { updated_at: '2026-12-08T00:00:00Z' });
   const invalid = issue(3, { updated_at: 'invalid' });
@@ -261,10 +262,15 @@ test('out-of-order and invalid timestamps do not advance the checkpoint', async 
     request: async path => items.find(item => item.number === Number(path.split('/').at(-1))),
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
   };
-  const logs = [];
-  await run(client, now, { checkpoint, log: message => logs.push(message) });
-  assert.deepEqual(checkpoint.cursor, { updatedAt: first.updated_at, numbers: [1] });
-  assert.match(logs.at(-1), /Pass: incomplete/);
+  const firstLogs = [];
+  const firstCounts = await run(client, now, { checkpoint, log: message => firstLogs.push(message) });
+  assert.equal(firstCounts.candidates, 3);
+  assert.equal(checkpoint.cursor, null);
+  assert.match(firstLogs.join('\n'), /resetting cursor so the next run restarts from the beginning/);
+  assert.match(firstLogs.at(-1), /Pass: incomplete/);
+
+  const secondCounts = await run(client, now, { checkpoint, log: silent });
+  assert.equal(secondCounts.candidates, 3);
 });
 
 test('manual follow-up prevents another mode from replaying an uncertain warning', async () => {
