@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.5
+PackageVersion: 0.34.6
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -44,20 +44,21 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Added
-  - SSOT run_bounded_with_stdin & Shared wsl_sh_script_command (hadron-lattice, hadron-forge, hadron-gluon, hadron-gatekeeper):
-    - Added hadron_lattice::sys::process::run_bounded_with_stdin (sharing process-group, priority, draining, and deadline enforcement with run_bounded, re-exported from hadron_lattice::sys and hadron_forge::exec) and replaced the 75-line hand-rolled try_wait() loop in crates/hadron-gluon/src/statusline.rs (chain_to_with_timeout).
-    - Removed crates/hadron-gluon/src/statusline.rs from InvariantLinter's is_backend_wait_exempt_path allowlist (crates/hadron-gatekeeper/src/invariant_linter.rs) so all statusline.rs subprocess waits are structurally guarded at the merge gate.
-    - Added SSOT hadron_lattice::wsl::wsl_sh_script_command (enforcing CREATE_NO_WINDOW on Windows and direct sh -c in linux_cwd on Unix), adopted it across crates/hadron-gluon/src/snapshot.rs and crates/hadron-gluon/src/worktree.rs, delegated hadron-forge/src/exec.rs::parse_wsl_unc_path to hadron_lattice::wsl::parse_wsl_unc_path, and applied CREATE_NO_WINDOW on wsl.exe in exec.rs and snapshot.rs::git_with_env.
+  - Polarity-Aware White Chat Input Caret & Bounded Child Reap (hadron-chamber, hadron-lattice, hadron-gatekeeper):
+    - Added SSOT theme::caret() (crates/hadron-chamber/src/theme.rs) returning pure white (#ffffff) across all 7 dark presets and high-contrast theme::text() on light themes (Daylight Paper and custom light presets), wired into ThemeColor::caret in Chamber::apply_theme_and_typography (crates/hadron-chamber/src/app/mod.rs).
+    - Added SSOT hadron_lattice::sys::process::reap_child_bounded (re-exported via hadron_lattice::sys) and adopted it in crates/hadron-chamber/src/launcher.rs to replace blocking child.wait() on exit with a 2s bounded try_wait() reap and warning log.
+    - Promoted detect_sandbox_platform_for_path( and detect_display_environment( into InvariantLinter's UI Render-Thread I/O Guard (has_ui_subprocess_call) and removed crates/hadron-chamber/src/launcher.rs from is_backend_wait_exempt_path (leaving pty.rs as the sole PTY exemption).
   Changed
-  - Modularized hadron-gluon/src/cli/ (hadron-gluon):
-    - Split the 3,725-line crates/hadron-gluon/src/cli.rs monolith into cohesive submodules crates/hadron-gluon/src/cli/{mod,eval,audit_diff,rules,tests}.rs with zero behavioral change, preserving all pub (run, run_eval_cli, run_audit_diff_cli, run_rules_cli, run_hook_cli) and pub(crate) entrypoints.
-  - Pruned Superseded Canvas include_str! Source Guards (hadron-chamber):
-    - Removed redundant had_canvas_mouse_down include_str! assertions in crates/hadron-chamber/src/app/render/{features_graph,nucleus_graph}.rs now structurally enforced by InvariantLinter::lint_diff, while retaining overlay/toolbar stop_propagation() and double-click reset tests.
+  - Modularized invariant_linter/ & app/render/stats/ (hadron-gatekeeper, hadron-chamber):
+    - Split the 4,815-line crates/hadron-gatekeeper/src/invariant_linter.rs monolith into crates/hadron-gatekeeper/src/invariant_linter/{mod,paths,scanners,guards,tests}.rs, preserving public APIs and eliminating its remaining production .expect().
+    - Split the 4,501-line crates/hadron-chamber/src/app/render/stats.rs monolith into crates/hadron-chamber/src/app/render/stats/{mod,eval,tests}.rs and updated include_str! source-guard tests in widgets.rs and nucleus_graph.rs.
+  - Dependency & Security Freshness Upgrades (deps, hadron-gluon, hadron-forge, hadron-forge-mcp, hadron-chamber):
+    - Refreshed compatible Cargo.lock packages (cc 1.15.0, kurbo 0.13.2, zbus 6.7.0, zbus_macros 6.7.0) and upgraded base64 (0.22 -> 0.23), sha2 (0.10 -> 0.11 via SSOT SemanticCas::finalize_hex / hash_bytes), notify (8 -> 9), and rusqlite (0.31 -> 0.44 with bundled libsqlite3-sys 0.41.0) across hadron-gluon, hadron-forge, and hadron-chamber.
   Fixed
-  - Duplicate Spec Task ID Rejection & Workspace Production .unwrap()/.expect() Panic Elimination (hadron-forge, hadron-lattice, hadron-gluon, hadron-gatekeeper, hadron-chamber):
-    - Fixed validate_task_dag (crates/hadron-forge/src/spec_compiler.rs) to explicitly reject duplicate task IDs (Duplicate task ID: Task N) instead of misclassifying them as cycles, and eliminated all .unwrap() calls across spec_compiler.rs and TaskGraph::compute_waves (crates/hadron-lattice/src/task_graph.rs).
-    - Replaced avoidable production .expect() calls across crates/hadron-gluon/src/{engine.rs,engine/run.rs,adapter/acp/session.rs,rpc_server/dispatcher.rs} and crates/hadron-gatekeeper/src/liveness.rs, plus the final 2 non-test .expect() calls in hadron-chamber (headless_runner.rs::cargo_install_argv with compile-time length assertion + split_last guard, and app/settings/providers.rs::unique_seat_id with a checked u64 loop), leaving 0 production .expect( calls across crates/hadron-chamber/src/.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.5
+  - Off-Thread Settings > Environment Probes & Equalized KPI Tile Heights (hadron-chamber, hadron-lattice):
+    - Moved detect_display_environment and detect_sandbox_platform_for_path off the GPUI render thread (app/settings/providers.rs) into background WorkspaceScan::gather (app/reload.rs), cached sys::is_wsl() with OnceLock, and cached definitive false outcomes per distro in hadron_lattice::wsl::is_wsl_bwrap_available (while still retrying transient timeouts).
+    - Equalized Swarm Eval and Stats KPI tile and per-quark row heights across narrow and wide inspector widths (app/render/stats/).
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.6
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
