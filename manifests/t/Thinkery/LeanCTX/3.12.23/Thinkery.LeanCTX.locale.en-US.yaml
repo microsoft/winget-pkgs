@@ -1,0 +1,72 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.23
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Added
+  - Project glossary for semantic search. [search] glossary = "<path relative to the project root>" (or LEAN_CTX_GLOSSARY, which wins; set
+    and empty turns it off) names a glossary file in the project, for example
+    brains/glossar.md. Its synonym lines (Urlaub = Ferien, Freitage, list
+    entries, table rows, Synonyme: … under a heading) expand
+    ctx_search action=semantic queries in bm25, dense and hybrid mode,
+    together with a vault glossary under the same order and 8-term cap. The
+    file is read through the admitted project reader and must stay inside the
+    project root; a missing, refused or out-of-root file expands nothing.
+  Changed
+  - Markdown files are indexed by section. The search index cuts .md,
+    .markdown and .mdx files at their headings (outside code fences), like
+    vault pages; a section longer than 40 lines or 4 KiB is split at a line end.
+    Prose files (txt, rst, org, adoc, tex and Markdown) no longer run
+    the code-symbol detection, so a line starting with class , def or
+    function no longer makes that block the file's only chunk. Existing
+    indexes are rebuilt once after the update.
+  Performance
+  - Many agents on one machine no longer queue on the agent registry. Every
+    tool call of every agent rewrote the whole shared registry.json under its
+    file lock, once or twice, on the async runtime. A process now persists an
+    agent's heartbeat at most once per coalescing window (an eighth of the
+    worker lease, at most 15 s, so the 120 s lease is renewed long before it
+    runs out), presence heartbeat and worker renewal in one write, off the
+    async runtime. A registry change that changes nothing (a read without
+    unread messages, a heartbeat within the window) no longer rewrites the
+    file. ctx_agent register, list, info and sync sweep stale
+    presences at most once per 30 s per process; the first call of a process
+    and the background reaper always sweep.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.22...v3.12.23
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.23
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
