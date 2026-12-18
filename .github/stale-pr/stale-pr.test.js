@@ -232,7 +232,7 @@ test('defers warning and cleanup when activity arrives after labeling', async ()
   assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/labels']);
 });
 
-test('defers warning without removing a new label on an unattributed update', async () => {
+test('posts the warning after a new label despite an unattributed update', async () => {
   const client = fakeClient(makeIssue());
   const request = client.request;
   let marked = false;
@@ -245,9 +245,166 @@ test('defers warning without removing a new label on an unattributed update', as
     return result;
   };
   const details = {};
-  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
-  assert.equal(details.deferRetry, true);
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'marked');
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path),
+    ['/issues/123/labels', '/issues/123/comments']);
+});
+
+test('repairs a delayed label event once despite a timestamp-only unattributed update', async () => {
+  const listing = makeIssue();
+  const client = fakeClient(listing);
+  const request = client.request;
+  const pages = client.pages;
+  let marked = false;
+  let warned = false;
+  let hideLabel = true;
+  client.rateLimit = async () => 5000;
+  client.request = async (path, options = {}) => {
+    const result = await request(path, options);
+    if (path.endsWith('/labels') && options.method === 'POST') marked = true;
+    if (path.endsWith('/comments') && options.method === 'POST') warned = true;
+    if (marked && (!options.method || options.method === 'GET') && !warned) {
+      return { ...result, updated_at: '2026-12-10T00:00:01Z' };
+    }
+    return result;
+  };
+  client.pages = async path => path.startsWith('/issues?') ? [listing] :
+    path.startsWith('/pulls/') ? [] : hideLabel ? [] : pages(path);
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+
+  const first = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.equal(first.skipped, 1);
+  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false, pendingLabel: true }]);
   assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/labels']);
+
+  hideLabel = false;
+  const second = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.equal(second.warned, 1);
+  assert.deepEqual(checkpoint.retry, []);
+  await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path),
+    ['/issues/123/labels', '/issues/123/comments']);
+});
+
+test('pending label repair removes the label for explicit human activity without warning', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:00Z',
+  });
+  const activity = [
+    { event: 'commented', actor: { type: 'User' }, created_at: issue.updated_at },
+    { event: 'reviewed', user: { type: 'User' }, submitted_at: issue.updated_at },
+    { event: 'head_ref_force_pushed', actor: { type: 'User' }, created_at: issue.updated_at },
+    { event: 'labeled', actor: { type: 'User' }, label: label('Other'), created_at: issue.updated_at },
+  ];
+  for (const event of activity) {
+    const client = fakeClient(issue, [labeled, event]);
+    client.rateLimit = async () => 5000;
+    const pages = client.pages;
+    client.pages = async path => path.startsWith('/issues?') ? [issue] : pages(path);
+    const checkpoint = newCheckpoint('owner/repo', 'mark');
+    checkpoint.retry.push({ number: 123, manual: false, pendingLabel: true, pendingReview: true });
+    const counts = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+    assert.equal(counts.removed, 1, event.event);
+    assert.deepEqual(checkpoint.retry, []);
+    assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['DELETE']);
+  }
+});
+
+test('pending label repair removes the label for a human review comment', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:00Z',
+  });
+  const client = fakeClient(issue, [labeled]);
+  const pages = client.pages;
+  client.pages = async path => path.startsWith('/pulls/') ?
+    [{ user: { type: 'User' }, created_at: issue.updated_at }] : pages(path);
+  const details = { pendingLabel: true };
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'removed');
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['DELETE']);
+});
+
+test('a trusted warning clears pending label without duplication despite timestamp lag', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:01Z',
+  });
+  const client = fakeClient(issue, [labeled, comment(41898282, '2026-12-11T00:00:00Z')]);
+  client.rateLimit = async () => 5000;
+  const pages = client.pages;
+  client.pages = async path => path.startsWith('/issues?') ? [issue] : pages(path);
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 123, manual: false, pendingLabel: true, pendingReview: true });
+  const counts = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.equal(counts.skipped, 1);
+  assert.deepEqual(checkpoint.retry, []);
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+});
+
+test('a trusted warning clears pending label even when separate attribution evidence remains', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled, comment(), { event: 'renamed', actor: null, created_at: old }]);
+  client.rateLimit = async () => 5000;
+  const pages = client.pages;
+  client.pages = async path => path.startsWith('/issues?') ? [issue] : pages(path);
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 123, manual: false, pendingLabel: true });
+  await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false, pendingReview: true }]);
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+});
+
+test('a warning with an invalid or pre-label timestamp does not clear pending-label recovery', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  for (const warningTime of ['invalid', '2026-12-09T00:00:00Z']) {
+    const client = fakeClient(issue, [labeled, comment(41898282, warningTime)]);
+    client.rateLimit = async () => 5000;
+    const pages = client.pages;
+    client.pages = async path => path.startsWith('/issues?') ? [issue] : pages(path);
+    const checkpoint = newCheckpoint('owner/repo', 'mark');
+    checkpoint.retry.push({ number: 123, manual: false, pendingLabel: true });
+    await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+    assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false, pendingLabel: true }]);
+    assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+  }
+});
+
+test('pending warning repair fails closed on unknown or edited activity and label-cycle changes', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:00Z',
+  });
+  const edited = { event: 'commented', actor: { type: 'User' }, created_at: '2026-12-01T00:00:00Z',
+    updated_at: issue.updated_at };
+  for (const events of [[labeled, { event: 'renamed', actor: null, created_at: issue.updated_at }],
+    [edited, labeled]]) {
+    const client = fakeClient(issue, events);
+    const details = { pendingLabel: true };
+    assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
+    assert.equal(details.deferReview, true);
+    assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+  }
+  const client = fakeClient(issue);
+  let reads = 0;
+  client.pages = async path => path.startsWith('/pulls/') ? [] :
+    ++reads === 1 ? [labeled] : [{ ...labeled, id: 43 }];
+  const details = { pendingLabel: true };
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+});
+
+test('pending warning repair does not duplicate a warning appearing during its recheck', async () => {
+  const issue = makeIssue({
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    updated_at: '2026-12-11T00:00:00Z',
+  });
+  const client = fakeClient(issue);
+  let reads = 0;
+  client.pages = async path => path.startsWith('/pulls/') ? [] :
+    ++reads === 1 ? [labeled] : [labeled, comment(41898282, issue.updated_at)];
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, { pendingLabel: true }), 'skipped');
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
 });
 
 test('retains a deferred PR for later cleanup when activity appears after labeling', async () => {
@@ -347,7 +504,7 @@ test('non-response timeline events do not count as meaningful activity', async (
   const unexplained = fakeClient(updated, [labeled, comment(41898282, warningTime), ...excludedEvents]);
   const details = {};
   assert.equal(await processPullRequest(unexplained, 123, now, 'mark', () => {}, details), 'skipped');
-  assert.equal(details.deferReview, true);
+  assert.equal(details.deferReview, undefined);
   assert.equal(unexplained.calls.some(call => call.method !== 'GET'), false);
 });
 
@@ -360,13 +517,13 @@ test('unattributed activity defers warning and closure without removing the labe
     const client = fakeClient(issue, events);
     const details = {};
     assert.equal(await processPullRequest(client, 123, now, 'close', () => {}, details), 'skipped');
-    assert.equal(details.deferRetry, true);
+    assert.equal(details.deferRetry, undefined);
     assert.match(details.reason, /deferred for review/);
     assert.equal(client.calls.some(call => call.method !== 'GET'), false);
   }
 });
 
-test('unattributed updates stay queued until meaningful human activity is observed', async () => {
+test('timestamp-only unattributed updates do not stay queued and still block closure', async () => {
   const issue = makeIssue({
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
     updated_at: '2026-12-11T00:00:00Z',
@@ -383,8 +540,13 @@ test('unattributed updates stay queued until meaningful human activity is observ
   const logs = [];
   const first = await run(client, now, { mode: 'mark', checkpoint, log: message => logs.push(message) });
   assert.equal(first.skipped, 1);
-  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false, pendingReview: true }]);
+  assert.deepEqual(checkpoint.retry, []);
   assert.match(logs.at(-1), /Unattributed update; deferred for review/);
+  assert.equal(client.calls.some(call => call.method !== 'GET'), false);
+
+  const unchanged = await run(client, now, { mode: 'close', checkpoint, log: () => {} });
+  assert.equal(unchanged.skipped, 1);
+  assert.deepEqual(checkpoint.retry, []);
   assert.equal(client.calls.some(call => call.method !== 'GET'), false);
 
   human = true;

@@ -63,7 +63,10 @@ the script can skip or fail the PR instead of following an action path.
   warning. This order lets a later run find and repair a missing warning.
 - If the warning recheck detects activity or another change after a new label,
   the script leaves the label in place and queues the PR for a later check.
-  That check can remove the label or post the missing warning.
+  That check can remove the label or post the missing warning. For a known
+  pending label, a timestamp-only unattributed update does not block warning
+  repair if the current label cycle and scope are unchanged and there is no
+  explicit human activity or uncertain event evidence.
 - For a PR that already has the stale label, the script checks the current
   label cycle. A cycle starts when the label is added and ends when it is
   removed. A warning from an earlier cycle does not count.
@@ -81,10 +84,13 @@ subscriptions, cross-references, deployments, and organization moderation.
 
 If it finds human activity, it does not warn or close the PR. It reports that
 the stale label should be removed, and removes it in `mark` or `close` mode.
-For a later update it cannot reliably attribute, it keeps the label and defers
-warning and closure for review. The PR remains queued for a later recheck.
-If it cannot establish a valid label cycle or activity time, it skips the PR
-rather than assuming it is safe to warn or close.
+For a later update it cannot reliably attribute, it keeps the label and blocks
+closure. It also blocks a missing warning except when repairing a known pending
+label as described above. Explicit uncertain event evidence is queued for
+review; a timestamp mismatch alone is reported and reconsidered in later
+scans instead of being continuously retried. A mismatch is not proof that the
+workflow caused the update. If it cannot establish a valid label cycle or
+activity time, it skips the PR rather than assuming it is safe to warn or close.
 
 If there is no such activity, a PR can close only after its trusted warning is
 at least three days old. The script rechecks the PR and label cycle before a
@@ -130,6 +136,12 @@ candidates, so one group does not always take the next action slot. If a
 warning or label removal has an uncertain result, the script may require manual
 follow-up instead of repeating the write. It also requires manual follow-up if
 a PR with a pending new label leaves the workflow's scope while still labeled.
+A pending-label flag is cleared when a trusted warning is found in the current
+cycle; unresolved attribution evidence can remain queued separately.
+Before posting a warning, the checkpoint records the current label event ID.
+If the run stops during that write, the next run checks for a trusted warning
+in the same cycle. If it cannot confirm one, it requests manual follow-up rather
+than risking a duplicate comment.
 
 Checkpoints do not make the scan a snapshot. PRs can move between pages while
 the scan runs. An interrupted or failed artifact upload can also cause later
