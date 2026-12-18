@@ -83,7 +83,7 @@ async function readTimeline(client, path) {
 }
 
 // Post a missing warning only if the inspected state is still current.
-// Reconcile an ambiguous response against trusted timeline evidence without blindly reposting.
+// Reconcile an ambiguous response against trusted timeline evidence without blindly posting again.
 async function postWarning(client, path, issue) {
   // Recheck the label cycle and issue snapshot immediately before posting or retrying.
   async function check() {

@@ -279,7 +279,7 @@ test('rate limit checks account for requests and lower response headers even if 
   assert.equal(await client.rateLimit(), 79);
 });
 
-test('quota ceiling prevents processing an underfunded batch and a rate limit response stops immediately', async () => {
+test('quota ceiling prevents processing a batch without enough quota and a rate limit response stops immediately', async () => {
   const issues = Array.from({ length: 4 }, (_, index) => makeIssue({ number: index + 1 }));
   let processed = 0;
   const client = {
