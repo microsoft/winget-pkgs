@@ -6,9 +6,9 @@ that remain inactive. It also removes a stale label when it finds later activity
 
 The workflow is defined in
 [`stale-pull-requests.yml`](../workflows/stale-pull-requests.yml). It runs every
-hour at minute 17 in **observe** mode. A maintainer can also start it manually
-and select a mode. The workflow runs only on `master` in
-`microsoft/winget-pkgs`.
+hour at minute 17 in **mark** mode. A maintainer can also start it manually;
+the default mode is **mark**, with options to select another mode. The workflow
+runs only on `master` in `microsoft/winget-pkgs`.
 
 ## Modes
 
@@ -95,7 +95,7 @@ write and before retrying a rate-limited write.
 ## Batch size and progress
 
 `WORKFLOW_BATCH_SIZE` limits actionable PR attempts, not the number of PRs
-inspected. The workflow sets it to `20`. An unset value means no action limit;
+inspected. The workflow sets it to `50`. An unset value means no action limit;
 otherwise it must be a positive integer.
 
 - Marking, warning, and permitted closures count toward the limit, including
@@ -153,7 +153,7 @@ uses observation mode and does not change PRs:
 ```powershell
 $env:GH_TOKEN = gh auth token
 $env:GH_REPOSITORY = 'microsoft/winget-pkgs'
-$env:WORKFLOW_BATCH_SIZE = '20'
+$env:WORKFLOW_BATCH_SIZE = '50'
 node .github\stale-pr\stale-pr.js observe
 ```
 
