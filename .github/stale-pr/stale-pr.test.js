@@ -135,8 +135,36 @@ test('closes only after the current warning and inactivity have both aged three 
 test('rechecks changes before marking or closing', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = fakeClient(issue, [labeled, comment()], { ...issue, updated_at: '2026-12-16T23:59:59Z' });
-  assert.equal(await processPullRequest(client, 123, now), 'skipped');
+  const details = {};
+  assert.equal(await processPullRequest(client, 123, now, 'observe', () => {}, details), 'skipped');
+  assert.equal(details.reason, 'PR changed during inspection');
   assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);
+});
+
+test('reports specific exclusion and stale-label reasons', async () => {
+  const cases = [
+    [makeIssue({ state: 'closed' }), [], 'PR is not open'],
+    [makeIssue({ pull_request: undefined }), [], 'No longer a pull request'],
+    [makeIssue({ labels: [] }), [], 'Needs-Author-Feedback label missing'],
+    [makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] }), [],
+      'Stale-label event not found in timeline'],
+  ];
+  for (const [issue, events, reason] of cases) {
+    const details = {};
+    assert.equal(await processPullRequest(fakeClient(issue, events), 123, now, 'observe', () => {}, details), 'skipped');
+    assert.equal(details.reason, reason);
+  }
+});
+
+test('reports both warning age and recent update when closure is pending', async () => {
+  const issue = makeIssue({
+    updated_at: '2026-12-16T00:00:00Z',
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+  });
+  const details = {};
+  const client = fakeClient(issue, [labeled, comment(41898282, '2026-12-16T00:00:00Z')]);
+  assert.equal(await processPullRequest(client, 123, now, 'observe', () => {}, details), 'pending');
+  assert.equal(details.reason, 'Warning is less than 3 days old; Updated less than 3 days ago');
 });
 
 test('collects paginated candidates before applying changes', async () => {
@@ -231,17 +259,21 @@ test('batch limit counts actionable PRs rather than skipped candidates', async (
   assert.equal(counts.marked, 2);
   assert.match(logs.at(-1), /Candidates,Unprocessed,1/);
   assert.match(logs.at(-1), /actionable attempts: 2/);
+  assert.ok(logs.at(-1).includes('| [#103](https://github.com/owner/repo/pull/103) | Unprocessed | Action limit reached |'));
 });
 
 test('recent unlabeled PRs are skipped without individual reads', async () => {
   const issue = makeIssue({ number: 1, updated_at: '2026-12-16T00:00:00Z' });
+  const logs = [];
   const client = {
     rateLimit: async () => 100,
     pages: async () => [issue],
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
     request: async () => { throw new Error('Unexpected read'); },
   };
-  const counts = await run(client, now, { log: () => {} });
+  const counts = await run(client, now, { log: message => logs.push(message) });
   assert.equal(counts.skipped, 1);
+  assert.ok(logs.at(-1).includes('| [#1](https://github.com/owner/repo/pull/1) | Skipped | Updated less than 5 days ago |'));
 });
 
 test('summary separates outcomes and conserves candidates in observation mode', async t => {
@@ -260,7 +292,7 @@ test('summary separates outcomes and conserves candidates in observation mode', 
     },
     request: async path => {
       const number = Number(path.split('/').at(-1));
-      if (number === 6) throw new Error('Unable to inspect PR');
+      if (number === 6) throw new Error('Unable to inspect PR | <failure>\nretry needed');
       return makeIssue({
         number,
         updated_at: number === 1 ? '2026-12-16T00:00:00Z' : number === 8 ? 'invalid' : old,
@@ -277,6 +309,19 @@ test('summary separates outcomes and conserves candidates in observation mode', 
     'Already marked,Would warn,1', 'Already marked,Would close,1',
   ]) assert.ok(summary.includes(edge), edge);
   assert.doesNotMatch(summary, /Run-level errors:/);
+  assert.ok(summary.indexOf('<details>') > summary.indexOf('```mermaid'));
+  for (const row of [
+    '| [#1](https://github.com/owner/repo/pull/1) | Skipped | Updated less than 5 days ago |',
+    '| [#2](https://github.com/owner/repo/pull/2) | Would mark |  |',
+    '| [#3](https://github.com/owner/repo/pull/3) | Pending | Warning is less than 3 days old |',
+    '| [#4](https://github.com/owner/repo/pull/4) | Would warn | No trusted warning in the current stale-label cycle |',
+    '| [#5](https://github.com/owner/repo/pull/5) | Would close |  |',
+    '| [#6](https://github.com/owner/repo/pull/6) | Failed | Unable to inspect PR &#124; &lt;failure&gt; retry needed |',
+    '| [#7](https://github.com/owner/repo/pull/7) | Skipped | Blocking-Issue label present |',
+    '| [#8](https://github.com/owner/repo/pull/8) | Skipped | Invalid or missing update timestamp |',
+  ]) assert.ok(summary.includes(row), row);
+  assert.doesNotMatch(summary, /<failure>/);
+  assert.match(summary, /<\/details>/);
 });
 
 test('summary shows actual marking and mode-specific closure outcomes', async () => {
@@ -297,6 +342,8 @@ test('summary shows actual marking and mode-specific closure outcomes', async ()
     const summary = logs.at(-1);
     assert.match(summary, /Stale,Did mark,1/);
     assert.ok(summary.includes(`Already marked,${mode === 'close' ? 'Did close' : 'Would close'},1`));
+    assert.ok(summary.includes('| [#1](https://github.com/owner/repo/pull/1) | Marked |  |'));
+    assert.ok(summary.includes(`| [#2](https://github.com/owner/repo/pull/2) | ${mode === 'close' ? 'Closed' : 'Would close'} |  |`));
   }
 });
 
@@ -517,7 +564,9 @@ test('does not post a second warning when one appears during the recheck', async
   const client = fakeClient(issue, [labeled]);
   let reads = 0;
   client.pages = async () => ++reads === 1 ? [labeled] : [labeled, comment()];
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'skipped');
+  const details = {};
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(details.reason, 'PR changed or warning already exists');
   assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);
 });
 
@@ -637,7 +686,9 @@ test('activity arriving during the final recheck prevents the close', async () =
     }
     return request(path, options);
   };
-  assert.equal(await processPullRequest(client, 123, now, 'close'), 'skipped');
+  const details = {};
+  assert.equal(await processPullRequest(client, 123, now, 'close', () => {}, details), 'skipped');
+  assert.equal(details.reason, 'PR changed or is no longer eligible for closure');
   assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);
 });
 

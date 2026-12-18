@@ -65,8 +65,10 @@ test('actual quota consumption permits many inexpensive observations', async () 
 
 test('marking reserves the normal label and warning path before writing', async () => {
   const insufficient = quotaClient(21, [issue(1)]);
-  await assert.rejects(run(insufficient.client, now, { mode: 'mark', log: silent }), /quota for mark and warning/);
+  const logs = [];
+  await assert.rejects(run(insufficient.client, now, { mode: 'mark', log: message => logs.push(message) }), /quota for mark and warning/);
   assert.deepEqual(insufficient.writes, []);
+  assert.match(logs.at(-1), /\| \[#1\]\(https:\/\/github\.com\/owner\/repo\/pull\/1\) \| Unprocessed \| Insufficient core API quota for mark and warning/);
   const sufficient = quotaClient(22, [issue(1)]);
   const counts = await run(sufficient.client, now, { mode: 'mark', log: silent });
   assert.equal(counts.marked, 1);
@@ -211,13 +213,18 @@ test('out-of-order and invalid timestamps do not advance the checkpoint', async 
 test('manual follow-up prevents another mode from replaying an uncertain warning', async () => {
   const checkpoint = newCheckpoint('owner/repo', 'close');
   checkpoint.manual.push(1);
+  const logs = [];
   const client = {
     rateLimit: async () => 5000,
     pages: async () => [issue(1)],
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
     request: async () => assert.fail('Manual follow-up must not be replayed'),
   };
-  const counts = await run(client, now, { mode: 'close', checkpoint, log: silent });
-  assert.equal(counts.candidates, 0);
+  const counts = await run(client, now, { mode: 'close', checkpoint, log: message => logs.push(message) });
+  assert.equal(counts.candidates, 1);
+  assert.equal(counts.skipped, 1);
+  assert.match(logs.at(-1), /Candidates,Skipped,1/);
+  assert.ok(logs.at(-1).includes('| [#1](https://github.com/owner/repo/pull/1) | Skipped | Manual follow-up required for an unresolved warning |'));
 });
 
 test('budget tracking ignores unrelated rate-limit resources and refreshes after reset', async () => {
