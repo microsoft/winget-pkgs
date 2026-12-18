@@ -45,17 +45,47 @@ export function createClient(token, repository, fetchImpl = fetch, {
   let lastWrite = 0;
   // Response headers can disagree with /rate_limit; retain the lowest observed budget.
   let observedRemaining = Infinity;
+  let observedReset = null;
+  let budgetMargin = 0;
+
+  function ensureBudget(requests, purpose = 'request') {
+    // Keep the shutdown allowance outside every request's usable budget.
+    if (observedRemaining < requests + budgetMargin) {
+      const error = new Error(`Insufficient core API quota for ${purpose}: ${observedRemaining} remaining, ${requests + budgetMargin} required`);
+      error.quota = true;
+      throw error;
+    }
+  }
+
+  function checkDeadline() {
+    if (now() >= deadline) {
+      const error = new Error('Workflow deadline reached');
+      error.deadline = true;
+      throw error;
+    }
+  }
+
+  function updateCoreWindow(reset) {
+    if (!Number.isSafeInteger(reset)) return;
+    if (observedReset !== null && reset > observedReset && now() >= observedReset * 1000) {
+      observedRemaining = Infinity;
+    }
+    observedReset = reset;
+  }
 
   // Only definite throttle responses are retried; ambiguous writes are returned to the caller.
   async function request(path, { method = 'GET', body, root = false, beforeRetry = async () => {} } = {}) {
     for (let attempt = 0; ; attempt++) {
-      if (now() >= deadline) throw new Error('Workflow deadline reached');
+      checkDeadline();
       if (method !== 'GET') {
         await wait(Math.max(0, lastWrite + 1000 - now()));
-        if (now() >= deadline) throw new Error('Workflow deadline reached');
+        checkDeadline();
         lastWrite = now();
       }
-      if (!root) observedRemaining = Math.max(0, observedRemaining - 1);
+      if (!root) {
+        ensureBudget(1);
+        observedRemaining = Math.max(0, observedRemaining - 1);
+      }
       let response;
       try {
         response = await fetchImpl(`${root ? api : base}${path}`, {
@@ -75,7 +105,10 @@ export function createClient(token, repository, fetchImpl = fetch, {
         throw error;
       }
       const header = response.headers?.get('x-ratelimit-remaining');
-      if (!root && header !== null && header !== undefined && /^\d+$/.test(header)) {
+      const resource = response.headers?.get('x-ratelimit-resource');
+      const reset = response.headers?.get('x-ratelimit-reset');
+      if (!root && (!resource || resource === 'core') && header !== null && header !== undefined && /^\d+$/.test(header)) {
+        if (reset && /^\d+$/.test(reset)) updateCoreWindow(Number(reset));
         observedRemaining = Math.min(observedRemaining, Number(header));
       }
       if (response.ok) {
@@ -101,7 +134,10 @@ export function createClient(token, repository, fetchImpl = fetch, {
       }
       log(`Rate limited; retrying ${method} ${path.split('?')[0]} after ${new Date(retryAt).toISOString()}`);
       await wait(retry.delay);
-      if (retry.primary) observedRemaining = Infinity;
+      if (retry.primary) {
+        observedRemaining = Infinity;
+        if (!root) await rateLimit();
+      }
       // Recheck state after backoff, even when the rejected write was safe to retry.
       if (method !== 'GET') await beforeRetry();
     }
@@ -121,12 +157,29 @@ export function createClient(token, repository, fetchImpl = fetch, {
     throw new Error('Pagination limit exceeded');
   }
 
+  async function* pageIterator(path, { maxPages = 1000, perPage = 100 } = {}) {
+    for (let page = 1; page <= maxPages; page++) {
+      const separator = path.includes('?') ? '&' : '?';
+      const items = await request(`${path}${separator}per_page=${perPage}&page=${page}`);
+      if (!Array.isArray(items)) throw new Error('Expected paginated array');
+      yield items;
+      if (items.length < perPage) return;
+    }
+    throw new Error('Pagination limit exceeded');
+  }
+
   async function rateLimit() {
     const result = await request('/rate_limit', { root: true });
     const remaining = result.resources?.core?.remaining;
     if (!Number.isSafeInteger(remaining) || remaining < 0) throw new Error('Invalid core rate limit');
+    updateCoreWindow(result.resources.core.reset);
     observedRemaining = Math.min(observedRemaining, remaining);
     return observedRemaining;
   }
-  return { request, pages, rateLimit, pullUrl: number => `https://github.com/${repository}/pull/${number}` };
+  return {
+    request, pages, pageIterator, rateLimit, ensureBudget,
+    setBudgetMargin: value => { budgetMargin = value; },
+    remaining: () => observedRemaining,
+    pullUrl: number => `https://github.com/${repository}/pull/${number}`,
+  };
 }
