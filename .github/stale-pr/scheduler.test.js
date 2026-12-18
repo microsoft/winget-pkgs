@@ -159,7 +159,7 @@ test('write outcomes distinguish confirmed rejections from ambiguous failures', 
   }
 });
 
-test('an interrupted warning write is reconciled or sent to manual follow-up, never reposted', async t => {
+test('an interrupted warning write is reconciled or sent to manual follow-up, never posted twice', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'stale-warning-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const checkpointPath = join(directory, 'checkpoint.json');
