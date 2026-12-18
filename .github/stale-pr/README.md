@@ -59,6 +59,9 @@ the script can skip or fail the PR instead of following an action path.
   time to check the five-day threshold.
 - When marking is enabled, it adds `No-Recent-Activity` before posting a
   warning. This order lets a later run find and repair a missing warning.
+- If the warning recheck detects activity or another change after a new label,
+  the script leaves the label in place and queues the PR for a later check.
+  That check can remove the label or post the missing warning.
 - For a PR that already has the stale label, the script checks the current
   label cycle. A cycle starts when the label is added and ends when it is
   removed. A warning from an earlier cycle does not count.
@@ -112,14 +115,16 @@ artifacts with that name. When a pass reaches the end, the next pass starts
 from the beginning.
 
 The checkpoint includes the mode. When the mode changes, scan progress and
-the retry queue reset, but manual-follow-up entries remain. Missing or invalid
-checkpoint data also starts a new pass. Download, permission, and other
-unexpected errors are reported rather than treated as a missing checkpoint.
+the retry queue reset, but manual-follow-up entries remain. Any unresolved
+new label is also retained for manual follow-up. Missing or invalid checkpoint
+data starts a new pass. Download, permission, and other unexpected errors are
+reported rather than treated as a missing checkpoint.
 
 Failed PRs can be retried on later runs. Retries take turns with new
 candidates, so one group does not always take the next action slot. If a
 warning or label removal has an uncertain result, the script may require manual
-follow-up instead of repeating the write.
+follow-up instead of repeating the write. It also requires manual follow-up if
+a PR with a pending new label leaves the workflow's scope while still labeled.
 
 Checkpoints do not make the scan a snapshot. PRs can move between pages while
 the scan runs. An interrupted or failed artifact upload can also cause later

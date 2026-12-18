@@ -82,7 +82,7 @@ test('a quota drop after labeling retains the PR for recovery', async t => {
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /quota/);
   assert.deepEqual(writes, ['/issues/1/labels']);
-  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false }]);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false, pendingLabel: true }]);
 });
 
 test('a deadline after labeling stops and retains the PR for recovery', async t => {
@@ -91,7 +91,7 @@ test('a deadline after labeling stops and retains the PR for recovery', async t 
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /deadline/);
   assert.deepEqual(writes, ['/issues/1/labels']);
-  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false }]);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false, pendingLabel: true }]);
 });
 
 test('an unresolved warning is retained for manual follow-up across modes', async t => {
@@ -99,8 +99,96 @@ test('an unresolved warning is retained for manual follow-up across modes', asyn
   const { client } = quotaClient(100, [issue(1)], { ambiguousComment: true });
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /pull request\(s\) failed/);
-  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true }]);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true, pendingLabel: true }]);
   assert.deepEqual(checkpoint.manual, [1]);
+});
+
+test('out-of-scope pending labels remain visible for manual follow-up', async t => {
+  const stale = label('No-Recent-Activity');
+  const cases = [
+    ['feedback removed', issue(1, { labels: [stale] })],
+    ['blocking label added', issue(1, { labels: [label('Needs-Author-Feedback'), stale, label('Blocking-Issue')] })],
+    ['PR closed', issue(1, { state: 'closed', labels: [label('Needs-Author-Feedback'), stale] })],
+  ];
+  for (const [name, current] of cases) {
+    await t.test(name, async () => {
+      const checkpoint = newCheckpoint('owner/repo', 'mark');
+      checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
+      const client = {
+        rateLimit: async () => 5000,
+        pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+        pages: async () => [],
+        request: async () => current,
+      };
+      const logs = [];
+      await run(client, now, { mode: 'mark', checkpoint, log: message => logs.push(message) });
+      assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true, pendingLabel: true }]);
+      assert.deepEqual(checkpoint.manual, [1]);
+      assert.match(logs.at(-1), /stale label needs manual follow-up/);
+      await run(client, now, { mode: 'mark', checkpoint, log: silent });
+      assert.deepEqual(checkpoint.manual, [1]);
+    });
+  }
+});
+
+test('pending label is rechecked even when the candidate listing appears recent and unlabeled', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
+  const listing = issue(1, { updated_at: '2026-12-16T00:00:00Z' });
+  const current = issue(1, { labels: [label('No-Recent-Activity')] });
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async () => [listing],
+    request: async () => current,
+  };
+  await run(client, now, { mode: 'mark', checkpoint, log: silent });
+  assert.deepEqual(checkpoint.manual, [1]);
+});
+
+test('out-of-scope retry clears when the stale label was already removed', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async () => [],
+    request: async () => issue(1, { labels: [] }),
+  };
+  await run(client, now, { mode: 'mark', checkpoint, log: silent });
+  assert.deepEqual(checkpoint.retry, []);
+  assert.deepEqual(checkpoint.manual, []);
+});
+
+test('scope changes during a pending-label recheck retain manual follow-up', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
+  const labels = [label('Needs-Author-Feedback'), label('No-Recent-Activity')];
+  let reads = 0;
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async path => path.startsWith('/issues?') || path.startsWith('/pulls/') ? [] : [event],
+    request: async () => issue(1, { labels: ++reads === 1 ? labels : [...labels, label('Blocking-Issue')] }),
+  };
+  await run(client, now, { mode: 'mark', checkpoint, log: silent });
+  assert.deepEqual(checkpoint.manual, [1]);
+});
+
+test('incomplete evidence retains a pending stale label for another recheck', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
+  const current = issue(1, { labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async () => [],
+    request: async () => current,
+  };
+  const logs = [];
+  await run(client, now, { mode: 'mark', checkpoint, log: message => logs.push(message) });
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false, pendingLabel: true }]);
+  assert.match(logs.at(-1), /pending stale-label recheck queued/);
 });
 
 test('equal timestamps resume across pages without relying on issue-number ordering', async () => {
@@ -347,7 +435,7 @@ test('manual follow-up prevents another mode from replaying an uncertain warning
   assert.equal(counts.candidates, 1);
   assert.equal(counts.skipped, 1);
   assert.match(logs.at(-1), /Candidates,Skipped,1/);
-  assert.ok(logs.at(-1).includes('| [#1](https://github.com/owner/repo/pull/1) | Skipped | Manual follow-up required for an unresolved warning |'));
+  assert.ok(logs.at(-1).includes('| [#1](https://github.com/owner/repo/pull/1) | Skipped | Manual follow-up required for an unresolved action |'));
 });
 
 test('budget tracking ignores unrelated rate-limit resources and refreshes after reset', async () => {
@@ -399,6 +487,7 @@ test('checkpoint validation resets progress on mode changes and checks provenanc
   const source = { runId: 10, attempt: 2, sha: 'a'.repeat(40) };
   const state = newCheckpoint('owner/repo', 'mark', source);
   state.retry.push({ number: 123, manual: false });
+  state.retry.push({ number: 124, manual: false, pendingLabel: true });
   state.manual.push(456);
   state.cursor = { updatedAt: old, numbers: [123] };
   state.turn = 'retry';
@@ -407,7 +496,7 @@ test('checkpoint validation resets progress on mode changes and checks provenanc
   assert.equal(validateCheckpoint(state, 'owner/repo', 'observe', source), false);
   assert.equal(validateCheckpoint(state, 'owner/repo', 'mark', { ...source, attempt: 1 }), false);
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', source, silent), {
-    ...newCheckpoint('owner/repo', 'observe'), manual: [456],
+    ...newCheckpoint('owner/repo', 'observe'), manual: [456, 124],
   });
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', { ...source, attempt: 1 }, silent),
     newCheckpoint('owner/repo', 'observe'));
