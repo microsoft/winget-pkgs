@@ -1,6 +1,6 @@
 id: labelAdded.installationMetadataUpdate
 name: GitOps.PullRequestIssueManagement
-description: Handlers when "Validation-InstallationMetadata-Update" label is added
+description: Clear stale validation-operation results when "Validation-InstallationMetadata-Update" is added
 owner:
 resource: repository
 disabled: false
@@ -10,7 +10,8 @@ configuration:
     eventResponderTasks:
       - description: >-
           When the "Validation-InstallationMetadata-Update" label is added to an open pull request
-          * Remove the stale "Azure-Pipeline-Passed" label
+          * Clear stale results from the superseded validation operation
+          * Preserve moderator decisions, manual validation, and unrelated routing or security state
         if:
           - payloadType: Pull_Request
           - isOpen
@@ -19,6 +20,103 @@ configuration:
         then:
           - removeLabel:
               label: Azure-Pipeline-Passed
+          - removeLabel:
+              label: Validation-Completed
+          - removeLabel:
+              label: Validation-Executable-Error
+          - removeLabel:
+              label: Validation-No-Executables
+          - removeLabel:
+              label: Policy-Test-1.1.A
+          - removeLabel:
+              label: Policy-Test-1.1.B
+          - removeLabel:
+              label: Policy-Test-1.2
+          - removeLabel:
+              label: Policy-Test-1.5
+          - removeLabel:
+              label: Policy-Test-1.8
+          - removeLabel:
+              label: Policy-Test-2.10
+          - removeLabel:
+              label: Policy-Test-2.2.A
+          - removeLabel:
+              label: Policy-Test-2.2.B
+          - removeLabel:
+              label: Policy-Test-2.3
+          - removeLabel:
+              label: Policy-Test-2.4
+          - removeLabel:
+              label: Policy-Test-2.5
+          - removeLabel:
+              label: Policy-Test-2.6
+          - removeLabel:
+              label: Policy-Test-2.7
+          - removeLabel:
+              label: Policy-Test-2.8
+          - removeLabel:
+              label: Policy-Test-2.9
+          # Temporary: wingetbot cannot currently create one atomic operation containing multiple
+          # installation metadata mappings plus waivers. Revise this policy when
+          # https://github.com/microsoft/winget-pkgs/issues/510867 is implemented.
+          - removeLabel:
+              label: Waived-Internal-Error-NoArchitectures
+          - removeLabel:
+              label: Waived-Internal-Error-NoSupportedArchitectures
+          - removeLabel:
+              label: Waived-Policy-Test-1.1.A
+          - removeLabel:
+              label: Waived-Policy-Test-1.1.B
+          - removeLabel:
+              label: Waived-Policy-Test-1.2
+          - removeLabel:
+              label: Waived-Policy-Test-1.5
+          - removeLabel:
+              label: Waived-Policy-Test-1.8
+          - removeLabel:
+              label: Waived-Policy-Test-2.10
+          - removeLabel:
+              label: Waived-Policy-Test-2.2.A
+          - removeLabel:
+              label: Waived-Policy-Test-2.2.B
+          - removeLabel:
+              label: Waived-Policy-Test-2.3
+          - removeLabel:
+              label: Waived-Policy-Test-2.4
+          - removeLabel:
+              label: Waived-Policy-Test-2.5
+          - removeLabel:
+              label: Waived-Policy-Test-2.6
+          - removeLabel:
+              label: Waived-Policy-Test-2.7
+          - removeLabel:
+              label: Waived-Policy-Test-2.8
+          - removeLabel:
+              label: Waived-Policy-Test-2.9
+          - removeLabel:
+              label: Waived-Validation-Defender-Error
+          - removeLabel:
+              label: Waived-Validation-Domain
+          - removeLabel:
+              label: Waived-Validation-Executable-Error
+          - removeLabel:
+              label: Waived-Validation-Installation-Error
+          - removeLabel:
+              label: Waived-Validation-No-Executables
+          - removeLabel:
+              label: Waived-Validation-Unapproved-URL
+          - removeLabel:
+              label: Waived-Validation-Unattended-Failed
+          - removeLabel:
+              label: Waived-Validation-Shell-Execute
+          - removeLabel:
+              label: Waived-Validation-Forbidden-URL-Error
+          - removeLabel:
+              label: Waived-Validation-Agreement-Domain
+          - removeLabel:
+              label: Waived-Manifest-NetworkAddressInSwitch
+          - removeLabel:
+              label: Waived-Validate-Domain-Installer
         # The policy service should trigger even when the label was added by the policy service
         triggerOnOwnActions: true
 onFailure:
