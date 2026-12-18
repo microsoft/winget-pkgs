@@ -30,29 +30,20 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复 NAT1-NAT4 P2P 打洞回归、CLI/Linux Lite 官方校验与无桌面端崩溃、按本机平台隔离跨系统修饰键映射设置项避免混淆、批量修复多端关键缺陷（Wayland/预登录/剪贴板/OTA/MuMu/强制更新误判与断连自动锁屏）等 8 项更新
+  修复 macOS 全屏锁定模式下长按左右键移动被取消长按的问题、修复退出远控后被控端仍显示被控及状态文案误导的问题、修复文件传输切页丢失、目录重置、缺进度百分比与多选/重连/队列问题等 10 项更新
   📋 中文更新说明
-  - [修复 · net] 修复 NAT1→NAT4 场景下 prflx 到包后 UDP Socket 重复暂存/竞态抢占导致无法建立 P2P 的回归，并支持分流 VPN 下的多 STUN Cone 共识识别
-  - [修复 · cli] 修复 kuku CLI 设备 ID 路径分裂（统一至 device-id.txt）及无桌面 Linux 委托绑定未同步 session_pop.key 的问题，并在 /v1/mesh/relay/session 附带实时 X-KuKu-Session-Bind 校验
-  - [构建 · linux] 修复 GitHub Actions release.yml 中 build-linux-lite Docker 构建遗漏 KUKU_RELEASE_TAG_SEED 导致 Linux x64/ARM64 Lite 官方构建标签缺失的问题
-  - [修复 · linux] 为 Linux GUI 入口增加无 DISPLAY/WAYLAND_DISPLAY 环境变量前置拦截与清晰指引，避免无图形环境直接启动报 GTK 初始化 Panic
-  - [修复 · remote-input] 在「设置 → 通用 → 远控快捷键与手势」按本机系统自动仅展示对应方向的跨系统修饰键映射（Windows/Linux 仅展示 Windows/Linux → Mac 物理修饰键映射，macOS 仅展示 Mac → Windows/Linux 修饰键映射），并在远控顶栏与外设面板仅于跨系统会话时展示对应映射切换开关，消除双配置项重叠观感。
-  - [修复 · remote] 修复强杀移动端等异常断连后不触发被控端自动锁屏的问题，新增会话级 SetLockOnDisconnect 指令同步断连锁屏策略（#36）
-  - [修复 · linux] 修复 GNOME Wayland 剪贴板轮询导致任务栏图标闪烁（#40）、剪贴板 RPC 阻塞远控循环导致卡顿（#41）及复制本地文件后切换窗口被旧文本覆盖回退（#45）的问题
-  - [修复 · linux] 修复 Ubuntu 切换分辨率后 PipeWire 卡死（#51）、启用 DRM 捕获仍弹 Wayland 授权窗（#37）、prelogin 预登录 trusted_controllers.json 同步拼写与 Polkit 弹窗（#52）及 Wayland 防窥屏静默假成功问题（#48）
-  - [修复 · ota] 修复 Linux Split-OTA 回退误将 ui-bundle-*.tar.gz/core 补丁传给原生安装器（#47），以及最新官方版/目标被控端过期触发无限强更循环的问题（#53/#55）
-  - [修复 · android] 修复 MuMu 等安卓模拟器被控端因 MediaCodec 高阶低延迟参数及 RGBA 回退状态门控失效导致视频加载卡死的问题（#54）
-  - [修复 · ui] 修复 Linux AMD+NVIDIA 设置关于页卡顿白屏（#43）及 1024x600 窄屏隐藏桌面预登录与扫码登录入口的问题（#50）
-  - [优化 · linux] Linux Wayland 会话在 kuku-remote-lite 被控端默认优先一键引导 xdg-desktop-portal（PipeWire + RemoteDesktop + ConnectToEIS + RestoreToken，零 root / 免加 input 组），并在权限横幅内直接提供可选隔离 systemd Root DRM/KMS 守护服务（SO_PEERCRED 本地 IPC）一键安装按钮，移除 sudo usermod -aG input 指引
-  - [修复 · android] 顺带修复 kuku-remote-backend Android JNI try_show_session_safety_notice_jni 中 JValue::Object(&j_level) 类型转换编译错误
-  - [修复 · auth] 移除客户端「账号与安全管理 → 修改登录密码」当前密码输入框的强制必填校验，并更新占位提示，配合云端支持 OAuth 无密码账号直接在客户端首次设置密码
-  - [优化 · ui] 在设备详情卡「网络地址」中汇总展示 LAN / Overlay(Tailscale) / WAN 多网卡地址，支持逐条脱敏与一键复制（#46）
-  - [优化 · input] 新增可选「严格透传（Ctrl / Shift / CapsLock）」开关（默认关闭），开启后将裸 Ctrl / Shift / CapsLock 拦截并严格透传至远端，同时抑制本地双击 Ctrl 与 CapsLock 状态回写（#44）
-  - [优化 · clipboard] 维持「文件剪贴板同步」默认关闭，并在检测到本机文件剪贴板未开启同步时展示不打扰的一键引导开启横幅（#45）
-  - [优化 · linux] 新增 linux_close_portal_on_idle 开关（默认开启），空闲无控制会话时自动关闭 Wayland Portal 会话以减少与其它工具并发冲突（#38）
-  - [修复 · auth] 修复桌面端（Tauri / Lite）及 Windows / Linux 锁屏前置服务在长期在线运行下未主动续期 access_token 与租约、且在信令返回 unauthorized 时直接清空有效 refresh_token 的问题；新增提前 36 小时后台静默续期、并发刷新去重与弱网/TLS 抖动容错，确保活跃设备不再无故掉登录。
-  - [优化 · client] 1. KuKu Remote 与 KuKuVM 提交工单页新增显式「接收工单回复邮件通知」开关（默认关闭，不发邮件打扰，处理进度均在「历史反馈」同步），云端严格门禁仅在用户主动勾选开启时发送客服回复邮件；2. 修复 Windows 11 开机登录前（Winlogon 桌面）输入密码进入桌面时因 GUI 过早要求预登录后台退让及退出时清理信号注册导致 3–5 秒短暂断连的问题，延迟交接至 WebView2 就绪且保活切换，同时平滑主控重连节拍；3. 为自建中继后台待命、信令与宣告循环接入对 401/403/429 响应严格大于 60 秒限流窗口的 65 秒退避保护，防止单台密钥不一致的后台设备持续触发节点 429 限流锁死“测速验签”。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.015
+  - [修复 · input] 修复 macOS 主控在全屏鼠标锁定模式下，原生相对位移监听未实时同步 Cocoa 按键掩码导致与异步 IPC 竞态覆盖按键、以及 WebKit 拖拽手势触发 pointercancel 与多键组合（左+右键）移动事件丢失按住状态的问题。
+  - [修复 · connection] 将「退出远控界面后保持后台连接」默认值调整为关闭（含旧配置自动迁移；仅在存在进行中的文件传输、终端或端口映射时保留连接），退出远控后即干净断开被控端连接；同时将后台保活未订阅画面的会话状态明确显示为「后台保活连接（未观看屏幕）」，避免被控端误显示为正在实时观看屏幕。
+  - [修复 · transfer] 重构文件传输队列为全局持久化存储并接入实时字节进度与百分比展示，修复切换 Tab 后传输记录与当前目录丢失及断线重连后远端目录被重置为默认目录的问题；补全文件选择器多选（multiple）、表头全选与逐项容错机制解决批量选择漏传，并修复阶段内 Staging 覆盖与远控复制粘贴传输在网络重连后停滞及无法传输中追加文件的问题。
+  - [修复 · linux] 修复 Linux 预登录服务以 O_RDONLY 打开 /dev/dri/card* 未调用 DRM_IOCTL_DROP_MASTER 导致抢占显示控制权并卡死在开机画面、同步白名单遗漏 cloud_authority_pubkey.txt/session_pop.key 及 curl 升级未重启 kuku-remote.service 的问题（#52）
+  - [修复 · ui] 修复 Linux 桌面被控端在 Wayland 门户空闲关闭或锁屏未捕获时被降级为 (0,0) 无头终端、以及打开或关闭终端后无法直接切回远程桌面的问题（#56）
+  - [修复 · stage-ui] 为桌面远控顶部工具栏新增 4 档响应式宽度预设，在 1240px 等中等及窄宽度下自动切换简洁传输标签并渐进折叠次要遥测项（悬停/点击保留完整信息），同时加固标签页徽章裁剪防止文字重叠。
+  - [修复 · windows-input] 为 Windows 预登录/锁屏 SYSTEM 代理新增专用活动输入桌面（WinSta0\Winlogon）独占线程绑定与自愈重试、扩充 OpenInputDesktop 回退权限掩码，并在锁屏点击与键鼠操作时触发显示器/锁屏帷幕唤醒脉冲，同步放宽 UAC/锁屏输入桥超时阈值。
+  - [优化 · account-ui] 为左下角用户栏及账号设置中的“退出”操作新增二次确认弹窗，提示退出后将断开云端连接且无法继续通过云端被远控，防止误触；同步明确“仅允许同一网络的设备连接（仅局域网模式）”关闭云端信令注册后本机将在云端列表显示离线的说明。
+  - [修复 · input-hook] 修复 macOS 主控端开启系统快捷键拦截时 Option+Space（Alt+Space）未纳入吞并透传列表导致无法在远端唤起 uTools 等快捷启动器的问题。
+  - [修复 · touch-vmouse] 移除触摸模式虚拟鼠标滚轮区域长按进入十字盘的阻碍，改为按住滚轮直接上下或左右拖动即可顺畅滚动，同时保留轻触上下半区单格滚动能力。
+  - [优化 · shortcuts] 设置中心新增独立「快捷键」菜单页，整合专属远控快捷键自定义录制（支持一键切换/退出全屏、默认 Ctrl+Alt+F，以及隐藏/恢复顶栏、多屏切换、鼠标锁定、退出远控画面，支持组合键或 F1-F12 单键与冲突检测）、键盘映射/系统键拦截及老板键；同步修复 macOS 主控端开启系统快捷键拦截时 Option+Space（Alt+空格）无法透传到远端 uTools 等快捷启动器的问题。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.016
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/

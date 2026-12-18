@@ -23,32 +23,22 @@ Tags:
 - secure-desktop
 - streaming
 ReleaseNotes: |-
-  KuKu Remote v0.1.9.015 (2026-12-18)
-  Fix NAT1-NAT4 P2P regression, CLI/Linux Lite official attestation & headless Linux guard, Scope cross-OS modifier mapping settings and stage toggles by client/target OS, Fix critical cross-platform bugs (Wayland/prelogin/clipboard/OTA/MuMu/update loop & abrupt disconnect auto-lock) & 5 More Updates
+  KuKu Remote v0.1.9.016 (2026-12-19)
+  Fix macOS fullscreen locked pointer canceling held mouse buttons during drag, Fix lingering controlled banner after controller exits and idle guard status label, Fix file transfer persistence, directory preservation, progress percentage, multi-select, and reconnect queue recovery & 7 More Updates
   🐛 Bug Fixes
-  - net: Fix NAT1→NAT4 P2P regression caused by mid-wave wan_psock re-stashing/competing extra probe theft after prflx arrival, and recognize Cone consensus under split-tunnel VPN STUN responses
-  - cli: Unify kuku CLI device ID storage to device-id.txt, sync session_pop.key/device-id.txt on headless Linux agent delegation, and attach live X-KuKu-Session-Bind on /v1/mesh/relay/session
-  - linux: Guard Linux GUI startup when both DISPLAY and WAYLAND_DISPLAY are absent, printing an actionable CLI/agent hint instead of panicking inside GTK initialization
-  - remote-input: Scope Settings modifier mapping cards by local client OS (Windows/Linux shows only Windows/Linux → Mac mapping; macOS shows only Mac → Windows/Linux mapping), clarify the Mac-side card title, and show cross-OS modifier toggles in the stage bar and mobile control center only for cross-OS sessions.
-  - remote: Fix missing host auto-lock after abrupt disconnects (e.g. force-killing Android) via session-level SetLockOnDisconnect sync (#36)
-  - linux: Fix GNOME Wayland taskbar flashing on passive clipboard poll (#40), clipboard RPC stalls (#41), and local file clipboard overwrite rollback (#45)
-  - linux: Fix PipeWire freeze on Linux resolution switch (#51), redundant Wayland prompts under DRM (#37), prelogin trusted_controllers.json sync & Polkit prompt (#52), and Wayland blackout false-OK (#48)
-  - ota: Fix Linux Split-OTA fallback passing UI/core archives to native installer (#47) and prevent false forced-update loops on latest builds or outdated target hosts (#53/#55)
-  - android: Fix infinite video loading on Android emulator hosts such as MuMu via bare-minimal MediaCodec fallback, 0-frame watchdog & JNI RGBA gate sync (#54)
-  - ui: Fix Settings → About compositing lag/blanking on NVIDIA Linux hosts (#43) and keep desktop prelogin & QR login visible on 1024x600 viewports (#50)
-  - android: Fix JValue::Object(&j_level/&j_title/&j_body) deref coercion error in Android JNI bridge
-  - auth: Remove required constraint on current password input and clarify placeholder in Account & Security modal so passwordless OAuth users can set an initial password directly from the client
-  - auth: Fixed Desktop (Tauri / Lite) and Windows/Linux pre-login services failing to proactively renew access tokens/leases and clearing valid refresh tokens when signaling returned unauthorized; added 36h proactive background renewal, serialized single-use refresh deduplication, and transient network/TLS tolerance.
+  - input: Fixed macOS locked pointer mode dropping held left/right/chorded mouse buttons while moving due to native NSEvent relative delta monitor not tracking live Cocoa pressedMouseButtons and WKWebView drag pointercancel/chorded move suppression.
+  - connection: Changed 'Keep Connection After Exiting Remote View' default to off with automatic migration of legacy implicit configs (preserving connections only while active file transfers, terminals, or tunnels remain), and updated idle unsubscribed sessions to display 'Background keep-alive (not viewing screen)' instead of live screen viewing.
+  - transfer: Moved File Transfer state to a persistent store with live progress bars and percentages across tab switches, preserved local/remote directories across same-target reconnects, added multi-file picker & select-all support with isolated dir errors, fixed Windows staging overwrite on commit, and introduced a reconnect-resumable FIFO stage transfer queue supporting mid-transfer file additions.
+  - linux: Drop implicitly acquired DRM master immediately on /dev/dri/card* open (drm_capture/egl_detile), release card pool on yield/idle, sync DPoP/authority keys & merge trusted_controllers.json, and restart kuku-remote.service in install-linux.sh (#52)
+  - ui: Preserve LinuxDesktop video capability when Wayland Portal or pre-login DRM is available, prevent silent desktop-to-terminal hijack, and clean up sticky terminal state across disconnect/close flows (#56)
+  - stage-ui: Introduce a 4-tier responsive width layout for DesktopStageBar that switches to concise transport tags and progressively folds secondary telemetry at medium/narrow widths while preserving full details in tooltips/popovers, and add overflow guards to prevent tab display badges from overlapping.
+  - windows-input: Route Windows pre-login SYSTEM agent input through a dedicated OS thread freshly bound to the active input desktop (WinSta0\Winlogon) with progressive OpenInputDesktop fallback masks, display/lock-curtain wake pulses on pointer clicks and keystrokes, and UAC/lockscreen input worker retry & timeout hardening.
+  - input-hook: Swallow and forward Option+Space (Alt+Space) in macOS native system key capture so remote launchers like uTools trigger cleanly.
+  - touch-vmouse: Replace the press-in cross-pad delay on the touch virtual mouse wheel with immediate direct-drag vertical/horizontal scrolling while keeping quick single-notch taps intact.
   ✨ Improvements & Architecture
-  - linux: Implement privilege-isolated Wayland permissions in kuku-remote-lite & backend: unified 1-click xdg-desktop-portal Screen+Input grant (PipeWire + RemoteDesktop + ConnectToEIS + RestoreToken) as default alongside a direct 1-click install CTA for the optional isolated systemd Root DRM/KMS daemon (SO_PEERCRED IPC), removing usermod -aG input exposure guidance
-  - ui: Display deduplicated LAN / Overlay(Tailscale) / WAN network addresses with masking and one-click copy in device details (#46)
-  - input: Add optional Strict Passthrough (Ctrl / Shift / CapsLock) toggle (default off) to strictly forward bare Ctrl, Shift, and CapsLock to the remote host while preventing local double-Ctrl hotkeys and CapsLock lock-sync overwrites (#44)
-  - clipboard: Keep file clipboard sync off by default and show a non-intrusive one-click guided enablement prompt when local files are copied (#45)
-  - linux: Add linux_close_portal_on_idle setting (default on) to release Wayland Portal sessions while idle (#38)
-  - client: 1. Added an opt-in Email Notifications toggle (OFF by default to prevent inbox clutter; ticket progress always syncs in Feedback History) across KuKu Remote, KuKuVM, and kuku-proto, enforced server-side before dispatching reply emails; 2. Fixed the 3-5s prelogin-to-desktop handoff disconnect on Windows 11 by deferring loginwindow-agent yield until host takeover setup, removing competing krp_port=0 teardown registration, and smoothing controller transient-offline reconnect backoff; 3. Added 65s backoff on HTTP 401/403/429 across self-hosted relay standby, signal, and announce workers so stale-key background devices stop keeping kuku-relay's 60s brute-force limiter locked.
-  🔧 Build, Signing & Release Pipeline
-  - linux: Pass KUKU_RELEASE_TAG_SEED into the build-linux-lite Debian container in release.yml so Linux x64/ARM64 Lite builds embed official release provenance
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.015
+  - account-ui: Add a destructive confirmation dialog before signing out from the user menu or account settings to prevent accidental loss of remote access, and clarify in local-only mode settings that cloud signaling registration is disabled so the device appears offline in the cloud list.
+  - shortcuts: Added a dedicated Shortcuts settings page consolidating customizable exclusive remote hotkeys (one-click fullscreen toggle defaulting to Ctrl+Alt+F, top-bar lock, monitor cycle, mouse lock, and exit stage with live recording, F1-F12 support, and conflict checks), keyboard remapping/passthrough, and Boss Key; also fixed macOS Option+Space passthrough to remote launchers such as uTools when system shortcut capture is enabled.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.016
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://remote.kukuvm.com/docs/
