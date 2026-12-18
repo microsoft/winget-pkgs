@@ -59,6 +59,9 @@ the script can skip or fail the PR instead of following an action path.
   time to check the five-day threshold.
 - When marking is enabled, it adds `No-Recent-Activity` before posting a
   warning. This order lets a later run find and repair a missing warning.
+- If the warning recheck detects activity or another change after a new label,
+  the script leaves the label in place and queues the PR for a later check.
+  That check can remove the label or post the missing warning.
 - For a PR that already has the stale label, the script checks the current
   label cycle. A cycle starts when the label is added and ends when it is
   removed. A warning from an earlier cycle does not count.

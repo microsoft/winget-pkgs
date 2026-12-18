@@ -288,7 +288,7 @@ function determinationReason(action, snapshot, now) {
   return '';
 }
 
-async function markPullRequest({ client, path, number, now, mode, log }, current) {
+async function markPullRequest({ client, path, number, now, mode, log }, current, details) {
   const url = client.pullUrl(number);
   warningBody(current.user?.login);
   log(`${mode === 'observe' ? '[Dry Run] ' : ''}Marking stale PR - ${url}`);
@@ -314,12 +314,9 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
     const labeledIssue = await client.request(path);
     const result = await postWarning(client, path, labeledIssue);
     if (result !== 'warned') {
-      client.ensureBudget?.(2 * (TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 2) + 1, 'warning recovery');
-      const snapshot = await closureSnapshot(client, path);
-      if (validStaleIssue(snapshot.issue) && snapshot.state.activity && !snapshot.state.uncertain) {
-        return removeStaleLabel({ client, path, number, mode, log }, snapshot);
-      }
-      throw new Error('Warning not posted');
+      details.deferRetry = true;
+      details.reason = 'Label applied; warning deferred for a later recheck';
+      return 'skipped';
     }
   } catch (error) {
     error.message += `; label applied but warning may be missing for ${url}; manual follow-up required`;
@@ -436,7 +433,7 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
   if (action === 'remove' && mode !== 'observe') await details.beforeRemoval?.();
   let result;
   switch (action) {
-    case 'mark': result = await markPullRequest(context, snapshot.issue); break;
+    case 'mark': result = await markPullRequest(context, snapshot.issue, details); break;
     case 'warn': result = await warnPullRequest(context, snapshot); break;
     case 'close': result = await closePullRequest(context, snapshot); break;
     case 'remove': result = await removeStaleLabel(context, snapshot); break;
@@ -649,7 +646,7 @@ export async function run(client, now = Date.now(), {
       if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
       recordDetermination(number, determinationLabel(result, mode),
         result === 'marked' || result === 'closed' ? '' : details.reason);
-      removeRetry(number);
+      if (!details.deferRetry) removeRetry(number);
       log(`#${number}: ${result}${retry ? ' (retry)' : ''}`);
     } catch (error) {
       if (error.actionLimit || (error.quota || error.deadline) && !started) {

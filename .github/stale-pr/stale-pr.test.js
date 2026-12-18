@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { newCheckpoint } from './checkpoint.js';
 import { createClient } from './github-client.js';
 import { activityState, decideAction, markerState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
 
@@ -220,11 +221,54 @@ test('a throttled deletion rechecks the label cycle before retrying', async () =
   }
 });
 
-test('cleans up when activity arrives after labeling but before warning', async () => {
+test('defers warning and cleanup when activity arrives after labeling', async () => {
   const client = fakeClient(makeIssue());
   const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
   client.pages = async path => path.startsWith('/pulls/') ? [] : [labeled, human];
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'removed');
+  const details = {};
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(details.deferRetry, true);
+  assert.match(details.reason, /warning deferred/);
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/labels']);
+});
+
+test('defers warning without removing a new label on an unattributed update', async () => {
+  const client = fakeClient(makeIssue());
+  const request = client.request;
+  let marked = false;
+  client.request = async (path, options = {}) => {
+    const result = await request(path, options);
+    if (path.endsWith('/labels') && options.method === 'POST') marked = true;
+    if (marked && (!options.method || options.method === 'GET')) {
+      return { ...result, updated_at: '2026-12-10T00:00:01Z' };
+    }
+    return result;
+  };
+  const details = {};
+  assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
+  assert.equal(details.deferRetry, true);
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/labels']);
+});
+
+test('retains a deferred PR for later cleanup when activity appears after labeling', async () => {
+  const client = fakeClient(makeIssue());
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  client.rateLimit = async () => 5000;
+  client.pages = async path => path.startsWith('/issues?') ? [makeIssue()] :
+    path.startsWith('/pulls/') ? [] : [labeled, human];
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  const logs = [];
+  const first = await run(client, now, {
+    mode: 'mark', batchSize: 1, checkpoint, log: message => logs.push(message),
+  });
+  assert.equal(first.skipped, 1);
+  assert.deepEqual(checkpoint.retry, [{ number: 123, manual: false }]);
+  assert.match(logs.at(-1), /Label applied; warning deferred for a later recheck/);
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/labels']);
+
+  const second = await run(client, now, { mode: 'mark', checkpoint, log: () => {} });
+  assert.equal(second.removed, 1);
+  assert.deepEqual(checkpoint.retry, []);
   assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['POST', 'DELETE']);
 });
 
