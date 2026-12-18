@@ -141,7 +141,9 @@ async function inspectPullRequest(client, path, now) {
       hasLabel(issue, BLOCKING)) return null;
 
   if (!hasLabel(issue, STALE)) {
-    if (!eligible(issue, 5, now)) return null;
+    if (!eligible(issue, 5, now)) {
+      return Number.isFinite(Date.parse(issue.updated_at)) ? { notStale: true } : null;
+    }
     const current = await client.request(path);
     if (current.updated_at !== issue.updated_at || !eligible(current, 5, now) ||
         hasLabel(current, STALE)) return null;
@@ -156,7 +158,7 @@ async function inspectPullRequest(client, path, now) {
 
 // Decide without writing; the mutation helpers independently recheck before writes.
 export function decideAction(snapshot, now) {
-  if (!snapshot) return 'skipped';
+  if (!snapshot || snapshot.notStale) return 'skipped';
   const { issue, state } = snapshot;
   if (!state) return 'mark';
   if (!state.labelAdded) return 'skipped';
@@ -242,12 +244,14 @@ async function closePullRequest({ client, path, number, now, mode, log }, { issu
 }
 
 // Observe never writes; mark can label and warn; close also permits closure.
-export async function processPullRequest(client, number, now = Date.now(), mode = 'observe', log = console.log) {
+export async function processPullRequest(client, number, now = Date.now(), mode = 'observe', log = console.log, details = {}) {
   if (!Number.isSafeInteger(number) || number < 1) throw new Error('Invalid issue number');
   if (!['observe', 'mark', 'close'].includes(mode)) throw new Error('Invalid mode');
   const path = `/issues/${number}`;
   const context = { client, path, number, now, mode, log };
   const snapshot = await inspectPullRequest(client, path, now);
+  // Keep the existing skipped outcome while reporting confirmed recent activity separately.
+  if (snapshot?.notStale) details.notStale = true;
   switch (decideAction(snapshot, now)) {
     case 'mark': return markPullRequest(context, snapshot.issue);
     case 'warn': return warnPullRequest(context, snapshot.issue);
@@ -266,6 +270,41 @@ export function parseBatchSize(value) {
   return Number(value);
 }
 
+function formatSummary(mode, counts, { notStale, prErrors, searchComplete }) {
+  const marked = mode === 'observe' ? 'Would mark' : 'Did mark';
+  const warned = mode === 'observe' ? 'Would warn' : 'Did warn';
+  const closed = mode === 'close' ? 'Did close' : 'Would close';
+  const alreadyMarked = counts.warned + counts.pending + counts.closed;
+  const stale = counts.marked + alreadyMarked;
+  const edges = [
+    ['Candidates', 'Not stale', notStale],
+    ['Candidates', 'Stale', stale],
+    ['Candidates', 'Skipped', counts.skipped - notStale],
+    ['Candidates', 'Errors', prErrors],
+    ['Candidates', 'Unprocessed', counts.unprocessed],
+    ['Stale', marked, counts.marked],
+    ['Stale', 'Already marked', alreadyMarked],
+    ['Already marked', warned, counts.warned],
+    ['Already marked', 'Pending', counts.pending],
+    ['Already marked', closed, counts.closed],
+  ].filter(([, , count]) => count > 0);
+  const colors = {
+    Candidates: '#2563eb', 'Not stale': '#4b5563', Stale: '#7c3aed', Skipped: '#6b7280',
+    Errors: '#dc2626', Unprocessed: '#9ca3af', [marked]: '#86efac',
+    'Already marked': '#c4b5fd', [warned]: '#67e8f9', Pending: '#facc15', [closed]: '#fb923c',
+  };
+  const candidateCount = searchComplete ? counts.candidates : 'unknown (search incomplete)';
+  let summary = `## Stale pull request summary\n\nMode: ${mode}\n\nCandidates: ${candidateCount}\n\n`;
+  if (edges.length) {
+    const config = Object.entries(colors).map(([name, color]) => `      ${name}: "${color}"`).join('\n');
+    summary += `\`\`\`mermaid\n---\nconfig:\n  sankey:\n    showValues: true\n    linkColor: target\n` +
+      `    nodeColors:\n${config}\n---\nsankey-beta\n${edges.map(edge => edge.join(',')).join('\n')}\n\`\`\`\n\n`;
+  }
+  if (counts.errors > prErrors) summary += `Run-level errors: ${counts.errors - prErrors}\n\n`;
+  if (counts.unprocessed) summary += 'Processing stopped before all candidates were processed.\n\n';
+  return summary;
+}
+
 // Select the oldest feedback-labeled PRs, budget quota, process them, and publish counts.
 // Individual failures are collected, but unresolved rate limiting stops further processing.
 export async function run(client, now = Date.now(), {
@@ -276,6 +315,7 @@ export async function run(client, now = Date.now(), {
     throw new Error('Invalid batch size');
   }
   const counts = { candidates: 0, skipped: 0, pending: 0, marked: 0, warned: 0, closed: 0, errors: 0, unprocessed: 0 };
+  const summaryCounts = { notStale: 0, prErrors: 0, searchComplete: false };
   try {
     const initial = await client.rateLimit();
     log(`Core API requests remaining before search: ${initial}`);
@@ -292,6 +332,7 @@ export async function run(client, now = Date.now(), {
     );
     // The issues endpoint returns issues as well as PRs; the batch limit applies only to PRs.
     const candidates = items.filter(item => item.pull_request).slice(0, batchSize);
+    summaryCounts.searchComplete = true;
     counts.candidates = candidates.length;
     counts.unprocessed = candidates.length;
     let remaining = await client.rateLimit();
@@ -312,11 +353,14 @@ export async function run(client, now = Date.now(), {
       }
       const issue = candidates[index];
       try {
-        const result = await processPullRequest(client, issue.number, now, mode, log);
+        const details = {};
+        const result = await processPullRequest(client, issue.number, now, mode, log, details);
         counts[result]++;
+        if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
         log(`#${issue.number}: ${result}`);
       } catch (error) {
         counts.errors++;
+        summaryCounts.prErrors++;
         console.error(`#${issue.number}: ${error.message}`);
         if (error.rateLimited || error.status === 429) throw error;
       } finally {
@@ -328,9 +372,8 @@ export async function run(client, now = Date.now(), {
     if (!counts.errors) counts.errors++;
     throw error;
   } finally {
-    // Publish counts even when processing fails or stops because of throttling.
-    const summary = `## Stale pull request summary\n\nMode: ${mode}\n\n` +
-      Object.entries(counts).map(([name, count]) => `- ${name}: ${count}`).join('\n') + '\n';
+    // Publish the summary even when processing fails or stops because of throttling.
+    const summary = formatSummary(mode, counts, summaryCounts);
     log(summary);
     if (summaryPath) await appendFile(summaryPath, summary);
   }

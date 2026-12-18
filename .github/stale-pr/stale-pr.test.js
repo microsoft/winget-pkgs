@@ -209,6 +209,7 @@ test('CLI requires exactly one supported mode', () => {
 test('batch limit counts only PRs and stops pagination once selected', async () => {
   let issuePages = 0;
   const processed = [];
+  const logs = [];
   const client = createClient('token', 'owner/repo', async url => {
     const parsed = new URL(url);
     const path = parsed.pathname;
@@ -231,11 +232,14 @@ test('batch limit counts only PRs and stops pagination once selected', async () 
     }
     return { ok: true, status: 200, json: async () => data };
   });
-  const counts = await run(client, now, { batchSize: 2, log: () => {} });
+  const counts = await run(client, now, { batchSize: 2, log: message => logs.push(message) });
   assert.equal(issuePages, 2);
   assert.deepEqual(processed, [1, 2]);
   assert.equal(counts.candidates, 2);
   assert.equal(counts.skipped, 2);
+  assert.match(logs.at(-1), /Candidates: 2/);
+  assert.match(logs.at(-1), /Candidates,Not stale,2/);
+  assert.doesNotMatch(logs.at(-1), /Candidates,Skipped,/);
 });
 
 test('quota is checked after search and between batches, stopping when the next batch is unsafe', async () => {
@@ -255,9 +259,67 @@ test('quota is checked after search and between batches, stopping when the next 
   };
   await assert.rejects(run(client, now, { log: message => logs.push(message) }), /quota for next batch/);
   assert.equal(processed.length, 10);
-  assert.match(logs.at(-1), /- candidates: 20/);
-  assert.match(logs.at(-1), /- unprocessed: 10/);
-  assert.match(logs.at(-1), /- errors: 1/);
+  assert.match(logs.at(-1), /Candidates: 20/);
+  assert.match(logs.at(-1), /Candidates,Not stale,10/);
+  assert.match(logs.at(-1), /Candidates,Unprocessed,10/);
+  assert.match(logs.at(-1), /Run-level errors: 1/);
+  assert.doesNotMatch(logs.at(-1), /Candidates,Errors,/);
+});
+
+test('summary separates outcomes and conserves candidates in observation mode', async t => {
+  const issues = Array.from({ length: 8 }, (_, index) => makeIssue({ number: index + 1 }));
+  const logs = [];
+  t.mock.method(console, 'error', () => {});
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async path => {
+      if (path.startsWith('/issues?')) return issues;
+      if (path === '/issues/3/timeline') return [labeled, comment(41898282, '2026-12-16T00:00:00Z')];
+      if (path === '/issues/4/timeline') return [labeled];
+      if (path === '/issues/5/timeline') return [labeled, comment()];
+      throw new Error('Unexpected timeline');
+    },
+    request: async path => {
+      const number = Number(path.split('/').at(-1));
+      if (number === 6) throw new Error('Unable to inspect PR');
+      return makeIssue({
+        number,
+        updated_at: number === 1 ? '2026-12-16T00:00:00Z' : number === 8 ? 'invalid' : old,
+        labels: number === 7 ? [label('Needs-Author-Feedback'), label('Blocking-Issue')] :
+          number >= 3 && number <= 5 ? [label('Needs-Author-Feedback'), label('No-Recent-Activity')] : [label('Needs-Author-Feedback')],
+      });
+    },
+  };
+  await assert.rejects(run(client, now, { log: message => logs.push(message) }), /1 pull request\(s\) failed/);
+  const summary = logs.at(-1);
+  for (const edge of [
+    'Candidates,Not stale,1', 'Candidates,Stale,4', 'Candidates,Skipped,2', 'Candidates,Errors,1',
+    'Stale,Would mark,1', 'Stale,Already marked,3', 'Already marked,Pending,1',
+    'Already marked,Would warn,1', 'Already marked,Would close,1',
+  ]) assert.ok(summary.includes(edge), edge);
+  assert.doesNotMatch(summary, /Run-level errors:/);
+});
+
+test('summary shows actual marking and mode-specific closure outcomes', async () => {
+  for (const mode of ['mark', 'close']) {
+    const marked = fakeClient(makeIssue({ number: 1 }));
+    const already = fakeClient(makeIssue({
+      number: 2, labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+    }), [labeled, comment()]);
+    const select = path => path.startsWith('/issues/1') ? marked : already;
+    const client = {
+      rateLimit: async () => 5000,
+      pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+      pages: async path => path.startsWith('/issues?') ? [makeIssue({ number: 1 }), makeIssue({ number: 2 })] : select(path).pages(),
+      request: async (path, options) => select(path).request(path, options),
+    };
+    const logs = [];
+    await run(client, now, { mode, log: message => logs.push(message) });
+    const summary = logs.at(-1);
+    assert.match(summary, /Stale,Did mark,1/);
+    assert.ok(summary.includes(`Already marked,${mode === 'close' ? 'Did close' : 'Would close'},1`));
+  }
 });
 
 test('rate limit checks account for requests and lower response headers even if the endpoint is stale', async () => {
@@ -302,8 +364,12 @@ test('quota ceiling prevents processing a batch without enough quota and a rate 
     processed++;
     throw Object.assign(new Error('rate limited'), { status: 429 });
   };
-  await assert.rejects(run(client, now, { log: () => {} }), /rate limited/);
+  const stoppedLogs = [];
+  await assert.rejects(run(client, now, { log: message => stoppedLogs.push(message) }), /rate limited/);
   assert.equal(processed, 1);
+  assert.match(stoppedLogs.at(-1), /Candidates,Errors,1/);
+  assert.match(stoppedLogs.at(-1), /Candidates,Unprocessed,3/);
+  assert.doesNotMatch(stoppedLogs.at(-1), /Run-level errors:/);
 });
 
 test('writes the Actions summary even when quota stops a run', async t => {
@@ -319,7 +385,9 @@ test('writes the Actions summary even when quota stops a run', async t => {
   await assert.rejects(run(client, now, { summaryPath, log: () => {} }), /quota for candidate search/);
   const summary = await readFile(summaryPath, 'utf8');
   assert.match(summary, /## Stale pull request summary/);
-  assert.match(summary, /- errors: 1/);
+  assert.match(summary, /Candidates: unknown \(search incomplete\)/);
+  assert.match(summary, /Run-level errors: 1/);
+  assert.doesNotMatch(summary, /sankey-beta/);
 });
 
 test('recent activity after a warning delays closure', async () => {
