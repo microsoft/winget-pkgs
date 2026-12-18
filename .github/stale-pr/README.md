@@ -36,7 +36,7 @@ flowchart TD
     C -- Yes --> G[Read timeline and review comments]
     G --> H{Later activity?}
     H -- Human --> I[Remove stale label]
-    H -- Unattributed --> P[Defer for review]
+    H -- Unattributed --> P[Wait or block closure]
     H -- None --> J{Trusted warning present?}
     J -- No --> K[Post missing warning]
     J -- Yes --> L{Warning at least 3 days old?}
@@ -81,16 +81,22 @@ checks for human activity after the current label was added, including comments,
 reviews, and other attributable PR changes. It excludes known bot activity and
 events that do not show activity needing an author response, such as mentions,
 subscriptions, cross-references, deployments, and organization moderation.
+An issue update at most 90 seconds after a known bot event is treated as
+attributable to that event. Explicit human or unknown events still take
+precedence over this timestamp match.
 
 If it finds human activity, it does not warn or close the PR. It reports that
 the stale label should be removed, and removes it in `mark` or `close` mode.
 For a later update it cannot reliably attribute, it keeps the label and blocks
 closure. It also blocks a missing warning except when repairing a known pending
 label as described above. Explicit uncertain event evidence is queued for
-review; a timestamp mismatch alone is reported and reconsidered in later
-scans instead of being continuously retried. A mismatch is not proof that the
-workflow caused the update. If it cannot establish a valid label cycle or
-activity time, it skips the PR rather than assuming it is safe to warn or close.
+review; a timestamp mismatch outside the bot-event window is reported and
+reconsidered in later scans instead of being continuously retried. When a
+trusted warning is less than three days old, a timestamp-only mismatch is
+reported as pending with a closure-blocking note. Once the warning reaches
+three days, it is reported as closure blocked until the update can be
+attributed. If it cannot establish a valid label cycle or activity time, it
+skips the PR rather than assuming it is safe to warn or close.
 
 If there is no such activity, a PR can close only after its trusted warning is
 at least three days old. The script rechecks the PR and label cycle before a
@@ -99,8 +105,10 @@ write and before retrying a rate-limited write.
 > [!NOTE]
 > GitHub's activity data is not a complete, atomic audit log. For example,
 > commit dates do not reliably show when commits were pushed, and a later bot
-> update can hide an earlier unrecorded human update. The script cannot detect
-> every human action.
+> update can hide an earlier unrecorded human update. Fuzzy attribution can
+> also mistake an unrecorded human update within 90 seconds of a bot event for
+> the bot's update, including when deciding to close a PR. The script cannot
+> detect every human action.
 > A PR can also change between the final check and a write. PRs without
 > `Needs-Author-Feedback` are outside this scan; the existing
 > [label-management policy](../policies/labelManagement.issueUpdated.yml)
@@ -126,8 +134,9 @@ artifacts with that name. When a pass reaches the end, the next pass starts
 from the beginning.
 
 The checkpoint includes the mode. When the mode changes, scan progress and
-the retry queue reset, but manual-follow-up entries remain. Unresolved new
-labels and deferred activity reviews are also retained for manual follow-up.
+ordinary retries reset, but unresolved label, warning, review, and manual
+follow-up evidence is retained. Observation does not clear a pending action
+merely because it reports what it would do.
 Missing or invalid checkpoint data starts a new pass. Download, permission, and
 other unexpected errors are reported rather than treated as a missing checkpoint.
 
@@ -142,6 +151,13 @@ Before posting a warning, the checkpoint records the current label event ID.
 If the run stops during that write, the next run checks for a trusted warning
 in the same cycle. If it cannot confirm one, it requests manual follow-up rather
 than risking a duplicate comment.
+Confirmed warning rejections are different: the pending-warning guard is
+cleared, so the warning can be safely retried. When resources permit, each run
+also rechecks up to ten manual entries, rotating the list for fairness. It
+clears an unresolved label or review when the label is absent and no warning
+write is uncertain, and clears an uncertain warning only when a trusted warning
+is confirmed in the same label cycle. Legacy manual entries without enough
+evidence remain manual.
 
 Checkpoints do not make the scan a snapshot. PRs can move between pages while
 the scan runs. An interrupted or failed artifact upload can also cause later

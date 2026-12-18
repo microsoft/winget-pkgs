@@ -15,6 +15,8 @@ const ACTIONS_BOT = 41898282;
 const TIMELINE_PAGE_LIMIT = 10;
 const ACTIVITY_PAGE_LIMIT = 10;
 const CHECK_INTERVAL = 10;
+const MANUAL_RECHECK_LIMIT = 10;
+const BOT_UPDATE_WINDOW = 90 * 1000;
 const SHUTDOWN_MARGIN = 5;
 const HUMAN_ACTIVITY = 'Meaningful activity after stale label';
 const UNATTRIBUTED_ACTIVITY = 'Unattributed update after stale label';
@@ -91,8 +93,9 @@ export function activityState(events, reviewComments, issue) {
   let human = false;
   let unknown = false;
   let invalidTime = false;
-  // Only an exact known-bot timestamp explains an otherwise unattributed update.
-  let explainedUpdate = updated <= labelTime;
+  const botExplainsUpdate = (time, actor) => actorKind(actor) === 'bot' &&
+    time <= updated && updated - time <= BOT_UPDATE_WINDOW;
+  let explainedUpdate = updated <= labelTime || botExplainsUpdate(labelTime, state.labelEvent.actor);
   const consider = (time, actor, edited = false) => {
     if (!Number.isFinite(time)) {
       invalidTime = true;
@@ -102,7 +105,7 @@ export function activityState(events, reviewComments, issue) {
     const kind = edited ? 'unknown' : actorKind(actor);
     if (kind === 'human') human = true;
     else if (kind === 'unknown') unknown = true;
-    if (time === updated && kind === 'bot') explainedUpdate = true;
+    if (kind === 'bot' && botExplainsUpdate(time, actor)) explainedUpdate = true;
   };
   for (const event of events.slice(state.labelIndex + 1)) {
     // These events do not show activity on the PR that needs an author response.
@@ -156,6 +159,12 @@ function validStaleIssue(issue) {
     hasLabel(issue, FEEDBACK) && !hasLabel(issue, BLOCKING) && hasLabel(issue, STALE);
 }
 
+function canWarn(state, allowUnattributedUpdate = false) {
+  return state.labelAdded && !state.warning && !state.uncertain &&
+    (!state.activity || allowUnattributedUpdate && state.activity === UNATTRIBUTED_ACTIVITY &&
+      !state.unknownEvidence);
+}
+
 async function readTimeline(client, path) {
   // An incomplete timeline cannot establish that a warning or later activity is absent.
   return client.pages(`${path}/timeline`, { maxPages: TIMELINE_PAGE_LIMIT });
@@ -171,20 +180,17 @@ async function readActivity(client, path, issue) {
 
 // Post a missing warning only if the inspected state is still current.
 // Reconcile an ambiguous response against trusted timeline evidence without blindly posting again.
-async function postWarning(client, path, issue, expectedLabelId, allowUnattributedUpdate = false, beforeWarning) {
+async function postWarning(client, path, issue, expectedLabelId, allowUnattributedUpdate = false, details = {}) {
   // Recheck the label cycle and issue snapshot immediately before posting or retrying.
   async function check() {
     const state = await readActivity(client, path, issue);
     const current = await client.request(path);
     if (expectedLabelId === undefined) expectedLabelId = state.labelEvent?.id;
     return validStaleIssue(current) && current.updated_at === issue.updated_at &&
-      state.labelAdded && state.labelEvent?.id === expectedLabelId &&
-      !state.warning && !state.uncertain &&
-      (!state.activity || allowUnattributedUpdate && state.activity === UNATTRIBUTED_ACTIVITY &&
-        !state.unknownEvidence);
+      state.labelEvent?.id === expectedLabelId && canWarn(state, allowUnattributedUpdate);
   }
   if (!await check()) return 'skipped';
-  await beforeWarning?.(expectedLabelId);
+  await details.beforeWarning?.(expectedLabelId);
   try {
     await client.request(`${path}/comments`, {
       method: 'POST',
@@ -211,8 +217,13 @@ async function postWarning(client, path, issue, expectedLabelId, allowUnattribut
         // The outcome remains unknown; do not repeat the comment.
       }
     }
-    if (error.ambiguousWrite) error.manualFollowUp = true;
-    error.message += `; warning outcome unresolved for ${client.pullUrl(issue.number)}; manual follow-up required`;
+    if (error.writeNotApplied) {
+      await details.warningRejected?.();
+      error.message += `; warning was not posted for ${client.pullUrl(issue.number)}`;
+    } else {
+      error.manualFollowUp = true;
+      error.message += `; warning outcome unresolved for ${client.pullUrl(issue.number)}; manual follow-up required`;
+    }
     throw error;
   }
   return 'warned';
@@ -246,7 +257,8 @@ function normalMutationReserve(action, mode) {
 async function inspectPullRequest(client, path, now, details) {
   const checkUnresolvedLabel = issue => {
     if (details.pendingFollowUp) {
-      details.pendingLabelResolved = Array.isArray(issue.labels) && !hasLabel(issue, STALE);
+      details.labelAbsent = Array.isArray(issue.labels) && !hasLabel(issue, STALE);
+      details.pendingLabelResolved = details.labelAbsent;
     }
     if (details.pendingFollowUp && (hasLabel(issue, STALE) || !Array.isArray(issue.labels)) &&
         (issue.state !== 'open' || !issue.pull_request || !hasLabel(issue, FEEDBACK) || hasLabel(issue, BLOCKING))) {
@@ -301,11 +313,12 @@ export function decideAction(snapshot, now, pendingLabel = false) {
   if (!state) return 'mark';
   if (!state.labelAdded) return 'skipped';
   if (state.uncertain) return 'skipped';
+  if (canWarn(state, pendingLabel)) return 'warn';
   if (state.activity === UNATTRIBUTED_ACTIVITY) {
-    return pendingLabel && !state.warning && !state.unknownEvidence ? 'warn' : 'skipped';
+    if (state.warning && !state.unknownEvidence && !oldEnough(state.warning, 3, now)) return 'pending';
+    return state.warning ? 'blocked' : 'skipped';
   }
   if (state.activity) return 'remove';
-  if (!state.warning) return 'warn';
   if (!oldEnough(state.warning, 3, now)) return 'pending';
   return 'close';
 }
@@ -317,6 +330,7 @@ function determinationReason(action, snapshot, now) {
   if (action === 'skipped' && snapshot?.state?.activity === UNATTRIBUTED_ACTIVITY) {
     return 'Unattributed update; deferred for review';
   }
+  if (action === 'blocked') return 'Unattributed update; automatic closure blocked';
   if (action === 'skipped' && snapshot?.state && !snapshot.state.labelAdded) {
     return 'Stale-label event not found in timeline';
   }
@@ -324,6 +338,7 @@ function determinationReason(action, snapshot, now) {
     const reasons = [];
     if (!Number.isFinite(Date.parse(snapshot.state.warning))) reasons.push('Invalid warning timestamp');
     else if (!oldEnough(snapshot.state.warning, 3, now)) reasons.push('Warning is less than 3 days old');
+    if (snapshot.state.activity === UNATTRIBUTED_ACTIVITY) reasons.push('Unattributed update blocks closure');
     return reasons.join('; ');
   }
   return '';
@@ -353,14 +368,14 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
   }
   try {
     const labeledIssue = await client.request(path);
-    const result = await postWarning(client, path, labeledIssue, undefined, true, details.beforeWarning);
+    const result = await postWarning(client, path, labeledIssue, undefined, true, details);
     if (result !== 'warned') {
       details.deferRetry = true;
       details.reason = 'Label applied; warning deferred for a later recheck';
       return 'skipped';
     }
   } catch (error) {
-    error.message += `; label applied but warning may be missing for ${url}; manual follow-up required`;
+    error.message += `; label applied but warning may be missing for ${url}`;
     throw error;
   }
   return 'marked';
@@ -414,7 +429,7 @@ async function warnPullRequest({ client, path, number, mode, log }, { issue, sta
   warningBody(issue.user?.login);
   log(`${mode === 'observe' ? '[Dry Run] ' : ''}Warning stale PR - ${client.pullUrl(number)}`);
   return mode === 'observe' ? 'warned' :
-    postWarning(client, path, issue, state.labelEvent.id, details.pendingLabel, details.beforeWarning);
+    postWarning(client, path, issue, state.labelEvent.id, details.pendingLabel, details);
 }
 
 async function closePullRequest({ client, path, number, now, mode, log }, { issue: current, state }) {
@@ -480,7 +495,7 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
   }
   const action = decideAction(snapshot, now, details.pendingLabel);
   details.reason ||= determinationReason(action, snapshot, now);
-  if (action === 'skipped' && snapshot?.state?.activity === UNATTRIBUTED_ACTIVITY &&
+  if (['skipped', 'blocked'].includes(action) && snapshot?.state?.activity === UNATTRIBUTED_ACTIVITY &&
       snapshot.state.unknownEvidence) {
     details.deferRetry = true;
     details.deferReview = true;
@@ -502,6 +517,7 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
     case 'close': result = await closePullRequest(context, snapshot); break;
     case 'remove': result = await removeStaleLabel(context, snapshot, details); break;
     case 'pending': result = 'pending'; break;
+    case 'blocked': result = 'blocked'; break;
     default: result = 'skipped';
   }
   if (result === 'skipped' && action === 'warn') {
@@ -549,7 +565,7 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete, deter
   const warned = mode === 'observe' ? 'Would warn' : 'Did warn';
   const closed = mode === 'close' ? 'Did close' : 'Would close';
   const removed = mode === 'observe' ? 'Would remove stale label' : 'Did remove stale label';
-  const alreadyMarked = counts.warned + counts.pending + counts.closed + counts.removed;
+  const alreadyMarked = counts.warned + counts.pending + counts.blocked + counts.closed + counts.removed;
   const stale = counts.marked + alreadyMarked;
   const edges = [
     ['Candidates', 'Not stale', notStale],
@@ -561,6 +577,7 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete, deter
     ['Stale', 'Already marked', alreadyMarked],
     ['Already marked', warned, counts.warned],
     ['Already marked', 'Pending', counts.pending],
+    ['Already marked', 'Closure blocked', counts.blocked],
     ['Already marked', closed, counts.closed],
     ['Already marked', removed, counts.removed],
   ].filter(([, , count]) => count > 0);
@@ -568,7 +585,7 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete, deter
     Candidates: '#2563eb', 'Not stale': '#4b5563', Stale: '#7c3aed', Skipped: '#6b7280',
     Errors: '#dc2626', Unprocessed: '#9ca3af', [marked]: '#86efac',
     'Already marked': '#c4b5fd', [warned]: '#67e8f9', Pending: '#facc15', [closed]: '#fb923c',
-    [removed]: '#a7f3d0',
+    [removed]: '#a7f3d0', 'Closure blocked': '#f87171',
   };
   const candidateCount = searchComplete ? `${counts.candidates} inspected` : 'unknown (search incomplete)';
   let summary = `## Stale pull request summary\n\nMode: ${mode}\n\nCandidates: ${candidateCount}\n\n`;
@@ -623,6 +640,7 @@ function determinationLabel(result, mode) {
   if (result === 'closed') return mode === 'close' ? 'Closed' : 'Would close';
   if (result === 'warned') return mode === 'observe' ? 'Would warn' : 'Warned';
   if (result === 'removed') return mode === 'observe' ? 'Would remove stale label' : 'Removed stale label';
+  if (result === 'blocked') return 'Closure blocked';
   return result === 'pending' ? 'Pending' : 'Skipped';
 }
 
@@ -635,7 +653,7 @@ export async function run(client, now = Date.now(), {
   if (batchSize !== Infinity && (!Number.isSafeInteger(batchSize) || batchSize < 1)) {
     throw new Error('Invalid batch size');
   }
-  const counts = { candidates: 0, skipped: 0, pending: 0, marked: 0, warned: 0, closed: 0, removed: 0, errors: 0, unprocessed: 0 };
+  const counts = { candidates: 0, skipped: 0, pending: 0, blocked: 0, marked: 0, warned: 0, closed: 0, removed: 0, errors: 0, unprocessed: 0 };
   const summaryCounts = { notStale: 0, prErrors: 0, searchComplete: false, determinations: [] };
   const seen = new Set();
   const recorded = new Set();
@@ -658,6 +676,27 @@ export async function run(client, now = Date.now(), {
     else checkpoint.retry.push({ number, manual });
     if (manual && !checkpoint.manual.includes(number)) checkpoint.manual.push(number);
   };
+  const resolveFollowUp = (number, entry, details, result) => {
+    if (details.pendingWarningResolved && entry) delete entry.pendingWarning;
+    if (details.pendingLabelResolved && entry) delete entry.pendingLabel;
+    if (details.manualFollowUp) {
+      rememberRetry(number, true);
+      details.reason += details.pendingWarning ? '; manual follow-up required' : '; stale label needs manual follow-up';
+    } else if (details.pendingLabel && ['skipped', 'pending'].includes(result) && !details.pendingLabelResolved) {
+      details.deferRetry = true;
+      details.reason += '; pending stale-label recheck queued';
+    }
+    if (mode === 'observe' && !details.labelAbsent &&
+        (details.pendingReview || details.pendingLabel && !details.pendingLabelResolved) &&
+        ['marked', 'warned', 'removed', 'closed'].includes(result)) {
+      details.deferRetry = true;
+      details.reason += '; pending action retained in observation mode';
+    }
+    if (details.deferRetry) {
+      rememberRetry(number);
+      if (details.deferReview) checkpoint.retry.find(item => item.number === number).pendingReview = true;
+    } else if (!details.manualFollowUp) removeRetry(number);
+  };
   const recordDetermination = (number, determination, reason = '') => {
     if (recorded.has(number)) return;
     recorded.add(number);
@@ -675,6 +714,49 @@ export async function run(client, now = Date.now(), {
       }
     }
   };
+  const recheckManual = async () => {
+    const numbers = checkpoint.manual.slice(0, MANUAL_RECHECK_LIMIT);
+    for (const number of numbers) {
+      const entry = checkpoint.retry.find(item => item.number === number && item.manual);
+      if (entry && (entry.pendingLabel || entry.pendingReview || entry.pendingWarning)) {
+        try {
+          client.ensureBudget?.(1, 'manual follow-up recheck');
+          const current = await client.request(`/issues/${number}`);
+          if (Array.isArray(current.labels) && !hasLabel(current, STALE) && !entry.pendingWarning) {
+            removeRetry(number);
+            checkpoint.manual = checkpoint.manual.filter(item => item !== number);
+            log(`#${number}: manual follow-up cleared; stale label absent`);
+            continue;
+          }
+          if (entry.pendingWarning && validStaleIssue(current)) {
+            client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 1, 'manual warning reconciliation');
+            const state = markerState(await readTimeline(client, `/issues/${number}`));
+            const latest = await client.request(`/issues/${number}`);
+            if (validStaleIssue(latest) && latest.updated_at === current.updated_at &&
+                state.labelAdded && state.labelEvent?.id === entry.pendingWarning && validCycleWarning(state)) {
+              delete entry.pendingWarning;
+              delete entry.pendingLabel;
+              entry.manual = false;
+              checkpoint.manual = checkpoint.manual.filter(item => item !== number);
+              if (!entry.pendingReview) removeRetry(number);
+              log(`#${number}: manual warning follow-up cleared; trusted warning confirmed`);
+              continue;
+            }
+          }
+        } catch (error) {
+          if (error.quota) {
+            log('Insufficient quota for further manual follow-up checks.');
+            break;
+          }
+          if (error.rateLimited || error.status === 401 || error.status === 403 ||
+              error.status === 429 || error.deadline) throw error;
+          log(`#${number}: manual follow-up recheck failed: ${error.message}`);
+        }
+      }
+      checkpoint.manual = checkpoint.manual.filter(item => item !== number);
+      checkpoint.manual.push(number);
+    }
+  };
   const inspect = async (issue, retry = false) => {
     const number = issue.number;
     if (seen.has(number)) return;
@@ -690,11 +772,16 @@ export async function run(client, now = Date.now(), {
       const retryEntry = checkpoint.retry.find(item => item.number === number);
       const details = {
         pendingLabel: retryEntry?.pendingLabel === true,
+        pendingReview: retryEntry?.pendingReview === true,
         pendingWarning: retryEntry?.pendingWarning,
         pendingFollowUp: !!(retryEntry?.pendingLabel || retryEntry?.pendingReview || retryEntry?.pendingWarning),
         beforeWarning: async labelId => {
           rememberRetry(number);
           checkpoint.retry.find(item => item.number === number).pendingWarning = labelId;
+          await persist();
+        },
+        warningRejected: async () => {
+          delete checkpoint.retry.find(item => item.number === number).pendingWarning;
           await persist();
         },
         beforeAction: async action => {
@@ -726,23 +813,11 @@ export async function run(client, now = Date.now(), {
       } else {
         result = await processPullRequest(client, number, now, mode, log, details);
       }
-      if (details.pendingWarningResolved && retryEntry) delete retryEntry.pendingWarning;
-      if (details.pendingLabelResolved && retryEntry) delete retryEntry.pendingLabel;
+      resolveFollowUp(number, retryEntry, details, result);
       counts[result]++;
       if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
-      if (details.manualFollowUp) {
-        rememberRetry(number, true);
-        details.reason += details.pendingWarning ? '; manual follow-up required' : '; stale label needs manual follow-up';
-      } else if (details.pendingLabel && ['skipped', 'pending'].includes(result) && !details.pendingLabelResolved) {
-        details.deferRetry = true;
-        details.reason += '; pending stale-label recheck queued';
-      }
       recordDetermination(number, determinationLabel(result, mode),
         result === 'marked' || result === 'closed' ? '' : details.reason);
-      if (details.deferRetry) {
-        rememberRetry(number);
-        if (details.deferReview) checkpoint.retry.find(item => item.number === number).pendingReview = true;
-      } else if (!details.manualFollowUp) removeRetry(number);
       log(`#${number}: ${result}${retry ? ' (retry)' : ''}`);
     } catch (error) {
       if (error.actionLimit || (error.quota || error.deadline) && !started) {
@@ -835,6 +910,7 @@ export async function run(client, now = Date.now(), {
       checkpoint.cursor = null;
       while (actionCount < batchSize && await nextRetry()) {}
     }
+    await recheckManual();
     await persist();
     if (counts.errors) throw new Error(`${counts.errors} pull request(s) failed`);
   } catch (error) {

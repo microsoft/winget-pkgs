@@ -1,6 +1,6 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 
-// The mode belongs to the checkpoint; manual follow-up survives mode changes.
+// The mode belongs to the checkpoint; unresolved follow-up survives mode changes.
 export function newCheckpoint(repository, mode, source = null) {
   return { version: 2, repository, mode, source, cursor: null, retry: [], manual: [], turn: 'fresh' };
 }
@@ -35,10 +35,10 @@ export async function loadCheckpoint(path, repository, mode, source, log = conso
     if (!validateCheckpoint(state, repository, state?.mode, source)) throw new SyntaxError('invalid or incompatible checkpoint');
     if (state.mode !== mode) {
       log(`Checkpoint reset: mode changed from ${state.mode} to ${mode}.`);
-      // Preserve unresolved labels and reviews without replaying writes after changing modes.
-      const manual = [...new Set([...state.manual,
-        ...state.retry.filter(item => item.pendingLabel || item.pendingReview || item.pendingWarning).map(item => item.number)])];
-      return { ...newCheckpoint(repository, mode), manual };
+      // Start a new scan, but retain the evidence needed to safely reconcile writes.
+      const retry = state.retry.filter(item =>
+        item.manual || item.pendingLabel || item.pendingReview || item.pendingWarning);
+      return { ...newCheckpoint(repository, mode), retry, manual: state.manual };
     }
     log('Checkpoint restored.');
     return state;
