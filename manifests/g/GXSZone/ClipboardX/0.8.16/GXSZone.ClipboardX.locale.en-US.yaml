@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.16
+PackageLocale: en-US
+Publisher: ClipboardX Contributors
+PublisherUrl: https://github.com/GXSZone
+PublisherSupportUrl: https://github.com/GXSZone/ClipboardX/issues
+PackageName: ClipboardX
+PackageUrl: https://github.com/GXSZone/ClipboardX
+License: MIT
+LicenseUrl: https://github.com/GXSZone/ClipboardX/blob/HEAD/LICENSE-MIT
+Copyright: Copyright (c) 2026 ClipboardX Contributors
+ShortDescription: Fast, fully offline, encrypted clipboard manager and account vault.
+Description: |-
+  ClipboardX is a native clipboard manager and account vault for Windows, built with Rust and GPUI. It keeps a fast, fully local history, pins screenshots and snippets to the desktop, and protects saved accounts in a separately encrypted vault.
+
+  Core features:
+  - Native Rust + GPUI rendering with a low memory footprint.
+  - Floating panel that collapses into an edge-docked glass capsule on blur and pops back on hover, with automatic edge snapping and configurable summon position.
+  - Desktop stickers: pin a screenshot, text or code snippet, file list or color swatch as an always-on-top window.
+  - Global UI scaling and customizable panel and accent colors.
+  - Smart hybrid hotkey: Alt + V taps to toggle and holds to peek; Enter or a click pastes straight into the previous window, and Ctrl + 1 to Ctrl + 9 paste the top nine items.
+  - Fast search combining full-text, Chinese Pinyin, fuzzy, regex and prefix filters, with previews for code, JSON, JWT, colors, URLs and images.
+  - Offline OCR for text in screenshots and images.
+  - Fast history database plus an isolated vault encrypted with Argon2id and XChaCha20-Poly1305 for accounts, with sequential auto-fill and clipboard restoration.
+  - LAN QR drop, client-side end-to-end encrypted WebDAV sync, read-only Ditto migration and portable .cbx archives.
+  - 100% offline-first with zero telemetry, and MIT licensed.
+Tags:
+- clipboard
+- history
+- ocr
+- password-manager
+- sync
+ReleaseNotes: |-
+  ⚡ 10× Leaner E2EE WebDAV Sync Engine & Minimal Main-Panel Sync Entry
+  Eliminates redundant steady-state Argon2id derivations (64 MiB/run) and 10-RTT uncached HTTP chatter (#57), cuts idle checks to a single 1-RTT PROPFIND, drops disabled/on-demand background wakeups to 0/hour, and adds a zero-clutter active sync entry in both dual-pane chrome and the slim toolbox popover (100% compatible with existing v1 repositories, zero new dependencies).
+  - Zero-Repeat Argon2id & Persistent Cache Reuse: Caches verified Zeroizing<E2eeMasterKey> bound to SHA-256(passphrase) + repo_salt_hex inside CoreEngineActor (single-process, cleared immediately on config/credential change or disable) and sealed StoredSyncCredentials (dual-process --sync-webdav-once), automatically invalidating on repo_salt change, AuthenticationFailed, or remote wipe; persists non-sensitive endpoint-scoped metadata in <data_dir>/webdav_sync_cache.json to skip 4 × MKCOL, repo_meta.json, key_check.cxs, manifest.cxs, and local node GETs (with automatic 404/409 MKCOL fallback), while reusing long-lived WebDavTransport connection pools and platform CA roots in single-process mode.
+  - 1-RTT Change Probes, Direction Decoupling & 429 Backoff: Adds SyncDirection::{Bidirectional, PushOnly, PullOnly} so write-debounced uploads run PushOnly (0 PROPFIND, 0 peer GET); upgrades PROPFIND Depth: 1 nodes/ to request ETag/Last-Modified/Content-Length with conditional If-None-Match (304 skip, graceful fallback when servers omit metadata); parses HTTP 429/503 Retry-After into SyncError::RateLimited; replaces full-payload pull existence reads with zero-disk-read BlobStorePort::exists.
+  - 3-Tier Decoupled Cadence, Zero-Poll Sleep & Cross-Process Locking: Reshapes WebDavSyncCadence into OnDemand (alias = "balanced", 0 background timers), PowerSaver (default: 5s PushOnly, 5s summon pull, 10m fallback), and Realtime (2s PushOnly, 3s summon pull, 30s fallback); removes the 1s polling loop in updater_worker.rs in favor of CoreEngine LocalMutation wakeups and exact next_due_in sleeps (0 wakeups/hour when disabled/idle); adds an exclusive <data_dir>/webdav_sync.lock RAII lock with explicit unlock() on drop; triggers summon pull on daemon hot-reopen (ForwardToActive) while keeping clipboardx-daemon TLS-free.
+  - Minimal Main-Panel Sync Entry: Zero pixel changes when WebDAV is disabled; dual-pane status_left displays a subtle clickable sync status pill next to the listening indicator with a 280ms hover tooltip and intact 4-icon right-side symmetry; slim mode adds a Sync Now (WebDAV) row with relative-age/status badge next to LAN Quick Drop in the toolbox popover (plus an error dot on the toolbox button when failing); all surfaces share a unified, re-entrancy-guarded trigger_manual_webdav_sync().
+  Full Changelog: https://github.com/GXSZone/ClipboardX/compare/v0.8.15...v0.8.16
+ReleaseNotesUrl: https://github.com/GXSZone/ClipboardX/releases/tag/v0.8.16
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
