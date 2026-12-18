@@ -273,6 +273,66 @@ test('out-of-order and invalid timestamps reset the cursor after exhausting cand
   assert.equal(secondCounts.candidates, 3);
 });
 
+test('ordering anomalies reset the cursor before an action-limit stop and allow progress next run', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.cursor = { updatedAt: '2026-12-07T00:00:00Z', numbers: [99] };
+  const recent = issue(1, { updated_at: '2026-12-16T00:00:00Z' });
+  const firstAction = issue(2, { updated_at: '2026-12-09T00:00:00Z' });
+  const nextAction = issue(3, { updated_at: '2026-12-10T00:00:00Z' });
+  const states = new Map([recent, firstAction, nextAction].map(item => [item.number, structuredClone(item)]));
+  const timelines = new Map();
+  let searches = 0;
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    async pages(path) {
+      if (path.startsWith('/issues?')) {
+        searches++;
+        return searches === 1 ?
+          [recent, firstAction, nextAction] :
+          [nextAction, recent, states.get(2)];
+      }
+      if (path.endsWith('/timeline')) return timelines.get(Number(path.split('/')[2])) ?? [];
+      if (path.startsWith('/pulls/')) return [];
+      return [];
+    },
+    async request(path, options = {}) {
+      const number = Number(path.split('/')[2]);
+      const current = states.get(number);
+      if (options.method === 'POST' && path.endsWith('/labels')) {
+        current.labels.push(label('No-Recent-Activity'));
+        current.updated_at = '2026-12-17T00:00:00Z';
+        timelines.set(number, [{
+          id: number * 10, event: 'labeled', label: label('No-Recent-Activity'),
+          created_at: current.updated_at,
+        }]);
+        return {};
+      }
+      if (options.method === 'POST' && path.endsWith('/comments')) {
+        timelines.get(number).push({
+          event: 'commented', actor: { id: 41898282 }, created_at: current.updated_at,
+          body: 'This pull request has been automatically marked as stale because it has been marked as requiring author feedback but has not had any recent activity. It will be closed if no further activity occurs **within 3 days of this comment**.\n<!-- winget-stale-pr-warning -->',
+        });
+        return {};
+      }
+      return structuredClone(current);
+    },
+  };
+
+  const firstLogs = [];
+  const firstCounts = await run(client, now, {
+    mode: 'mark', batchSize: 1, checkpoint, log: message => firstLogs.push(message),
+  });
+  assert.equal(firstCounts.marked, 1);
+  assert.equal(firstCounts.unprocessed, 1);
+  assert.equal(checkpoint.cursor, null);
+  assert.match(firstLogs.join('\n'), /ordering or timestamp anomaly; resetting cursor/);
+
+  const secondCounts = await run(client, now, { mode: 'mark', batchSize: 1, checkpoint, log: silent });
+  assert.equal(secondCounts.marked, 1);
+  assert.equal(checkpoint.cursor.updatedAt, nextAction.updated_at);
+});
+
 test('manual follow-up prevents another mode from replaying an uncertain warning', async () => {
   const checkpoint = newCheckpoint('owner/repo', 'close');
   checkpoint.manual.push(1);

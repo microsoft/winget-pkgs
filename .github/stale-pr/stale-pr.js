@@ -594,6 +594,11 @@ export async function run(client, now = Date.now(), {
     recorded.add(number);
     summaryCounts.determinations.push({ number, url: client.pullUrl(number), determination, reason });
   };
+  const disableCursorAdvancement = message => {
+    if (canAdvance) log(message);
+    canAdvance = false;
+    checkpoint.cursor = null;
+  };
   const recordUnprocessed = (items, start) => {
     for (const item of items.slice(start)) {
       if (item?.pull_request && Number.isSafeInteger(item.number) && item.number > 0 && !seen.has(item.number)) {
@@ -689,21 +694,18 @@ export async function run(client, now = Date.now(), {
       for (let index = 0; index < items.length; index++) {
         const issue = items[index];
         if (!issue || typeof issue !== 'object') {
-          log('Invalid candidate metadata; retaining the last safe checkpoint.');
-          canAdvance = false;
+          disableCursorAdvancement('Invalid candidate metadata; resetting cursor so the next run restarts from the beginning.');
           continue;
         }
         const time = Date.parse(issue.updated_at);
         if (!Number.isFinite(time) || time < lastTime) {
-          // Never advance beyond an anomalous listing: replay is safer than omission.
-          if (canAdvance) log('Candidate ordering or timestamp anomaly; cursor advancement disabled for this pass.');
-          canAdvance = false;
+          // A cursor is unsafe after an ordering anomaly, including if this run is interrupted.
+          disableCursorAdvancement('Candidate ordering or timestamp anomaly; resetting cursor so the next run restarts from the beginning.');
         }
         if (Number.isFinite(time)) lastTime = time;
         if (!issue.pull_request) continue;
         if (!Number.isSafeInteger(issue.number) || issue.number < 1) {
-          log('Invalid pull request number; retaining the last safe checkpoint.');
-          canAdvance = false;
+          disableCursorAdvancement('Invalid pull request number; resetting cursor so the next run restarts from the beginning.');
           continue;
         }
         if (!passedCursor(issue, resumeCursor)) continue;
@@ -738,9 +740,6 @@ export async function run(client, now = Date.now(), {
       summaryCounts.searchComplete = true;
       // Reaching the end starts the next pass at the oldest result again.
       checkpoint.cursor = null;
-      if (!canAdvance) {
-        log('Candidate listing exhausted with unsafe ordering; resetting cursor so the next run restarts from the beginning.');
-      }
       while (actionCount < batchSize && await nextRetry()) {}
     }
     await persist();
