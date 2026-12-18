@@ -15,7 +15,7 @@ const issue = (number, extra = {}) => ({
   number, state: 'open', pull_request: {}, updated_at: old,
   user: { login: 'author' }, labels: [label('Needs-Author-Feedback')], ...extra,
 });
-const event = { event: 'labeled', label: label('No-Recent-Activity') };
+const event = { id: 42, event: 'labeled', label: label('No-Recent-Activity'), created_at: old };
 const silent = () => {};
 
 function quotaClient(initial, issues, { dropAfterLabel = false, ambiguousComment = false, deadlineAfterLabel = false } = {}) {
@@ -40,11 +40,12 @@ function quotaClient(initial, issues, { dropAfterLabel = false, ambiguousComment
         if (dropAfterLabel) remaining = 0;
         if (deadlineAfterLabel) time = 1000020;
         data = {};
-      } else if (path.endsWith('/comments')) {
+      } else if (path.startsWith('/issues/') && path.endsWith('/comments')) {
         if (ambiguousComment) throw new Error('connection lost');
         data = {};
       }
       else if (path.endsWith('/timeline')) data = [event];
+      else if (path.startsWith('/pulls/') && path.endsWith('/comments')) data = [];
       else data = current;
     }
     return {
@@ -64,12 +65,12 @@ test('actual quota consumption permits many inexpensive observations', async () 
 });
 
 test('marking reserves the normal label and warning path before writing', async () => {
-  const insufficient = quotaClient(21, [issue(1)]);
+  const insufficient = quotaClient(31, [issue(1)]);
   const logs = [];
   await assert.rejects(run(insufficient.client, now, { mode: 'mark', log: message => logs.push(message) }), /quota for mark and warning/);
   assert.deepEqual(insufficient.writes, []);
   assert.match(logs.at(-1), /\| \[#1\]\(https:\/\/github\.com\/owner\/repo\/pull\/1\) \| Unprocessed \| Insufficient core API quota for mark and warning/);
-  const sufficient = quotaClient(22, [issue(1)]);
+  const sufficient = quotaClient(32, [issue(1)]);
   const counts = await run(sufficient.client, now, { mode: 'mark', log: silent });
   assert.equal(counts.marked, 1);
   assert.deepEqual(sufficient.writes, ['/issues/1/labels', '/issues/1/comments']);
@@ -130,7 +131,7 @@ test('a one-action cap alternates failed retries and fresh PRs across runs', asy
     rateLimit: async () => 5000,
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
     async *pageIterator() { yield [issue(1), issue(2)]; },
-    pages: async () => [event],
+    pages: async path => path.startsWith('/pulls/') ? [] : [event],
     async request(path, options = {}) {
       const number = Number(path.split('/')[2]);
       if (path.endsWith('/labels')) {
@@ -156,7 +157,8 @@ test('recent stale-labeled PRs still receive missing-warning inspection', async 
   });
   const client = {
     rateLimit: async () => 5000,
-    pages: async path => path.startsWith('/issues?') ? [recent] : [event],
+    pages: async path => path.startsWith('/issues?') ? [recent] :
+      path.startsWith('/pulls/') ? [] : [{ ...event, created_at: recent.updated_at }],
     request: async () => recent,
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
   };
@@ -186,10 +188,65 @@ test('mark mode does not spend the action cap on a dry-run closure', async () =>
   };
   // The new PR's warning needs its own fresh label-cycle timeline.
   client.pages = async path => path.startsWith('/issues?') ? [stale, second] :
+    path.startsWith('/pulls/') ? [] :
     path.startsWith('/issues/1') ? [event, warning] : [event];
   const counts = await run(client, now, { mode: 'mark', batchSize: 1, log: silent });
   assert.equal(counts.closed, 1);
   assert.equal(counts.marked, 1);
+});
+
+test('label removals do not consume the action cap, but scanning stops at the cap', async () => {
+  const stale = number => issue(number, { labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const items = [stale(1), issue(2), stale(3)];
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const writes = [];
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async path => path.startsWith('/issues?') ? items :
+      path.startsWith('/pulls/') ? [] : path.startsWith('/issues/1/') ? [event, human] : [event],
+    async request(path, options = {}) {
+      const number = Number(path.split('/')[2]);
+      const current = items[number - 1];
+      if (options.method === 'DELETE') {
+        writes.push(`remove ${number}`);
+        current.labels = current.labels.filter(item => item.name !== 'No-Recent-Activity');
+      } else if (options.method === 'POST' && path.endsWith('/labels')) {
+        writes.push(`mark ${number}`);
+        current.labels.push(label('No-Recent-Activity'));
+      } else if (options.method === 'POST') writes.push(`warn ${number}`);
+      return structuredClone(current);
+    },
+  };
+  const logs = [];
+  const counts = await run(client, now, { mode: 'mark', batchSize: 1, log: line => logs.push(line) });
+  assert.deepEqual(writes, ['remove 1', 'mark 2', 'warn 2']);
+  assert.equal(counts.removed, 1);
+  assert.equal(counts.marked, 1);
+  assert.equal(counts.unprocessed, 1);
+  assert.match(logs.at(-1), /Already marked,Did remove stale label,1/);
+  assert.match(logs.at(-1), /\| \[#1\].* \| Removed stale label \| Meaningful activity after stale label \|/);
+  assert.match(logs.at(-1), /actionable attempts: 1/);
+});
+
+test('a failed removal is retained for retry without consuming the action cap', async t => {
+  t.mock.method(console, 'error', silent);
+  const stale = issue(1, { labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async path => path.startsWith('/issues?') ? [stale] : path.startsWith('/pulls/') ? [] : [event, human],
+    request: async (path, options = {}) => {
+      if (options.method === 'DELETE') throw new Error('removal failed');
+      return stale;
+    },
+  };
+  const logs = [];
+  await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: line => logs.push(line) }));
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false }]);
+  assert.match(logs.at(-1), /actionable attempts: 0/);
 });
 
 test('out-of-order and invalid timestamps do not advance the checkpoint', async () => {

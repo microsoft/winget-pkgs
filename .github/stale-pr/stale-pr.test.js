@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createClient } from './github-client.js';
-import { decideAction, markerState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
+import { activityState, decideAction, markerState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
 
 const now = Date.parse('2026-12-17T00:00:00Z');
 const old = '2026-12-10T00:00:00Z';
@@ -20,7 +20,7 @@ const makeIssue = (overrides = {}) => ({
   user: { login: 'author' },
   ...overrides,
 });
-const labeled = { event: 'labeled', label: label('No-Recent-Activity') };
+const labeled = { id: 42, event: 'labeled', label: label('No-Recent-Activity'), created_at: old };
 const comment = (actor = 41898282, createdAt = old) => ({
   event: 'commented',
   actor: { id: actor },
@@ -42,6 +42,10 @@ function fakeClient(issue, events = [], finalIssue = issue) {
         state = { ...state, labels: [...state.labels, label('No-Recent-Activity')] };
         timeline.push(labeled);
       }
+      if (method === 'DELETE' && path.endsWith('/labels/No-Recent-Activity')) {
+        state = { ...state, labels: state.labels.filter(item => item.name !== 'No-Recent-Activity') };
+        timeline.push({ event: 'unlabeled', label: label('No-Recent-Activity') });
+      }
       if (path.endsWith('/comments') && method === 'POST') {
         const createdAt = new Date(now).toISOString();
         state = { ...state, updated_at: createdAt };
@@ -53,8 +57,8 @@ function fakeClient(issue, events = [], finalIssue = issue) {
       }
       return {};
     },
-    async pages() {
-      return timeline;
+    async pages(path) {
+      return path?.startsWith('/pulls/') ? [] : timeline;
     },
   };
 }
@@ -75,6 +79,163 @@ test('markers must be trusted and belong to the current stale-label cycle', () =
   assert.equal(markerState([labeled, comment(), { event: 'unlabeled', label: label('No-Recent-Activity') }, labeled]).warning, null);
   const legacy = { ...comment(77245923), body: warningBody('author').replace('<!-- winget-stale-pr-warning -->', '') };
   assert.equal(markerState([labeled, legacy]).warning, old);
+});
+
+test('classifies activity within the current label cycle using event-specific fields', () => {
+  const updated = '2026-12-11T00:00:00Z';
+  const issue = makeIssue({ updated_at: updated });
+  const review = { event: 'reviewed', user: { type: 'User' }, submitted_at: updated };
+  const bot = { event: 'commented', actor: { type: 'Bot' }, created_at: updated };
+  assert.equal(activityState([labeled, review], [], issue).activity, 'Meaningful activity after stale label');
+  assert.equal(activityState([labeled, bot], [], issue).activity, null);
+  assert.equal(activityState([labeled], [{ user: { type: 'User' }, created_at: updated }], issue).activity,
+    'Meaningful activity after stale label');
+  assert.equal(activityState([review, labeled, bot], [], issue).activity, null);
+  assert.equal(activityState([labeled], [], issue).activity, 'Unattributed update after stale label');
+  assert.equal(activityState([{ ...labeled, created_at: 'bad' }], [], issue).uncertain, true);
+  assert.equal(activityState([{ ...labeled, id: undefined }], [], issue).uncertain, true);
+  assert.equal(activityState([labeled, { event: 'reviewed', user: { type: 'User' } }], [], makeIssue()).uncertain, true);
+  assert.equal(activityState([labeled, { ...bot, actor: null }], [], issue).activity,
+    'Unattributed update after stale label');
+  assert.equal(activityState([labeled, { ...bot, updated_at: '2026-12-12T00:00:00Z' }], [], issue).activity,
+    'Unattributed update after stale label');
+  assert.equal(activityState([{ ...bot, created_at: '2026-12-01T00:00:00Z', updated_at: updated }, labeled],
+    [], issue).activity, 'Unattributed update after stale label');
+});
+
+test('a later label cycle discards activity in the previous cycle', () => {
+  const human = { event: 'renamed', actor: { type: 'User' }, created_at: old };
+  const relabeled = { ...labeled, id: 43 };
+  const removed = { event: 'unlabeled', label: label('No-Recent-Activity'), created_at: old };
+  assert.equal(activityState([labeled, human, removed, relabeled], [], makeIssue()).activity, null);
+});
+
+test('activity removes the stale label only in mutation modes', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  for (const mode of ['observe', 'mark', 'close']) {
+    const client = fakeClient(issue, [labeled, human]);
+    const details = {};
+    assert.equal(await processPullRequest(client, 123, now, mode, () => {}, details), 'removed');
+    assert.equal(details.reason, 'Meaningful activity after stale label');
+    assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method),
+      mode === 'observe' ? [] : ['DELETE']);
+  }
+});
+
+test('does not delete a newly applied stale-label cycle', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const client = fakeClient(issue, [labeled, human]);
+  let reads = 0;
+  client.pages = async path => path.startsWith('/pulls/') ? [] :
+    ++reads === 1 ? [labeled, human] : [{ ...labeled, id: 43 }, human];
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'skipped');
+  assert.equal(client.calls.some(call => call.method === 'DELETE'), false);
+});
+
+test('reconciles an ambiguous stale-label deletion without repeating it', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const client = fakeClient(issue, [labeled, human]);
+  const request = client.request;
+  client.request = async (path, options) => {
+    if (options?.method === 'DELETE') {
+      await request(path, options);
+      throw Object.assign(new Error('connection lost'), { ambiguousWrite: true });
+    }
+    return request(path, options);
+  };
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'removed');
+  assert.equal(client.calls.filter(call => call.method === 'DELETE').length, 1);
+});
+
+test('requires manual follow-up when stale-label deletion remains ambiguous', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const client = fakeClient(issue, [labeled, human]);
+  const request = client.request;
+  let deletes = 0;
+  client.request = async (path, options) => {
+    if (options?.method === 'DELETE') {
+      deletes++;
+      throw Object.assign(new Error('connection lost'), { ambiguousWrite: true });
+    }
+    return request(path, options);
+  };
+  await assert.rejects(processPullRequest(client, 123, now, 'mark'), error => error.manualFollowUp === true);
+  assert.equal(deletes, 1);
+});
+
+test('a concurrent label removal makes a rejected deletion successful', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const client = fakeClient(issue, [labeled, human]);
+  const request = client.request;
+  client.request = async (path, options) => {
+    if (options?.method === 'DELETE') {
+      await request(path, options);
+      throw Object.assign(new Error('not found'), { status: 404 });
+    }
+    return request(path, options);
+  };
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'removed');
+  assert.equal(client.calls.filter(call => call.method === 'DELETE').length, 1);
+});
+
+test('insufficient removal quota prevents the delete', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  const client = fakeClient(issue, [labeled, human]);
+  client.ensureBudget = () => { throw Object.assign(new Error('quota'), { quota: true }); };
+  await assert.rejects(processPullRequest(client, 123, now, 'mark'), /quota/);
+  assert.equal(client.calls.some(call => call.method === 'DELETE'), false);
+});
+
+test('a throttled deletion rechecks the label cycle before retrying', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  for (const reapply of [false, true]) {
+    let deletes = 0;
+    let time = 100000;
+    const client = createClient('token', 'owner/repo', async (url, options) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith('/timeline')) {
+        return apiResponse(200, {}, [reapply && deletes ? { ...labeled, id: 43 } : labeled, human]);
+      }
+      if (path.endsWith('/pulls/123/comments')) return apiResponse(200, {}, []);
+      if (options.method === 'DELETE') {
+        deletes++;
+        return deletes === 1 ? apiResponse(429, { 'retry-after': '1' }) : apiResponse(204);
+      }
+      return apiResponse(200, {}, issue);
+    }, { now: () => time, wait: async delay => { time += delay; }, log: () => {} });
+    if (reapply) {
+      await assert.rejects(processPullRequest(client, 123, now, 'mark'), /PR changed before retrying/);
+      assert.equal(deletes, 1);
+    } else {
+      assert.equal(await processPullRequest(client, 123, now, 'mark'), 'removed');
+      assert.equal(deletes, 2);
+    }
+  }
+});
+
+test('cleans up when activity arrives after labeling but before warning', async () => {
+  const client = fakeClient(makeIssue());
+  const human = { event: 'commented', actor: { type: 'User' }, created_at: old };
+  client.pages = async path => path.startsWith('/pulls/') ? [] : [labeled, human];
+  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'removed');
+  assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['POST', 'DELETE']);
+});
+
+test('does not close when the label is reapplied during the final recheck', async () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const client = fakeClient(issue, [labeled, comment()]);
+  let reads = 0;
+  client.pages = async path => path.startsWith('/pulls/') ? [] :
+    ++reads === 1 ? [labeled, comment()] : [{ ...labeled, id: 43 }, comment()];
+  assert.equal(await processPullRequest(client, 123, now, 'close'), 'skipped');
+  assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 
 test('decides whether an inspected PR needs marking, warning, waiting, or closure', () => {
@@ -105,21 +266,21 @@ test('does not close without a trusted warning and repairs missing warnings', as
   assert.equal(await processPullRequest(unknown, 123, now), 'skipped');
 });
 
-test('allows closure after activity predating the three-day inactivity period', async () => {
+test('activity after labeling invalidates the cycle even after three days', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
-  const activity = { event: 'commented', actor: { id: 123 }, body: 'Author response', created_at: old };
+  const activity = { event: 'commented', actor: { id: 123, type: 'User' }, body: 'Author response', created_at: old };
   const client = fakeClient(issue, [labeled, comment(), activity]);
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'closed');
+  assert.equal(await processPullRequest(client, 123, now, 'observe'), 'removed');
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 
-test('allows closure when activity missing from the timeline is older than three days', async () => {
+test('unattributed activity older than three days invalidates the cycle', async () => {
   const issue = makeIssue({
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
     updated_at: '2026-12-11T00:00:00Z',
   });
   const client = fakeClient(issue, [labeled, comment()]);
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'closed');
+  assert.equal(await processPullRequest(client, 123, now, 'observe'), 'removed');
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 test('closes only after the current warning and inactivity have both aged three days', async () => {
@@ -156,7 +317,7 @@ test('reports specific exclusion and stale-label reasons', async () => {
   }
 });
 
-test('reports both warning age and recent update when closure is pending', async () => {
+test('reports warning age when closure is pending after a bot update', async () => {
   const issue = makeIssue({
     updated_at: '2026-12-16T00:00:00Z',
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
@@ -164,7 +325,7 @@ test('reports both warning age and recent update when closure is pending', async
   const details = {};
   const client = fakeClient(issue, [labeled, comment(41898282, '2026-12-16T00:00:00Z')]);
   assert.equal(await processPullRequest(client, 123, now, 'observe', () => {}, details), 'pending');
-  assert.equal(details.reason, 'Warning is less than 3 days old; Updated less than 3 days ago');
+  assert.equal(details.reason, 'Warning is less than 3 days old');
 });
 
 test('collects paginated candidates before applying changes', async () => {
@@ -285,6 +446,7 @@ test('summary separates outcomes and conserves candidates in observation mode', 
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
     pages: async path => {
       if (path.startsWith('/issues?')) return issues;
+      if (path.startsWith('/pulls/')) return [];
       if (path === '/issues/3/timeline') return [labeled, comment(41898282, '2026-12-16T00:00:00Z')];
       if (path === '/issues/4/timeline') return [labeled];
       if (path === '/issues/5/timeline') return [labeled, comment()];
@@ -334,7 +496,8 @@ test('summary shows actual marking and mode-specific closure outcomes', async ()
     const client = {
       rateLimit: async () => 5000,
       pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
-      pages: async path => path.startsWith('/issues?') ? [makeIssue({ number: 1 }), makeIssue({ number: 2 })] : select(path).pages(),
+      pages: async path => path.startsWith('/issues?') ? [makeIssue({ number: 1 }), makeIssue({ number: 2 })] :
+        path.startsWith('/pulls/') ? [] : select(path).pages(path),
       request: async (path, options) => select(path).request(path, options),
     };
     const logs = [];
@@ -403,14 +566,14 @@ test('writes the Actions summary even when quota stops a run', async t => {
   assert.doesNotMatch(summary, /sankey-beta/);
 });
 
-test('recent activity after a warning delays closure', async () => {
+test('recent activity after a warning prevents closure', async () => {
   const issue = makeIssue({
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
     updated_at: '2026-12-16T00:00:00Z',
   });
-  const activity = { event: 'commented', actor: { id: 123 }, body: 'Response', created_at: old };
+  const activity = { event: 'commented', actor: { id: 123, type: 'User' }, body: 'Response', created_at: old };
   const client = fakeClient(issue, [labeled, comment(), activity]);
-  assert.equal(await processPullRequest(client, 123, now, 'close'), 'pending');
+  assert.equal(await processPullRequest(client, 123, now, 'observe'), 'removed');
   assert.equal(client.calls.some(call => call.method === 'PATCH'), false);
 });
 
@@ -532,7 +695,7 @@ test('a failed warning is repaired on a later run after the label changed update
     updated_at: '2026-12-16T23:59:00Z',
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
   });
-  const second = fakeClient(recent, [labeled]);
+  const second = fakeClient(recent, [{ ...labeled, created_at: recent.updated_at }]);
   assert.equal(await processPullRequest(second, 123, now, 'mark'), 'warned');
   assert.equal(second.calls.filter(call => call.method === 'POST').length, 1);
 });
@@ -542,28 +705,28 @@ test('repairs a recent missing warning, including a policy-service label', async
     updated_at: '2026-12-16T23:59:00Z',
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
   });
-  const policyLabel = { ...labeled, actor: { id: 77245923, type: 'Bot' } };
+  const policyLabel = { ...labeled, created_at: issue.updated_at, actor: { id: 77245923, type: 'Bot' } };
   const client = fakeClient(issue, [policyLabel]);
   assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
   assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.path), ['/issues/123/comments']);
 });
 
-test('repairs a missing warning while the marker label remains present', async () => {
+test('does not repair a warning after a human response', async () => {
   const issue = makeIssue({
     updated_at: '2026-12-16T23:59:00Z',
     labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
   });
-  const reply = { event: 'commented', actor: { id: 10, type: 'User' }, body: 'Working on it' };
+  const reply = { event: 'commented', actor: { id: 10, type: 'User' }, body: 'Working on it', created_at: issue.updated_at };
   const client = fakeClient(issue, [labeled, reply]);
-  assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
-  assert.equal(client.calls.filter(call => call.method === 'POST').length, 1);
+  assert.equal(await processPullRequest(client, 123, now, 'observe'), 'removed');
+  assert.equal(client.calls.filter(call => call.method === 'POST').length, 0);
 });
 
 test('does not post a second warning when one appears during the recheck', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = fakeClient(issue, [labeled]);
   let reads = 0;
-  client.pages = async () => ++reads === 1 ? [labeled] : [labeled, comment()];
+  client.pages = async path => path.startsWith('/pulls/') ? [] : ++reads === 1 ? [labeled] : [labeled, comment()];
   const details = {};
   assert.equal(await processPullRequest(client, 123, now, 'mark', () => {}, details), 'skipped');
   assert.equal(details.reason, 'PR changed or warning already exists');
@@ -582,7 +745,7 @@ test('does not duplicate a warning after an ambiguous response', async () => {
     return request(path, options);
   };
   let pages = 0;
-  client.pages = async () => ++pages < 3 ? [labeled] : [labeled, comment()];
+  client.pages = async path => path.startsWith('/pulls/') ? [] : ++pages < 3 ? [labeled] : [labeled, comment()];
   assert.equal(await processPullRequest(client, 123, now, 'mark'), 'warned');
   assert.equal(client.calls.filter(call => call.method === 'POST').length, 1);
 });
@@ -594,6 +757,7 @@ test('retries a rate-limited close after rechecking state', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = createClient('token', 'owner/repo', async (url, options) => {
     const path = new URL(url).pathname;
+    if (path.endsWith('/pulls/123/comments')) return apiResponse(200, {}, []);
     if (path.endsWith('/timeline')) {
       return apiResponse(200, {}, [labeled, comment()]);
     }
@@ -616,6 +780,7 @@ test('does not retry a rate-limited close after intervening activity', async () 
   let patches = 0;
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = createClient('token', 'owner/repo', async (url, options) => {
+    if (new URL(url).pathname.endsWith('/pulls/123/comments')) return apiResponse(200, {}, []);
     if (new URL(url).pathname.endsWith('/timeline')) return apiResponse(200, {}, [labeled, comment()]);
     if (options.method === 'PATCH') {
       patches++;
