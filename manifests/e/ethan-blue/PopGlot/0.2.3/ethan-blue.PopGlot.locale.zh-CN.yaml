@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ethan-blue.PopGlot
+PackageVersion: 0.2.3
+PackageLocale: zh-CN
+Publisher: PopGlot
+PublisherUrl: https://github.com/ethan-blue
+PublisherSupportUrl: https://github.com/ethan-blue/PopGlot/issues
+PrivacyUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/PRIVACY.md
+Author: ethan-blue
+PackageName: PopGlot
+PackageUrl: https://github.com/ethan-blue/PopGlot
+License: MIT
+LicenseUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 PopGlot Contributors
+ShortDescription: Windows 划词与截图翻译工具，译文出现在光标旁。
+Description: |-
+  选中文字按下 Ctrl+Alt+W，译文出现在光标旁；截图框选默认用本机 Windows OCR，图片不出本机。面向在 Windows 上阅读英文技术内容的程序员：报错、注释、命令、文档。
+  - 划词：任意程序里 Ctrl+Alt+W，原剪贴板按序列号恢复。
+  - 截图：Ctrl+Alt+Space 框选，默认本机 OCR 识别。
+  - 工作台：Ctrl+Alt+O，左原文右译文，「要点」是独立视图。
+  - 查词：Ctrl+Alt+Q，输入后 Enter 翻译。
+  - 引擎：OpenAI 兼容、OpenAI Responses、Anthropic、Gemini、Ollama、LM Studio；未配置引擎时走 Google 公共翻译，可切换 MyMemory。
+  - 安全离线模式：拦截所有外发请求，本机模型地址不受影响。
+  - 主题跟随系统 / 浅色 / 深色，快捷键可在「设置 → 快捷键」重新录制。
+Tags:
+- ocr
+- 人工智能
+- 划词
+- 划词翻译
+- 截图
+- 截图翻译
+- 翻译
+ReleaseNotes: |-
+  这一版重点解决两大高频体验痛点：内置零依赖中英双语离线 OCR（彻底告别 Windows 语言包限制），以及根治 AI 翻译频繁报「译文未完整 / 达到长度上限 / 未返回补充说明」的问题。升级直接运行新安装包原地覆盖，已有设置、历史与密钥保留。
+  新增
+  - 内置离线中英双语 OCR（PP-OCRv6）：集成纯 .NET 10 SIMD 推理引擎 Sdcb.SimdPaddleOCR + ChineseV6Tiny 模型（零原生 DLL、无需 ONNX Runtime / OpenCV / SkiaSharp、安装包仅增约 6.8 MB），开箱单次识别简体中文、繁体中文、英文、日文、拉丁字母、数字标点及中英混排，无需安装任何 Windows OCR 语言包；采用首次截图时懒加载，平时启动速度与纯划词内存零增加，热识别耗时约 12–36 ms，并针对桌面截屏做了背景色自适应补边（兼容明/暗色主题）、小字号自动 2x 放大与同行基线合并；显式指定韩/俄/阿等语种时自动优先使用已装 Windows 语言包并保留无缝兜底。
+  - 自适应空正文截断自动扩容重试：若未知中转站思考模型在自适应模式下因内部思考耗尽预算导致「0 正文 + length 截断」，底层自动扩容上限（16k–32k）无感重试一次。
+  变更
+  - 大幅放宽自适应输出上限与思考预留：翻译输出下限由 512 提升至 4,096（clamp(源字符数 × 3 + 2048, 4096, 25600)），总结提升至 2,048–4,096，解释提升至 2,048；为所有思考/混合思考模型（Gemini 2.5/3、GPT-5、o1/o3、Claude、Qwen3、豆包 Seed、Kimi K2.5、DeepSeek-R1/Reasoner 及常见中转思考别名）在请求头上补足真实思考预算，不增加任何正常完成延迟或 token 消耗。
+  - 彻底清理内部协议噪音提示：工作台、划词浮窗、极速查词、多引擎对比与要点总结统一过滤 未返回补充说明，译文已保留。、补充说明无法读取，译文已保留。 与 Provider 未返回 SSE 等内部状态，做到「译文是什么就干净显示什么」；浮窗不再提示「缺少英文 OCR 包」，设置页更新为「本机离线 OCR · 内置中英双语 OCR 已就绪（免语言包）」。
+  修复
+  - 修复正文已完整但尾部元数据被截断时误判「译文未完整」：流式与非流式回退路径只要分隔符已匹配且正文非空，即视为完整成功，不再错误降级为半截译文或禁用 Markdown 与自动复制。
+  - 修复浮窗半截状态叠放双警告框：精简浮窗错误卡并补充「输出达到上限」短标签，避免黄框与红框同时堆叠。
+  迁移
+  - 无破坏性迁移，已有引擎、密钥、快捷键、术语表、历史与生词本全部保留。
+ReleaseNotesUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/CHANGELOG.md#023---2026-12-14
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/getting-started.md
+- DocumentLabel: 使用帮助
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/index.md
+- DocumentLabel: 隐私与数据
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/privacy-and-security.md
+- DocumentLabel: 常见问题
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/troubleshooting.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
