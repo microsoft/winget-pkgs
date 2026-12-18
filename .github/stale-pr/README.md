@@ -34,9 +34,10 @@ flowchart TD
     D -- No --> E[Skip]
     D -- Yes --> F[Mark stale and warn]
     C -- Yes --> G[Read timeline and review comments]
-    G --> H{Later activity or unattributed update?}
-    H -- Yes --> I[Remove stale label]
-    H -- No --> J{Trusted warning present?}
+    G --> H{Later activity?}
+    H -- Human --> I[Remove stale label]
+    H -- Unattributed --> P[Defer for review]
+    H -- None --> J{Trusted warning present?}
     J -- No --> K[Post missing warning]
     J -- Yes --> L{Warning at least 3 days old?}
     L -- No --> M[Wait]
@@ -44,6 +45,7 @@ flowchart TD
     E --> O[Save progress and report]
     F --> O
     I --> O
+    P --> O
     K --> O
     M --> O
     N --> O
@@ -73,13 +75,16 @@ the script can skip or fail the PR instead of following an action path.
 
 For a stale-labeled PR, the script reads its timeline and review comments. It
 checks for human activity after the current label was added, including comments,
-reviews, and other attributable PR changes. It excludes known bot activity.
+reviews, and other attributable PR changes. It excludes known bot activity and
+events that do not show activity needing an author response, such as mentions,
+subscriptions, cross-references, deployments, and organization moderation.
 
 If it finds human activity, it does not warn or close the PR. It reports that
 the stale label should be removed, and removes it in `mark` or `close` mode.
-It does the same when the PR has a later update that it cannot reliably
-attribute. If it cannot establish a valid label cycle or activity time, it
-skips the PR rather than assuming it is safe to warn or close.
+For a later update it cannot reliably attribute, it keeps the label and defers
+warning and closure for review. The PR remains queued for a later recheck.
+If it cannot establish a valid label cycle or activity time, it skips the PR
+rather than assuming it is safe to warn or close.
 
 If there is no such activity, a PR can close only after its trusted warning is
 at least three days old. The script rechecks the PR and label cycle before a
@@ -88,8 +93,8 @@ write and before retrying a rate-limited write.
 > [!NOTE]
 > GitHub's activity data is not a complete, atomic audit log. For example,
 > commit dates do not reliably show when commits were pushed, and a later bot
-> update can hide an earlier unrecorded human update. The fallback can remove
-> a label after automation, and the script cannot detect every human action.
+> update can hide an earlier unrecorded human update. The script cannot detect
+> every human action.
 > A PR can also change between the final check and a write. PRs without
 > `Needs-Author-Feedback` are outside this scan; the existing
 > [label-management policy](../policies/labelManagement.issueUpdated.yml)
@@ -115,10 +120,10 @@ artifacts with that name. When a pass reaches the end, the next pass starts
 from the beginning.
 
 The checkpoint includes the mode. When the mode changes, scan progress and
-the retry queue reset, but manual-follow-up entries remain. Any unresolved
-new label is also retained for manual follow-up. Missing or invalid checkpoint
-data starts a new pass. Download, permission, and other unexpected errors are
-reported rather than treated as a missing checkpoint.
+the retry queue reset, but manual-follow-up entries remain. Unresolved new
+labels and deferred activity reviews are also retained for manual follow-up.
+Missing or invalid checkpoint data starts a new pass. Download, permission, and
+other unexpected errors are reported rather than treated as a missing checkpoint.
 
 Failed PRs can be retried on later runs. Retries take turns with new
 candidates, so one group does not always take the next action slot. If a
