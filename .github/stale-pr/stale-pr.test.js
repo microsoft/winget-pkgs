@@ -206,64 +206,42 @@ test('CLI requires exactly one supported mode', () => {
   }
 });
 
-test('batch limit counts only PRs and stops pagination once selected', async () => {
+test('batch limit counts actionable PRs rather than skipped candidates', async () => {
   let issuePages = 0;
-  const processed = [];
   const logs = [];
-  const client = createClient('token', 'owner/repo', async url => {
-    const parsed = new URL(url);
-    const path = parsed.pathname;
-    let data;
-    if (path === '/rate_limit') data = { resources: { core: { remaining: 5000 } } };
-    else if (path === '/repos/owner/repo/issues') {
-      issuePages++;
-      const page = Number(parsed.searchParams.get('page'));
-      data = page === 1 ? [
-        makeIssue({ pull_request: undefined }),
-        makeIssue({ number: 1 }),
-      ] : [
-        makeIssue({ number: 2 }),
-        makeIssue({ number: 3 }),
-      ];
-    } else {
-      const number = Number(path.split('/').at(-1));
-      processed.push(number);
-      data = makeIssue({ number, updated_at: '2026-12-16T00:00:00Z' });
-    }
-    return { ok: true, status: 200, json: async () => data };
-  });
-  const counts = await run(client, now, { batchSize: 2, log: message => logs.push(message) });
-  assert.equal(issuePages, 2);
-  assert.deepEqual(processed, [1, 2]);
-  assert.equal(counts.candidates, 2);
-  assert.equal(counts.skipped, 2);
-  assert.match(logs.at(-1), /Candidates: 2/);
-  assert.match(logs.at(-1), /Candidates,Not stale,2/);
-  assert.doesNotMatch(logs.at(-1), /Candidates,Skipped,/);
-});
-
-test('quota is checked after search and between batches, stopping when the next batch is unsafe', async () => {
-  const issues = Array.from({ length: 20 }, (_, index) => makeIssue({ number: index + 1 }));
-  const limits = [5000, 5000, 139];
-  const processed = [];
-  const logs = [];
+  const blocked = number => makeIssue({ number, labels: [label('Needs-Author-Feedback'), label('Blocking-Issue')] });
   const client = {
-    rateLimit: async () => limits.shift(),
-    pages: async () => issues,
+    rateLimit: async () => 5000,
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
-    request: async path => {
+    async *pageIterator() {
+      issuePages++;
+      yield Array.from({ length: 100 }, (_, index) => blocked(index + 1));
+      issuePages++;
+      yield [makeIssue({ number: 101 }), makeIssue({ number: 102 }), makeIssue({ number: 103 })];
+    },
+    async request(path) {
       const number = Number(path.split('/').at(-1));
-      processed.push(number);
-      return makeIssue({ number, updated_at: '2026-12-16T00:00:00Z' });
+      return number <= 100 ? blocked(number) : makeIssue({ number });
     },
   };
-  await assert.rejects(run(client, now, { log: message => logs.push(message) }), /quota for next batch/);
-  assert.equal(processed.length, 10);
-  assert.match(logs.at(-1), /Candidates: 20/);
-  assert.match(logs.at(-1), /Candidates,Not stale,10/);
-  assert.match(logs.at(-1), /Candidates,Unprocessed,10/);
-  assert.match(logs.at(-1), /Run-level errors: 1/);
-  assert.doesNotMatch(logs.at(-1), /Candidates,Errors,/);
+  const counts = await run(client, now, { batchSize: 2, log: message => logs.push(message) });
+  assert.equal(issuePages, 2);
+  assert.equal(counts.candidates, 102);
+  assert.equal(counts.skipped, 100);
+  assert.equal(counts.marked, 2);
+  assert.match(logs.at(-1), /Candidates,Unprocessed,1/);
+  assert.match(logs.at(-1), /actionable attempts: 2/);
+});
+
+test('recent unlabeled PRs are skipped without individual reads', async () => {
+  const issue = makeIssue({ number: 1, updated_at: '2026-12-16T00:00:00Z' });
+  const client = {
+    rateLimit: async () => 100,
+    pages: async () => [issue],
+    request: async () => { throw new Error('Unexpected read'); },
+  };
+  const counts = await run(client, now, { log: () => {} });
+  assert.equal(counts.skipped, 1);
 });
 
 test('summary separates outcomes and conserves candidates in observation mode', async t => {
@@ -331,7 +309,7 @@ test('rate limit checks account for requests and lower response headers even if 
     issueRequests++;
     return {
       ok: true, status: 200,
-      headers: { get: () => issueRequests === 1 ? '80' : '100' },
+      headers: { get: name => name === 'x-ratelimit-remaining' ? issueRequests === 1 ? '80' : '100' : null },
       json: async () => ({}),
     };
   });
@@ -341,35 +319,23 @@ test('rate limit checks account for requests and lower response headers even if 
   assert.equal(await client.rateLimit(), 79);
 });
 
-test('quota ceiling prevents processing a batch without enough quota and a rate limit response stops immediately', async () => {
+test('a rate limit response stops processing immediately', async () => {
   const issues = Array.from({ length: 4 }, (_, index) => makeIssue({ number: index + 1 }));
   let processed = 0;
   const client = {
-    rateLimit: async () => 28,
+    rateLimit: async () => 5000,
     pages: async () => issues,
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
     request: async () => {
       processed++;
-      return makeIssue({ updated_at: '2026-12-16T00:00:00Z' });
+      throw Object.assign(new Error('rate limited'), { status: 429 });
     },
-  };
-  const logs = [];
-  await assert.rejects(run(client, now, { log: message => logs.push(message) }), /quota for next batch/);
-  assert.equal(processed, 0);
-  assert.match(logs[1], /processing ceiling: 0 PRs/);
-
-  processed = 0;
-  client.rateLimit = async () => 5000;
-  client.request = async () => {
-    processed++;
-    throw Object.assign(new Error('rate limited'), { status: 429 });
   };
   const stoppedLogs = [];
   await assert.rejects(run(client, now, { log: message => stoppedLogs.push(message) }), /rate limited/);
   assert.equal(processed, 1);
   assert.match(stoppedLogs.at(-1), /Candidates,Errors,1/);
-  assert.match(stoppedLogs.at(-1), /Candidates,Unprocessed,3/);
-  assert.doesNotMatch(stoppedLogs.at(-1), /Run-level errors:/);
+  assert.match(stoppedLogs.at(-1), /more results may remain/);
 });
 
 test('writes the Actions summary even when quota stops a run', async t => {
@@ -455,7 +421,10 @@ test('primary limits wait until reset, but long waits stop before the workflow d
   const waits = [];
   let calls = 0;
   const response = apiResponse(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '120' });
-  const client = createClient('token', 'owner/repo', async () => {
+  const client = createClient('token', 'owner/repo', async url => {
+    if (new URL(url).pathname === '/rate_limit') {
+      return apiResponse(200, {}, { resources: { core: { remaining: 100 } } });
+    }
     calls++;
     return calls === 1 ? response : apiResponse(200, {}, { ok: true });
   }, { now: () => time, wait: async delay => { waits.push(delay); time += delay; }, deadline: 150000, log: () => {} });

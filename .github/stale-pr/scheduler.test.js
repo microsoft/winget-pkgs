@@ -1,0 +1,332 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { loadCheckpoint, newCheckpoint, saveCheckpoint, validateCheckpoint } from './checkpoint.js';
+import { discoverCheckpoint } from './discover-checkpoint.js';
+import { createClient } from './github-client.js';
+import { run } from './stale-pr.js';
+
+const now = Date.parse('2026-12-17T00:00:00Z');
+const old = '2026-12-10T00:00:00Z';
+const label = name => ({ name });
+const issue = (number, extra = {}) => ({
+  number, state: 'open', pull_request: {}, updated_at: old,
+  user: { login: 'author' }, labels: [label('Needs-Author-Feedback')], ...extra,
+});
+const event = { event: 'labeled', label: label('No-Recent-Activity') };
+const silent = () => {};
+
+function quotaClient(initial, issues, { dropAfterLabel = false, ambiguousComment = false, deadlineAfterLabel = false } = {}) {
+  let remaining = initial;
+  let time = 1000000;
+  const writes = [];
+  const state = new Map(issues.map(item => [item.number, structuredClone(item)]));
+  const client = createClient('token', 'owner/repo', async (url, options) => {
+    const path = new URL(url).pathname.replace('/repos/owner/repo', '');
+    if (path === '/rate_limit') {
+      return { ok: true, status: 200, json: async () => ({ resources: { core: { remaining } } }) };
+    }
+    remaining--;
+    let data;
+    if (path === '/issues') data = issues;
+    else {
+      const number = Number(path.split('/')[2]);
+      const current = state.get(number);
+      if (options.method !== 'GET') writes.push(path);
+      if (path.endsWith('/labels')) {
+        current.labels.push(label('No-Recent-Activity'));
+        if (dropAfterLabel) remaining = 0;
+        if (deadlineAfterLabel) time = 1000020;
+        data = {};
+      } else if (path.endsWith('/comments')) {
+        if (ambiguousComment) throw new Error('connection lost');
+        data = {};
+      }
+      else if (path.endsWith('/timeline')) data = [event];
+      else data = current;
+    }
+    return {
+      ok: true, status: 200,
+      headers: new Headers({ 'x-ratelimit-remaining': String(remaining), 'x-ratelimit-resource': 'core' }),
+      json: async () => structuredClone(data),
+    };
+  }, { now: () => time, wait: async () => {}, deadline: 1000010, log: silent });
+  return { client, writes };
+}
+
+test('actual quota consumption permits many inexpensive observations', async () => {
+  const { client, writes } = quotaClient(200, Array.from({ length: 80 }, (_, i) => issue(i + 1)));
+  const counts = await run(client, now, { log: silent });
+  assert.equal(counts.marked, 80);
+  assert.deepEqual(writes, []);
+});
+
+test('marking reserves the normal label and warning path before writing', async () => {
+  const insufficient = quotaClient(21, [issue(1)]);
+  await assert.rejects(run(insufficient.client, now, { mode: 'mark', log: silent }), /quota for mark and warning/);
+  assert.deepEqual(insufficient.writes, []);
+  const sufficient = quotaClient(22, [issue(1)]);
+  const counts = await run(sufficient.client, now, { mode: 'mark', log: silent });
+  assert.equal(counts.marked, 1);
+  assert.deepEqual(sufficient.writes, ['/issues/1/labels', '/issues/1/comments']);
+});
+
+test('a quota drop after labeling retains the PR for recovery', async t => {
+  t.mock.method(console, 'error', silent);
+  const { client, writes } = quotaClient(100, [issue(1)], { dropAfterLabel: true });
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /quota/);
+  assert.deepEqual(writes, ['/issues/1/labels']);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false }]);
+});
+
+test('a deadline after labeling stops and retains the PR for recovery', async t => {
+  t.mock.method(console, 'error', silent);
+  const { client, writes } = quotaClient(100, [issue(1)], { deadlineAfterLabel: true });
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /deadline/);
+  assert.deepEqual(writes, ['/issues/1/labels']);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: false }]);
+});
+
+test('an unresolved warning is retained for manual follow-up across modes', async t => {
+  t.mock.method(console, 'error', silent);
+  const { client } = quotaClient(100, [issue(1)], { ambiguousComment: true });
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /pull request\(s\) failed/);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true }]);
+  assert.deepEqual(checkpoint.manual, [1]);
+});
+
+test('equal timestamps resume across pages without relying on issue-number ordering', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'observe');
+  const items = [issue(9), issue(3), issue(7)];
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    async *pageIterator() { yield items.slice(0, 2); yield items.slice(2); },
+    request: async path => issue(Number(path.split('/').at(-1))),
+  };
+  const order = [];
+  for (let i = 0; i < 3; i++) {
+    await run(client, now, {
+      batchSize: 1, checkpoint,
+      log: line => { if (line.startsWith('[Dry Run] Marking')) order.push(Number(line.split('/').at(-1))); },
+    });
+  }
+  assert.deepEqual(order, [9, 3, 7]);
+});
+
+test('a one-action cap alternates failed retries and fresh PRs across runs', async t => {
+  t.mock.method(console, 'error', silent);
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  const issues = new Map([1, 2].map(number => [number, issue(number)]));
+  const attempted = [];
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    async *pageIterator() { yield [issue(1), issue(2)]; },
+    pages: async () => [event],
+    async request(path, options = {}) {
+      const number = Number(path.split('/')[2]);
+      if (path.endsWith('/labels')) {
+        attempted.push(number);
+        if (number === 1) throw new Error('injected failure');
+        issues.get(number).labels.push(label('No-Recent-Activity'));
+        return {};
+      }
+      if (options.method === 'POST') return {};
+      return structuredClone(issues.get(number));
+    },
+  };
+  await assert.rejects(run(client, now, { mode: 'mark', batchSize: 1, checkpoint, log: silent }));
+  await assert.rejects(run(client, now, { mode: 'mark', batchSize: 1, checkpoint, log: silent }));
+  await run(client, now, { mode: 'mark', batchSize: 1, checkpoint, log: silent });
+  assert.deepEqual(attempted, [1, 1, 2]);
+});
+
+test('recent stale-labeled PRs still receive missing-warning inspection', async () => {
+  const recent = issue(1, {
+    updated_at: '2026-12-16T00:00:00Z',
+    labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')],
+  });
+  const client = {
+    rateLimit: async () => 5000,
+    pages: async path => path.startsWith('/issues?') ? [recent] : [event],
+    request: async () => recent,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+  };
+  const counts = await run(client, now, { log: silent });
+  assert.equal(counts.warned, 1);
+});
+
+test('mark mode does not spend the action cap on a dry-run closure', async () => {
+  const stale = issue(1, { labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  const warning = {
+    event: 'commented', actor: { id: 41898282 }, created_at: old,
+    body: 'This pull request has been automatically marked as stale because it has been marked as requiring author feedback but has not had any recent activity. It will be closed if no further activity occurs **within 3 days of this comment**.\n<!-- winget-stale-pr-warning -->',
+  };
+  const second = issue(2);
+  const client = {
+    rateLimit: async () => 5000,
+    pages: async path => path.startsWith('/issues?') ? [stale, second] : [event, warning],
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    request: async (path, options = {}) => {
+      if (options.method === 'POST' && path.endsWith('/labels')) {
+        second.labels.push(label('No-Recent-Activity'));
+        return {};
+      }
+      if (options.method === 'POST') return {};
+      return path.startsWith('/issues/1') ? stale : second;
+    },
+  };
+  // The new PR's warning needs its own fresh label-cycle timeline.
+  client.pages = async path => path.startsWith('/issues?') ? [stale, second] :
+    path.startsWith('/issues/1') ? [event, warning] : [event];
+  const counts = await run(client, now, { mode: 'mark', batchSize: 1, log: silent });
+  assert.equal(counts.closed, 1);
+  assert.equal(counts.marked, 1);
+});
+
+test('out-of-order and invalid timestamps do not advance the checkpoint', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'observe');
+  const first = issue(1, { updated_at: '2026-12-09T00:00:00Z' });
+  const backward = issue(2, { updated_at: '2026-12-08T00:00:00Z' });
+  const invalid = issue(3, { updated_at: 'invalid' });
+  const items = [first, backward, invalid];
+  const client = {
+    rateLimit: async () => 5000,
+    pages: async () => items,
+    request: async path => items.find(item => item.number === Number(path.split('/').at(-1))),
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+  };
+  const logs = [];
+  await run(client, now, { checkpoint, log: message => logs.push(message) });
+  assert.deepEqual(checkpoint.cursor, { updatedAt: first.updated_at, numbers: [1] });
+  assert.match(logs.at(-1), /Pass: incomplete/);
+});
+
+test('manual follow-up prevents another mode from replaying an uncertain warning', async () => {
+  const checkpoint = newCheckpoint('owner/repo', 'close');
+  checkpoint.manual.push(1);
+  const client = {
+    rateLimit: async () => 5000,
+    pages: async () => [issue(1)],
+    request: async () => assert.fail('Manual follow-up must not be replayed'),
+  };
+  const counts = await run(client, now, { mode: 'close', checkpoint, log: silent });
+  assert.equal(counts.candidates, 0);
+});
+
+test('budget tracking ignores unrelated rate-limit resources and refreshes after reset', async () => {
+  let time = 100000;
+  let requests = 0;
+  const client = createClient('token', 'owner/repo', async url => {
+    if (new URL(url).pathname === '/rate_limit') {
+      return { ok: true, status: 200, json: async () => ({
+        resources: { core: time < 120000 ? { remaining: 10, reset: 120 } : { remaining: 100, reset: 180 } },
+      }) };
+    }
+    requests++;
+    return {
+      ok: true, status: 200, headers: new Headers({
+        'x-ratelimit-resource': 'search', 'x-ratelimit-remaining': '0',
+      }), json: async () => ({}),
+    };
+  }, { now: () => time });
+  assert.equal(await client.rateLimit(), 10);
+  await client.request('/issues/1');
+  assert.equal(client.remaining(), 9);
+  time = 121000;
+  assert.equal(await client.rateLimit(), 100);
+  assert.equal(requests, 1);
+});
+
+test('core response headers advance the rate-limit window after reset', async () => {
+  let time = 100000;
+  const client = createClient('token', 'owner/repo', async url => {
+    if (new URL(url).pathname === '/rate_limit') {
+      return { ok: true, status: 200, json: async () => ({ resources: { core: { remaining: 10, reset: 120 } } }) };
+    }
+    return {
+      ok: true, status: 200,
+      headers: new Headers({ 'x-ratelimit-resource': 'core', 'x-ratelimit-remaining': '99', 'x-ratelimit-reset': '180' }),
+      json: async () => ({}),
+    };
+  }, { now: () => time });
+  await client.rateLimit();
+  time = 121000;
+  await client.request('/issues/1');
+  assert.equal(client.remaining(), 99);
+});
+
+test('checkpoint validation resets progress on mode changes and checks provenance', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'stale-checkpoint-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, 'state.json');
+  const source = { runId: 10, attempt: 2, sha: 'a'.repeat(40) };
+  const state = newCheckpoint('owner/repo', 'mark', source);
+  state.retry.push({ number: 123, manual: false });
+  state.manual.push(456);
+  state.cursor = { updatedAt: old, numbers: [123] };
+  state.turn = 'retry';
+  await saveCheckpoint(path, state);
+  assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'mark', source, silent), state);
+  assert.equal(validateCheckpoint(state, 'owner/repo', 'observe', source), false);
+  assert.equal(validateCheckpoint(state, 'owner/repo', 'mark', { ...source, attempt: 1 }), false);
+  assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', source, silent), {
+    ...newCheckpoint('owner/repo', 'observe'), manual: [456],
+  });
+  assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', { ...source, attempt: 1 }, silent),
+    newCheckpoint('owner/repo', 'observe'));
+  await writeFile(path, '{broken');
+  assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'mark', source, silent), newCheckpoint('owner/repo', 'mark'));
+  assert.equal(typeof await readFile(path, 'utf8'), 'string');
+});
+
+test('artifact discovery verifies repository, workflow, branch and attempt metadata', async () => {
+  const sha = 'a'.repeat(40);
+  const artifact = {
+    id: 8, name: 'stale-pr-checkpoint', expired: false,
+    created_at: '2026-12-17T00:00:00Z',
+    workflow_run: { id: 5, head_branch: 'master', head_sha: sha, repository_id: 1, head_repository_id: 1 },
+  };
+  const validRun = {
+    id: 5, status: 'completed', path: '.github/workflows/stale-pull-requests.yml', head_branch: 'master',
+    head_sha: sha, repository: { full_name: 'owner/repo', id: 1 },
+    head_repository: { full_name: 'owner/repo', id: 1 }, run_attempt: 2,
+  };
+  const paths = [];
+  const client = { request: async path => {
+    paths.push(path);
+    return path.startsWith('/actions/artifacts?') ? { artifacts: [artifact] } : validRun;
+  } };
+  const options = { repository: 'owner/repo', runId: 6, branch: 'master' };
+  assert.deepEqual(await discoverCheckpoint(client, options), {
+    artifactId: 8, runId: 5, attempt: 2, sha,
+  });
+  const query = new URL(paths[0], 'https://api.github.com').searchParams;
+  assert.equal(query.get('name'), 'stale-pr-checkpoint');
+  assert.equal(query.get('per_page'), '100');
+  assert.equal(query.get('page'), '1');
+  validRun.path = '.github/workflows/other.yml';
+  assert.equal(await discoverCheckpoint(client, options), null);
+  client.request = async () => { throw new Error('permission denied'); };
+  await assert.rejects(discoverCheckpoint(client, options), /permission denied/);
+});
+
+test('checkpoint discovery stops after one full page without a valid artifact', async () => {
+  const paths = [];
+  const client = { request: async path => {
+    paths.push(path);
+    return { artifacts: Array.from({ length: 100 }, (_, id) => ({
+      id: id + 1, name: 'stale-pr-checkpoint', expired: true,
+    })) };
+  } };
+  assert.equal(await discoverCheckpoint(client, {
+    repository: 'owner/repo', runId: 1, branch: 'master',
+  }), null);
+  assert.equal(paths.length, 1);
+});

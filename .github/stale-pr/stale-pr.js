@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { appendFile } from 'node:fs/promises';
-import { createClient, MAX_RETRIES } from './github-client.js';
+import { createClient } from './github-client.js';
+import { loadCheckpoint, newCheckpoint, saveCheckpoint } from './checkpoint.js';
 
 // Labels define the policy scope; markers identify comments created by this workflow.
 const DAY = 24 * 60 * 60 * 1000;
@@ -12,14 +13,8 @@ const WARNING = 'This pull request has been automatically marked as stale becaus
 const POLICY_BOT = 77245923;
 const ACTIONS_BOT = 41898282;
 const TIMELINE_PAGE_LIMIT = 10;
-// Budget for timeline reads, state checks, writes, and retry attempts before processing a PR.
-const MAX_ATTEMPTS = MAX_RETRIES + 1;
-const MAX_STATE_READS = 12;
-const MAX_WRITE_REQUESTS = 3;
-const MAX_TIMELINE_READS = 3 + MAX_RETRIES;
-const REQUESTS_PER_PR = (MAX_STATE_READS + MAX_TIMELINE_READS * TIMELINE_PAGE_LIMIT + MAX_WRITE_REQUESTS) * MAX_ATTEMPTS;
-const OBSERVE_REQUESTS_PER_PR = (2 + TIMELINE_PAGE_LIMIT) * MAX_ATTEMPTS;
 const CHECK_INTERVAL = 10;
+const SHUTDOWN_MARGIN = 5;
 
 // Invalid timestamps are not old enough, so missing or malformed dates fail closed.
 function oldEnough(timestamp, days, now) {
@@ -98,6 +93,7 @@ async function postWarning(client, path, issue) {
       method: 'POST',
       body: { body: warningBody(issue.user?.login) },
       beforeRetry: async () => {
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 2, 'warning retry');
         if (!await check()) throw new Error('PR changed before retrying warning');
       },
     });
@@ -110,12 +106,14 @@ async function postWarning(client, path, issue) {
         if (validStaleIssue(latest) && latestState.labelAdded && latestState.warning) return 'warned';
       } catch (recheckError) {
         if (recheckError.rateLimited) {
+          recheckError.manualFollowUp = true;
           recheckError.message += `; warning outcome unresolved for ${client.pullUrl(issue.number)}; manual follow-up required`;
           throw recheckError;
         }
         // The outcome remains unknown; do not repeat the comment.
       }
     }
+    if (error.ambiguousWrite) error.manualFollowUp = true;
     error.message += `; warning outcome unresolved for ${client.pullUrl(issue.number)}; manual follow-up required`;
     throw error;
   }
@@ -132,6 +130,14 @@ async function closureSnapshot(client, path) {
 function canClose(issue, state, warning, now) {
   return validStaleIssue(issue) && eligible(issue, 3, now) && state.labelAdded &&
     state.warning === warning && oldEnough(warning, 3, now);
+}
+
+// Reserve only the remaining normal path; retries are checked independently.
+function normalMutationReserve(action, mode) {
+  if (mode === 'observe') return 0;
+  if (action === 'mark') return TIMELINE_PAGE_LIMIT + 4;
+  if (action === 'warn' || action === 'close' && mode === 'close') return TIMELINE_PAGE_LIMIT + 2;
+  return 0;
 }
 
 // Capture the issue and, for labeled PRs, its current warning cycle.
@@ -178,6 +184,7 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
       method: 'POST',
       body: { labels: [STALE] },
       beforeRetry: async () => {
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 5, 'label retry and warning');
         const latest = await client.request(path);
         if (latest.updated_at !== current.updated_at || !eligible(latest, 5, now) || hasLabel(latest, STALE)) {
           throw new Error('PR changed before retrying stale label');
@@ -218,6 +225,7 @@ async function closePullRequest({ client, path, number, now, mode, log }, { issu
       method: 'PATCH',
       body: { state: 'closed' },
       beforeRetry: async () => {
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 2, 'closure retry');
         const latest = await closureSnapshot(client, path);
         if (!canClose(latest.issue, latest.state, warning, now) ||
             latest.issue.updated_at !== snapshot.issue.updated_at) throw new Error('PR changed before retrying closure');
@@ -252,7 +260,15 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
   const snapshot = await inspectPullRequest(client, path, now);
   // Keep the existing skipped outcome while reporting confirmed recent activity separately.
   if (snapshot?.notStale) details.notStale = true;
-  switch (decideAction(snapshot, now)) {
+  const action = decideAction(snapshot, now);
+  const actionable = action === 'mark' || action === 'warn' || action === 'close' && mode !== 'mark';
+  const reserve = normalMutationReserve(action, mode);
+  if (reserve && client.ensureBudget) {
+    log(`Core API quota before ${action}: ${client.remaining?.() ?? 'unknown'} remaining; normal path: ${reserve} requests plus shutdown margin`);
+    client.ensureBudget(reserve, action === 'mark' ? 'mark and warning' : action === 'warn' ? 'warning' : 'closure');
+  }
+  if (actionable) await details.beforeAction?.(action);
+  switch (action) {
     case 'mark': return markPullRequest(context, snapshot.issue);
     case 'warn': return warnPullRequest(context, snapshot.issue);
     case 'close': return closePullRequest(context, snapshot);
@@ -293,7 +309,7 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete }) {
     Errors: '#dc2626', Unprocessed: '#9ca3af', [marked]: '#86efac',
     'Already marked': '#c4b5fd', [warned]: '#67e8f9', Pending: '#facc15', [closed]: '#fb923c',
   };
-  const candidateCount = searchComplete ? counts.candidates : 'unknown (search incomplete)';
+  const candidateCount = searchComplete ? `${counts.candidates} inspected` : 'unknown (search incomplete)';
   let summary = `## Stale pull request summary\n\nMode: ${mode}\n\nCandidates: ${candidateCount}\n\n`;
   if (edges.length) {
     const config = Object.entries(colors).map(([name, color]) => `      ${name}: "${color}"`).join('\n');
@@ -305,10 +321,45 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete }) {
   return summary;
 }
 
-// Select the oldest feedback-labeled PRs, budget quota, process them, and publish counts.
-// Individual failures are collected, but unresolved rate limiting stops further processing.
+async function* candidatePages(client) {
+  const path = `/issues?state=open&labels=${encodeURIComponent(FEEDBACK)}&sort=updated&direction=asc`;
+  if (client.pageIterator) yield* client.pageIterator(path);
+  else yield await client.pages(path);
+}
+
+function advanceCursor(state, issue) {
+  // GitHub does not specify a stable secondary ordering for equal timestamps.
+  if (state.cursor && Date.parse(state.cursor.updatedAt) === Date.parse(issue.updated_at)) {
+    if (!state.cursor.numbers.includes(issue.number)) state.cursor.numbers.push(issue.number);
+  } else {
+    state.cursor = { updatedAt: issue.updated_at, numbers: [issue.number] };
+  }
+}
+
+function passedCursor(issue, cursor) {
+  if (!cursor) return true;
+  const updated = Date.parse(issue.updated_at);
+  const saved = Date.parse(cursor.updatedAt);
+  return !Number.isFinite(updated) || updated > saved ||
+    updated === saved && !cursor.numbers.includes(issue.number);
+}
+
+// Recent unlabeled PRs cannot be marked; stale-labeled PRs still need warning repair.
+function isRecentUnlabeled(issue, now) {
+  return Array.isArray(issue.labels) &&
+    issue.state === 'open' && issue.pull_request && hasLabel(issue, FEEDBACK) &&
+    !hasLabel(issue, BLOCKING) && !hasLabel(issue, STALE) &&
+    Number.isFinite(Date.parse(issue.updated_at)) && !oldEnough(issue.updated_at, 5, now);
+}
+
+function countRemainingCandidates(items, start, seen) {
+  return items.slice(start).filter(item => item?.pull_request && !seen.has(item.number)).length;
+}
+
+// Inspect until the action cap or a safe resource boundary, resuming on the next run.
 export async function run(client, now = Date.now(), {
   mode = 'observe', batchSize = Infinity, summaryPath, log = console.log,
+  checkpoint = newCheckpoint('local', mode), checkpointPath, source = null,
 } = {}) {
   if (!['observe', 'mark', 'close'].includes(mode)) throw new Error('Invalid mode');
   if (batchSize !== Infinity && (!Number.isSafeInteger(batchSize) || batchSize < 1)) {
@@ -316,66 +367,169 @@ export async function run(client, now = Date.now(), {
   }
   const counts = { candidates: 0, skipped: 0, pending: 0, marked: 0, warned: 0, closed: 0, errors: 0, unprocessed: 0 };
   const summaryCounts = { notStale: 0, prErrors: 0, searchComplete: false };
+  const seen = new Set();
+  // Only retry entries present at startup; a failed PR must not loop within one run.
+  const retryNumbers = checkpoint.retry.filter(item => !item.manual).map(item => item.number);
+  // Compare against the starting cursor even as progress advances the saved cursor.
+  const resumeCursor = checkpoint.cursor ? structuredClone(checkpoint.cursor) : null;
+  let actionCount = 0;
+  let inspections = 0;
+  let lastTime = -Infinity;
+  let canAdvance = true;
+  let stopReason = '';
+  let complete = false;
+  checkpoint.source = source;
+  const persist = () => saveCheckpoint(checkpointPath, checkpoint);
+  const removeRetry = number => { checkpoint.retry = checkpoint.retry.filter(item => item.number !== number); };
+  const rememberRetry = (number, manual = false) => {
+    const existing = checkpoint.retry.find(item => item.number === number);
+    if (existing) existing.manual ||= manual;
+    else checkpoint.retry.push({ number, manual });
+    if (manual && !checkpoint.manual.includes(number)) checkpoint.manual.push(number);
+  };
+  const inspect = async (issue, retry = false) => {
+    const number = issue.number;
+    if (seen.has(number)) return;
+    if (++inspections % CHECK_INTERVAL === 0) {
+      const remaining = await client.rateLimit();
+      log(`Core API requests remaining: ${remaining}; actionable attempts: ${actionCount}`);
+    }
+    seen.add(number);
+    counts.candidates++;
+    let started = false;
+    try {
+      let result;
+      const details = {
+        beforeAction: async () => {
+          if (actionCount >= batchSize) {
+            const error = new Error('Action limit reached');
+            error.actionLimit = true;
+            throw error;
+          }
+          actionCount++;
+          started = true;
+          checkpoint.turn = retry ? 'fresh' : 'retry';
+          // Record the in-flight PR before the first write; later runs re-inspect it.
+          rememberRetry(number);
+          await persist();
+        },
+      };
+      if (!retry && isRecentUnlabeled(issue, now)) {
+        result = 'skipped';
+        details.notStale = true;
+      } else {
+        result = await processPullRequest(client, number, now, mode, log, details);
+      }
+      counts[result]++;
+      if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
+      removeRetry(number);
+      log(`#${number}: ${result}${retry ? ' (retry)' : ''}`);
+    } catch (error) {
+      if (error.actionLimit || (error.quota || error.deadline) && !started) {
+        seen.delete(number);
+        counts.candidates--;
+        throw error;
+      }
+      counts.errors++;
+      summaryCounts.prErrors++;
+      rememberRetry(number, error.manualFollowUp === true);
+      console.error(`#${number}: ${error.message}`);
+      if (error.rateLimited || error.status === 401 || error.status === 403 ||
+          error.status === 429 || error.quota || error.deadline) throw error;
+    }
+  };
+  const nextRetry = async () => {
+    while (retryNumbers.length) {
+      const number = retryNumbers.shift();
+      if (seen.has(number) || checkpoint.manual.includes(number) ||
+          !checkpoint.retry.some(item => item.number === number && !item.manual)) continue;
+      await inspect({ number }, true);
+      await persist();
+      return true;
+    }
+    return false;
+  };
   try {
+    await persist();
+    client.setBudgetMargin?.(SHUTDOWN_MARGIN);
     const initial = await client.rateLimit();
     log(`Core API requests remaining before search: ${initial}`);
-    if (initial < 1) throw new Error('Insufficient core API quota for candidate search');
-    const items = await client.pages(
-      `/issues?state=open&labels=${encodeURIComponent(FEEDBACK)}&sort=updated&direction=asc`,
-      {
-        perPage: Math.min(100, batchSize),
-        stop: results => results.filter(item => item.pull_request).length >= batchSize,
-        beforePage: async page => {
-          if (page > 1 && await client.rateLimit() < 1) throw new Error('Insufficient core API quota for candidate search');
-        },
-      },
-    );
-    // The issues endpoint returns issues as well as PRs; the batch limit applies only to PRs.
-    const candidates = items.filter(item => item.pull_request).slice(0, batchSize);
-    summaryCounts.searchComplete = true;
-    counts.candidates = candidates.length;
-    counts.unprocessed = candidates.length;
-    let remaining = await client.rateLimit();
-    // Observation needs fewer requests because it does not write or reconcile writes.
-    const requestBudget = mode === 'observe' ? OBSERVE_REQUESTS_PER_PR : REQUESTS_PER_PR;
-    const ceiling = Math.floor(remaining / requestBudget);
-    log(`Core API requests remaining after search: ${remaining}; processing ceiling: ${ceiling} PRs (${requestBudget} requests per PR)`);
-    const limit = Math.min(candidates.length, ceiling);
-    for (let index = 0; index < candidates.length; index++) {
-      if (index >= limit) throw new Error('Insufficient core API quota for next batch');
-      if (index % CHECK_INTERVAL === 0) {
-        if (index > 0) remaining = await client.rateLimit();
-        const nextBatch = Math.min(CHECK_INTERVAL, candidates.length - index, limit - index);
-        log(`Core API quota check: ${remaining} remaining; next batch: ${nextBatch} PRs`);
-        if (nextBatch < 1 || remaining < nextBatch * requestBudget) {
-          throw new Error('Insufficient core API quota for next batch');
+    if (checkpoint.manual.length) log(`Manual follow-up required for: ${checkpoint.manual.map(number => `#${number}`).join(', ')}`);
+    if (initial < 1 + SHUTDOWN_MARGIN) throw new Error('Insufficient core API quota for candidate search');
+    let firstPage = true;
+    outer: for await (const items of candidatePages(client)) {
+      if (firstPage) {
+        log(`Core API requests remaining after first page: ${await client.rateLimit()}`);
+        firstPage = false;
+      }
+      for (let index = 0; index < items.length; index++) {
+        const issue = items[index];
+        if (!issue || typeof issue !== 'object') {
+          log('Invalid candidate metadata; retaining the last safe checkpoint.');
+          canAdvance = false;
+          continue;
+        }
+        const time = Date.parse(issue.updated_at);
+        if (!Number.isFinite(time) || time < lastTime) {
+          // Never advance beyond an anomalous listing: replay is safer than omission.
+          if (canAdvance) log('Candidate ordering or timestamp anomaly; retaining the last safe checkpoint.');
+          canAdvance = false;
+        }
+        if (Number.isFinite(time)) lastTime = time;
+        if (!issue.pull_request) continue;
+        if (!Number.isSafeInteger(issue.number) || issue.number < 1) {
+          log('Invalid pull request number; retaining the last safe checkpoint.');
+          canAdvance = false;
+          continue;
+        }
+        if (!passedCursor(issue, resumeCursor)) continue;
+        // Persisting this turn keeps a one-action batch fair across successive runs.
+        if (checkpoint.turn === 'retry') await nextRetry();
+        if (actionCount >= batchSize) {
+          counts.unprocessed += countRemainingCandidates(items, index, seen);
+          stopReason = 'action limit reached';
+          break outer;
+        }
+        if (!checkpoint.manual.includes(issue.number)) await inspect(issue);
+        if (canAdvance) advanceCursor(checkpoint, issue);
+        await persist();
+        if (actionCount >= batchSize) {
+          counts.unprocessed += countRemainingCandidates(items, index + 1, seen);
+          stopReason = 'action limit reached';
+          break outer;
         }
       }
-      const issue = candidates[index];
-      try {
-        const details = {};
-        const result = await processPullRequest(client, issue.number, now, mode, log, details);
-        counts[result]++;
-        if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
-        log(`#${issue.number}: ${result}`);
-      } catch (error) {
-        counts.errors++;
-        summaryCounts.prErrors++;
-        console.error(`#${issue.number}: ${error.message}`);
-        if (error.rateLimited || error.status === 429) throw error;
-      } finally {
-        counts.unprocessed--;
-      }
     }
+    if (!stopReason) {
+      complete = canAdvance;
+      summaryCounts.searchComplete = true;
+      // Reaching the end starts the next pass at the oldest result again.
+      if (canAdvance) checkpoint.cursor = null;
+      while (actionCount < batchSize && await nextRetry()) {}
+    }
+    await persist();
     if (counts.errors) throw new Error(`${counts.errors} pull request(s) failed`);
   } catch (error) {
     if (!counts.errors) counts.errors++;
+    stopReason = error.message;
     throw error;
   } finally {
-    // Publish the summary even when processing fails or stops because of throttling.
+    let checkpointError;
+    try {
+      await persist();
+    } catch (error) {
+      checkpointError = error;
+      counts.errors++;
+      log(`Checkpoint save failed: ${error.message}`);
+    }
     const summary = formatSummary(mode, counts, summaryCounts);
-    log(summary);
-    if (summaryPath) await appendFile(summaryPath, summary);
+    const details = `Inspected: ${counts.candidates}; actionable attempts: ${actionCount}; ` +
+      `queued retries: ${checkpoint.retry.filter(item => !item.manual).length}; ` +
+      `manual follow-up: ${checkpoint.manual.length}.\n\n` +
+      `Pass: ${complete ? 'complete' : 'incomplete; more results may remain'}${stopReason ? ` (${stopReason})` : ''}.\n\n`;
+    log(summary + details);
+    if (summaryPath) await appendFile(summaryPath, summary + details);
+    if (checkpointError) throw checkpointError;
   }
   return counts;
 }
@@ -389,10 +543,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
     const deadline = process.env.WORKFLOW_DEADLINE === undefined ? Infinity : Number(process.env.WORKFLOW_DEADLINE);
     if (deadline !== Infinity && (!Number.isSafeInteger(deadline) || deadline <= 0)) throw new Error('Invalid workflow deadline');
+    const source = process.env.GITHUB_RUN_ID ? {
+      runId: Number(process.env.GITHUB_RUN_ID), attempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+      sha: process.env.GITHUB_SHA,
+    } : null;
+    const priorSource = process.env.CHECKPOINT_RUN_ID ? {
+      runId: Number(process.env.CHECKPOINT_RUN_ID), attempt: Number(process.env.CHECKPOINT_RUN_ATTEMPT),
+      sha: process.env.CHECKPOINT_SHA,
+    } : null;
+    const checkpoint = await loadCheckpoint(process.env.CHECKPOINT_PATH, process.env.GH_REPOSITORY, args[0], priorSource);
     await run(createClient(process.env.GH_TOKEN, process.env.GH_REPOSITORY, fetch, { deadline }), Date.now(), {
       mode: args[0],
       batchSize: parseBatchSize(process.env.WORKFLOW_BATCH_SIZE),
       summaryPath: process.env.GITHUB_STEP_SUMMARY,
+      checkpoint, checkpointPath: process.env.CHECKPOINT_PATH, source,
     });
   } catch (error) {
     console.error(error.message);
