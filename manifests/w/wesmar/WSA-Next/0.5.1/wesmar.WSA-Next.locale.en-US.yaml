@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.4.9
+PackageVersion: 0.5.1
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,13 +43,14 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - Android data on another drive, discussion #235, asked for by @jklhjc: File › Move Android data to another drive, or data-folder <folder>, moves Android's data to a folder on any local NTFS or ReFS drive: the whole LocalCache with apps, accounts and files. A junction stays in its usual place, so WSA, Windows and WSA-Next's backups find the data as before. WSA stops while it is copied and starts again if it was running; on the same drive it is a rename and takes seconds. The disks keep their sparse layout, a WSA started by an Android app cannot write to them while they are copied, and a failed move puts everything back as it was. File › Move Android data back to its usual place, or data-folder default, undoes it, and status shows where the data is.
-  - WSA's leftover copies of verified APKs are deleted: LocalCache\SharedTemp\quarantine is Microsoft's own WSA folder for checking APKs before they are installed. When Android verifies an app it installs, WSA copies each APK there as qua*.tmp; those files are the app's own APKs, not viruses or malware. WSA leaves every copy of an app split into several APKs, which is nearly every app from Google Play: 1,847 files and 10.6 GB in two weeks on a test PC. The background host deletes them when it starts and each time WSA's VM ends.
-  - Mouse buttons held through a capture, #232, reported by @rbmagalhaes2: a game that let the mouse go and took it again while you held a button lost the button, and the held buttons go back to the game as held now. With Android 15.0.20261217 a captured mouse is still a mouse to Android, so a game that counts mice, Counter Flame for one, no longer lets the mouse go every three seconds.
-  - Standard and domain users, #231, asked for by @JohnnyLove007: a Windows account without administrator rights runs Android, Google Play and the Bluetooth, Windows Hello, NFC and root bridges as usual, and the window opens without a UAC prompt. Installing, updating, removing, backups, moving Android's data and turning on Magisk or KernelSU-Next still need an administrator; the window greys them out and says so.
-  Everything except the mouse fix for games like Counter Flame works with WSA-Next 0.4.9 alone; that one needs Android 15.0.20261217 too.
+  - Backups take only what Android uses: Android's disks are sparse files, and a backup or a restore used to write their empty parts out as zeros. Both now copy only the data and keep the holes, so a backup is smaller and a restored disk stays small. A FAT32 or exFAT drive has no sparse files, so a copy there is still whole. On the command line Ctrl+C stops a backup, a restore or a move to another drive cleanly.
+  - Free unused space: File › Android data › Free unused space, or compact, gives back the space Android's disks hold with nothing but zeros. Android sees the same bytes. Android already gives back what it deletes, so a disk WSA kept all along frees little, 0.8 GB of 38 GB on my PC. A disk copied with Explorer, or put back by a restore before 0.5.1, can free a lot.
+  - Android's data in one menu: backup, restore, moving the data and the disk size are now together under File › Android data.
+  - A Vulkan driver WSA-Next didn't set is shown, #239, reported by @Mirae123456-cpu: WSA Settings and other WSA builds can leave VulkanDriver at 1, the GPU's own driver, and on Intel Arc WSA then closes before Android starts. status shows the value as it is, the log warns, and the window asks once: use D3D12, turn Vulkan off or keep it. Nothing changes without asking, since on NVIDIA 1 works.
+  - Launch turns into Stop while Android is open, discussion #241, asked for by @DavidSu2006: while Android shows a window, the button stops WSA. File › Start Android (Ctrl+R) always launches, and status says whether Android runs.
+  An app-only release: Android stays at 15.0.20261218, so there are no images to download if you have it.
   Tip
-  Moved Android's data to another drive? Keep that drive connected: Android does not start without it. Moving it back takes one click.
+  Restored a backup with an older WSA-Next, or copied Android's disks by hand? Run Free unused space once.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
