@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.4.9
+PackageVersion: 0.5.0
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,13 +43,13 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - Android data on another drive, discussion #235, asked for by @jklhjc: File › Move Android data to another drive, or data-folder <folder>, moves Android's data to a folder on any local NTFS or ReFS drive: the whole LocalCache with apps, accounts and files. A junction stays in its usual place, so WSA, Windows and WSA-Next's backups find the data as before. WSA stops while it is copied and starts again if it was running; on the same drive it is a rename and takes seconds. The disks keep their sparse layout, a WSA started by an Android app cannot write to them while they are copied, and a failed move puts everything back as it was. File › Move Android data back to its usual place, or data-folder default, undoes it, and status shows where the data is.
-  - WSA's leftover copies of verified APKs are deleted: LocalCache\SharedTemp\quarantine is Microsoft's own WSA folder for checking APKs before they are installed. When Android verifies an app it installs, WSA copies each APK there as qua*.tmp; those files are the app's own APKs, not viruses or malware. WSA leaves every copy of an app split into several APKs, which is nearly every app from Google Play: 1,847 files and 10.6 GB in two weeks on a test PC. The background host deletes them when it starts and each time WSA's VM ends.
-  - Mouse buttons held through a capture, #232, reported by @rbmagalhaes2: a game that let the mouse go and took it again while you held a button lost the button, and the held buttons go back to the game as held now. With Android 15.0.20261217 a captured mouse is still a mouse to Android, so a game that counts mice, Counter Flame for one, no longer lets the mouse go every three seconds.
-  - Standard and domain users, #231, asked for by @JohnnyLove007: a Windows account without administrator rights runs Android, Google Play and the Bluetooth, Windows Hello, NFC and root bridges as usual, and the window opens without a UAC prompt. Installing, updating, removing, backups, moving Android's data and turning on Magisk or KernelSU-Next still need an administrator; the window greys them out and says so.
-  Everything except the mouse fix for games like Counter Flame works with WSA-Next 0.4.9 alone; that one needs Android 15.0.20261217 too.
+  - A bigger disk for Android's data, discussion #129, asked for by @Mandrake158: Android keeps its data on a 128 GB virtual disk that WSA never grows. File › Size of the Android data disk, or data-size <size>, makes it 256 GB, 512 GB, 1 TB or 2 TB, and the command line takes any size up to 16 TB. It is a dynamic VHDX, so its file on Windows still takes only what Android stores. WSA stops for a moment and starts again if it was running, and Android takes the new space as it starts: fs_mgr grows /data online right after it is mounted. A disk cannot get smaller again, so only bigger sizes are offered, and status shows the size and what the file takes.
+  - Backups held still while they are copied: a backup waits until WSA lets go of the disks, and a WSA started meanwhile by an Android app cannot write to them while they are copied. A restore copies the backup next to the current disks first and swaps them only once the copy is complete, so a failed or canceled restore leaves the data as it was.
+  - Video in Unity games without green frames, #205, reported by @maartix1: Stick War's menu video was green on Intel Arc, because a YV12 frame the game had just imported read as zeros there. The decoder's frames now reach such games as ordinary RGBA textures on every GPU, with the color matrix of the stream.
+  - How WSA stopped goes to the log, #238, reported by @rbmagalhaes2: with Stop WSA when the last Android window closes on, the background host's log says whether WSA shut down, had to be stopped at once, or could not be stopped at all, so a VM that keeps its memory after Android shut down shows up there.
+  The bigger disk needs WSA-Next 0.5.0 and Android 15.0.20261218 together: with an older Android the disk grows, but Android keeps using 128 GB until it is updated, and WSA-Next says so before it starts.
   Tip
-  Moved Android's data to another drive? Keep that drive connected: Android does not start without it. Moving it back takes one click.
+  The file of a bigger disk takes space on Windows only as Android fills it, but a disk cannot be made smaller again. Pick the size you may really need.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
