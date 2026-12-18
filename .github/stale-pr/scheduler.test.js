@@ -99,8 +99,53 @@ test('an unresolved warning is retained for manual follow-up across modes', asyn
   const { client } = quotaClient(100, [issue(1)], { ambiguousComment: true });
   const checkpoint = newCheckpoint('owner/repo', 'mark');
   await assert.rejects(run(client, now, { mode: 'mark', checkpoint, log: silent }), /pull request\(s\) failed/);
-  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true, pendingLabel: true }]);
+  assert.deepEqual(checkpoint.retry, [{ number: 1, manual: true, pendingLabel: true, pendingWarning: 42 }]);
   assert.deepEqual(checkpoint.manual, [1]);
+});
+
+test('an interrupted warning write is reconciled or sent to manual follow-up, never reposted', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'stale-warning-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const checkpointPath = join(directory, 'checkpoint.json');
+  const current = issue(1, { labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  let timeline = [event];
+  let inFlight;
+  let writes = 0;
+  const client = {
+    rateLimit: async () => 5000,
+    pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
+    pages: async path => path.startsWith('/issues?') || path.startsWith('/pulls/') ? [] : timeline,
+    request: async (path, options = {}) => {
+      if (options.method === 'POST' && path.endsWith('/comments')) {
+        inFlight = JSON.parse(await readFile(checkpointPath, 'utf8'));
+        writes++;
+        timeline = [event, {
+          event: 'commented', actor: { id: 41898282, type: 'Bot' },
+          body: options.body.body, created_at: old,
+        }];
+        return {};
+      }
+      return current;
+    },
+  };
+  const checkpoint = newCheckpoint('owner/repo', 'mark');
+  checkpoint.retry.push({ number: 1, manual: false, pendingLabel: true });
+  await run(client, now, { mode: 'mark', checkpoint, checkpointPath, log: silent });
+  assert.deepEqual(inFlight.retry, [{ number: 1, manual: false, pendingLabel: true, pendingWarning: 42 }]);
+  assert.deepEqual(checkpoint.retry, []);
+  const missing = structuredClone(inFlight);
+  const visible = structuredClone(inFlight);
+  const changedCycle = structuredClone(inFlight);
+  await run(client, now, { mode: 'mark', checkpoint: visible, log: silent });
+  assert.deepEqual(visible.retry, []);
+  timeline = [{ ...event, id: 43 }, timeline[1]];
+  await run(client, now, { mode: 'mark', checkpoint: changedCycle, log: silent });
+  assert.deepEqual(changedCycle.manual, [1]);
+  timeline = [event];
+  await run(client, now, { mode: 'mark', checkpoint: missing, log: silent });
+  assert.deepEqual(missing.manual, [1]);
+  assert.equal(missing.retry[0].pendingWarning, 42);
+  assert.equal(writes, 1);
 });
 
 test('out-of-scope pending labels remain visible for manual follow-up', async t => {
@@ -503,6 +548,7 @@ test('checkpoint validation resets progress on mode changes and checks provenanc
   state.retry.push({ number: 123, manual: false });
   state.retry.push({ number: 124, manual: false, pendingLabel: true });
   state.retry.push({ number: 125, manual: false, pendingReview: true });
+  state.retry.push({ number: 126, manual: false, pendingWarning: 42 });
   state.manual.push(456);
   state.cursor = { updatedAt: old, numbers: [123] };
   state.turn = 'retry';
@@ -510,8 +556,11 @@ test('checkpoint validation resets progress on mode changes and checks provenanc
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'mark', source, silent), state);
   assert.equal(validateCheckpoint(state, 'owner/repo', 'observe', source), false);
   assert.equal(validateCheckpoint(state, 'owner/repo', 'mark', { ...source, attempt: 1 }), false);
+  const invalid = structuredClone(state);
+  invalid.retry[3].pendingWarning = '42';
+  assert.equal(validateCheckpoint(invalid, 'owner/repo', 'mark', source), false);
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', source, silent), {
-    ...newCheckpoint('owner/repo', 'observe'), manual: [456, 124, 125],
+    ...newCheckpoint('owner/repo', 'observe'), manual: [456, 124, 125, 126],
   });
   assert.deepEqual(await loadCheckpoint(path, 'owner/repo', 'observe', { ...source, attempt: 1 }, silent),
     newCheckpoint('owner/repo', 'observe'));

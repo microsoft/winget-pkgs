@@ -15,7 +15,8 @@ export function validateCheckpoint(state, repository, mode, source) {
       !['fresh', 'retry'].includes(state.turn) || !Array.isArray(state.retry) ||
       state.retry.some(item => !item || !validNumber(item.number) || typeof item.manual !== 'boolean' ||
         item.pendingLabel !== undefined && typeof item.pendingLabel !== 'boolean' ||
-        item.pendingReview !== undefined && typeof item.pendingReview !== 'boolean') ||
+        item.pendingReview !== undefined && typeof item.pendingReview !== 'boolean' ||
+        item.pendingWarning !== undefined && !validNumber(item.pendingWarning)) ||
       new Set(state.retry.map(item => item.number)).size !== state.retry.length ||
       !Array.isArray(state.manual) || state.manual.some(number => !validNumber(number)) ||
       new Set(state.manual).size !== state.manual.length) return false;
@@ -36,7 +37,7 @@ export async function loadCheckpoint(path, repository, mode, source, log = conso
       log(`Checkpoint reset: mode changed from ${state.mode} to ${mode}.`);
       // Preserve unresolved labels and reviews without replaying writes after changing modes.
       const manual = [...new Set([...state.manual,
-        ...state.retry.filter(item => item.pendingLabel || item.pendingReview).map(item => item.number)])];
+        ...state.retry.filter(item => item.pendingLabel || item.pendingReview || item.pendingWarning).map(item => item.number)])];
       return { ...newCheckpoint(repository, mode), manual };
     }
     log('Checkpoint restored.');

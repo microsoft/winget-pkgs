@@ -67,6 +67,12 @@ export function markerState(events) {
   return { labelAdded, warning, labelEvent, labelIndex };
 }
 
+function validCycleWarning(state) {
+  const labelTime = Date.parse(state.labelEvent?.created_at);
+  const warningTime = Date.parse(state.warning);
+  return Number.isFinite(labelTime) && Number.isFinite(warningTime) && warningTime >= labelTime;
+}
+
 function actorKind(actor) {
   if ([POLICY_BOT, ACTIONS_BOT].includes(actor?.id) || actor?.type === 'Bot') return 'bot';
   return actor?.type === 'User' ? 'human' : 'unknown';
@@ -79,7 +85,7 @@ export function activityState(events, reviewComments, issue) {
   const labelTime = Date.parse(state.labelEvent.created_at);
   const updated = Date.parse(issue.updated_at);
   if (!Number.isSafeInteger(state.labelEvent.id) || !Number.isFinite(labelTime) ||
-      !Number.isFinite(updated) || updated < labelTime) {
+      !Number.isFinite(updated) || updated < labelTime || state.warning && !validCycleWarning(state)) {
     return { ...state, activity: null, uncertain: true };
   }
   let human = false;
@@ -131,7 +137,8 @@ export function activityState(events, reviewComments, issue) {
     ...state,
     activity: human ? HUMAN_ACTIVITY :
       unknown || !explainedUpdate ? UNATTRIBUTED_ACTIVITY : null,
-    uncertain: invalidTime && !human && !unknown && explainedUpdate,
+    unknownEvidence: unknown,
+    uncertain: invalidTime && !human,
   };
 }
 
@@ -164,7 +171,7 @@ async function readActivity(client, path, issue) {
 
 // Post a missing warning only if the inspected state is still current.
 // Reconcile an ambiguous response against trusted timeline evidence without blindly posting again.
-async function postWarning(client, path, issue, expectedLabelId) {
+async function postWarning(client, path, issue, expectedLabelId, allowUnattributedUpdate = false, beforeWarning) {
   // Recheck the label cycle and issue snapshot immediately before posting or retrying.
   async function check() {
     const state = await readActivity(client, path, issue);
@@ -172,9 +179,12 @@ async function postWarning(client, path, issue, expectedLabelId) {
     if (expectedLabelId === undefined) expectedLabelId = state.labelEvent?.id;
     return validStaleIssue(current) && current.updated_at === issue.updated_at &&
       state.labelAdded && state.labelEvent?.id === expectedLabelId &&
-      !state.warning && !state.activity && !state.uncertain;
+      !state.warning && !state.uncertain &&
+      (!state.activity || allowUnattributedUpdate && state.activity === UNATTRIBUTED_ACTIVITY &&
+        !state.unknownEvidence);
   }
   if (!await check()) return 'skipped';
+  await beforeWarning?.(expectedLabelId);
   try {
     await client.request(`${path}/comments`, {
       method: 'POST',
@@ -190,7 +200,8 @@ async function postWarning(client, path, issue, expectedLabelId) {
       try {
         const latest = await client.request(path);
         const latestState = markerState(await readTimeline(client, path));
-        if (validStaleIssue(latest) && latestState.labelAdded && latestState.warning) return 'warned';
+        if (validStaleIssue(latest) && latestState.labelAdded && latestState.labelEvent?.id === expectedLabelId &&
+            validCycleWarning(latestState)) return 'warned';
       } catch (recheckError) {
         if (recheckError.rateLimited) {
           recheckError.manualFollowUp = true;
@@ -234,10 +245,10 @@ function normalMutationReserve(action, mode) {
 // Capture the issue and, for labeled PRs, its current warning cycle.
 async function inspectPullRequest(client, path, now, details) {
   const checkUnresolvedLabel = issue => {
-    if (details.pendingLabel) {
+    if (details.pendingFollowUp) {
       details.pendingLabelResolved = Array.isArray(issue.labels) && !hasLabel(issue, STALE);
     }
-    if (details.pendingLabel && (hasLabel(issue, STALE) || !Array.isArray(issue.labels)) &&
+    if (details.pendingFollowUp && (hasLabel(issue, STALE) || !Array.isArray(issue.labels)) &&
         (issue.state !== 'open' || !issue.pull_request || !hasLabel(issue, FEEDBACK) || hasLabel(issue, BLOCKING))) {
       details.manualFollowUp = true;
     }
@@ -284,13 +295,15 @@ async function inspectPullRequest(client, path, now, details) {
 }
 
 // Decide without writing; the mutation helpers independently recheck before writes.
-export function decideAction(snapshot, now) {
+export function decideAction(snapshot, now, pendingLabel = false) {
   if (!snapshot || snapshot.notStale) return 'skipped';
   const { issue, state } = snapshot;
   if (!state) return 'mark';
   if (!state.labelAdded) return 'skipped';
   if (state.uncertain) return 'skipped';
-  if (state.activity === UNATTRIBUTED_ACTIVITY) return 'skipped';
+  if (state.activity === UNATTRIBUTED_ACTIVITY) {
+    return pendingLabel && !state.warning && !state.unknownEvidence ? 'warn' : 'skipped';
+  }
   if (state.activity) return 'remove';
   if (!state.warning) return 'warn';
   if (!oldEnough(state.warning, 3, now)) return 'pending';
@@ -340,7 +353,7 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
   }
   try {
     const labeledIssue = await client.request(path);
-    const result = await postWarning(client, path, labeledIssue);
+    const result = await postWarning(client, path, labeledIssue, undefined, true, details.beforeWarning);
     if (result !== 'warned') {
       details.deferRetry = true;
       details.reason = 'Label applied; warning deferred for a later recheck';
@@ -397,10 +410,11 @@ async function removeStaleLabel({ client, path, number, mode, log }, original, d
   return 'removed';
 }
 
-async function warnPullRequest({ client, path, number, mode, log }, { issue, state }) {
+async function warnPullRequest({ client, path, number, mode, log }, { issue, state }, details) {
   warningBody(issue.user?.login);
   log(`${mode === 'observe' ? '[Dry Run] ' : ''}Warning stale PR - ${client.pullUrl(number)}`);
-  return mode === 'observe' ? 'warned' : postWarning(client, path, issue, state.labelEvent.id);
+  return mode === 'observe' ? 'warned' :
+    postWarning(client, path, issue, state.labelEvent.id, details.pendingLabel, details.beforeWarning);
 }
 
 async function closePullRequest({ client, path, number, now, mode, log }, { issue: current, state }) {
@@ -451,9 +465,23 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
   const snapshot = await inspectPullRequest(client, path, now, details);
   // Keep the existing skipped outcome while reporting confirmed recent activity separately.
   if (snapshot?.notStale) details.notStale = true;
-  const action = decideAction(snapshot, now);
+  if (details.pendingWarning) {
+    if (!snapshot?.state?.labelAdded || snapshot.state.labelEvent?.id !== details.pendingWarning ||
+        snapshot.state.uncertain || !validCycleWarning(snapshot.state)) {
+      details.manualFollowUp = true;
+      details.reason = 'Previous warning outcome unresolved';
+      return 'skipped';
+    }
+    details.pendingWarningResolved = true;
+  }
+  if (details.pendingLabel && snapshot?.state?.labelAdded && !snapshot.state.uncertain &&
+      validCycleWarning(snapshot.state)) {
+    details.pendingLabelResolved = true;
+  }
+  const action = decideAction(snapshot, now, details.pendingLabel);
   details.reason ||= determinationReason(action, snapshot, now);
-  if (action === 'skipped' && snapshot?.state?.activity === UNATTRIBUTED_ACTIVITY) {
+  if (action === 'skipped' && snapshot?.state?.activity === UNATTRIBUTED_ACTIVITY &&
+      snapshot.state.unknownEvidence) {
     details.deferRetry = true;
     details.deferReview = true;
   }
@@ -470,7 +498,7 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
   let result;
   switch (action) {
     case 'mark': result = await markPullRequest(context, snapshot.issue, details); break;
-    case 'warn': result = await warnPullRequest(context, snapshot); break;
+    case 'warn': result = await warnPullRequest(context, snapshot, details); break;
     case 'close': result = await closePullRequest(context, snapshot); break;
     case 'remove': result = await removeStaleLabel(context, snapshot, details); break;
     case 'pending': result = 'pending'; break;
@@ -659,8 +687,16 @@ export async function run(client, now = Date.now(), {
     let started = false;
     try {
       let result;
+      const retryEntry = checkpoint.retry.find(item => item.number === number);
       const details = {
-        pendingLabel: checkpoint.retry.some(item => item.number === number && (item.pendingLabel || item.pendingReview)),
+        pendingLabel: retryEntry?.pendingLabel === true,
+        pendingWarning: retryEntry?.pendingWarning,
+        pendingFollowUp: !!(retryEntry?.pendingLabel || retryEntry?.pendingReview || retryEntry?.pendingWarning),
+        beforeWarning: async labelId => {
+          rememberRetry(number);
+          checkpoint.retry.find(item => item.number === number).pendingWarning = labelId;
+          await persist();
+        },
         beforeAction: async action => {
           if (actionCount >= batchSize) {
             const error = new Error('Action limit reached');
@@ -683,19 +719,21 @@ export async function run(client, now = Date.now(), {
           await persist();
         },
       };
-      if (!retry && !details.pendingLabel && isRecentUnlabeled(issue, now)) {
+      if (!retry && !details.pendingFollowUp && isRecentUnlabeled(issue, now)) {
         result = 'skipped';
         details.notStale = true;
         details.reason = 'Updated less than 5 days ago';
       } else {
         result = await processPullRequest(client, number, now, mode, log, details);
       }
+      if (details.pendingWarningResolved && retryEntry) delete retryEntry.pendingWarning;
+      if (details.pendingLabelResolved && retryEntry) delete retryEntry.pendingLabel;
       counts[result]++;
       if (result === 'skipped' && details.notStale) summaryCounts.notStale++;
       if (details.manualFollowUp) {
         rememberRetry(number, true);
-        details.reason += '; stale label needs manual follow-up';
-      } else if (details.pendingLabel && result === 'skipped' && !details.pendingLabelResolved) {
+        details.reason += details.pendingWarning ? '; manual follow-up required' : '; stale label needs manual follow-up';
+      } else if (details.pendingLabel && ['skipped', 'pending'].includes(result) && !details.pendingLabelResolved) {
         details.deferRetry = true;
         details.reason += '; pending stale-label recheck queued';
       }
