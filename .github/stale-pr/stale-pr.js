@@ -13,6 +13,7 @@ const WARNING = 'This pull request has been automatically marked as stale becaus
 const POLICY_BOT = 77245923;
 const ACTIONS_BOT = 41898282;
 const TIMELINE_PAGE_LIMIT = 10;
+const ACTIVITY_PAGE_LIMIT = 10;
 const CHECK_INTERVAL = 10;
 const SHUTDOWN_MARGIN = 5;
 
@@ -37,13 +38,19 @@ export function eligible(issue, days, now) {
 // Find a trusted warning in the current label cycle.
 export function markerState(events) {
   let labelAdded = false;
+  let labelEvent = null;
+  let labelIndex = -1;
   let warning = null;
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
     if (event.label?.name === STALE && event.event === 'labeled') {
       labelAdded = true;
+      labelEvent = event;
+      labelIndex = index;
       warning = null;
     } else if (event.label?.name === STALE && event.event === 'unlabeled') {
       labelAdded = false;
+      labelEvent = null;
+      labelIndex = -1;
       warning = null;
     } else if (labelAdded && event.event === 'commented') {
       const body = event.body ?? '';
@@ -55,7 +62,65 @@ export function markerState(events) {
       }
     }
   }
-  return { labelAdded, warning };
+  return { labelAdded, warning, labelEvent, labelIndex };
+}
+
+function actorKind(actor) {
+  if ([POLICY_BOT, ACTIONS_BOT].includes(actor?.id) || actor?.type === 'Bot') return 'bot';
+  return actor?.type === 'User' ? 'human' : 'unknown';
+}
+
+// GitHub's timeline events have different actor and timestamp fields.
+export function activityState(events, reviewComments, issue) {
+  const state = markerState(events);
+  if (!state.labelAdded) return { ...state, activity: null, uncertain: false };
+  const labelTime = Date.parse(state.labelEvent.created_at);
+  const updated = Date.parse(issue.updated_at);
+  if (!Number.isSafeInteger(state.labelEvent.id) || !Number.isFinite(labelTime) ||
+      !Number.isFinite(updated) || updated < labelTime) {
+    return { ...state, activity: null, uncertain: true };
+  }
+  let human = false;
+  let unknown = false;
+  let invalidTime = false;
+  // Only an exact known-bot timestamp explains an otherwise unattributed update.
+  let explainedUpdate = updated <= labelTime;
+  const consider = (time, actor, edited = false) => {
+    if (!Number.isFinite(time)) {
+      invalidTime = true;
+      return;
+    }
+    if (time < labelTime) return;
+    const kind = edited ? 'unknown' : actorKind(actor);
+    if (kind === 'human') human = true;
+    else if (kind === 'unknown') unknown = true;
+    if (time === updated && kind === 'bot') explainedUpdate = true;
+  };
+  for (const event of events.slice(state.labelIndex + 1)) {
+    // Commit dates are not push times and cannot establish post-label activity.
+    if (event.event === 'committed') continue;
+    const time = Date.parse(event.event === 'reviewed' ? event.submitted_at : event.created_at);
+    const actor = event.event === 'reviewed' ? event.user : event.actor ?? event.user;
+    consider(time, actor);
+  }
+  // A comment created before the label can still be edited during the cycle.
+  for (const event of events) {
+    if (event.event === 'commented' && event.updated_at && event.updated_at !== event.created_at) {
+      consider(Date.parse(event.updated_at), null, true);
+    }
+  }
+  for (const comment of reviewComments) {
+    consider(Date.parse(comment.created_at), comment.user);
+    if (comment.updated_at && comment.updated_at !== comment.created_at) {
+      consider(Date.parse(comment.updated_at), null, true);
+    }
+  }
+  return {
+    ...state,
+    activity: human ? 'Meaningful activity after stale label' :
+      unknown || !explainedUpdate ? 'Unattributed update after stale label' : null,
+    uncertain: invalidTime && !human && !unknown && explainedUpdate,
+  };
 }
 
 // Validate the mention before constructing the trusted, machine-identifiable warning.
@@ -77,15 +142,25 @@ async function readTimeline(client, path) {
   return client.pages(`${path}/timeline`, { maxPages: TIMELINE_PAGE_LIMIT });
 }
 
+async function readActivity(client, path, issue) {
+  const events = await readTimeline(client, path);
+  const number = path.split('/').at(-1);
+  // Review comments need their own endpoint; timeline reviews do not expose each comment.
+  const comments = await client.pages(`/pulls/${number}/comments`, { maxPages: ACTIVITY_PAGE_LIMIT });
+  return activityState(events, comments, issue);
+}
+
 // Post a missing warning only if the inspected state is still current.
 // Reconcile an ambiguous response against trusted timeline evidence without blindly posting again.
-async function postWarning(client, path, issue) {
+async function postWarning(client, path, issue, expectedLabelId) {
   // Recheck the label cycle and issue snapshot immediately before posting or retrying.
   async function check() {
-    const state = markerState(await readTimeline(client, path));
+    const state = await readActivity(client, path, issue);
     const current = await client.request(path);
+    if (expectedLabelId === undefined) expectedLabelId = state.labelEvent?.id;
     return validStaleIssue(current) && current.updated_at === issue.updated_at &&
-      state.labelAdded && !state.warning;
+      state.labelAdded && state.labelEvent?.id === expectedLabelId &&
+      !state.warning && !state.activity && !state.uncertain;
   }
   if (!await check()) return 'skipped';
   try {
@@ -93,7 +168,7 @@ async function postWarning(client, path, issue) {
       method: 'POST',
       body: { body: warningBody(issue.user?.login) },
       beforeRetry: async () => {
-        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 2, 'warning retry');
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 2, 'warning retry');
         if (!await check()) throw new Error('PR changed before retrying warning');
       },
     });
@@ -122,21 +197,25 @@ async function postWarning(client, path, issue) {
 
 // Refresh the issue and the evidence for the current label cycle before closing.
 async function closureSnapshot(client, path) {
-  const state = markerState(await readTimeline(client, path));
   const issue = await client.request(path);
-  return { issue, state };
+  const state = await readActivity(client, path, issue);
+  const latest = await client.request(path);
+  if (latest.updated_at !== issue.updated_at) return { issue: latest, state: { ...state, uncertain: true } };
+  return { issue: latest, state };
 }
 
-function canClose(issue, state, warning, now) {
-  return validStaleIssue(issue) && eligible(issue, 3, now) && state.labelAdded &&
-    state.warning === warning && oldEnough(warning, 3, now);
+function canClose(issue, state, warning, labelId, now) {
+  return validStaleIssue(issue) && state.labelAdded && !state.activity && !state.uncertain &&
+    state.labelEvent?.id === labelId && state.warning === warning && oldEnough(warning, 3, now);
 }
 
 // Reserve only the remaining normal path; retries are checked independently.
 function normalMutationReserve(action, mode) {
   if (mode === 'observe') return 0;
-  if (action === 'mark') return TIMELINE_PAGE_LIMIT + 4;
-  if (action === 'warn' || action === 'close' && mode === 'close') return TIMELINE_PAGE_LIMIT + 2;
+  if (action === 'mark') return TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 4;
+  if (action === 'warn' || action === 'remove' || action === 'close' && mode === 'close') {
+    return TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 3;
+  }
   return 0;
 }
 
@@ -171,13 +250,13 @@ async function inspectPullRequest(client, path, now, details) {
     return { issue: current, state: null };
   }
 
-  const events = await readTimeline(client, path);
+  const state = await readActivity(client, path, issue);
   const current = await client.request(path);
   if (current.updated_at !== issue.updated_at || !validStaleIssue(current)) {
     details.reason = 'PR changed during inspection';
     return null;
   }
-  return { issue: current, state: markerState(events) };
+  return { issue: current, state };
 }
 
 // Decide without writing; the mutation helpers independently recheck before writes.
@@ -186,13 +265,17 @@ export function decideAction(snapshot, now) {
   const { issue, state } = snapshot;
   if (!state) return 'mark';
   if (!state.labelAdded) return 'skipped';
+  if (state.uncertain) return 'skipped';
+  if (state.activity) return 'remove';
   if (!state.warning) return 'warn';
-  if (!oldEnough(state.warning, 3, now) || !eligible(issue, 3, now)) return 'pending';
+  if (!oldEnough(state.warning, 3, now)) return 'pending';
   return 'close';
 }
 
 function determinationReason(action, snapshot, now) {
   if (action === 'warn') return 'No trusted warning in the current stale-label cycle';
+  if (action === 'remove') return snapshot.state.activity;
+  if (action === 'skipped' && snapshot?.state?.uncertain) return 'Incomplete or invalid activity evidence';
   if (action === 'skipped' && snapshot?.state && !snapshot.state.labelAdded) {
     return 'Stale-label event not found in timeline';
   }
@@ -200,8 +283,6 @@ function determinationReason(action, snapshot, now) {
     const reasons = [];
     if (!Number.isFinite(Date.parse(snapshot.state.warning))) reasons.push('Invalid warning timestamp');
     else if (!oldEnough(snapshot.state.warning, 3, now)) reasons.push('Warning is less than 3 days old');
-    if (!Number.isFinite(Date.parse(snapshot.issue.updated_at))) reasons.push('Invalid update timestamp');
-    else if (!oldEnough(snapshot.issue.updated_at, 3, now)) reasons.push('Updated less than 3 days ago');
     return reasons.join('; ');
   }
   return '';
@@ -218,7 +299,7 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
       method: 'POST',
       body: { labels: [STALE] },
       beforeRetry: async () => {
-        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 5, 'label retry and warning');
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 5, 'label retry and warning');
         const latest = await client.request(path);
         if (latest.updated_at !== current.updated_at || !eligible(latest, 5, now) || hasLabel(latest, STALE)) {
           throw new Error('PR changed before retrying stale label');
@@ -232,7 +313,14 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
   try {
     const labeledIssue = await client.request(path);
     const result = await postWarning(client, path, labeledIssue);
-    if (result !== 'warned') throw new Error('Warning not posted');
+    if (result !== 'warned') {
+      client.ensureBudget?.(2 * (TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 2) + 1, 'warning recovery');
+      const snapshot = await closureSnapshot(client, path);
+      if (validStaleIssue(snapshot.issue) && snapshot.state.activity && !snapshot.state.uncertain) {
+        return removeStaleLabel({ client, path, number, mode, log }, snapshot);
+      }
+      throw new Error('Warning not posted');
+    }
   } catch (error) {
     error.message += `; label applied but warning may be missing for ${url}; manual follow-up required`;
     throw error;
@@ -240,10 +328,50 @@ async function markPullRequest({ client, path, number, now, mode, log }, current
   return 'marked';
 }
 
-async function warnPullRequest({ client, path, number, mode, log }, issue) {
+// Recheck the label cycle before deletion and every retry.
+async function removeStaleLabel({ client, path, number, mode, log }, original) {
+  const url = client.pullUrl(number);
+  log(`${mode === 'observe' ? '[Dry Run] ' : ''}Removing stale label - ${url}`);
+  if (mode === 'observe') return 'removed';
+  client.ensureBudget?.(TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 3, 'stale-label removal');
+  const matches = snapshot => validStaleIssue(snapshot.issue) && !snapshot.state.uncertain &&
+    !!snapshot.state.activity && snapshot.state.labelEvent?.id === original.state.labelEvent?.id &&
+    snapshot.issue.updated_at === original.issue.updated_at;
+  const check = async () => matches(await closureSnapshot(client, path));
+  if (!await check()) return 'skipped';
+  try {
+    await client.request(`${path}/labels/${encodeURIComponent(STALE)}`, {
+      method: 'DELETE',
+      beforeRetry: async () => {
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 3, 'stale-label removal retry');
+        if (!await check()) throw new Error('PR changed before retrying stale-label removal');
+      },
+    });
+  } catch (error) {
+    if (error.ambiguousWrite || error.status === 404) {
+      try {
+        const latest = await client.request(path);
+        if (!hasLabel(latest, STALE)) return 'removed';
+      } catch (recheckError) {
+        if (recheckError.rateLimited || recheckError.quota || recheckError.deadline) {
+          recheckError.manualFollowUp = true;
+          recheckError.message += `; stale-label removal outcome unresolved for ${url}; manual follow-up required`;
+          throw recheckError;
+        }
+        // The outcome remains unresolved; do not delete a potentially new cycle.
+      }
+      error.manualFollowUp = true;
+      error.message += `; stale-label removal outcome unresolved for ${url}; manual follow-up required`;
+    }
+    throw error;
+  }
+  return 'removed';
+}
+
+async function warnPullRequest({ client, path, number, mode, log }, { issue, state }) {
   warningBody(issue.user?.login);
   log(`${mode === 'observe' ? '[Dry Run] ' : ''}Warning stale PR - ${client.pullUrl(number)}`);
-  return mode === 'observe' ? 'warned' : postWarning(client, path, issue);
+  return mode === 'observe' ? 'warned' : postWarning(client, path, issue, state.labelEvent.id);
 }
 
 async function closePullRequest({ client, path, number, now, mode, log }, { issue: current, state }) {
@@ -253,15 +381,15 @@ async function closePullRequest({ client, path, number, now, mode, log }, { issu
   if (mode !== 'close') return 'closed';
   const snapshot = await closureSnapshot(client, path);
   if (snapshot.issue.updated_at !== current.updated_at ||
-      !canClose(snapshot.issue, snapshot.state, warning, now)) return 'skipped';
+      !canClose(snapshot.issue, snapshot.state, warning, state.labelEvent.id, now)) return 'skipped';
   try {
     await client.request(`/pulls/${number}`, {
       method: 'PATCH',
       body: { state: 'closed' },
       beforeRetry: async () => {
-        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + 2, 'closure retry');
+        client.ensureBudget?.(TIMELINE_PAGE_LIMIT + ACTIVITY_PAGE_LIMIT + 3, 'closure retry');
         const latest = await closureSnapshot(client, path);
-        if (!canClose(latest.issue, latest.state, warning, now) ||
+        if (!canClose(latest.issue, latest.state, warning, state.labelEvent.id, now) ||
             latest.issue.updated_at !== snapshot.issue.updated_at) throw new Error('PR changed before retrying closure');
       },
     });
@@ -300,19 +428,25 @@ export async function processPullRequest(client, number, now = Date.now(), mode 
   const reserve = normalMutationReserve(action, mode);
   if (reserve && client.ensureBudget) {
     log(`Core API quota before ${action}: ${client.remaining?.() ?? 'unknown'} remaining; normal path: ${reserve} requests plus shutdown margin`);
-    client.ensureBudget(reserve, action === 'mark' ? 'mark and warning' : action === 'warn' ? 'warning' : 'closure');
+    const purpose = action === 'mark' ? 'mark and warning' : action === 'warn' ? 'warning' :
+      action === 'remove' ? 'stale-label removal' : 'closure';
+    client.ensureBudget(reserve, purpose);
   }
   if (actionable) await details.beforeAction?.(action);
+  if (action === 'remove' && mode !== 'observe') await details.beforeRemoval?.();
   let result;
   switch (action) {
     case 'mark': result = await markPullRequest(context, snapshot.issue); break;
-    case 'warn': result = await warnPullRequest(context, snapshot.issue); break;
+    case 'warn': result = await warnPullRequest(context, snapshot); break;
     case 'close': result = await closePullRequest(context, snapshot); break;
+    case 'remove': result = await removeStaleLabel(context, snapshot); break;
     case 'pending': result = 'pending'; break;
     default: result = 'skipped';
   }
   if (result === 'skipped' && action === 'warn') details.reason = 'PR changed or warning already exists';
   if (result === 'skipped' && action === 'close') details.reason = 'PR changed or is no longer eligible for closure';
+  if (result === 'skipped' && action === 'remove') details.reason = 'PR or stale-label cycle changed before removal';
+  if (result === 'removed' && !details.reason) details.reason = 'Activity detected during warning recheck';
   return result;
 }
 
@@ -345,7 +479,8 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete, deter
   const marked = mode === 'observe' ? 'Would mark' : 'Did mark';
   const warned = mode === 'observe' ? 'Would warn' : 'Did warn';
   const closed = mode === 'close' ? 'Did close' : 'Would close';
-  const alreadyMarked = counts.warned + counts.pending + counts.closed;
+  const removed = mode === 'observe' ? 'Would remove stale label' : 'Did remove stale label';
+  const alreadyMarked = counts.warned + counts.pending + counts.closed + counts.removed;
   const stale = counts.marked + alreadyMarked;
   const edges = [
     ['Candidates', 'Not stale', notStale],
@@ -358,11 +493,13 @@ function formatSummary(mode, counts, { notStale, prErrors, searchComplete, deter
     ['Already marked', warned, counts.warned],
     ['Already marked', 'Pending', counts.pending],
     ['Already marked', closed, counts.closed],
+    ['Already marked', removed, counts.removed],
   ].filter(([, , count]) => count > 0);
   const colors = {
     Candidates: '#2563eb', 'Not stale': '#4b5563', Stale: '#7c3aed', Skipped: '#6b7280',
     Errors: '#dc2626', Unprocessed: '#9ca3af', [marked]: '#86efac',
     'Already marked': '#c4b5fd', [warned]: '#67e8f9', Pending: '#facc15', [closed]: '#fb923c',
+    [removed]: '#a7f3d0',
   };
   const candidateCount = searchComplete ? `${counts.candidates} inspected` : 'unknown (search incomplete)';
   let summary = `## Stale pull request summary\n\nMode: ${mode}\n\nCandidates: ${candidateCount}\n\n`;
@@ -416,6 +553,7 @@ function determinationLabel(result, mode) {
   if (result === 'marked') return mode === 'observe' ? 'Would mark' : 'Marked';
   if (result === 'closed') return mode === 'close' ? 'Closed' : 'Would close';
   if (result === 'warned') return mode === 'observe' ? 'Would warn' : 'Warned';
+  if (result === 'removed') return mode === 'observe' ? 'Would remove stale label' : 'Removed stale label';
   return result === 'pending' ? 'Pending' : 'Skipped';
 }
 
@@ -428,7 +566,7 @@ export async function run(client, now = Date.now(), {
   if (batchSize !== Infinity && (!Number.isSafeInteger(batchSize) || batchSize < 1)) {
     throw new Error('Invalid batch size');
   }
-  const counts = { candidates: 0, skipped: 0, pending: 0, marked: 0, warned: 0, closed: 0, errors: 0, unprocessed: 0 };
+  const counts = { candidates: 0, skipped: 0, pending: 0, marked: 0, warned: 0, closed: 0, removed: 0, errors: 0, unprocessed: 0 };
   const summaryCounts = { notStale: 0, prErrors: 0, searchComplete: false, determinations: [] };
   const seen = new Set();
   const recorded = new Set();
@@ -486,6 +624,11 @@ export async function run(client, now = Date.now(), {
           started = true;
           checkpoint.turn = retry ? 'fresh' : 'retry';
           // Record the in-flight PR before the first write; later runs re-inspect it.
+          rememberRetry(number);
+          await persist();
+        },
+        beforeRemoval: async () => {
+          started = true;
           rememberRetry(number);
           await persist();
         },
