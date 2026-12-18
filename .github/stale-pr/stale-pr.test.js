@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { createClient, markerState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
+import { createClient } from './github-client.js';
+import { decideAction, markerState, eligible, parseBatchSize, processPullRequest, run, warningBody } from './stale-pr.js';
 
 const now = Date.parse('2026-12-17T00:00:00Z');
 const old = '2026-12-10T00:00:00Z';
@@ -34,7 +35,7 @@ function fakeClient(issue, events = [], finalIssue = issue) {
   return {
     calls,
     pullUrl: number => `https://github.com/owner/repo/pull/${number}`,
-    async request(path, method = 'GET', body) {
+    async request(path, { method = 'GET', body } = {}) {
       calls.push({ path, method, body });
       if (method === 'GET') return reads++ === 0 ? issue : state;
       if (path.endsWith('/labels')) {
@@ -74,6 +75,16 @@ test('markers must be trusted and belong to the current stale-label cycle', () =
   assert.equal(markerState([labeled, comment(), { event: 'unlabeled', label: label('No-Recent-Activity') }, labeled]).warning, null);
   const legacy = { ...comment(77245923), body: warningBody('author').replace('<!-- winget-stale-pr-warning -->', '') };
   assert.equal(markerState([labeled, legacy]).warning, old);
+});
+
+test('decides whether an inspected PR needs marking, warning, waiting, or closure', () => {
+  const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
+  assert.equal(decideAction(null, now), 'skipped');
+  assert.equal(decideAction({ issue: makeIssue(), state: null }, now), 'mark');
+  assert.equal(decideAction({ issue, state: markerState([]) }, now), 'skipped');
+  assert.equal(decideAction({ issue, state: markerState([labeled]) }, now), 'warn');
+  assert.equal(decideAction({ issue, state: markerState([labeled, comment(41898282, '2026-12-16T00:00:00Z')]) }, now), 'pending');
+  assert.equal(decideAction({ issue, state: markerState([labeled, comment()]) }, now), 'close');
 });
 
 test('marks an eligible PR before posting its warning', async () => {
@@ -400,7 +411,7 @@ test('permission 403s and ambiguous write failures are not retried', async () =>
   assert.equal(calls, 1);
   const broken = createClient('token', 'owner/repo', async () => { calls++; throw new Error('connection lost'); },
     { wait: async () => {}, log: () => {} });
-  await assert.rejects(broken.request('/issues/1/comments', 'POST', {}), error => error.ambiguousWrite === true);
+  await assert.rejects(broken.request('/issues/1/comments', { method: 'POST', body: {} }), error => error.ambiguousWrite === true);
   assert.equal(calls, 2);
 });
 
@@ -412,12 +423,14 @@ test('a rejected write is rechecked before a rate-limit retry', async () => {
     calls++;
     return calls === 1 ? apiResponse(429, { 'retry-after': '1' }) : apiResponse(201, {}, {});
   }, { now: () => time, wait: async delay => { time += delay; }, log: () => {} });
-  await client.request('/issues/1/comments', 'POST', {}, false, async () => { checks++; });
+  await client.request('/issues/1/comments', { method: 'POST', body: {}, beforeRetry: async () => { checks++; } });
   assert.equal(calls, 2);
   assert.equal(checks, 1);
   calls = 0;
-  await assert.rejects(client.request('/issues/1/comments', 'POST', {}, false, async () => {
-    throw new Error('PR changed');
+  await assert.rejects(client.request('/issues/1/comments', {
+    method: 'POST',
+    body: {},
+    beforeRetry: async () => { throw new Error('PR changed'); },
   }), /PR changed/);
   assert.equal(calls, 1);
 });
@@ -426,9 +439,9 @@ test('a failed warning is repaired on a later run after the label changed update
   const issue = makeIssue();
   const first = fakeClient(issue);
   const original = first.request;
-  first.request = async (path, method, body) => {
-    if (path.endsWith('/comments') && method === 'POST') throw new Error('comment rejected');
-    return original(path, method, body);
+  first.request = async (path, options) => {
+    if (path.endsWith('/comments') && options?.method === 'POST') throw new Error('comment rejected');
+    return original(path, options);
   };
   await assert.rejects(processPullRequest(first, 123, now, 'mark'), /label applied but warning may be missing/);
   const recent = makeIssue({
@@ -475,12 +488,12 @@ test('does not duplicate a warning after an ambiguous response', async () => {
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = fakeClient(issue, [labeled]);
   const request = client.request;
-  client.request = async (path, method, body) => {
-    if (method === 'POST') {
-      client.calls.push({ path, method, body });
+  client.request = async (path, options) => {
+    if (options?.method === 'POST') {
+      client.calls.push({ path, method: options.method, body: options.body });
       throw Object.assign(new Error('connection lost'), { ambiguousWrite: true });
     }
-    return request(path, method, body);
+    return request(path, options);
   };
   let pages = 0;
   client.pages = async () => ++pages < 3 ? [labeled] : [labeled, comment()];
@@ -532,9 +545,9 @@ test('recovers a failed close on the next run without posting a closure comment'
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = fakeClient(issue, [labeled, comment()]);
   const request = client.request;
-  client.request = async (path, method, body) => {
-    if (method === 'PATCH') throw new Error('close failed');
-    return request(path, method, body);
+  client.request = async (path, options) => {
+    if (options?.method === 'PATCH') throw new Error('close failed');
+    return request(path, options);
   };
   await assert.rejects(processPullRequest(client, 123, now, 'close'), /closure outcome unresolved/);
   client.request = request;
@@ -547,12 +560,12 @@ test('recognizes a close that succeeded despite an ambiguous response', async ()
   const issue = makeIssue({ labels: [label('Needs-Author-Feedback'), label('No-Recent-Activity')] });
   const client = fakeClient(issue, [labeled, comment()]);
   const request = client.request;
-  client.request = async (path, method, body) => {
-    if (method === 'PATCH') {
-      await request(path, method, body);
+  client.request = async (path, options) => {
+    if (options?.method === 'PATCH') {
+      await request(path, options);
       throw Object.assign(new Error('connection lost'), { ambiguousWrite: true });
     }
-    return request(path, method, body);
+    return request(path, options);
   };
   assert.equal(await processPullRequest(client, 123, now, 'close'), 'closed');
   assert.deepEqual(client.calls.filter(call => call.method !== 'GET').map(call => call.method), ['PATCH']);
@@ -580,12 +593,12 @@ test('activity arriving during the final recheck prevents the close', async () =
   const client = fakeClient(issue, [labeled, comment()]);
   const request = client.request;
   let reads = 0;
-  client.request = async (path, method, body) => {
-    if (!method || method === 'GET') {
+  client.request = async (path, options) => {
+    if (!options?.method || options.method === 'GET') {
       reads++;
       if (reads === 3) return { ...issue, updated_at: '2026-12-16T23:59:59Z' };
     }
-    return request(path, method, body);
+    return request(path, options);
   };
   assert.equal(await processPullRequest(client, 123, now, 'close'), 'skipped');
   assert.equal(client.calls.filter(call => call.method !== 'GET').length, 0);

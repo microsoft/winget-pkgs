@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import { appendFile } from 'node:fs/promises';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { createClient, MAX_RETRIES } from './github-client.js';
 
 // Labels define the policy scope; markers identify comments created by this workflow.
 const DAY = 24 * 60 * 60 * 1000;
@@ -12,10 +12,13 @@ const WARNING = 'This pull request has been automatically marked as stale becaus
 const POLICY_BOT = 77245923;
 const ACTIONS_BOT = 41898282;
 const TIMELINE_PAGE_LIMIT = 10;
-const MAX_RETRIES = 3;
 // Budget for timeline reads, state checks, writes, and retry attempts before processing a PR.
-const REQUESTS_PER_PR = (12 + (3 + MAX_RETRIES) * TIMELINE_PAGE_LIMIT + 3) * (MAX_RETRIES + 1);
-const OBSERVE_REQUESTS_PER_PR = (2 + TIMELINE_PAGE_LIMIT) * (MAX_RETRIES + 1);
+const MAX_ATTEMPTS = MAX_RETRIES + 1;
+const MAX_STATE_READS = 12;
+const MAX_WRITE_REQUESTS = 3;
+const MAX_TIMELINE_READS = 3 + MAX_RETRIES;
+const REQUESTS_PER_PR = (MAX_STATE_READS + MAX_TIMELINE_READS * TIMELINE_PAGE_LIMIT + MAX_WRITE_REQUESTS) * MAX_ATTEMPTS;
+const OBSERVE_REQUESTS_PER_PR = (2 + TIMELINE_PAGE_LIMIT) * MAX_ATTEMPTS;
 const CHECK_INTERVAL = 10;
 
 // Invalid timestamps are not old enough, so missing or malformed dates fail closed.
@@ -68,138 +71,6 @@ export function warningBody(login) {
   return `Hello @${login},\n\n${WARNING}\n\n${MARKER}\n\n###### Template: msftbot/noRecentActivity`;
 }
 
-// Return the delay for a primary or secondary throttle, or null for a non-throttle.
-// A 403 can be a permissions error, so retry only when GitHub indicates throttling.
-function retryDelay(response, message, attempt, now) {
-  if (response.status !== 403 && response.status !== 429) return null;
-  const headers = response.headers;
-  const remaining = headers?.get('x-ratelimit-remaining');
-  const retryAfter = headers?.get('retry-after');
-  const primary = remaining === '0';
-  const secondary = response.status === 429 || retryAfter !== null && retryAfter !== undefined ||
-    /secondary rate limit|abuse detection/i.test(message);
-  if (!primary && !secondary) return null;
-  let delay = 0;
-  if (primary) {
-    // Primary exhaustion cannot be retried before the reset, even with Retry-After.
-    const reset = Number(headers?.get('x-ratelimit-reset'));
-    if (!Number.isFinite(reset) || reset <= 0) return { delay: null, primary };
-    delay = Math.max(0, reset * 1000 - now) + 1000;
-  }
-  if (retryAfter != null) {
-    const seconds = Number(retryAfter);
-    const date = Date.parse(retryAfter);
-    const requested = retryAfter.trim() && Number.isFinite(seconds) && seconds >= 0
-      ? seconds * 1000 : Number.isFinite(date) ? Math.max(0, date - now) : null;
-    if (requested !== null) delay = Math.max(delay, requested);
-    else if (!primary) delay = Math.max(delay, 60000 * 2 ** attempt);
-  } else if (!primary) {
-    // GitHub recommends at least a minute when secondary throttling has no retry header.
-    delay = Math.max(delay, 60000 * 2 ** attempt);
-  }
-  if (secondary && attempt > 0) delay = Math.max(delay, 60000 * 2 ** attempt);
-  return { delay, primary };
-}
-
-// Encapsulate authenticated GitHub requests, bounded retries, pagination, and quota.
-// Injected clock, wait, fetch, and logging functions make retry behavior testable.
-export function createClient(token, repository, fetchImpl = fetch, {
-  now = Date.now, wait = sleep, deadline = Infinity, log = console.log,
-} = {}) {
-  if (!token || !/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(repository ?? '')) {
-    throw new Error('Missing token or invalid repository');
-  }
-  const api = 'https://api.github.com';
-  const base = `${api}/repos/${repository}`;
-  let lastWrite = 0;
-  // Response headers can disagree with /rate_limit; retain the lowest observed budget.
-  let observedRemaining = Infinity;
-  // Repository paths are the default; root paths are used for endpoints such as /rate_limit.
-  // Only definite throttle responses are retried; ambiguous writes are returned to the caller.
-  async function request(path, method = 'GET', body, root = false, beforeRetry = async () => {}) {
-    for (let attempt = 0; ; attempt++) {
-      if (now() >= deadline) throw new Error('Workflow deadline reached');
-      if (method !== 'GET') {
-        await wait(Math.max(0, lastWrite + 1000 - now()));
-        if (now() >= deadline) throw new Error('Workflow deadline reached');
-        lastWrite = now();
-      }
-      if (!root) observedRemaining = Math.max(0, observedRemaining - 1);
-      let response;
-      try {
-        response = await fetchImpl(`${root ? api : base}${path}`, {
-          method,
-          headers: {
-            accept: 'application/vnd.github+json',
-            authorization: `Bearer ${token}`,
-            'content-type': 'application/json',
-            'user-agent': 'winget-stale-pr-policy',
-            'x-github-api-version': '2022-11-28',
-          },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        });
-      } catch (error) {
-        // A lost response does not establish whether GitHub applied the write.
-        if (method !== 'GET') error.ambiguousWrite = true;
-        throw error;
-      }
-      const header = response.headers?.get('x-ratelimit-remaining');
-      if (!root && header !== null && header !== undefined && /^\d+$/.test(header)) {
-        observedRemaining = Math.min(observedRemaining, Number(header));
-      }
-      if (response.ok) {
-        if (response.status === 204) return null;
-        try {
-          return await response.json();
-        } catch (error) {
-          if (method !== 'GET') error.ambiguousWrite = true;
-          throw error;
-        }
-      }
-      const details = await response.json().catch(() => ({}));
-      const retry = retryDelay(response, details.message ?? '', attempt, now());
-      const error = new Error(`GitHub API ${method} ${path.split('?')[0]} failed: ${response.status}`);
-      error.status = response.status;
-      error.rateLimited = retry !== null;
-      error.ambiguousWrite = method !== 'GET' && response.status >= 500;
-      if (!retry || retry.delay === null || attempt >= MAX_RETRIES) throw error;
-      const retryAt = now() + retry.delay;
-      if (retryAt >= deadline) {
-        error.message += `; retry after ${new Date(retryAt).toISOString()} exceeds workflow deadline`;
-        throw error;
-      }
-      log(`Rate limited; retrying ${method} ${path.split('?')[0]} after ${new Date(retryAt).toISOString()}`);
-      await wait(retry.delay);
-      if (retry.primary) observedRemaining = Infinity;
-      // State may have changed during the backoff, even when the rejected write was safe to retry.
-      if (method !== 'GET') await beforeRetry();
-    }
-  }
-  // Collect complete pages until exhausted or the caller's stopping condition is met.
-  // Hitting the page limit fails rather than returning potentially incomplete evidence.
-  async function pages(path, { stop = () => false, maxPages = 1000, perPage = 100, beforePage = async () => {} } = {}) {
-    const results = [];
-    for (let page = 1; page <= maxPages; page++) {
-      await beforePage(page);
-      const separator = path.includes('?') ? '&' : '?';
-      const items = await request(`${path}${separator}per_page=${perPage}&page=${page}`);
-      if (!Array.isArray(items)) throw new Error('Expected paginated array');
-      results.push(...items);
-      if (items.length < perPage || stop(results)) return results;
-    }
-    throw new Error('Pagination limit exceeded');
-  }
-  // Combine the reported core quota with the lowest observed response-header budget.
-  async function rateLimit() {
-    const result = await request('/rate_limit', 'GET', undefined, true);
-    const remaining = result.resources?.core?.remaining;
-    if (!Number.isSafeInteger(remaining) || remaining < 0) throw new Error('Invalid core rate limit');
-    observedRemaining = Math.min(observedRemaining, remaining);
-    return observedRemaining;
-  }
-  return { request, pages, rateLimit, pullUrl: number => `https://github.com/${repository}/pull/${number}` };
-}
-
 // A warning or closure requires the PR to remain open, in scope, and stale-labeled.
 function validStaleIssue(issue) {
   return issue.state === 'open' && !!issue.pull_request &&
@@ -223,8 +94,12 @@ async function postWarning(client, path, issue) {
   }
   if (!await check()) return 'skipped';
   try {
-    await client.request(`${path}/comments`, 'POST', { body: warningBody(issue.user?.login) }, false, async () => {
-      if (!await check()) throw new Error('PR changed before retrying warning');
+    await client.request(`${path}/comments`, {
+      method: 'POST',
+      body: { body: warningBody(issue.user?.login) },
+      beforeRetry: async () => {
+        if (!await check()) throw new Error('PR changed before retrying warning');
+      },
     });
   } catch (error) {
     if (error.ambiguousWrite) {
@@ -259,94 +134,127 @@ function canClose(issue, state, warning, now) {
     state.warning === warning && oldEnough(warning, 3, now);
 }
 
-// Classify one PR and return skipped, pending, marked, warned, or closed.
+// Capture the issue and, for labeled PRs, its current warning cycle.
+async function inspectPullRequest(client, path, now) {
+  const issue = await client.request(path);
+  if (issue.state !== 'open' || !issue.pull_request || !hasLabel(issue, FEEDBACK) ||
+      hasLabel(issue, BLOCKING)) return null;
+
+  if (!hasLabel(issue, STALE)) {
+    if (!eligible(issue, 5, now)) return null;
+    const current = await client.request(path);
+    if (current.updated_at !== issue.updated_at || !eligible(current, 5, now) ||
+        hasLabel(current, STALE)) return null;
+    return { issue: current, state: null };
+  }
+
+  const events = await readTimeline(client, path);
+  const current = await client.request(path);
+  if (current.updated_at !== issue.updated_at || !validStaleIssue(current)) return null;
+  return { issue: current, state: markerState(events) };
+}
+
+// Decide without writing; the mutation helpers independently recheck before writes.
+export function decideAction(snapshot, now) {
+  if (!snapshot) return 'skipped';
+  const { issue, state } = snapshot;
+  if (!state) return 'mark';
+  if (!state.labelAdded) return 'skipped';
+  if (!state.warning) return 'warn';
+  if (!oldEnough(state.warning, 3, now) || !eligible(issue, 3, now)) return 'pending';
+  return 'close';
+}
+
+async function markPullRequest({ client, path, number, now, mode, log }, current) {
+  const url = client.pullUrl(number);
+  warningBody(current.user?.login);
+  log(`${mode === 'observe' ? '[Dry Run] ' : ''}Marking stale PR - ${url}`);
+  if (mode === 'observe') return 'marked';
+  try {
+    // Apply the label first so a later run can identify an incomplete warning.
+    await client.request(`${path}/labels`, {
+      method: 'POST',
+      body: { labels: [STALE] },
+      beforeRetry: async () => {
+        const latest = await client.request(path);
+        if (latest.updated_at !== current.updated_at || !eligible(latest, 5, now) || hasLabel(latest, STALE)) {
+          throw new Error('PR changed before retrying stale label');
+        }
+      },
+    });
+  } catch (error) {
+    error.message += `; label outcome unresolved for ${url}; check before retrying`;
+    throw error;
+  }
+  try {
+    const labeledIssue = await client.request(path);
+    const result = await postWarning(client, path, labeledIssue);
+    if (result !== 'warned') throw new Error('Warning not posted');
+  } catch (error) {
+    error.message += `; label applied but warning may be missing for ${url}; manual follow-up required`;
+    throw error;
+  }
+  return 'marked';
+}
+
+async function warnPullRequest({ client, path, number, mode, log }, issue) {
+  warningBody(issue.user?.login);
+  log(`${mode === 'observe' ? '[Dry Run] ' : ''}Warning stale PR - ${client.pullUrl(number)}`);
+  return mode === 'observe' ? 'warned' : postWarning(client, path, issue);
+}
+
+async function closePullRequest({ client, path, number, now, mode, log }, { issue: current, state }) {
+  const { warning } = state;
+  const url = client.pullUrl(number);
+  log(`${mode !== 'close' ? '[Dry Run] ' : ''}Closing stale PR - ${url}`);
+  if (mode !== 'close') return 'closed';
+  const snapshot = await closureSnapshot(client, path);
+  if (snapshot.issue.updated_at !== current.updated_at ||
+      !canClose(snapshot.issue, snapshot.state, warning, now)) return 'skipped';
+  try {
+    await client.request(`/pulls/${number}`, {
+      method: 'PATCH',
+      body: { state: 'closed' },
+      beforeRetry: async () => {
+        const latest = await closureSnapshot(client, path);
+        if (!canClose(latest.issue, latest.state, warning, now) ||
+            latest.issue.updated_at !== snapshot.issue.updated_at) throw new Error('PR changed before retrying closure');
+      },
+    });
+  } catch (error) {
+    if (error.ambiguousWrite) {
+      // The desired state may already have been applied despite a lost response.
+      try {
+        const latest = await client.request(path);
+        if (latest.state === 'closed') return 'closed';
+        error.message += '; PR remains open';
+      } catch (recheckError) {
+        if (recheckError.rateLimited) {
+          recheckError.message += `; closure outcome unresolved for ${url}; manual follow-up required`;
+          throw recheckError;
+        }
+      }
+    }
+    error.message += `; closure outcome unresolved for ${url}; manual follow-up required`;
+    throw error;
+  }
+  return 'closed';
+}
+
 // Observe never writes; mark can label and warn; close also permits closure.
 export async function processPullRequest(client, number, now = Date.now(), mode = 'observe', log = console.log) {
   if (!Number.isSafeInteger(number) || number < 1) throw new Error('Invalid issue number');
   if (!['observe', 'mark', 'close'].includes(mode)) throw new Error('Invalid mode');
   const path = `/issues/${number}`;
-  const url = client.pullUrl(number);
-  const issue = await client.request(path);
-  if (issue.state !== 'open' || !issue.pull_request || !hasLabel(issue, FEEDBACK) ||
-      hasLabel(issue, BLOCKING)) return 'skipped';
-
-  if (!hasLabel(issue, STALE)) {
-    if (!eligible(issue, 5, now)) return 'skipped';
-    const current = await client.request(path);
-    if (current.updated_at !== issue.updated_at || !eligible(current, 5, now) ||
-        hasLabel(current, STALE)) return 'skipped';
-    warningBody(current.user?.login);
-    log(`${mode === 'observe' ? '[Dry Run] ' : ''}Marking stale PR - ${url}`);
-    if (mode !== 'observe') {
-      // Apply the label first so a later run can identify an incomplete warning.
-      try {
-        await client.request(`${path}/labels`, 'POST', { labels: [STALE] }, false, async () => {
-          const latest = await client.request(path);
-          if (latest.updated_at !== current.updated_at || !eligible(latest, 5, now) || hasLabel(latest, STALE)) {
-            throw new Error('PR changed before retrying stale label');
-          }
-        });
-      } catch (error) {
-        error.message += `; label outcome unresolved for ${url}; check before retrying`;
-        throw error;
-      }
-      try {
-        const labeledIssue = await client.request(path);
-        const result = await postWarning(client, path, labeledIssue);
-        if (result !== 'warned') throw new Error('Warning not posted');
-      } catch (error) {
-        error.message += `; label applied but warning may be missing for ${url}; manual follow-up required`;
-        throw error;
-      }
-    }
-    return 'marked';
+  const context = { client, path, number, now, mode, log };
+  const snapshot = await inspectPullRequest(client, path, now);
+  switch (decideAction(snapshot, now)) {
+    case 'mark': return markPullRequest(context, snapshot.issue);
+    case 'warn': return warnPullRequest(context, snapshot.issue);
+    case 'close': return closePullRequest(context, snapshot);
+    case 'pending': return 'pending';
+    default: return 'skipped';
   }
-
-  // Already-labeled PRs need timeline evidence to repair warnings or consider closure.
-  const events = await readTimeline(client, path);
-  const { labelAdded, warning } = markerState(events);
-  const current = await client.request(path);
-  if (current.updated_at !== issue.updated_at || current.state !== 'open' || !current.pull_request ||
-      !hasLabel(current, FEEDBACK) || hasLabel(current, BLOCKING) || !hasLabel(current, STALE)) return 'skipped';
-
-  if (!labelAdded) return 'skipped';
-  if (!warning) {
-    warningBody(current.user?.login);
-    log(`${mode === 'observe' ? '[Dry Run] ' : ''}Warning stale PR - ${url}`);
-    if (mode !== 'observe') return postWarning(client, path, current);
-    return 'warned';
-  }
-  if (!oldEnough(warning, 3, now) || !eligible(current, 3, now)) return 'pending';
-  log(`${mode !== 'close' ? '[Dry Run] ' : ''}Closing stale PR - ${url}`);
-  if (mode === 'close') {
-    const snapshot = await closureSnapshot(client, path);
-    if (snapshot.issue.updated_at !== current.updated_at ||
-        !canClose(snapshot.issue, snapshot.state, warning, now)) return 'skipped';
-    try {
-      await client.request(`/pulls/${number}`, 'PATCH', { state: 'closed' }, false, async () => {
-        const latest = await closureSnapshot(client, path);
-        if (!canClose(latest.issue, latest.state, warning, now) ||
-            latest.issue.updated_at !== snapshot.issue.updated_at) throw new Error('PR changed before retrying closure');
-      });
-    } catch (error) {
-      if (error.ambiguousWrite) {
-        // The desired state may already have been applied despite a lost response.
-        try {
-          const latest = await client.request(path);
-          if (latest.state === 'closed') return 'closed';
-          error.message += '; PR remains open';
-        } catch (recheckError) {
-          if (recheckError.rateLimited) {
-            recheckError.message += `; closure outcome unresolved for ${url}; manual follow-up required`;
-            throw recheckError;
-          }
-        }
-      }
-      error.message += `; closure outcome unresolved for ${url}; manual follow-up required`;
-      throw error;
-    }
-  }
-  return 'closed';
 }
 
 // An unset batch size means all candidates; reject zero, fractions, and unsafe integers.
