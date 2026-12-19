@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.10
+PackageVersion: 0.34.11
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -44,23 +44,18 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Added
-  - Upgraded Mission > Timeline Visual Craft, Status Filters & Hover Tooltips (hadron-chamber):
-    - Added TimelineStatusFilter (All | Live | Issues) and TimelineViewport::now_fraction (model/timeline.rs) wired to widgets::capsule_tab_pill filter controls and an empty-filter "Show All" reset state in app/render/timeline.rs.
-    - Added hairline vertical axis gridlines, a live "Now" playhead hairline + axis dot while turns or gates are running, rich multiline hover tooltips on every turn bar and merge-gate bar (making sub-second slivers inspectable), contrast-adaptive micro-labels inside wide gate bars (width >= 0.12), and per-lane compact duration + fresh-token subtitles (3t · 4m 12s · 84.2k tok).
-  - SSOT Adaptive Contrast & Unified Compact Search Chrome (hadron-chamber):
-    - Promoted theme::contrast_foreground_for_bg(bg: Rgba) -> Hsla (theme.rs) as the single source of truth across app/mod.rs (deleting the private duplicate), app/render/scrubber.rs (Time Travel "Jump to Live" base & hover states), and app/render/timeline.rs (compositing translucent bar fills over track surfaces via blend_rgba for dark and Daylight Paper legibility).
-    - Extracted widgets::compact_search_row and widgets::search_clear_button (app/widgets.rs) and wired them uniformly across File Tree, Workspace Code Search, Mission > Artifacts, Chat Find, Log Filter, Git (Branches, Diff, Graph), 3-Way Diff, and Visualizer (Dependencies, Nucleus, Features), aligning the Code Search path-filter row with a leading IconName::Folder.
+  - Unified Mission > Timeline with Time Travel, Zoom/Pan Navigation, @from → @to Handoffs & Tasks Feed (hadron-chamber):
+    - Folded Time Travel and Swarm Tasks into Mission > Timeline (model/timeline.rs, app/render/timeline.rs, app/actions/sessions.rs), adding a compact two-row command deck with Swimlanes | Tasks mode toggle, All | Live | Issues status filters, LIVE / REWOUND status pill, First / Prev / Next event stepping, ← / → time panning, 5-level zoom (All | 30m | 10m | 5m | 2m + − / +), Live snap, an O(1) 16-bucket full-session minimap with viewport thumb and clickable jump segments, and an amber scrub hairline across the axis and swimlanes.
+    - Enriched TimelineSpan with requester/reply handoff edges (from, reply_to, upstream_span_id, downstream_span_id), plan/research retitling reusing SSOT model::tasks helpers, @from → @to bar cues/tooltips, upstream/downstream highlight rings, an O(1) 80-row Tasks handoff feed (Earlier / Later / Latest), and an upgraded Selected-Item Inspector (Turn / Gate / Event) with clickable handoff chain pills, token telemetry, scrollable Markdown preview, Jump to Message, and an off-thread Fork Here button delegating to handle_fork_field_command.
+  - Dedicated Mission > Schedules Subtab (hadron-chamber):
+    - Extracted and polished app/render/schedules.rs (render_schedules_tab, render_schedules_card, schedules_tab_badge, schedule_status_style) as a dedicated display-only scheduled tasks pane with KPI summary pills, SSOT widgets::chip_button and vector IconName::{Play, Settings2, Plus} controls, semantic due/overdue/missing-task badges, cron descriptions + expressions, target quarks, missed-policy tags, last-run timestamps, empty-state CTA, and off-thread Run Now / Enable / Disable actions.
+  Changed
+  - Consolidated Mission Subtabs (6 → 5) & Repointed /replay (hadron-chamber, docs):
+    - Consolidated MissionSubtab from 6 to 5 tabs (Plan & Waves, Timeline, Schedules, Gate, Artifacts), moved the live working_task_count badge onto Timeline, added an urgent-highlighted due/active badge to Schedules, repointed /replay and docs/commands.md to Mission > Timeline (resolve_event_selection + center_on_ts), and removed the obsolete app/render/scrubber.rs module and dead widgets::{task_row, task_state_info, task_state_tag} helpers.
   Fixed
-  - Workspace Code Search Multi-Character Staleness & Result/Preview Polish (hadron-chamber):
-    - Fixed rapid multi-character typing (e.g., plan appearing stuck on p results) by introducing workspace_io::search_workspace_files_cancellable with an atomic workspace_search_cancel_seq checked on every directory/file walk, a 160ms InputEvent::Change debounce (keeping PressEnter, Aa, .*, and Clear immediate), pre-stat skipping of known binary extensions (preserving NUL-byte defence in depth), and an honest "Searching for \"<query>\"…" loading state whenever a stale report's query differs from the current input.
-    - Wired workspace_search_input and workspace_search_path_input into Escape dismissal (dismiss_focused_inspector_search) and added click stop_propagation on #workspace-search-controls.
-    - Upgraded Code Search result cards with clickable/collapsible file group headers (muted directory prefix + semibold filename, Collapse/Expand All toggle), UTF-8-safe single-line before prefix clipping, and matched query span highlighting inside the file preview Match context card (workspace_io::find_query_match_range).
-  - Inline Files / Search Sub-Tabs & Slim Active Search Borders (hadron-chamber):
-    - Updated widgets::capsule_tab_pill (app/widgets.rs) to .flex().flex_row().items_center().justify_center().gap_1() so multi-child pills (Files / Search icon + label + match badge) stay inline on a single horizontal row, and removed redundant local flex overrides in app/render/terminal.rs.
-    - Disabled gpui-component's external 3px focus halo (t.focus_ring = false in Chamber::apply_theme_and_typography) while keeping a crisp 1px t.ring active border (0.55 dark / 0.65 Daylight Paper), slimming oversized active borders across all 31 bordered inputs in File Tree, Mission, Chat, Log, Git, Visualizer, and Settings.
-  - Stats > Swarm Eval Trend Table Alignment (hadron-chamber):
-    - Right-aligned numeric columns (Turns, Err, Gate p50, DW/Mis/Adv, widened to 68px) and added theme-tokenized active/hover row borders in app/render/stats/eval.rs.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.10
+  - Absent ACP Usage Telemetry Handling (hadron-chamber):
+    - Updated format_usage_telemetry in app/render/timeline.rs to omit absent Option<u32> ACP spend fields rather than rendering fabricated zeros, falling through cleanly to span fresh-token or legacy totals.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.11
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
