@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6817
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  Agent detection no longer looks inside an agent's folder once it has found the folder isn't there. For each agent that isn't installed, it used to go on to check for the agent's config file inside the missing folder and try to list it; both can only fail, and now neither is made.
+  Measured per request at a paced poll, 3 alternating rounds on a test Mac (v0.1.6813 → v0.1.6817):
+
+  | Endpoint                 | System calls     | System time          | Allocations         | Bytes allocated        |
+  | ------------------------ | ---------------- | -------------------- | ------------------- | ---------------------- |
+  | /api/state (window poll) | 641 → 536 (−16%) | 2.23 → 2.13 ms (−4%) | 9,166 → 9,010 (−2%) | 1,215 → 1,200 KB (−1%) |
+
+  Total CPU per poll moved within noise (5.85 → 5.76 ms). Other endpoints are unchanged. Since v0.1.6800, a window poll makes 1,120 → 536 system calls (−52%).
+  性能
+  检测 agent 时，一旦发现某个 agent 的文件夹不存在，就不再往里面查。以前每个没装的 agent，还会接着去这个不存在的文件夹里找配置文件、再尝试列出文件夹内容，这两步注定失败；现在都省掉了。
+  按节奏轮询的实测数据，测试用的 Mac 上交替跑 3 轮（v0.1.6813 → v0.1.6817）：
+
+  | 接口                   | 系统调用          | 系统态耗时            | 分配次数             | 分配字节                |
+  | ---------------------- | ----------------- | --------------------- | -------------------- | ----------------------- |
+  | /api/state（窗口轮询） | 641 → 536（−16%） | 2.23 → 2.13 ms（−4%） | 9,166 → 9,010（−2%） | 1,215 → 1,200 KB（−1%） |
+
+  每次轮询的总 CPU 变化在误差范围内（5.85 → 5.76 ms）。其他接口不变。从 v0.1.6800 算起，窗口每次轮询的系统调用从 1,120 降到 536（−52%）。
+  Bug Fixes
+  - Fixed an issue where files could still be searched under a missing agent folder.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6817
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
