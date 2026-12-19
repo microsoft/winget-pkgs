@@ -30,20 +30,12 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复 macOS 全屏锁定模式下长按左右键移动被取消长按的问题、修复退出远控后被控端仍显示被控及状态文案误导的问题、修复文件传输切页丢失、目录重置、缺进度百分比与多选/重连/队列问题等 10 项更新
+  修复自建中继下 iOS 连接 macOS 闪屏失败、密码记忆与 iOS 状态切换闪退、麦克风上行 (#35)、Authenticator TOTP 2FA (#39) 与 Linux Wayland 真黑屏隐私幕布 (#48)与修复 Windows 远控 Alt+空格弹出本机系统菜单，以及 Linux deb 白屏与 sudo 捕获无画面问题
   📋 中文更新说明
-  - [修复 · input] 修复 macOS 主控在全屏鼠标锁定模式下，原生相对位移监听未实时同步 Cocoa 按键掩码导致与异步 IPC 竞态覆盖按键、以及 WebKit 拖拽手势触发 pointercancel 与多键组合（左+右键）移动事件丢失按住状态的问题。
-  - [修复 · connection] 将「退出远控界面后保持后台连接」默认值调整为关闭（含旧配置自动迁移；仅在存在进行中的文件传输、终端或端口映射时保留连接），退出远控后即干净断开被控端连接；同时将后台保活未订阅画面的会话状态明确显示为「后台保活连接（未观看屏幕）」，避免被控端误显示为正在实时观看屏幕。
-  - [修复 · transfer] 重构文件传输队列为全局持久化存储并接入实时字节进度与百分比展示，修复切换 Tab 后传输记录与当前目录丢失及断线重连后远端目录被重置为默认目录的问题；补全文件选择器多选（multiple）、表头全选与逐项容错机制解决批量选择漏传，并修复阶段内 Staging 覆盖与远控复制粘贴传输在网络重连后停滞及无法传输中追加文件的问题。
-  - [修复 · linux] 修复 Linux 预登录服务以 O_RDONLY 打开 /dev/dri/card* 未调用 DRM_IOCTL_DROP_MASTER 导致抢占显示控制权并卡死在开机画面、同步白名单遗漏 cloud_authority_pubkey.txt/session_pop.key 及 curl 升级未重启 kuku-remote.service 的问题（#52）
-  - [修复 · ui] 修复 Linux 桌面被控端在 Wayland 门户空闲关闭或锁屏未捕获时被降级为 (0,0) 无头终端、以及打开或关闭终端后无法直接切回远程桌面的问题（#56）
-  - [修复 · stage-ui] 为桌面远控顶部工具栏新增 4 档响应式宽度预设，在 1240px 等中等及窄宽度下自动切换简洁传输标签并渐进折叠次要遥测项（悬停/点击保留完整信息），同时加固标签页徽章裁剪防止文字重叠。
-  - [修复 · windows-input] 为 Windows 预登录/锁屏 SYSTEM 代理新增专用活动输入桌面（WinSta0\Winlogon）独占线程绑定与自愈重试、扩充 OpenInputDesktop 回退权限掩码，并在锁屏点击与键鼠操作时触发显示器/锁屏帷幕唤醒脉冲，同步放宽 UAC/锁屏输入桥超时阈值。
-  - [优化 · account-ui] 为左下角用户栏及账号设置中的“退出”操作新增二次确认弹窗，提示退出后将断开云端连接且无法继续通过云端被远控，防止误触；同步明确“仅允许同一网络的设备连接（仅局域网模式）”关闭云端信令注册后本机将在云端列表显示离线的说明。
-  - [修复 · input-hook] 修复 macOS 主控端开启系统快捷键拦截时 Option+Space（Alt+Space）未纳入吞并透传列表导致无法在远端唤起 uTools 等快捷启动器的问题。
-  - [修复 · touch-vmouse] 移除触摸模式虚拟鼠标滚轮区域长按进入十字盘的阻碍，改为按住滚轮直接上下或左右拖动即可顺畅滚动，同时保留轻触上下半区单格滚动能力。
-  - [优化 · shortcuts] 设置中心新增独立「快捷键」菜单页，整合专属远控快捷键自定义录制（支持一键切换/退出全屏、默认 Ctrl+Alt+F，以及隐藏/恢复顶栏、多屏切换、鼠标锁定、退出远控画面，支持组合键或 F1-F12 单键与冲突检测）、键盘映射/系统键拦截及老板键；同步修复 macOS 主控端开启系统快捷键拦截时 Option+Space（Alt+空格）无法透传到远端 uTools 等快捷启动器的问题。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.016
+  - [修复 · remote] 修复配置自建中继或开启 VPN/TUN 时点击局域网广播发现的 macOS 收藏卡片因直连 TCP 不可达（os error 65）导致黑屏闪烁且未自动回退至智能打洞/中继通道的问题；补齐手动输入 9 位识别码连接时自动复用本地已保存连接密码（并在动态码过期时自动清理重弹），同时修复 iOS 前后台与画中画切换偶发的事件循环重入闪退。
+  - [优化 · security] 并行落地三项立项能力：1) 端到端加密麦克风上行与宿主虚拟麦克风控制（默认关闭、隐私盾/黑屏自动静音、被控端胶囊与托盘一键切断、Web/Desktop/Lite 适配，#35）；2) Authenticator TOTP 2FA 客户端登录二次验证弹窗、离线二维码绑定/恢复码面板与 PIV 共存策略（配合云端与管理端部署，#39）；3) Linux Wayland/Ubuntu 24 真黑屏隐私幕布（Mutter DisplayConfig CRTC Gamma 黑屏保活采集 + NVIDIA 近黑回退 + root helper 背光/evdev 输入锁与五层应急恢复，#48）。
+  - [修复 · desktop-input-linux] 1) 为 Windows 远控舞台窗口新增 Win32 WM_SYSCOMMAND (SC_KEYMENU) 拦截子类，即使底层键盘钩子被安全软件拦截或关闭系统快捷键直通，按 Alt+空格也不再弹出本机窗口系统菜单抢占焦点，可正常透传唤起远端 uTools；2) Linux 默认统一禁用 WebKitGTK DMA-BUF 渲染器（保留 KUKU_ALLOW_WEBKIT_DMABUF=1 覆盖开关）以修复 Debian 等发行版普通用户桌面快捷方式打开白屏问题，同步在 sudo/pkexec 启动时恢复 XAUTHORITY/DISPLAY 并增加 root 直接 DRM/KMS 捕获兜底，修复 sudo 启动后远控提示无捕获帧的问题。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.017
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
