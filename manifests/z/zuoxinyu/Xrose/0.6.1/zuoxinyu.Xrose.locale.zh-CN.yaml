@@ -1,0 +1,69 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zuoxinyu.Xrose
+PackageVersion: 0.6.1
+PackageLocale: zh-CN
+Publisher: zuoxinyu
+PublisherUrl: https://zuoxinyu.xyz/
+PublisherSupportUrl: https://github.com/zuoxinyu/xrose/issues
+PackageName: Xrose
+PackageUrl: https://github.com/zuoxinyu/xrose
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/LICENSE
+ShortDescription: 集 sing-box / Xray 双代理内核、EasyTier / Tailscale 异地组网、五维节点健康评估与可视化链路诊断于一体的跨平台网络客户端。
+Description: |-
+  Xrose 是 Project Xristina 旗下的开源跨平台桌面网络客户端，集 sing-box / Xray 双代理内核、EasyTier / Tailscale 异地组网、五维节点健康评估与可视化链路诊断于一体。
+  核心特性
+  - 原生桌面与窗口材质： 采用 GPU 渲染、低资源占用，支持 Windows Mica / Mica Alt / Acrylic 等原生窗口材质；主窗口、顶栏状态胶囊与跨平台托盘浮窗实时同步。
+  - 本机直连开箱即用： 内置 sing-box 内核与预置规则集，无需节点订阅即可启用实时连接监控、活跃进程流量视图、一键阻止规则、去广告规则集、加密 DNS 与历史流量统计。
+  - 双内核统一编排与广协议支持： 单一配置同时编译至 sing-box（1.12+）与 Xray，覆盖 VLESS（XTLS Vision / Reality / Encryption）、VMess、Trojan、AnyTLS、Shadowsocks、ShadowTLS v3、Hysteria2、TUIC、NaiveProxy、SSH、Tor、SOCKS、HTTP、WireGuard、OpenVPN 与 OpenConnect；内置配置校验、失败回滚与热重载。
+  - 五维节点健康评分与场景可达性检测： 从可用性、延迟（P50 / P90）、稳定性、吞吐与可达性五个维度计算 A–F 健康等级及扣分原因，内置 AI 服务、流媒体与出口环境检测，支持按健康评分、延迟、吞吐或故障切换自动切节点。
+  - 原生融合 EasyTier 与 Tailscale 异地组网： 双组网后端可同时在线且独立于代理内核运行，自动处理与代理 TUN、PAC 及 MagicDNS 的路由共存；支持双栈转发、WireGuard VPN 门户、快捷终端 SSH、Taildrop 双向进度传输、可选 TailRemote 远程桌面与在线双向端口转发。
+  - 可视化链路诊断与权限隔离架构： 提供六阶段可视化链路测试，并支持当页一键添加路由规则；主界面始终以普通用户权限运行，TUN 与异地组网由独立提权助手按需托管；凭据、订阅令牌、组网密钥与统计记录均采用本地加密存储。
+  工作模式与命令行
+  提供直连、代理与组网三种独立工作模式，切换时完整保留原有节点、出站组与路由规则配置。附带的 xrose-cli 无界面命令行工具支持模式切换、订阅解析与导入、双内核配置编译与校验、节点健康摘要、链路追踪、环境诊断及本地 MCP stdio 桥接服务。
+Tags:
+- dns
+- easytier
+- mcp
+- sing-box
+- tailscale
+- vless
+- vmess
+- wireguard
+- xray
+- 代理
+- 异地组网
+- 网络诊断
+- 节点订阅
+ReleaseNotes: |-
+  重点更新
+  OpenVPN 导入、浏览器 SSO 与交互式认证
+  - 完善 .ovpn 配置文件导入：接入配置导入向导，并在「添加节点」弹窗支持文件选择与拖拽导入；兼容 UTF-8 BOM、block-outside-dns、ignore-unknown-option、redirect-gateway/redirect-private、auth-retry、static-challenge 等常见客户端指令（不支持项降级提示而不拒绝导入）。
+  - 新增 OpenVPN 浏览器 SSO 与交互式认证（auth_retry: "interact" 及 static_challenge）：可在不保存明文密码的前提下完成认证；使用 sing-box 1.14+ 运行 VPN 端点时，自动监听带鉴权令牌的本地回环 gRPC 服务订阅隧道状态（兼容普通与提权 TUN 会话），通过通知、节点页提示卡片、展开详情与交互弹窗完成登录与动态口令输入。
+  - 修正 sing-box 1.14+ 下仍误报 VPN 内核版本过低警告的问题，仅在离线编译且未检测到内核版本（且非直连模式）时给出提示。
+  Tailscale 入站访问控制与配置共享优化
+  - 新增 Tailscale「允许入站」开关；仅在开启入站或配置了对应端口的「组网 → 本机」转发规则时开放入站与广播 TailRemote 直连端口。
+  - 合并共享配置时保留本机专属 Tailscale 选项，避免本地配置被远端覆写。
+  代理链 UDP 诊断与 SOCKS/HTTP 出站加固
+  - 按协议细化 UDP 转发能力建模（SSH / HTTP 等仅 TCP 协议正确归一化），并在代理链编辑横幅、逐跳菜单、节点详情与连通性探测中明确指出各跳的 UDP 不兼容原因（含未开启 UoT 时原生 SOCKS5 UDP ASSOCIATE 上游要求）。 #8
+  - 加固 sing-box SOCKS/HTTP 出站生成：禁用 UDP 时显式输出 network=tcp，省略空凭据，并移除不支持的 tls/transport 字段同时给出中文提示。 #8
+  界面与跨平台体验改进
+  - 节点、日志、连接及出站组成员搜索框新增行内清空按钮，连接页搜索变更时同步清理过期的精确进程筛选条件。
+  - 优化流量折线图滚动流畅度；当后台任务进行中与历史列表均为空时自动隐藏顶栏任务入口；组网设备标签超过 4 个时折叠为带提示的图标胶囊，避免挤压设备名称。
+  - 有可用更新时，点击侧栏「设置」直接跳转至「更新与备份」标签页。
+  - Linux / KDE：Wayland 模糊侧栏透明度与 macOS 保持一致；为 StatusNotifierItem 托盘图标增加四周透明留白，与 KDE 系统托盘图标视觉大小匹配。
+  Full Changelog: https://github.com/zuoxinyu/xrose/compare/v0.6.0...v0.6.1
+ReleaseNotesUrl: https://github.com/zuoxinyu/xrose/releases/tag/v0.6.1
+Documentations:
+- DocumentLabel: 异地组网与构建说明
+  DocumentUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/docs/MESH.md
+- DocumentLabel: 架构与编译约定
+  DocumentUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/docs/ARCHITECTURE.md
+- DocumentLabel: MCP 服务文档
+  DocumentUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/docs/MCP.md
+- DocumentLabel: 节点健康评分机制
+  DocumentUrl: https://github.com/zuoxinyu/xrose/blob/HEAD/docs/NODE-HEALTH.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
