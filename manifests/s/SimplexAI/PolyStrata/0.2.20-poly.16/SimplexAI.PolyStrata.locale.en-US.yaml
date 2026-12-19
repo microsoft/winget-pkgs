@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SimplexAI.PolyStrata
+PackageVersion: 0.2.20-poly.16
+PackageLocale: en-US
+Publisher: simplexai
+PublisherUrl: https://github.com/simplexai-labs
+PublisherSupportUrl: https://github.com/simplexai-labs/PolyStrata/issues
+PackageName: PolyStrata
+PackageUrl: https://heylinger.com/docs/models/polystrata
+License: MIT
+LicenseUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors; Copyright (c) 2026 VecSzn and the PolyStrata contributors
+ShortDescription: Local AI inference engine for running large Mixture-of-Experts models on consumer PCs with an OpenAI/Anthropic-compatible API.
+Description: |-
+  PolyStrata runs large Mixture-of-Experts (MoE) AI models locally on consumer PCs and serves an OpenAI- and Anthropic-compatible API on localhost, keeping all data on your machine.
+
+  This Windows x64 CUDA 13 engine package provides the strata-poly inference server and the strata-vision image-encoding companion binary for supported NVIDIA GPUs (CUDA 13 runtime / cublas64_13.dll required).
+
+  Key capabilities:
+  - Runs large MoE models locally including Qwen3.6, Qwen3.8, Gemma 4, LFM2.5, Flint, Clover, Ornith 1.5, Tiel Coder, MiniCPM-V, and Kolibri 1
+  - Supports hybrid VRAM and RAM expert offloading for consumer 8 GB+ GPUs
+  - Exposes OpenAI- and Anthropic-compatible local API endpoints for chat apps and coding agents
+  - Includes speculative decoding, prefix caching, constrained decoding, and vision input support
+Tags:
+- ai
+- anthropic
+- cuda
+- gguf
+- inference
+- llm
+- local-llm
+- mixture-of-experts
+- openai
+ReleaseNotes: |-
+  Major multi-concurrency, 8 GB laptop WDDM, and Apple Silicon Metal lossless speedups on Qwen4-35B-A3B — all with 0 env vars and 100% T=0 greedy equivalence — plus native CUDA batched DFlash2 (+72.7% at c=2, +27.2% at c=4), Windows 8 GB WDDM cliff guard & overlapped cold-expert prefill (3.65× 16K prefill, 2.60× --batch 2, -1.3 GiB VRAM), Apple Silicon Metal 3-Wave concurrent decode (+41.5%–+50.8% at c=4) & 248K full-vocab DFlash2 (+27.6% prefill, +21.3% decode), exact-prefix multi-turn reasoning restoration, non-evicting ephemeral warm-up (#807), Windows console-flash elimination (#811), native XGrammar constrained decoding, BasinKV paged CoW & Radix prefix reuse, SYCL DFlash2, targeted fixes for #573, #589, #710, #743/#804/#805, #758, #781, #796, #797, #800, #813, #814, #816, and #818, 26 integrated community/team PRs (#740–#826), and clean rebuilds across all 13 official packages with 0 bytes diff to upstream strata core.
+  Key Optimizations
+  NVIDIA CUDA Batched DFlash2, Fixed-Graph Bucketing & Host-Memory Stability
+  - Multi-slot batched DFlash2::draft_slots() & fixed {2, 4, 6, 8} CUDA Graph bucketing (0a846fd30, 12345b2a6, 3d6b1b5d5): Reads draft weights once across active slots c=2..8 with private per-slot KV rings, multi-slot read-only GDN/PLE verify & commit kernels, whole-step CUDA Graph capture (LRU 24), and an adaptive draft-width ladder {3, 3, 2, 2, 1, 1, 0, 0} (STRATA_POLY_BATCH_DF2, STRATA_POLY_BATCH_DF2_BUCKETS, STRATA_POLY_BATCH_FIXED_GRAPH in settings-register.json). Skips redundant embedded MTP loading when native batch DFlash2 is active and isolates per-slot state across restore/keep transitions.
+  - Cold-swap warm-up protection & Linux MADV_NOHUGEPAGE (9da6ae978): Guards Guesses::end() so cold-expert swap warm-up rounds never pollute ms_[t] or falsely trip DraftGate, and applies madvise(..., MADV_NOHUGEPAGE) on Linux engine/src/poly/ mmap/segment pools to suppress THP compaction spikes.
+  Windows 8 GB WDDM VRAM Cliff Guard, Cold-Expert Prefill Overlap & Runtime Floor
+  - Piecewise WDDM-guarded VMM mapping & overlapped prefill (48b896db6): Detects the multi-process DXGI budget cliff on Windows WDDM, learns wddm_cliff_cap_, and clamps transient VRAM loans (take_prompt, widen_stage, carry_take, lend_map) safely below the cliff (-1.3 GiB peak VRAM on 8 GB --batch 2), with stepwise 128 MiB budget-recovery shrink. Overlaps cancellable 2-thread 8 MiB ReadFile warm-up for layer il+1 behind layer il compute in both Engine::read() and Engine::run() (>=256-token admissions) and releases non-kept finished experts via VirtualUnlock (3.65× faster 16K prefill, 2.60× --batch 2).
+  - WDDM prefill cudaEventQuery kick & 8 GB runtime floor (1121e57b0): Wires a dedicated ev_wddm_kick_ event into cold-expert prefetch waits (4 ms wait_for, cudaEventQuery outside the mutex) to flush deferred WDDM command buffers and surface async GPU faults promptly, while preserving load-time reserve_mib_ and enforcing a 256 MiB (solo) / 384 MiB (--batch) shrink floor on secondary requests.
+  Apple Silicon Metal 3-Wave Concurrent Decode, DFlash2 & Metal 4 Suite
+  - Metal 3-Wave concurrent decode & wide-M RO-GDN (94a34d104, e4bd26e7a, 05259e036, 12345b2a6, 3d6b1b5d5): Adds wide-M RO-GDN verify (M <= 64), kIdxRawRing=128 on >=64 GiB Metal hosts, batched multi-seq sparse QSA (q4_idx_store_pool_seqs, q4_qsa_score_seqs_metal, q4_qsa_topk_seqs_metal, vectorized float4 q4_attend_seqs_256_qsa_metal with fused sig+Q8_1), multi-seq RO-GDN/RO-PLE, unblocked MoE parallel waves (n <= 32), default-on Metal hybrid DFlash2 + multi-slot batched DFlash2, and q4_attend_seqs_join_sig_q8 sigmoid parity fix.
+  - Full-vocab 248K Metal DFlash2, zero-blit prefill, MMA context & Apple10 decode (#776, #789–#793, #802, #803, #806): Shares the target LM head in-place (0 extra weight memory, +5.4–+9.7pp acceptance), cuts prefill blits from 11,723 to 258, speeds up DFlash2::context(2048) 2.85× via df2_gemm_q8_ctx_mma, trims --draft-vocab-file VRAM by 170.3 MiB via mmvq_rows_indexed(), adds Apple10-only GR V2 / Q8_0 V2 / fused QSA / poly_route_32_8 (#806), guards 16 GB startup warmup_serve_graphs() OOM (#802), and splits run-qwen4.sh --draft-vocab by RAM tier (#803).
+  Serving, Prefix Caching, Constrained Decoding & Intel SYCL
+  - Exact-prefix multi-turn assistant reasoning restoration (f77ea6163): Restores stripped reasoning_content via a thread-safe bounded-LRU (4096 entries) cache keyed by the SHA-256 of canonical conversation prefix + normalized assistant replies/tool calls (ignoring client call IDs and JSON key order), keeping KV/GDN prefix cache hits intact on multi-turn Qwen4/Qwen3.8 and tool loops; opt out via STRATA_RESTORE_REASONING=0 or preserve_thinking=false.
+  - Non-evicting ephemeral warm-up & layer-granular prefill cancel (#807, b2b626bc4): Supports speculative strata_pin.resident="cache" warm-ups that fail fast (would_evict) rather than evicting protected conversations (>= 8192 tokens), checks abort at layer boundaries inside Engine::run(), and advertises all_cached and ephemeral_non_evicting on /v1/status.
+  - XGrammar, BasinKV CoW, Radix prefix reuse, persisted checkpoints & SYCL DFlash2 (#767, #768, #772, #773, #778–#780, #782, #784, #787, #788, #798, #821): Adds native third_party/xgrammar constrained decoding & Qwen XML tool-call grammar (#782, #784, #787), CUDA BasinKV paged CoW (#767), dynamic Radix prefix reuse & Anthropic cache_control (#788), internal checkpoint indexing in persisted shared-prefix disk caches (#821), --checkpoint-dtype q8_0 (#780), prefill progress SSE (#773), and Intel SYCL Qwen4 DFlash2 + ~3% lossless prefill speedup (#768).
+
+  Key Bug Fixes & Integrated PRs
+  - Load crash bad array new length when experts barely fit VRAM (#816, c7be9ee44): Guards Engine::start_swaps() and Engine::shrink_cache() against unresolved auto opt_.expert_swaps == -1, falls back to embedded MTP when external --dflash2 is disabled by --batch/--layer-split, and adds regression tests.
+  - Turing sm_75 Qwen4 MTP decode regression (#818, 26cdc8573): Gates Qwen4's wide mtp_window=8 and DraftPolicy::set_all_cached() off pre-SM80 CUDA GPUs so Turing retains the M=4 window and poly.12-style MTP acceptance and decode speed by default.
+  - Metal concurrent-encoder barrier & stale layer-table pointer-cache races (#823, #824, fceeef8f1): Fixes head_norm_rope / head_norm_rope_rows input hazard extent underestimation and the two-dispatch idx_store_pool ParallelScope race (#823), and fixes incomplete cache keys and async/capture table-mutation races in q4_kv_compact_all_layers (MappedKvCache) and q4_gdn_commit_all_layers (MappedRoCache) (#824).
+  - Windows subprocess console-flash elimination (#811): Enforces CREATE_NO_WINDOW across Windows subprocess spawns while preserving interactive foreground consoles via GetConsoleWindow(), and replaces hidden cmd.exe /c ver flashes in platform._syscmd_ver with an in-process registry lookup.
+  - Inkling 2 Q8_0 DSpark support (#589, #815), Gemma 4 sliding-window rings (#743/#804/#805, #745), and --no-draft / WIDE_MMA audit (#805, 437bea6ca): Adds portable C++20 Q8_0 DSpark tensor loading (#815), implements Gemma4::save_extra_only() so burst verify preserves sliding-window rings (#745), ensures --no-draft overrides external drafters regardless of flag order, and expands SM89 wide_mmvq parity + compute-sanitizer memcheck coverage (660/660 FAST=1, 549/549 FAST=0, 0 errors).
+  - Platform & CLI stability fixes (#573, #710, #758, #781, #796, #797, #800, #813, #814): Auto-disables the spinning GPU doorbell under CUDA_LAUNCH_BLOCKING=1 (#573, 8058c03c5); bounds Windows ram_available() by min(ullAvailPhys, ullAvailPageFile) and stops false shrink_host_ram spam (#800, f2183e20c); strips Qwen4's conflicting top effort header (#796, e6a1a7eee); fixes UPDATE.bat / --update on vX.Y.Z-poly.N release tags (#797, 8b3e63a27); guards SYCL STRATA_SYCL_Q4_DEFER_GR multi-call prefills (#781, 9d2be47f5); guards --shared-prefix-dir zero-copy piece strides (#710, #798); adds opt-in --max-vram-mib (#758, #794); and fixes Linux AMD test_reader_choice (#813, #820) and Python 3.14 deeply nested JSON tests (#814, #822).
+  - 26 integrated community & team PRs (#740–#826):
+    - Engine, backends, serving & packaging: #740 (sm_61 __grid_constant__ fix), #745 (Gemma4::save_extra_only()), #759 (Qwen4 PLE warmer RAM budget & Windows working-set fix), #760 (BasinKV batch-MTP lookahead overlap), #766 (Korean README.ko.md), #768 (SYCL Qwen4 DFlash2 + ~3% prefill speedup, includes #762), #786 (strata_bench.py git_commit() fix), #794 (--max-vram-mib / STRATA_MAX_VRAM_MIB), #798 (RAM snapshot eviction, SSD spill skip, #710 stride guard, MSVC /bigobj), #799 (gate instant SAM M=15 bursts to T=0), #802 (16 GB Metal warmup OOM guard & STRATA_METAL_AUTOTUNE=0), #803 (RAM-tiered Mac --draft-vocab), #806 (Apple10 Metal decode opts), #807 (ephemeral resident="cache" warmup & layer-granular cancel), #811 (Windows CREATE_NO_WINDOW hardening), #812 (Hungarian README.hu.md), #815 (Inkling-2 Q8_0 DSpark loader), #817 (release packaging hardening, CUDA 13.0 constraints, G0 attestation & Linux verifier, + 30fc642e4), #820 (SYSFS test isolation), #821 (persisted shared-prefix internal checkpoints), #822 (Python 3.14 nested JSON test), #823 (Metal head_norm_rope & idx_store_pool barrier races), #824 (Metal q4_kv_compact_all_layers & q4_gdn_commit_all_layers pointer-cache races), #826 (CI Python checks & flaky test fixes).
+    - Community benchmarks: #785 (RTX 3060 Laptop 6 GB Qwen4), #809 (RTX 3060 12 GB Windows CUDA poly.15), plus #801 (RX 9070 XT 16 GB 256K recorded in docs/COMMUNITY_BENCHMARKS.md).
+ReleaseNotesUrl: https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.16
+Documentations:
+- DocumentLabel: Installation Guide
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: FAQ
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/FAQ.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
