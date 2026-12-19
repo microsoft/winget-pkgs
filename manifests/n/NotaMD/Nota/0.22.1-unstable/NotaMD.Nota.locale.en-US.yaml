@@ -1,0 +1,105 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: NotaMD.Nota
+PackageVersion: 0.22.1-unstable
+PackageLocale: en-US
+Publisher: Nota-MD
+PublisherUrl: https://github.com/Nota-MD
+PublisherSupportUrl: https://github.com/Nota-MD/Nota/issues
+Author: Leo Lee
+PackageName: Nota
+PackageUrl: https://nota-md.github.io/
+License: BSD-2-Clause
+LicenseUrl: https://github.com/Nota-MD/Nota/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026, Leo Lee
+ShortDescription: A free and open-source local-first WYSIWYG Markdown editor
+Description: Nota is a free and open-source, local-first WYSIWYG Markdown editor with source mode, LaTeX math rendering via MathJax, optional Knuth-Plass paragraph line breaking, a Lua extension system, and customizable themes.
+Tags:
+- editor
+- latex
+- markdown
+- notes
+- writing
+- wysiwyg
+ReleaseNotes: |-
+  Nota v0.22.1-unstable
+  This release focuses on editor selection and layout polish, the remaining
+  MathJax and CodeMirror CSP fixes, custom page margins, and signed macOS
+  application updates.
+  Editor and line breaking
+  - Knuth-Plass line breaking now uses TeX-style penalties. Break opportunities
+    can carry a positive or negative penalty, values at or above 10000 forbid a
+    break, and line demerits use (10 + badness)^2 with adjacent fitness-class
+    penalties. Hyphenation remains disabled.
+  - Added Editor page-margin controls for top, bottom, left and right padding.
+    They affect the WYSIWYG and source editor only and do not change print or PDF
+    margins.
+  - Text selection backgrounds follow the document line height with a half-line
+    vertical inset. Reverse selection can cross code blocks again, and whole-block
+    code selections keep the native full-line selection surface instead of
+    fragmenting into per-line text runs.
+  - Inline math, diagram and ordinary text selections share the same selection
+    surface and remain separate from atomic node boundaries.
+  - Mermaid previews use their real SVG dimensions, avoid unnecessary empty
+    space, and keep source focus while the CodeMirror editor hydrates.
+  - The shared caret overlay now corrects for page zoom, so custom carets track
+    the text rather than drifting when the document is zoomed.
+  Math, source and CSP
+  - MathJax CHTML under a Tauri style nonce now receives its generated styles,
+    restores inline positioning and TeX kerning through CSSOM, waits for
+    configured fonts, and disables the built-in glyph clip for custom math
+    fonts. IBM Documentation and other theme-provided math fonts render complete
+    formulas instead of half-height or uneven glyphs.
+  - Formula fences preserve math, latex and tex while rendering through the
+    shared LaTeX path, and rerender in place after document-theme changes.
+  - Inline and block syntax suggestions follow the current caret position, and
+    the formula preview remains visually attached to its source.
+  - Source mode, embedded code blocks and FrontMatter CodeMirror views now pass
+    the Tauri page nonce through EditorView.cspNonce. This keeps the runtime
+    scroller and gutter layout active so line numbers stay beside their content
+    on macOS and Windows.
+  Interface and platform
+  - Settings opens in a more compact default window and caps the embedded
+    Settings card at the same size.
+  - Keyboard experience optimization is enabled by default.
+  - Icon masks now use one platform-neutral mask declaration set, with icons
+    emitted as URL assets instead of inline CSS values. This fixes missing or
+    stale extension icons on macOS and avoids repaint artifacts.
+  - The update notification action opens Software Update directly, and the page
+    reports explicit blockers for development builds, missing packages, missing
+    signatures and non-writable macOS launch locations.
+  macOS application updates
+  - macOS releases now publish signed .app.zip archives alongside DMGs.
+    The updater verifies SHA-256 and an optional Ed25519 signature, rejects
+    disk-image and App Translocation launches, validates the bundle identity,
+    version and code signature, swaps the application after exit, and restores
+    the old bundle if the new process does not remain alive through its startup
+    check.
+  - Release builds generate ad-hoc signatures when no Developer ID is present.
+    Ed25519 keys can be generated with tools/update-keygen.mjs; the release
+    workflow embeds the public key and signs the exact ZIP bytes when the
+    corresponding repository variable and secret are configured.
+  Pending real-device validation
+  - The Windows source-mode/code-block line-number and custom LaTeX-font fixes
+    are implemented and covered by automated CSP regressions, but final Windows
+    real-device acceptance is still pending.
+  - The same line-number and LaTeX checks, plus the signed macOS update flow,
+    still require final macOS real-device acceptance.
+  - Issue #20 remains open: Windows Microsoft Pinyin can keep the native caret
+    at the start of the composition text until the text is committed.
+  - Windows packages are not manually tested for this build.
+  Verification
+  Local verification passed for npm run verify:light, 197 frontend suites with
+  28019 assertions, 833 Rust library tests, documentation synchronization, and
+  the full WebKitGTK E2E suite (25/25). The complete Chromium E2E reports
+  181/197; the remaining 16 failures are pre-existing legacy full-suite
+  expectations, while the changed code-block selection scenario passes in the
+  complete run. The tag workflow builds Linux x86_64 and ARM64 packages, Windows
+  x64 and ARM64 packages, and macOS Intel and Apple Silicon packages.
+ReleaseNotesUrl: https://github.com/Nota-MD/Nota/releases/tag/v0.22.1-unstable
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nota-md.github.io/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
