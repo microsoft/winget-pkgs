@@ -1,0 +1,70 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.18
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  Results that change
+  - CAM shortwave (ra_sw_physics = 3) under the default fast numerics had two faults. Its layer solution lost all precision at some sun angles, which could hand one column thousands of W/m2 and stop a run on a skin temperature above 400 K. And it used the near-infrared cloud optics in seven solar bands where WRF uses the visible ones, so the ground under cloud got too little sun (12 W/m2 on average on one 9 km frame over southern Brazil). Both are fixed; every fast CAM shortwave forecast with cloud changes. Strict numerics is unchanged.
+  - MYNN (bl_pbl_physics = 5, versions wrf_461 and gsd_41) counts the latent heat of its moisture repair once, as NCAR/MYNN-EDMF v6.1.0 does. WRF 4.6.1 counts it twice. Every default MYNN run changes a little. mynn_fill_heat_once = false keeps WRF's arithmetic and resumes checkpoints written before 3.0.18.
+  - A run with lakes (sf_lake_physics = 1) repeats word for word, tiled or not: a new snow layer on a lake read a melt flag nothing had set in that step.
+  - Goddard shortwave (ra_sw_physics 2 and 5) with a model top near 400 hPa or lower down gets the sun right. Option 5 gave the ground none, and option 2 gave it whatever the card's memory held. With higher tops nothing changes.
+  - UDM, WDM6 and WDM7 (mp_physics = 27, 16 and 26) reflectivity is no longer lost in cells where rain has mass and no drop number. UDM wrote NaN there; WDM6 and WDM7 wrote -35 dBZ over the cell's snow and graupel. WRF 4.7.1 and 4.8.0 do the same. Only the reflectivity changes.
+  - Pressure-level height lines read as height lines: 925, 850 and 700 mb every 3 dam, 1.5 where the map's shorter side is under 800 km and 0.75 under 350 km, with the same interval at every hour of a run.
+  - The RRFS v1 suites advect MYNN TKE, as RRFS does.
+  - The gfs_v17 column suite (experimental): the gravity-wave drag's vertical coordinate depends on the vertical grid alone, so an edit in one column no longer moves the drag everywhere.
+
+  Fixes
+  - gpuwm domain no longer writes a forecast a strong storm can stop when the layers are thin for the time step, as --nz 118 at 3 km is. Such a file now gets WRF's implicit vertical advection (zadvect_implicit = 1, w_crit_cfl = 2.0). A step took 13 percent longer at 118 levels in one run of a 3 km domain alone, and in one severe storm the strongest updraft rose from 45.4 to 55.7 m/s (15 minutes, the same domain, adaptive clock). Default 49-level files do not change. For files made earlier, gpuwm check and the stop message name the two lines to add.
+  - A nest split over several cards with no [devices] shares is cut to fit beside its parents; an even cut was refused, or ran out of memory at the nest's birth, while another card had room. gpuwm check and the run print the same shares.
+  - A split run that resumed a checkpoint and wrote another before its next radiation step could save a wrong legacy RRTMG ozone field in the new file, on a busy card. 3.0.12 to 3.0.17 could too. One-card runs and checkpoints written after a radiation step were right.
+  - After a health recovery the time step goes back up to the declared clock, in four steps; it stayed halved to the end of the run.
+  - gpuwm sim keeps the newest complete checkpoint set, as gpuwm go does; it kept every set and could fill a disk. --keep-checkpoints 0 keeps all.
+  - A first run's kernel compiles stay inside half of the free host memory, and a compile process that dies no longer ends the forecast.
+  - gpuwm sim --devices-table '{"count": 1}' runs on one card when the case file names a split.
+  - Every module that opens a NetCDF file through the C library takes the process-wide lock. Eleven did not, among them the gfs_v17 radiation, which reads its aerosol climatology in mid forecast; two threads in HDF5 at once can end a run without a message.
+  - A nested gpuwm sim no longer stops its forecast to write the progress file. In back-to-back 12 h runs of a 12 km and 3 km case on a 32 GB compute capability 12.0 card the forecast loop took 248 s against 320 s, with the same files byte for byte.
+  - gpuwm earth2 jobs write hourly history and draw 1 h, 6 h and total precipitation maps. An interrupted ECMWF open-data download no longer spoils the cached cycle. Maps of a forecast started from WeatherNext 2 carry the credit its licences ask for.
+  - A single-domain run whose settings are exactly a shipped physics profile is no longer refused at preparation (Morrison-aero, Grell-Devenyi and Thompson graupel-hail).
+  - ICON global starts reach a pole and domains wider than a hemisphere, with the wind remapped as a vector.
+  - MYNN wrf_471 and wrf_480 run on a nest.
+  - SSiB (sf_surface_physics = 8) prepares from GFS, ERA5 and every other gridded source, and runs where the lowest model level is below the forest canopy.
+  - Kessler (mp_physics = 1) runs with solar_diagnostics = 1.
+  - A followed nest whose storm moves farther than the nest is wide is placed again from its parent instead of stopping the forecast, and a tree-level [relocation] follower runs on the HRRR gpuwm go route.
+  - A REFS member start that carries the companion's clouds prepares about as fast as a dry one.
+  - A 20CRv3 start that falls back to NCAR RDA ds131.3 survives slow and busy answers, and a height of exactly 9999 m is read as a value.
+  - A 20CRv3 fetch that the archive refuses holds its other requests at once; on a busy disk the second download worker could ask for every remaining file first.
+  - A long run's incremental map catalog no longer runs out of memory; a 73-hour global run's catalog stays near 0.4 GiB.
+  - The kernel pre-warm of a run with a wide boundary (spec_bdy_width above 14) warms the preparation kernels again.
+  - Maps: wind barbs south of the equator have their feathers on the southern side, isobars on a --bounds zoom end at the map frame, barbs there are spaced by the cells shown, a long title wraps between its pieces, and ensemble maps name units as the other maps do.
+  - The streamflow map no longer draws channel lines across lakes. The routed discharge is the same.
+  - gpuwm domain --source hex-global prints the gpuwm-hex export line ready to paste.
+
+  Experimental, opt-in
+  - Runs up to 1,024 levels deep; 256 was the ceiling. Each scheme's own bound still refuses by name past what it holds.
+  - use_theta_m = 1, do_avgflx_em = 1 and km_opt = 5 run from the default HRRR source.
+  - vinterp_ground_floor: a source level below the ground stays out of the vertical interpolation above the ground.
+  - Wind arrows on maps: gpuwm render --quivers and --curved-quivers.
+  - gpuwm run --wrfinput DIR --analysis BUNDLE --member-pool keeps one forecast's fields as an ensemble member pool.
+  - KIAPS SAS and BouLac constants in [physics_params] take any value inside their physical limits.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.18
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
