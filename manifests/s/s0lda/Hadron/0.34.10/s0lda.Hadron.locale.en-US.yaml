@@ -1,0 +1,82 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: s0lda.Hadron
+PackageVersion: 0.34.10
+PackageLocale: en-US
+Publisher: s0lda
+PublisherUrl: https://github.com/s0lda
+PublisherSupportUrl: https://github.com/s0lda/hadron/issues
+Author: Jake Solda
+PackageName: Hadron
+PackageUrl: https://github.com/s0lda/hadron
+License: Apache-2.0
+LicenseUrl: https://github.com/s0lda/hadron/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Jake Solda and the Hadron contributors
+ShortDescription: Isolated git worktrees, OS sandboxing, hash-addressed AST editing, and an automated merge gate for parallel AI coding agents
+Description: |-
+  Isolated git worktrees, OS sandboxing, AST edit-by-hash MCP and an automated Merge Gate for parallel AI coding agents.
+  Running multiple AI coding agents on the same repository usually breaks in two ways: agents overwrite each other's files in a shared working tree, and untested edits land directly on your active branch. Hadron coordinates multiple agents over a plain append-only log (.hadron/field.jsonl) while keeping every edit isolated until it passes a Merge Gate.
+  How a Turn Works
+  - Isolated git worktree per agent: Each agent works on its own branch inside .hadron/trees/<id>, never in your main checkout.
+  - Native OS sandboxing: Agent processes are confined to their worktree via Bubblewrap on Linux/WSL, Apple Seatbelt on macOS, or PowerShell/Job Object containment on Windows.
+  - Hash-verified AST edits: ACP agents use hadron-forge-mcp, which addresses Tree-Sitter AST blocks by blake3 hash instead of line numbers, rejecting stale edits rather than silently clobbering changes.
+  - Fail-closed Merge Gate: Before any commit reaches main, hadron-gluon rebases the branch onto main, runs static secret and invariant diff auditing (RedTeamAuditor, InvariantLinter, and optional .hadron/rules.json), and executes affected workspace tests. Failed gates stay off main with structured diagnostics.
+  Supported Agents & Transports
+  - ACP (Agent Client Protocol): Resident agent processes (such as Claude Code or other ACP-compatible agents) with session reuse and attached hadron-forge-mcp tools.
+  - OpenAI-Compatible & Local HTTP: OpenAI, Anthropic, OpenRouter, Ollama, LM Studio, and vLLM.
+  - Coding CLIs & PTYs: Local CLI agents wrapped over stdio, plus interactive PTY terminals alongside agents.
+  The Windows archive includes three binaries: the hadron desktop workspace, the headless hadron-gluon daemon, and the hadron-forge-mcp tool server.
+Tags:
+- agent
+- ai
+- ast
+- code
+- coding
+- git
+- harness
+- mcp
+- model-context-protocol
+- multi-agent
+- sandbox
+- secret-scanning
+- tree-sitter
+- worktree
+ReleaseNotes: |-
+  Added
+  - Upgraded Mission > Timeline Visual Craft, Status Filters & Hover Tooltips (hadron-chamber):
+    - Added TimelineStatusFilter (All | Live | Issues) and TimelineViewport::now_fraction (model/timeline.rs) wired to widgets::capsule_tab_pill filter controls and an empty-filter "Show All" reset state in app/render/timeline.rs.
+    - Added hairline vertical axis gridlines, a live "Now" playhead hairline + axis dot while turns or gates are running, rich multiline hover tooltips on every turn bar and merge-gate bar (making sub-second slivers inspectable), contrast-adaptive micro-labels inside wide gate bars (width >= 0.12), and per-lane compact duration + fresh-token subtitles (3t · 4m 12s · 84.2k tok).
+  - SSOT Adaptive Contrast & Unified Compact Search Chrome (hadron-chamber):
+    - Promoted theme::contrast_foreground_for_bg(bg: Rgba) -> Hsla (theme.rs) as the single source of truth across app/mod.rs (deleting the private duplicate), app/render/scrubber.rs (Time Travel "Jump to Live" base & hover states), and app/render/timeline.rs (compositing translucent bar fills over track surfaces via blend_rgba for dark and Daylight Paper legibility).
+    - Extracted widgets::compact_search_row and widgets::search_clear_button (app/widgets.rs) and wired them uniformly across File Tree, Workspace Code Search, Mission > Artifacts, Chat Find, Log Filter, Git (Branches, Diff, Graph), 3-Way Diff, and Visualizer (Dependencies, Nucleus, Features), aligning the Code Search path-filter row with a leading IconName::Folder.
+  Fixed
+  - Workspace Code Search Multi-Character Staleness & Result/Preview Polish (hadron-chamber):
+    - Fixed rapid multi-character typing (e.g., plan appearing stuck on p results) by introducing workspace_io::search_workspace_files_cancellable with an atomic workspace_search_cancel_seq checked on every directory/file walk, a 160ms InputEvent::Change debounce (keeping PressEnter, Aa, .*, and Clear immediate), pre-stat skipping of known binary extensions (preserving NUL-byte defence in depth), and an honest "Searching for \"<query>\"…" loading state whenever a stale report's query differs from the current input.
+    - Wired workspace_search_input and workspace_search_path_input into Escape dismissal (dismiss_focused_inspector_search) and added click stop_propagation on #workspace-search-controls.
+    - Upgraded Code Search result cards with clickable/collapsible file group headers (muted directory prefix + semibold filename, Collapse/Expand All toggle), UTF-8-safe single-line before prefix clipping, and matched query span highlighting inside the file preview Match context card (workspace_io::find_query_match_range).
+  - Inline Files / Search Sub-Tabs & Slim Active Search Borders (hadron-chamber):
+    - Updated widgets::capsule_tab_pill (app/widgets.rs) to .flex().flex_row().items_center().justify_center().gap_1() so multi-child pills (Files / Search icon + label + match badge) stay inline on a single horizontal row, and removed redundant local flex overrides in app/render/terminal.rs.
+    - Disabled gpui-component's external 3px focus halo (t.focus_ring = false in Chamber::apply_theme_and_typography) while keeping a crisp 1px t.ring active border (0.55 dark / 0.65 Daylight Paper), slimming oversized active borders across all 31 bordered inputs in File Tree, Mission, Chat, Log, Git, Visualizer, and Settings.
+  - Stats > Swarm Eval Trend Table Alignment (hadron-chamber):
+    - Right-aligned numeric columns (Turns, Err, Gate p50, DW/Mis/Adv, widened to 68px) and added theme-tokenized active/hover row borders in app/render/stats/eval.rs.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.10
+Documentations:
+- DocumentLabel: Engineering Deep-Dive
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
+- DocumentLabel: Decoupled Architecture
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/decoupled-architecture.md
+- DocumentLabel: System Diagrams
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/system-diagrams.md
+- DocumentLabel: Edit-by-Hash Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/edit-by-hash.md
+- DocumentLabel: Power Tools
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/power-tools.md
+- DocumentLabel: Commands Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+- DocumentLabel: Git Worktrees
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/development/git-worktree-usage.md
+- DocumentLabel: Vocabulary
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/concepts/vocabulary.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
