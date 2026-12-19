@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gfire-sigs.GVX
+PackageVersion: 0.41.10052026121400
+PackageLocale: en-US
+Publisher: gFire Special Interest Group
+PublisherUrl: https://github.com/gfire-sigs
+PublisherSupportUrl: https://github.com/gfire-sigs/gvx/issues
+PackageName: gvx
+PackageUrl: https://gvx.gfire.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/LICENSE
+ShortDescription: Run unmodified Linux containers and ELF64 binaries in one unprivileged process with a gVisor-based runtime.
+Description: |-
+  GVX (gvx) executes guest code directly on the host CPU while a memory-safe Go kernel derived from gVisor serves Linux system calls. Unlike Docker Desktop, Lima or WSL2, it boots no persistent Linux virtual machine, installs no kernel driver and runs no background daemon.
+
+  The rungvx command-line tool runs OCI containers, unmodified docker:dind and local k3s clusters with Docker-compatible flags. The embeddable Go SDK (pkg/gvx) executes untrusted Linux code in process with pure Go (CGO_ENABLED=0) and zero C dependencies in the root module. Each sandbox is confined before guest entry with macOS Seatbelt, Windows Restricted Tokens and Job Objects, or Linux Landlock and seccomp, and guest instructions run through Hypervisor.framework, WinHvPlatform or the systrap backend.
+
+  GVX compiles OCI image layers into cached read-only EROFS files, backs persistent volumes with single-file ext4 images, and syncs with weekly upstream gVisor releases under an audited diff budget so Linux compatibility and security fixes stay current. Hosts include macOS on Apple Silicon, Windows amd64 and arm64, Linux amd64 and arm64, and Android arm64.
+Tags:
+- containers
+- gvisor
+- oci
+- sandbox
+ReleaseNotes: |-
+  This patch release syncs upstream gVisor from release-20261207.4 (be2bd80cce) to release-20261214.0 (6ef94a75066d, 27 upstream commits) and ports memory-proportional TCP receive buffer clamping to gvx netstack initialization. Because upstream gofer/nvproxy state schemas and guestNetnsCreator gained saved fields, checkpoints from earlier v0.41.x releases are not load-compatible with this release.
+  Upstream gVisor Sync (release-20261214.0) (#555)
+  - Networking and tcpip (pkg/tcpip/transport/tcp, pkg/sentry/socket/netstack, pkg/sentry/fsimpl/proc):
+    - Adopts upstream TCP receive buffer tuning updates (tcp.MaxReceiveBufferSize raised to 32 MiB) and upstream inet.Stack.Forwarding(protocol).
+    - Renames Tier 2 netstack.Stack.Forwarding(protocol, isDefault) to ForwardingSwitch in pkg/sentry/socket/netstack/sysctl_store_xplat.go and its callers to avoid colliding with upstream inet.Stack.Forwarding.
+  - Filesystems and Devices (pkg/erofs, pkg/sentry/fsimpl/erofs, pkg/sentry/fsimpl/gofer, pkg/sentry/fsimpl/tmpfs, pkg/sentry/fsimpl/iouringfs, pkg/lisafs, pkg/sentry/devices/nvproxy):
+    - Adopts upstream EROFS device table support (#18118) and updates pkg/sentry/fsimpl/erofs/blockstats_xplat.go to use erofs.Image.TotalBlocks().
+    - Pulls in upstream gofer save/restore updates, tmpfs and iouringfs fixes, lisafs handler fixes, and nvproxy DMA-buf mmap support.
+  - Platform and Packaging (pkg/sentry/platform, pkg/pinring, pkg/rungvx/licenses):
+    - Drops deleted upstream pkg/pinring (replaced upstream by fdparking in runsc), resolves the import conflict in pkg/sentry/platform/platform.go, and refreshes UPSTREAM_COMMIT, tools/upstream/sync_manifest.json, gostateify outputs, and THIRD_PARTY_LICENSES.txt while keeping the Tier 3 diff budget at 124/2556 (4.85%).
+  Netstack and Runtime (#555)
+  - Memory-proportional TCP receive buffer clamping (pkg/netbackend, pkg/gvx):
+    - Ports upstream runsc TCP receive buffer clamping (96aef9170c) into netbackend.StackOptions.MemoryBytes, capping TCPReceiveBufferSizeRangeOption.Max to min(max(mem/128, 4 MiB), 32 MiB) so small-memory sandboxes do not allocate 32 MiB receive buffers per connection.
+    - Wires Sandbox.stackOptions() to reportedMemory and persists memoryBytes in guestNetnsCreator so guest-created network namespaces inherit the same limit across checkpoint/restore.
+ReleaseNotesUrl: https://github.com/gfire-sigs/gvx/releases/tag/v0.41.10052026121400
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
