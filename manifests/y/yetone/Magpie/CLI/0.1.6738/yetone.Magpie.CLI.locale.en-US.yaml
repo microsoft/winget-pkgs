@@ -1,0 +1,61 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6738
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  The flow-control message magpie sends a plugin every quarter window of a streamed reply is now written in one allocation instead of about 15.
+  Measured on an 18-core Mac, v0.1.6733 vs this release, medians of 5 interleaved rounds:
+
+  | Reply                            | Measure          | v0.1.6733 | v0.1.6738 | Change |
+  | -------------------------------- | ---------------- | --------- | --------- | ------ |
+  | 4 MiB reply in 64 KiB frames     | allocations      | 943       | 479       | −49%   |
+  | 900 KB stream of 300-byte events | allocations      | 4,351     | 3,591     | −17%   |
+  |                                  | memory allocated | 1.18 MB   | 1.14 MB   | −3%    |
+
+  Since v0.1.6729, a 900 KB stream of 300-byte events went from ~37,300 allocations to ~3,600 (−90%), and from 6.24 MB allocated to 1.14 MB (−82%).
+  性能
+  流式回复每读完四分之一窗口，magpie 就给插件回一条流控消息。这条消息现在只分配 1 次内存，以前约 15 次。
+  在 18 核 Mac 上，v0.1.6733 和这一版交替测 5 轮，取中位数：
+
+  | 回复                       | 指标         | v0.1.6733 | v0.1.6738 | 变化 |
+  | -------------------------- | ------------ | --------- | --------- | ---- |
+  | 4 MiB 回复，64 KB 一帧     | 内存分配次数 | 943       | 479       | −49% |
+  | 900 KB 的 300 字节小事件流 | 内存分配次数 | 4,351     | 3,591     | −17% |
+  |                            | 分配的内存   | 1.18 MB   | 1.14 MB   | −3%  |
+
+  从 v0.1.6729 起算，900 KB 的 300 字节小事件流，内存分配次数从约 37,300 降到约 3,600（−90%），分配的内存从 6.24 MB 降到 1.14 MB（−82%）。
+  Bug Fixes
+  - Fixed an issue where a stream's credit was written without proper JSON encoding.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6738
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
