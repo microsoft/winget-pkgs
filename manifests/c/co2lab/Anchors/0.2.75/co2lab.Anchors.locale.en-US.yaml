@@ -1,0 +1,44 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.75
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.75
+  branch_flow.propagate: a mode, a window of its own, and patterns
+  The propagation only knew one answer: refuse work past propagate_within, at once with no window. Some branches must come back whenever, and what keeps them from being forgotten is a reminder that does not go away, not a deadline. Each entry is now the list of destinations, as before, or a mapping:
+  branch_flow:
+    propagate_within: 1d
+    propagate:
+      production: [review, develop]                  # required, as before
+      review: {to: [develop], mode: warn}            # said until it comes back, never refused
+      "hotfix/*": {to: [develop], mode: required, within: 3d}
+  - mode: warn refuses nothing. The missing commits are said on a push, on a pull request, in every anchors check outside the commit hook, and in anchors doctor (propagation-pending), until the source comes back.
+  - mode: required, the list form's meaning, refuses past the window. within is the entry's own window, instead of propagate_within.
+  - A source may be a pattern (hotfix/*, re:…), which must say its mode. It names each of the remote's branches it matches, leaving out the branches an entry names. A matched branch comes back by its commits, or by its content when it was merged by squash or cherry-pick: its merge into the destination, in memory, changes nothing (git 2.38 or newer). Before a push or a pull request is confronted, the pattern's branches are fetched with the ones the remote deleted pruned.
+  - anchors branch propagation --json gives each pair its mode, its within, the source pattern it matched and carriedBy: content when it came back that way.
+  A configuration using the new form needs this version: declare min_version: 0.2.75 with it.
+  Changelog
+  - 7c3d35d docs(release): v0.2.75 notes
+  - 6f14682 feat(branch): propagate takes a mode, its own window and patterns
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.75
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
