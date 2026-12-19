@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: newdee.Magpie
+PackageVersion: 0.6.20
+PackageLocale: en-US
+Publisher: dfine
+PublisherUrl: https://dfine.tech/
+PublisherSupportUrl: https://github.com/newdee/magpie/issues
+Author: newdee
+PackageName: magpie
+PackageUrl: https://dfine.tech/magpie/
+License: MIT
+LicenseUrl: https://github.com/newdee/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 newdee
+ShortDescription: Spotlight-style local search for everything you saved and forgot.
+Description: 'magpie is a Spotlight-style local search tool for everything you saved and forgot: local files, screenshots, videos, GitHub stars, and bookmarks. Describe what you half-remember and magpie finds it. Everything runs on your own machine, with no full-disk scanning. It also reads pixels, video frames, and words printed on them, and can offer the same index to AI assistants through an MCP server.'
+Tags:
+- launcher
+- local-search
+- mcp
+- search
+- spotlight
+ReleaseNotes: |-
+  Measured on a copy of a real index: 93,443 files, 3 GB of text, 137,000 text chunks.
+  - Saving a file no longer re-reads the whole index. Before, every indexing pass read and hashed the text of every indexed file before it embedded anything: 53 seconds and 4.5 GB of memory, even when the file watcher saw one saved file. Now magpie keeps a list of the files whose text changed and reads only those. The pass for one saved file takes 16 ms.
+  - New and changed files are searchable sooner. Before, a scan also embedded every new file before it finished. A first index of a large folder could hold the index for hours, and file changes seen in that time waited. Now the scan does not wait for embedding, which runs behind it. Files turn up in meaning searches in batches of 32 as they are embedded, not when the whole pass ends.
+  - Meaning search is faster. Each file's vectors are stored together and scored on all CPU cores: 10 ms instead of 56 ms at 137,000 chunks, and 94 ms instead of 777 ms at two million. The results are the same as before.
+  - Less memory after each pass. Before, magpie read every vector again after each pass and held the old and new copies at the same time. Now it replaces only the vectors of the files that changed.
+  - Faster startup. The vectors load in the background after the window opens. Until they are in (about a second for 137,000 chunks), results are ranked by keywords only. Opening the index also no longer scans all files on every launch: 610 ms is now 5 ms.
+ReleaseNotesUrl: https://github.com/newdee/magpie/releases/tag/v0.6.20
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/newdee/magpie#readme
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/newdee/magpie/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
