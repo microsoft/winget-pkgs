@@ -1,0 +1,87 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: s0lda.Hadron
+PackageVersion: 0.34.9
+PackageLocale: en-US
+Publisher: s0lda
+PublisherUrl: https://github.com/s0lda
+PublisherSupportUrl: https://github.com/s0lda/hadron/issues
+Author: Jake Solda
+PackageName: Hadron
+PackageUrl: https://github.com/s0lda/hadron
+License: Apache-2.0
+LicenseUrl: https://github.com/s0lda/hadron/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Jake Solda and the Hadron contributors
+ShortDescription: Isolated git worktrees, OS sandboxing, hash-addressed AST editing, and an automated merge gate for parallel AI coding agents
+Description: |-
+  Isolated git worktrees, OS sandboxing, AST edit-by-hash MCP and an automated Merge Gate for parallel AI coding agents.
+  Running multiple AI coding agents on the same repository usually breaks in two ways: agents overwrite each other's files in a shared working tree, and untested edits land directly on your active branch. Hadron coordinates multiple agents over a plain append-only log (.hadron/field.jsonl) while keeping every edit isolated until it passes a Merge Gate.
+  How a Turn Works
+  - Isolated git worktree per agent: Each agent works on its own branch inside .hadron/trees/<id>, never in your main checkout.
+  - Native OS sandboxing: Agent processes are confined to their worktree via Bubblewrap on Linux/WSL, Apple Seatbelt on macOS, or PowerShell/Job Object containment on Windows.
+  - Hash-verified AST edits: ACP agents use hadron-forge-mcp, which addresses Tree-Sitter AST blocks by blake3 hash instead of line numbers, rejecting stale edits rather than silently clobbering changes.
+  - Fail-closed Merge Gate: Before any commit reaches main, hadron-gluon rebases the branch onto main, runs static secret and invariant diff auditing (RedTeamAuditor, InvariantLinter, and optional .hadron/rules.json), and executes affected workspace tests. Failed gates stay off main with structured diagnostics.
+  Supported Agents & Transports
+  - ACP (Agent Client Protocol): Resident agent processes (such as Claude Code or other ACP-compatible agents) with session reuse and attached hadron-forge-mcp tools.
+  - OpenAI-Compatible & Local HTTP: OpenAI, Anthropic, OpenRouter, Ollama, LM Studio, and vLLM.
+  - Coding CLIs & PTYs: Local CLI agents wrapped over stdio, plus interactive PTY terminals alongside agents.
+  The Windows archive includes three binaries: the hadron desktop workspace, the headless hadron-gluon daemon, and the hadron-forge-mcp tool server.
+Tags:
+- agent
+- ai
+- ast
+- code
+- coding
+- git
+- harness
+- mcp
+- model-context-protocol
+- multi-agent
+- sandbox
+- secret-scanning
+- tree-sitter
+- worktree
+ReleaseNotes: |-
+  Added
+  - Workspace Global Code Search (hadron-chamber):
+    - Added jailed, bounded off-thread workspace content search (workspace_io::search_workspace_files, clip_search_line, extract_line_context) supporting literal and 1 MiB-capped regex queries, case-sensitivity (Aa) and regex (.*) toggles, symlink/NUL-binary/1 MiB-file and .git/.hadron/target/node_modules exclusions, deterministic sorted groups, and hard file/match truncation caps.
+    - Added a Files | Search capsule toggle in the File Tree header (FileTreeMode), Ctrl+Shift+F / Cmd+Shift+F (FocusWorkspaceSearch) binding, monotonic workspace_search_seq background scheduling (zero render-thread disk I/O), and click-to-open-at-line preview highlighting.
+  - Swarm Execution Timeline / Parallel Swimlane Gantt (hadron-chamber):
+    - Added pure in-memory SwarmTimeline projection (model/timeline.rs) pairing per-quark turn spans, merge-gate spans, exact sweep-line peak concurrency, and parallel overlap ratios directly from &[Event].
+    - Added Mission > Timeline (MissionSubtab::Timeline, app/render/timeline.rs) rendering a display-only, theme-tokenized horizontal swimlane Gantt chart with All / 30m / 10m zoom presets, summary KPI strip, Merge Gate lane, and click-to-inspect card with "Jump to Message".
+  - Reusable Prompt Templates & /template Workflow Macros (hadron-lattice, hadron-chamber, docs):
+    - Added hadron_lattice::templates supporting repo-local .hadron/templates/<slug>.md (overriding global ~/.hadron/templates/<slug>.md), optional YAML front-matter (description, target, vars), strict ASCII single-segment slug validation with symlink and 256 KiB guards, atomic saves via json_store::write_text_atomic, and single-pass {{var}} / {{var|default}} substitution reporting missing required variables.
+    - Added /template (list, show, save [--global], delete [--global], use [key=val ...]) in text::COMMANDS, app/actions/templates_cmd.rs, and docs/commands.md running all disk I/O strictly off-thread via cx.background_executor().
+  - Session USD Cost Budget Guardrails, /budget & Live Meter (hadron-lattice, hadron-gluon, hadron-chamber, docs):
+    - Added optional max_session_cost_usd and cost_warning_pct (default 80%) to Team (hadron-lattice/src/team/mod.rs) with SSOT active_session_cost_usd and evaluate_session_cost_budget helpers.
+    - Wired live startup and hot-reload budget tracking into hadron-gluon (cli/mod.rs, engine.rs, engine/run/{mod,dispatch}.rs): emits a single non-waking Severity::Warning alert at cost_warning_pct, pauses non-override quark dispatches with a Severity::Error notice at cap, resets alert dedup after /clear or mutating /budget changes, and honors --override-budget on direct human turns.
+    - Added /budget [status|<usd>|warn <pct>|clear] persisting off-thread via TeamSaveCoordinator, updated docs/commands.md, and rendered a live theme-tokenized Session Cost Budget progress meter in ChatTab::Stats.
+  - Merge-Gate Intelligence, eval --trend --check & Chamber Trend Dashboard (hadron-gatekeeper, hadron-gluon, hadron-chamber):
+    - Hardened TestFailureMinimizer (crates/hadron-gatekeeper/src/test_minimizer.rs) with UTF-8-safe slicing, deterministic BTreeMap ordering, and error[E...] compiler error + --> file:line:col extraction, and wired it live into hadron-gluon/src/merge.rs red-gate failure handbacks alongside per-stage GateStageTiming (rebase_ms, audit_ms, test_ms, AffectedScope).
+    - Upgraded eval --trend (hadron-gluon/src/eval/mod.rs, cli/eval.rs) to skip < 5-turn active sessions in latest_vs_previous, added Turn Errors and Turn p50 metrics, and added --check regression threshold flags (--max-double-wakes, --min-gate-pass-pct, --max-skill-misfires) exiting non-zero on breach.
+    - Added Chamber /eval --trend [N] off-thread execution (app/actions/eval_cmd.rs) and a theme-tokenized Multi-Session Trend gate pass-rate sparkline strip and history table in Stats > Swarm Eval (app/render/stats/eval.rs).
+  Changed
+  - SSOT Source-Guard Migration & Patch Update (hadron-chamber, deps):
+    - Migrated the remaining 15 manual #[cfg(test)] split source guards across app/render/{artifacts,overlays,gate_explorer,nucleus_graph,visualizer,titlebar}.rs onto SSOT widgets::prod_code_only / widgets::prod_code_with_strings.
+    - Updated notify (v9.0.0 -> v9.0.1) in Cargo.lock.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.9
+Documentations:
+- DocumentLabel: Engineering Deep-Dive
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
+- DocumentLabel: Decoupled Architecture
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/decoupled-architecture.md
+- DocumentLabel: System Diagrams
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/system-diagrams.md
+- DocumentLabel: Edit-by-Hash Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/edit-by-hash.md
+- DocumentLabel: Power Tools
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/power-tools.md
+- DocumentLabel: Commands Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+- DocumentLabel: Git Worktrees
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/development/git-worktree-usage.md
+- DocumentLabel: Vocabulary
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/concepts/vocabulary.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
