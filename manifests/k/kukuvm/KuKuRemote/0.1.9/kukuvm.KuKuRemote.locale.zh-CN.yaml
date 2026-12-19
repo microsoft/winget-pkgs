@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: zh-CN
+Publisher: kukuvm
+PublisherUrl: https://remote.kukuvm.com
+PublisherSupportUrl: https://github.com/kukuvm/kuku-remote/issues
+PrivacyUrl: https://kukuvm.com/privacy
+PackageName: KuKu Remote
+PackageUrl: https://github.com/kukuvm/kuku-remote
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 KuKuVM Contributors
+ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
+Description: |-
+  KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
+  三层传输（KRP v1 + KRP-UDP + 分条带中继）：Tier 0 为 LAN / WAN 直连 P2P，使用 Happy-Eyeballs 竞争与 UPnP/PCP/NAT-PMP 打洞、Fake-IP TUN 绕行、XOR FEC 与 NACK/TLP 尾包恢复；Tier 1 为可自部署的零遥测中继；Tier 2 为登录 remote.kukuvm.com 后免配置的云端组网。
+  强制端到端加密：控制、视频、音频、文件、剪贴板与 PTY 终端的每个数据包都使用 X25519 + ChaCha20-Poly1305 加密，并以 Ed25519 主机身份固定，中继无法读取任何画面或按键。
+  Windows 主机端使用 DXGI 桌面复制 → WGC → GDI 回退采集，配合 Media Foundation H.264 编码、scRGB HDR 色调映射与 SSE4.1 行重排；支持登录前 Winlogon 服务与安全桌面（SendSAS），以及受控端常驻提示与隐私幕布。
+  同时提供屏幕墙、双向文件传输、把远端 Android 应用固定为桌面快捷方式，以及 Zero-SSH 持久终端与 MCP 网关能力。
+Tags:
+- p2p
+- 低延迟
+- 屏幕墙
+- 文件传输
+- 游戏串流
+- 端到端加密
+- 远程控制
+- 高刷新率
+ReleaseNotes: |-
+  修复 iPhone / 移动端双指滚动控 Mac 无响应问题、修复 Windows/Linux 预登录解锁进桌面时误关闭远控窗口及短暂失联问题、新增实验性 KuKu-GFX 混合无损桌面编码与 kuku-gfx 开源编解码引擎等 6 项更新
+  📋 中文更新说明
+  - [修复 · mobile-input] 修复 iPhone 等移动端双指滚动控制 macOS 时提示“滚动”但 Mac 无响应的问题：在 MobileMouseGestures 中为双指滚动补齐完整的 Began / Changed / Ended / Cancelled 触控板阶段标记（匹配 macOS 原生连续滚动事件协议，不再落入非连续像素回退分支），并在 iOS 多指手势期间规避 WKWebView getCoalescedEvents 多指合并异常。
+  - [修复 · prelogin] 修复 Windows/Linux 预登录服务在用户解锁进入桌面交接给桌面端时调用 emergency_stop 误发 KICKED_BY_HOST_USER 导致主控端远控窗口被强制关闭且停止自动重连的问题：新增无踢人、不置位 shield_paused 的优雅交接方法 yield_for_session_takeover，使主控端保持窗口打开并无缝自动重连至桌面会话；同步将 Windows 登录后等待桌面端自启动接管的兜底超时从 25 秒放宽至 60 秒并补齐标志文件清理，减少慢启动场景下的失联。
+  - [优化 · gfx] 新增实验性 KuKu-GFX 混合无损文字增强引擎（默认关闭、关闭态零开销）与独立开源无损屏幕图块编解码库 kuku-gfx v1（7 模式自适应调色板/QOI+LZ4、4 相位旋转脏区差分、AVX2/NEON/WASM SIMD 加速、焦点优先静止收敛、行条带合批上传、Lite PureTile 直通及异常自动零黑屏熔断回退）
+  - [修复 · crash-resilience] 修复 Windows 异步硬件编码器（含 AMD AMF）在重建或关闭时提前释放输入缓冲与事件线程竞态导致的 0xC0000005 / 0xC0000374 崩溃，完善流格式变更后的低延迟参数重配与空环保护；调整 Linux sudo X11 环境恢复顺序并在启动 Tauri 前预检 GTK 显示连接，避免无效 DISPLAY 触发崩溃；同步加固 Windows 拖放 STGMEDIUM 类型校验与 iOS 音频会话异步初始化。
+  - [修复 · macos-clipboard] 修复 macOS 剪贴板读取接口 kuku_macos_read_clipboard_bundle_json 在 Objective-C 中将逻辑表达式装箱为整型 0/1 导致 Rust 反序列化 has_files 报 invalid type: integer '0', expected a boolean，进而引起推剪贴板报错、拉剪贴板误报为空及跨 Mac 智能剪贴板同步失效的问题；同步修正 macOS AX 界面树与拖拽目标 JSON 序列化的布尔装箱并补齐反序列化单元测试。
+  - [修复 · linux-wayland] 1. 修复 Linux Wayland 断开重连后持续无画面（#60）：修正 stop_capture 停采与 Portal 会话关闭顺序竞态，为瞬断重连增加 2.5s 仅暂停 PipeWire 流缓冲，串行化 Session.Close 与重连打开流程；当桌面环境未下发轮换 restore_token 时自动降级为空闲暂停而非销毁会话；连续两次静默恢复失败才清理凭证并增加 5s 退避及真实权限状态同步。\n2. 修复 Linux CLI .deb 升级重启后无法连接桌面（#61）：新增 .deb postinst 脚本自动刷新并重启 kuku-remote.service；精简环境变量（uid:xxx:generic）下自动回退匹配同 UID 已保存 Portal token；补齐 Root DRM 权限判定与冷启动 Portal 负缓存 1s 快速恢复。\n3. 修复 Linux 锁屏进入终端时的提示文案（#62）：区分 Linux（仅支持 KuKu 连接密码/安全码）与 Windows/macOS（系统账户密码或 KuKu 连接密码/安全码），避免误导输入 Linux 系统密码。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.019
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: 安全与签名验证
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

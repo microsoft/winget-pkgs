@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: en-US
+ShortDescription: A cross-platform P2P remote-control engine built for high refresh rates and low latency.
+Description: |-
+  KuKu Remote is a cross-platform remote-control engine written in Rust and Tauri for Windows, macOS, Linux, Android, iOS/iPadOS, and HarmonyOS NEXT, built for high refresh rates up to 144Hz and low latency.
+  Its three-tier transport (KRP v1, KRP-UDP, and striped relays) races a Happy-Eyeballs LAN/WAN direct path with UPnP, PCP, and NAT-PMP hole punching, Fake-IP TUN bypass, and XOR FEC with NACK/TLP tail recovery, then falls back to a self-hosted zero-telemetry relay or to sign-in based cloud mesh at remote.kukuvm.com.
+  End-to-end encryption is mandatory: every control, video, audio, file, clipboard, and PTY terminal packet uses X25519 with ChaCha20-Poly1305 and pins host identities with Ed25519, so relays cannot inspect a single pixel or keystroke.
+  On Windows the host engine captures through DXGI Desktop Duplication with WGC and GDI fallback, adds Media Foundation H.264 encoding, scRGB HDR tone mapping, and SSE4.1 row swizzle, and supports a pre-login Winlogon service with Secure Desktop through SendSAS plus a controlled-side banner and privacy curtain.
+  It also provides a multi-device screen wall, bidirectional file transfer, pinning remote Android apps as native desktop shortcuts, and a Zero-SSH persistent terminal with an MCP gateway.
+Tags:
+- e2ee
+- file-transfer
+- lan
+- low-latency
+- p2p
+- remote-control
+- remote-desktop
+- screen-mirroring
+- secure-desktop
+- streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.9.019 (2026-12-20)
+  Fix mobile two-finger scroll on macOS hosts by emitting native trackpad scroll phases, Fix Windows/Linux pre-login unlock handover closing the remote stage window or dropping offline, Add Experimental KuKu-GFX Hybrid Lossless Desktop Encoding & Open-Source kuku-gfx Tile Codec & 3 More Updates
+  🐛 Bug Fixes
+  - mobile-input: Fix mobile two-finger scroll showing scrolling feedback on iPhone with no response on macOS hosts by emitting KRP WheelScroll Began/Changed/Ended/Cancelled phases for trackpad-capable hosts (native continuous macOS CoreGraphics trackpad scroll) and bypassing iOS WKWebView multi-touch getCoalescedEvents batching mismatches.
+  - prelogin: Fix Windows/Linux pre-login handover calling emergency_stop('user_session_takeover'), which emitted KICKED_BY_HOST_USER and forced controllers to close the remote stage window instead of auto-reconnecting: add graceful yield_for_session_takeover without advancing session_kick_epoch or setting shield_paused, extend Windows post-login autostart takeover ceiling from 25s to 60s, and clean up yield_flag after worker exit.
+  - crash-resilience: Fix Windows async hardware MFT (including AMD AMF) teardown races by joining the event thread, keeping input buffers/D3D alive until Shutdown completes, properly reconfiguring codec subtype & low-latency settings on MF_E_TRANSFORM_STREAM_CHANGE, and guarding failed reinits; run Linux sudo X11 recovery before display checks and preflight gtk_init_check so unreachable displays exit cleanly instead of panicking; also guard Win32 STGMEDIUM TYMED_HGLOBAL and defer iOS audio session activation off synchronous Tauri setup.
+  - macos-clipboard: Fix macOS clipboard sync regression where kuku_macos_read_clipboard_bundle_json boxed a C logical OR expression as NSNumber integer 0/1 instead of a JSON boolean for has_files, breaking Push Clipboard, Pull Clipboard, and Smart Clipboard sync across Macs; normalize all macOS Objective-C NSJSONSerialization boolean fields to @YES/@NO and add strict serde deserialization tests.
+  - linux-wayland: 1. Fix Linux Wayland zero-frame bug on reconnect (#60): mark capture inactive before portal teardown, add a 2.5s PipeWire pause grace window on disconnect, serialize synchronous Session.Close with reopen under PORTAL_OPEN_LOCK, degrade idle close to stream pause when compositor omits a rotated restore_token, avoid wiping tokens on single transient silent-restore failures, and sync silent-restore failure state into permission status.\n2. Fix Linux CLI .deb upgrade capture inactivity (#61): bundle debian/postinst to refresh and try-restart kuku-remote.service, add same-UID fallback for stripped-env uid::generic portal token keys, align direct root DRM permission check, and shorten negative portal probe cache TTL to 1s.\n3. Fix lockscreen terminal unlock prompt wording (#62): show KuKu connection password / Security Code only on Linux hosts (where OS password verification is unsupported) and clarify Windows/macOS prompts.
+  ✨ Improvements & Architecture
+  - gfx: Added experimental KuKu-GFX hybrid lossless text sharpening engine (disabled by default with zero overhead when off) powered by the standalone open-source kuku-gfx v1 lossless screen tile codec (7-mode adaptive palette/QOI+LZ4, 4-phase rotating dirty diff, AVX2/NEON/WASM SIMD acceleration, foveated idle convergence, row-strip upload coalescing, Lite PureTile mode, and zero-black-screen circuit-breaker fallback)
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.019
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: Security and signature verification
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: locale
+ManifestVersion: 1.28.0
