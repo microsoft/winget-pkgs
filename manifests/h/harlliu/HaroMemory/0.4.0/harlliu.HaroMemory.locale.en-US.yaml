@@ -1,0 +1,67 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: harlliu.HaroMemory
+PackageVersion: 0.4.0
+PackageLocale: en-US
+Publisher: harlliu
+PublisherUrl: https://github.com/harlliu
+PublisherSupportUrl: https://github.com/harlliu/HaroMemory/issues
+Author: harl
+PackageName: HaroMemory
+PackageUrl: https://github.com/harlliu/HaroMemory
+License: Apache-2.0
+LicenseUrl: https://github.com/harlliu/HaroMemory/blob/HEAD/LICENSE
+ShortDescription: Vectorless, prefix-KV-cached hierarchical long-term memory engine and MCP server for AI agents
+Description: HaroMemory is a native long-term memory engine and Model Context Protocol (MCP) server for local and on-device AI agents. It stores structured plaintext memory layers in a single SQLite file with append-only prefix KV caching and adaptive granularity routing, requiring no vector database or embedding model.
+Tags:
+- agent
+- ai
+- kv-cache
+- llm
+- mcp
+- memory
+- sqlite
+ReleaseNotes: |-
+  HaroMemory v0.4.0 — Dual-Memory (Episodic + Profile) Architecture
+  HaroMemory v0.4.0 introduces a 5-pillar dual-memory architecture separating durable Profile knowledge (preferences, traits, constraints, personas, relationships) from Episodic events — while preserving zero vector DB, zero embeddings, single SQLite file, pure-offline Rust core (--no-default-features), and 100% append-only Prefix KV Cache immutability.
+  Highlights
+  - Dual-Memory Storage & Zero-Downtime Migration: Idempotent 2-column SQLite migration adding memory_kind (episodic | profile) and normalized subject with covering index idx_memories_ns_kind_subj, full Op-Log cross-device sync roundtrip, and ASCII-lowercase parity for SQLite LOWER(subject) lookups.
+  - Dedicated Profile KV-Cache Prefix Tier (BlockKind::Profile): Profile memories live in compact, append-only prefix blocks tiered Vram -> HostRam for ultra-high KV-cache reuse, with KV-safe compact() fresh block_id reallocation.
+  - Dual-Stream Extraction & Conflict Resolution: Single-pass structured extraction produces both episodic and profile memories with intra-window coverage deduplication (episodic_coverage_ratio), ranked subject + cross-stream conflict resolution (12 + 12 slots), and a Profile-demotion guard on update().
+  - 5-Phase Recall & Minimal 2-Rule Router:
+    - ProfileScanPolicy (Auto / AlwaysParallel / Off) with zero-unsafe fail-fast parallel scan and direct RecallRoute::ProfileDirect routing.
+    - SQL Subject-Profile Join enriches episodic hits with active profiles for matched entities.
+    - Pass-2 Hub-Intersection (3-tier) + Turn-1 coherent adjacent siblings (deferred_profile_siblings) + unified cap_to_main_budget (35% profile cap when episodics are present) + RecallResponse::format_for_llm().
+  - MCP / CLI / FFI / Config Upgrades:
+    - haro_remember_structured (MCP) adds optional memory_kind and strict subject validation; CLI adds --kind and --subject; iOS/Swift FFI adds remember_profile_structured and includes compacted_profile_blocks in compact().
+    - New haro.toml tuning knobs (max_profile_scan_blocks, profile_scan_policy, enable_subject_profile_join, max_profiles_per_subject) and RFC 6761 / IPv4-mapped IPv6 loopback detection (is_local_loopback).
+    - Fair, category-blind benchmark harness (haro_eval) with official LoCoMo blip_caption support, --dump-contexts, explicit abstention reporting, and full latency/cost telemetry.
+  Benchmarks (Fair DeepSeek Evaluation)
+  Evaluated with deepseek-flash as the memory engine and local BAAI/bge-small-en-v1.5 for Dense baseline (category-blind, identical inputs):
+  LongMemEval-S (60q) + Abstention (10q)
+
+  | System                    | Overall (60q) | single-session-preference | Abstention (10q) | Avg Context Tokens  |
+  | ------------------------- | ------------- | ------------------------- | ---------------- | ------------------- |
+  | HaroMemory v0.4.0         | 88.3% (53/60) | 90.0% (9/10)              | 100.0% (10/10)   | 5,281 (~3x smaller) |
+  | Dense (bge-small-en-v1.5) | 78.3% (47/60) | 50.0% (5/10)              | 100.0% (10/10)   | 15,983              |
+  | BM25                      | 76.7% (46/60) | 50.0% (5/10)              | 100.0% (10/10)   | 15,529              |
+
+  LoCoMo 310q (with official blip_caption)
+
+  | Eval Setup / System                     | Overall (310q)  | Multi-hop | Temporal | Open-domain          | Single-hop | Avg Ctx Tok |
+  | --------------------------------------- | --------------- | --------- | -------- | -------------------- | ---------- | ----------- |
+  | Haro v0.4.0 (deepseek-flash answerer)   | 76.1% (236/310) | 76.3%     | 83.8%    | 52.9% (77.1% recall) | 88.8%      | 2,556       |
+  | BM25 (deepseek-flash answerer)          | 62.3% (193/310) | —         | —        | —                    | —          | —           |
+  | Dense (deepseek-flash answerer)         | 58.4% (181/310) | —         | —        | 40.0% (47.1% recall) | —          | —           |
+  | Haro v0.4.0 (Blinded Frontier Answerer) | 81.9% (254/310) | 81.3%     | 83.8%    | 74.3% (52/70)        | 87.5%      | 2,474       |
+  | BM25 (Blinded Frontier Answerer)        | 69.7% (216/310) | —         | —        | —                    | —          | —           |
+  | Dense (Blinded Frontier Answerer)       | 61.0% (189/310) | —         | —        | —                    | —          | —           |
+
+  Upgrade Notes
+  - Rolling upgrades: Existing SQLite databases migrate automatically and idempotently on first launch; older v0.3.x nodes cleanly ignore the new memory_kind/subject Op-Log fields during rolling sync.
+  - Verification: 79/79 workspace unit tests passing (including 63/63 pure-offline --no-default-features core tests) and zero clippy -D warnings issues.
+  - Container: docker pull ghcr.io/harlliu/haromemory:0.4.0
+ReleaseNotesUrl: https://github.com/harlliu/HaroMemory/releases/tag/v0.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
