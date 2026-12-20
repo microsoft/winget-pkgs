@@ -30,12 +30,17 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  补齐 GitHub Issue 全端模板并新增 KuKu-GFX 专属反馈分类、优化 KuKu-GFX 混合无损编码稳定性、收敛速度与诊断日志与修复平板全屏边缘触控、macOS 4K 虚拟屏、登录交接及竖屏方向反转
+  精简移动端被控反诈确认为 6 步并修复安卓高分屏远控帧率偏低问题、修复 iOS 自签版点击更新闪退、新增该版本不再提醒并优化 iOS 下载引导、恢复触摸模式虚拟鼠标四向十字滚轮模式并支持拖动即刻进入等 8 项更新
   📋 中文更新说明
-  - [优化 · feedback] 同步合并 PR #42（Linux Desktop 被控端选项）并在 oss-overlay/.github/ISSUE_TEMPLATE/ 补齐 Lite、macOS Intel、Web、iOS、HarmonyOS 等全端选项，新增 KuKu-GFX 专属反馈表单与中英公测帖快捷入口；客户端应用内反馈新增「KuKu-GFX 无损画面与带宽」分类并自动勾选诊断日志。
-  - [优化 · gfx] 修复桌面 GPU 被控端开启 KuKu-GFX 时的模式协商、画面错位撕裂、局部模糊与误回退问题，打通前端 WASM SIMD 图块加速与 WebGL2 零阻塞帧缓冲合成快速路径，大幅加快静止后的无损图块收敛响应速度，并补齐双端 GFX 运行态诊断日志
-  - [修复 · kuku-remote] 1) 安卓平板全屏远控时为左右边缘注册沉浸式系统手势排除区并升级 API 30+ 刘海模式，直触边缘点击增加 14px 吸附容差，修复左侧浮层空白区吞点击并允许虚拟鼠标尖端触达全面屏边缘；2) 将 macOS 虚拟显示器默认像素上限提升至 4K (3840×2160) 并修复 4K HiDPI 初始尺寸避免 6K 显存膨胀，修复全端/移动控制中心切至 4K 1x 时误回退 1080p HiDPI 的问题，在无线副屏弹窗、虚拟屏快捷菜单、本机设置及 Lite 版 HUD 中补齐 4K 虚拟屏创建与切换；3) 修复 Windows/macOS 预登录向桌面交接期间的 shield_paused 与 token 同步竞态，确保预登录刷新后的云凭证/权威公钥/受信主控同步回用户目录、任务计划允许电池下自启、控制器对短暂交接错误不误关远控窗口；4) 修复 Windows DXGI 副屏 90°/270° 旋转方向互反导致横屏切竖屏画面倒置的问题，并在切换显示器时重置前端手动旋转。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.020
+  - [修复 · mobile] 将移动端开启被控的反诈安全确认精简为前 6 步（3 组安全警示与单选答题，移除后 3 步与手动长句输入环节）；修复 Android 硬件解码流水线延迟误计入单帧耗时导致 HEVC 误回退及局域网高分辨率动态平衡帧率受限的问题
+  - [修复 · ios-update] 1) 修复 iOS 个人 Apple ID / 自签工具重签 Bundle ID 后点击更新被误判失败并闪退的问题，改为安全拉起 Safari 打开新版 .ipa 下载页并同步更新进度与引导文案；2) 更新弹窗新增「该版本不再提醒」按钮（自动记住已忽略版本、发布更高版本后自动恢复提醒，并在设置/关于卡片支持手动恢复提醒，强制安全更新不受影响）；3) iOS 下载引导页下载文件名增加版本号（KuKu-Remote-v-ios-arm64-unsigned.ipa）并新增稳定最新入口 /remote/ios/ 与 AltStore 源，避免重新下载误装旧缓存包；同步将工程内 iOS project.yml / Info.plist 版本号接入版本同步脚本。
+  - [修复 · touch-vmouse] 恢复屏幕触控模式虚拟鼠标的四向十字滚轮盘（wheel_cross），将滚轮胶囊改为拖动超过阈值或长按 240ms 即刻进入十字滚轮模式（同时保留轻触上下半区单格滚动），修复指针捕获丢失、横竖屏/旋转坐标对齐与高刷帧率一致滚动速度。
+  - [优化 · update-ui] 1) KuKu 远程标准版（Windows / macOS / Linux / Android / iOS）除启动弹窗外，在设置/关于的更新卡片中也新增「该版本不再提醒」与「恢复提醒」操作；2) KuKu 远程 Lite 版新增持久化忽略版本（skipped_update_version.txt）及「该版本不再提醒」/「恢复提醒」按钮；3) KuKuVM 桌面端关于与更新面板同步新增「该版本不再提醒」与「恢复提醒」，忽略后收敛高亮更新提示且发布更高版本时自动恢复提醒。
+  - [修复 · network] 修复开启代理或虚拟网卡环境下网络状态波动误触发远控会话重连的问题，解决公网 UDP 直连大帧受限时的画面卡顿自愈死锁，并确保单设备强制中继策略在多窗口与自动重连场景下稳定生效。
+  - [优化 · gfx] 重构 kuku-gfx 单遍直写解码与 NEON/AVX2/WASM simd128 向量化及分栏子带滚动检测；新增 macOS ScreenCaptureKit 零回读脏区位图直通与 Windows DXGI CopySubresourceRegion 局部回读，保护 99%+ 静区锐利文字块；引入 E2EE 加密前单槽可抢占补帧合并器消除弱网中继队头阻塞，并新增向后兼容的 TilePatchBatch v2 (0x0104) 跨图块水平游程去重与批级 LZ4 调色板字典共享。
+  - [修复 · macos-fullscreen] 1) 新增 macOS 原生刘海几何检测接口（get_window_notch_geometry），基于 NSScreen.safeAreaInsets 与 auxiliaryTopLeftArea/auxiliaryTopRightArea 精确判断窗口顶部是否与硬件刘海重叠（非刘海屏、外接屏、窗口模式及其他系统全部返回 0，零影响）；2) 全屏隐藏操作胶囊自动水平避让刘海区域并紧贴刘海旁显示，支持顺滑跨刘海拖拽；3) 展开后的全屏悬浮工具栏同步补齐顶部刘海安全内边距并与工具栏背景融为一体，悬停展开零闪烁、不遮挡标签与按钮且不影响远控画面。
+  - [修复 · remote] 1) (#60) 将 linux_close_portal_on_idle 默认值恢复为 false 并为 0.1.9.015–019 旧配置执行一次性迁移，同时修复 PORTAL_SILENT_RESTORE_FAILED 自锁、改用无锁 LINUX_CAPTURE_ACTIVE 原子状态并将静默恢复 Start() 超时收敛至 4s（设置开关保留）；2) (#63) KuKu-GFX 修复合帧丢弃掩码导致切窗白块（mergeHybridVideoMasks），优化 Windows WebView2 Direct-2D 纯运动帧直绘、图块中转上传与水平游程绘制及 6ms rAF 预算，并将局域网 idle_delay_ms 调至 150ms、max_dirty_pct 调至 15%；3) (#65) 将 ATrust trusttun 归类为虚拟局域网网卡，新增已保存自定义地址 OS 路由 TCP 探测与显式直连地址免拦截（bypass RFC1918/TUN 过滤），卡片及端点列表支持强制直连；4) (#66) 远控标签栏 + 菜单新增单屏「以新标签页打开」与「全部显示器以标签页展开」（复用主槽位，保留原多窗口按钮）；5) (#67) 修复失焦停止局域网静默扫描问题，补充 focus/visibilitychange 即时重扫、断线重扫与 450ms 多机尾包窗口；6) (#68) 修复设置搜索框占位文字右截断（改用 type="text" role="searchbox"、md:text-xs、按需 pr-7/pr-3、加宽输入框与 shrink-0）。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.021
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
