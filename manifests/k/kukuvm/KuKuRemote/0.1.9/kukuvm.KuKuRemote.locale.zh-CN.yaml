@@ -30,17 +30,13 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  精简移动端被控反诈确认为 6 步并修复安卓高分屏远控帧率偏低问题、修复 iOS 自签版点击更新闪退、新增该版本不再提醒并优化 iOS 下载引导、恢复触摸模式虚拟鼠标四向十字滚轮模式并支持拖动即刻进入等 8 项更新
+  将虚拟鼠标中部按钮改为 DPI 移速快捷切换（1→1.2→1.5→2→0.7→1）、修复移动端浮动滚轮条与虚拟鼠标滚轮控 macOS 滚动极弱问题并支持轻点单格滚动、KuKu-GFX 二维窗口拖拽无损平移与跨帧图块缓存加速等 4 项更新
   📋 中文更新说明
-  - [修复 · mobile] 将移动端开启被控的反诈安全确认精简为前 6 步（3 组安全警示与单选答题，移除后 3 步与手动长句输入环节）；修复 Android 硬件解码流水线延迟误计入单帧耗时导致 HEVC 误回退及局域网高分辨率动态平衡帧率受限的问题
-  - [修复 · ios-update] 1) 修复 iOS 个人 Apple ID / 自签工具重签 Bundle ID 后点击更新被误判失败并闪退的问题，改为安全拉起 Safari 打开新版 .ipa 下载页并同步更新进度与引导文案；2) 更新弹窗新增「该版本不再提醒」按钮（自动记住已忽略版本、发布更高版本后自动恢复提醒，并在设置/关于卡片支持手动恢复提醒，强制安全更新不受影响）；3) iOS 下载引导页下载文件名增加版本号（KuKu-Remote-v-ios-arm64-unsigned.ipa）并新增稳定最新入口 /remote/ios/ 与 AltStore 源，避免重新下载误装旧缓存包；同步将工程内 iOS project.yml / Info.plist 版本号接入版本同步脚本。
-  - [修复 · touch-vmouse] 恢复屏幕触控模式虚拟鼠标的四向十字滚轮盘（wheel_cross），将滚轮胶囊改为拖动超过阈值或长按 240ms 即刻进入十字滚轮模式（同时保留轻触上下半区单格滚动），修复指针捕获丢失、横竖屏/旋转坐标对齐与高刷帧率一致滚动速度。
-  - [优化 · update-ui] 1) KuKu 远程标准版（Windows / macOS / Linux / Android / iOS）除启动弹窗外，在设置/关于的更新卡片中也新增「该版本不再提醒」与「恢复提醒」操作；2) KuKu 远程 Lite 版新增持久化忽略版本（skipped_update_version.txt）及「该版本不再提醒」/「恢复提醒」按钮；3) KuKuVM 桌面端关于与更新面板同步新增「该版本不再提醒」与「恢复提醒」，忽略后收敛高亮更新提示且发布更高版本时自动恢复提醒。
-  - [修复 · network] 修复开启代理或虚拟网卡环境下网络状态波动误触发远控会话重连的问题，解决公网 UDP 直连大帧受限时的画面卡顿自愈死锁，并确保单设备强制中继策略在多窗口与自动重连场景下稳定生效。
-  - [优化 · gfx] 重构 kuku-gfx 单遍直写解码与 NEON/AVX2/WASM simd128 向量化及分栏子带滚动检测；新增 macOS ScreenCaptureKit 零回读脏区位图直通与 Windows DXGI CopySubresourceRegion 局部回读，保护 99%+ 静区锐利文字块；引入 E2EE 加密前单槽可抢占补帧合并器消除弱网中继队头阻塞，并新增向后兼容的 TilePatchBatch v2 (0x0104) 跨图块水平游程去重与批级 LZ4 调色板字典共享。
-  - [修复 · macos-fullscreen] 1) 新增 macOS 原生刘海几何检测接口（get_window_notch_geometry），基于 NSScreen.safeAreaInsets 与 auxiliaryTopLeftArea/auxiliaryTopRightArea 精确判断窗口顶部是否与硬件刘海重叠（非刘海屏、外接屏、窗口模式及其他系统全部返回 0，零影响）；2) 全屏隐藏操作胶囊自动水平避让刘海区域并紧贴刘海旁显示，支持顺滑跨刘海拖拽；3) 展开后的全屏悬浮工具栏同步补齐顶部刘海安全内边距并与工具栏背景融为一体，悬停展开零闪烁、不遮挡标签与按钮且不影响远控画面。
-  - [修复 · remote] 1) (#60) 将 linux_close_portal_on_idle 默认值恢复为 false 并为 0.1.9.015–019 旧配置执行一次性迁移，同时修复 PORTAL_SILENT_RESTORE_FAILED 自锁、改用无锁 LINUX_CAPTURE_ACTIVE 原子状态并将静默恢复 Start() 超时收敛至 4s（设置开关保留）；2) (#63) KuKu-GFX 修复合帧丢弃掩码导致切窗白块（mergeHybridVideoMasks），优化 Windows WebView2 Direct-2D 纯运动帧直绘、图块中转上传与水平游程绘制及 6ms rAF 预算，并将局域网 idle_delay_ms 调至 150ms、max_dirty_pct 调至 15%；3) (#65) 将 ATrust trusttun 归类为虚拟局域网网卡，新增已保存自定义地址 OS 路由 TCP 探测与显式直连地址免拦截（bypass RFC1918/TUN 过滤），卡片及端点列表支持强制直连；4) (#66) 远控标签栏 + 菜单新增单屏「以新标签页打开」与「全部显示器以标签页展开」（复用主槽位，保留原多窗口按钮）；5) (#67) 修复失焦停止局域网静默扫描问题，补充 focus/visibilitychange 即时重扫、断线重扫与 450ms 多机尾包窗口；6) (#68) 修复设置搜索框占位文字右截断（改用 type="text" role="searchbox"、md:text-xs、按需 pr-7/pr-3、加宽输入框与 shrink-0）。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.021
+  - [优化 · touch-vmouse] 将触控模式虚拟鼠标滚轮下方中部按钮从重复收起改为 DPI 移动速度快捷循环切换（1 → 1.2 → 1.5 → 2 → 0.7 → 1，与指针速度设置持久化同步），保留拖拽移动与右上角 × 收起按钮。
+  - [修复 · mobile-input] 修复 Android/iOS 触控板模式浮动滚轮条及触摸模式虚拟鼠标滚轮未发送 WheelScroll 阶段标记（Began/Changed/Ended/Cancelled）导致 macOS 被控端走 0.32x 离散兼容分支滚动极弱的问题，并为浮动滚轮条补充轻点上半区/下半区单格滚动（兼容 0/+90/-90/180 旋转）；Windows/Linux 被控端保持零回归。
+  - [优化 · gfx] 新增二维刚体窗口拖拽检测、平移后前缘冗余图块剔除与尾缘子图块精确裁剪、跨帧直接映射图块历史缓存引用及中继链路自适应流量平滑调度，大幅降低复杂壁纸上拖拽固定内容窗口时的传输带宽并保持文字边缘像素级清晰。
+  - [修复 · security-ota] 1) 提升客户端原生接口兼容级别并在本地热更新元数据中校验最低宿主版本，避免旧版壳层误加载新版前端导致新功能不可用；2) 优化原生核心补齐更新时的版本显示与提示文案（明确展示原生核心旧版→新版及界面已热更版本，不再出现同版本箭头），并移除设置更新卡片中重复出现的「该版本不再提醒」按钮；3) 将手机端账号两步验证（Authenticator TOTP）密码重认证区域升级为带明确标签的独立卡片与全宽 40px 边框输入框/按钮，统一卡片控件样式与不换行状态徽章，并接入本地化错误提示与自动升级引导；4) 修复信令握手期间收到重连唤醒导致刚建连即被重置的双重重连问题，并在工作台对在线但未开启「允许本机被控」的设备给出明确提示。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.022
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
