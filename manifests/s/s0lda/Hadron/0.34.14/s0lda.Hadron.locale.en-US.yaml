@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.13
+PackageVersion: 0.34.14
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -44,17 +44,15 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Changed
-  - Window-Scoped Mission > Timeline KPIs & Inspector Close-Button Height Parity (hadron-chamber):
-    - Added TimelineViewport::overlaps, TimelineWindowMetrics, and SwarmTimeline::metrics_for_viewport (model/timeline.rs) wired into timeline_kpi_strip (app/render/timeline.rs) so Turns, Peak Parallel, Avg Turn, and Gate Pass dynamically reflect the active zoomed/panned time window (All, 30m, 10m, 5m, 2m, plus panned views) with clipped sweep-line concurrency (preventing boundary-grazing turns from inflating concurrency) and window-scope tooltips.
-    - Aligned timeline-close-inspector (×) height in inspector_actions to TIMELINE_INSPECTOR_ACTION_H = 22.0 (22×22 centered square matching Jump to Message, Fork Here, and the Copy wrapper) while preserving the compact smaller height of <, >, +, - timeline time-filter controls.
-  - Pure, Repo-Scoped hadron-gluon eval Binary Drift & --json Output (hadron-gluon):
-    - Added #[serde(default, skip_serializing_if = "Option::is_none")] pub binary_drift: Option<BinaryDrift> to TrajectoryEvalReport and TrajectoryTrendReport (eval/mod.rs), removed hidden current_dir() / git rev-parse calls from to_markdown(), and computed binary_drift once in cli/eval.rs scoped to field_path's directory so both Markdown and --json outputs reflect the evaluated repo while keeping legacy JSON baselines 100% compatible.
-  - Comment- & String-Stripped app/mod.rs Source-Guard Tests (hadron-chamber):
-    - Migrated every_reproject_call_goes_through_sync_view and chamber_new_source_uses_unified_deferred_startup_without_wsl_sync_branch (app/mod.rs) to scan widgets::prod_code_only and assert the single production self.reproject( call lives inside Chamber::sync_view.
+  - Hadron Collider Ring H-Triad App Icon & Unified Cross-Platform Icon Packaging (hadron-chamber, assets, packaging):
+    - Replaced the legacy Bohr-atom app icon with the new machined Collider Ring H + glowing translucent 3-quark glass triad across assets/hadron_app_icon.png (1024×1024 RGBA), multi-frame SSOT crates/hadron-chamber/assets/hadron.ico (16/24/32/48/64/128/256px), vector assets/hadron.svg, and macOS assets/hadron.icns, removing the duplicate root assets/hadron.ico and stale fallback in crates/hadron-chamber/build.rs.
+    - Embedded hadron-mark.svg (HADRON_MARK_ICON) into ChamberAssets for the Project Selector and About modal (keeping the top-left 3 line app menu untouched) and added the app icon header to README.md.
+    - Fixed assets/hadron.desktop (Exec=hadron, StartupWMClass=hadron, Icon=hadron), set WindowOptions.app_id: Some("hadron".into()) in crates/hadron-chamber/src/app/mod.rs, updated install.sh (+ tests/test_install_script.sh) to install Linux XDG icons and .desktop entries, and updated .github/workflows/release.yml to ship platform-native icons (.ico on Windows, .svg/.png/.desktop on Linux, .icns on macOS).
   Fixed
-  - Whitespace-Trimmed AcpQuark::running_model() (hadron-gluon):
-    - Normalized AcpQuark::running_model() (adapter/acp/mod.rs) to trim surrounding whitespace and return None for blank strings consistently with resolved_turn_model().
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.13
+  - Restored Chat, Artifact & Log Text Drag-Selection & Copy-Paste (hadron-chamber):
+    - Memoized widgets::github_syntax_theme() in a bounded (cap 8) poison-tolerant cache keyed by (is_dark, 18 packed RGBA tokens) so markdown_style() returns the identical Arc<HighlightTheme> on every render frame; previously, per-frame JSON parsing produced a fresh Arc that missed gpui-component 1.0's Arc::ptr_eq shared_code_block_highlighter cache and triggered gpui-base 1.0 reflow clearing selected_text() on every draw.
+    - Added regression tests covering Arc::ptr_eq reuse across theme polarity switches and full chat-stack drag-selection, re-render retention, post-titlebar-click selection, and right-click Copy Selected Text while preserving StuckSelectionGuard and Windows WindowControlArea hit-testing.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.14
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
