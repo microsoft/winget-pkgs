@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: wesmar.WSA-Next
-PackageVersion: 0.5.2
+PackageVersion: 0.5.3
 PackageLocale: en-US
 Publisher: Marek Wesolowski - wesmar
 PublisherUrl: https://kvc.pl/
@@ -43,14 +43,18 @@ Tags:
 - windows-subsystem-for-android
 - wsa
 ReleaseNotes: |-
-  - Less chopped sound right after Android starts: TikTok and other players that ask Android for the smallest sound buffer got 50 ms of it, and in the first busy seconds after a cold start the sound broke off again and again. They now get 200 ms, and 500 ms once it ran dry. One short break can still happen in the first second. YouTube, games, calls and apps that ask for low latency keep what they had.
-  - Local network access works after a network change and reaches your local network: with that WSA setting on, Android had no Internet after Windows moved from Wi-Fi to a phone or a modem, until WSA was started again, and it could talk to the router but not to the other computers at home. WSA-Next now tells Android the DNS servers Windows uses, whenever they change, and the rest of the local network is reached through the router's address.
-  - Windows Hello Face in Android apps, #27, reported and traced by @dungzual201: with WSA's window as the owner of its dialog, Windows Hello Face answered "failed" on Windows 11 24H2. The owner is now a small invisible window of WSA-Next, and the dialog still opens above Android's prompt.
-  - One WSA-Next window, also after a double click, discussion #240, reported by @qaz1qazlol2: two starts at the same moment, such as a double click on the tray icon, could open two windows.
-  - A quieter kernel log, #242: with Windows folders shared, Android's media scanner was refused a harmless question about them about once a second, and every refusal was logged. It is allowed now.
-  The sound, the local network and the log need Android 15.0.20261219; the network change needs WSA-Next 0.5.2 as well. Click Update for both.
+  - Android knows the PC's battery: Android in WSA always had 100 %, full and plugged in. It now shows the charge Windows shows and knows when the PC runs from its battery, so Android and its apps hold back as they do on a phone, and Android warns at 15 %. A PC without a battery stays plugged in and full.
+  - An app that starts right after another one closed no longer hangs: it could get the closed app's graphics number while WSA's graphics host was still cleaning up after it. A game or another app that uses Vulkan then stayed on a black screen and froze all of Android when closed, or WSA itself crashed. Found with Counter Flame, the game from #238.
+  - A link or text to an Android app, discussion #120, asked for by @gregko: Android › Windows integration › Send the clipboard's text or link to an Android app…, or share --text <text>, hands it to the app you pick. An app that takes no shared text but opens such links, as YouTube does, opens the link.
+  - How WSA runs in the background is a choice of three: keep Android running, keep WSA ready so apps open quicker, or start WSA only when an app needs it. They are in Android › Running in the background, in the tray icon's menu and behind running always|ready|needed. Keeping WSA ready is WSA's own default on a PC with 16 GB of memory or more. Nobody's mode changes with the update.
+  - App settings from the Android apps panel, discussion #244, suggested by @DavidSu2006: right-click an app or use its More button to open its App info page in Android Settings.
+  - WSA starts again when Windows has lost its capability record, #246, reported and traced by @rescjal: Windows refused to start WSA with 0x800701C4 while everything else looked installed. WSA-Next finds that and registers WSA again, and Android data stays.
+  - adb no longer keeps starting Android: with adb connected, Android started anew about every 11 minutes after WSA had stopped it for being idle. adb connect still starts it.
+  - Android knows the SIM card's phone number, #28, reported by @naoyan59: with a mobile broadband modem Android showed the number as unknown even when Windows knew it. If the operator stored no number on the card, it stays unknown in both.
+  - Memory back while Windows is short of it: Android is now asked for its unused memory also with a window open, when Windows runs low.
+  The battery, the links and the graphics fix need Android 15.0.20261220; the rest is in WSA-Next 0.5.3. Click Update for both.
   Tip
-  Local network access is a switch in WSA Settings, off by default. Android needs it only to reach devices in your own network; the Internet works without it.
+  The clipboard already works both ways through WSA itself: text and pictures, and files copied in Windows.
 ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
