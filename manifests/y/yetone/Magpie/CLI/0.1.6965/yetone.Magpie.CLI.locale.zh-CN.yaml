@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6965
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  Changes
+  - Various improvements and bug fixes
+  性能
+  magpie 为 agent 启动的小助手进程（magpie mcp 工具服务、插件会话的工具服务 mcp-helper、终端助手和状态栏）现在在 magpie 其他部分启动之前就切到单个调度线程。v0.1.6956–v0.1.6959 要等助手自己开始运行才切换，而那时 magpie 的启动过程已经为每个核唤醒了线程，进程不会再还回去。每个助手只服务一个 agent，几乎一直闲着；一台 Mac 开十几个 agent 会话，就有几十个这样的进程。
+  在一台 18 核、测试用的 Mac 上实测，agent 列出工具后助手空闲时，每项测三轮：
+
+  |                                    | 优化前 (v0.1.6959)     | 优化后 (v0.1.6965)       | 变化                             |
+  | ---------------------------------- | ---------------------- | ------------------------ | -------------------------------- |
+  | magpie mcp memory                  | 10–11 个线程，18 MB    | 6–7 个线程，16–17 MB     | −4 个线程，−1 至 −2 MB           |
+  | magpie mcp image                   | 11–13 个线程，18 MB    | 6 个线程，16 MB          | −5 至 −7 个线程，−2 MB           |
+  | magpie mcp browser                 | 11 个线程，18 MB       | 6–7 个线程，16–17 MB     | −4 至 −5 个线程，−1 至 −2 MB     |
+  | 插件会话的工具服务（mcp-helper）   | 11 个线程，18 MB       | 6 个线程，16 MB          | −5 个线程，−2 MB                 |
+  | Codex 状态栏（statusline --codex） | 11 个线程，18 MB       | 6 个线程，16 MB          | −5 个线程，−2 MB                 |
+  | 每 10 个这样的助手                 | 100–130 个线程，180 MB | 60–70 个线程，160–170 MB | −40 至 −70 个线程，−10 至 −20 MB |
+
+  内存指 footprint。每个助手前后的回答完全一样。每次重绘运行一次的状态栏，CPU 用量和以前相同。
+  这次更新不会重建任何缓存。
+  变更
+  - 各种改进和错误修复
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
