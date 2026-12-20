@@ -30,11 +30,16 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  KuKu-GFX 高分屏极速刷新、多锚点拖窗滚屏与全平台 GPU 加速、中继高清动态平衡、主被控分辨率自适应与控制中心编码切换
+  修复 Windows 2K/144Hz 混合无损锐化覆盖率长期停留在 0%、中继重试防重放误拦与更新下载中按钮状态、修复 Linux Wayland 空闲断开后二次重连 0 帧、局域网优先于 Tailscale 虚拟组网，以及强制直连按钮展示目标 IP、修复 Windows 全屏下 Alt+Tab 偶发漏回主控端切换窗口的问题并增强钩子诊断等 7 项更新
   📋 中文更新说明
-  - [优化 · gfx] 全面优化高分屏混合无损刷新速度、窗口拖拽与子窗口滚屏体验：引入批内去重与历史缓存统一线字节账本、自动收缩瞬态暂存区及双向令牌核销，配合分辨率自适应焦点优先、链路自适应收敛与中面积动态场景静态文字锐度保持；升级四锚点周边+中心窗口平移检测、往返抖动快速匹配、子窗口滚屏静态工具栏/任务栏精确裁剪与双帧回退滞回；支持 macOS 被控端打字即时微锐化、Windows DXGI DWM 位移提示与局部显存镜像回读，以及 WebGL2 与 Windows/移动端 Direct-2D 纯色块 GPU 直填和硬件跨步上传（无 GPU 环境自动无缝回退）。
-  - [优化 · qos] 解除中继模式历史省流分辨率限制，支持根据被控端原始分辨率与主控窗口物理视口分辨率 1:1 智能平衡画质、帧率与码率（2K 主控连接 2K 被控中继直出原生 2K 清晰画面）；升级动态编码平衡引擎，自动结合分辨率、帧率、链路带宽与解码负载优选 AV1 / H.265 / VP9 / H.264，并在远控控制中心与管理后台网络策略中新增编码方式快捷切换。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.025
+  - [修复 · remote] 1) 修复 Windows 高分屏高刷（如 2560×1440@144Hz）异步硬件编码下，延迟输出丢帧序号、帧序号容差过窄以及局部高频动画持续刷新导致静态桌面与文字区域被全量重置为脏块、无损锐化覆盖率长期停留在 0% 的问题；并在关键帧与大范围切换后及时刷新参考画面，确保静止区域正常收敛锐化。2) 修复建立中继会话在代理回退直连或多节点重试时复用同一防重放令牌，偶发触发 403 官方客户端校验误拦的问题，改为每次重试独立生成校验令牌。3) 在客户端更新下载安装进行中自动隐藏“该版本不再提醒”按钮，保持更新栏简洁紧凑。
+  - [修复 · remote] 1. 修复 Linux Wayland 空闲停采调用 pw_stream_set_active(false) 触发 WirePlumber 5s 挂起与 SPA_PARAM_FORMAT 清空后，未忽略 idle_paused 导致二次重连瞬间误判停滞并销毁 Portal 会话的问题，改为在 on_pw_process 空闲态直接回收缓冲并补齐 wake_capture 的 LINUX_CAPTURE_ACTIVE 同步与串行析构（#60）。2. 修复热身后的 Tailscale/虚拟组网 UDP 回包在 probe_lan_peer_instant 与 scan_lan_peers 中抢先绕过 320ms 物理局域网抢跑窗口的问题，确保物理局域网确定性优先（#60）。3. 在离线设备「按自定义地址强制直连」按钮悬停与下方直接展示实际目标直连 IP 并过滤 peer: 伪地址（#65）。
+  - [修复 · remote] 修复 Windows 端通过 Alt+Tab 切回远控窗口后未释放 Tab 状态残留、未识别内核 LLKHF_ALTDOWN 标志、全屏过渡期例行钩子刷新误清已按住的 Alt/Win 状态，以及前端首次启用系统键捕获失败后未重试的问题；同时消除本机 SendInput 触发的误报警告并新增 Alt+Tab 漏传诊断日志（#70）。
+  - [优化 · kuku-remote] 支持在设备详情、会话信号浮窗、慢连接与超时失败面板中探测并手动切换连接 IP（LAN/Overlay/IPv6/WAN/自定义）或切回自动优选/强制中继，覆盖桌面端、移动端与 KuKu Remote Lite。
+  - [修复 · remote] 1. 被控端接入 Windows（PBT_APMSUSPEND / WM_QUERYENDSESSION / WM_ENDSESSION / SERVICE_CONTROL_SHUTDOWN）、macOS（NSWorkspaceWillSleepNotification / NSWorkspaceWillPowerOffNotification / sleep 宏）、Linux（休眠）及远程关机 RPC 的 SessionKicked 电源事件通知（host_power_suspend / host_power_shutdown），且不置暂停或踢出冷却；KuKu 发起的重启设置 25s 保护窗口保留自动重连。2. 透传 reason_code 并补充休眠/关机/离线自动退出提示文案（含极速版断开原因）。3. 主控端工作台点击关机后立即退出对应远控会话（重启保留 120s 宽限期），舞台重连循环连续 3 轮新鲜云端拉取与局域网扫描确认离线后自动退出并跳过无效慢速探测，后台重连队列同步收敛。
+  - [修复 · remote] 1. 统一「账号设置 → 我的设备」、移动端「我的」概览与主界面设备列表的在线状态判定，纳入局域网/虚拟组网探测结果（discovered）并统一过滤本机 account.device_id；进入账号设置或手动刷新时同步触发局域网扫描，桌面独立设置窗口聚焦自动刷新，并对齐设备管理列表的虚拟组网角标。2. 优化跨局域网 Tailscale/overlay 探测：虚拟组网 IP 跳过绑定物理网卡的 socket 改走系统路由 wildcard，放宽提示上限（64/96），增加 220ms 第三轮探测波与 650ms 尾包宽限；TCP 兜底探测扩展至缓存/实时云端节点的虚拟组网 IP 并优先保留物理局域网地址。
+  - [修复 · remote] 1) 修复 macOS 与 Linux 被控端安全提示浮窗在屏幕采集隐藏状态下未自动避让远程触控与鼠标点击、且默认高度覆盖最大化浏览器标签栏的问题，统一默认停靠至标题栏/标签栏下方并在远程点击与滚轮到达前即时避让穿透；2) 修复 Windows 被控端在手机触控模式无预悬停直接点击或长按右键时，浮窗异步避让未完成即注入输入导致误点安全浮窗的问题；3) 禁用被控安全提示浮窗的浏览器默认右键 Reload 菜单。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.026
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
