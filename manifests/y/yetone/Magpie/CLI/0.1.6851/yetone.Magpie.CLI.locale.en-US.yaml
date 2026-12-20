@@ -1,0 +1,77 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.6851
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  The Providers page reads every model of every list on each poll. Most of what one model's read allocated was thrown away at once. It now allocates only what it keeps.
+  Measured on a test Mac, 12 relays × 30 models, before (v0.1.6850) → after:
+
+  | /api/providers, each poll                  | Before  | After   | Change |
+  | ------------------------------------------ | ------- | ------- | ------ |
+  | Allocations, back-to-back polls            | 6,965   | 3,830   | −45%   |
+  | Memory allocated, back-to-back polls       | 1.63 MB | 1.48 MB | −10%   |
+  | CPU, back-to-back polls (median of 9)      | 9.07 ms | 8.23 ms | −9%    |
+  | Allocations, first poll after a pause      | 13,370  | 10,240  | −23%   |
+  | Memory allocated, first poll after a pause | 2.29 MB | 2.13 MB | −7%    |
+
+  Fewer allocations mean less garbage-collector work while the window is open.
+  What changed:
+  - Disabled-model and price lookups keep a model's names on the stack.
+  - A model's load and price are copied out only when the page shows them.
+  - A model's other spellings are worked out only when the lookup asks for them.
+  - A relay's channel prefix is read without a regular expression.
+  - Whether a provider is Cline or Kilo is checked once per provider, not once per model.
+  性能
+  Providers 页每次轮询都会读一遍每个列表里的每个模型。以前读一个模型时分配的内存大多马上就被丢掉，现在只分配真正要用的。
+  在测试用的 Mac 上测（12 个中转、每个 30 个模型），优化前（v0.1.6850）→ 优化后：
+
+  | /api/providers 每次轮询            | 优化前  | 优化后  | 变化 |
+  | ---------------------------------- | ------- | ------- | ---- |
+  | 分配次数（连续轮询）               | 6,965   | 3,830   | −45% |
+  | 分配内存（连续轮询）               | 1.63 MB | 1.48 MB | −10% |
+  | CPU（连续轮询，9 次中位数）        | 9.07 ms | 8.23 ms | −9%  |
+  | 分配次数（停一会儿后的第一次轮询） | 13,370  | 10,240  | −23% |
+  | 分配内存（停一会儿后的第一次轮询） | 2.29 MB | 2.13 MB | −7%  |
+
+  分配少了，开着窗口时垃圾回收的工作就少了。
+  改了什么：
+  - 查模型是否被禁用、查价格时，模型的各个名字都放在栈上，不再单独分配。
+  - 模型的负载和价格只在页面要显示时才复制出来。
+  - 模型的其他写法只在需要时才去算。
+  - 中转加在模型名前的渠道前缀不再用正则表达式识别。
+  - 一个 provider 是不是 Cline 或 Kilo，每个 provider 只判断一次，不再每个模型判断一次。
+  Improvements
+  - Reduced memory usage by no longer retaining unused model data during polling.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.6851
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
