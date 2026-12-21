@@ -1,0 +1,61 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Patchloom.Patchloom
+PackageVersion: 0.40.1
+PackageLocale: en-US
+Publisher: Patchloom
+PublisherUrl: https://github.com/patchloom
+PublisherSupportUrl: https://github.com/patchloom/patchloom/issues
+Author: Patchloom
+PackageName: Patchloom
+PackageUrl: https://github.com/patchloom/patchloom
+License: MIT
+LicenseUrl: https://github.com/patchloom/patchloom/blob/HEAD/LICENSE
+Copyright: Copyright (c) Patchloom contributors
+ShortDescription: Structured file editing CLI for AI agents
+Description: |-
+  Patchloom is a single-binary CLI that gives AI coding agents safe, structured
+  file editing: search and replace, unified diffs, parser-backed JSON/YAML/TOML
+  document ops, markdown section editing, AST-aware renames, multi-file
+  transactions, undo, and an MCP server for tool calls.
+Moniker: patchloom
+Tags:
+- ai
+- cli
+- developer-tools
+- mcp
+- rust
+ReleaseNotes: |-
+  Patchloom 0.40.1
+  bash -c and sh -c now rewrite the program inside the command string. A kind-only ast replace that finds nothing names the node kind, and a file with no grammar says so.
+  Highlights
+  A shim that rewrites python to python3 now does that inside bash -c python script.py and sh -c python script.py. Quoted text such as bash -c "echo python" stays on echo.
+  ast replace --kind line_comment that does not find the old text says no matches and names line_comment. On a file with no grammar, the same command says no grammar and returns invalid_input. Nothing is written in either case.
+  New features
+  - Library replace inside one node kind. Crate embedders can call api::ast_replace_in_node_kind. Pass a node kind and omit the symbol to cover the file. JSON plans can omit symbol when kind is set (#2860).
+  Bug fixes
+  - bash -c and sh -c left the inner program unchanged. command_position now rewrites the program after bash -c and sh -c, including one pair of quotes around the command string. bash -c "echo python" and sh -c 'echo python' stay on echo. An unquoted script word stays the command, so later words are not rewritten. cmd /c echo python is unchanged (#2856).
+  - A kind-only replace talked about an empty symbol. When --kind is set and the symbol is omitted, a hit says replaced in kind 'line_comment'. A miss says no matches for 'old' in kind 'line_comment'. A file with no grammar returns invalid_input and no grammar, and the file is left as it is (#2860).
+  Numbers
+  ───────┬──────────────────────────────────────────────────────
+  Metric │Notes
+  ───────┼──────────────────────────────────────────────────────
+  Version│0.40.0 -> 0.40.1
+  ───────┼──────────────────────────────────────────────────────
+  Focus  │bash and sh command position, clearer kind-only misses
+  ───────┴──────────────────────────────────────────────────────
+  Upgrading
+  - Rust code that already sets kind on Operation::AstReplace does not need a new field. JSON and TOML plans can omit symbol when kind is set.
+  - Install from crates.io, npm, Homebrew, or Scoop after the tag ships. On Windows, Scoop is recommended. winget may need winget source update after Microsoft publishes. Chocolatey can lag while moderation runs.
+  - New releases are not published to Smithery.
+  Full changelog
+  patchloom-v0.40.0...patchloom-v0.40.1
+ReleaseNotesUrl: https://github.com/patchloom/patchloom/releases/tag/patchloom-v0.40.1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://patchloom.github.io/patchloom/
+- DocumentLabel: Installation
+  DocumentUrl: https://github.com/patchloom/patchloom/blob/main/docs/getting-started/installation.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
