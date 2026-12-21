@@ -1,0 +1,67 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.6.1
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Support Windows SMB/UNC network folders as authorized roots (MVP) (#46, #48): In Windows folder mode, you can now enter a UNC path or pick a mapped network drive (automatically normalized to a canonical UNC path) for file read, write, list, and on-demand search; offline shares are isolated per root without blocking startup or local drives, while exec and background Everything indexing remain disabled on network roots.
+    - Added UNC detection, mapped-drive normalization (is_network_path / normalize_network_root), and per-root offline resilience on startup and unrelated edits in core/access.rs, core/path_guard.rs, core/access_runtime.rs, and core/api.rs, returning HTTP 503 (network folder is currently offline or unreachable) when a live request targets an offline share.
+    - Updated core/handle/windows.rs with safe fallback when top-level corporate SMB share roots deny metadata access plus case-insensitive UNC final-path verification, deduplicated network roots by canonical path to avoid SMB DirectoryId=(0,0) collisions, blocked exec on network roots (403) in core/exec_runtime.rs, and excluded network roots from background prewarm, Everything monitoring, and persistent FindFirstChangeNotificationW handles in core/everything.rs and core/search.rs while keeping Everything active for local-only searches.
+    - Added the resolve_network_folder command in lib.rs and the Windows Add network path input + Network badge in file-access-panel.tsx, alongside four-locale UI strings and updated README*.md boundary docs.
+  Fixed & Improved
+  - Instant auto-save for File Access changes (#48): Once initial setup is complete, adding/removing local or network folders, switching back to selected folders, or updating selected disks in File Access now saves immediately with toast confirmation—removing the extra top-right "Save permissions" button while requiring an explicit confirmation dialog before switching to full-disk access.
+    - Updated src/components/file-access-panel.tsx and src/pages/roots.tsx to hide the manual "Save permissions" button in normal configured mode (preserving "Confirm and continue" during first-time guided setup); folder additions/removals commit save_file_access immediately with toast feedback and roll back cleanly on failure, empty-list transitions provide an inline hint with one-click "Restore saved settings", and the disk multi-select dropdown commits once on close to avoid restarting indexing per checkbox toggle.
+  - Stream Tailscale Funnel authorization URLs, preserve timeout diagnostics, and add ACL/provider-switch shortcuts in setup step 2/4 (#47): MuseLink now streams tailscale funnel output so one-time browser approval links surface immediately with a one-click button instead of waiting 90s and discarding output; silent Funnel timeouts guide users to verify Tailscale ACLs and proxy bypass rules, and setup step 2/4 links directly to switch providers.
+    - Replaced blocking cmd.output() in src-tauri/src/tunnel.rs with streaming pipe capture (run_cli_with_options + drain_cli_pipe) that detects https://login.tailscale.com/f/... approval URLs on Funnel writes and returns early, preserves sanitized partial output on timeout, and adds ACL/proxy-bypass hints on silent Funnel timeouts.
+    - Added open_tool_setup("tailscale_acls") and allowlist-validated open_tailscale_auth_url in src-tauri/src/lib.rs, wired one-click Funnel auth/ACL buttons and a provider-switch shortcut into setup-guide.tsx and connection.tsx, and added tailscale-ipn to the host proxy bypass guidance across all four README*.md files.
+  - Add diagnostic guidance when the sandbox blocks multi-process runtimes: Without weakening sandbox isolation, sandboxed commands that fail with access-denied subprocess/driver launch errors now return a sandbox_hint suggesting "unsandboxed": true after approval, paired with updated four-locale setup briefs and README FAQs.
+    - Added an optional sandbox_hint field to ExecJobView in core/exec_runtime.rs, populated only when a sandboxed job exits nonzero with both access-denied and subprocess/driver signals (e.g., Playwright WinError 5 / EACCES), leaving ordinary single-process commands untouched.
+    - Updated src/lib/agent-setup.ts and all four README*.md FAQ sections to clarify that multi-process tools spawning external drivers (Playwright, Puppeteer, Electron, etc.) should request "unsandboxed": true rather than retrying in sandbox mode.
+  - Streamline first-time onboarding: non-blocking entry self-check, decoupled token connect vs. name sync states, always-visible setup-brief button, clean guide dismissal, and Tailscale sync-issue detection: Transport/timeout failures in local self-checks now downgrade to non-blocking guidance and yield immediately to live authenticated Muse traffic ("Confirmed reachable"); tokens flip to "Connected · Name not synced" on their first authenticated request instead of appearing stuck waiting; the new-token dialog always renders "Copy setup brief" with clear prerequisite hints when unavailable; completing first-time setup hides the bottom-right guide pill and renames the Connection card action to "Close guide"; and Tailscale Health warnings are now parsed to surface coordination-server sync issues and local proxy/VPN troubleshooting hints.
+    - Updated src-tauri/src/lib.rs and service.rs to bypass system HTTP proxies (.no_proxy()) for local .ts.net probes, distinguish inconclusive transport/timeout errors (agent_probe_inconclusive) from definitive HTTP/protocol failures, track live peer traffic via agent_peer_verified_at (excluding internal health probes), and push bridge-snapshot immediately on a token's first authenticated call; updated setup-guide.tsx, connection-presentation.ts, overview.tsx, and App.tsx so local self-checks never block onboarding and live Muse traffic takes priority.
+    - Updated src/components/agent-connection.tsx to decouple token connection status from Muse display-name sync ("Connected · Name not synced" with tooltip once used) and keep the "Copy setup brief" button always visible in the create/rotate token dialog with explicit disabled hints when the connection is paused or the device name is unsaved.
+    - Parsed Health warnings and online status from tailscale status --json in src-tauri/src/tunnel.rs, service.rs, and src/pages/connection.tsx to detect coordination-server sync issues (OutOfSync / tailscale_out_of_sync), log sanitized diagnostics, and added matching host-side proxy/VPN troubleshooting FAQs across all four README*.md files.
+  - Improve Tailscale Serve proxy-routing troubleshooting guidance and exec parameter hints: Added proxy-routing troubleshooting order to all four-locale setup briefs and README FAQs (preventing sandbox/proxy misrouting empty replies from being misdiagnosed as offline hosts), and documented exec timeout_sec and bare program name rules.
+    - Updated the four-locale tailnetOnly hint in src/lib/agent-setup.ts with an environment-agnostic troubleshooting sequence (check dedicated Tailnet proxy routing for .ts.net first, then Tailnet membership/certificates, then temporary Funnel fallback), and documented optional timeout_sec (default 60s, max 300s) plus the bare-executable-name requirement (no /, \, or :) for direct mode in POST /agent/v1/exec.
+    - Added a matching FAQ entry across all four README*.md files covering Tailscale Serve unreachable / empty-reply troubleshooting order.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.6.1
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

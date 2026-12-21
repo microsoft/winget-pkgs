@@ -1,0 +1,87 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hex-dump.PeriHub
+PackageVersion: 0.17.0
+PackageLocale: en-US
+Publisher: hex-dump
+PublisherUrl: https://github.com/hex-dump
+PublisherSupportUrl: https://github.com/hex-dump/perihub/issues
+PrivacyUrl: https://hex-dump.github.io/perihub/privacy.html
+Author: hex-dump
+PackageName: PeriHub
+PackageUrl: https://github.com/hex-dump/perihub
+License: MIT
+LicenseUrl: https://github.com/hex-dump/perihub/blob/main/LICENSE
+ShortDescription: One app for gaming mice and keyboards across brands, instead of G HUB, SteelSeries GG, iCUE and Razer Synapse
+Description: Open-source app to configure gaming mice and keyboards from Logitech, SteelSeries, Razer, Corsair and other brands. Lighting, key remapping, DPI, buttons, onboard profiles and macros, with per-app profiles. No account, no telemetry.
+Moniker: perihub
+Tags:
+- corsair
+- dpi
+- gaming-keyboard
+- gaming-mouse
+- keyboard
+- logitech
+- macros
+- mouse
+- razer
+- rgb
+- steelseries
+ReleaseNotes: |-
+  PeriHub 0.17.0 adds experimental support for the SteelSeries Apex 9 TKL and Razer Tartarus V2, read-only support for the Corsair HARPOON RGB, Logitech G304 X LIGHTSPEED, G316 X 75 and Signature M650 L, and reading of YJX mice that use report number f0. It also fixes Windows split HID collections on Glorious SinoWealth mice and strengthens duplicate protection for in-app GitHub reports.
+  🖱️ New devices
+  - Corsair HARPOON RGB mouse (1b1c:1b3c), read-only (#412)
+    Details
+    Added from the owner's Windows HID descriptor in #412 and facts in OpenRGB (GPL-2.0-or-later) and ckb-next (GPL-2.0-only), with no code copied, described in docs/protocols/corsair-legacy-mouse.md. It shares the legacy Corsair protocol and HID layout of the SCIMITAR RGB (requests on interface 1 ffc2/0004, answers on interface 0 report 0e; the Linux udev rule opens the whole mouse, which carries no typing). Because no USB capture of iCUE exists for this model yet, PeriHub keeps it strictly read-only: only the nine 0e read commands (identification, DPI stage in use, enabled stage mask, and the six onboard DPI settings) are allowed, and zero 07 writes or blind lighting settings are sent.
+  - Logitech Signature M650 L (Logi_M650_L, 046d:b02a), read-only over Bluetooth (#360)
+    Details
+    Recognized on its Bluetooth connection via its HID++ collection (ff43/0202, 20-byte report 11) on Windows and its Bluetooth hidraw node on Linux (KERNELS=="0005:046D:B02A.*"). PeriHub reads its name, firmware, features, battery and DPI range without changing anything until a test report shows what it supports.
+  - Logitech G316 X 75 keyboard, on its USB cable (read-only) (#355)
+    Details
+    PeriHub finds the keyboard (046d:c36a) by its dedicated HID++ collections of usage page ff00 (0001 and 0002) on USB interface 2, which carries no typing, and gives it the read-only page of a device PeriHub knows by its features: name, firmware, the features it lists, layout, battery if present, and lighting. Only reads are sent; interface 0 (keyboard typing) is never opened.
+  - Logitech G304 X LIGHTSPEED, read-only (#353)
+    Details
+    A tester's report showed the G304 X LIGHTSPEED (wireless id 40bc behind a c547 receiver, cable id c0a7 from its device info 0x0003) as an unknown device, so PeriHub listed its features but could not read its active DPI, polling rate or profiles. It is now a known model, read-only like the PRO mice: PeriHub reads the DPI range (100 to 25600 in steps of 50 on both axes, no lift-off distance) and active DPI through 0x2202, the polling rates (125 to 1000 Hz) and active rate through 0x8061, the battery (0x1004), and its five profiles of memory format 7 (6 buttons, 16 sectors of 255 bytes). Saving stays off because format 7 is not a tested writable format, and PeriHub never switches its onboard mode. The report is kept as the replay test logitech-g304-x-lightspeed-receiver.json.
+  - Razer Tartarus V2 (#347)
+    Details
+    — experimental brightness, temporary colour, game mode and macro indicator based on OpenRazer. PeriHub uses interface 2 only. Key assignments and profiles are unavailable.
+  - SteelSeries Apex 9 TKL keyboard (1038:1634), experimental (#376)
+    Details
+    Added from facts documented by OpenRGB (GPL-2.0-or-later, commit e4ed1f93; no code copied) and the owner's Linux HID descriptor in #376, described in docs/protocols/steelseries-apex.md. PeriHub opens only interface 1 (ffc0/0001, with a matching udev rule on Linux) and reads the keyboard firmware (90 00, without sending 90 01) and brightness (a3). Brightness changes (23 LL, when supported) use backup, read-back and 15-second undo; direct per-group or whole-keyboard lighting uses 512-byte feature report 40 (with Gen 2 onboard return 3b on firmware below 1.19.7, or Gen 3 init 4b and onboard return 41 on firmware 1.19.7 and newer), with no OLED display setting and nothing stored in the keyboard.
+  ✨ New features
+  - YJX mice with report number f0: PeriHub now reads them (#325)
+    Details
+    The first report of a mouse on the YJX receiver (a8a5:2255) said "Changes: off (this mouse numbers its reports (f0), a format PeriHub does not send yet)" and nothing was read, since PeriHub sent only to mice without report numbers. The descriptor in the report declares report number f0 alone (63 bytes in and out), the format of EWEADN-GS02-Pro-Control (MIT), so PeriHub now sends such a mouse three reads and nothing else: the version (f0 03), the settings (f0 0e a5 0b 2e 01 01 01 00 00) and the battery (f0 30 a5 0b 2e 01 01 01 00 00), and shows the model name, the DPI levels and the one in use, the polling rate, the lighting mode, the lift-off distance and the battery. The mouse stays read-only: nothing is written, and any other report numbering is still left alone. The test report's transcript has every request and answer. Not known yet: whether the version command answers on these mice, and no mouse has answered these reads (the replay test uses a simulated one built from the sources).
+  🐛 Bug fixes
+  - Duplicate GitHub reports and device requests
+    Details
+    Once a report is sent in a session, PeriHub replaces the send and browser-form buttons with a primary Open issue #N button and remembers the sent issue across panel reopens until the draft changes. The backend also deduplicates overlapping and repeated submissions of the same report in memory using a SHA-256 digest without storing report contents.
+  - Glorious SinoWealth mice on Windows (Model O/O-, Model D, Model O Eternal) (#348, #396)
+    Details
+    PeriHub now inspects the 0xFF00 HID collections of the same USB interface and Windows device container, using each collection's report descriptor to route commands (report 5) and configuration reads/writes (report 4 or 6) to their own handles when Windows splits them. This fixes both the firmware-read failure when the configuration collection comes first (Model O/O-) and the configuration-read failure when the command collection comes first (Model O Eternal).
+  📥 Which file to download
+  ────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────
+  System                                          │File
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Windows 10/11                                   │PeriHub_0.17.0_x64-setup.exe (recommended) or
+                                                  │PeriHub_0.17.0_x64_en-US.msi
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Debian/Ubuntu                                   │PeriHub_0.17.0_amd64.deb
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Fedora/openSUSE                                 │PeriHub-0.17.0-1.x86_64.rpm
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution with Flatpak            │PeriHub_0.17.0_x86_64.flatpak
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution (including Arch/CachyOS)│PeriHub_0.17.0_amd64.AppImage
+  ────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────
+  SHA256SUMS.txt has the checksum of every file. The Windows installer is not code-signed yet: if SmartScreen blocks it, click More info → Run anyway. Quit the maker's app (G HUB, GG, iCUE, Synapse…) before using PeriHub with its devices: two programs talking to the same device get in each other's way.
+  🔄 Updating
+  - Windows: PeriHub offers the update in the tray menu and in Settings → Updates.
+  - Linux: install the new file as before. The udev rules have changed: the .deb and .rpm install them; with the AppImage or the Flatpak, install them again as the README says.
+  🧪 Help test your device
+  On a device's page, Open test form fills in a test report. Sending one only reads the device, and one report moves the device up for everyone who has it.
+  Full changelog: CHANGELOG.md · all changes since 0.16.0
+ReleaseNotesUrl: https://github.com/hex-dump/perihub/releases/tag/v0.17.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

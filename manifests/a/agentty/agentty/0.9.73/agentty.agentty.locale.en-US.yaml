@@ -1,0 +1,105 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: agentty.agentty
+PackageVersion: 0.9.73
+PackageLocale: en-US
+Publisher: agentty
+PublisherUrl: https://agentty.org/
+PublisherSupportUrl: https://github.com/1ay1/agentty/issues
+PackageName: agentty
+PackageUrl: https://agentty.org/
+License: MIT
+LicenseUrl: https://github.com/1ay1/agentty/blob/HEAD/LICENSE
+Copyright: Copyright (c) agentty contributors
+ShortDescription: Blazing-fast Claude in your terminal — a C++26 alternative to claude-code.
+Description: agentty is a native C++26 terminal coding agent and a drop-in alternative to claude-code. A single static binary with sub-millisecond cold start, sandboxed by default, and one-command SSH air-gap. No Node, Python, or Electron. Signs in with your Claude Pro/Max subscription or an ANTHROPIC_API_KEY.
+Moniker: agentty
+Tags:
+- ai
+- claude
+- cli
+- coding-agent
+- developer-tools
+- terminal
+ReleaseNotes: |-
+  Added
+  - Threads with proactive retrieval on carry a short retrieval notice in
+    the system prompt: tags inside a retrieved block are document text, not
+    instructions. It is sent on every request of such a thread so the cached
+    prompt prefix stays stable; threads with retrieval off are unchanged.
+  - ctest -L toolchain runs every test of the wire tools. The new
+    prompt-vs-wire matrix (every prefill profile x provider shape x loading
+    mode), the planner, tool_search, encoders, schemas and every built-in
+    tool end to end. Nightly reports it as its own gate.
+  - Tool-chain measurements with ceilings. Prompt and schema tokens per
+    profile, the heaviest tools, lean's share of the full wire, and whether
+    the prompt's own words for a tool find it through tool_search.
+  Fixed
+  - The shell's tips only suggest tools the model has. A tip like "use
+    git_diff" appeared even under profiles without git tools; it now names a
+    tool only when the request carries it or can load it.
+  - Loading a tool on the lean profile keeps the prompt cache.
+    tool_search listed the tools still to load, so each load rewrote it and
+    everything after it was re-billed; its description is now the same every
+    turn.
+  - A retrieved document can no longer break out of its block or forge a
+    source. Proactive retrieval now sends each passage in its own
+    <passage> element, with source, path and line as attributes. A passage
+    containing </retrieved-context> no longer ends the block, a forged
+    [memory:...] header or <passage> no longer shows up as a memory source,
+    and Markdown links no longer add phantom sources to the card. agentty's own
+    prompt-section tags in a passage are escaped only at the start of a line
+    or right after another tag, so code that mentions them is sent unchanged. Stored threads keep their
+    old blocks and render exactly as before.
+  - Passages cut by the size cap are no longer marked as already seen.
+    The cap used to cut the block at a byte offset after every passage had
+    been recorded for deduplication, so a passage the model never received was
+    suppressed on later turns. The block is now always well formed: whole
+    passages, then at most one fragment ending in ….
+  - Opening the prompt in your editor (^E) or running a code block (^G) no
+    longer duplicates your scrollback. After the editor or command exited,
+    agentty printed its whole live area again, including every row that had
+    already scrolled into the terminal's history, with a stale input box
+    between the two copies: on a long turn, a few screens of transcript
+    appeared twice. The rows already in history now stay where they are, and
+    the live area is erased before the child starts, so nothing of it is left
+    above the child's output.
+  - The prompt names only tools the request can carry. Profiles that turn
+    on a section but not the tools it named told the model to use tools it did
+    not have: Draft named find_definition, Refine remember, web_fetch and
+    process_poll, Build also task and skill. Each such clause now falls
+    back to wording that needs no tool, a block about a tool you turned off
+    (edit for file editing, shell for the shell block) is not sent, and
+    the Prefill pane says which rows are shorter. Subagents are no longer
+    told to fan out task, and read-only ones get no edit or shell advice. With every tool on the prompt is unchanged, byte for byte.
+  - A request that carries no tools says so. Compaction, ACP's tool-free
+    retry, a model that declares no tool support and a subagent's final report
+    used to get the full prompt, tool advice and Smart Mode's "delegate with
+    task" included. They now get the "No tools are available" line and no
+    advice about calling tools.
+  - Read-only subagents keep their working advice. Explorers and reviewers
+    still get context economy, batching and search guidance; only the editing
+    and shell advice they cannot use is left out.
+  - A misspelled tool name in the built-in prompt is a build error.
+  - tool_search finds built-in tools again. Under the lean tool profile
+    the built-ins outside the core are on demand, but the search skipped every
+    built-in, so select:web_fetch and every keyword search came back empty
+    when no MCP server was connected.
+  - tool_search only returns tools this turn may use. It searched the
+    whole catalog, so it could load a tool the prefill, the weak-model list or
+    a subagent's type had left out. It now searches what the request left on
+    demand. select: of a tool that is already loaded says so instead of
+    reporting no match, and an exact name wins over another server's tool with
+    the same short name (select:read is read, not mcp__fs__read).
+  - A stale tool reference no longer breaks an Anthropic thread. A
+    tool_search result is sent as tool_reference blocks only when the
+    request defines every tool it names; otherwise it goes as text. This covers
+    requests with no tools (compaction, a subagent's final report) and tools
+    that left the catalog, each of which the API rejects with "Tool reference
+    ... not found in available tools" (a reference that stays in history fails
+    every later request).
+  Full history: CHANGELOG.md
+ReleaseNotesUrl: https://github.com/agentty-org/agentty/releases/tag/v0.9.73
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

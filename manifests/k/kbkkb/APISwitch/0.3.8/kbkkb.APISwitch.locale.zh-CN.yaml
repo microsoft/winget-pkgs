@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kbkkb.APISwitch
+PackageVersion: 0.3.8
+PackageLocale: zh-CN
+ShortDescription: 面向 AI 编程助手的第三方服务商切换与本地路由网关工具。
+Description: |-
+  APISwitch 是一款轻量级桌面管理与本地协议路由网关工具，面向第三方 API 服务商与 Google Antigravity 官方订阅。支持管理 Google Antigravity、Claude Code、Claude Desktop、Codex、OpenCode、Pi 的服务商配置，一键切换 Google 账号并保存凭据快照，跟踪配额用量，并通过本地网关实现 OpenAI/Anthropic 协议桥接与热切换。
+
+  ✨ 核心特性
+  1. 多工具统一管理与零侵入切换
+  - Antigravity 账号快捷切换：凭证快照存档，一键切换 Google 账号；切换前自动捕获并同步当前账号最新凭证（防 Refresh Token 轮换失效）；支持切换后自动关闭并平滑重启 IDE。
+  - 跨端供应商智能互通：支持在 Claude CLI、Claude Desktop、Codex、OpenCode、Pi 之间一键互相复制供应商配置，智能完成字段自动映射（Auth Token ↔ Bearer Token / API Key），一次录入，全端复用。
+  - 模型配置池化管理：针对 OpenCode 与 Pi 提供模型配置池机制，清晰标记「已加入配置 / 未加入配置」状态，支持按需激活与批量维护。
+  - 历史数据一键迁移：内置 cc-switch 数据库迁移向导，直接读取 ~/.cc-switch/cc-switch.db，支持勾选式导入已有供应商，自动去重与覆盖更新。
+  2. 内置本地协议路由网关（Local Protocol Router）
+  - 高性能本地代理：内置轻量级 HTTP 网关服务（默认监听 127.0.0.1:15725，支持在设置中自定义监听主机地址与端口，支持局域网多设备共享）。
+  - 多协议无缝转译：
+    - Codex 协议桥接：将第三方 Chat Completions / Anthropic 端点智能转译为 Codex 原生 Responses 协议；
+    - Claude CLI 协议桥接：自动处理鉴权 Header 与请求结构映射；
+    - Claude Desktop 模型映射：拦截并重写 claude-sonnet / opus / haiku 等请求至目标第三方大模型。
+  - 长文本防护与上下文优化：自动剥离非必要超长 system prompts，提供巨量上下文截断防护，防止第三方端点报 400 错误或费用异常溢出。
+  - 零重启热切生效：客户端只需一次配置指向本地网关，切换供应商时网关即时热重载，无需反复重启客户端。
+  3. 数据备份与多设备漫游
+  - 一键全量导出：将所有工具的供应商配置与 Antigravity 账号数据一键打包导出为标准 JSON 备份文件。
+  - 灵活导入恢复：支持「合并追加」（推荐：保留已有配置，追加新供应商或更新同名项）与「完全覆盖」双模式导入，方便在多台开发机之间无缝漫游。
+  - 便捷本地管理：设置中支持一键打开本地物理存储目录，数据完全透明自主可控。
+
+  🔬 工作原理
+  - Google Antigravity：登录态存储在 VS Code 架构的 globalStorage SQLite 数据库（ItemTable）中，核心字段为 antigravityUnifiedStateSync.oauthToken 和 userStatus（base64 编码的 Protobuf）。APISwitch 内置轻量 Protobuf 解码器，安全解析邮箱、订阅计划与配额信息；切换时执行安全事务写入，并自动维护 .backup 文件。
+  - Claude Code CLI：精准修改 ~/.claude/settings.json 中 env 的 ANTHROPIC_* 相关环境变量，对于 hooks、permissions 等其他系统及业务配置严格原样保留。
+  - Claude Desktop：针对桌面客户端的 Cowork 推理网关参数（inferenceProvider、inferenceGatewayBaseUrl、inferenceGatewayApiKey 等）进行配置写入与维护；切换回「官方」档位时干净移除网关参数，无缝恢复官方原生登录。
+  - OpenAI Codex：配置 ~/.codex/config.toml 中的 model_provider 与 [model_providers.<id>] 节点，同时联动 auth.json 鉴权信息。支持直接连接第三方端点或经由本地网关进行协议适配。
+  - OpenCode & Pi：严格遵循各自官方规范读写 opencode.json 以及 models.json / auth.json，确保配置变更立即可被命令行或运行环境加载。
+  - 安全原子写入：所有涉及物理文件的写操作均执行「写入临时文件 → 校验完整性 → 原子替换」流程，并在写前自动生成 .bak 备份文件，杜绝因进程意外中断导致配置损坏。
+Tags:
+- api
+- 人工智能
+- 代理
+- 网关
+ReleaseNotes: |-
+  【重磅修复 · 配额监控防假满额回跳与双接口交叉校验】
+  - Proto3 0.0 耗尽解析修复与 null 诚实展示：修复官方接口在额度用尽时按 Proto3 默认规则省略 remainingFraction 后被误判为 100% 的缺陷；移除 Profile 中 Pro 账号在缺失 5H 字段时默认显示绿色 100% 的界面假象，并禁止向历史库写入空快照。
+  - Summary 与 Models 双接口交叉校验：新增 ApplyAntiGlitchAndRolloutGuard 与跨接口对齐逻辑——当未到预定重置时间而 retrieveUserQuotaSummary 偶发跳满（或丢失 5H 桶）时，若同次 fetchAvailableModels 仍报告余量低于 90%，自动拒绝假满额脏读并完整保留未到期的 Pro 5H 额度。
+  - 官方集体重置发版震荡抑制：一旦确认某池进入新重置纪元（如官方提前集体重置），在随后 30 分钟发版同步窗内（严格锚定不可变周期起点，避免滑动锁死），若后续刷新命中滞后旧节点导致 resetTime 向过去倒退超过 30 分钟，自动抑制旧值回滚；同一新周期内的正常消耗扣减与合法独立 5H 重置均畅通放行。
+  【重磅修复 · 多账号归属防串号与历史自愈（acctAttrVer=4）】
+  - 凭据管理器权威实时源与 CLI 换绑锁：ReadCurrentAntigravityEmailFast 优先直读 Windows 凭据管理器 gemini:antigravity（<0.1ms 零网络阻塞），移除容易跨工具串号的 Gemini CLI 回退并过滤非 IDE brain 临时会话；AgCliService 后台激活其他账号前启用 ag_cli_swap_guard.json 保护锁，彻底隔离后台临时凭据换绑期间的对话归属。
+  - 切号即时冲刷与配额矛盾自愈：切号前立即执行 ScanAntigravityQuick() 落盘旧账号收尾步骤；新增基于 quota_snapshots 唯一扣减配额与零扣减矛盾的跨账号历史自愈规则，自动校正过往误归属记录；ProfileStore 写入全面升级为进程内互斥锁 + .tmp 原子替换防并发覆盖。
+  【修复与升级 · 周限耗尽硬封顶 5H & 100% 纯单账号实测反推】
+  - 周限归零硬封顶 5H：当 Gemini 或 Claude & GPT 7 天周基础限额耗尽（0%）时，自动将受其封顶的 5H 动态限额锁定为 0%、周限已尽 与 ≈ $0.00（主卡片、悬浮窗、托盘及透视窗全同步），彻底消除周限耗尽后因 5H 到期而被误认为满额的假象，并屏蔽假 5H 回满历史事件。
+  - 100% 纯单账号实测反推：移除跨账号池化与预设先验混合，严格按单一账号在本机的真实 Token 账单 ÷ 对应真实掉量百分比独立反推 100% 上限；自动剔除其他设备或环境产生的无本地日志空跌步长，未消费过的池子如实标注「待消费实测」。
+  【新增 · 跨设备账号 JSON 导出与双向兼容导入】
+  - 一键全量导出与单卡右键导出：Antigravity 工具栏新增 导出 JSON（单卡右键支持单独导出），生成通用 JSON 数组——同时支持另一台设备 APISwitch 100% 无损还原（含付费标识、结算锚点日与完整授权载荷），并兼容其他设备的 Antigravity Tools 导入。
+  - 多源自适应「导入账号」：支持选择任意兼容 .json 备份文件批量/单号导入（兼容 APISwitch 导出、Antigravity Tools 数组/accounts.json/<id>.json 与原生单号存档），并保留本机 Antigravity Tools 一键直导入口。
+  【体验加固 · 桌面悬浮窗状态记忆、亚 2 秒联动与 Win32 防消失自愈】
+  - 重启与退出精确记忆开关状态：区分用户手动隐藏与主程序退出/关机销毁，彻底解决应用重开后桌面悬浮窗被误重置关闭的问题。
+  - 全源监听与亚 2 秒实时联动：新增 .pb 与 Hook 日志实时监听（1.5s 防抖），检测到当前对话产生新消耗即刻触发 18s 最小节流单号配额拉取并率先刷新悬浮窗，同时自动检测到期归零重置回满。
+  - Win32 防最小化与 5 秒无感自愈守护：拦截 Win+M / SC_MINIMIZE 防止无任务栏窗口被隐藏；针对 Win+D 显示桌面、全屏切出、锁屏及多屏/DPI 热插拔导致的 WS_EX_TOPMOST 置顶丢失与坐标越界，每 5 秒通过 SWP_NOACTIVATE 无焦点抢占自动恢复置顶与屏幕内坐标。
+ReleaseNotesUrl: https://github.com/kbkkb/APISwitch/releases/tag/v0.3.8
+ManifestType: locale
+ManifestVersion: 1.28.0
