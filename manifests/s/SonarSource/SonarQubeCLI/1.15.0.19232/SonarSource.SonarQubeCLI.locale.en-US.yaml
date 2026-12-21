@@ -1,0 +1,76 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SonarSource.SonarQubeCLI
+PackageVersion: 1.15.0.19232
+PackageLocale: en-US
+Publisher: SonarSource
+PublisherUrl: https://www.sonarsource.com/
+PublisherSupportUrl: https://github.com/SonarSource/sonarqube-cli/issues
+PrivacyUrl: https://www.sonarsource.com/company/privacy/
+Author: SonarSource Sàrl
+PackageName: SonarQube CLI
+PackageUrl: https://www.sonarsource.com/sonarqube/cli
+License: LGPL-3.0
+LicenseUrl: https://github.com/SonarSource/sonarqube-cli/blob/HEAD/LICENSE
+Copyright: Copyright (C) SonarSource Sàrl
+ShortDescription: Command-line companion for SonarQube Server and Cloud with secret scanning and AI coding-agent integrations
+Description: |-
+  SonarQube CLI (sonar) integrates SonarQube Server and SonarQube Cloud into local terminal, Git hook, CI/CD, and AI coding-agent workflows.
+
+  Key features:
+  - Local secret detection to catch hardcoded credentials before code or prompts leave your machine
+  - Fast analysis of local changes and scriptable JSON issue/project queries
+  - Built-in integrations and hooks for Claude Code, GitHub Copilot CLI, Codex, Grok Build, Antigravity, OpenCode, Devin, and Pi
+Tags:
+- agent
+- ai
+- code-quality
+- secret-scanning
+- security
+- sonar
+- sonarqube
+- static-analysis
+ReleaseNotes: |-
+  SonarQube CLI v1.15.0
+  This release makes sonar init stable with folder arguments, analyzes Claude Code turns that commit before the Stop hook runs, and honors relocated agent configuration directories in sonar integrate.
+  Features
+  - Project setup: sonar init is now stable. Run it in a repository to set up a SonarQube project for it, or pass folders to set up one project per folder in a monorepo: sonar init [folder...].
+    - sonar init --bind links your repository to its existing SonarQube project. If the repository has none, it creates one and binds it.
+    - Repositories already bound to one or several projects on SonarQube are detected even without local configuration.
+    - Monorepos on SonarQube Server: you can bind several new folders to one repository. This requires Enterprise Edition.
+    - Every completed run ends with a summary of what changed, a dashboard link and next steps.
+  - Claude Code hooks: The Stop hook now analyzes everything changed during the turn, even when Claude committed before the hook ran.
+    - sonar integrate claude warns when managed settings stop the Sonar hooks from running, and sonar system status shows which hooks are blocked.
+    - In JSON output, healthy is now false when hooks are blocked.
+  - Agent setup: sonar integrate now honors relocated agent configuration directories set through environment variables.
+    - sonar integrate <agent> warns when the agent is not detected, then installs anyway.
+  Bug Fixes
+  - Agent integration: sonar integrate no longer fails on some existing agent settings files.
+    - sonar integrate, sonar system reset and the refresh after an update no longer crash with a TypeError on a hook without a shell command.
+    - sonar integrate now stops with an error naming the event when an event in your settings is not a list, instead of overwriting it.
+    - Agent JSON files such as opencode.json with trailing commas no longer fail with "contains invalid JSON". Files with comments are still refused and left untouched.
+    - Pi prompts with a very large secret are no longer blocked with "could not verify this message for secrets". Run sonar integrate pi again to get the fix.
+  - Analysis reports: sonar analyze --format json now reports failures as valid JSON.
+    - A secrets scanner that is killed or times out is reported in secrets.error, instead of "secrets found" with no findings or a raw error.
+    - sonar analyze agentic --format json prints an empty JSON report when there are no files to analyze.
+  - Secrets scanning: Secrets scanning no longer reports SHA hashes as New Relic secrets.
+    - The sonar allowlist secrets add and clear prompts now allow 30 minutes instead of 60 seconds, and a timeout no longer blames the sonar-secrets binary.
+  - Remediation: sonar remediate now explains when the agent could not process any selected issue, and shows the real error for unknown failures instead of "not enabled for your organization".
+  - Container image scanning: --fail-on now takes the status of findings into account.
+  - Hosted MCP: sonar run mcp --transport http now exits when its stdout breaks instead of spinning at 100% CPU.
+  - Context: sonar context --help now lists organization-gated commands such as compass.
+  - Binary downloads: A failed download of a Sonar binary such as sonar-secrets now suggests checking network access and proxy settings.
+  Removed
+  - sonar init: Replace --path, --root and --monorepo with folder arguments, for example sonar init services/api services/web.
+  - sonar link: Replace --path and --monorepo with folder arguments.
+  - sonar integrate: Replace sonar integrate cursor with sonar integrate grok-build, the new name of the Cursor integration.
+  Full changelog
+ReleaseNotesUrl: https://github.com/SonarSource/sonarqube-cli/releases/tag/1.15.0.19232
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.sonarsource.com/sonarqube-cli
+- DocumentLabel: Command Reference
+  DocumentUrl: https://www.sonarsource.com/sonarqube/cli/commands.html
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
