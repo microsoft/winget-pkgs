@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.14
+PackageVersion: 0.34.17
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -43,16 +43,21 @@ Tags:
 - tree-sitter
 - worktree
 ReleaseNotes: |-
+  Security
+  - Bounded Backend Stream, Subprocess Stderr, LSP Header & Workspace Reads (hadron-gluon, hadron-forge, hadron-chamber):
+    - Bounded statusline::run_shim stdin reads (read_bounded_stdin, 256 KiB cap via .take(...)), preserving exit-0 / "hadron" fallback behavior on oversized or invalid UTF-8 input.
+    - Closed the post-stat TOCTOU growth window in scout.rs (read_bounded_scout_file, .take(MAX_SCOUT_FILE_BYTES + 1)).
+    - Replaced unbounded CLI subprocess stderr buffering in adapter/runner.rs with read_bounded_stderr_tail (256 KiB rolling tail buffer draining the full pipe so children never block on full pipes while preserving recent quota/error diagnostics).
+    - Hardened hadron-forge/src/lsp.rs::read_lsp_frame with per-line header capping (MAX_LSP_HEADER_LINE_BYTES = 16 KiB), header count capping (MAX_LSP_HEADERS = 64), and explicit rejection of missing Content-Length or mid-header EOF.
+    - Bounded hadron-chamber/src/sys.rs::read_workspace_file (MAX_WORKSPACE_FILE_BYTES = 8 MiB via File::open + .take(...)) while preserving workspace path jailing.
   Changed
-  - Hadron Collider Ring H-Triad App Icon & Unified Cross-Platform Icon Packaging (hadron-chamber, assets, packaging):
-    - Replaced the legacy Bohr-atom app icon with the new machined Collider Ring H + glowing translucent 3-quark glass triad across assets/hadron_app_icon.png (1024×1024 RGBA), multi-frame SSOT crates/hadron-chamber/assets/hadron.ico (16/24/32/48/64/128/256px), vector assets/hadron.svg, and macOS assets/hadron.icns, removing the duplicate root assets/hadron.ico and stale fallback in crates/hadron-chamber/build.rs.
-    - Embedded hadron-mark.svg (HADRON_MARK_ICON) into ChamberAssets for the Project Selector and About modal (keeping the top-left 3 line app menu untouched) and added the app icon header to README.md.
-    - Fixed assets/hadron.desktop (Exec=hadron, StartupWMClass=hadron, Icon=hadron), set WindowOptions.app_id: Some("hadron".into()) in crates/hadron-chamber/src/app/mod.rs, updated install.sh (+ tests/test_install_script.sh) to install Linux XDG icons and .desktop entries, and updated .github/workflows/release.yml to ship platform-native icons (.ico on Windows, .svg/.png/.desktop on Linux, .icns on macOS).
+  - Automated Unbounded Stream Read Guard in Merge Gate (hadron-gatekeeper):
+    - Added UnboundedStreamReadTracker (Unbounded Stream Read Guard) to InvariantLinter blocking newly added unbounded .read_to_end( and stdin().read_to_string( calls in production Rust while permitting single-line, multi-line, context-line, and variable-bound .take(limit) chains and rejecting zero-argument Option::take() bypasses (has_bounded_take).
   Fixed
-  - Restored Chat, Artifact & Log Text Drag-Selection & Copy-Paste (hadron-chamber):
-    - Memoized widgets::github_syntax_theme() in a bounded (cap 8) poison-tolerant cache keyed by (is_dark, 18 packed RGBA tokens) so markdown_style() returns the identical Arc<HighlightTheme> on every render frame; previously, per-frame JSON parsing produced a fresh Arc that missed gpui-component 1.0's Arc::ptr_eq shared_code_block_highlighter cache and triggered gpui-base 1.0 reflow clearing selected_text() on every draw.
-    - Added regression tests covering Arc::ptr_eq reuse across theme polarity switches and full chat-stack drag-selection, re-render retention, post-titlebar-click selection, and right-click Copy Selected Text while preserving StuckSelectionGuard and Windows WindowControlArea hit-testing.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.14
+  - Bounded field/poll Pagination & Streaming Event Counting (hadron-gluon):
+    - Bounded rpc_server/dispatcher.rs::poll_field_page_bounded at MAX_FIELD_POLL_READ_BYTES (8 MiB), advancing next_offset strictly past complete events and returning InvalidData on oversized single lines instead of looping with zero progress.
+    - Replaced field/poll's double whole-file read_events().unwrap_or(0) with a streaming BufReader line counter (count_field_events) that propagates I/O errors as JSON-RPC -32000.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.17
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
