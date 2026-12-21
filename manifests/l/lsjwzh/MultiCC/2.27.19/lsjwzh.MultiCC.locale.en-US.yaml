@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: lsjwzh.MultiCC
-PackageVersion: 2.27.18
+PackageVersion: 2.27.19
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,14 +42,16 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.18 - Antigravity missing-conversation recovery (2026-12-17)
-  - Recover when an Antigravity native conversation is gone: if an agy turn resumes a conversation (--conversation <id>) that no longer exists on the active account or remote host (for example after switching or deleting an AGY account, or pruning remote brain state), the gateway clears the stale conversation id, builds a bounded checkpoint from the MultiCC chat history (the active turn is excluded), and retries the same message once as a fresh native conversation. A system warning says that the context was rebuilt and the message was retried.
-  - If the turn can no longer be replayed safely inside the same turn, the dead conversation id is still cleared, so the next user message starts cleanly instead of failing with conversation not found forever.
-  - Do not count a missing native conversation against route health: it is a stale session reference, not a provider or account fault.
-  - Clear stale native session ids when an AGY or CodeBuddy account changes: changing the account of a session, or deleting an account that sessions still reference, now clears that CLI lane's stored native session ids even when the lane is not the active one, and also clears the prompt ledger together with the session ids when it is the active CLI, so a session never resumes a conversation that belongs to a different account.
-  - Keep failed-turn error text readable: stderr that only echoes the error line already reported on stdout (such as error: conversation "<id>" not found) is no longer appended a second time.
-  - Add a regression test for the missing-conversation recovery.
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.18
+  v2.27.19 - CDP dialog approval via MultiCC Agent and immediate queue insertion during unattended runs (2026-12-21)
+  - Approve Chrome's remote-debugging dialog through MultiCC Agent: while multicc-cdpd waits for a CDP handshake on macOS, it now asks the resident MultiCC Agent (new approve-cdp-dialog op over agent.sock) to find and press "Allow" in the target browser's "Allow remote debugging?" dialog (default Google Chrome), instead of running osascript / System Events itself. Accessibility permission stays on the single signed MultiCC Agent.app, so macOS no longer attributes an extra permission prompt to multicc-gateway. The gateway now passes MULTICC_AGENT_SOCK and MULTICC_AGENT_DIR through to the daemon, and the MultiCC Agent build moves to 12.
+  - If the Agent is not running, lacks Accessibility permission, or is an older build without the new op, auto-approve logs the specific reason and falls back to the existing manual Allow / timeout backoff path.
+  - "Insert now" takes over an unattended session immediately: an inserted queue entry (insert_queued) is now the priority entry, so it is claimed right away even during an unattended fault-backoff window (retryAt) or while a question is open. Inserting also pauses active unattended supervision (pausedBy: "input") and clears the armed retry.
+  - Cancelling an inserted entry clears its priority and supersession marks, so inserting another queued message is no longer refused with active_supersession_in_progress; a supersession now only blocks while the superseded entry is still pending or leased.
+  - Settle a turn interrupted by queue insertion, force-insert, or a new user message as a deliberate user cancel (user_cancelled, idle) instead of a fault, and end a cancelled turn cleanly when it reaches a mid-turn route switch or retry instead of re-arming it.
+  - Recognize unattended recovery deliveries by the unattended-recovery: client message id on the payload (receipts carry sr_<hash> ids), and match fault-recovery messages with or without the mute prefix, so recovery work is admitted and prioritized correctly.
+  - Let the standalone scheduler claim legacy task-shell queue entries that predate the nativeShellWork flag, and skip re-publishing the chat queue snapshot on session wake when it has not changed.
+  - Add regression tests for queue insertion during fault backoff, supersession cleanup, legacy task-shell claiming, recovery receipt detection, and the new cancel sources.
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.19
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
