@@ -1,0 +1,89 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.24
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Added
+  - Both semantic rankings in one call. ctx_search action=semantic mode="both" answers one JSON object with the BM25 ranking (fresh admitted
+    view, as mode="bm25") and the dense ranking (built vector index, as
+    mode="dense"), each hit with its raw score:
+    {"mode","query","top_k","bm25":{"indexed_chunks","results":[…]},"dense":{"indexed_chunks","embeddings_coverage","results":[…]}},
+    a hit being {"rank","score","file","symbol","kind","start_line","end_line","snippet"}.
+    A dense stage that cannot run (no index, no model) answers
+    "dense":{"error":…} and keeps the BM25 ranking. Clients that fuse the two
+    rankings themselves need one call instead of two. Like every mode other
+    than bm25, it is withheld under a content policy.
+  Performance
+  - Repeated mode="bm25" searches reuse the admitted view. Every call
+    still lists, jails, reads and admits each source; the view built from the
+    admitted texts is then reused when their digest equals one of the last four
+    views (at most 8 MiB of admitted text each), instead of chunking and
+    tokenizing the corpus again. An edit, a source the policy now refuses or a
+    narrower scope changes the digest. The persisted index is no longer loaded
+    for the external-item merge when it has no provider origins on record.
+    On a 521-page Markdown collection the per-query time of the warm call fell
+    from about 155 ms to about 95 ms (debug build).
+  - Query vectors are cached. Dense and hybrid search embed a query once
+    per model and exact query text (after glossary expansion); the last 256
+    vectors are kept in process, so a repeated query skips the model run.
+  Fixed
+  - The agent redirect in ~/.zshenv / ~/.bashenv keeps positional
+    arguments and the started shell (#2344, reported by @chad-loder). With an
+    agent variable set, zsh -c 'rm -rf -- "$1"/build' sh "$dir" was re-run as
+    lean-ctx -c with the command string only, so $1 was empty and the command
+    became rm -rf -- /build; the string also ran in the shell lean-ctx chose
+    ($SHELL, else zsh), so bash -c could run under zsh. The redirect now
+    fires only when it reproduces the invocation: no positional arguments and
+    $0 the shell's own name. It re-runs the command in the shell that was
+    started (LEAN_CTX_SHELL, with the same $0). bash binds its arguments
+    only after BASH_ENV, so the bash block decides at the first top-level
+    command and stands down when anything ran before it. lean-ctx setup and
+    lean-ctx update replace an installed block.
+  - nomic embeddings bind their ONNX inputs by name (#2343, reported by
+    @schubydoo). The embedding engine bound transformer inputs by position
+    (ids, mask, token types), but the nomic-embed-text-v1.5 export declares
+    input_ids, token_type_ids, attention_mask, so the attention mask went into
+    token_type_ids and dense search returned near-random results. Inputs are
+    now bound by name (case-insensitive, common variants), with the old
+    positional order only for unrecognised names; a declared token_type_ids
+    input always gets zeros. Dense indexes built with a model whose binding
+    changed (nomic, and custom hf: models with that input order) are rebuilt
+    once on next use; MiniLM indexes are kept.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.23...v3.12.24
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.24
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
