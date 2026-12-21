@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: Miller.Miller
+PackageVersion: 6.25.0
+PackageLocale: en-US
+Publisher: John Kerl
+PublisherUrl: https://github.com/johnkerl
+PublisherSupportUrl: https://github.com/johnkerl/miller/issues
+Author: John Kerl
+PackageName: Miller
+PackageUrl: https://github.com/johnkerl/miller
+License: BSD-2-Clause
+LicenseUrl: https://github.com/johnkerl/miller/blob/HEAD/LICENSE.txt
+CopyrightUrl: https://github.com/johnkerl/miller/blob/HEAD/LICENSE.txt
+ShortDescription: Miller is like awk, sed, cut, join, and sort for name-indexed data such as CSV, TSV, and tabular JSON
+Description: |-
+  Miller is like awk, sed, cut, join, and sort for name-indexed data such as CSV, TSV, and tabular JSON. You get to work with your data using named fields, without needing to count positional column indices.
+
+  This is something the Unix toolkit always could have done, and arguably always should have done. It operates on key-value-pair data while the familiar Unix tools operate on integer-indexed fields: if the natural data structure for the latter is the array, then Miller’s natural data structure is the insertion-ordered hash map. This encompasses a variety of data formats, including but not limited to the familiar CSV, TSV, and JSON. (Miller can handle positionally-indexed data as a special case.)
+
+  ## Features
+
+  - Miller is multi-purpose: it’s useful for data cleaning, data reduction, statistical reporting, devops, system administration, log-file processing, format conversion, and database-query post-processing.
+  - You can use Miller to snarf and munge log-file data, including selecting out relevant substreams, then produce CSV format and load that into all-in-memory/data-frame utilities for further statistical and/or graphical processing.
+  - Miller complements data-analysis tools such as R, pandas, etc.: you can use Miller to clean and prepare your data. While you can do basic statistics entirely in Miller, its streaming-data feature and single-pass algorithms enable you to reduce very large data sets.
+  - Miller complements SQL databases: you can slice, dice, and reformat data on the client side on its way into or out of a database. (Examples here and here). You can also reap some of the benefits of databases for quick, setup-free one-off tasks when you just need to query some data in disk files in a hurry.
+  - Miller also goes beyond the classic Unix tools by stepping fully into our modern, no-SQL world: its essential record-heterogeneity property allows Miller to operate on data where records with different schema (field names) are interleaved.
+  - Miller is streaming: most operations need only a single record in memory at a time, rather than ingesting all input before producing any output. For those operations which require deeper retention (sort, tac, stats1), Miller retains only as much data as needed. This means that whenever functionally possible, you can operate on files which are larger than your system’s available RAM, and you can use Miller in tail -f contexts.
+  - Miller is pipe-friendly and interoperates with the Unix toolkit
+  - Miller’s I/O formats include tabular pretty-printing, positionally indexed (Unix-toolkit style), CSV, JSON, and others
+  - Miller does conversion between formats
+  - Miller’s processing is format-aware: e.g. CSV sort and tac keep header lines first
+  - Miller has high-throughput performance on par with the Unix toolkit
+  - Not unlike jq (for JSON), Miller is written in portable, modern C, with zero runtime dependencies. You can download or compile a single binary, scp it to a faraway machine, and expect it to work.
+Moniker: miller
+Tags:
+- csv
+- csv-format
+- data-cleaning
+- data-processing
+- data-reduction
+- data-regression
+- devops
+- devops-tools
+- json
+- json-data
+- statistical-analysis
+- statistics
+- streaming-algorithms
+- streaming-data
+- tabular-data
+- tsv
+ReleaseNotes: |-
+  ## What's Changed
+
+  ### New features
+
+  • Add `-n` flag to `check` verb to report multiple input parse errors (https://github.com/johnkerl/miller/issues/284) by @hieuvu0611 in https://github.com/johnkerl/miller/pull/2378
+  • Support `%n` and `%t` in `strptime` by @gavloz-dev in https://github.com/johnkerl/miller/pull/2380
+  • `strptime`：accept fractional seconds in `%S` at the end of the format by @minilan677-netizen in https://github.com/johnkerl/miller/pull/2391
+  • Support numeric weekdays in strptime by @gavloz-dev in https://github.com/johnkerl/miller/pull/2405
+  • Support the `%v` date shorthand in `strptime` by @Boulea7 in https://github.com/johnkerl/miller/pull/2429
+  • Complete comma-separated verb enum values after the first choice by @gavloz-dev in https://github.com/johnkerl/miller/pull/2399
+
+  ### Performance
+
+  • Skip grapheme segmentation for ASCII fields in PPRINT/XTAB alignment (42% faster `--opprint`, 54% faster `--oxtab`) by @felipe1fan in https://github.com/johnkerl/miller/pull/2395
+  • Skip the escape copy for TSV fields that need no escaping (TSV input ~34% faster, TSV output ~25% faster) by @felipe1fan in https://github.com/johnkerl/miller/pull/2400
+  • Split default NIDX input on spaces and tabs without the regex (`--inidx` ~2-3x faster) by @felipe1fan in https://github.com/johnkerl/miller/pull/2426
+
+  ### Bug fixes：crashes and hangs
+
+  • Return error instead of crashing for moment BIFs on non-numeric elements by @kvnloo in https://github.com/johnkerl/miller/pull/2410
+  • Stop `seqgen` loop when floating-point rounding stalls counter progress by @751836594 in https://github.com/johnkerl/miller/pull/2445
+  • Reject negative `-n` in `top` verb to prevent `makeslice` panic by @751836594 in https://github.com/johnkerl/miller/pull/2444
+  • Reject non-positive `-n` and `-m` in `split` verb to prevent divide-by-zero panic by @751836594 in https://github.com/johnkerl/miller/pull/2443
+  • Reject non-positive `-n` in `gap` verb to prevent divide-by-zero panic by @751836594 in https://github.com/johnkerl/miller/pull/2442
+  • Fix nil map panic in `fraction` when first record of a group omits target field by @751836594 in https://github.com/johnkerl/miller/pull/2441
+  • Validate positive width and distinct bounds in `bar` verb by @751836594 in https://github.com/johnkerl/miller/pull/2439
+  • Clamp `histogram` bin index to avoid out-of-bounds panic on floating-point rounding by @751836594 in https://github.com/johnkerl/miller/pull/2438
+  • Handle `output_array_not_map` option in median and percentile without crashing by @751836594 in https://github.com/johnkerl/miller/pull/2437
+  • Prevent infinite loop in leftpad and rightpad with empty pad string by @751836594 in https://github.com/johnkerl/miller/pull/2436
+  • Avoid out-of-bounds panic in interpolated percentiles for p > 100 or NaN by @751836594 in https://github.com/johnkerl/miller/pull/2435
+  • Don't crash on field names that contain commas in `regularize` by @ynaamane in https://github.com/johnkerl/miller/pull/2427
+
+  ### Bug fixes：input and output formats
+
+  • fix(json, dkvp, nidx, xtab, dcf)：strip a leading UTF-8 BOM by @tonycoder-hub in https://github.com/johnkerl/miller/pull/2387
+  • fix(rec, pprint --fixed)：strip a leading UTF-8 BOM by @ynaamane in https://github.com/johnkerl/miller/pull/2407
+  • fix(json)：write infinities and NaN as JSON strings by @Mohith-Kumar28 in https://github.com/johnkerl/miller/pull/2398
+  • NIDX：ignore leading and trailing whitespace with the default separator by @amalsaidov in https://github.com/johnkerl/miller/pull/2416
+  • Read a blank line in one-column TSV as one empty value by @ReguiguiMohamed in https://github.com/johnkerl/miller/pull/2425
+  • Report read errors from line-based input after draining complete records by @Boulea7 in https://github.com/johnkerl/miller/pull/2447
+  • Process final line in `.mlrrc` when file lacks trailing newline by @751836594 in https://github.com/johnkerl/miller/pull/2440
+  • Preserve blank lines and leading newlines in quoted DKVPX fields by @751836594 in https://github.com/johnkerl/miller/pull/2434
+  • Read aligned Markdown separators without counting them as data by @Boulea7 in https://github.com/johnkerl/miller/pull/2428
+  • Escape column separators in Markdown and box headers by @Bembaby in https://github.com/johnkerl/miller/pull/2430
+  • Fix `MultiIRSLineReader` dropping data on partial separator matches by @751836594 in https://github.com/johnkerl/miller/pull/2432
+  • Fix XTAB splitter skipping repeated multi-character IPS by @751836594 in https://github.com/johnkerl/miller/pull/2433
+
+  ### Bug fixes：empty values and JSON null
+
+  • `mlr summary`：skip empty values for min, max, and percentiles by @emirmrkaljevic in https://github.com/johnkerl/miller/pull/2382
+  • merge-fields：count empty values in `null_count` by @Xeltic69 in https://github.com/johnkerl/miller/pull/2386
+  • fix(stats2,surv)：skip empty values instead of dying by @ofri-peretz in https://github.com/johnkerl/miller/pull/2401
+  • stats1：skip JSON null for min, max, and percentiles by @ynaamane in https://github.com/johnkerl/miller/pull/2414
+  • merge-fields：skip JSON null for min, max, and percentiles by @ynaamane in https://github.com/johnkerl/miller/pull/2420
+  • sparkline：skip empty values by @ynaamane in https://github.com/johnkerl/miller/pull/2421
+  • `histogram`, `stats2`, `surv`：skip JSON null like empty values by @ynaamane in https://github.com/johnkerl/miller/pull/2449
+
+  ### Bug fixes：numerics and statistics
+
+  • stats1 and DSL：keep var, stddev, and higher moments precise for large values by @ReguiguiMohamed in https://github.com/johnkerl/miller/pull/2384
+  • stats2：keep corr, cov, r2 and the fits precise for large values by @ReguiguiMohamed in https://github.com/johnkerl/miller/pull/2392
+  • Fix logistic regression stopping after one Newton step by @adityajai119 in https://github.com/johnkerl/miller/pull/2349
+  • Fix `%` returning the modulus instead of 0 for exact multiples of mixed sign by @ReguiguiMohamed in https://github.com/johnkerl/miller/pull/2409
+  • Make `madd`/`msub`/`mmul`/`mexp` exact for full-range `int64` operands and negative moduli by @waw666waw666 in https://github.com/johnkerl/miller/pull/2327
+  • Fix `roundm` int64 edge cases for zero multiple and `math.MinInt64` by @751836594 in https://github.com/johnkerl/miller/pull/2446
+  • Overflow to float for `MinInt64 + MinInt64` and `0 - MinInt64` by @imharjot in https://github.com/johnkerl/miller/pull/2453
+
+  ### Bug fixes：date and time
+
+  • Fix `%8S` in `strftime` printing nine fractional digits by @Xeltic69 in https://github.com/johnkerl/miller/pull/2385
+  • Return an error from `strpntime` and `gmt2nsec` outside the int64 nanosecond range by @MaxUaLLM in https://github.com/johnkerl/miller/pull/2393
+  • Fix escaped percent literals in strptime formats by @zq9hlt0 in https://github.com/johnkerl/miller/pull/2334
+  • Parse whole seconds before numeric offsets with `%S.%f%z` by @Boulea7 in https://github.com/johnkerl/miller/pull/2448
+
+  ### Bug fixes：grouping, sorting, and field names
+
+  • Avoid composite-key collisions in grouped operations and joins by @ANSHUL-REAL in https://github.com/johnkerl/miller/pull/2413
+  • Avoid composite-key collisions in nest, reshape, and group-like by @ynaamane in https://github.com/johnkerl/miller/pull/2422
+  • Keep different field names distinct in `uniq -x` and `count-distinct -x`, when headers vary by @Boulea7 in https://github.com/johnkerl/miller/pull/2451
+  • Keep `stats1` regex groups distinct when headers change by @Boulea7 in https://github.com/johnkerl/miller/pull/2452
+  • Sort keys inside arrays in recursive sort-within-records by @ANSHUL-REAL in https://github.com/johnkerl/miller/pull/2454
+  • Preserve input order when sort keys compare as equal, e.g. 1 vs 1.0 by @Boulea7 in https://github.com/johnkerl/miller/pull/2450
+
+  ### Bug fixes：other
+
+  • `mlr step`：with `shift_lead` or `slwin`, step the record being written, not the newest one by @Xeltic69 in https://github.com/johnkerl/miller/pull/2394
+  • seqgen：emit start once when start == stop and step is 0 by @minilan677-netizen in https://github.com/johnkerl/miller/pull/2419
+  • Avoid higher-order function cache collisions across same-named UDFs by @751836594 in https://github.com/johnkerl/miller/pull/2431
+
+  ### Documentation
+
+  • docs：correct CSV output line terminator default by @laotoutou in https://github.com/johnkerl/miller/pull/2377
+  • docs：note Windows PATH after package-manager install by @whitehathackerpr in https://github.com/johnkerl/miller/pull/2228
+  • docs：clarify which `emit` variants accept expressions by @gavloz-dev in https://github.com/johnkerl/miller/pull/2408
+  • docs：show how to insert an output comment by @NginxL in https://github.com/johnkerl/miller/pull/2376
+  • docs：add link to a live browser demo by @kooler in https://github.com/johnkerl/miller/pull/2271
+  • Link to `https://kilnvm.dev/lab/miller-csv-json-wrangling-lab` in `README.md` by @johnkerl in https://github.com/johnkerl/miller/pull/2406
+
+  ### Build, test, and CI
+
+  • Run `make dev` after merge of PR 2378 (https://github.com/johnkerl/miller/pull/2378) by @johnkerl in https://github.com/johnkerl/miller/pull/2379
+  • test：rename prepipe-quoting fixtures that the module zip cannot contain by @Mohith-Kumar28 in https://github.com/johnkerl/miller/pull/2412
+  • ci：check that the module zip builds and that `go install` works by @johnkerl in https://github.com/johnkerl/miller/pull/2417
+
+  ### Dependencies
+
+  • Bump golang.org/x/sys from 0.50.0 to 0.51.0 by @dependabot[bot] in https://github.com/johnkerl/miller/pull/2389
+  • Bump golang.org/x/text from 0.44.0 to 0.45.0 by @dependabot[bot] in https://github.com/johnkerl/miller/pull/2404
+  • build(deps)：bump golang.org/x/term from 0.48.0 to 0.49.0 by @dependabot[bot] in https://github.com/johnkerl/miller/pull/2402
+  • Bump github.com/lestrrat-go/strftime from 1.2.1 to 1.2.2 by @dependabot[bot] in https://github.com/johnkerl/miller/pull/2388
+  • Bum
+ReleaseNotesUrl: https://github.com/johnkerl/miller/releases/tag/v6.25.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
