@@ -1,0 +1,44 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zsuroy.ctty
+PackageVersion: 1.4.2
+PackageLocale: en-US
+Publisher: zsuroy
+PublisherUrl: https://suroy.cn/
+PublisherSupportUrl: https://github.com/zsuroy/ctty/issues
+PackageName: ctty
+PackageUrl: https://github.com/zsuroy/ctty
+License: MIT
+LicenseUrl: https://github.com/zsuroy/ctty/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 zsuroy
+ShortDescription: Terminal UI that manages SSH, serial, telnet, SFTP, FTP, WebDAV and S3 connections.
+Description: |-
+  ctty is a single-binary terminal connection manager. It reads an existing OpenSSH configuration
+  and adds serial, telnet, SFTP, FTP, WebDAV and S3 clients beside it, so hosts already configured
+  for ssh can be browsed, searched and connected to from one interface.
+
+  Saved sites are stored as separate JSON files and passwords are kept in a local AES-256-GCM
+  credential vault under %APPDATA%\ctty. Each protocol also has a non-interactive subcommand with
+  JSON output for use from scripts. This package installs the Windows console binary, so it runs in
+  Windows Terminal, PowerShell, cmd, or any other terminal rather than in its own window.
+Tags:
+- ftp
+- sftp
+- ssh
+- telnet
+- terminal
+- tui
+- webdav
+ReleaseNotes: |-
+  Fixed
+  - 💾 Backup missed the core config files — the manifest listed settings.json and history.json, names no package ever writes, so the main config.json and the connection history were silently never backed up (and s3.json was missing too). The list now matches the real files: config.json, ctty_history.json, credentials.json, snippets.json and every protocol store, including the serial/telnet prefs and quick-command files.
+  - ⚠️ WebDAV rm deleted directories recursively and silently — rm and rmdir both called the same recursive delete, so a plain ctty webdav rm site /dir wiped the whole tree while the help text promised "delete a remote file". rm now refuses directories with a hint to use rmdir; recursive deletion stays behind rmdir.
+  - 🔑 Renaming an SSH host left the saved password behind — the vault's RenameHost helper existed but was never called, so the credential stayed under the old name (and a stale entry lingered there forever). The edit form now migrates the credential on rename; a re-entered password still wins.
+  - ⏳ S3 control-plane operations could hang the TUI forever — list/delete/mkdir/rename went out with no timeout and an uncancellable context, so a stalled server froze the browser with no way out. They are now bounded to 30 seconds; large transfers keep their own cancellable context. An S3 probe also closes its idle connections again, and a rejected directory-marker PUT no longer reports success.
+  - 🔩 Config files written non-atomically — the main config.json, the connection history, the credential vault, serial/telnet prefs and quick-command files, and snippets were saved with a plain overwrite, so an interrupted process could leave a truncated file behind (a broken vault then wedges credentials until repaired by hand). They now all go through one shared temp-file + rename helper, like the protocol stores already did. The main config also normalizes WebDAV/S3 layout values on save, not just FTP/SFTP.
+  - 🗂️ A damaged connection history no longer kills the session — a torn or hand-edited ctty_history.json used to fail NewHistoryManager outright, printing "could not initialize history manager: invalid character '}' after top-level value" and disabling history for the whole run. Loading is now tolerant: a readable prefix is salvaged and rewritten clean, and an unreadable file is backed up as ctty_history.json.corrupt-<timestamp> before starting fresh. Concurrent record calls are serialized too.
+  - 🚄 Monitor repaint storms on bursty output — the receive pane used to rebuild and re-join its whole buffer once per flushed line (N+1 full repaints per received chunk) and the telnet pane rescanned the entire pending buffer for every byte to skip colour codes, making one long decorated line cost O(n²). Painting now happens once per received chunk, and the telnet width accounting is maintained incrementally, so a busy device no longer spikes the CPU.
+ReleaseNotesUrl: https://github.com/zsuroy/ctty/blob/HEAD/CHANGELOG.md#142---2026-11-30
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

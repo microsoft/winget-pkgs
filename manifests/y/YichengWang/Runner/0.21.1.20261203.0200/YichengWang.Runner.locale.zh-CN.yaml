@@ -1,0 +1,28 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.1.20261203.0200
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.21.1 是 macOS、Windows 和 Linux 上基于 0.21.0 的功能版本：推出支持作用域胶囊与实时主题预览的命令面板、将终端渲染统一到整数设备像素网格以消除缩放缝隙并实现 1:1 Kitty 图像对齐、将侧边栏标签页快捷键胶囊升级为修饰键 + 数字按键样式、在 Windows 上新增内置 Nerd Font 回退，并修复启动恢复/退出阻塞、远程终端唤醒重绘抖动与折叠粘贴草稿误判问题。
+  新功能
+  - 支持作用域胶囊的命令面板。 围绕作用域胶囊（Search、Switch theme、Settings）重构命令面板，并在根级提供 41 项命令（实时同步自定义快捷键、按当前上下文过滤分屏/任务/终端操作、支持 8–32 px 终端字号步进、界面缩放与外观切换）。在 macOS 上，⌘K 和侧边栏按钮直接打开 Search（仅搜索地点），⇧⌘P 直接打开根级命令；在 Windows 和 Linux 上，Ctrl+Shift+P 打开根级命令，侧边栏按钮打开 Search。输入框为空时按 Backspace 或点击胶囊上的 × 可返回根级；Switch theme 带双色色块并支持 12 套深浅主题实时预览（按 Esc、Backspace、点击 × 或关闭窗口均可无损还原）；Settings 可直达全部 16 个设置页；最近命令与最近地点分开持久化（并按远程主机隔离）。 (#559)
+  - 整数设备像素终端网格与网格锁定渲染。 终端单元格、字形、背景、选区、查找高亮、下划线/删除线、程序绘制的制表符/Powerline 图标以及 Kitty Graphics Protocol 图像现统一基于同一整数设备像素网格（DeviceGrid）排布，消除小数显示缩放与应用缩放下的 1 像素缝隙，同时保留 calt 连字并隔离聚焦块状光标下的字形，确保光标停在连字上时显示清晰完整。单元格度量匹配时 Kitty 图像以 1:1 物理设备像素映射，SGR-Pixels（1016）鼠标上报与点击命中复用同一网格；终端行列数改由面板内部宽度计算而不再依赖屏幕原点，固定面板宽度拖动侧边栏或分屏分隔线时不再触发多余的 SIGWINCH 重排风暴。 (#1551, #1549)
+  - 侧边栏标签页快捷键胶囊升级为修饰键 + 数字样式。 在 macOS 上长按 ⌘ 或在 Windows/Linux 上长按 Ctrl，Projects 与 Active 侧边栏视图中第 1–9 个可见行现会显示带边框的内凹按键胶囊（macOS 显示带命令图标的 ⌘1–⌘9，Windows/Linux 显示 Ctrl+1–Ctrl+9）且不改变行高；在设置中解绑标签页跳转快捷键后，两个视图均自动隐藏胶囊。 (#1567)
+  问题修复
+  - 启动恢复与守护进程退出不再阻塞。 将启动时自动恢复会话（resumeOnLaunch）拆分为有界并发工作线程，避免慢速或卡住的存储卷阻塞其他正常会话恢复、卡死 daemon/launch-resumed 事件或拖慢 runner daemon stop 与应用退出。非 Shell 任务槽位的工作目录若已不存在，现会在恢复前明确报错而不再静默退回到主目录启动，普通 Shell 终端仍保留回退主目录的行为。 (#1512)
+  - 合并远程终端唤醒并收敛延迟更新范围。 在短时间窗口内合并密集的远程终端唤醒事件，仅在面板标题、工作目录或控制状态实际变化时通知根视图重绘；同时收窄周期性 remote/latency 心跳的刷新范围，稳态远程会话下除非慢连接状态翻转或计算机选择器处于打开状态，不再触发跨窗口全量 UI 重建。 (#1535)
+  - Windows：缺失终端图标时自动回退到内置 Nerd Font。 在 Windows 上选用 Consolas、Cascadia Code 等已安装终端字体时，缺失的 Nerd Font 与 Powerline 图标现会自动回退至 Runner 内置的 JetBrainsMono Nerd Font Mono，不再显示缺字方框或错位系统符号，同时保留原字体原生字形、中日韩字符回退与 Emoji 显示。 (#1154)
+  - 修复 Claude Code 折叠粘贴后误判为草稿导致阻塞团队通知的问题。 改进 InputTracker 对空提示符前缀的匹配及滚动行保护，使 Claude Code 中粘贴并提交跨行单行文本后能够立即清除 Drafting 状态，不再将发给代理的团队通知延迟最多 10 分钟；真正未发送的跨行草稿仍会继续暂存通知直到清空。 (#1404)
+ManifestType: locale
+ManifestVersion: 1.28.0

@@ -1,0 +1,77 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 0xJacky.nginx-ui
+PackageVersion: 3.1.0
+PackageLocale: en-US
+Publisher: 0xJacky
+PublisherUrl: https://github.com/0xJacky
+PublisherSupportUrl: https://nginxui.com/
+Author: 0xJacky
+PackageName: Nginx UI
+PackageUrl: https://github.com/0xJacky/nginx-ui
+License: AGPL-3.0
+LicenseUrl: https://github.com/0xJacky/nginx-ui/blob/HEAD/LICENSE
+Copyright: Copyright (c) Nginx UI Team
+ShortDescription: Yet another Web UI for Nginx
+Description: Yet another WebUI for Nginx
+Tags:
+- chatgpt-app
+- code-completion
+- copilot
+- cron
+- deepseek-r1
+- docker
+- go
+- letsencrypt
+- linux
+- macos
+- mcp
+- nginx
+- self-hosted
+- vue
+- webui
+- windows
+ReleaseNotes: |-
+  Features
+  - Certificate migration guide for CA policy changes. Certificates issued through ACME by Nginx UI are checked against dated rules: OCSP Must-Staple on Let's Encrypt, an ACME account on Buypass, automatic renewal switched off, use as an upstream client certificate, a DNS-01 credential or provider that is gone, and a renewal threshold above half of the upcoming Let's Encrypt lifetime. The certificate list gets a "Needs action" filter and a guide that explains each finding and offers a one-click fix where there is one, the place to fix it by hand, or an ignore for one certificate, one rule or every certificate; the certificate editor shows the same advisories. On the command line, nginx-ui cert audit prints the findings as a table or JSON and exits with status 3 when one needs action, cert ignore, cert unignore and cert fix cover the rest, and nginx-ui ctl certificates offers the same through the API. A new docs page describes every rule. The first check after the upgrade sends one notification per finding by @0xJacky (09d38cf5)
+  - New installations require MFA for all users by default. The install wizard has a switch for it, and a skip-install deployment turns it on only when its database is unused; existing installations keep their setting. Set NGINX_UI_AUTH_MFA_REQUIRED=false to opt out: scripts that sign in with a password on a fresh volume need that opt-out or an access token. While MFA is optional, an account without a second factor sees a dismissible banner that links to enrolment by @0xJacky (683c5831)
+  - The plugin marketplace asks an administrator for consent before its first request and lists what it sends and to which hosts. New installations show the prompt; installations upgraded from an earlier version keep their marketplace setting and, where it is on, get the disclosure once as a notice. NGINX_UI_PLUGIN_MARKETPLACE_ENABLED=true answers for unattended deployments, and the Enable Marketplace switch in Preferences follows the recorded answer. Restoring a backup onto a freshly booted node asks again by @0xJacky (28ebff5e)
+  - New ACME certificates now default to ECDSA P-384 instead of P-256; existing certificates keep their key type by @0xJacky (916ece50)
+  - Plugins that declare settings_schema.test get a Test button in their settings: Nginx UI tests the unsaved settings with the stored secrets merged in, and never stores or returns them. A manifest whose settings_schema.test is not an object now fails to load. For a secret that declares bound_to, saving a changed bound field now requires entering the secret again (error 55034). A failed save or test in a plugin settings panel shows one error message instead of two by @0xJacky (257aa014, ce37f37a)
+  - List settings of plugins, such as the DNS-01 recursive resolvers that are tried in order, can be reordered by drag and drop by @0xJacky (103199bd)
+  - Plugins can subscribe to the new site.deleted and site.renamed events by @0xJacky (a41975c0)
+  - host.sites.list returns the server_name values of each site, so plugins that need a site's domains no longer have to read and parse the configuration by @0xJacky (011e1253)
+  - Opush is available as an external notifier by @allright-eric (02e0b307)
+  - The MiniMax M4 chat and reasoning preset is available for LLM models by @octo-patch (3e9735f5)
+  Bug Fixes
+  - Listing the models of an LLM provider and changing the upgrade channel now require the two-factor step-up for accounts with OTP or a passkey, like the other settings that test an outbound connection. Users with two-factor authentication are prompted when they open the LLM settings page by @0xJacky (d58b736d)
+  - A service token stops working, and is revoked, once the administrator who created it is disabled or deleted, for the management API and MCP alike. Enabling or recovering the account does not bring its old tokens back, and new tokens can only be created for an active user by @0xJacky (c5a54bf2)
+  - Disabling or deleting a user closes that user's open WebSocket connections within one poll interval, also when another process made the change, and deleting a user revokes their sign-in sessions so a later recovery does not restore them. Connections of the same user share one MFA version poll instead of one each by @0xJacky (a0ae505c, 23d4278d)
+  - Service tokens manage plugins only within what an administrator already trusts. Installs, updates and enables by a token need an official or partner signature, a token cannot add a signing key or approve permissions (approve_permissions: true is answered with 403), new permissions of a plugin a token installs or upgrades wait for an administrator, and a token cannot change the plugin trust, marketplace, sync policy or GitHub proxy settings. Sync now refuses to push a plugin whose permissions are not approved on the controller (error 55010), and automatic sync skips it. Upgrade cluster controllers before their nodes, since the controller applies these limits to the requests it relays by @0xJacky (7caee9b2)
+  - When NGINX is managed over SSH with SFTP file access, config, certificate and log paths are checked on the remote host, where the files are read and written, instead of on Nginx UI's own disk. Symlinks inside the configuration directory, such as sites-enabled entries, keep working; a configuration directory link that points elsewhere, for example ssl to /etc/letsencrypt, now counts as outside, as it already did in local mode by @0xJacky (8e7e5579, cfea9804)
+  - Deleting a self-signed certificate whose files were directly in the nginx ssl directory no longer deletes the whole ssl directory and the other certificates in it by @0xJacky (afd2f796)
+  - Files that auth_basic_user_file, auth_jwt_key_file or ssl_certificate_key reach through a path built from variables are treated as secret files, like files referenced by a fixed path. The scan result is cached, so large configuration trees stay fast by @0xJacky (5b6d9c8e, 29c1e04e)
+  - The request log no longer shows credentials passed in the query string, such as WebSocket tokens, node secrets and OAuth codes, and WebSocket connections always use short-lived tokens instead of the session token by @0xJacky (89d229ff)
+  - app.ini is written with owner-only permissions, and an existing file loses group and other access at startup by @0xJacky (56c240b5)
+  - Saving configs, snippets and managed upstreams with a service token no longer fails with a 500 by @0xJacky (9f0f3792)
+  - Since the upgrade to cosy v1.37, leading and trailing spaces of request strings are trimmed by default. File contents (configs, sites, streams, snippets, access lists), certificate and key PEMs, the SSH private key and passwords stay byte for byte. Known limitation: secrets in notification channel settings, certificate deploy targets, the auto backup storage settings and the ACME EAB key are still trimmed, and so are settings values the server prefilled in a form when it is saved by @0xJacky (4e87a665)
+  - Windows NGINX builds that report an empty --prefix= no longer get log paths like <dir>\--conf-path=.... Rows already saved in nginx_log_indices with a wrong path are not repaired automatically (#2208) by @miscos330 (ab952a66)
+  - Certificates whose renewal Nginx UI switches off itself (superseded or orphaned ingress certificates, imports over an ACME record) are no longer reported as "automatic renewal is off". After upgrading from v3.0.9, such certificates switched off earlier are still reported once, with one notification each; ignore or delete them. The new column certs.auto_cert_disabled_by is added by migration 18 by @0xJacky (e136963f)
+  - With a node selected, Renew now and Retry issue the certificate on that node instead of the main node (only these manual buttons changed); a node without the DNS-01 plugin now gets the failure on the node by @0xJacky (e5b8cb74)
+  - With a node selected, reissuing a certificate that node issued for one of its own nodes goes to the selected node instead of the main node by @0xJacky (3952a13e)
+  - Standalone HTTP-01 and IP certificates are renewed automatically, and an expired short-lived certificate is renewed right away by @aloneangel45 (a6450db8)
+  - The S3 connection test works with providers that answer a bucket check with 404 or return truncated listings without a continuation token, and backup pruning falls back to the older listing API there (#2170) by @0xJacky @aloneangel45 (ec764628, 27b4a15d)
+  - List settings can be cleared: saving an empty list no longer keeps the old values by @0xJacky (2558a9e8)
+  - Removing several directives from the same line removes all of them, and comments inserted into a single-line block no longer comment out the directives after them by @Sinfinal (9ec77b4f)
+  - An upgrade from a truncated or corrupt archive fails with an error instead of hanging or reporting success by @Sinfinal (d875490e)
+  - A logrotate command with tabs or repeated spaces is split into its arguments correctly by @Branson404 (a597ce9b)
+  - Plural forms are complete in Arabic, Russian, Ukrainian and Turkish, and the messages added since the last pass are translated by @0xJacky (4474a5c4)
+  中文更新日志
+  新功能
+  - 新增应对 CA 政策变化的证书迁移指南。Nginx UI 通过 ACME 签发的证书会按一组带日期的规则检查：Let's Encrypt 上的 OCSP Must-Staple、Buypass 上的 ACME 账户、关闭了自动续期、用作上游客户端证书、DNS-01 凭据或提供商已不存在，以及续期阈值超过 Let's Encrypt 即将采用的有效期的一半。证书列表新增“需要处理”筛选和一份指南，说明每条发现，并在可行时提供一键修复、手动修复的位置，或按单个证书、单条规则、所有证书三种范围忽略；证书编辑器显示相同的建议。命令行中，nginx-ui cert audit 以表格或 JSON 输出发现，有需要处理的项时以状态码 3 退出，cert ignore、cert unignore 和 cert fix 负责其余操作，nginx-ui ctl certificates 通过 API 提供同样的命令。新增文档页面逐条说明各规则。升级后的首次检查会为每条发现发送一条通知 by @0xJacky (09d38cf5)
+  - 新安装默认要求所有用户启用多因素认证。安装向导提供对应开关；跳过安装的部署只在数据库未被使用过时开启；已有安装保留原设置。设置 NGINX_UI_AUTH_MFA_REQUIRED=false 可以关闭：在全新数据卷上用密码登录的脚本需要设置该变量或改用访问令牌。在多因素认证为可选时，没有第二因素的账户会看到一条可关闭的提示，链接到绑定页面 by @0xJacky (683c5831)
+  - 插件市场在第一次请求前会征求管理员同意，并列出它会发送的内容和目标主机。新安装会弹出提示；从旧版本升级的安装保留原有的市场设置，市场已开启的会以通知的形式看到一次说明。无人值守部署可用 NGINX_UI_PLUGIN_MARKETPLACE_ENABLED=true 作答，偏好设置中的“启用市场”开关会跟随已记录的选择。把备份恢复到刚启动的节点上时会重新询问 by @0xJacky (28ebff5e)
+ReleaseNotesUrl: https://github.com/0xJacky/nginx-ui/releases/tag/v3.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

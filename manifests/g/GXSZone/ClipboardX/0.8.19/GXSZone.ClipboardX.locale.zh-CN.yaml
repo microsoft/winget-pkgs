@@ -1,0 +1,37 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.19
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  macOS 默认零 Metal 软件渲染主线程死锁根治与窗口并发锁重构版本：彻底消除面板反复唤醒时 CATransaction::flush() 触发同步 resetCursorRects 导致的永久卡死，将渲染器锁与 MacWindowState 物理拆离并清零持锁 AppKit 布局调用，同时提升多屏高刷场景下 IOSurface 缓冲弹性。
+  🐛 macOS 软件渲染死锁根治与窗口锁架构重构
+  - 彻底修复 macOS 面板反复唤醒后无响应死锁（#59）：移除 gpui-pre-apple 软件渲染器中冗余的同步 CATransaction::flush()（CALayer.setContents 本身已在当前活跃 CoreAnimation 事务内原子提交），彻底阻断 makeKeyWindow → windowDidBecomeKey: → NSDisplayCycleFlush → resetCursorRects 的同线程重入自死锁链路。
+  - 物理拆离渲染器锁与窗口大锁：在 gpui-pre-macos 中将渲染器从 MacWindowState 拆出为独立互斥锁并严格执行单锁零嵌套不变量，使场景绘制、遮挡回收、尺寸变更与窗口销毁全程不持有窗口状态锁；同时将标题栏红绿灯布局、背景毛玻璃/透明度切换、缩放同步、光标失效及视图尺寸变更的 AppKit 调用全部迁至锁外，并为 resetCursorRects 补齐 try_lock() 延迟重排防线。
+  - 消除多屏快速唤醒时的 IOSurface 跳帧警告：将软件渲染器按需惰性分配的 IOSurface 缓冲上限从 2 提升至 3（静止 100ms 标记可回收、1000ms 彻底释放），在不增加空闲内存的前提下消除三屏/高刷环境下的双缓冲全忙跳帧。
+  🙏 社区致谢
+  - 感谢 @luweiCN 在 #59 中提供多份高价值的 macOS sample 主线程堆栈与三屏/平铺窗口管理器（OmniWM）复现环境信息，助力快速精准定位并彻底根治底层死锁。
+ManifestType: locale
+ManifestVersion: 1.28.0
