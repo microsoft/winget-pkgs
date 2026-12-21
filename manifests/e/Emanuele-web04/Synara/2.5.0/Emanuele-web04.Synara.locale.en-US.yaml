@@ -1,0 +1,87 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Emanuele-web04.Synara
+PackageVersion: 2.5.0
+PackageLocale: en-US
+Publisher: Emanuele Di Pietro
+PublisherUrl: https://www.trysynara.com/
+PublisherSupportUrl: https://github.com/Emanuele-web04/synara/issues
+PrivacyUrl: https://www.trysynara.com/privacy
+PackageName: Synara
+PackageUrl: https://github.com/Emanuele-web04/synara
+License: MIT
+LicenseUrl: https://github.com/Emanuele-web04/synara/blob/HEAD/LICENSE
+Copyright: |-
+  Copyright (c) 2026 T3 Tools Inc.
+  Copyright (c) 2026 Emanuele Di Pietro
+ShortDescription: A local-first workspace for coding agents, with projects, threads and review tools.
+Description: |-
+  Synara is a focused workspace for coding agents. Projects, provider sessions, execution surfaces, and review tools live together in one local-first desktop application.
+  Work is organised around projects and threads: a project holds the repository context and settings, while each thread keeps the task-specific conversation, state, files and history. Providers and models can be selected per task.
+  The tools around an agent session stay reachable from the same surface, so execution and review stay connected: changes, terminal, browser, files, editor, previews and Git.
+  Synara connects to coding-agent runtimes that are already installed and authenticated locally, and runs work in managed worktrees so parallel tasks stay isolated. Mates are named agents that hand work to each other, run it in their own worktrees and report back with a single recap.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- multi-agent
+- programming
+ReleaseNotes: |-
+  Switch between long chats with less memory pressure, review edited files at a glance and pick up queued work after a reconnect. Agents using the same local MCP connector now share one server process. This Stable release covers 14 pull requests.
+  Working with large projects
+  - Free up memory as you switch chats. Synara can release inactive transcripts even when a notification or a composer shortcut still needs to work. Nearby chats stay warm for ten seconds after a sidebar preview. Open chats and running work keep their own protections.
+  - Close a diff and free its resources. Closing a review pane can now stop its background diff workers. When the app goes idle, it also trims cached previews and accounts for more of the data held by each conversation.
+  - Get to the workspace sooner. Mini Chat, workspace search and several other panels load when you need them. Desktop also waits until first use to load browser vault tools, and the server defers its first usage snapshot.
+  - Do less work as replies stream in. Synara avoids copying the same conversation data as it moves from the server to the chat. The renderer also does less bookkeeping on each batch of text and each scroll.
+  - Keep large histories from filling up memory. The server uses smaller SQLite caches and lets the operating system manage database pages. It also trims idle memory and limits how much usage and terminal data it keeps ready for reuse.
+  - Cut background activity. Visible timestamps share a clock, hidden views skip unnecessary updates and desktop helpers wake less often. Synara also reclaims memory after the app moves into the background.
+  - Limit memory spikes during browser work. Desktop bounds the data it keeps from browser automation and screenshot capture. Restoring browser sessions and opening protected storage no longer require large fixed buffers for small files.
+  Reviewing changes
+  - See the first three edited files. The card below a reply keeps the first three files visible alongside the total lines added and removed. Expand the list to reveal the rest, or View changes to open the full diff.
+  - Find a file by name. File names stand out from their folders. Hover over a row or focus it with the keyboard to open the file in your editor or copy its path. Undo stays in the card header.
+  Recovery and control
+  - Recover queued messages after an interruption. Synara records when a queued message becomes active together with its start receipt. It can recover older receipts and retry work that was waiting on a failed checkpoint restore.
+  - Reconnect after the server restarts. A replacement server can send a fresh snapshot even if its sequence number is lower. Late replies from an earlier replay can no longer move the chat back to a discarded position.
+  - Stop the right Codex turn. When two starts overlap, Stop stays attached to the active Codex turn. Continuing a native Codex review also carries forward the previous turn ID.
+  - Keep desktop actions in order. Cancelling a waiting action leaves earlier work on the same target in place. Synara waits for cleanup during shutdown and stops starting queued turns as shutdown begins.
+  - Keep update checks from getting stuck. Overlapping checks share one timeout. An error from an earlier download can no longer cancel the timeout for a newer check.
+  - Handle different date and language settings. Synara compares timestamps with different levels of precision and falls back to default formatting when a locale is invalid. Profile lookups keep their ordering separately for each user.
+  Connectors and remote machines
+  - Run one local MCP server per connector. When several agents use the same local stdio connector, Synara starts one process and keeps their logical sessions separate. This helps with tools that can only open one instance. Changing the launch configuration retires the old process.
+  - Recover from a failed connector launch. If a local MCP server fails to connect, an error while closing it can no longer bring down the backend through an unhandled rejection. Synara keeps track of unfinished cleanup so it can try again.
+  - Approve a headless machine from the desktop app. Sign in to Synara and open Settings → Connections → Devices → SSH → Enter a code. Enter the short code printed by the CLI and choose Approve before pairing. The CLI now shows these steps instead of sending you to an API page.
+  Diagnostics and documentation
+  - Capture stalls near the two-second threshold. The server measures event-loop delays more precisely so a pause just over two seconds is less likely to go missing from diagnostics.
+  - Check connector support and reconnect errors. The connector guide now lists Antigravity among supported providers. The transport reference distinguishes a protocol mismatch from a server replacement so client developers can choose the right recovery step.
+  Downloads and verification
+  Download Synara · Release checks
+  The Windows x64 installer for 2.5.0 is unsigned and passed Microsoft Defender scanning. Both macOS builds are signed and notarized. Packaged startup passed on all five targets. The macOS arm64 updater was tested separately with an isolated local feed and a synthetic update.
+  Pull requests and contributors
+  - [codex] Fix queued turn recovery, reconnect races and desktop operation ordering by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2766
+  - fix(server): keep a discarded MCP stdio transport close() from crashing the backend by @santhiprakash in https://github.com/Emanuele-web04/synara/pull/2764
+  - docs(connectors): state that Antigravity receives connectors by @santhiprakash in https://github.com/Emanuele-web04/synara/pull/2770
+  - fix(server): record a real event-loop stall instead of dropping it by @santhiprakash in https://github.com/Emanuele-web04/synara/pull/2765
+  - feat(mcp): share single stdio subprocess across provider bearers by @ArthurFranckPat in https://github.com/Emanuele-web04/synara/pull/2769
+  - Fix headless device-code approval instructions in the CLI by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2771
+  - fix(web): release evicted transcripts held by notification callbacks by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2772
+  - fix(web): release idle chat history across switches and reconnects by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2773
+  - perf(web): wire idle cache reclamation, unmount closed dock panes, and cut streaming churn by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2776
+  - perf: wave 2 lazy subsystems, shared visible clock, and server boot/cache/search optimizations by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2777
+  - perf(desktop): reclaim main idle memory, bound automation caches, and remove polling wakeups by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2775
+  - perf(server): cut SQLite mmap RSS, wire cloning, cache retention, and idle wakeups by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2774
+  - docs(transport): list the real WS-compatibility error codes by @santhiprakash in https://github.com/Emanuele-web04/synara/pull/2778
+  - feat(web): restyle the edited-files card and show at most three files by @Emanuele-web04 in https://github.com/Emanuele-web04/synara/pull/2779
+  Full Changelog: https://github.com/Emanuele-web04/synara/compare/v2.4.2...v2.5.0
+ReleaseNotesUrl: https://github.com/Emanuele-web04/synara/releases/tag/v2.5.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://www.trysynara.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
