@@ -1,0 +1,71 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Patchloom.Patchloom
+PackageVersion: 0.40.0
+PackageLocale: en-US
+Publisher: Patchloom
+PublisherUrl: https://github.com/patchloom
+PublisherSupportUrl: https://github.com/patchloom/patchloom/issues
+Author: Patchloom
+PackageName: Patchloom
+PackageUrl: https://github.com/patchloom/patchloom
+License: MIT
+LicenseUrl: https://github.com/patchloom/patchloom/blob/HEAD/LICENSE
+Copyright: Copyright (c) Patchloom contributors
+ShortDescription: Structured file editing CLI for AI agents
+Description: |-
+  Patchloom is a single-binary CLI that gives AI coding agents safe, structured
+  file editing: search and replace, unified diffs, parser-backed JSON/YAML/TOML
+  document ops, markdown section editing, AST-aware renames, multi-file
+  transactions, undo, and an MCP server for tool calls.
+Moniker: patchloom
+Tags:
+- ai
+- cli
+- developer-tools
+- mcp
+- rust
+ReleaseNotes: |-
+  Patchloom 0.40.0
+  Command position follows the program inside cmd /c and PowerShell -Command. Signature rewrite covers more languages. ast replace can change one kind of syntax node and leave the rest of the file alone.
+  Highlights
+  A shim that rewrites python to python3 now does that inside cmd /c python script.py and powershell -Command python script.py. ast replace --kind line_comment changes comments and leaves strings alone.
+  Breaking changes
+  - Rust code that builds Operation::AstReplace { ... } must set kind. Use kind: None for the old symbol-only replace. JSON and TOML plans can omit kind.
+  New features
+  - Command position inside cmd and PowerShell. command_position rewrites the program after cmd /c, cmd /k, powershell -Command, powershell -c, pwsh, and the .exe names, including one pair of quotes around the command string. cmd /c echo python and eval "pip" stay unchanged. A quoted path such as "C:\Program Files\PowerShell\7\pwsh.exe" is the program. A quoted note that only ends in pwsh.exe is not (#2846).
+  - Signature rewrite for Ruby, Swift, Kotlin, C#, and PHP. Parameters can change for Ruby, Swift, and Kotlin. Return types can change for Swift, Kotlin, C#, and PHP. Shell, and a Ruby return type, stay invalid_input and nothing is written. A comment next to a Swift or Kotlin return type stays in place (#2846).
+  - Replace inside one node kind. --kind is the tree-sitter node type, such as line_comment or string_literal. Only those nodes change. Omit the symbol to cover the file. A symbol plus a kind stays inside that symbol (#2854).
+  patchloom ast replace src/lib.rs --kind line_comment --old foo --new bar --apply
+  - C# 15 grammar. tree-sitter-c-sharp is 0.25.0. C# using and return-type edits still apply (#2853).
+  Bug fixes
+  - HTML rename skipped <DIV>. Tag rename ignores ASCII case, including the scan that decides whether to open the file. A longer name such as div-item does not change. A CSS class new name with one leading dot no longer becomes ..btn (#2851).
+  - A notebook cell with a mixed source looked already replaced. ["keep\n", 1] is rewritten. A cell with no source and an empty new body is invalid_input. A source made only of strings that already matches is left alone (#2851).
+  - A verify key typo did not name the allowed keys. verify, format, and validate objects list the allowed keys. A CLI --verify typo stays invalid_input (#2851).
+  - A multi-file ast search hid a parse error. If one file times out or fails to parse, the tool returns that error instead of matches from the other files or "No matches found." (#2851).
+  - ast reorder said only that the strategy was unknown. The error names alphabetical, reverse, and kind-first (#2851).
+  - A TOML table header with no key could panic. toml_edit 0.25.22 reports a parse error (#2851).
+  - MCP transport follows rmcp 3.16. Duplicate session or protocol headers are rejected. A child-process transport stops when the child exits (#2852).
+  Numbers
+  ───────┬──────────────────────────────────────────────────────
+  Metric │Notes
+  ───────┼──────────────────────────────────────────────────────
+  Version│0.39.0 -> 0.40.0
+  ───────┼──────────────────────────────────────────────────────
+  Focus  │Command position, signature rewrite, node-kind replace
+  ───────┴──────────────────────────────────────────────────────
+  Upgrading
+  - Add kind: None to every Operation::AstReplace literal. JSON and TOML plans that omit kind still parse.
+  - Install from crates.io, npm, Homebrew, or Scoop after the tag ships. On Windows, Scoop is recommended. winget may need winget source update after Microsoft publishes. Chocolatey can lag while moderation runs.
+  - New releases are not published to Smithery.
+  Full changelog
+  patchloom-v0.39.0...patchloom-v0.40.0
+ReleaseNotesUrl: https://github.com/patchloom/patchloom/releases/tag/patchloom-v0.40.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://patchloom.github.io/patchloom/
+- DocumentLabel: Installation
+  DocumentUrl: https://github.com/patchloom/patchloom/blob/main/docs/getting-started/installation.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
