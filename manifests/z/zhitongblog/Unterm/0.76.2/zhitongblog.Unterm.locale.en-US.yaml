@@ -1,0 +1,66 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zhitongblog.Unterm
+PackageVersion: 0.76.2
+PackageLocale: en-US
+Publisher: Alex
+PublisherUrl: https://github.com/zhitongblog
+PublisherSupportUrl: https://github.com/zhitongblog/unterm/issues
+PrivacyUrl: https://github.com/zhitongblog/unterm/blob/HEAD/PRIVACY.md
+Author: Alex Lee
+PackageName: Unterm
+PackageUrl: https://unterm.app
+License: MIT
+LicenseUrl: https://github.com/zhitongblog/unterm/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026-Present Alex <lixd220@gmail.com>
+ShortDescription: GPU-accelerated cross-platform terminal built to be driven by AI coding agents.
+Description: |-
+  Unterm is a terminal emulator for macOS, Linux, and Windows built on a pure-Rust GPU terminal engine. It targets the workflow of running AI coding CLIs such as Claude Code, Codex CLI, Antigravity (agy), Gemini CLI, OpenCode, Qwen Code, and Aider all day, and addresses the pain points ordinary terminals hit there: typing lag and dropped keys under heavy agent output, full-screen TUI tearing and flicker, stray Windows console window flashes and Ctrl+C crashes, parallel agents overwriting each other in one repository, approval prompts buried across tabs, scattered token and cost tracking, digging through build logs to feed the AI, and uncommitted AI edits.
+
+  Every Unterm window starts a local MCP server and a local HTTP settings server on auto-allocated ports. Both are auth-token gated and loopback-only, with no cloud round trip, so an external agent can spawn shells, run commands, read pane state, capture screenshots, record sessions, and drive the cockpit through the authenticated methods.
+
+  The Agent Cockpit tracks each pane's agent state with tab badges, collects the agents waiting for input into an Inbox, runs fleets of agents on one task in isolated Git worktrees, and offers a Review page that verifies, ranks, diffs, squash-merges, or rolls back what they produced.
+
+  Rendering uses Direct3D 12 on Windows, falling back to OpenGL and then software rendering. Configuration lives in a browser-based Web Settings page, and the interface ships in 16 languages detected from the system locale. The Windows MSI installs unterm.exe, unterm-cli.exe, and unterm-core.exe into Program Files\Unterm and adds a Start Menu shortcut.
+Tags:
+- agent
+- ai
+- claude-code
+- codex
+- developer
+- git
+- mcp
+- shell
+- terminal
+- terminal-multiplexer
+- worktree
+ReleaseNotes: |-
+  Fixed
+  - Windows WeType (微信输入法) Multi-Character Chinese Drop & Directory-Click Freeze (unterm-app/src/win_chrome.rs, links.rs, window.rs, ime.rs, crash_report.rs).
+    - Recovers orphan WM_IME_COMPOSITION (GCS_RESULTSTR) and WM_IME_CHAR surrogate pairs in win_chrome.rs plus multi-character Unidentified key bursts in window.rs so long Chinese sentences committed by third-party IMEs like WeType (微信输入法) past 20+ characters are never silently dropped by winit-0.30.
+    - Decouples Windows folder/file path ShellExecuteW opens onto a background worker thread with CoInitializeEx(COINIT_APARTMENTTHREADED) and strips Windows file:/// leading slashes, eliminating UI-thread freezes when clicking local document or directory paths.
+  - Full-Product Security Hardening (unterm-settings, unterm-mcp, unterm-gateway, unterm-services, unterm-profile, unterm-cli, unterm-app).
+    - Replaced non-cryptographic fastrand in remote.rs with OS CSPRNG (getrandom) for Ed25519 keys, 6-digit pairing codes, and device bearer tokens; enforced 0o600 atomic file writes; removed wildcard Access-Control-Allow-Origin: *; restricted /preview/<port> to likely dev ports (excluding all live Unterm ports) and GET/HEAD for readonly devices.
+    - Blocked DNS rebinding on Web Settings (server.rs loopback Host header check), tightened loopback URL host validation in connectors.rs & api_agent.rs, capped preview proxy bodies at 16 MiB, restricted git checkpoints to refs/unterm/checkpoints/*, and fixed UTF-8 slicing panics in harness.rs & installer.rs.
+    - Upgraded agent.trust/agent.untrust to Risk::Destructive, added constant-time MCP token comparison + 8 MiB line cap, gated session.create (command/argv/profile), enforced fail-closed anonymous TCP handling on destructive MCP calls, added process locking around the audit hash chain, and included SQLite -wal/-shm sidecars in upgrade snapshots.
+    - Removed Windows cmd /C start shell-injection fallback in links.rs, safely shell-quoted dropped file paths in window.rs, redacted tokens and added -- SSH argument separation in remote_core.rs, and hardened SSH config generation (0o600 + control-char rejection).
+  - Core Engine, PTY & GUI Reliability (pty, unterm-core, unterm-engine, unterm-render, unterm-app).
+    - Fixed inverted TerminateProcess error checks and Future::poll HANDLE use-after-close in pty/src/win/mod.rs; made Unix close_random_fds() zero-allocation async-signal-safe (SYS_close_range on Linux).
+    - Preserved CoreClient's BufReader across core.host protocol upgrades to prevent first-frame drops; cleaned all auxiliary maps on FrameCache::evict(); bounded CSI/OSC parser buffers; fixed split UTF-8 recovery in pty_io.rs; moved PTY teardown off-thread to prevent blocking & zombies.
+    - Bounded GlyphAtlas growth (MAX_ATLAS_DIM = 4096) and validated upload_image dimensions; fixed split-pane focus desync (split_in), CJK preedit overlay z-order, multi-pane mouse coordinates & click-to-focus order, macOS Cmd+<key> literal leakage, Live::configure preserving Windows Mailbox present mode, visible parked-window redraws, Linux X11/Wayland clipboard persistence, emoji font selection by filename, and catch_unwind + poison-safe locks + WM_NCDESTROY cleanup across macOS/Windows FFI callbacks.
+  Improved
+  - ~6 MB Binary Slimming & Focused CLI (unterm-app, unterm-render, unterm-cli).
+    - Replaced the 140k-line static unicode_names.rs table with a curated developer symbol set (removing ~6 MB of binary bloat while keeping full Emoji and Nerd Font pickers) and removed 4.5k lines of unused unterm-render/src/{backend,consumer}.rs dead code.
+    - Decluttered unterm-cli --help from 47 subcommands down to 18 core daily/agent commands (legacy and secondary commands remain 100% functional and listed in unterm-cli reference).
+  - AtomGit Auto-Update Fallback, Persistent Update Pill & Windows MSI Polish (unterm-settings, unterm-services, unterm-app, packaging, installer).
+    - Added automatic AtomGit mirror fallback with SHA256SUMS verification in both update_check.rs and updater.rs (also supports UNTERM_MIRROR=atomgit).
+    - Added a persistent clickable ↑ vX.Y.Z update pill in the status bar.
+    - Removed auto_updates true from the Homebrew cask so brew upgrade --cask unterm works without --greedy.
+    - Replaced hidden PowerShell actions in installer/Unterm.wxs with native taskkill.exe /F /T (zero AV/EDR heuristic trigger) and automatically added [INSTALLFOLDER] to the system PATH.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0762--2026-12-21
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://unterm.app/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
