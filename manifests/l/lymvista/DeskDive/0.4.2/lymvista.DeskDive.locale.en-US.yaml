@@ -1,0 +1,103 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: lymvista.DeskDive
+PackageVersion: 0.4.2
+PackageLocale: en-US
+Publisher: lymvista
+PublisherUrl: https://github.com/lymvista
+PublisherSupportUrl: https://github.com/lymvista/DeskDive/issues
+PackageName: DeskDive
+PackageUrl: https://lymvista.github.io/DeskDive/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/lymvista/DeskDive#documentation-and-community
+Copyright: Copyright (c) 2026 DeskDive contributors
+ShortDescription: Native Rust open-source desktop control agent for AI models with MCP support.
+Description: DeskDive gives any AI model or coding agent low-latency screen observation, pointer and keyboard control, and click-through overlays in a single native binary with no Electron shell or CUDA requirement. Physical mouse or keyboard input pauses automation immediately, and risky actions wait for local confirmation.
+Tags:
+- agent
+- ai
+- automation
+- computer-use
+- llm
+- mcp
+- voice-control
+ReleaseNotes: |-
+  DeskDive v0.4.2 consolidates cross-platform fixes, safety hardening, German (de) as the 8th UI locale, protocol upgrades, and nine earlier PRs merged since v0.4.1 (b1b87d6e), from commit d05fa9a9.
+  Official prebuilt archives and SHA256SUMS are published only on this GitHub Release. Verify your downloaded archive against SHA256SUMS before running it.
+  Highlights
+  - German UI locale (de): Adds German as the 8th UI locale across Unicode and ASCII catalogs (480 TUI layout checks across 8 locales, 4 views, and 3 terminal widths). JSON output stays English.
+  - macOS (macOS 27.0 bare-metal Apple Silicon M4 verified):
+    - Inline NSTextInputClient IME composition in the command pill (#140), verified across Pinyin and Japanese input, Escape cancellation, and focus-loss reset.
+    - Dual--25212 UnknownFocus text-entry evidence separating unsupported attributes (-25205) from kAXErrorNoValue (-25212), keeping default block safe and enabling opt-in [control] unknown_text_focus = "confirm" (#146, #147).
+    - Narrow macOS root symlink normalization for /var -> private/var, /tmp -> private/tmp, and /etc -> private/etc in still exports while preserving nested symlink rejection.
+    - Verified across 5 layers: 1,337 workspace tests plus 4/4 native Aqua tests, VideoToolbox 4K recording with secure-input blackout (-91.0 dB), 5.01 to 10.99 ms takeover relinquishment, and 5-group stability/stress runs (20 restart cycles, 5 kill -9 recoveries, 8 mid-action/Confirm interrupts, 5 consecutive recordings, 0 crash reports).
+  - Windows and cross-platform control:
+    - Bounded foreground launch reconciliation (#161), browser discovery / disambiguation / Reviewing-card scroll handling (#189), and opt-in [control] interrupt_on_external_input = false with InputSource::ExternalInjected (#182, #183).
+    - Unified Confirm drift rechecks and explicit PauseCause propagation (#149, #151, #167).
+    - Opt-in passive-only annotation sharing on Windows ([ui] share_annotations = false) keeping Canvas, Confirm, Pill, Panel, and recording surfaces capture-excluded (#134, #198 requirements).
+    - Hold-F8 conversational pointing decoupled from active actuation (#160).
+  - Wayland:
+    - Mixed-DPI ceil() placement rounding fix (#139), Hyprland observe-only monitor/focus metadata (#2, #6), lazy portal initialization (#190 split), passive AvailableDeviceTypes doctor reporting (#86), opt-in read-only evdev monitor groundwork (#84), opt-in ScreenCast restore tokens (#83), and KWin/Sway draggable Pill fixes (#87, #88, #99).
+  - MCP, models, transport, and diagnostics:
+    - Negotiated SubmitOptions { post_action, return_observation } (#158), pre-dispatch guard rejecting desktop_act(return_observation: true) after a cropped desktop_observe until a full observation is taken, and disabled-Brain pre-dispatch guard (#94).
+    - Active-window grounding crop and candidate disambiguation (#188), flat {"x","y"} point target parsing (#103), HTTP Brain 1280 default / 1024 realtime image cap (#113), Dexter click-release regression checks (#36, #38), and MCP tool-call boundary regression tests (#78).
+    - Unified WebSocket proxy routing (#193, #194), isolated PublicHttpHeaders per provider (#162, #166), Ollama Cloud OLLAMA_API_KEY default (#65, #80), optional transcription language hint (#174, #181), and doctor worker/GPU hint alignment (#41, #42).
+    - Bounded opt-in local still export ([screenshots] dir, #109) never exposed to MCP callers.
+    - Standalone run --dev redacted stderr tracing (#148), config papercuts (#196, #197), ACCESSIBILITY.md (#96), installer failure tests (#125), and IPC-SOCKET recovery test hardening.
+  - Included merges since b1b87d6e:
+    - Two-track contribution policy (#209), Gemini Live vision_detail → mediaResolution (#214), Google Antigravity MCP host support (#199), row-major FrameSignature::new (#201), zero-clone RGBA-to-JPEG conversion (#202), same-title focus_window guard (#204), mcp --print-config HUD override forwarding (#205), Windows worker_python setup hint quoting (#206), and issue1_gemini_suite per-open deadline fix (#207).
+  Official release binaries (SHA256SUMS verified)
+  Each archive includes LICENSE-MIT, LICENSE-APACHE, NOTICE, and THIRD_PARTY_LICENSES/ (including hyper-util-MIT.txt).
+
+  | Platform                                      | Archive                                   | Archive size | Unpacked binary size     |
+  | --------------------------------------------- | ----------------------------------------- | ------------ | ------------------------ |
+  | Linux x86_64 (--features wayland, GLIBC 2.39) | deskdive-x86_64-unknown-linux-gnu.tar.gz  | 6,972,122 B  | 15,051,760 B (14.35 MiB) |
+  | Linux ARM64 (--features wayland, GLIBC 2.39)  | deskdive-aarch64-unknown-linux-gnu.tar.gz | 6,553,824 B  | 13,444,320 B (12.82 MiB) |
+  | macOS Apple Silicon                           | deskdive-aarch64-apple-darwin.tar.gz      | 5,695,745 B  | 11,756,544 B (11.21 MiB) |
+  | macOS Intel                                   | deskdive-x86_64-apple-darwin.tar.gz       | 6,068,668 B  | 12,638,712 B (12.05 MiB) |
+  | Windows x64                                   | deskdive-x86_64-pc-windows-msvc.zip       | 6,525,609 B  | 15,596,544 B (14.87 MiB) |
+
+  Known limitations and gated scope
+  - Wayland Stage 3 actuation (#10, #122, #190 body): Remains capture-only pending real native Wayland hardware evdev takeover proof. Those threads remain open.
+  - Windows: Our Win10 LTSC KVM image reported WDA_EXCLUDEFROMCAPTURE == 0 (exercising only the full-HUD hiding fallback); effective positive WDA passive annotation sharing (#134), simultaneous mixed-DPI multi-monitor layouts, real Win11 + Chrome launch-foreground (#161), and physical USB F8 (#160) remain open for real-hardware verification.
+  - macOS: Physical USB HID (pid == 0), multi-display spanning Retina ScreenCaptureKit layouts, and native Intel (x86_64) hardware runs remain outside single-display arm64 testing.
+  Contributors
+  Consolidated v0.4.2 contributions (all credited via numeric-ID Co-authored-by trailers on d05fa9a9):
+  - @arsentiii (#146, #147, #148, #149, #151)
+  - @kekksi (#149, #167)
+  - @meunlo (#149)
+  - @i12hacku (#182, #183, #161 non-repro control)
+  - @NeverBeLazyG (#161)
+  - @mokarramshahban (#189)
+  - @scottconverse (#36, #38, #41, #42)
+  - @AlbertoIT-23 (#188)
+  - @donbowman (#109, #113, #139; #10 remains gated)
+  - @crashbell (#158)
+  - @AlveeeRahman (#94 minimal guard)
+  - @raindali (#162, #166, #193, #194)
+  - @TheSalaty (#83, #84, #86, #174, #181)
+  - @valter-silva-au (#190 lazy portal split)
+  - @skkias (#2, #6, #96, #125)
+  - @dmacarthur (#134, #198 requirements)
+  - @caiweihan (#160)
+  - @ahmed-husssain (#99)
+  - @elmre (#87, #88)
+  - @davids-dot (#140)
+  - @thawkins (#65)
+  - @saxill (#78, #80)
+  - @JDHVa (#103)
+  - @meraclus (#196)
+  - @Jackzigen (#196, #197)
+  - @6jv5bscvwr-gif (#186)
+  Earlier merges since b1b87d6e (preserving their original author commits on main):
+  - @YichengQiao (#204, #205, #206, #207)
+  - @SusmithBarigidad (#199, #201, #202)
+  - @luixpers (#214)
+  Full changelog: https://github.com/lymvista/DeskDive/compare/v0.4.1...v0.4.2
+ReleaseNotesUrl: https://github.com/lymvista/DeskDive/releases/tag/v0.4.2
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/lymvista/DeskDive/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
