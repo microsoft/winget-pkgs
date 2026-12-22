@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Canestack.Kiri
+PackageVersion: 0.3.4
+PackageLocale: en-GB
+Publisher: Kiri
+PublisherUrl: https://canestack.com/
+PublisherSupportUrl: https://github.com/libracoder/kiri/issues
+Author: Canestack Labs
+PackageName: Kiri
+PackageUrl: https://runkiri.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/libracoder/kiri/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 the Kiri contributors
+ShortDescription: A tiny, fast container runtime for Windows
+Description: Kiri is a container runtime written in Rust that runs your Docker images on Windows through a lightweight Linux VM. It works with the docker, Compose and buildx command lines you already use, and the installer registers no Windows service and no kernel driver.
+Tags:
+- buildx
+- compose
+- container
+- container-engine
+- containers
+- devcontainer
+- docker
+- linux-vm
+- oci
+ReleaseNotes: |-
+  Featured: GPU Support (Beta), Faster macOS bind mounts, Nested Virtualization, Built-in Keychain Helper and Docker API 1.48
+  - GPU passthrough (Beta) across macOS, Windows, and Linux. Pass host GPUs into containers with --gpus or CDI (--device vendor/class=name): native Apple Silicon Metal compute bridge and local OpenAI-compatible inference proxy (Ollama, llama.cpp/MLX, LM Studio, vLLM) on macOS, WSL2 DirectX/CUDA GPU passthrough on Windows, and hook-free CDI specs with sudo kiri gpu setup on Linux. Includes the kiri gpu CLI, built-in Kubernetes 1.37 DRA kubelet plugin (kiri gpu dra-plugin / dra-manifest), a Settings → GPU (Beta) tab with live self-test and inference auto-detection, and a composable GPU filter and inline badges in Containers and Compose.
+  - Faster macOS bind mounts with persistent ownership and POSIX ACL fixes. Guest kernel virtiofs improvements cut redundant requests with an FSEvents-backed 15-second cache lease (0020), persist file ownership across VM restarts (0019), keep shared-folder caches warm when other containers stop, and refuse inert system.posix_acl_* writes with EOPNOTSUPP (0022) so GNU cp -p, cp -a, and sed -i preserve file modes.
+  - Opt-in nested virtualization (/dev/kvm) and native Hypervisor.framework engine on macOS. Enable nested virtualization on Apple silicon M3+ (macOS 15+) in Settings → Resources, try the opt-in native Hypervisor.framework backend that returns freed memory to macOS, or switch to opt-in userspace NAT (nat_userspace) so containers get full UDP egress without binding macOS port 53.
+  - Built-in docker-credential-osxkeychain on macOS. docker login stores registry credentials cleanly in the macOS Keychain out of the box without needing an external helper installed.
+  - Docker Engine API 1.48 and full --platform support. Kiri now advertises API 1.48, supports --platform on docker save and docker history, lists digest-only pulls (repo@sha256:...) in docker images, and makes docker buildx work smoothly on the docker driver (including first run and host-gateway).
+  New
+  - macOS networking: UDP to host.docker.internal and outbound container ICMP. Containers can now reach macOS loopback services over UDP via host.docker.internal (bridged and --network host), ping external hosts over host-egress ICMP, and raise per-netns net.core.{r,w}mem_{max,default} via --sysctl (0021). KIRI_HOST_LOOPBACK=off now also covers the userspace NAT / HVF VM gateway and raw loopback paths.
+  - Linux container Files tab and window polish. Browse, preview, and save container files directly from the Files tab on Linux, activate the existing Kiri window on relaunch, and receive update notifications from dedicated Linux architecture feeds (latest-linux-x86_64.json / latest-linux-aarch64.json) alongside core-daemon update checks.
+  - UI improvements. Compact dropdowns for font sizes and zoom in Settings → Appearance, container health status next to uptime, persisted Compose project collapse state, aggregated sorting on Image repository groups, bounded scrollable Ports dialog with a sticky footer, and auto-escaped HTML rendering in the Compose view.
+  - Opt-out network collision avoidance and first-launch sign-in prompt. Configure network-collision-avoidance in daemon.json, and on macOS the first launch asks before turning on Start at sign-in (with Off genuinely disabling it).
+  Fixed and improved
+  - Engine, BuildKit and Docker API reliability. Port-clash errors now name the Kiri container holding the port, docker events filters match container/network/volume/daemon name prefixes, containerd ingest staging files are created private (0600) and symlink-safe, and macOS helper spawning uses posix_spawnp with POSIX_SPAWN_CLOEXEC_DEFAULT instead of pre_exec/fork(). Also fixed docker export hanging on crash-looping containers, protected PID-1 live store temp files during concurrent docker rmi and docker import/commit, preserved local layer blobs so docker save keeps exact diff_ids, returned Docker's HTTP 403 on DELETE /networks/{id} for active or built-in networks, set BuildKit [worker.oci] networkMode = "bridge" to avoid port collisions between parallel builds, capped concurrent log followers at 256 per container, synced daemon.json atomically with fsync, raised guest inotify limits, prevented large stores from timing out on boot, and hardened exec working directories, paused-container execs, and high-concurrency published-port bursts.
+  - Windows reliability. Hardened Settings → Storage → Storage location moves and disk reclaim (stop and sync WSL cleanly, verify exclusive ext4.vhdx unlock, reject EFS-encrypted folders, clear NTFS compression before stopping containers), replaced broken CLI plugins Docker cannot run while honouring DOCKER_CONFIG, preserved kiri as the active context during setup, detected per-user Docker Desktop installs, fixed kiri doctor under WSL, and fixed half-closed named pipes and container Terminal Tab input.
+  - Linux AppImage and desktop fixes. Cleaned up AppImage shadow service units on .deb/.rpm install, prevented auto-pkexec restart loops, updated /usr/local/bin/kiri when restarting from a newer AppImage, stopped false PATH warnings, prevented corner toasts from overlapping the update card, and fixed Linux WebKitGTK monospace font alignment in the terminal.
+ReleaseNotesUrl: https://github.com/libracoder/kiri/releases/tag/v0.3.4
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.runkiri.com/
+- DocumentLabel: Features
+  DocumentUrl: https://github.com/libracoder/kiri/blob/HEAD/docs/features.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
