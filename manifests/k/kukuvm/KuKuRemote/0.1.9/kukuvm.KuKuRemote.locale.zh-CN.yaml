@@ -30,15 +30,20 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  优化切后台 P2P 恢复与多标签秒切，修复 Linux Helper 启动锁死及 5G 轻载降档、KuKu Remote Lite 支持窗口内多标签同时远控与后台自动休眠与动态平衡画质与帧率自适应算法深度优化（锁定分辨率防闪烁）
+  修复 Linux Wayland 断开重连无画面与锁屏误清 Portal 授权令牌、修复 Linux 断连 2 秒内重连零帧及预登录/锁屏采集恢复问题、客户端反馈记录支持折叠卡片、归档管理与关键字搜索等 11 项更新
   📋 中文更新说明
-  - [优化 · net] 优化手机切后台重连优先走公网 P2P（fb_61e38b0b）：新增 10 分钟同网卡有效 RECENT_DIRECT_P2P_PEERS 直连端点缓存（t=0ms 前置复用、回落中继自动剔除）；修复蜂窝无局域网网卡时书签内网地址误压低打洞等待窗口的问题；对近期 P2P 主机及已收到 PunchHoleReady 的会话自适应放宽宽限期（保留不可达主机 <600ms 快进中继策略）；主机 STUN 缓存 TTL 由 2s 提升至 15s；近期 P2P 回落中继后首次静默升级探测提前至 4s。
-  - [优化 · ui] 优化同窗口多远程标签切换体验（fb_41c7e9b1）：保留后台标签零流量休眠机制，新增 6 槽 LRU 每标签末帧同步快照缓存（兼容 WebGL2 preserveDrawingBuffer:false / Direct-2D / KuKu-GFX 混合编码），切换标签即时显示缓存画面并跳过加载过渡页；已缓存 WebCodecs 解码能力时同步发起 SubscribeStream 加速恢复实时画面。
-  - [修复 · linux] 修复麒麟 ARM Lite/Linux 启动前 800ms 因 helper_ipc.rs 中 last_fail_ms==0 哨兵冲突误拒全部 Root DRM/uinput Helper IPC 连接，导致退出重开后本机被控变为 OFF 的必现 bug（fb_5afcb60c）；已安装 kuku-remote.service 时不再误弹 Wayland Portal 授权弹窗，并补充空闲状态 2s 自动唤醒恢复重试。
-  - [修复 · qos] 修复 5G 公网 WanP2pDirect 静止/轻载画面（约 40 KB/s）误触发 fast_snap 将目标码率骤降至低吞吐量并导致 2560×1440 跳降至 1920×1080 的问题（fb_71172d26 追评），仅在窄带中继或非 app-limited 真拥塞时启用快降。
-  - [优化 · lite] KuKu Remote Lite 新增窗口内多标签页同时远控多台桌面能力（支持顶部标签栏一键切换、单标签关闭、+添加桌面、设备页多会话统一管理与 ARM/低配软解性能提示）；后台标签自动暂停视频流解码与剪贴板抢占，保留最后一帧 0ms 瞬时切换恢复，并消除快速切换下的竞态与剪贴板串传。
-  - [修复 · qos] 动态平衡画质与帧率自适应算法深度优化：默认动态平衡（非省流模式）锁定当前原生分辨率，网络波动时仅平滑调节码率与帧率并配合静止精修，彻底消除会话中 1440p ↔ 1080p 反复切换模糊与解码器重建闪烁问题（省流模式及均衡/流畅固定档位保持不变）。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.032
+  - [修复 · linux-wayland] 修复 Linux Wayland（GNOME/Mutter）断开后 2 秒内快速重连或静态桌面重连无画面问题：阻止 CreateSession/锁屏/response=2 误清有效 restore_token、静态桌面重连不再 3 秒误杀健康 PipeWire 会话、断开清理先快速暂停采集再异步/受控恢复隐私黑屏与锁屏（#60）
+  - [修复 · linux] 彻底修复 Linux 被控端（#60/#61）首次连接正常、断开后快速重连出现零视频帧的问题：1) 隐私幕布 D-Bus 还原异步化并加锁防 TOCTOU 竞态，消除旧会话断连误杀新会话；2) 增加 capture_epoch 与空槽位强发首帧保护，防止静止画面被误判为未变化；3) 避免锁屏 CreateSession response=2 与超时误删 restore_token；4) 将 Helper DRM 帧读取超时提高至 5500ms 匹配冷启动 EGL，并把显示器枚举移至控制通道防止阻塞。
+  - [优化 · ui] 关于 → 我的反馈记录（#90）新增卡片折叠/全部展开收起、本地归档/取消归档与一键归档已解决、进行中/已归档/全部筛选切换，以及跨编号/正文/回复/追评的关键字搜索（覆盖全部 10 种语言）。
+  - [优化 · feedback] 在客户端反馈提交与追评/重开界面新增「附带当前已连接的被控端诊断日志摘要」可选勾选项，支持多被控端选择、拉取前脱敏预览及与主控日志按配额合并上传（不开放本地任意文件上传，#82）
+  - [修复 · self-hosted-relay] 为自建中继 standby 与 signal 工作协程补充异常秒断（<5s 未配对/未注册即断开）指数退避（1.2s→30s）与诊断日志告警，避免反向代理/防火墙/服务器限流场景下高频建连与 UDP 预绑定包冲击中继宿主机
+  - [修复 · net] 修复自建中继待命工作线程（kuku-self-hosted-standby）在连接失败或未配对断开时，将 paired_rx 通道关闭及中继 Ping/Close 控制帧误判为已配对并跳过退避、引发 0ms 高频重连风暴（可能触发云防火墙/防 DDoS 限流影响同服务器 SSH 等连接）的问题；同时延迟空闲槽位 HostUdpMux 预绑定至首条控制端数据帧到达，彻底消除空闲 UDP 套接字泄漏与多余预绑定发包。
+  - [修复 · video-encoder] 1) 修复 Windows 硬件 MFT 在弱网（<4.5 Mbps）静态精修帧上将 MaxQP 强制拉回 42 导致精修失效的问题，对无运动静态精修 P 帧单独放行 QP 1824（运动帧与 IDR 保持原 VBV 防溢出保护且不触碰 HEVC VPS/SPS）；2) 弱网大面积 P 帧切屏/滚动后静态精修升级为 3 轮渐进收敛（省流模式 2 轮，按弱网带宽放宽至 115145ms 间隔），快速消除深色界面 16x16 块状噪点
+  - [修复 · network] 修复移动端切到后台再切回前台后：1) 信号通道打洞请求超时被静默吞掉导致无法直连的问题（放宽 broker 超时并直连 /v1/signal 兜底）；2) 直连失败未及时清理失效端口缓存，同时在同网卡切回时保留近期直连时间提示以便快速重试；3) 初始回退中继的 25s 退避屏蔽了前端 4s 快探，以及跳过探测仍推进退避阶梯的问题；4) 放宽静默升级首帧等待门限并改为连续两次超时才触发 60s 静默冷却（不覆盖或误清实时流 180s 黑洞），且在节点列表超时时保留书签/缓存直连候选；5) 过滤连接信息与切换弹窗中不可点击的公网临时 udp:// 打洞端口，同步刷新 retainedStage 实时传输信息，并在独立窗口也启用前台切回重探。
+  - [修复 · video] 修复 Windows 硬件编码器在弱网静止画面精修阶段仍被抬高 MaxQP、质量参数偏低及单帧码率预算不足导致的深色文字发糊与振铃问题；补充精修阶段临时码率与 VBV 余量并在运动恢复时立即还原，同时修正 OutputType 变更后 QP 状态重置及异步 MFT 延迟精修帧重复触发问题；静态精修现已覆盖 H.264/HEVC/AV1/VP9。
+  - [修复 · mobile-ui] 修复 Android/移动端横屏全屏时左侧折叠标签（顶部 HUD 展开标签、边缘快捷键）与右侧工具栏/切屏标签因叠加刘海/导航栏安全区及 2px 缝隙而悬空不贴边的问题，统一紧贴物理屏幕边缘（0px）；同时放宽横屏全屏下悬浮虚拟鼠标、左右中键与滚轮组的拖拽贴边限制，优化默认停靠位置并按实际工具栏宽度测距，保留键盘面板与设置弹窗的安全区适配。
+  - [修复 · display] macOS 新增 CGDisplayRegisterReconfigurationCallback 自动回收无头虚拟屏并唤醒休眠物理屏，拦截对离线/休眠物理屏的硬件 modeset 且优先保留当前刷新率以防 DCPEXT0/atc0-dpphy 分裂，并阻止无远控连接时的空闲虚拟屏反复创建；Windows 新增 CCD QDC_ALL_PATHS 检测已接入但未激活的物理 DP 目标，在 WM_DEVICECHANGE/WM_DISPLAYCHANGE 热插拔时去抖恢复，并在卸载 MttVDD 后主动 SetDisplayConfig 重新激活物理输出及唤醒显示。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.033
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
