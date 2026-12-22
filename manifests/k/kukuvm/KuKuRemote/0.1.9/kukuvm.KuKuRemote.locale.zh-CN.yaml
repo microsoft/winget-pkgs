@@ -30,16 +30,15 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复被控端关机后偶发滞留在线隐藏远程开机按钮，以及安卓系统放大字体下电脑键盘字符溢出、精简移动端左侧右键触发按钮文案并持久化悬浮鼠标按键显示开关、修复触控误报重连、局域网画质跳变模糊与多点触控双击图标失效等 4 项更新
+  优化切后台 P2P 恢复与多标签秒切，修复 Linux Helper 启动锁死及 5G 轻载降档、KuKu Remote Lite 支持窗口内多标签同时远控与后台自动休眠与动态平衡画质与帧率自适应算法深度优化（锁定分辨率防闪烁）
   📋 中文更新说明
-  - [修复 · remote] 1) 修复云端节点离线切换时未立即清理过期局域网发现缓存、以及空局域网扫描结果被丢弃导致已关机 Windows 被控端仍短暂/滞留显示在线并隐藏远程开机按钮的问题；同时修复 Windows 系统服务关机路径覆盖 service_shutdown 标记及未等待信令 WS 关闭刷出的竞态，加快关机后离线收敛（#86）。2) 修复安卓系统字体调至 125% 等放大档位时，虚拟完整 PC 键盘双字符键帽因默认按钮间距叠加固定矮高度导致的字符上下溢出问题，改为零内部间距与自适应行高裁剪保护（#88）。
-  - [优化 · remote] 1) 精简移动端横屏左侧边缘触发区「右键模式」按键文案为紧凑版「右键」（同步适配 10 种语言），宽度与 Shift/Ctrl 对齐以减少画面遮挡，按住时的状态提示与无障碍标签仍保留完整语义（#87）。2) 将移动端触控板模式下的「显示鼠标按键」悬浮按钮开关（floatingMouseVisible）纳入偏好持久化，跨连接与重启记住用户选择，不再每次连接重置（#89）。
-  - [修复 · remote] 修复静态桌面触控输入误触发 mid-session stall 弹出重连提示并每秒请求关键帧的问题；修复空闲后首分片误触发 frag_drought 将健康局域网 UDP 降级为 TCP 的 bug，并将 UDP 健康重置窗口由 10s 提升至 60s；为 AV1/HEVC 动态切换补充初始保护期、25s 冷却与 14–20 Mbps 滞回带（fb_c490d30b）。
-  - [修复 · qos] 修复 Wi-Fi 握手瞬时抖动（20–47ms）将真实同网段局域网不可逆降级为 WanP2pDirect 导致 2560×1440 与 1920×1080 来回跳变模糊的问题，新增持续低延迟自动恢复 LanDirect 机制并保护原生源分辨率与轻载局域网免受误快降；清理 macOS 端跨会话残留的 gDefaultMaxShortEdge 上限（fb_71172d26）。
-  - [修复 · input] 修复移动端多点触控双击 Windows 桌面图标失效的问题：前端新增双击坐标吸附与单指微抖锁定，Windows 端 InjectTouchInput 补齐 POINTER_FLAG_PRIMARY/CONFIDENCE 生命周期标志、补充 GetLastError() 限流诊断日志，并修复注入失败回退路径误丢 UP/卡住合成左键及遗漏取消帧的问题（fb_60069de3）。
-  - [修复 · net] 修复 Wi-Fi 切换至 5G/互联网后，自动重连被已固定的局域网 IP（如 192.168.1.2）卡住超时并反复报错无法回退的问题：auto_reconnect 模式下固定直连地址探测超时收敛为 1500ms，非认证/策略错误时自动回退至 IPv6/WAN P2P/中继全量并发探测，并在重试时跳过切换前缓存的旧 discoveredMatch 内网地址（fb_2df2307f）。
-  - [修复 · ui] 修复移动端“指定地址连接失败”线路切换弹窗（ConnectRouteFallbackDialog）因 CSS Grid 默认 min-width:auto 及长 IPv6 字符串导致“一键切回自动探测最优并重试”“测速……”“+ 使用”右侧溢出裁切的问题（fb_2df2307f）。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.031
+  - [优化 · net] 优化手机切后台重连优先走公网 P2P（fb_61e38b0b）：新增 10 分钟同网卡有效 RECENT_DIRECT_P2P_PEERS 直连端点缓存（t=0ms 前置复用、回落中继自动剔除）；修复蜂窝无局域网网卡时书签内网地址误压低打洞等待窗口的问题；对近期 P2P 主机及已收到 PunchHoleReady 的会话自适应放宽宽限期（保留不可达主机 <600ms 快进中继策略）；主机 STUN 缓存 TTL 由 2s 提升至 15s；近期 P2P 回落中继后首次静默升级探测提前至 4s。
+  - [优化 · ui] 优化同窗口多远程标签切换体验（fb_41c7e9b1）：保留后台标签零流量休眠机制，新增 6 槽 LRU 每标签末帧同步快照缓存（兼容 WebGL2 preserveDrawingBuffer:false / Direct-2D / KuKu-GFX 混合编码），切换标签即时显示缓存画面并跳过加载过渡页；已缓存 WebCodecs 解码能力时同步发起 SubscribeStream 加速恢复实时画面。
+  - [修复 · linux] 修复麒麟 ARM Lite/Linux 启动前 800ms 因 helper_ipc.rs 中 last_fail_ms==0 哨兵冲突误拒全部 Root DRM/uinput Helper IPC 连接，导致退出重开后本机被控变为 OFF 的必现 bug（fb_5afcb60c）；已安装 kuku-remote.service 时不再误弹 Wayland Portal 授权弹窗，并补充空闲状态 2s 自动唤醒恢复重试。
+  - [修复 · qos] 修复 5G 公网 WanP2pDirect 静止/轻载画面（约 40 KB/s）误触发 fast_snap 将目标码率骤降至低吞吐量并导致 2560×1440 跳降至 1920×1080 的问题（fb_71172d26 追评），仅在窄带中继或非 app-limited 真拥塞时启用快降。
+  - [优化 · lite] KuKu Remote Lite 新增窗口内多标签页同时远控多台桌面能力（支持顶部标签栏一键切换、单标签关闭、+添加桌面、设备页多会话统一管理与 ARM/低配软解性能提示）；后台标签自动暂停视频流解码与剪贴板抢占，保留最后一帧 0ms 瞬时切换恢复，并消除快速切换下的竞态与剪贴板串传。
+  - [修复 · qos] 动态平衡画质与帧率自适应算法深度优化：默认动态平衡（非省流模式）锁定当前原生分辨率，网络波动时仅平滑调节码率与帧率并配合静止精修，彻底消除会话中 1440p ↔ 1080p 反复切换模糊与解码器重建闪烁问题（省流模式及均衡/流畅固定档位保持不变）。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.032
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
