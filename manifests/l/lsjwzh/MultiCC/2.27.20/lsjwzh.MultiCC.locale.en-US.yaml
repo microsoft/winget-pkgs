@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: lsjwzh.MultiCC
-PackageVersion: 2.27.19
+PackageVersion: 2.27.20
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,16 +42,10 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.19 - CDP dialog approval via MultiCC Agent and immediate queue insertion during unattended runs (2026-12-21)
-  - Approve Chrome's remote-debugging dialog through MultiCC Agent: while multicc-cdpd waits for a CDP handshake on macOS, it now asks the resident MultiCC Agent (new approve-cdp-dialog op over agent.sock) to find and press "Allow" in the target browser's "Allow remote debugging?" dialog (default Google Chrome), instead of running osascript / System Events itself. Accessibility permission stays on the single signed MultiCC Agent.app, so macOS no longer attributes an extra permission prompt to multicc-gateway. The gateway now passes MULTICC_AGENT_SOCK and MULTICC_AGENT_DIR through to the daemon, and the MultiCC Agent build moves to 12.
-  - If the Agent is not running, lacks Accessibility permission, or is an older build without the new op, auto-approve logs the specific reason and falls back to the existing manual Allow / timeout backoff path.
-  - "Insert now" takes over an unattended session immediately: an inserted queue entry (insert_queued) is now the priority entry, so it is claimed right away even during an unattended fault-backoff window (retryAt) or while a question is open. Inserting also pauses active unattended supervision (pausedBy: "input") and clears the armed retry.
-  - Cancelling an inserted entry clears its priority and supersession marks, so inserting another queued message is no longer refused with active_supersession_in_progress; a supersession now only blocks while the superseded entry is still pending or leased.
-  - Settle a turn interrupted by queue insertion, force-insert, or a new user message as a deliberate user cancel (user_cancelled, idle) instead of a fault, and end a cancelled turn cleanly when it reaches a mid-turn route switch or retry instead of re-arming it.
-  - Recognize unattended recovery deliveries by the unattended-recovery: client message id on the payload (receipts carry sr_<hash> ids), and match fault-recovery messages with or without the mute prefix, so recovery work is admitted and prioritized correctly.
-  - Let the standalone scheduler claim legacy task-shell queue entries that predate the nativeShellWork flag, and skip re-publishing the chat queue snapshot on session wake when it has not changed.
-  - Add regression tests for queue insertion during fault backoff, supersession cleanup, legacy task-shell claiming, recovery receipt detection, and the new cancel sources.
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.19
+  v2.27.20 - README refresh for engines and smart routing (2026-12-22)
+  - Refresh README.md and README.zh.md: list Antigravity (agy) among the supported engines and in the engine badge, and document the smart-routing Details inspector and one-shot tier nudge that shipped in v2.27.14 and v2.27.15.
+  - Documentation-only release: no runtime, installer or app behavior changes.
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.20
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
