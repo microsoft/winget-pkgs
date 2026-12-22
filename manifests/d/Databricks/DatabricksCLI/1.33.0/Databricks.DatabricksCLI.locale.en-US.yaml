@@ -1,0 +1,60 @@
+# Created with komac v2.9.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: Databricks.DatabricksCLI
+PackageVersion: 1.33.0
+PackageLocale: en-US
+Publisher: Databricks
+PublisherUrl: https://databricks.com/
+PublisherSupportUrl: https://github.com/databricks/cli/issues
+PackageName: DatabricksCLI
+PackageUrl: https://github.com/databricks/cli
+License: DB license
+LicenseUrl: https://github.com/databricks/cli/blob/HEAD/LICENSE
+ShortDescription: Databricks Command Line Interface
+Tags:
+- command-line-interface
+- databricks
+ReleaseNotes: |-
+  Notable Changes
+  - bundle deploy now adopts existing grants the first time a grants block is added and revokes principals and privileges not in the configuration; revocations need approval or --auto-approve. A failed grants read (such as HTTP 403) now fails bundle plan and bundle deploy, and adding grants while renaming their parent is rejected. (#7422)
+  - bundle deploy now leaves the ACLs of a secret scope without permissions in the config as they are, as it does for other resources: it keeps ACLs added outside the bundle, and removing a permissions block no longer revokes the ACLs it granted. (#9036)
+  CLI
+  - Fix databricks account encryption-keys list and databricks account credentials list failing with a nil pointer error in text output on a key without AWS key info, such as a Google Cloud key, or a credential without an STS role. (#9144)
+  - DATABRICKS_CLI_GO_SDK=modular now also applies to the account federation-policy, account network-connectivity and account service-principal-federation-policy commands, except their update commands. (#8863)
+  - Support the modular Go SDK (github.com/databricks/sdk-go), as an experimental opt-in with DATABRICKS_CLI_GO_SDK=modular, for account network-policies delete-network-policy-rpc and the commands of account published-app-integration, account service-principals-v2, account settings-v2, account usage-dashboards, account users-v2, account workspace-assignment and account workspace-network-configuration. The other account network-policies commands stay on the classic SDK, since sdk-go's networking module doesn't hold the managed_client_application origin of an ingress rule. Unset or legacy, they use the classic SDK, and their output is unchanged; any other value makes them fail before sending a request. (#8838)
+  - Support the modular Go SDK (github.com/databricks/sdk-go), as an experimental opt-in with DATABRICKS_CLI_GO_SDK=modular, for the commands of account access-control, account custom-app-integration, account endpoints, account groups-v2 and account metastores. With it, account endpoints commands send the configured workspace ID in an X-Databricks-Workspace-Id header. Unset or legacy, they use the classic SDK, and their output is unchanged. (#8832)
+  - Fix databricks account storage list failing with a nil pointer error in text output on a storage configuration that has no root bucket. (#9143)
+  - Support the modular Go SDK (github.com/databricks/sdk-go) in the agent-bricks, ai-functions, clean-room-asset-revisions, clean-room-task-runs and compute-migrations commands with DATABRICKS_CLI_GO_SDK=modular (experimental). Unset or legacy, they keep the classic SDK and their output. On the modular SDK, --json of ai-functions ai-classify, ai-decide, ai-extract and create-batch sets the fields that the classic SDK rejects with unsupported type: uint8. (#8864)
+  - databricks apps start and databricks apps stop with -o json and no app name in a project directory now treat an app already in the requested state as success, as they do when the app name is given. (#9191)
+  - Support the modular Go SDK (github.com/databricks/sdk-go) in artifact-allowlists get and update and the generate-temporary-*-credentials commands with DATABRICKS_CLI_GO_SDK=modular (experimental). Unset or legacy, they keep the classic SDK and their output. (#8837)
+  - Support the modular Go SDK (github.com/databricks/sdk-go), as an experimental opt-in with DATABRICKS_CLI_GO_SDK=modular, for the commands of access-control, assume-group, current-user, groups-v2, permission-migration, permissions, service-principals-v2, users-v2 and account o-auth-published-apps. With it, access-control check-policy sends the query fields that --json sets. Unset or legacy, they use the classic SDK, and their output is unchanged. (#8866, #8870)
+  - Experimental: with DATABRICKS_CLI_GO_SDK=modular, jobs cancel-all-runs, create, delete, delete-run, export-run, reset and update, pipelines apply-environment, delete, list-graph-elements, list-pipeline-events and list-pipelines, and policy-compliance-for-jobs enforce-compliance, get-compliance and list-compliance send their requests through the modular Go SDK (github.com/databricks/sdk-go). With it, pipelines apply-environment sends an empty JSON object as its request body, and jobs create and reset send a git_source whose --json leaves out git_provider without it. Unset or legacy, they use the classic SDK, and their output is unchanged. (#8857)
+  - Fix a panic in bundle-aware databricks labs commands run inside a bundle, and in account-level labs commands run on a terminal with auth from the environment and no login.json. Account-level labs commands now fail before launch when an environment variable would override the account profile picked at the prompt. (#9156)
+  - Fix a panic in databricks labs commands when login.json is malformed, or missing for a bundle-aware command run outside a bundle. (#9119)
+  - Restore the --parent-path flag of databricks lakeview create, missing since v0.234.0. (#9042)
+  - Fix pipelines update --target failing with "no such target" when run from a bundle directory. (#9213)
+  - Support the modular Go SDK (github.com/databricks/sdk-go) in the consumer-fulfillments, consumer-installations, consumer-personalization-requests and consumer-providers commands with DATABRICKS_CLI_GO_SDK=modular (experimental). With it, consumer-personalization-requests create sends accepted_consumer_terms without its version when --json doesn't set it. Unset or legacy, they keep the classic SDK and their output. (#8850, #8952)
+  - Support the modular Go SDK (github.com/databricks/sdk-go) in the consumer-listings and provider-listings commands with DATABRICKS_CLI_GO_SDK=modular (experimental). Unset or legacy, they keep the classic SDK and their output. (#8850, #8955)
+  - Support DATABRICKS_CLI_GO_SDK=modular (experimental) in the provider-exchange-filters, provider-exchanges, provider-files, provider-personalization-requests, provider-provider-analytics-dashboards and provider-providers commands, which then send their requests through the modular Go SDK (github.com/databricks/sdk-go). With it, provider-provider-analytics-dashboards create sends {} as its body, provider-files list sends the file_parent that --json sets, and provider-provider-analytics-dashboards get leaves out the IDs that the response doesn't hold. Unset or legacy, they use the classic SDK, and their output is unchanged. (#8856)
+  - Add the pipelines describe command to summarize a pipeline and its recent updates. (#8873)
+  - pipelines logs now converts --start-time and --end-time values with a UTC offset, such as 2025-01-15T10:30:00+02:00, to UTC; it used to drop the offset and filter events on the wrong time window. (#9188)
+  - Add the pipelines query command to run SQL or preview a dataset on a SQL warehouse. (#8873)
+  - pipelines run --no-wait no longer says the update completed successfully while it is still running, and pipelines run -o json prints only the run output as one JSON document instead of three. (#9165)
+  - cluster-policies create, get and list on the modular Go SDK (DATABRICKS_CLI_GO_SDK=modular) now fail with received HTML response instead of JSON when a 2xx response body is HTML, whatever its Content-Type, as they do on the legacy SDK. (#9017, #9001)
+  - A 2xx response whose body is neither HTML nor valid JSON now fails with the same decode error as the legacy commands, its bug-report prompt and request log included, in commands that run on the modular Go SDK (DATABRICKS_CLI_GO_SDK=modular), such as cluster-policies and policy-families. (#8713)
+  - cluster-policies get with DATABRICKS_CLI_GO_SDK=modular now sends a policy ID that isn't valid UTF-8 in the query as its bytes, such as %FF, as the legacy SDK does, instead of replacing them with %EF%BF%BD. (#9277, #9231)
+  - --debug with DATABRICKS_DEBUG_HEADERS=true now logs the request headers as the legacy commands log them, credential headers such as Authorization included, in commands that run on the modular Go SDK (DATABRICKS_CLI_GO_SDK=modular), such as cluster-policies and policy-families. (#9097, #8713)
+  - agent-bricks update-custom-llm --json with DATABRICKS_CLI_GO_SDK=modular now rejects an update_mask that combines * with field paths, such as "*,instructions", instead of replacing the whole custom LLM. (#9082)
+  - databricks ssh connect no longer prints Received termination signal, cleaning up... when a session exits normally. (#9051)
+  - Fix the SSH tunnel server failing on images with OpenSSH 10.4 or later, which print sshd -T keywords capitalized. (#9112)
+  - databricks sync --watch and databricks bundle sync --watch no longer stop with "cannot store snapshot" when .databricks is deleted while they run. (#9081)
+  - sync and workspace import-dir now report a workspace folder that has reached its item limit as that, instead of as access denied: <path>. (#9133)
+  - Support the modular Go SDK (github.com/databricks/sdk-go) in the credentials-manager, lakeview-embedded, notification-destinations, policy-compliance-for-clusters, recipient-activation, recipient-federation-policies, resource-quotas, statement-execution-v2 and workspace-settings-v2 commands with DATABRICKS_CLI_GO_SDK=modular (experimental). Unset or legacy, these commands keep the classic SDK and their output. (#8865)
+  - workspace import-dir now skips a notebook whose name a workspace file or directory already holds, and other workspace uploads report it as file already exists, instead of failing with the raw API error. (#9273)
+  AI Runtime
+  - Add databricks air init to create the AI Runtime CLI quickstart in python-quickstart/. (#8598)
+  - Clarify which accelerator types and counts the selected workspace supports in air run compute field help. (#9270)
+ReleaseNotesUrl: https://github.com/databricks/cli/releases/tag/v1.33.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0
