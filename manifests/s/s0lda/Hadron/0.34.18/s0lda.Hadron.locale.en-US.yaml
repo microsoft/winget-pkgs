@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.17
+PackageVersion: 0.34.18
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -44,20 +44,23 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Security
-  - Bounded Backend Stream, Subprocess Stderr, LSP Header & Workspace Reads (hadron-gluon, hadron-forge, hadron-chamber):
-    - Bounded statusline::run_shim stdin reads (read_bounded_stdin, 256 KiB cap via .take(...)), preserving exit-0 / "hadron" fallback behavior on oversized or invalid UTF-8 input.
-    - Closed the post-stat TOCTOU growth window in scout.rs (read_bounded_scout_file, .take(MAX_SCOUT_FILE_BYTES + 1)).
-    - Replaced unbounded CLI subprocess stderr buffering in adapter/runner.rs with read_bounded_stderr_tail (256 KiB rolling tail buffer draining the full pipe so children never block on full pipes while preserving recent quota/error diagnostics).
-    - Hardened hadron-forge/src/lsp.rs::read_lsp_frame with per-line header capping (MAX_LSP_HEADER_LINE_BYTES = 16 KiB), header count capping (MAX_LSP_HEADERS = 64), and explicit rejection of missing Content-Length or mid-header EOF.
-    - Bounded hadron-chamber/src/sys.rs::read_workspace_file (MAX_WORKSPACE_FILE_BYTES = 8 MiB via File::open + .take(...)) while preserving workspace path jailing.
+  - Jailed ACP & Forge Screenshot Paths and Bounded Image Reads (hadron-gluon, hadron-forge):
+    - Jailed ACP prompt screenshot attachment (adapter/acp/session.rs::extract_screenshot_images) strictly inside <cwd>/.hadron/screenshots and <cwd>/screenshots with canonical root containment (canon_allowed.starts_with(&canon_cwd) and canon_file.starts_with(&canon_allowed)), rejecting absolute paths, .. traversal, and symlinked screenshot directories or files, while capping reads at 8 MiB (.take(max + 1)) and 8 images per turn.
+    - Enforced matching canonical root containment (canon_allowed.starts_with(&canon_root)) in hadron-forge/src/browser_bridge.rs::is_jailed_screenshot_path so symlinked .hadron/screenshots directories cannot escape the repository jail.
+  - Bounded MCP Bridge Oversized-Frame Drain (hadron-gluon):
+    - Replaced the unbounded read_until(b'\n') discard loop in mcp_bridge.rs with drain_oversized_line, draining in 64 KiB chunks up to a 16 MiB ceiling with overflow-safe (max_frame_bytes as u64).saturating_add(1) frame limits so unterminated giant payloads close cleanly instead of exhausting memory.
+  - VCR Local-Origin SSRF Guard, Atomic Cassette Writes & Bounded Reads (hadron-forge, hadron-lattice):
+    - Enforced SSOT browser_bridge::is_allowed_local_origin in vcr.rs::VcrUpstream::parse (rejecting external hosts, cloud metadata IPs, userinfo @, and backslashes), switched save_cassette to hadron_lattice::json_store::write_json_atomic, and bounded cassette reads at 32 MiB.
+    - Replaced unbounded BufReader::read_line in hadron-lattice/src/io.rs::read_events with a 64 KiB bounded byte fingerprint tolerant of non-UTF-8 leading lines.
   Changed
-  - Automated Unbounded Stream Read Guard in Merge Gate (hadron-gatekeeper):
-    - Added UnboundedStreamReadTracker (Unbounded Stream Read Guard) to InvariantLinter blocking newly added unbounded .read_to_end( and stdin().read_to_string( calls in production Rust while permitting single-line, multi-line, context-line, and variable-bound .take(limit) chains and rejecting zero-argument Option::take() bypasses (has_bounded_take).
+  - Compatible Patch Dependency Updates (deps, Cargo.lock):
+    - Applied compatible patch updates (cipher 0.5.2 -> 0.5.3, rustix 1.1.6 -> 1.1.7) while preserving exact gpui* = "=0.3.0" pins.
   Fixed
-  - Bounded field/poll Pagination & Streaming Event Counting (hadron-gluon):
-    - Bounded rpc_server/dispatcher.rs::poll_field_page_bounded at MAX_FIELD_POLL_READ_BYTES (8 MiB), advancing next_offset strictly past complete events and returning InvalidData on oversized single lines instead of looping with zero progress.
-    - Replaced field/poll's double whole-file read_events().unwrap_or(0) with a streaming BufReader line counter (count_field_events) that propagates I/O errors as JSON-RPC -32000.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.17
+  - Abnormal-Exit & Rustdoc Gate Failure Diagnostics (hadron-gluon, hadron-gatekeeper):
+    - Extended merge.rs::extract_failure_sections and TestFailureMinimizer::minimize to preserve and cluster abnormal test-runner exits (process didn't exit successfully, note: test exited abnormally, signals) and uncoded error: lines, and stripped passing test ... ok lines from failed gate tails so real failure diagnostics are never buried.
+  - Lost-Wakeup Cancellation Fix & SSOT Helper (hadron-gluon):
+    - Replaced the split AtomicBool + tokio::sync::Notify::notify_waiters() cancellation pair in adapter/local.rs and adapter/cli.rs with tokio::sync::watch::channel(false) via shared SSOT adapter::run_with_watch_cancel, preventing lost wakeups when cancellation triggers before tokio::select! starts.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.18
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
