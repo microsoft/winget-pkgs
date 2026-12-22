@@ -1,0 +1,56 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Juwan.Zephyr
+PackageVersion: 2.6.4
+PackageLocale: en-US
+Publisher: zephyr
+PublisherUrl: https://github.com/Juwan-Hwang
+PublisherSupportUrl: https://github.com/Juwan-Hwang/Zephyr/issues
+Author: Juwan
+PackageName: Zephyr
+PackageUrl: https://github.com/Juwan-Hwang/Zephyr
+License: MIT
+LicenseUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Juwan
+CopyrightUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+ShortDescription: A modern, lightweight Mihomo GUI client built with Rust and Tauri v2.
+Description: Zephyr is a state-of-the-art cross-platform GUI client for Mihomo, combining modern desktop aesthetics, high performance with Rust and Tauri v2, and a 13-layer security defense architecture.
+Tags:
+- clash
+- gui
+- mihomo
+- proxy
+- rust
+- tauri
+- vpn
+ReleaseNotes: |-
+  Zephyr 2.6.4
+  本更新新增 AI 与流媒体解锁检测，订阅自动更新后用量等信息会及时刷新、正在使用的配置内容变化时无感热重载；修复了规则模式下 DNS 防泄漏导致的泄露与直连解析失败，并新增可选的 WebRTC 防泄漏开关。Windows 开机自启改用登录触发的计划任务，启动更快更可靠。
+  新功能
+  - 解锁检测：经当前（或任选）节点直接询问 26 项 AI 与流媒体服务（ChatGPT、OpenAI API、Claude、Gemini、Netflix、Disney+、Prime Video、YouTube Premium、巴哈姆特等），依据服务自己的回应判断能否使用
+    - 结果分为「可用」「官方拒绝」「仅自制剧」「待定」四类，每项标出依据与核实程度，并附可复制的证据；遇到人机验证、限流或超时只标「待定」，不等于不支持
+    - 入口在主页当前节点卡片（原来的「服务器地址:端口」一行改为解锁摘要，节点地址仍可在节点选择器中查看）和代理页节点卡片，支持多节点对比
+    - 全程匿名，不读取也不保存任何账号或 cookie，结果只在本机内存中显示
+  - 设置页「DNS 防泄漏」下方新增可选的「WebRTC 防泄漏」开关（默认关闭）：开启 TUN 的规则模式下，把 WebRTC 常用的 STUN 端口（UDP 3478、19302）交给代理组，避免检测页通过直连 STUN 看到本机宽带 IP；开启前会说明对直连音视频通话的影响
+  修复
+  - 订阅自动更新：更新后订阅卡片上的已用流量、到期和更新时间会立即刷新，不再需要手动点更新；正在使用的配置里节点或规则真的变了时，会原地热重载，已建立的连接、节点选择都保持不变（只改了注释或用量不会触发重载）
+  - DNS 防泄漏：修复规则模式下未知域名先向国内 DNS 查询造成的泄露，以及部分订阅（direct-nameserver 为空等）下命中直连的海外域名解析失败、GEOIP,CN 规则卡顿的问题
+  - Windows 开机自启：改为当前账户的登录触发计划任务，不再排在资源管理器启动项队列后面被拖延 1～6 分钟或被跳过；已开启自启的会自动迁移
+  - 轻量模式下从托盘重新打开主窗口时，Windows 上圆角外不再多出一圈矩形边框和阴影
+  - 订阅列表在后台刷新时：拖拽排序中不会出现重复卡片，键盘焦点会回到原来的控件上，「正在下载订阅」的占位卡片不会消失
+  - 连接页：大量连接同时断开时，关闭历史保持在上限内，不再短时间内膨胀
+  依赖
+  - tauri 2.13.1、tokio 1.55.0、zip 9.10.0、plist 1.11.0、tar（Rust）0.4.47、libc 0.2.192
+  - @codemirror/view 6.44.3、@codemirror/lang-yaml 6.1.4（配置编辑器）
+  - 构建与测试工具链：vite 8.4.4、typescript 7.1.2、eslint 10.17.0、pnpm 12.30.1、glob 15、minimatch、brace-expansion、ws、style-dictionary 等。这些不会打包进应用
+  - 更新 GitHub Actions 及签名流程所用 action 的版本，并重新生成第三方许可证文件
+  注意
+  - Windows：自启动不再显示在任务管理器的「启动应用」列表里，请在 Zephyr 设置中开关
+  开发者说明
+  - 新增 crate crates/unlock（26 项检测）与命令 unlock_check / unlock_check_cancel / unlock_check_generation，speed_test_select_node 新增可选参数 unlock_generation；新增工作流 unlock-drift.yml 每日检测服务规则漂移
+  - 新增 autostart.rs 与命令 autostart_enable / autostart_disable / autostart_is_enabled，移除 autostart:allow-* 插件权限；新增错误码 SYS_AUTOSTART_TASK_FAILED 6029，NSIS 卸载钩子只删除当前用户的计划任务
+  - 新增设置字段 webrtc_leak_protection 与后端事件 subscription-updated { name, profile_changed }
+ReleaseNotesUrl: https://github.com/Juwan-Hwang/Zephyr/releases/tag/v2.6.4
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
