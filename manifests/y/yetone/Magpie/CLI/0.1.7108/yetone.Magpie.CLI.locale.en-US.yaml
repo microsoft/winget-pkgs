@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: yetone.Magpie.CLI
-PackageVersion: 0.1.7077
+PackageVersion: 0.1.7108
 PackageLocale: en-US
 Publisher: yetone
 PublisherUrl: https://github.com/yetone
@@ -27,10 +27,19 @@ Tags:
 - proxy
 - router
 ReleaseNotes: |-
-  Bug Fixes
-  Providers
-  - Fixed provider billing so a key's own price rate no longer bills the model's set price too.
-ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7077
+  Performance
+  Opening Usage on All time for the first time after magpie starts now takes less CPU: each request in your history is added up once and that sum goes to every group it belongs to (its day, agent, model, account and session), instead of being added up again for each group.
+  Measured on a test Mac's real history, cold period=all read after magpie settled, 6 rounds each:
+
+  |                                           | Before (v0.1.7098) | After (v0.1.7108) | Change |
+  | ----------------------------------------- | ------------------ | ----------------- | ------ |
+  | CPU per first All read                    | 25.02 s            | 22.82 s           | −8.8%  |
+  | Garbage collections per read              | 85.5               | 81.5              | −4.7%  |
+  | Memory made while summing 20,000 requests | 59.5 MB            | 2.7 MB            | −95%   |
+
+  Kept requests from deleted session files are now matched only against the messages they share, not a table of every message in the period (2.6 MB less made per read for 20,000 requests).
+  No cache is rebuilt on this update.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7108
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://usemagpie.ai/docs/start
