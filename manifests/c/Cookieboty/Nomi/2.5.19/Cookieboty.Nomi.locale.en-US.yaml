@@ -19,6 +19,17 @@ Tags:
 - large-language-model
 - llm
 - programming
+ReleaseNotes: |-
+  Windows in-app “Update and restart” is fixed so the installer no longer kills itself and the new build actually lands.
+  - The Windows installer no longer uses taskkill /T, which could kill its own process tree; it also skips the “Closing…” message when Nomi was not running.
+  - Setup is started detached from Nomi’s process group so quitting the app does not take the installer down with it.
+  - If an update still stalls: fully quit Nomi, run the downloaded Setup by hand, and continue past SmartScreen if prompted.
+  - This release focuses on the installer / process-tree fix. Without WIN_CSC_* secrets, Windows packages may still lack Authenticode signing; reconnecting a code-signing certificate remains recommended.
+  Details
+  - installer.nsi KillApp ends Nomi.exe by image name only (no /T); DetailPrint “Closing…” and the short sleep run only when taskkill succeeds.
+  - The desktop app launches Setup with CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP so the installer is outside Nomi’s process tree.
+  - The Android package falls back to the debug keystore when no official signing key is present, so it cannot be listed in a store. The iOS package is an unsigned IPA. Do not describe either package as signed.
+ReleaseNotesUrl: https://github.com/Cookieboty/nomi/releases/tag/v2.5.19
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://withnomi.app/docs.html
