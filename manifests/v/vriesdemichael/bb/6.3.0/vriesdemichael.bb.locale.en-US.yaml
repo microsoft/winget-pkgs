@@ -1,0 +1,106 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: vriesdemichael.bb
+PackageVersion: 6.3.0
+PackageLocale: en-US
+Publisher: vriesdemichael
+PublisherUrl: https://github.com/vriesdemichael
+PublisherSupportUrl: https://github.com/vriesdemichael/bitbucket-data-center-cli/issues
+PackageName: bb
+PackageUrl: https://github.com/vriesdemichael/bitbucket-data-center-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/vriesdemichael/bitbucket-data-center-cli/blob/HEAD/LICENSE
+ShortDescription: A CLI for Bitbucket Server / Bitbucket Data Center
+Description: |-
+  bb works with Bitbucket Data Center and Bitbucket Server from the command line, the way gh works with GitHub: pull requests, repositories, branches, tags, commits, build status and permissions.
+  Every command can answer in JSON for scripts, and bb ai mcp serve exposes it to AI agents over the Model Context Protocol. It is not for Bitbucket Cloud.
+Moniker: bb
+Tags:
+- atlassian
+- bitbucket
+- bitbucket-data-center
+- bitbucket-server
+- ci
+- cli
+- devops
+- golang
+- mcp
+- pull-requests
+ReleaseNotes: |-
+  v6.3.0
+  bb v6.3.0 is tested against Bitbucket Data Center 11.0, gives the MCP server a check_views tool that shows what your client lets bb's views do, and fixes bb ssh-key list for keys that have been used.
+  It is a minor release with no breaking changes. It is built with Go 1.27.5 and golang.org/x/net v0.64.0, which fix four vulnerabilities in the standard library's HTTP and JSON code that bb's requests go through (GO-2026-7038, GO-2026-7049, GO-2026-7051 and GO-2026-7052).
+  Bitbucket 11.0
+  - bb is tested against Bitbucket Data Center 11.0 (#918):
+    The live suite now runs against 11.0.0 on every change, and it found nothing in 11.0 that bb has to handle differently from 10.5. bb still works with every release from 9.2. Bitbucket versions lists the releases that are tested, and when each one last passed.
+  New in the MCP server
+  - check_views shows what your client lets bb's views do (#898, #899):
+    In v6.2.0, diagnose drew a page that measured your client every time it ran, even when you only asked about a credential. That page is now a tool of its own. Ask the agent what your app can do with bb's views, and it runs check_views:
+    What can this app do with bb's views?
+    The page opens with a tile for each thing you would notice: Drawing, Updates and actions, Links, Full screen and Ask in chat. Each tile says Works, Partly, Not here or Press to try, and a tile for something that does not work opens to what you get instead. The page also says when a view's calls reach a different bb than the one the agent talks to. Under Technical details is a report you can paste into an issue, because it holds no credential, pull request or person. diagnose now answers in words, and where your app passes a view's calls on to bb, it includes the report of the last check. A view or a tool does not work explains each tile and warning.
+  - Commits from list_commits and compare_refs name the Bitbucket user who wrote them (#918):
+    Bitbucket matches a commit's author and committer to a Bitbucket user by email address, and sends that user with the commit. The API description bb was built from left the user out, so these two tools dropped it. With the 11.0 description, a commit whose address belongs to a user carries that user's display name, slug, id and links, so an agent can tell who wrote a commit without looking the address up. A commit whose address matches no user still carries only name and emailAddress.
+    "author": {
+      "name": "admin",
+      "emailAddress": "admin@example.com",
+      "active": true,
+      "displayName": "Administrator",
+      "id": 2,
+      "slug": "admin",
+      "type": "NORMAL",
+      "links": {"self": [{"href": "https://bitbucket.example.com/users/admin"}]}
+    }
+  Fixes worth knowing
+  - bb ssh-key list and bb repo ssh-key list work once a key has been used (#913):
+    Bitbucket records when a key last logged in, and sends that time as a number. Its published API description declares the value as text, and bb followed the description. So both commands failed with "cannot unmarshal number" as soon as one of the listed keys had been used, and shell completion for bb ssh-key remove and bb repo ssh-key remove offered no keys. Both commands now list every key and report lastAuthenticated in milliseconds since the epoch, the same way as createdDate. A key that has not been used yet has no lastAuthenticated.
+    bb ssh-key list --json
+    A key that has been used reads like this, from a run against Bitbucket 11.0.0:
+    {
+      "id": 1,
+      "label": "live-suite-used-wywffkhw",
+      "fingerprint": "a/2HqfNVsaqQE/OOWuDhGIL2dGNCuTYaRsVepVjwwfA",
+      "algorithmType": "ED25519",
+      "bitLength": 256,
+      "createdDate": 1797662891460,
+      "lastAuthenticated": 1797662894240,
+      "text": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDfWczU4vO0rE8nTmex3zEGkG4ugnNx3UaOgnJzEa098 live-suite-comment-3ebzb3xa"
+    }
+  Changes since v6.2.0.
+  Compare: v6.2.0...v6.3.0
+  Features
+  - mcp: the check names a kept answer as the other cause of two bbs (b4d641f)
+  - mcp: the client check says which bb answered a view, and who called (6427ce4)
+  - mcp: the check's tiles follow what bb's views ask of a host (f73d536)
+  - mcp: check_views measures what a client lets a view do, apart from diagnose (715ed7e)
+  Fixes
+  - sshkey: name bb ssh-key remove as the command a key's id is for (b8c628b)
+  - sshkey: list SSH keys after they have been used (e7d8b6e)
+  - deps: build with Go 1.27.5 and golang.org/x/net v0.64.0 (75c7bb1)
+  Docs
+  - release: write the v6.3.0 notes for the upgrader (b883c02)
+  - ask for check_views when a view lacks something, and diagnose when a tool fails (b2eece9)
+  Tests
+  - live: record that every release in the window passed on b4d641f (b949a28)
+  - mcp: cover a view check with no request, and name the server without an error path (f7537a8)
+  Build
+  - harness: start each release from its own home (e3d11df)
+  - openapi: adopt Bitbucket 11.0: vendor its reference and run the stack on 11.0.0 (048e0a0)
+  - openapi: merge anyOf unions, read commit parents as minimal commits (61dd5e1)
+  - harness: start Bitbucket with AMPS 9.14.0, which can start 11 (a135155)
+  Chores
+  - deps: Bump the gomod-minor-patch group across 1 directory with 37 updates (191a3ad)
+  - deps: Bump the gomod-minor-patch group with 3 updates (1291a1f)
+  - deps: Bump the gomod-minor-patch group with 4 updates (ab77780)
+  - deps: Bump the gomod-minor-patch group with 6 updates (3d173e3)
+  - deps: Bump the gomod-minor-patch group with 17 updates (bba5a72)
+  - deps: Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 (b131f43)
+ReleaseNotesUrl: https://github.com/vriesdemichael/bitbucket-data-center-cli/releases/tag/v6.3.0
+InstallationNotes: |-
+  Set up PowerShell tab completion: bb completion install --shell powershell
+  Install the skill for coding agents: bb ai skill install --global
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://vriesdemichael.github.io/bitbucket-data-center-cli/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

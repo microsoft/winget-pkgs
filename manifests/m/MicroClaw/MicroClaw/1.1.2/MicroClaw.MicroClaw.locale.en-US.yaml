@@ -1,0 +1,93 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.1.2
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  The persona layer: the bot sounds like one particular person instead of the
+  average assistant. No extra model calls, no schema migration; config only
+  gains keys; the SDK API and /api/v1 are unchanged. See
+  site/docs/persona.md.
+  Added
+  - SOUL.md may start with persona: YAML frontmatter: Big Five traits, humour style and frequency, verbal tics, phrases to avoid, emoji tendency and a mood baseline. The body is still the identity text; a SOUL without frontmatter behaves as before, and frontmatter that does not parse is ignored with a warning.
+  - Expression variation (persona.expression_variation, default on): each interactive chat turn gets a style line in <turn_context> (length, how to open, whether a joke is welcome, emoji, a verbal tic) drawn from the persona, the user's mood, how long the chat has run and the bot's own mood, seeded by the chat and message so replays reproduce it. The openers of the last replies are named so the next one opens differently. Jokes are never invited when the user sounds frustrated, sad, confused or in a hurry.
+  - The bot's own mood (persona.affect.enabled, default off): pleasure / arousal / dominance per chat in runtime meta, moved a little by thanks, complaints, failed tools or a finished longer task and drifting back to the SOUL baseline (half_life_hours, 6). Only a clear change reaches the model, as a tone hint; it never changes what the bot does.
+  - Running jokes (persona.rapport_memory, default on): the reflector keeps jokes and nicknames that the chat shares as RAPPORT memories (sender-scoped like other memories) and one or two come back on turns where humour fits. Every such recall is logged. RAPPORT is accepted by structured_memory_update, /api/v1/memory and the web memory filter, and is left out of the normal layered recall.
+  - /persona shows the SOUL in use, traits, humour, which parts of the layer are on, the current mood and the last style line; /persona reset puts the mood back to its baseline (operators only where an operator list exists). Telegram's command menu lists it.
+  - persona.disabled_channels / persona.extra_channels choose where the layer applies (by default the chat channels: Telegram, Discord, Slack, Feishu, web, webhook; never scheduled runs, ACP, headless or SDK embedding).
+  - microclaw eval replay: steps can check the model request itself (prompt_contains_all, prompt_excludes), and two persona cases run offline.
+  Changed
+  - The system prompt's humour section defers to the per-turn style line and prefers a joke that shows understanding (or a running joke) over a clever new one. This changes the cached prompt prefix once after the upgrade.
+  - The bundled SOUL.md and examples/soul/group-concise.md carry persona frontmatter.
+  Fixed
+  - Web console: a message sent right after sign-in, before the session list had loaded, could land in a session the page then switched away from (the page made a second fresh session key a second later), so its reply never appeared.
+  Full changelog: https://github.com/microclaw/microclaw/compare/v1.1.1...v1.1.2
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.1.2
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,66 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yhirose.culebra
+PackageVersion: 0.11.0
+PackageLocale: en-US
+Publisher: Yuji Hirose
+PublisherUrl: https://github.com/yhirose
+PublisherSupportUrl: https://github.com/yhirose/culebra/issues
+PackageName: culebra
+PackageUrl: https://github.com/yhirose/culebra
+License: MIT
+LicenseUrl: https://github.com/yhirose/culebra/blob/master/LICENSE
+ShortDescription: Programming language with a bytecode VM, JIT, and AOT compiler
+Moniker: culebra
+Tags:
+- bytecode-vm
+- jit-compilation
+- language
+- llvm
+- programming-languages
+ReleaseNotes: |-
+  Highlights
+  - Errors say how they got there: an uncaught runtime error names its file and prints the calls that led to it, and a caught one has them as e.trace. A call records nothing for it; the trace is read off the stack when something is raised.
+  - Language: f(*xs) spreads an Array, a Tuple or a Set into positional arguments; >>> and >>>= shift in zeros; a[-1] = x stores where a[-1] reads; two modules may import each other.
+  - Sorting and searching: desc(x) turns one part of a sort key round (rows.sort_by(|r| (desc(r.name), r.age))), and partition_point(p) is a binary search on an Array or a Range.
+  - One set of methods: a Range, a Set and a Tuple have every iterator method; collect() and to_array() work on all of them and on an Array.
+  - Files: File.open takes r+, w+ and a+, which change a file in place, and f.sync() puts what was written on the disk.
+  - Shipping a program: culebra licenses and culebra build --licenses <file> write the notices of the third-party code; on Windows --no-console and --icon make an executable that opens as an application does.
+  Behaviour changes
+  - An unknown escape in a "..." string is a syntax error ("\q", "\d+"). It used to keep the backslash. Write \\, or use single quotes, which have no escapes.
+  - Nothing writes to an enum variant: a payload field or a new member is an ImmutableError.
+  - A lambda written in a method keeps that method's self, also when it is stored on another object and called from there.
+  - On a String, the built-in replace, replace_first, split_once and rsplit_once win over a free function of the same name.
+  - A store through a negative index counts from the end, where it used to be an IndexError.
+  - to_float rounds a number out of range (to_float('1e999') is inf) instead of raising, and to_long and to_float say what was wrong with the text.
+  - \p{Alphabetic} in a regex is the set is_alpha() tests; it used to mean \p{L}.
+  - just install and just kauai-install (building from source) go to ~/.local; just install /usr/local is the old place.
+  Changes
+  Language / interpreter
+  - same(a, b) says whether two names hold one value, without calling __eq__.
+  - Sys.set_recursion_limit(n) and Sys.recursion_limit(); where the native stack runs out first, the RecursionError says so.
+  - A program's own class called Range is an ordinary class.
+  - A trailing comma is taken after a constructor pattern's parts and in an export list.
+  - A built-in's keyword error names the keywords it does take.
+  JIT / AOT
+  - A compiled frame no longer keeps a String it passed to a call or got back from one, so it can be collected as under the VM.
+  - A throw lands once per frame instead of two or three times.
+  - An exception that is not Culebra's ends the process the same way under every engine, with a line that names it.
+  Standard library
+  - Array: reversed, clear, distinct, flatten, last_index_of, to_tuple, collect, to_array. Range: reversed.
+  - String: byte_at(i) and code_point_indices().
+  - Math.log2, correctly rounded.
+  - Regex: every Unicode general category has its name (\p{Mn}, \p{Sc}, ...).
+  - Scene: mat.edge_fade(gone, whole, inset: true) stands a rounded mesh's edge where its texture's alpha says, inside the mesh's own outline.
+  - Scene: Scene.View.screen_scale(), screen_width() and screen_height() answer before a window is open.
+  - Audio: a PulseAudio or PipeWire sink in a format miniaudio has no conversion for opens (24-bit, for one); a machine with no audio library is reported as having no device, with the documented warning.
+  - Synth: a move on a playing graph lasts exactly as long as it was asked to.
+  - A chain or zip whose argument cannot be iterated no longer leaks its receiver.
+  Tooling
+  - culebra lint reports a member the receiver plainly lacks, and the nearest name when one is close.
+  - culebra fmt: a refused file names the line it is about, and a comment between a lambda's braces is kept.
+  Full diff: v0.10.1...v0.11.0
+ReleaseNotesUrl: https://github.com/yhirose/culebra/releases/tag/v0.11.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

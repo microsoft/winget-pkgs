@@ -1,0 +1,44 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.15
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  Linux GNOME Wayland 零切 X11 伴生桥接、E2EE WebDAV 全异步非阻塞实时同步升级与局域网秒传/界面体验精修版本：原生交付 GNOME Shell 45–49 轻量伴生扩展与 Portal Clipboard 保底，整合 Wayland SCM_RIGHTS FD 队列严格对齐修复（#55），彻底重构 WebDAV 同步为三阶段非阻塞流水线（#56）并引入三档同步节奏、唤窗冷却拉取与跨进程状态摘要（#57），同步落地局域网秒传页强化（#54）与设置页 WCAG 对比度统一（#53）。
+  🔄 E2EE WebDAV 全异步非阻塞三阶段同步与实时性升级（#56, #57）
+  - 彻底告别点击同步/测试连接卡死界面（#56）：将 cbx-sync 重构为 prepare_local_snapshot → execute_network_stage → commit_remote_stage 三阶段流水线，Argon2id 密钥派生、加解密、WebDAV 网络往返与 CAS Blob 校验落盘完全移出单线程 CoreEngine，同时将 test_webdav_connection 脱离 CoreEngineActor::exec；通过独立 sync_mutex 串行化并发请求并按快照水位推进，确保同步期间本地新复制条目零阻塞、零丢失。
+  - 三档自动同步节奏、唤出主面板异步拉取与跨进程状态摘要（#57）：新增 PowerSaver（省电：45s/5m）、Balanced（均衡：10s/60s）与 Realtime（高频跨端：3s/20s）三档同步节奏预设；支持唤出主面板时按冷却间隔异步拉取远端新内容（单进程与零 GPU 薄守护双进程均已闭环）；新增脱敏持久化状态文件 webdav_sync_status.json 与设置页精确进行中横幅（区分保存凭据 / 测试连接 / 双向同步）及「上次同步状态」实时摘要条。
+  🐧 Linux GNOME Wayland 伴生桥接扩展、Portal 保底与 FD 队列对齐加固（#55）
+  - GNOME Wayland 免切 X11 完整体验：内置自包含 GNOME Shell 45–49 ESM 伴生桥接扩展（clipboardx-bridge@gxszone.github.io），通过本地会话 D-Bus 提供 0Hz 事件驱动的后台剪贴板监听与前台应用识别（零顶栏远程控制图标）；支持在「设置 → 关于」一键安装/更新/重检及 --install-gnome-extension / --diagnose 命令行诊断，并补充 xdg-desktop-portal Clipboard 保底链路。
+  - Wayland 原生 data-control SCM_RIGHTS FD 1:1 严格对齐（#55）：追踪活跃 selection source 生命周期直至收到 wl_display.delete_id，确保所有已取消/过期 source 滞留内核缓冲的迟到 send 事件 100% 弹出并关闭附带 FD，杜绝 FD 错位与目标应用粘贴卡死；升级 serve_source_send_fd 为非阻塞快路径 + 有界异步写管防队头阻塞，并加固 recvmsg 控制缓冲与断连处理。
+  📡 局域网扫码秒传（Quick Drop）增强与设置页可读性统一（#53, #54）
+  - 局域网扫码秒传页面交互升级（#54）：局域网临时秒传门户新增一键粘贴剪贴板图片/文本、文件拖拽上传、多任务串行队列与实时状态反馈及完整中英双语界面。
+  - 设置页排版阶梯与 WCAG 对比度精修（#53）：统一设置页各分组标题/正文/副标题字阶与字重，提升浅色与深色主题下辅助说明文字对比度至 WCAG 可读标准。
+  🙏 社区致谢
+  - 感谢 @DabengBa 提交 PR #55 修复 Wayland 原生 data-control SCM_RIGHTS FD 队列错位与粘贴阻塞问题。
+  - 感谢 @SHENRUN622 提交 Issue #56 与 #57，精准定位 WebDAV 同步卡死根因并提出跨端实时同步改进方案。
+  - 感谢参与反馈设置页字体对比度（#53）、局域网秒传（#54）及 Ubuntu 新版 GNOME Wayland 兼容性的各位社区用户。
+ManifestType: locale
+ManifestVersion: 1.28.0

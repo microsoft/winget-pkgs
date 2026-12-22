@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: ccch1mneyyy.dsh-TUI
+PackageVersion: 0.21.3
+PackageLocale: zh-CN
+ShortDescription: DeepSeek Harness 官方首推的终端界面：高性能、低占用。
+Description: dsh-TUI 是 DeepSeek Harness（DSH）的交互式终端界面，支持全屏会话、像素鲸鱼伴侣、流畅鼠标交互和低占用，并提供供脚本驱动的独立 headless 命令 dst。
+Tags:
+- deepseek
+- deepseek-harness
+- dsh
+- harness
+- 人工智能
+- 代码
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  自 v0.21.2 以来，dsh-TUI 把主验证内核推进到 DSH 0.3.0-rc.2（0.3.0-rc.1、0.2.2-rc.5 及更早验证线继续可用），修复了启动、/new 和空闲策略切换仍会落盘无对话会话的问题、/model 写死过期 1017 标记的问题，以及 dsh-tui update 参数处理与 /copy 命令提示；在线安装器与安装文档的 Node 门槛同步到 ^24.22.3 || >=26.13.1。
+  重点修复
+  - 启动、/new 与空闲策略切换不再落盘空会话 — 此前初始化阶段的 team/mode、agent-preset/selected、subagent/model-selection-policy 等事件会被当作后续活动，启动或 /new 后即使没有发言也会留下无对话会话 JSONL。现在初始化与策略事件先留在内存，直到首条真实人类输入才从 seq 0 起连续完整写入；未发言的 /fork、/rewind 只回放可安全重放的纯事件策略（含 team/mode），预设仍经 composePreset() + meta.agentPreset 继承，不再盲目回放 agent-preset/selected 或旧宿主的 subagent/model-selection-policy，避免预设回落或无 roster 时 runningPresetOf 与工具范围脱节，正常 /rewind 也不会多出切换提示。该修复只停止新增空壳会话，不清理磁盘上已有的无对话会话。(#2239 by @Lucas2011wastaken)
+  - /model 展示宿主报告的模型 badge — 模型展示名改用宿主 LlmModelInfo.badge 的本地化文本追加后缀，DeepSeek-V4.1-Flash 当前显示 1214，不再写死已过期的 1017；badge 文本为多语言对象时跟随当前界面语言并回退英文，空白、缺失或格式异常时不加后缀且不抛错（旧宿主按形状读取，保持宿主返回的原名）。切换 /lang 后 /model 补全中的 badge 文本会刷新，不会残留旧语言或卡住缓存。只改展示名，模型 ID、路由与共享目录对象不变。(#2240 by @Lucas2011wastaken)
+  修复
+  - dsh-tui update 支持帮助并拒绝未知参数 — dsh-tui update --help、-h 与 help 现在只打印 update 用法并以 0 退出，不修改当前安装，当前 Node 不被支持时也能查看；update 的未知参数会打印错误并以 2 退出，不再静默开始升级。(#2233 by @ashishdhillon)
+  - /copy 命令提示明确 /copy N 用法 — / 命令浮窗的中英文描述都直接显示 /copy N（英文补齐 (/copy N = Nth-latest)），参数非法时 toast 追加 /copy 2 示例。(#2238 by @Lucas2011wastaken)
+  适配 DSH 0.3.0-rc.2
+  - 主验证内核从 0.3.0-rc.1 推进到 0.3.0-rc.2 — peer 范围继续保留 0.3.0-rc.1、0.2.2-rc.5 及更早验证线。rc.2 没有改动 TUI 适配层读取的接缝：Computer use 从退役的 dsh-cua-bundle 移入内置 ui-cua 配置，由 app-boot 在读取 profile 时迁移；agent-loop 忽略已弃用的 agents 配置（TUI 在 0.3.0 线本就输出 {}）；app-boot 的 boot 源码不变，复刻指纹变化仅来自 yaml 改为外部导入与新增 profile 迁移模块。(#2237 by @Lucas2011wastaken)
+  需要留意的行为变化
+  - 在线安装器与安装文档要求 Node ^24.22.3 || >=26.13.1 — 因为 0.3.0-rc.2 现为 npm latest，ZIP 在线安装器的 install.ps1 / install.sh、双语 README 快速开始与安装文档同步到新门槛（此前为 >=24.9.0）；install.sh 改为先剥离 +build 元数据、拒绝预发布版本并校验三段数字。本包自身仍声明 Node ^22.19 || >=24，用于更早的受支持宿主；0.2.2 线本身要求 Node >=24.9.0。
+  - /update 对齐的最高引擎变为 0.3.0-rc.2 — 当前 Node 满足 ^24.22.3 || >=26.13.1 时，/update 在 peer 范围内选到的最高版本从 0.3.0-rc.1 变为 0.3.0-rc.2；Node 满足 >=24.9.0 但不满足该范围时照旧停在 0.2.2-rc.5；更低（如 22.19、24.0–24.8.x）的 Node 不会把 0.2.2-rc.5 当作候选，只会选能在当前 Node 启动的更早验证线，没有候选时提示升级 Node；从不降级。
+  - Windows 离线安装器捆绑的引擎随之更新 — 按既有契约选择最新兼容 RC，本版构建时选到 0.3.0-rc.2。
+  兼容与升级
+  - DSH 主适配线：0.3.0-rc.2；0.3.0-rc.1、0.2.2-rc.5 及更早验证线仍在契约内，契约外版本打漂移警告。
+  - DSH 在 npm 上的 latest / next 现为 0.3.0-rc.2：/update 不看标签，而是在目标 TUI 的 peer 范围内选当前 Node 能启动的已发布最高版本（从不降级）：Node 满足 ^24.22.3 || >=26.13.1 时对齐到 0.3.0-rc.2；Node 满足 >=24.9.0 但不在该范围时停在 0.2.2-rc.5；更低（如 22.19、24.0–24.8.x）或无法运行 0.2.2 线的 Node 不会把 0.2.2-rc.5 当作候选，只会选能在当前 Node 启动的更早验证线，没有候选时提示升级 Node。
+  - 从 v0.21.2 升级：程序内 /update，或 npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui@0.21.3。这条命令里的 @deepseek-ai/dsh 取 latest，即 0.3.0-rc.2，要求 Node ^24.22.3 || >=26.13.1；Node 满足 >=24.9.0 但不满足该范围时，可继续用 0.2.2-rc.5 线，显式安装 @deepseek-ai/dsh@0.2.2-rc.5；Node 22.19、24.0–24.8.x 等低于 24.9.0 的版本还需先升级 Node，或继续使用更早的受支持宿主线。
+  - 嫡系插件清单：随包的 tui-profile/feed/first-party.json 钉到 0.21.3。
+  Full Changelog: https://github.com/ccch1mneyyy/dsh-TUI/compare/v0.21.2...v0.21.3
+ManifestType: locale
+ManifestVersion: 1.28.0

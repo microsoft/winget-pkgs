@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.13
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  全仓安全底线收口、双进程闭环与展示层架构升级版本：统一单一 MIT 开源许可、默认开启开箱隐私防线、落地两层可插拔展示层动态 Span 级脱敏与内联分组管理，彻底根治三端 FFI/安全/自更新/E2EE 同步/双进程热键与预览缓存重置等核心问题。
+  🔐 隐私默认开启、两层可插拔动态脱敏与全窗口防录屏（#47）
+  - 开箱即用隐私安全与单一 MIT 许可：默认开启敏感剪贴板标记拦截、无痕浏览跳过与高危密钥过滤；全仓统一为单一 MIT 开源协议消除许可证歧义；加固 .cbx 归档格式（v2 AEAD 认证外层元数据、导入自动剥离本机外部编辑器命令与高危安全策略、未设口令导出绝不写入保险箱明文）。
+  - 两层可插拔展示层动态 Span 级脱敏（#47 思路吸收与架构升级）：彻底将脱敏从 SQLite 持久化层解耦——入库与编辑永远存储干净摘要，旧库曾固化的 masked_preview 在读路径零迁移按需无损还原；内置零依赖、0ms 纯离线 Layer 1（DeterministicSpanDetector）实时对整段与段落内嵌密钥、PEM 私钥、Bearer Token、密钥赋值、高熵秘密以及经校验的银行卡（Luhn）/身份证（GB 11643）/手机号执行保留前后缀的局部打码，同步防护搜索命中副标题 match_snippet 防泄密，并在右侧预览支持多行局部打码滚动查看；同步预留 SensitiveDetector（Layer 2）接口供未来独立沙箱子进程插件（如自然语言 PII 模型）零侵入叠加。
+  - 全辅助窗口防录屏与保险箱内存零化：防录屏隐身（hide_from_screen_capture）全面覆盖主面板、悬停预览、桌面贴纸、右键菜单、托盘菜单与边缘胶囊；锁屏与取消编辑时彻底清空明文输入缓冲、撤销历史与池化预览残影。
+  🧩 内联分组管理、预览缓存契约与图片视口保活（#47, #48）
+  - 历史面板内联分组增删改：分组弹窗原生支持新建、重命名（含实时重名冲突检测）与确认删除，并完整闭环跨设备 E2EE 分组同步与墓碑清理。
+  - 编译期穷举缓存契约与大图 1:1 缩放/平移保活（#48）：在 cbx-model 引入穷举字段解构的 ClipSummary::same_persisted_state 彻底杜绝缓存失效漏判；将图片缩放与平移状态对象化为绑定 (ClipItemId, content_hash) 的 ImageViewportState，根治后台列表刷新重置大图 1:1 缩放与拖拽位置，同时统一单次锚定刷新与菜单关闭纯状态机（cbx-shell-fsm/src/menu_policy.rs）。
+  - 桌面贴纸与纹理回收闭环：修复桌面贴纸点击 OCR 识别结果不回流、多屏跳回主屏、未跟随 UiScale 及 macOS 多贴纸属性互踩；面板收起时同步回收池化悬停窗口与编码 GIF 纹理，调低保留上限或 OTP 过期秒数立即触发裁剪。
+  🔄 双进程体验闭环与 E2EE / LAN 同步加固
+  - macOS / Linux 双进程全功能闭环：打通守护进程与 UI 子进程的全局顺序粘贴（Cmd/Ctrl+Shift+G）、紧凑切换、按住窥视（SmartHybrid / HoldToPeek）与“边复制边入队录制”同步；外部编辑器编辑期间锁定保护防止待机回收误杀，修复 Linux xdg-open 临时文件秒删竞态与含空格命令拆分；修复转交薄守护进程前提前丢弃更新启动守卫与单实例锁；补齐待机鼠标中键/侧键长按召唤、全局热键冲突回传、热驻留交接防吞键及胶囊/主面板坐标解耦。
+  - WebDAV 自动同步与传输安全：接入基于 webdav_sync_enabled 的后台自动同步调度与 sync_device_name 标识；强制 HTTPS-only 并禁用危险跨协议/私网重定向（防 SSRF）；修复同哈希合并漏发旧 sync_uuid 墓碑与恢复待清理条目漏同步问题；加固 LAN 扫码秒传断连错误处理与慢连接超时防护。
+  🛡️ 三端 FFI、自更新器、OCR 验签与工程门禁（#49）
+  - 三端平台层与自动填充隐私加固：Windows 隔离 waveOut 堆缓冲消除栈 UAF、为 SendInput 打上自产注入标记消除卡键、加固热键重绑有序释放与无锁环形队列并发安全；macOS 为 NSPasteboard 补齐 ObjC 异常与并发锁隔离、原子写入隐私文件标记、修正 BOOL ABI 与隐藏态窗口空间策略，并消除薄守护 33 Hz 空转；Linux Wayland 将 SCM_RIGHTS FD 与协议帧严格绑定彻底杜绝跨应用写串管道，X11 隔离错误处理器并支持 XDND 大载荷 INCR 分片、修复非激活唤出抢焦点并消除无 OTP 时 5 秒空转；三端自动填充恢复原剪贴板时完整保留 Confidential 隐私标记。
+  - 自更新器与 OCR 插件供应链加固：Ed25519 签名载荷扩展绑定 channel / published_at / url / notes；修复 Windows MSI 魔数校验防误覆盖主程序、Linux 双二进制部署自动降级手动更新、macOS TeamIdentifier 校验改为 Fail-Closed；OCR 插件启动运行前实时复核二进制完整性并收紧私有临时截图目录与冷启动清理。
+  - CI、国际化与文档治理（#49）：补齐 Linux platform-probe.yml 的 clipboardx-daemon 构建与 xauth 依赖；清零设置页硬编码双语文案、清理 185 个孤儿语言键并升级架构公理加入反向零孤儿键门禁；同步修正全部仓库、Issue 模板与子系统文档。
+  🙏 社区致谢
+  衷心感谢 @ye4241 在 PR #47、#48、#49 中关于 Linux CI 守护进程构建、列表刷新重置图片预览缓存根因定位、菜单状态机收口及展示层动态脱敏解耦思路的高质量发现与贡献！
+ManifestType: locale
+ManifestVersion: 1.28.0
