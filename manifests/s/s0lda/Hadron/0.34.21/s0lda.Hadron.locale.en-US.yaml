@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.20
+PackageVersion: 0.34.21
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -43,19 +43,21 @@ Tags:
 - tree-sitter
 - worktree
 ReleaseNotes: |-
-  Security
-  - Nucleus index.md Write Preservation & Forge/LSP/MCP/Linter/Eval Bounded Reads (hadron-lattice, hadron-forge, hadron-forge-mcp, hadron-gatekeeper, hadron-gluon):
-    - Guarded promoter.rs (promote_to_note, promote_bug_postmortem) and hadron-forge/src/nucleus.rs (distill_lesson) via SSOT read_bounded_utf8 (8 MiB), returning an empty string only on NotFound and propagating TooLarge/UTF-8/I/O errors before writing notes so oversized or unreadable index.md files are never wiped.
-    - Migrated remaining unbounded file reads onto SSOT bounded readers: nucleus.rs::search_single_file (8 MiB), lsp.rs::ensure_open (16 MiB via spawn_blocking + file::read_bounded_text), hadron-forge-mcp tools (symbols.rs, scratch.rs, semantic.rs, 16 MiB), nucleus_linter.rs (8 MiB, preserving metadata index_bytes/budget_exceeded on oversized index.md), and hadron-gluon cli/eval.rs --baseline JSON loading (32 MiB).
+  Added
+  - Surgical Forge MCP Ergonomics (hadron-forge, hadron-forge-mcp):
+    - Added replace_in_file and hadron_forge_replace with pre-probe root-jail containment, optional CAS expected_digest checks, empty/missing/ambiguity guards (replace_all opt-in), atomic writes, and GossipBus FileTouch publication.
+    - Upgraded inspect::grep (grep_with_options) and hadron_forge_grep with GrepOptions: 1 MiB bounded regex (RegexBuilder), case_insensitive, include_glob, max_matches cap (default 200, max 2000) with truncation notice, and default .hadron/ skipping unless explicitly targeted.
+    - Wired SSOT DiffScope / collect_scoped_diff (working_tree, staged, head/commit, branch, range) into hadron_forge_git_diff.
+  - Quark Persistent Personal Notebook & Non-Waking Reactions (hadron-lattice, hadron-gatekeeper, hadron-gluon, hadron-forge-mcp):
+    - Added schema-versioned QuarkNotebook persisted atomically at <hadron_dir>/notebooks/<quark>.json (QUARK_STATE_SCHEMA_VERSION = 1, sanitize_state_key, UTF-8-bounded prompt section), mounted "notebooks" RW in SANDBOX_RW_HADRON_SUBDIRS + worktree rescue (keeping .hadron/state/ engine-private), wired # Note to Self into Projection (shed under tight prompt budgets) and RotationHandoff.scratchpad, cleared on full /clear, and exposed hadron_forge_notebook_write / hadron_forge_notebook_read.
+    - Added strictly non-waking Kind::Reaction { target, emoji } (Channel::Ephemeral, sanitize_reaction_emoji, Event::new_reaction, DEFAULT_REACTION_EMOJIS) and hadron_forge_react.
+  - Receipt-Backed Quark Pride, Streaks & Interactive Chat Reactions (hadron-chamber):
+    - Folded MessageRow.receipt (GateVerdict) into QuarkStats (landed_commits, gate_attempts, gate_passes, green_streak, best_green_streak, gate_pass_rate_pct), upgraded QuarkTelemetrySnapshot and Quark Home / Stats views with receipt-first milestones and live in-memory Mood + Note to Self (loaded strictly off-thread inside FieldPoll::gather), and added wrapping green-streak (🔥 N) and mood pills to active Roster cards.
+    - Added pure append-only reaction parity folding (model/reactions.rs::fold_reactions, ReactionChip) on ChamberView, optimistic non-waking Chamber::toggle_reaction (FieldWriteQueue), and interactive reaction pills + subtle quick-react buttons beneath chat messages.
   Changed
-  - Chamber sys.rs SSOT Consolidation (hadron-lattice, hadron-chamber):
-    - Exported hadron_lattice::sys::process::wait_child_until_deadline (killing and reaping timed-out/errored children via reap_child_bounded instead of unbounded child.wait()) and deduplicated hadron-chamber/src/sys.rs::{read_workspace_file_bounded, wait_child_bounded} onto hadron-lattice SSOT helpers.
-  Fixed
-  - Windows GUI Startup Migration & /clear Error Toasts (hadron-chamber):
-    - Returned concrete error diagnostics (Vec<String>) from providers.rs::{migrate_repo_to_catalogue, migrate_legacy_ids} into init_toast_manager_with_startup_errors (ToastKind::Error), and propagated Result<(), String> from sessions.rs::clear_session_in_order so /clear failure toasts surface the underlying I/O reason on Windows GUI.
-  - Real-Process Timeout Test Stability (hadron-lattice, hadron-chamber, hadron-gluon):
-    - Widened 80ms/120ms real-process kill test deadlines (running against sleep 5/10/30) to 250ms/500ms across process.rs, sys.rs, command_helpers.rs, cli.rs, cli_version.rs, and statusline.rs to prevent loaded/Windows CI flakes.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.20
+  - SSOT Exec Allowlist Copy (hadron-forge, hadron-forge-mcp):
+    - Added Program::ALL and Program::allowed_names_display() in hadron-forge::exec and derived hadron_forge_exec rejection messages and parity tests from that single source of truth.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.21
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
