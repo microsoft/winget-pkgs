@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.19
+PackageVersion: 0.34.20
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -43,27 +43,19 @@ Tags:
 - tree-sitter
 - worktree
 ReleaseNotes: |-
-  Added
-  - SSOT Bounded File Readers & Streaming field.jsonl Ledger Reads (hadron-lattice):
-    - Added typed BoundedReadError (TooLarge, InvalidUtf8, Io) and SSOT read_bounded_bytes / read_bounded_utf8 in json_store.rs (File::open + .take((max_bytes as u64).saturating_add(1))), wiring read_json_if_exists to a 32 MiB ceiling.
-    - Converted io.rs::read_new_with_warning_sink from unbounded read_to_end to streaming BufReader bounded line reads (MAX_FIELD_LINE_BYTES = 8 MiB), preserving exact byte offsets, torn trailing-line retry semantics, and InvalidData rejection on oversized lines.
-  - Rule 9 index.md Hook-Length Lint & .read_line( Stream Guard (hadron-gatekeeper, hadron-forge):
-    - Added INDEX_HOOK_MAX_CHARS = 100 (find_oversized_index_hooks, oversized_index_hooks) across NucleusHealthReport, RepoMonitor, hadron-gatekeeper, and hadron-forge/src/nucleus_lint.rs (removing the stale 140-byte duplicate check).
-    - Extended InvariantLinter's UnboundedStreamReadTracker to block newly added production Rust .read_line( calls lacking a .take(limit) bound while rejecting zero-argument Option::take() bypasses.
   Security
-  - VCR Cassette Symlink Containment & Authority Splitting (hadron-forge):
-    - Canonically jailed individual <name>.json cassette files inside .hadron/cassettes in load_cassette and list_cassettes (blocking external symlink escapes and dangling symlinks), and split VcrUpstream::parse authority on ['/', '?', '#'] while rejecting query/fragment forms.
-  - Cross-Crate SSOT Bounded-Reader Migration & Chamber TOCTOU Closure (hadron-gluon, hadron-forge, hadron-chamber):
-    - Consolidated duplicated .take(max + 1) helpers (scout.rs, acp/session.rs, vcr.rs) and migrated growing/external reads onto read_bounded_*: cli_stream.rs (32 MiB), adapter/registry/loader.rs (8 MiB), hadron-forge/src/{file,inspect,security_audit}.rs (16 MiB), Chamber workspace_io.rs code search (closing the post-stat TOCTOU growth window) & nucleus/cache reads (8 MiB / 32 MiB), app/reload.rs (8 MiB), and app/actions/commands.rs (8 MiB).
+  - Nucleus index.md Write Preservation & Forge/LSP/MCP/Linter/Eval Bounded Reads (hadron-lattice, hadron-forge, hadron-forge-mcp, hadron-gatekeeper, hadron-gluon):
+    - Guarded promoter.rs (promote_to_note, promote_bug_postmortem) and hadron-forge/src/nucleus.rs (distill_lesson) via SSOT read_bounded_utf8 (8 MiB), returning an empty string only on NotFound and propagating TooLarge/UTF-8/I/O errors before writing notes so oversized or unreadable index.md files are never wiped.
+    - Migrated remaining unbounded file reads onto SSOT bounded readers: nucleus.rs::search_single_file (8 MiB), lsp.rs::ensure_open (16 MiB via spawn_blocking + file::read_bounded_text), hadron-forge-mcp tools (symbols.rs, scratch.rs, semantic.rs, 16 MiB), nucleus_linter.rs (8 MiB, preserving metadata index_bytes/budget_exceeded on oversized index.md), and hadron-gluon cli/eval.rs --baseline JSON loading (32 MiB).
+  Changed
+  - Chamber sys.rs SSOT Consolidation (hadron-lattice, hadron-chamber):
+    - Exported hadron_lattice::sys::process::wait_child_until_deadline (killing and reaping timed-out/errored children via reap_child_bounded instead of unbounded child.wait()) and deduplicated hadron-chamber/src/sys.rs::{read_workspace_file_bounded, wait_child_bounded} onto hadron-lattice SSOT helpers.
   Fixed
-  - Immediate LSP Pending-Request Drain on EOF/Error (hadron-forge, hadron-forge-mcp):
-    - Extracted run_lsp_reader_loop + fail_all_pending in lsp.rs so Ok(None) EOF or frame errors immediately fail all in-flight pending_requests instead of hanging until the 10-second timeout, and ran FAKE_LSP_PY from an unbuffered -u temp script in symbols.rs tests.
-  - Chamber index.md Preservation & Config/Migration Error Toasts (hadron-chamber):
-    - Fixed workspace_io.rs::index_orphan_note to return an empty string only on NotFound and propagate TooLarge/UTF-8/I/O errors without overwriting existing index.md.
-    - Surfaced malformed/unreadable team.json errors from app/reload.rs (read_team_strict + deduplicated reconcile_team_config_warning) and startup preference-migration save failures in app/mod.rs as user-visible ToastKind::Error notifications instead of silent None / eprintln!.
-  - Windows NTFS Lockfile Contention & eval Test Timeout (hadron-lattice, hadron-gluon):
-    - Retried transient Windows NTFS PermissionDenied (STATUS_DELETE_PENDING) inside FileLockGuard::acquire under the acquisition deadline (gating stale eviction strictly to AlreadyExists and preserving the underlying error on timeout), and widened cli/eval.rs's git init test timeout from 5s to 30s.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.19
+  - Windows GUI Startup Migration & /clear Error Toasts (hadron-chamber):
+    - Returned concrete error diagnostics (Vec<String>) from providers.rs::{migrate_repo_to_catalogue, migrate_legacy_ids} into init_toast_manager_with_startup_errors (ToastKind::Error), and propagated Result<(), String> from sessions.rs::clear_session_in_order so /clear failure toasts surface the underlying I/O reason on Windows GUI.
+  - Real-Process Timeout Test Stability (hadron-lattice, hadron-chamber, hadron-gluon):
+    - Widened 80ms/120ms real-process kill test deadlines (running against sleep 5/10/30) to 250ms/500ms across process.rs, sys.rs, command_helpers.rs, cli.rs, cli_version.rs, and statusline.rs to prevent loaded/Windows CI flakes.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.20
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
