@@ -1,0 +1,35 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: chenhg5.Linker
+PackageVersion: 0.7.1
+PackageLocale: zh-CN
+ShortDescription: 基于 sing-box 内核、面向用户与 Agent 的代理客户端命令行工具，支持按应用和网站分流、本地 API 与 MCP。
+Description: Linker 是基于 sing-box 内核的代理客户端，让桌面操作和 Agent 自动化共用同一个代理引擎。命令行工具提供结构化 JSON 输出、本地 HTTP API、MCP 服务接入、订阅与 Clash/mihomo 配置管理，以及按应用和网站分流控制。
+Tags:
+- 代理
+- 代理客户端
+- 网络
+ReleaseNotes: |-
+  这一版修复 v0.7.0 以来大家反馈的问题。
+  - 网关模式不再让系统代理失效（#367）： 开启网关模式后，经过 Linker 自身端口的请求（系统代理，或浏览器手动设置的代理）会全部被拒绝。现在恢复正常；把这台电脑当网关的设备仍然只接受来自家里网络的。
+  - 切换模式不再卡住： 开着增强模式时，连续切换几次「规则」「全局」「直连」，可能一直显示「Linker 后台没响应，正在重新连接…」，只能重启。现在连续切换只按最后一次选择生效，选当前已经在用的模式不会做任何事。
+  - 关闭 IPv6 就真的不走 IPv6（#359）： 关闭 IPv6 后，App 不会再等一条随后断开的 IPv6 连接（微信里图片一直是灰的）；Linker 会立即拒绝，App 随即改用 IPv4，被拒的连接也会显示在「请求」页。
+  - VMess + TLS 且加密为 auto 的线路（#356）： 来自 v2rayN、Clash 订阅的这类线路连 Xray 服务器时会报 EOF；现在和 Clash 一样改用 aes-128-gcm。也可以用覆写给线路指定加密方式。
+  - 增强模式下规则集更新立即生效（#361）： 远程规则列表内容变了以后，内核仍按旧列表匹配，要重启内核才生效。现在会加载新列表；只有内容真的变化时才重启内核，连接会重连。
+  - 添加自动组： 主策略组里没有自动选择的成员时，「线路」页会提示「添加自动组（选最快的）」，一点即可添加，不会切换你当前的线路。命令行：linker group add-auto。
+  - Mac 上复制订阅链接： 「订阅」页的复制按钮在 macOS 上每次都失败，现在可以了。
+  - 订阅更安全： 删除订阅前会先确认，并说明会一起删掉几条线路，删除后可以撤销；切换线路也可以撤销。套餐快到期、流量快用完或订阅一直更新失败时，侧栏「订阅」上会出现小圆点提示。
+  - 复选框和下拉框 换成了和 Linker 其他部分一致的样式，浅色深色都适配。
+  - 删除过策略组之后创建的恢复点无法恢复，现在可以了。
+  这一版会更新 Linker Helper，更新后 Linker 会自动重新连上。
+ReleaseNotesUrl: https://github.com/chenhg5/linker/releases/tag/v0.7.1
+Documentations:
+- DocumentLabel: 配置参考
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/profile.md
+- DocumentLabel: API 参考
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/api.md
+- DocumentLabel: Agent 接入指南
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/agent-setup.md
+ManifestType: locale
+ManifestVersion: 1.28.0
