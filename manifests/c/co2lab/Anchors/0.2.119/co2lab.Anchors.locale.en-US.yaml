@@ -1,0 +1,51 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.119
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.119
+  The journal: one event for each command run
+  Each Anchors command run in a project now leaves one event, anchors.run/v1. The event records:
+  - the command;
+  - the process steps it is the work of, taken from anchors.flow/v1;
+  - the files it was given, and the flags by name, never their values;
+  - the branch and commit;
+  - the exit code and result;
+  - what each gate found (failures, divergences, pending items, how many block);
+  - the waivers, as <gate>@<CODE> and never the reason;
+  - when it started and how long it took;
+  - the session: ANCHORS_SESSION, the hosting session's id, and the machine.
+  A hook's verify and the check it starts are linked through parent.
+  The journal lives in git's common folder, so every worktree shares it and none of it is in the tree. Each run is one file. The journal keeps the newest 2000 runs of the last 30 days. Help, version, the journal itself and the hidden commands a machine calls on every tool call are not journaled.
+  anchors journal lists the latest runs. anchors journal --json --since <cursor> prints anchors.journal/v1 for a reader that keeps its own history: the runs after the cursor, and the cursor to ask from next. A cursor older than the oldest run kept answers gap: true. anchors journal --where names the folder. The schemas are protocols/anchors.run.v1.schema.json and protocols/anchors.journal.v1.schema.json.
+  journal:
+    session_env: HOST_SESSION_ID   # the variable holding the hosting session's id
+    keep: 2000
+    max_age: 720h
+    # enabled: false
+  anchors doctor says when session_env names a variable the environment does not have (journal-session-unset). anchors guide journal and the anchors.yaml page on the site say the same. ANCHORS_JOURNAL_DIR puts the journal in another folder.
+  Changelog
+  - 16a1cf2 docs(site): anchors journal page, in the health family
+  - 71be5a8 feat(journal): one anchors.run/v1 event per command run, read with anchors journal
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.119
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
