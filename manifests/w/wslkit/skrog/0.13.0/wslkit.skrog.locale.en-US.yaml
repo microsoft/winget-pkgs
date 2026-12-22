@@ -1,0 +1,140 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wslkit.skrog
+PackageVersion: 0.13.0
+PackageLocale: en-US
+Publisher: wslkit
+PublisherUrl: https://github.com/wslkit
+PublisherSupportUrl: https://github.com/wslkit/skrog/issues
+PackageName: Skrog
+PackageUrl: https://github.com/wslkit/skrog
+License: Apache-2.0
+LicenseUrl: https://github.com/wslkit/skrog/blob/main/LICENSE
+Copyright: Copyright (c) Skrog contributors
+ShortDescription: Run the upstream Docker Engine on Windows via WSL2, with no licence fees.
+Description: |-
+  Skrog serves the real Docker Engine API on the named pipe docker.exe already
+  talks to, backed by upstream dockerd running in a WSL2 distro it owns. Compose,
+  Dev Containers, Testcontainers, buildx and the Docker CLI work unmodified,
+  because the thing answering is genuinely dockerd.
+
+  It is headless by design: no GUI, no Kubernetes, no tray ceremony, and no
+  licence fee. A supervisor starts the engine at logon, survives crashes,
+  `wsl --shutdown` and sleep/resume, and idle-stops the engine to return its RAM.
+  `skrog lock` pins the exact dockerd, containerd, runc and BuildKit commits so a
+  laptop and a CI runner install the same engine.
+
+  Installing this package places the skrog command on PATH. It does not provision
+  anything: run `skrog install` next to set up the engine, then `skrog start`.
+  Skrog does not install a docker CLI - use Docker Desktop's, or `skrog cli install`.
+Moniker: skrog
+Tags:
+- containers
+- devcontainers
+- docker
+- docker-engine
+- dockerd
+- testcontainers
+- windows
+- wsl
+- wsl2
+ReleaseNotes: |-
+  The default engine moves to 29.10.1 for two upstream security fixes, and the
+  bundled docker CLI moves with it. Containers can render graphics on any vendor's GPU
+  (skrog.dev/gpu), show Linux GUI apps and play sound on the Windows desktop
+  (skrog enable-gui), and run local AI models with docker model. Under mirrored
+  networking, ports published on 127.0.0.1 reach Windows and the registry cache works, and
+  skrog uninstall now removes what Skrog created.
+  Security
+  - The default engine is 29.10.1 (#579), for two upstream fixes. CVE-2026-135124: a
+    process in a running container could make a read-only bind mount writable while docker cp copied files into the container, so the copied files could change the host directory
+    behind that mount. CVE-2026-135844: reading the user, group and ID-mapping files had no
+    size limit (moby/sys/user 0.5.1). Go stays at 1.27.4, runc at 1.5.3, containerd at
+    2.3.7 and BuildKit at 0.33.1, as in 29.10.0. Existing installs move with skrog engine upgrade; 29.10.0 stays in the manifest, so skrog engine rollback returns to it.
+
+  Added
+  - docker model: local AI models, on the GPU (#584). skrog cli install now includes
+    the Docker Model Runner plugin, so docker model install-runner --gpu cuda, docker model run ai/smollm2 and the OpenAI-compatible API on localhost:12434 work against
+    Skrog's engine. Docker publishes no Windows build of the plugin outside Docker Desktop,
+    so Skrog builds it from the pinned v1.2.10 commit for amd64 and arm64
+    (third_party/docker-model/). The build is reproducible, and it's published as a new
+    dockermodel-v* release stream with provenance and signed checksums, starting with
+    dockermodel-v1.2.10. See docs/models.md.
+  - Hardware graphics and video in containers on any GPU: skrog.dev/gpu (#583). A
+    container that asks for --device skrog.dev/gpu=all gets OpenGL on the GPU through
+    WSL's D3D12 driver instead of llvmpipe software rendering, whether the GPU is Intel,
+    AMD, NVIDIA or Qualcomm. With skrog.dev/gui=all that means GPU-rendered Linux GUI
+    apps on the Windows desktop. skrog enable-gpu now installs this device alongside
+    nvidia.com/gpu, and the new skrog enable-gpu --vendor dxg installs it on machines
+    without an NVIDIA GPU. The device sets GALLIUM_DRIVER=d3d12, which is what stops Mesa
+    falling back to llvmpipe in containers. It needs a glibc image with Mesa 25 or newer
+    (Ubuntu 24.04, Debian 13 and Fedora 42 tested), and stays out of nvidia.com/gpu
+    because the variable breaks musl images. VA-API video is set up too and is
+    experimental: it works end to end on NVIDIA, while on Intel only decoding into VA
+    surfaces works. OpenCL is not available this way. skrog doctor names the devices a
+    container can use. See docs/gpu.md.
+  - skrog enable-gui: Linux GUI apps and sound from containers, through WSLg (#582).
+    A container that asks for --device skrog.dev/gui=all opens its windows as ordinary
+    Windows windows and plays sound, with no X server installed. The same device name works
+    in compose devices: and devcontainer runArgs. It works the way enable-gpu does: a
+    CDI spec binds WSLg's Wayland and PulseAudio sockets into the container read-only,
+    one socket at a time, so no container can replace a socket other apps connect to. X11
+    is available as skrog.dev/gui=x11 but is never part of all, because X11 clients can
+    read each other's input and windows. skrog doctor reports when GUI access is on but
+    WSLg isn't running. See docs/gui.md, and the step-by-step tutorial
+    docs/tutorial-gui-apps.md.
+
+  Changed
+  - The bundled docker CLI is 29.10.1, from 29.10.0, which picks up the same
+    moby/sys/user fix. amd64 is Docker's own zip, checksum computed from the download;
+    arm64 is built here (dockercli-v29.10.1).
+
+  Fixed
+  - skrog target and skrog remote accept flags after the verb and name. The
+    commands in docs/targets.md, such as skrog target create proj-b --engine-version 29.7.2, and the target remove <name> [--yes] form in the help,
+    printed the usage text and did nothing, because flags were only read before the verb.
+    Both commands now use the same parsing as snapshot and runner (#244).
+  - Under mirrored networking, ports published on 127.0.0.1 are reachable from Windows
+    (#597). docker run -p 127.0.0.1:8080:80 answered inside the VM but not on Windows'
+    localhost, while -p 8080:80 worked. For every loopback-published port, Docker drops
+    packets to it that don't arrive on lo, and under mirrored mode Windows' own localhost
+    traffic arrives on loopback0. Skrog now accepts loopback traffic from loopback0
+    ahead of those rules on every engine start, and when the supervisor adopts a running
+    engine. Traffic from the network still arrives on eth0 and is still dropped. This was
+    what made docker model install-runner (#584) time out on its first run. See
+    docs/vpn.md.
+  - skrog uninstall removes Skrog's own state (#577). It used to remove only the distro
+    and the install manifest, then report "Nothing else on the system was modified" while the
+    agent secret, settings, logs and every downloaded engine image (hundreds of MB) stayed in
+    the state directory. It now removes everything Skrog creates there. Your exported
+    snapshots, the audit log and the docker CLI bundle stay, and uninstall lists them;
+    --purge removes them too, taking the CLI's PATH entry with it. --keep-cache keeps the
+    engine download for a reinstall. Files Skrog didn't create are never deleted, and a test
+    fails if new code writes a state file that uninstall doesn't know about.
+  - skrog cache works under mirrored networking (#592). With networkingMode=mirrored,
+    replies from a container to a connection opened inside the WSL VM to a port published on
+    127.0.0.1 were routed out to Windows and lost. dockerd timed out on the cache, so pulls
+    either bypassed it and went to Docker Hub or crawled through it at about 30 seconds per
+    request. Skrog now marks connections opened inside the VM to 127.0.0.0/8 on every engine start and routes their
+    replies locally, ahead of WSL's own routing rules. Windows → -p ports are unaffected. A pull that took
+    minutes now takes seconds. See
+    docs/vpn.md.
+  - Engine 29.10.1 brings upstream fixes:
+    - Image builds that send Expect: 100-continue no longer fail with "http: invalid Read
+      on closed Body" (moby/moby#54228), a Go 1.27 regression in 29.10.0. Clients going
+      through Skrog's bridge never hit it, because the bridge strips the header (#90). Only
+      skrog proxy --no-rewrite and direct use of the distro's /var/run/docker.sock did.
+    - docker network rm no longer fails with "has active endpoints" for endpoints that no
+      longer exist (moby/moby#54281).
+  - skrog cache status and skrog doctor now say when the engine can't reach the
+    registry cache (#576). When the mirror can't be reached, pulls don't fail: dockerd falls back to the
+    upstream, so nothing is cached and the rate limit is back. cache status still reported
+    running. It now asks the mirror's /v2/ from inside the engine distro, where dockerd
+    asks it, with a 4-second bound, and prints a warning with the reason. --json has new
+    reachable, reachChecked and reachError fields. skrog doctor has a new
+    cache check that warns on an unreachable mirror, a stopped cache container or a cache the engine isn't
+    pointed at.
+ReleaseNotesUrl: https://github.com/wslkit/skrog/releases/tag/v0.13.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

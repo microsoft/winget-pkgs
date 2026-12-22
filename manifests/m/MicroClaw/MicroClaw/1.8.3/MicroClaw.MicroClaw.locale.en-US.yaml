@@ -1,0 +1,104 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.8.3
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  A patch for replies that went missing or were shown as delivered when they were not, found while using the bot on Telegram for a day, and for the related gaps a review of the same paths turned up.
+  Fixed
+  - A reply could be lost after send_message. When the agent sent a first message with the send_message tool and put the rest of its answer in the final reply, the final reply was dropped on every chat channel (and not stored on Web): any send_message call with text counted as "the answer was delivered". The final reply is now held back only when it repeats the text send_message already sent.
+  - Telegram: a message sent while a turn was running waited for that turn. The bot handled one update per chat at a time, so /stop did not stop a running task, the "still working on the previous message" notice never appeared, and a follow-up was not folded into the running turn; each was only seen after the turn ended. Messages and button taps are now handled as they arrive (the pipeline still runs one turn per chat).
+  - /stop was answered twice. After the "stopped" reply, the stopped turn's own Current run aborted. line was sent as well. It is no longer sent; a scheduled run stopped from the chat is recorded as stopped instead of delivering that line.
+  - Generated skills with a : in the description were unreadable. A skill written by the end-of-turn skill review, skill_manage, sync_skills or the Learning Foundry put the description into the SKILL.md frontmatter unquoted, so a description such as Set up a program: plan, log was invalid YAML and the skill was skipped at the next load. Descriptions are quoted now, and a generated SKILL.md that the loader would not accept is refused instead of written.
+  - Telegram: a rejected message was recorded as delivered. send_message text, scheduled task output and delivery-outbox retries all go through the adapter's plain text send, which ignored Telegram's answer. A failed send now fails, so the message is queued and retried and a task run is not marked delivered when nothing arrived.
+  - Telegram: a long command answer was dropped. A notice over 4096 characters (the answer of /memory, /usage or /agents, a file diff) was refused by Telegram and only logged. It is sent in parts now.
+  - A finished reply could vanish when a new message arrived while it was being written. The reply was kept in the conversation but never delivered, and the model then answered only the new message. The model is now told that reply was not shown and must be included.
+  - send_message said "sent" for a message that was only queued. When the platform send fails and the message goes to the delivery outbox, the tool result says so, so the agent does not tell the user it arrived.
+  - send_message with a file, a caption and text dropped the text. The text is sent as its own message after the file.
+  - No reply at all when the model provider was unreachable. A network error towards the provider was hidden from the chat entirely. The chat now gets one plain sentence asking to try again (still without the request URL).
+  - skill_manage patch could leave an unreadable skill, and the tool described skill names as allowing underscores, which are refused. A patch that breaks the frontmatter is rejected; the description states the real rule.
+  - Two turns could run in one chat at the same time. A scheduled task, a button tap or a queued follow-up waited 60 s for the chat's running turn and then started anyway; both turns loaded and saved the same session, and the later save erased the other turn from the conversation. A turn now waits until the running one ends (up to an hour). A scheduled run waits 10 minutes and is otherwise recorded as failed with the reason "the chat was busy", which is reported like any failed run.
+  - A reply that could never be delivered was dropped without a word. After the delivery outbox gave up (8 attempts), only a counter in the Web console changed, and the model went on as if the user had read the reply. The chat now gets a short notice (the fallback chat if the chat itself cannot be reached), and the model is told on its next turn that the reply was not seen.
+  - Telegram streaming: a failed last edit left a placeholder or half a reply. With streaming.enabled, a reply longer than one message, or a last edit Telegram refused, still counted as delivered. The placeholder is now removed and the reply is sent the regular way, in parts and with the outbox behind it.
+  - A scheduled run could deliver the same text twice. When the run sent its answer with send_message and returned the same text, both arrived. The returned text is not sent again when it repeats what send_message already put into the task's chat.
+  - A scheduled reply withheld by a failed completion check stayed in the conversation as if it had been read. The model is now told the chat never saw it.
+  - A reply cut off at the model's output limit looked complete. It now ends with a line saying it was cut off and that "continue" gets the rest.
+  - The message for a turn that used up max_tool_iterations promised a summary and contained none. It now says the task is unfinished, which tools were used, and how to go on.
+  - Self-recheck (self_recheck.enabled) could replace the answer with "verified, nothing to fix". The draft is never shown, so the recheck prompt (also a custom one) now requires the complete final answer.
+  - subagents_orchestrate dropped work packages beyond the worker limit without saying so. The result lists them under not_started.
+  - After a button tap, an empty model reply sent nothing. The chat gets the same fallback line as after a message.
+  - The name given in the first conversation lost against the account name. The system prompt called the account name the bot's name with "highest priority"; with a personality file, the name in it is now the bot's name and the account name is the fallback.
+  - complete_onboarding said the new personality applies from the next message even when it does not. With a role active in the chat or a configured soul_path, the written file is not read; the tool result now says so and why.
+  - System prompt: it claimed the todo list shows progress to the user (no chat channel renders it), and did not say that text written in the same step as a tool call is not shown on chat channels. Both are stated now, so the model puts the answer into its final text or send_message.
+  - A first-contact notice or crisis reply could be lost with a repeated answer. These fixed texts are put in front of the final reply; when that reply was held back because send_message had already delivered it, they went with it, and the first-contact notice was marked as shown. They are now sent on their own.
+  - macOS: microclaw gateway restart failed on a running service. Current macOS answers the load step for an already loaded service with "Bootstrap failed: 5: Input/output error", so restart (and start) stopped there and the old process kept running. A loaded service is now restarted directly.
+  Full changelog: https://github.com/microclaw/microclaw/compare/v1.8.2...v1.8.3
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.8.3
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
