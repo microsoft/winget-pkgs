@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.10
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  ⚡ macOS 双进程零 GPU 守护、纯原生液态玻璃小胶囊与极速内存革命（#36）
+  - macOS 零 GPU 常驻守护进程（ClipboardX）+ 按需短命界面进程（ClipboardX-ui）双进程热分离：
+    - 开机静默与闲置 60 秒后，GPUI/Metal 界面进程自动无缝退出并由零 GPU 守护进程托管，macOS 物理内存占用（phys_footprint）从旧版 54+ MiB 骤降至 6.7 ~ 7.5 MiB（IOAccelerator = 0 B），追平 Windows / Linux 单数字待机水准；按下热键或点击小胶囊即刻复活界面进程；
+    - 彻底根治后台被动复制与胶囊脉冲动画持续重置空闲计时器（quiet_idle_since 饿死）导致深待机回收长期无法触发的问题。
+  - 纯原生零 Metal 液态光学玻璃侧边小胶囊与原生托盘右键菜单：
+    - 使用 AppKit NSPanel + NSVisualEffectView + CAGradientLayer + CALayer 实现零 Metal 渲染的 135° 液态玻璃侧边小胶囊（含 14pt 透明自绘柔光阴影无黑边、悬停弹跳、跟手拖拽磁吸贴边、全屏自动隐身、捕获脉冲动画、顺序粘贴队列角标与多屏 Retina 坐标对齐），展开/回收交接先显后隐零闪烁；
+    - 托盘图标接入原生 NSMenu 右键菜单，不唤醒任何 GPU 窗口即可切换监听、打开设置或退出。
+  🚀 全平台展开峰值与极限加载内存深度优化
+  - 三端 PlatformAllocator 平台化分工与 Release 回收实效修复：
+    - 排查定位 mimalloc v3 在 macOS 上默认 os_tag = 100（撞号 VM_MEMORY_IOACCELERATOR）滞留 30~45 MiB 空闲堆页，以及三端 Release lto + strip 下动态探测 mi_collect 失效的底层隐患；
+    - macOS 统一切换为 Apple 原生 libsystem_malloc（大块解码缓冲释放即 vm_deallocate 零延迟归还 XNU，malloc_zone_pressure_relief 覆盖全堆），Windows 与 Linux GUI 保留 mimalloc 并改为编译期静态直连 mi_collect(true)，无 GUI 守护进程保持零 mimalloc；
+    - macOS 真机实测：12×1080p 高熵图恶劣回退展开 UI 内存从 70.1 MiB (Peak 97.3 MiB) 降至 19 MB；极限 8×4K 大图展开仅 17 MB；10,000 条大库（40 MB DB）含 2 MiB 巨型 JSON 展开仅 22 MB。
+  - 三级 GPU 纹理硬限幅 + 单次解码入库（原图 100% 无损粘贴/拖放/另存）：
+    - 新增 downscale_image_for_gpu_budget 与单次解码入库 put_optimized_image_with_thumbnail（4K 截图入库不再解码两遍）；列表/悬浮缩略图限幅 <= 256 px（4 MiB LRU）、右侧 Fit 预览限幅 <= 1024 px（单槽 8 MiB LRU）、按 Space / 1:1 / 滚轮放大与桌面贴纸按需升清至 <= 2048 px，切图即时驱逐旧 GPU Atlas 纹理，同时对 data:image/* Base64 预览统一限幅；磁盘原始 blobs/*.blob 100% 原样无损保留。
+  - 万条大库流式字节封顶、BoundedPreviewCache 与零扫盘 sync_barrier：
+    - HotIndex 新增流式 SQLite 读取与 8 MiB 字节双封顶（100% 保护置顶/收藏/分组/标签项并严格维护 cold_ceiling 保证 SQLite 回退零漏召回），短命界面进程改为仅在搜索或翻页超 200 条时懒扩展；
+    - 预览缓存升级为 BoundedPreviewCache（8 条 / 2 MiB 上限，单条 > 512 KiB 不驻留、切离即释并还页）；列表刷新改用零 I/O sync_barrier() 彻底消除全盘缩略图 stat() 扫盘。
+  🛡️ 三端兼容性、稳定性与交互一致性全面加固
+  - macOS：消除悬浮预览卡黑线边框并加宽跨边界拖拽缩放命中区；拦截辅助窗口与状态栏抢占拖出/键窗身份；补全原生 UTF-16 剪贴板 UTI 有界回退与 Word 延迟 TIFF 防死锁保护；多屏异构 DPI 托盘右键菜单锚点精准贴合。
+  - Linux（Wayland & X11）：原生支持 wl-copy --sensitive 隐私标记与 wl-paste --watch CLIPBOARD_STATE 捕获；加固 libei 单帧按键打包、EINTR 重试与 Portal 防死锁；补齐 X11 弹窗精确坐标与阴影边距、XDND v5 拒绝位校验、INCR 槽位安全取消以及 kdialog/zenity 参数安全绑定。
+  - Windows 与跨端核心：统一 RFC 8089 file:// URI 解码与混合斜杠/UNC 边界校验；修复 Windows explorer.exe 路径定位与跨 DPI 缩放对齐；修复降级 UsernameOnly 自动填充走机密通道写入、短词冷搜索全库回退、HotIndex::clear_unpinned 重置 cold_ceiling、连续置顶序号与顺序粘贴队列推进边界。
+ManifestType: locale
+ManifestVersion: 1.28.0
