@@ -1,0 +1,79 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 1molchuan.Trizano
+PackageVersion: 0.11.0
+PackageLocale: zh-CN
+Publisher: 1molchuan
+PublisherUrl: https://github.com/1molchuan
+PublisherSupportUrl: https://github.com/1molchuan/Trizano/issues
+PackageName: Trizano
+PackageUrl: https://github.com/1molchuan/Trizano
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/1molchuan/Trizano/blob/HEAD/LICENSE
+ShortDescription: 自托管的多机器编程智能体工作台，在你的所有机器上运行各家编程智能体，并在网页、桌面与安卓之间实时同步。
+Description: |-
+  Trizano 是自托管的多机器编程智能体工作台：把 Claude Code、Codex、Antigravity、OpenCode 和 GitHub Copilot 跑在你所有的机器上，并在网页、桌面和安卓之间实时同步。
+  - 所有机器在一个侧栏里管：本机、SSH 服务器、WSL 分发、Windows 原生主机，以及藏在 NAT 后主动连回来的反向节点，都在同一张拓扑里并实时展示 CPU、内存、网络和磁盘状态；远端节点程序由 Hub 自动安装和升级。
+  - 跨节点委派与子会话树：智能体可以把子任务交给本机或其他机器上的另一个智能体，每个子会话在独立的 Git worktree 里并行干活，做完自动回报。
+  - 可编排的多智能体讨论室：把各家智能体拉进同一个房间开会——支持委员会、正反方辩论、评审、淘汰赛，流程也能用 Starlark 脚本自己写。
+  - 内置 IDE 与独立审阅基线：一键切进仿 Cursor 的 Monaco 工作台，按块审阅改动且不碰 git stage；自带 tmux 持久化终端、开发服务器预览与页面批注，以及托管无头浏览器。
+  - Worktree 感知的 Git 提交图：在会话时间线旁边直接看并行分支、各 worktree 状态以及每条分支正由哪个智能体负责。
+  - 实时探测各家智能体能力：模型、思考力度、Fast、权限模式都直接从各家 CLI 实时探测，不写死；也能随时在持久化终端里打开智能体自己的原版交互界面。
+  - 出门随时接手：在电脑上发起的任务，出门后用手机继续看进度、发排队消息、中途插话或点批准。安卓端不依赖 Google 推送（GMS），后台照样收提醒，还能在通知栏里直接点允许或拒绝。
+  - 多入口容灾：几台入口机器可以共用同一份加密名册，家里那台关机了，桌面端和安卓会自动切到备用入口继续用。
+  - 无密码安全登录：浏览器用 passkey，桌面端和安卓用设备密钥；新设备接入时出 6 位配对码，在已登录设备点一下或在 Hub 终端敲一条命令就能批准。
+  Trizano 直接调用各台机器上已经装好、登好账号的命令行工具，不代管你的模型账号，也不碰你的 API Key。桌面端内置本机独立端点，可在进程内运行 Hub 与本机节点，开箱即用。
+Tags:
+- 人工智能
+- 代码
+- 多智能体
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  v0.11.0：项目知识、一条命令安装、桌面端与安卓自动更新
+  这一版做了四件事：右侧工作台的「项目知识」、一条命令装好 hub 和节点、界面信息密度，以及桌面端和安卓的应用内更新。与 v0.10.0 协议兼容，hub、节点和客户端可以分别升级。
+  项目知识
+  - 右侧工作台新增「项目知识」窗格（和 Git、终端并列），入口有三个：工作台的「+」、命令面板的「打开项目知识」、侧栏工作区右键菜单。内容跟着当前会话所在的工作区走，同一个仓库的 worktree 共用一份。
+  - 笔记：首行做标题，草稿自动保存；可以「挂到本会话」。
+  - 项目待办：属于整个工作区、跨会话保留；可以一键发到当前会话、新会话或新 worktree 会话；同一计划内可以设依赖。
+  - 计划：工作区 .trizano/plans/ 下的 Markdown，进度按 ## Steps 里的勾选计算，智能体直接改文件打勾；「实施 ▾」把计划发到新会话或新 worktree 会话。
+  - 记忆与规则：查看和编辑各家智能体原生的指令和记忆文件（CLAUDE.md、AGENTS.md、GEMINI.md、Claude 的记忆目录等），分「全局」和「当前项目」；Trizano 不另存副本、不额外注入，保存时如果磁盘上的文件已被别处改过会提示冲突。
+  - 挂接：挂到会话的笔记和计划，内容有变化时随下一条消息交给智能体，时间线里显示「附上了哪些」，取消挂接会告诉智能体别再用。
+  - 安卓有对应的全屏页，入口在首页「按机器」视图的工作区卡片和会话页 ⋮ 菜单。
+  一条命令安装
+  curl -fsSL https://github.com/1molchuan/Trizano/releases/latest/download/setup.sh | sh
+  - 先选这台机器的角色：Hub + 本机节点 / 纯入口 / 加入已有 Hub 作为备用入口 / 反向节点，只下载这个角色需要的程序并用 SHA256SUMS 校验，然后进入终端向导：探测环境、配置 HTTPS（已登录 Tailscale 时自动配好 tailscale serve）、注册开机常驻服务、健康检查。
+  - 首台设备免批准：hub 还没有任何设备时，向导打印一次性配对链接和二维码，设备完成 passkey 或设备密钥注册后直接登录，不用再回机器上 approve。
+  - 反向节点：向导显示 hub 指纹和 6 位码，批准后自动注册服务并等节点连上。Windows 反向节点用 setup.ps1。
+  - 新子命令：service install|uninstall|status、logs [-n N] [-f]、trizano-carbon status [--json]、trizano-carbon bootstrap。
+  - 网页 设置 → 添加机器 → 节点主动接入：生成一行命令，在弹窗里直接审批并等新节点上线。
+  - 重复运行 setup.sh 就是升级 hub；节点仍由 hub 自动升级。
+  自动更新
+  - 桌面端：MyGo 签名更新，后台检查和下载，菜单和托盘里有「检查更新…」，Web 设置 → 关于里显示「桌面应用」的更新状态；本机独立模式还有任务在跑时，重启前先确认。这一版需要手动安装一次，之后自动更新。
+  - 安卓：首页右上角改为「设置」，设置 → 关于与更新：从 GitHub 下载新版 APK，用 SHA256SUMS 校验后调起系统安装器。
+  界面
+  - 侧栏：待处理和做完没看的会话加粗，运行中显示实时耗时，离线节点变灰；折叠的机器和工作区只显示一个最要紧的状态点；顶栏显示与上游的 ↑↓。
+  - 上下文弹窗分为上下文、费用、环境、额度、上下文来源五个分区，没有数据的不显示。
+  - 往上翻看历史时，批准和提问卡片折叠成一行，回到底部再展开。
+  - 智能体在会话里列的待办改称「本轮步骤」，和项目待办区分。
+  - 安卓首页会话列表精简：每行只有标题、机器 / 工作区和一个状态。
+  修复
+  - 反向节点重启后不再回退到最初安装的程序，而是直接运行 hub 推送过的最新版本。
+  - 桌面端独立模式的本机节点程序改为复制到用户数据目录运行，避免 Windows 自更新时文件被占用。
+  移除
+  - v0.10.0 保留的旧名册签名域迁移和旧 molchuan-*:// 链接解析。还在 v0.10.0 之前版本的部署，要先升级到 v0.10.0。
+ReleaseNotesUrl: https://github.com/1molchuan/Trizano/releases/tag/v0.11.0
+Documentations:
+- DocumentLabel: Trizano Wiki
+  DocumentUrl: https://github.com/1molchuan/Trizano/wiki/Home-zh
+- DocumentLabel: 快速开始
+  DocumentUrl: https://github.com/1molchuan/Trizano/wiki/Getting-Started-zh
+- DocumentLabel: 常见问题
+  DocumentUrl: https://github.com/1molchuan/Trizano/wiki/FAQ-zh
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
