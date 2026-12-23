@@ -1,0 +1,82 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Mockoon.Mockoon
+PackageVersion: 9.12.0
+PackageLocale: en-US
+Publisher: Mockoon
+PublisherUrl: https://mockoon.com/
+PublisherSupportUrl: https://github.com/mockoon/mockoon/issues
+PrivacyUrl: https://mockoon.com/privacy/
+Author: 1kB SARL-S
+PackageName: Mockoon
+PackageUrl: https://mockoon.com/
+License: MIT
+LicenseUrl: https://github.com/mockoon/mockoon/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2017-present Guillaume Monnet
+ShortDescription: Create mock APIs in seconds locally with no remote deployment or account required.
+Description: |-
+  Mockoon is a free and open-source API mocking tool for designing and running mock REST, CRUD, and WebSocket servers locally without remote deployment or account creation.
+
+  Key features:
+  - Unlimited local mock environments and HTTP/CRUD/WebSocket routes with custom status codes, headers, and latency simulation
+  - Dynamic response templating with Handlebars helpers, Faker.js mock data generation, and data buckets
+  - Conditional response rules based on headers, query parameters, request bodies, and cookies
+  - Proxy mode for partial mocking, request logging, auto-mocking from live traffic, and HAR log export
+  - OpenAPI v2/v3 import and export, HTTPS/TLS support, and CORS configuration
+Tags:
+- api
+- api-mocking
+- http
+- mock
+- mock-api
+- mock-server
+- openapi
+- prototyping
+- rest
+- rest-api
+- swagger
+- testing
+- websocket
+ReleaseNotes: |-
+  Welcome to this new release of Mockoon. Version 9.12.0 adds HAR log export, a new Automation API and direct CLI pulls for Mockoon Pro, plus two-factor authentication, automatic backups, and security and stability improvements. Read on to learn more about this release.
+
+  Mockoon Pro updates
+  - Automation API and automation accounts: Mockoon Pro now provides a read-only REST API (/api/v1) with an OpenAPI 3.1 specification to list synchronized environments, inspect running deployment URLs, and download saved Mockoon JSON definitions. Owners can create workspace-scoped automation accounts (consuming one user seat each) and manage token expiration, replacement, or revocation from Users → Automation, with token lifecycle events recorded in the audit trail. Learn more in the automation accounts documentation and Automation API reference.
+
+  - Run remote environments directly with the CLI: @mockoon/cli can now pull and start a synchronized environment directly from a Mockoon Pro instance without exporting a JSON file first, authenticating via the MOCKOON_PRO_TOKEN environment variable (or --token). In the desktop or embedded web application, select Run with the CLI from a remote environment's menu to copy the ready-to-use command. See Using the API in CI/CD for details.
+
+  - Two-factor authentication (2FA): Users with local accounts can now enroll an authenticator app (TOTP) from their Profile page to require a verification code at sign-in, while Owners can view 2FA status and reset a member's second factor from the Users page. See the authentication and installation documentation to enable it on your instance.
+  - Automatic backups: Mockoon Pro now generates a timestamped .tar.gz backup archive every six hours in /data/.backups/ while the container is running and retains the two most recent completed archives. Each archive includes a transactionally consistent SQLite database copy and the mock files persisted to disk, ready for your scheduled backup jobs to copy to external storage without stopping the instance. See the backups and updates documentation for off-host storage and restore procedures.
+  - Inactive account visibility and dashboard refinements: The Users page now displays each member's last sign-in date and flags accounts inactive for more than six months to help review seat usage. Initial setup now generates the instance JWT secret automatically, and layout and styling have been refined across the administration dashboard.
+
+  Export logs as HAR
+  You can now export a single HTTP transaction or all retained HTTP logs as a HAR file from the Logs view. Open a log's menu and choose Export as HAR, or use Export all logs to export in bulk. You can open the file in tools like Chrome DevTools for later inspection. (Issue #1045)
+  By default, exports mask known credential headers and omit request query values and bodies. Choose Export HAR with sensitive data to include captured bodies and other details. Review the file before sharing it.
+
+  Security vulnerabilities and hardening
+  - File-serving Range request handling: Fixed a file descriptor leak when serving non-templated files with Range request headers and added stream cleanup and error handling to prevent resource exhaustion and process crashes on exposed servers. We recommend updating to this version as soon as possible if you expose routes serving non-templated files. This issue was disclosed in GHSA-jpvq-q826-25qq (CVE pending). Read our security update.
+  - WebSocket request and message parsing: Fixed uncaught exceptions when parsing malformed Cookie headers on WebSocket upgrades and malformed JSON or XML WebSocket message payloads so invalid inputs fall back to raw values instead of crashing the server process. We recommend updating to this version as soon as possible if you expose WebSocket routes. This issue was disclosed in GHSA-8p32-976c-h892 (CVE pending). Read our security update.
+  - Desktop application hardening: Tightened validation around internal desktop file operations, external link handling, and renderer navigation to ensure untrusted files or links cannot be opened unexpectedly, and ensured route response and command palette labels are rendered safely as plain text. Also fixed a callback file menu action so showing a file in the explorer/finder opens its containing folder rather than opening the file directly.
+  - Templated file serving path checks: Improved path containment checks for routes using templated file paths so symlinks inside the configured base directory cannot resolve outside of it.
+
+  Fixes
+  - Fixed uppercase and lowercase templating helpers: Numbers and booleans are now converted to strings, and null or undefined return an empty string instead of throwing an error. (Issue #2467)
+
+  Chores
+  - Added a Docker-based runner for running Linux CI checks locally. (PR #2504)
+  - Updated dependencies to their latest compatible versions.
+
+  Thank you
+  A big thank you to the following people who helped to make Mockoon better:
+  - Qedix by Qohere (@qedix): Security hardening reports for the desktop application and templated file serving.
+  - Jeremy Lim (Assurity Trusted Solutions): Security hardening reports for desktop IPC and label rendering.
+  - Liam Giannini (@Liam-G, webcracy.ch): Security report for file-serving Range request handling.
+  - @boy00720: Security report for WebSocket request and message parsing.
+  - @feliciovcm: Fixed the uppercase and lowercase templating helpers for non-string inputs (#2495).
+ReleaseNotesUrl: https://mockoon.com/releases/9.12.0/
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mockoon.com/docs/latest/about/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
