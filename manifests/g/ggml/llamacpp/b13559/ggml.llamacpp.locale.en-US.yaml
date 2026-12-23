@@ -1,0 +1,104 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: ggml.llamacpp
+PackageVersion: b13559
+PackageLocale: en-US
+Publisher: ggml
+PublisherUrl: https://github.com/ggml-org
+PublisherSupportUrl: https://github.com/ggml-org/llama.cpp/issues
+PackageName: llama.cpp
+PackageUrl: https://github.com/ggml-org/llama.cpp
+License: MIT
+LicenseUrl: https://github.com/ggml-org/llama.cpp/blob/HEAD/LICENSE
+ShortDescription: LLM inference in C/C++
+Tags:
+- ggml
+- llama
+ReleaseNotes: |-
+  model : add Quark (QuarkForCausalLM) (#34041)
+  - model : add Quark (QuarkForCausalLM)
+  Quark is a 16-layer hybrid: 12 local layers that blend sliding-window
+  attention (window 256, per-head sinks) with a gated short convolution,
+  and 4 global GQA layers. Values of every layer get a gated residual from
+  the values of layer 0. The global layers of the 1M-context checkpoints
+  use YaRN, stored as rope_freqs by the converter.
+  Uses the hybrid iSWA memory (SWA KV + conv state for the local layers,
+  full KV for the global layers) and reuses the LFM2 short conv.
+  - model : quark : address review
+  - check the key/value head sizes of every layer in load_arch_hparams
+    and throw instead of asserting in the graph
+  - converter: check that the stop token ids are inside the vocabulary
+  - RoPE: force plain RoPE only on the local layers and the YaRN override
+    only on global layers that have rope_freqs; other global layers use
+    the base parameters, so runtime/GGUF rope scaling applies to them
+  - keep tensor split disabled, with the reason: the value residual mixes
+    all KV heads of layer 0 into the values of every layer
+  - test-llama-archs: add a quark fixture (SWA pattern, SWA rope base)
+  - gguf-py: fix enum alignment
+  Assisted-by: manta-m1-preview [abacus-workspace 0.9.0-nightly]
+  - model : quark : require tied embeddings, explain the rope_parameters override
+  - converter: raise if tie_word_embeddings is false, lm_head.weight is
+    dropped and the output reuses token_embd
+  - clarify why init sets rope_parameters: the 1M checkpoints carry
+    the YaRN dict there with the transformers default rope_theta
+  Assisted-by: Kojo 2
+  - convert : quark : put the pre-tokenizer hash where the update script generates it
+  Assisted-by: Kojo 2
+  - tests : fusion : add the quark row to the Metal baseline
+  Assisted-by: Kojo 2
+  - convert : quark : drop the pre-tokenizer hash duplicated by the rebase
+  Assisted-by: Kojo 2 Flash
+  Website:
+  - https://llama.app
+  Attestations:
+  - https://github.com/ggml-org/llama.cpp/attestations/84307502
+  macOS/iOS:
+  - macOS Apple Silicon (arm64)
+  - macOS Apple Silicon (arm64, KleidiAI enabled) DISABLED
+  - iOS XCFramework
+  Linux:
+  - Ubuntu x64 (CPU)
+  - Ubuntu arm64 (CPU)
+  - Ubuntu 24.04 s390x (CPU)
+  - Ubuntu 26.04 s390x (CPU)
+  - Ubuntu 26.04 s390x (zDNN)
+  - Ubuntu x64 (Vulkan)
+  - Ubuntu arm64 (Vulkan)
+  - Ubuntu x64 (CUDA 12) - CUDA 12.8 libraries
+  - Ubuntu x64 (CUDA 13) - CUDA 13.5 libraries
+  - Ubuntu arm64 (CUDA 13) - CUDA 13.5 libraries
+  - Ubuntu x64 (ROCm 10.0) DISABLED
+  - Ubuntu x64 (OpenVINO)
+  - Ubuntu x64 (SYCL FP32)
+  - Ubuntu x64 (SYCL FP16)
+  - Linux arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU) - setup guide
+  Android:
+  - Android arm64 (CPU)
+  - Android arm64 (Snapdragon: CPU, Adreno GPU, Hexagon NPU) - setup guide
+  Windows:
+  - Windows x64 (CPU)
+  - Windows arm64 (CPU)
+  - Windows arm64 (OpenCL Adreno)
+  - Windows x64 (CUDA 12) - CUDA 12.4 DLLs
+  - Windows x64 (CUDA 13) - CUDA 13.5 DLLs
+  - Windows arm64 (CUDA 13) - CUDA 13.5 DLLs
+  - Windows x64 (Vulkan)
+  - Windows arm64 (Vulkan)
+  - Windows x64 (OpenVINO)
+  - Windows x64 (SYCL)
+  - Windows x64 (ROCm 10.0)
+  openEuler:
+  - DISABLED
+  - openEuler x86 (310p)
+  - openEuler x86 (910b, ACL Graph)
+  - openEuler aarch64 (310p)
+  - openEuler aarch64 (910b, ACL Graph)
+  UI:
+  - UI
+ReleaseNotesUrl: https://github.com/ggml-org/llama.cpp/releases/tag/b13559
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/ggml-org/llama.cpp/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -1,0 +1,132 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Headlamp.Headlamp
+PackageVersion: 0.47.0
+PackageLocale: en-US
+Publisher: Headlamp
+PublisherUrl: https://headlamp.dev/
+PublisherSupportUrl: https://github.com/kubernetes-sigs/headlamp/issues
+PackageName: Headlamp
+PackageUrl: https://github.com/kubernetes-sigs/headlamp
+License: Apache-2.0
+LicenseUrl: https://github.com/kubernetes-sigs/headlamp/blob/HEAD/LICENSE
+ShortDescription: Kubernetes web UI.
+Description: A Kubernetes web UI that is fully-featured, user-friendly and extensible.
+Tags:
+- cncf
+- dashboard
+- headlamp
+- kinvolk
+- kubernetes
+- logging
+- monitoring
+- plugins
+- ui
+- web
+ReleaseNotes: |-
+  User: Headlamp 0.47.0 is our biggest release yet, with 609 changes from a record 177 contributors and issue reporters. Thank you to the Headlamp users who reported issues and to the contributors whose code made these improvements possible.
+  Pods can request GPUs and other accelerators through Dynamic Resource Allocation (DRA). Headlamp now shows which devices each Pod received and whether they're healthy.
+  This release previews plugin settings and administrator configuration, letting admins set organization-wide defaults and choose which settings users can change.
+  Among 67 security improvements, signed Helm charts and automated pull request checks bring Headlamp closer to the Gold level of the OpenSSF Best Practices Badge.
+  Time to first render fell 37%. Contributors got CI feedback 10.2 minutes sooner on a full container rebuild. Installing dependencies for the plugins image locally took under 5 minutes instead of nearly 16. Maintainers can now prepare a release draft with one command instead of seven manual steps.
+  The 29 accessibility improvements include clearer screen reader labels and better keyboard navigation. To improve release quality, we expanded test coverage to catch regressions in Helm upgrades and plugin startup. Tests now cover 90% of backend statements and 80.05% of frontend statements. Including end-to-end tests raised desktop runtime test coverage from 68.89% to 81.67%.
+  Below, we detail the changes in these categories:
+  - Backward compatibility
+  - GPUs and other accelerators with Dynamic Resource Allocation (DRA)
+  - Enhancements
+  - Bug fixes
+  - Security
+  - Accessibility
+  - Performance
+  - Documentation
+  - Development
+
+  ⚠️ Backward compatibility
+
+  Read-only container filesystems
+  Warning
+  Headlamp containers now use a read-only root filesystem by default.
+  - Action: Mount writable paths explicitly or set securityContext.readOnlyRootFilesystem to false.
+  - Affected: This should not affect most people, because standard Headlamp containers and supported plugins already use the writable /tmp mount. It applies to custom images, plugins, init containers, or configuration that write outside the supported runtime paths.
+  - More info: PR #9221.
+
+  Legacy Cluster Inventory configuration
+  Warning
+  Legacy Cluster Inventory provider files, plugins, and access-provider settings are no longer supported.
+  - Action: Remove the legacy settings and migrate to the OIDC-based Cluster Inventory configuration.
+  - Affected: This should not affect most people, because standard Cluster Inventory deployments use the OIDC-based configuration. It applies only to deployments using legacy provider files, plugins, or Helm settings.
+  - Thanks: @kahirokunn.
+  - More info: PR #8192, related PR #7531.
+
+  Helm request limits and timeouts
+  Warning
+  Helm repository requests can now return 429, and release operations time out after 10 minutes.
+  - Action: Reduce retry concurrency, correct repeated repository failures, tune the failure-limit settings, and keep Helm hooks and release operations within the timeout.
+  - Affected: This should not affect most people, because Helm is disabled by default in in-cluster installs and normal operations finish within the new limits. It applies to Helm automation with aggressive concurrent failures or hooks/waits that run longer than 10 minutes.
+  - More info: PR #9297, Issue #5386, Issue #6608.
+
+  Headlamp-managed kubeconfig paths
+  Warning
+  Headlamp now rejects overlaps and file aliases between administrator kubeconfigs and its managed kubeconfig state.
+  - Action: Move administrator kubeconfigs outside the managed config path and remove symlink or hard-link aliases.
+  - Affected: This should not affect most people, because standard deployments keep administrator kubeconfigs separate from Headlamp-managed state. It applies only to deployments sharing or aliasing those paths.
+  - Thanks: @illume, @tejhan. Reported by @0xGenesi.
+  - More info: PRs: #9601, #9241. Issue #8148.
+
+  Shared dynamic cluster restrictions
+  Warning
+  Shared dynamic clusters now enforce authentication, destination, and read-only cluster-management restrictions.
+  - Action: Use explicit trusted kubeconfigs and allowed networks/ports, and stop relying on prohibited shared-mode mutation or credential patterns.
+  - Affected: This should not affect most people, because dynamic cluster management is not enabled in the standard deployment. It applies to in-cluster dynamic-cluster APIs, private stateless endpoints, and hosted credential mechanisms.
+  - Thanks: @illume, @vyncent-t. Reported by @vanshika2720, @harrshita123, and @MisbahAnsar.
+  - More info: PR #9111, Issue #5722, Issue #6883, Issue #8931.
+
+  Per-user Helm repositories and Bearer tokens
+  Warning
+  Helm repositories are now isolated per user and non-Bearer authorization is rejected.
+  - Action: Provide verified user Bearer credentials and seed repositories through per-user templates instead of relying on a global repository store or forwarded Basic authentication.
+  - Affected: This should not affect most people, because Helm is disabled by default in in-cluster installs and typical Helm users already authenticate through Headlamp. It applies to shared Helm installations, API clients, and ingress configurations forwarding incompatible Authorization headers.
+  - Thanks: @ubermensch177. Reported by @0xGenesi.
+  - More info: PR #8824, Issue #8150.
+
+  Registered Helm chart references
+  Warning
+  Helm install and upgrade accept only registered repository/chart references.
+  - Action: Register the chart repository and submit repository/chart references instead of direct URLs, OCI references, or local paths.
+  - Affected: This should not affect most people, because Helm is disabled by default in in-cluster installs and the UI already uses registered repositories. It applies only to clients using direct URL, OCI, or filesystem chart references.
+  - More info: PR #8366, Issue #8338.
+
+  Node drain handling for mirror and emptyDir pods
+  Warning
+  Node drain no longer deletes mirror pods or pods with emptyDir volumes.
+  - Action: Preserve or migrate ephemeral data and handle affected pods separately before relying on drain completion.
+  - Affected: This should not affect most people, because ordinary node drains rarely rely on force-deleting mirror pods or discarding emptyDir data. It applies to drain workflows that expected destructive removal of those pods.
+  - More info: PR #7269.
+
+  JSON management request size limit
+  Warning
+  Supported JSON management endpoints now reject requests larger than 1 MiB with HTTP 413.
+  - Action: Reduce or split large JSON and kubeconfig payloads before submission.
+  - Affected: This should not affect most people, because normal management requests and kubeconfigs are well below 1 MiB. It applies only to API clients sending unusually large management payloads.
+  - More info: PR #6503, Issue #6484.
+
+  Eviction-based node drain
+  Warning
+  Node drain now uses Kubernetes evictions and can fail when eviction policy blocks termination.
+  - Action: Grant pods/eviction permission and resolve PodDisruptionBudget or admission blockers before draining.
+  - Affected: This should not affect most people, because Kubernetes operators generally expect drains to respect eviction policies. It applies to node-drain workflows that relied on bypassing PodDisruptionBudgets, admission policy, missing eviction permission, or long termination.
+  - Thanks: @AnKiT-GaRG2. Reported by @winsonchao.
+  - More info: PR #7982, Issue #7975.
+
+  🧩 GPUs and other accelerators with Dynamic Resource Allocation (DRA)
+  Expanded Dynamic Resource Allocation (DRA) support with Kubernetes 1.38 device fields, ResourceSlice and device details, Pod and ResourceClaim views, health and taint indicators, resource-map relationships, and pool availability. Thanks: @illume, @arshil42, @Anjali-Chauhan1 · PRs: #9029, #8629, #8558, #8482, #8446, #8401, #8267, #8240, #8118, #8045.
+
+  ✨ Enhancements (part 1)
+  Clusters on Home can now be tagged, filtered by tag chips and grouped in collapsible sections, helping users organize many clusters without touching Kubernetes labels. Thanks: @PixelRobots · #8027
+ReleaseNotesUrl: https://github.com/kubernetes-sigs/headlamp/releases/tag/v0.47.0
+Documentations:
+- DocumentLabel: Headlamp Documentation
+  DocumentUrl: https://headlamp.dev/docs/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

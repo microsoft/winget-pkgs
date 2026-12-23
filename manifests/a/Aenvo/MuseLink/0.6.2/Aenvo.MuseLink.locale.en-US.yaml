@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.6.2
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Allow attaching SMB/UNC network folders alongside Manage local disks on Windows (#46): You no longer have to choose between full local disk access and an SMB share—in Manage local disks mode you can now attach or remove LAN UNC/mapped-drive folders directly (switching from folder mode carries over existing UNC shares without activating stale local folders), keeping Everything acceleration for local disks while preserving per-root offline isolation (503) and blocking exec (403) on network roots.
+    - Added an independent optional network_roots field to AccessPolicy in core/access.rs, core/access_runtime.rs, and service.rs that merges with selected local disks only under ScopeMode::Full, blocks alias collisions with reserved disk names (drive-*/root/test-disk) or existing folders, always isolates network roots into their own scoped on-demand search during mixed global searches (keeping local drives on Everything when available and preventing network roots from starving behind full-disk built-in scans), and aligned resolve_scoped_subdir / list_authorized_subfolders and bare UNC share roots (\\server\share) for SMB paths.
+    - Updated src/components/file-access-panel.tsx, src/lib/agent-setup.ts, and src/lib/use-bridge.ts with the Windows Add network path control under disk mode, instant auto-save, two-way UNC carry-over on mode switches, four-locale strings, and updated README*.md docs.
+  Fixed & Improved
+  - Remote approval console and request-handling fixes (#50 by @KammyAugust11): signing out now reports a failure when the session could not be removed instead of pretending to succeed; stopping and immediately restarting polling no longer leaves two loops running; the first load retries after a network failure; the alert sound reuses one AudioContext; very large directory listings use less memory; oversized relative paths are rejected.
+    - remote_approval_api.rs no longer treats Host: [::1]:port as HTTPS while strictly validating IPv6 brackets, numeric ports, and multi-hop X-Forwarded-Proto, and a failed sign-out returns save_failed without clearing the session cookie; remote_approval_assets/app.js adds four-locale save_failed messages, exponential backoff plus 502/503/504 (and non-JSON proxy error) retries on bootstrap, and a double-click guard on sign-out. api.rs selects list entries while enumerating (keeping memory proportional to the 5000-entry limit), drops finished windows and enforces a 16384 fail-closed hard cap on the unauthenticated rate-limit table, and sends X-Content-Type-Options: nosniff on raw read responses. path_guard.rs and access_runtime.rs reject relative paths longer than 32 KiB with invalid path before allocating or splitting.
+  - Isolate individual stale authorized folders on startup instead of failing the entire API with 502 (#46): When a saved policy contains an individually missing local folder, unplugged volume, or invalid drive-root entry under roots, startup now isolates only the offending entry so the remaining valid scopes keep serving, surfacing a repair warning in runtime logs and the File Access page with a one-click cleanup-and-save action while keeping protected paths, development-mode escapes, and structural errors strictly fail-closed.
+    - Added AccessPolicy::sanitize_loaded in core/access.rs, surfaced isolation warnings via load_warnings and Snapshot.file_access_warnings in core/access_runtime.rs and service.rs (skipping the no-op save short-circuit while warnings are active), and added the Clean up invalid entries and save button in file-access-panel.tsx.
+  - Fix stale-language diagnostic details remaining after switching UI language: Added missing four-locale translations for tunnel-provider validation and file-access isolation warnings plus cross-locale reverse lookup, so existing tunnel error details and startup warnings update cleanly when switching between Chinese, English, Japanese, and Korean.
+    - Added reverse diagnostic catalog lookup and four-locale composite diagnostic patterns (tunnel unavailable details, file-access repair errors, and skipped-folder warnings) in src/lib/i18n.tsx, and filled missing validate_provider and access.rs validation strings in src/lib/messages.ts.
+  - Improve drive-root command sandbox discoverability and AI self-recovery guidance: While preserving the strict sandbox rule against executing directly on bare drive or / roots, GET /agent/v1/roots now advertises drive roots and network roots explicitly, the drive-root 403 error and four-locale setup briefs guide Muse to pick the Desktop or a concrete subfolder before retrying, and the Command Execution card adds a brief note under full-disk access.
+    - Added backward-compatible exec_cwd_required_roots and network_roots fields to GET /agent/v1/roots in core/api.rs, enriched the drive-root 403 message in core/exec_runtime.rs to reference /agent/v1/locations/desktop and /agent/v1/list, and synced the four-locale connectorBrief and src/pages/roots.tsx.
+  Security
+  - Approval PIN and pairing-code verification are serialized, and audit logs are bounded (#51 by @KammyAugust11): PIN and one-time pairing checks now hold locks across lockout verification, digest checks, and failure-counter updates, so parallel requests can no longer slip extra guesses past the failure limit. Audit entries clamp request-controlled fields (paths and endpoints to 4,096 characters, short fields to 256, runtime messages to 8,192) before disk writes or caching, and startup log loading enforces a byte cap so oversized values or legacy single-line files cannot wipe history or inflate memory.
+    - remote_approval.rs adds a pin_verify mutex covering verify_pin_if_configured / set_pin / clear_pin and serializes redeem_pairing_code / create_pairing_code under a consistent pending_pairing -> limits lock order, with parallel PIN and pairing regression tests. audit.rs performs single-pass clamping with ...[truncated N chars] in Audit::record / runtime_entry / runtime_event and caps history_tail startup reads at 16 MiB, covered by unit tests.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.6.2
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

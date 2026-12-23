@@ -1,0 +1,49 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yhirose.culebra
+PackageVersion: 0.10.0
+PackageLocale: en-US
+Publisher: Yuji Hirose
+PublisherUrl: https://github.com/yhirose
+PublisherSupportUrl: https://github.com/yhirose/culebra/issues
+PackageName: culebra
+PackageUrl: https://github.com/yhirose/culebra
+License: MIT
+LicenseUrl: https://github.com/yhirose/culebra/blob/master/LICENSE
+ShortDescription: Programming language with a bytecode VM, JIT, and AOT compiler
+Moniker: culebra
+Tags:
+- bytecode-vm
+- jit-compilation
+- language
+- llvm
+- programming-languages
+ReleaseNotes: |-
+  Highlights
+  - Linux arm64 downloads: culebra-linux-arm64.tar.gz and its slim twin, built and checked on every push (the JIT and AOT corpora run on arm64); install.sh picks it up, and a release without this machine's asset prints guidance instead of a 404.
+  - Correctly rounded Math: Math.log, exp, the trigonometric functions and a Float ** are correctly rounded through CORE-MATH, so they return the same bits on every machine and in the Playground.
+  - Scene: view.display_density(); typed text (view.text_input(on), view.typed()); view.text_baseline and view.text_em; sky reflections (mat.reflect_sky, view.sky(backdrop:), a masked detail's outside share); outline fades and rim light (mat.edge_fade, mat.rim); alpha_to_coverage keeps the share of a surface's pixels its vertex alpha says, in 256 levels; 3D lines take their material's distance_fade, can be one-sided (lines.facing), and work out each vertex's direction from the projection's derivative.
+  Behaviour changes
+  - Math.log, exp, the trigonometric functions and ** on Floats may differ from earlier releases in the last bit: they now return the correctly rounded value.
+  - The top-level frame has a budget of its own, 32768 slots.
+  - culebra lint no longer warns about a class that declares drop (the warning was for v0.9.0's rename to __drop__).
+  Changes
+  Language / interpreter
+  - The VM's refcount analysis models field reads, stores and checks; what each op does to the registers is one table row (kOpEffects), with precise rows for index reads, counted for, destructuring and array literals.
+  - Arithmetic over two Floats or two Longs runs its numeric arm alone; a Math function's result has the type its signature declares.
+  - A throw releases only the slots it can find holding a refcounted value.
+  - A method of another local hands its run to the binding it declares; an expression over a run is reboxed where an instance is wanted.
+  JIT / AOT
+  - Windows: CORE-MATH builds against the UCRT, which has no roundeven.
+  Standard library
+  - read_rest reads a stream to its end in one call.
+  - Scene additions listed above.
+  Tooling
+  - --record-io=<file> writes what a run read and wrote.
+  - --ast prints the program without the checks a run makes first.
+  - The release check covers every msys2 step that runs gh; the Windows slim download uploads with the Windows PATH.
+  Full diff: v0.9.0...v0.10.0
+ReleaseNotesUrl: https://github.com/yhirose/culebra/releases/tag/v0.10.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

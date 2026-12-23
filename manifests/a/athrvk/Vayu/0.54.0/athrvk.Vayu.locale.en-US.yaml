@@ -1,0 +1,83 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: athrvk.Vayu
+PackageVersion: 0.54.0
+PackageLocale: en-US
+Publisher: Atharva Kusumbia
+PublisherUrl: https://github.com/athrvk
+PublisherSupportUrl: https://github.com/athrvk/vayu/issues
+Author: Atharva Kusumbia
+PackageName: Vayu
+PackageUrl: https://github.com/athrvk/vayu
+License: AGPL-3.0
+LicenseUrl: https://github.com/athrvk/vayu/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 Atharva Kusumbia
+ShortDescription: Open-source API client with a native C++ load-testing engine - Postman-style requests and k6-level load tests in one local app.
+Description: Vayu is a free, open-source desktop app for Windows, macOS, and Linux that combines a full REST and GraphQL request builder - with collections, environments, and scripting - and a high-throughput load tester powered by a C++20 engine, with all data staying on your machine.
+Moniker: vayu
+Tags:
+- api
+- api-client
+- api-testing
+- benchmark
+- developer-tools
+- graphql
+- http
+- insomnia
+- load-testing
+- performance
+- postman
+- rest
+ReleaseNotes: |-
+  0.54.0 - 2026-12-10
+  Read before updating: a custom metric budget on a stat its metric type never records now fails the run instead of passing. A budget like custom.tokens.p50 on a counter passed every run before; check your load test budgets after updating. Windows and Linux AppImage installs still on 0.51.x or 0.52.0 cannot update themselves: download this release from the Releases page and install it by hand once (#4068).
+  This release also updates the engine's HTTP library for security fixes, shows a Params or Headers row's description, carries a streaming run's caps into its report and Compare, gives agents the final response of an MCP reply sent as a stream, and fixes a long list of keyboard focus, cURL import and figure-formatting defects.
+  Security
+  - The engine uses curl 8.24.0, which fixes a set of vulnerabilities in its TLS handling, including several in the OpenSSL backend the engine verifies with. SQLite moves to 3.55.0.
+  Added
+  - A Params or Headers row shows its description, and you can edit it in the row. Bulk edit keeps every other row's description when you add, change or remove a line (#4237).
+  - A streaming run's caps are part of its record. The run's configuration panel shows Stream caps (20 s / 250 events), the stream card names the cap a stream hit, the export carries both, and History > Compare warns when two runs had different caps or different Wait out Retry-After settings (#4235).
+  - A sequential collection run's tab shows Custom metrics and Stream events, as a load run's does (#4229).
+  - MCP replies sent as an event stream hand over their final response. run_request returns it as mcp.response, bounded and masked like the body, and the response pane draws the tool result from the response that answers your request's id. A response carrying another id is no longer shown as the result (#4234).
+  Changed
+  - A custom metric budget on a stat its type never records fails as not evaluated and says why (not a counter stat), in the verdict card, the export and MCP. The budget dialog shows which stats each metric type has (#4227).
+  - An MCP body sent or stored by an agent tool without a method goes as POST, as the request builder does (#4224).
+  - Reload app and Reset to defaults save your pending edits first and ask before discarding one that did not save, as quitting does. The Reset dialog no longer says collections are unaffected (#4221, #4265).
+  - Electron 44.12.0.
+  - Internal: documentation clean-ups.
+  Fixed
+  - A pasted cURL command imports as the bytes curl sends.
+    - + in a form body stays a space and %2B a plus.
+    - An XML, plain-text or multipart body under its own Content-Type is kept as written instead of split into form rows.
+    - -G puts every data piece on the URL.
+    - --data-urlencode is escaped as curl escapes it.
+    - JSON under a form Content-Type, which Copy as cURL writes for a plain -d body, round-trips unchanged (#4225, #4261).
+  - The cURL snippet no longer writes -X POST, so a redirected POST is followed as GET, as Vayu sends it. A HEAD snippet uses -I and returns at once (#4231).
+  - An error rate under 0.05% reads <0.1%, not 0.0%, in Compare, the vs-baseline strip, the completion notification, the error-rate chart, the capacity summary, the Saturation card and the anomaly list (#4238, #4273).
+  - History > Compare shows a change under 0.05% as +<0.1% instead of a red +0.0%, and keeps the thousands separator on a change of 1,000% or more (#4262).
+  - A missed budget prints a measured value that differs from its limit (p95 <= 200 ms missed (200.3 ms)), and the export's Latency and Results tables print the same value beside it. The limit reads as you declared it, and 500 req/s keeps its space (#4241, #4274).
+  - Stop each stream after accepts a value like 16.1 s; the engine had refused it. An out-of-range budget names the field and its range (#4240).
+  - Sending again over a response already on screen shows the running clock in the status band (#4230).
+  - Save as example warns about a secret variable's value split across two stream events (#4232).
+  - An agent's update_request or run_request with a body and no bodyType keeps an MCP request's mode and tool, and a JSON request's type (#4223).
+  - MCP Connect finds a claude CLI on a PATH set in .zshrc or .bashrc (nvm, ~/.local/bin on macOS) (#4228).
+  - Keyboard focus is no longer dropped when:
+    - a panel, the sidebar or the context bar closes from the keyboard (#4222, #4264);
+    - you press a button that disables itself (Search older, Back and Forward, Clear, Copy error info, Restart, Check for updates, Send) (#4226);
+    - the Dock's Retry or Restart finishes, or Send turns into Stop (#4226).
+  - Deleting the run you have open keeps History open and focuses the next row. Closing a tab no longer moves the sidebar off the list you are working in, and the next tab you switch to still moves it (#4278, #4283).
+  Every asset except the .sha256 checksums carries a build-provenance attestation: gh attestation verify <asset> --repo athrvk/vayu.
+  Which file do I download?
+  - macOS (Apple Silicon and Intel): run bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://athrvk.github.io/vayu/install.sh)". The .dmg and .zip are the same universal build, unsigned.
+  - Windows (x64): winget install athrvk.Vayu, or Vayu-x64.exe.
+  - Linux (x86_64 only, there is no arm64 build): the .AppImage, or sudo apt install ./Vayu-amd64.deb.
+  - The .yml, .blockmap and .sha256 files are for the auto-updater and for checking a download. You do not need them.
+  If your OS warns you
+  Vayu is not code-signed, so the OS can stop a downloaded file on first launch. Nothing is wrong with the file.
+  macOS says an app downloaded from this page (.dmg or .zip) is "damaged", because Vayu is not notarized. This command installs it without the warning:
+  bash -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://athrvk.github.io/vayu/install.sh)"
+  Windows shows "Windows protected your PC". Choose More info, then Run anyway. winget install athrvk.Vayu skips it.
+ReleaseNotesUrl: https://github.com/athrvk/vayu/releases/tag/v0.54.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

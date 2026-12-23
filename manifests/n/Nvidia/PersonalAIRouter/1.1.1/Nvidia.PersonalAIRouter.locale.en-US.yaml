@@ -1,0 +1,99 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nvidia.PersonalAIRouter
+PackageVersion: 1.1.1
+PackageLocale: en-US
+Publisher: NVIDIA
+PublisherUrl: https://www.nvidia.com/
+PublisherSupportUrl: https://github.com/NVIDIA/Personal-AI-Router/issues
+PrivacyUrl: https://www.nvidia.com/en-us/about-nvidia/privacy-policy/
+Author: NVIDIA Corporation
+PackageName: Personal AI Router
+PackageUrl: https://www.nvidia.com/en-us/ai-on-rtx/personal-ai-router/
+License: Apache-2.0
+LicenseUrl: https://github.com/NVIDIA/Personal-AI-Router/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ShortDescription: A local inference router that spreads AI workloads across computers on the same network.
+Description: NVIDIA Personal AI Router (PAIR) is a local inference router for a group of compatible computers on the same network. It discovers participating nodes, manages supported inference engines, and presents Ollama-compatible and OpenAI-compatible proxy endpoints to applications and agents. Independent requests are routed to eligible nodes according to engine availability, model availability, and current workload.
+Tags:
+- ai
+- inference
+- large-language-model
+- llm
+- local-ai
+- ollama
+ReleaseNotes: |-
+  This release focuses on bringing vLLM support to PAIR, expanding model downloads, and improving routing, startup, and reliability across paired devices.
+  What’s New
+  - vLLM support. Install and manage vLLM directly from PAIR on Linux with NVIDIA GPUs and Apple Silicon Macs. Choose a model at first enable, download models from Hugging Face, and route requests across supported paired devices. Enabled engines can load fully downloaded models on request. (#181, #203)
+  - ModelScope downloads. Browse, search, and download public, ungated GGUF models for llama.cpp from ModelScope. Choose your download provider in engine settings; Hugging Face remains the default. (#186)
+  - Model download controls. Follow progress and cancel downloads for Ollama, LM Studio, llama.cpp, and vLLM on local or paired devices from the desktop or terminal interface. Downloads queue per engine, and duplicate requests share the existing download. (#111)
+  Community Contributions
+  - Added launch-at-login settings with an option to start minimized to the tray on Windows, macOS, and Linux. Thanks @dmmdea! (#97)
+  - Reduced resource use while the window is hidden, while routing and job tracking continue in the background. Thanks @cguldogan! (#73)
+  - Preserved manually added nodes across broker and worker restarts, including headless deployments. Thanks @sylvesterkaczmarek! (#60)
+  - Added OpenAI Responses API routing so requests reach a node advertising the model and appear in workload tracking. Thanks @ilaigold! (#155)
+  - Fixed Ollama model-detail requests so /api/show reaches a node holding the requested model. Thanks @somtri! (#163)
+  - Refreshed local hardware telemetry and improved routing recovery with temporary cooldowns for candidates that time out waiting for first response content. Thanks @canja006! (#5, #144)
+  - Improved macOS helper signing and upgrade recovery, and refreshed the PAIR menu bar icon for Retina displays and light/dark appearances. Thanks @MylesShannon! (#192, #201, #194)
+  - Fixed desktop crashes caused by closed logging pipes. Thanks @smfworks! (#40)
+  - Improved proxy regression coverage with more reliable flush-deadline testing. Thanks @RecursiveIntell! (#139)
+  - Hardened proxy request handling with a 32 MiB request-body limit, loopback-only local engine addresses, and rejection of peers without a certificate pin. Thanks @mkalkere and @Noah-Tervalon-Nvidia! (#79)
+  - Improved client error reporting by labeling “no available node” responses as JSON so compatible clients display the error correctly. Thanks @sandeepvijayarao09! (#199)
+  - Respected vLLM parallelism settings when short -tp and -pp flags are used, avoiding automatic single-GPU context and memory overrides. Thanks @0z5a! (#204)
+  - Improved LM Studio shutdown so stopping a headless instance also stops llmster and releases its models. GUI-hosted instances stop their server while leaving the GUI open. Thanks @MylesShannon! (#198)
+  - Added managed vLLM support with model download, load, eject, and delete controls. Thanks @nvtushark and @kjlubick! (#181)
+  - Expanded model downloads and client setup with ModelScope support for llama.cpp and /v1 in copied OpenAI-compatible endpoint URLs. Thanks @NV-sschneider! (#186, #185)
+  - Improved documentation consistency, upgrade guidance, and llama.cpp coverage. Thanks @megnvidia! (#168, #170, #171)
+  - Reduced quit delays by avoiding duplicate engine shutdowns and stopping background services in parallel. Thanks @Noah-Tervalon-Nvidia! (#137, #173)
+  - Improved error handling and input validation by surfacing Ollama download errors, validating trust-store paths, and bounding metadata and peer-message reads. Thanks @kjlubick! (#138, #159, #167)
+  - Authenticated peer inventory used for routing and scheduling, including hardware measurements, while retaining public hardware previews for display. Thanks @kjlubick! (#179)
+  - Expanded vLLM model management with cached-model loading on request, fresh inventories after remote changes, installation fixes for paths with spaces, improved memory sizing, and clearer Metal memory errors. Thanks @nvrithik, @kjlubick, and @ckelseynv! (#203, #200, #188, #208)
+  - Improved downloads and setup with progress and cancellation, better ModelScope browsing, each peer’s selected model source, and reliable Windows startup settings. Thanks @ckelseynv! (#111, #212, #214, #210)
+  - Corrected Apple Silicon GPU memory readings to show memory in use instead of allocated memory. Thanks @sherief-nv! (#213)
+  - Improved long-running requests and engine startup by removing the inference response-header timeout, hiding Windows LM Studio worker windows, and updating Linux vLLM to 0.34.0 with a longer startup allowance for DGX Spark. Thanks @Noah-Tervalon-Nvidia and @ckelseynv! (#209, #211, #215)
+  - Kept engine controls responsive during slow status checks and preserved peers’ last known model inventories when refresh requests time out. Thanks @kjlubick! (#180)
+  Compatibility Note
+  vLLM requires Linux with an NVIDIA GPU and a CUDA 13-capable driver, or an Apple Silicon Mac running macOS 15 or newer. It is not available on Windows or Intel Macs. New setups wait for your model choice and do not download a default model. (#203)
+  vLLM serves one model at a time. While enabled, requests through PAIR’s vLLM endpoint can load fully downloaded models and switch after active responses finish. Requests do not download missing models. Eject frees model memory while leaving the engine enabled; turning it off prevents local request-triggered startup. Tool calling requires a compatible parser, and model support varies by platform. (#203)
+  Copied OpenAI-compatible endpoint URLs now include /v1. Native Ollama clients may need that suffix removed. Responses API routing requires an engine that already supports the Responses API. (#185, #155)
+  Proxied request bodies larger than 32 MiB now return HTTP 413. For inference requests, PAIR no longer imposes a fixed timeout while waiting for response headers; after headers arrive, the first-content timeout is three minutes. (#79, #209)
+  Update paired devices to PAIR 1.1.0 to use remote llama.cpp model-source selection. Older peers without this capability prompt an update instead of displaying the wrong catalog. (#214)
+  Targeted Bug Fixes
+  PAIR shuts down more efficiently by avoiding duplicate engine cleanup and stopping background services in parallel. Ollama downloads now surface errors returned inside successful HTTP responses. (#137, #173, #138)
+  Removing a manually added node in the terminal interface now forgets its saved address. Trusted-peer identifiers are validated, and memory used to process node metadata and peer messages is bounded. (#172, #159, #167)
+  Node hardware stats is now authenticated, preventing a bad actor from polluting the scheduling process with falsified data (#179)
+  Special Thanks
+  A special thank you to the following contributors and community members for sharing ideas, submitting proposals and fixes, improving documentation, investigating issues, and testing PAIR:
+  - @cguldogan — for early vLLM integration work. (#9)
+  - @sabbasizadeh — for the late-binding proposal, closed after PAIR’s queueing system addressed part of the request. (#76)
+  - @sanoakr — for reporting manual-node persistence issues. (#58)
+  - @javdl — for reporting Responses API routing issues. (#146)
+  - @CoDev-BitByBit-Commit — for reporting the macOS helper-signing issue. (#175)
+  - @mkalkere
+  - @sandeepvijayarao09
+  - @0z5a
+  - @MylesShannon
+  - @jlacroix82 — for reporting the engine-state timeout issue fixed in this release. (#84)
+  - @ges02 — for reproducing and investigating the engine-state timeout issue. (#84)
+  - @Noah-Tervalon-Nvidia
+  - @kjlubick
+  - @megnvidia
+  - @nvtushark
+  - @NV-sschneider
+  - @nv-pgoode — for investigating managed vLLM support in a proposal closed in favor of the implementation in this release. (#125)
+  - @nvrithik
+  - @ckelseynv
+  - @sherief-nv
+  We are extremely grateful for all the contributions and continued support from the local AI community! We look forward to building something amazing with you all.
+ReleaseNotesUrl: https://github.com/NVIDIA/Personal-AI-Router/releases/tag/v1.1.1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.nvidia.com/local-ai/nvpair/
+- DocumentLabel: Getting Started
+  DocumentUrl: https://docs.nvidia.com/local-ai/nvpair/getting-started/
+- DocumentLabel: FAQ
+  DocumentUrl: https://www.nvidia.com/en-us/ai-on-rtx/personal-ai-router/faq/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
