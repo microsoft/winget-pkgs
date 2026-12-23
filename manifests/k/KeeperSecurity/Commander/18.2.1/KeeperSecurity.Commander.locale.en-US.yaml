@@ -1,0 +1,55 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: KeeperSecurity.Commander
+PackageVersion: 18.2.1
+PackageLocale: en-US
+Publisher: Keeper Security, Inc.
+PublisherUrl: https://www.keepersecurity.com/
+PublisherSupportUrl: https://github.com/Keeper-Security/Commander/issues
+PackageName: Keeper Commander
+PackageUrl: https://github.com/Keeper-Security/Commander
+License: MIT
+LicenseUrl: https://github.com/Keeper-Security/Commander/blob/HEAD/LICENSE
+Copyright: Copyright (c) Keeper Security, Inc.
+CopyrightUrl: https://github.com/Keeper-Security/Commander/blob/master/LICENSE
+ShortDescription: Keeper Commander is a python-based CLI and SDK interface to the Keeper Security platform. Provides administrative controls, reporting, import/export and vault management.
+Description: Keeper Commander is a command-line and SDK interface to Keeper® Password Manager. Commander can be used to access and control your Keeper vault, perform administrative functions (such as end-user onboarding and data import/export), launch remote sessions, rotate passwords, eliminate hardcoded passwords and more. Keeper Commander is an open source project with contributions from Keeper's engineering team and partners.
+Moniker: keeper
+Tags:
+- cli
+- password
+- password-manager
+- secrets
+- security-tools
+ReleaseNotes: |-
+  Security
+  - Hardening across many commands so secrets no longer leak and access checks can't be bypassed. Debug and console logs no longer show passwords, tokens, keys, typed input or command-line secrets (pam launch, connect, pam action discover, CyberArk import, proxy, SSO logout, run-commands/batch mode, Service Mode, Docker entrypoint). get, Supershell, pam action saas and the Delinea import redactor mask more sensitive field types. Files containing secrets are restricted to the owner (generate --output, record-history view --output, the log file, AWS rotation credentials, example scripts), and the Dashlane import no longer leaves extracted CSVs on disk. Service Mode now enforces command lists on the onboarding and email-config routes, refuses ksm passthrough and host file paths in pam project import/extend/update, and passes ngrok and Cloudflare tunnel tokens through environment variables instead of the command line. pam gateway remove now checks access to the gateway's application, credential-provision validates share permissions for every recipient, and nsf-record-add/record-add enforce shared-folder add permissions. Also: symlink-safe writes in download-attachment --preserve-dir, secrets-manager client add and update; TLS verification for the Thycotic importer and PAM graph calls; images pinned by digest in the PAM playground; escaped syslog audit-log export; a size cap on the pam launch clipboard; refusal of constrained ssh-agent identities; insecure keyring backends rejected; domain reserve --action delete no longer skips confirmation; and the JIT domain link now requires a directory administrator during pam project import.
+  Features
+  - NSF records support record history: lookup, view, diff and restore, plus the nsf-record-history alias for record-history.
+  - The Docker setup commands (service-docker-setup, service-now-app-setup, terraform-app-setup and SailPoint setup) support federated OIDC login through --oidc-* options. Kubernetes manifests can be generated with --kubernetes-namespace/--kubernetes-service-account.
+  - JSON export and download-membership include a new shares object with direct record shares (Keeper and Thycotic sources).
+  - pam project export now includes launch and admin credentials for each resource, public keys, private key passphrases, and the SSH, JIT, AI and workflow settings.
+  - scim edit adds --regenerate-token, and --prefix="" clears the role prefix.
+  Improvements
+  - scim edit keeps the existing provisioning token, role prefix and unique-groups setting unless you change them explicitly. Before, editing one setting silently reset the others.
+  - The Thycotic/Delinea importer warns when a secret's role is lower than the folder role, because Keeper cannot reduce inherited folder access.
+  - pam project import warns when a workflow sets only require_reason/require_ticket without approvals, since that workflow is ignored.
+  - Service Mode warns at startup when TLS certificate settings are configured but the certificate or key file is missing.
+  - Commander no longer logs a biometric warning on every login on Linux.
+  Fixes
+  - share-record --dry-run and scim push --dry-run no longer apply changes. share-record -a cancel now refuses --dry-run.
+  - scim push no longer reuses unrelated SCIM-managed teams for new groups. Groups are matched only by external ID and name.
+  - apply-membership now grants access to the correct shared folder when two folders have the same path.
+  - transform-folder keeps the source folder tree when any record move fails, instead of deleting the unmoved records.
+  - Account transfer no longer reports user folder keys as corrupted when the target has an RSA key but no EC key.
+  - totp list and the trash commands no longer show the previous account's records after logging out and logging in to another account.
+  - Compliance reports no longer list the whole enterprise when --username/--team match no users.
+  - convert by record UID now applies the ownership, version and attachment checks.
+  - device-rename sends the sanitized device name.
+  - A second tunnel no longer cancels the first tunnel's lease-expiry timer.
+  - The Thycotic crosswalk CSV export no longer misses formulas that follow leading control characters.
+  - PAM graph calls honor KEEPER_SSL_CERT_FILE, so pam tunnel edit works behind a private CA, and GovCloud router host resolution is fixed.
+ReleaseNotesUrl: https://github.com/Keeper-Security/Commander/releases/tag/v18.2.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
