@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: xingkongliang.SkillsManager
+PackageVersion: 1.47.0
+PackageLocale: zh-CN
+ShortDescription: 一个应用，统一管理所有 AI 编码工具的 Skills。
+Description: |-
+  Skills Manager 是一个桌面应用，将 AI Agent 技能集中保存在一个中央技能库中，并可安装到 Claude Code、Codex、Cursor、Copilot、Gemini CLI 等编码工具。技能可以从 Git 仓库、本地文件夹、.zip 或 .skill 归档或 skills.sh 市场安装，然后分组为 Preset、添加标签和筛选，并跟踪上游更新。
+  全局工作区和项目工作区展示每个 Agent 实际看到的技能，技能可通过软链接或复制同步到任意支持的工具。Skills Manager 还支持将技能库备份到 Git 远程仓库以实现多设备同步，并通过活动日志记录每次安装、移除、更新和同步操作。
+Tags:
+- skills
+- 人工智能
+- 大语言模型
+- 技能
+- 智能体
+- 自主智能
+ReleaseNotes: |-
+  发布日期：2026-12-22
+  递交范围：v1.46.0...v1.47.0
+  发布概览
+  - 现在只有你主动操作时，Skills Manager 才会写 Agent 目录；界面显示的是磁盘上的真实情况，你在那里改过的内容也会保留。侧边栏更短，每个 Preset 有了自己的页面，库很大、项目里链接很多时也不再卡死。
+  用户可见更新
+  - 行为变化：不再背着你部署 — 启动应用、启用 Agent、修改 Agent 路径、恢复备份，都不会再自动部署生效中的 Preset；停用 Agent 也不会再移除它的 Skill。恢复备份后，应用会问你要不要把技能库或某个 Preset 加到选定的 Agent，可以跳过（#761）。
+  - 行为变化：点 Preset 只会添加 — 点 Preset 标签会一次补齐缺少的 Skill；如果目标位置被别的东西占着，就什么都不写，并列出路径。点已经装全的 Preset 不会再把它移除，要移除请点旁边的 ×，会先确认（#769）。
+  - 看到的就是磁盘上的 — 只有链接或副本确实在 Agent 读取的目录里，才算已部署。你手动删掉的 Skill 不会再显示为已安装（#767）。
+  - 保留你在 Agent 目录里的修改 — 同步方式为「复制」时，更新、部署或删除 Skill 不会再覆盖或删掉你改过的副本，应用会告诉你保留了哪些。从该 Agent 移除这个 Skill 时，会先确认再删除副本。如果 Agent 或项目的 skills 目录本身是指向技能库的链接，在那里移除 Skill 不会再把库里的也删掉（#759、#768）。
+  - 移除前先告诉你还会影响谁 — 有些 Agent 读同一个目录，比如 Codex 也读 ~/.agents/skills，而 Cline 和 Warp 的 Skill 就放在那里。从这种目录移除 Skill 时，会先列出其他 Agent 并请你确认（#772）。
+  - 提示仓库新增的 Skill — 你装过的仓库新增了 Skill 时，检查更新后技能库会列出它们的名字。可以挑选安装，也可以忽略，不会自动安装（#771、#349）。
+  - 侧边栏更短 — 去掉了 Dashboard，应用启动后直接打开上次用的工作区。龙虾 Agent 并入「全部 Agent」总览，可以在两类之间切换。备份从设置页或技能库工具栏进入（#773）。
+  - 每个 Preset 有自己的页面 — 在 Preset 自己的页面里挑选它包含的 Skill。技能库不再带着「上次看的那个 Preset」的开关，每张卡片会显示 Skill 属于哪些 Preset、有没有部署（#774）。
+  - 库很大时不再卡死 — 以前更新一个 Skill 会重写所有 Skill 的记录，每次写入又会触发两轮全部项目的扫描，最多同时跑到二十个。现在没变的记录不再写入，扫描也不再叠加。感谢 @FurmaPanda 非常详细的报告（#775、#765）。
+  开发者与治理更新
+  - CLI 变更（CLI 是 Agent 的接口），随附的 manage-skills 都有说明：
+    - skills undeploy 和 presets undeploy 遇到改过的副本会拒绝，报 TARGET_CONFLICT，什么都不改。新增 --force，仍要删除时使用（#759）。
+    - skills undeploy、presets undeploy、projects undeploy 带 --agent 时，如果还有别的已安装 Agent 读同一目录，会拒绝并列出它们。新增 --shared，为所有读取者移除（#770）。
+    - skills check 新增 new_in_repo：仓库新增的 Skill，为空时省略（#771）。
+    - skills update、skills set-source、skills remove 新增 kept_copies；skills deploy、presets deploy 在 preserved 里列出改过的副本。held_back_removals 现在只包含库内文件（#768）。
+    - deployed_to 和 skills status 不再列出磁盘上已经不在 Agent 读取位置的部署（#767）。
+    - agents enable 和 agents disable 只改变是否可用。skills sync --preset 不再改变生效中的 Preset，presets deactivate 不再切换到另一个。install --sync-preset 不管该 Preset 是否生效都会部署，并用 not_deployed_to 报告没部署成功的 Agent（#761）。
+    - skills deploy 和 presets deploy 会报告写入失败，即使之前的部署留有记录（#769）。
+  - Preset、Agent 和技能库各自记录加载错误，其中一个加载成功不会再掩盖另一个的失败（#773）。
+  - 同步元数据只在内容变化时写入，Git 备份也因此少做无用功（#775）。
+  - README 截图已换成新界面。
+  当前校验状态
+  - ✅ 跨平台构建通过（macOS Intel / macOS ARM / Windows x64 / Linux x64 / Linux ARM64）
+  - ✅ TypeScript typecheck 通过
+ReleaseNotesUrl: https://github.com/xingkongliang/skills-manager/releases/tag/v1.47.0
+ManifestType: locale
+ManifestVersion: 1.28.0
