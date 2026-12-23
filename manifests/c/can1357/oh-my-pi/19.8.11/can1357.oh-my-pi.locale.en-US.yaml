@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: can1357.oh-my-pi
+PackageVersion: 19.8.11
+PackageLocale: en-US
+Publisher: Can Bölük
+PublisherUrl: https://can.ac/
+PublisherSupportUrl: https://github.com/can1357/oh-my-pi/issues
+Author: Can Bölük
+PackageName: oh-my-pi
+PackageUrl: https://omp.sh/
+License: MIT
+LicenseUrl: https://github.com/can1357/oh-my-pi/blob/HEAD/LICENSE
+Copyright: |-
+  Copyright (c) 2025 Mario Zechner
+  Copyright (c) 2025-2026 Can Bölük
+ShortDescription: ⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more
+Description: |-
+  omp is a terminal-first coding agent that runs on your machine, talks to any provider, and treats sessions like git branches.
+  omp (pronounced “oh-em-pi”, binary omp) is a fork of Mario Zechner’s Pi. It runs as a single Bun process, drives any model provider you have credentials for, and ships a flat tool surface the model uses to read code, run commands, edit files, drive a debugger, and spawn subagents that coordinate over an in-process IRC bus.
+  Sessions persist as JSONL under ~/.omp/agent/sessions/. You resume, fork, branch, and share them. Settings, credentials, plugins, and caches all live under ~/.omp/agent/. Nothing leaves the machine unless you call a tool that does.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  @oh-my-pi/pi-agent-core
+  Fixed
+  - Restored prompt_cache_key on V2 OpenAI/Codex remote compaction requests that inherit a live wire prefix, preventing WebSocket prompt-cache misses in normal sessions while still keeping explicit family-key gating intact.
+  @oh-my-pi/pi-ai
+  Fixed
+  - Resuming an antigravity-cli session at a clean turn-end checkpoint now reloads the existing conversation in place instead of forking to a new cascade_id, preserving prompt cache reuse across omp --resume (#23932).
+  - Fixed handoffs and other capped requests failing with HTTP 400 on pi-native gateways whose models declare omit-max-output-tokens (#23946).
+  @oh-my-pi/pi-catalog
+  Added
+  - Added the side-turn-cache compatibility axis ("always", "turn-end", or "never") to declare whether forked side turns share the live conversation's prompt cache, defaulting antigravity-acp to "turn-end" (#23932).
+  - Added the handoff-session compatibility axis ("fork" or "live", default "fork") for stateful providers that rebuild from each request's context (#23945).
+  - pi-native gateways now report each model's side-turn-cache and handoff-session policy and whether it rejects output caps, so clients configured only through models.yml follow them (#23945).
+  @oh-my-pi/pi-coding-agent
+  Added
+  - Threshold handoffs between turns can reuse the conversation's warm cache on providers that opt in with "handoff-session": "live" (#23948).
+  - Extensions can use new rule directives without failing on omp versions that lack them, through optionalRules in registerProvider or a pi.supportsCatalogRule(name) check (#23949).
+  - sideTurnCache can be set per model in models.yml and by extensions (#23950).
+  Changed
+  - Mid-turn asides now park at their query position in the transcript as soon as they are minimized, when ask/approval or main's answer takes over, or once stale during long runs; collapsed asides and /btw notes render as a thin single line, /btw offers actionable steers by default with a clickable send action and Alt+I in Tern, and both rewrite steers into concrete standalone prompts.
+  - Automatic threshold compaction now skips handoff in favor of the next usable method when the handoff would miss the model's prompt cache (#23947).
+  - Automatic forked side turns (title-fork, subagent completion probes, speculative/bridge/idle handoff, composer and precise predictions, and idle recaps) now respect each model's side-turn-cache capability, avoiding cold full-transcript replays on stateful transports such as antigravity-acp (#23932, #21841).
+  Fixed
+  - An extension that takes over a provider registered by another extension now keeps its own request, image, web search, and discovery hooks and rules, and a rejected takeover leaves the current one untouched.
+  - Pressing Escape right after approving a plan or continuing with . stops only that turn, instead of sometimes rewinding the session to before your last typed prompt and dropping the work since.
+  Full Changelog: https://github.com/can1357/oh-my-pi/compare/v19.8.10...v19.8.11
+ReleaseNotesUrl: https://github.com/can1357/oh-my-pi/releases/tag/v19.8.11
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omp.sh/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
