@@ -1,0 +1,103 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jswysnemc.mark-shot
+PackageVersion: 0.2.10
+PackageLocale: en-US
+Publisher: Mark Shot
+PublisherUrl: https://github.com/jswysnemc
+PublisherSupportUrl: https://github.com/jswysnemc/mark-shot/issues
+Author: jswysnemc
+PackageName: Mark Shot
+PackageUrl: https://github.com/jswysnemc/mark-shot
+License: Apache-2.0
+LicenseUrl: https://github.com/jswysnemc/mark-shot/blob/main/LICENSE-APACHE
+ShortDescription: Native screenshot, annotation, pin, local OCR and screen recording tool in Rust for Linux and Windows
+Description: |-
+  Mark Shot freezes the screen, lets you select a region, annotate it, and then copy, save, pin, recognize, translate or upload the result. It
+  is written in Rust and draws its own interface in software, so it does not depend on Qt, GTK or a web view.
+Moniker: mark-shot
+ReleaseNotes: |-
+  ## Mark Shot 0.2.10
+
+  本版本新增原生 macOS 支持与 Windows 平台升级，并带来 Wayland 触控输入、拖拽渲染优化、界面刷新、主题定制以及 JPEG XL 与 AV1 导出等改动。macOS 当前需从源码构建应用与 DMG；Windows 已在 Windows 11 的 100% 与 150% 缩放环境验证，混合 DPI 多屏与第三方输入法仍属实验性。
+
+  ### macOS 原生支持（#247）
+
+  - 基于 ScreenCaptureKit 实现 Retina 截图、活动窗口截图与带同步音频的屏幕录制，同时支持系统声音与麦克风混合录音。
+  - 使用 AppKit 实现原生窗口、对话框、保存面板、文本输入、剪贴板、菜单栏操作、全局快捷键、登录项管理、通知与应用切换。
+  - 提供原生应用与可拖拽安装的 DMG 打包，支持屏幕录制与麦克风权限；安装步骤见[安装说明](docs/zh-CN/installation.md#macos)。
+
+  ### Windows 平台升级（#249–#256）
+
+  - 截图优先使用 Windows Graphics Capture 并通过 D3D11 回读，无法关闭捕获边框或未收到画面时自动回退到 GDI；可用 `MARK_SHOT_CAPTURE=gdi` 强制回退。
+  - 界面遵循逐显示器 DPI，混合 DPI 布局按各自缩放定位；贴图窗口隐藏任务栏按钮，通知改为原生 WinRT Toast，点击保存通知可在编辑器中打开图片。
+  - 新增默认关闭的 `Win+Shift+S` 与单独 `Print Screen` 接管开关，前台为其他程序的全屏窗口时自动透传；重复启动截图会转交给已有实例。
+  - 用户命令改为通过 `cmd.exe /C` 安全传递参数；更新程序支持带进度自动安装，并补充启动反馈与相关验证。
+
+  ### Wayland、渲染与界面
+
+  - 为截图覆盖层、原生窗口与贴图窗口增加 Wayland 触控输入（#261），并补充触控取消与贴图可见性保护。
+  - 优化 Wayland 拖拽渲染，按变化区域局部重绘并保持分数缩放与高倍率下的快速路径（#260）；完善 PipeWire DMA-BUF 捕获回退与贴图引导。
+  - 重新设计滚动长截图的预览面板，调整工具栏按钮层级与箭头样式选择块，完善简洁单栏工具栏的分组设置与悬停、右键说明，并重做本地化后的截图历史窗口。
+  - 支持缩放后的门户显示器、按座位保持截图指针（#248）以及 DMA-BUF 回退时的短暂 I/O 恢复（#259）。
+
+  ### 主题、贴图与导出
+
+  - 调整深色主题配色（#258），让自定义主题颜色完整应用到工具栏、对话框与组件调色板（#262），并新增 Matugen 主题模板与配置合并脚本（#263）。
+  - 新增可选的剪贴板贴图全局快捷键（#257）。
+  - 截图保存新增无损 JPEG XL 格式（`[save].format = "jxl"`），录制新增可配置 FFmpeg 参数的 AV1 导出（`[recording].video_codec = "av1"`）（#227）。
+
+  ### 致谢
+
+  感谢以下 PR 贡献者对本版本的支持：
+
+  - [@mengdehong](https://github.com/mengdehong)：macOS 原生支持（#247）
+  - [@AJcubes](https://github.com/AJcubes)：Windows 截图、DPI、通知、快捷键与更新改进（#249–#256）
+  - [@KIDult2226](https://github.com/KIDult2226)：Wayland 触控输入、拖拽渲染优化、主题配色与 Matugen 支持（#260–#263）
+  - [@eacheat53](https://github.com/eacheat53)：深色主题配色（#258）
+
+  ### English
+
+  Mark Shot 0.2.10 adds native macOS support and a major Windows platform upgrade, together with Wayland touch input, faster drag rendering, refreshed interface elements, theme customization, and JPEG XL and AV1 export. macOS currently builds the app and DMG from source; Windows is verified on Windows 11 at 100% and 150% display scaling, while mixed-DPI multi-monitor layouts and third-party input methods remain experimental.
+
+  - **Native macOS support (#247):** ScreenCaptureKit capture, active-window capture and synchronized recording on Retina displays; mixed system and microphone audio; AppKit windows, dialogs, save panels, text input, pasteboard, notifications, menu bar actions, global shortcuts, login item management and app switching; native app and drag-to-install DMG packaging with screen recording and microphone permissions documented in [Installation](docs/installation.md#macos).
+  - **Windows platform upgrade (#249–#256):** Windows Graphics Capture with D3D11 readback and automatic GDI fallback (`MARK_SHOT_CAPTURE=gdi` forces GDI), per-monitor DPI, hidden taskbar buttons for helper windows, native WinRT toast notifications with click-to-open saved screenshots, opt-in `Win+Shift+S` and bare `Print Screen` takeover with fullscreen pass-through, duplicate-capture forwarding, safe `cmd.exe /C` argument quoting, and self-installable updates with progress plus startup feedback.
+  - **Wayland, rendering and interface:** Native Wayland touch input for the capture overlay, native windows and pinned images (#261), localized damage redraws for fast drag rendering on fractional and high-scale outputs (#260), PipeWire DMA-BUF capture fallback and pin guidance, a redesigned scrolling preview panel, refined toolbar hierarchy and larger arrow style tiles, compact toolbar grouping in settings with hover and right-click details, and a localized redesign of the capture history window. Scaled portal displays, per-seat screenshot pointers (#248) and transient Wayland I/O during DMA-BUF fallback (#259) are also handled.
+  - **Themes, pins and export:** Refined dark theme palette (#258), configured theme colors applied consistently to toolbar and dialog palettes (#262), a Matugen theme template and config merge helper (#263), an optional global pin-clipboard shortcut (#257), lossless JPEG XL screenshots (`[save].format = "jxl"`) and AV1 recording export with bounded FFmpeg options (`[recording].video_codec = "av1"`) (#227).
+  - **Acknowledgments:** Thanks to [@mengdehong](https://github.com/mengdehong) (#247), [@AJcubes](https://github.com/AJcubes) (#249–#256), [@KIDult2226](https://github.com/KIDult2226) (#260–#263), and [@eacheat53](https://github.com/eacheat53) (#258).
+
+  Source / 源码：[`6500e216d4b81b9e8dd7d55cea08ec1a91a53c50`](https://github.com/jswysnemc/mark-shot/commit/6500e216d4b81b9e8dd7d55cea08ec1a91a53c50)
+
+  <details>
+  <summary>Files and SHA-256 / 文件列表与 SHA-256</summary>
+
+  | File / 文件 | Bytes / 字节 | SHA-256 |
+  | --- | ---: | --- |
+  | [mark-shot-0.2.10-1.fc43.aarch64.rpm](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-0.2.10-1.fc43.aarch64.rpm) | 28563141 | `1bb04ecadcaf3e02922b5953535e5f0298e131375059b2401eb400775e627e04` |
+  | [mark-shot-0.2.10-1.fc43.x86_64.rpm](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-0.2.10-1.fc43.x86_64.rpm) | 29041370 | `420b98617f0d1a4e6fd83531bdbd074d02ba8ec9451f553fb885ef5dc11cd535` |
+  | [mark-shot-bin-0.2.10-1-aarch64.pkg.tar.zst](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-bin-0.2.10-1-aarch64.pkg.tar.zst) | 27370711 | `d2d0ece2e8591d23b1217668fd5e29bd23931feb9bb11f28c85c0669cb4ee74f` |
+  | [mark-shot-bin-0.2.10-1-x86_64.pkg.tar.zst](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-bin-0.2.10-1-x86_64.pkg.tar.zst) | 28441148 | `3e486fa087c32e9e3ec57651f91839c93e71d6b96e443dffd1609635cc7fed4e` |
+  | [mark-shot-native-0.2.10-linux-aarch64.tar.gz](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-native-0.2.10-linux-aarch64.tar.gz) | 30748986 | `1760324ab025d8d6a1b7382dd4f6c7f81255c04c753855bc6f5e5c1381491b22` |
+  | [mark-shot-native-0.2.10-linux-x86_64.AppImage](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-native-0.2.10-linux-x86_64.AppImage) | 33778168 | `c441a78b144b7de8fad9339eccd34e6da54acca2b8980d4103d1fd2c0bfac899` |
+  | [mark-shot-native-0.2.10-linux-x86_64.flatpak](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-native-0.2.10-linux-x86_64.flatpak) | 27049536 | `7f9ecd73b34791d045f6fde38c8128bf3ed52ced866fb65f483a39c140f164b6` |
+  | [mark-shot-native-0.2.10-linux-x86_64.tar.gz](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-native-0.2.10-linux-x86_64.tar.gz) | 31755505 | `10332fbe874da8fe445d09ff9fac8380f1519d3abcf9f0c5c3727ae373fab1e6` |
+  | [mark-shot-native-0.2.10-windows-x86_64-msvc-setup.exe](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-native-0.2.10-windows-x86_64-msvc-setup.exe) | 25411386 | `4f12da3e477f9f6203f7b866671b99209926ad4d5e99018a3caf3658a5ac5aa1` |
+  | [mark-shot-native-0.2.10-windows-x86_64-msvc.zip](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot-native-0.2.10-windows-x86_64-msvc.zip) | 28537579 | `f0c32d766476af0c0e72689d1f71a9bee8c0b73368cecb2844506293ace32756` |
+  | [mark-shot_0.2.10-1_amd64.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_amd64.deb) | 26810944 | `fcb685aae769d3c2179247028dcc3e589432cd982146acf703d7132911adaab1` |
+  | [mark-shot_0.2.10-1_amd64.debian13.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_amd64.debian13.deb) | 27311396 | `8efd000fe76623e0da7cef4be31bcba51b1bc09bc24efe62e86e8c851b04cb59` |
+  | [mark-shot_0.2.10-1_amd64.ubuntu24.04.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_amd64.ubuntu24.04.deb) | 27196608 | `fcc886f964dbba8ee9f30f496349cba55e893c177894cda948d2cdb0b95bfbe8` |
+  | [mark-shot_0.2.10-1_amd64.ubuntu26.04.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_amd64.ubuntu26.04.deb) | 27388876 | `e7c2e9bd99bcbb523b640317df07dba0ef9a19d0b8c0ccdd19c484475d3b5c98` |
+  | [mark-shot_0.2.10-1_arm64.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_arm64.deb) | 25104404 | `357cf5dcf882380c6b3108a002b8559bda9ca5c9b4a793f2c2c895af2a182c9e` |
+  | [mark-shot_0.2.10-1_arm64.debian13.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_arm64.debian13.deb) | 25587708 | `2d05feba2a3fb1d906b63f3a523b4b80c483bcbfa6296ee123037fd62ea08f35` |
+  | [mark-shot_0.2.10-1_arm64.ubuntu24.04.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_arm64.ubuntu24.04.deb) | 25401016 | `3fe721865806703ed1c270b95f5244de87868324b58cb58fc2895f913d5edf68` |
+  | [mark-shot_0.2.10-1_arm64.ubuntu26.04.deb](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10-1_arm64.ubuntu26.04.deb) | 25665820 | `a343d47b6e4b7e077da39ba987796f014804331905fdd76883dc8c18654d75c5` |
+  | [mark-shot_0.2.10_fedora_aarch64.src.rpm](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10_fedora_aarch64.src.rpm) | 168641460 | `2bcc8a531c6a6c848649b68edd901d7028cb9bb5eab985f4947fa2b01bcffcde` |
+  | [mark-shot_0.2.10_fedora_x86_64.src.rpm](https://github.com/jswysnemc/mark-shot/releases/download/v0.2.10/mark-shot_0.2.10_fedora_x86_64.src.rpm) | 168641460 | `23eec56b7d617b5993e34513a285e015460548cfc0cfd373088d55a208669d5a` |
+
+  </details>
+
+  SHA-256 values are shown here; checksum files are not release assets.  SHA-256 在此页面展示，不再单独上传摘要文件。
+ReleaseNotesUrl: https://github.com/jswysnemc/mark-shot/releases/tag/v0.2.10
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
