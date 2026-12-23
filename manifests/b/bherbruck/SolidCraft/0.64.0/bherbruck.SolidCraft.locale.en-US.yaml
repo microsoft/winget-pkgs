@@ -1,0 +1,132 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: bherbruck.SolidCraft
+PackageVersion: 0.64.0
+PackageLocale: en-US
+Publisher: SolidCraft contributors
+PublisherUrl: https://github.com/tangency-labs
+PublisherSupportUrl: https://github.com/tangency-labs/solidcraft/issues
+PackageName: SolidCraft
+PackageUrl: https://github.com/tangency-labs/solidcraft
+License: Apache-2.0
+LicenseUrl: https://github.com/tangency-labs/solidcraft#licence
+Copyright: Copyright (c) 2026 SolidCraft contributors
+ShortDescription: Open-source parametric 3D CAD built in Rust.
+Description: SolidCraft is an open-source parametric 3D CAD application built in pure Rust. Sketch, constrain, extrude, and change a parameter to watch the timeline rebuild. It runs on desktop and web, and can be automated through MCP with solidcraft-cli.
+Moniker: solidcraft
+Tags:
+- 3d-modeler
+- cad
+- engineering
+- parametric
+ReleaseNotes: |-
+  SolidCraft is open-source parametric 3D CAD in Rust: sketch, constrain, extrude, and change a
+  parameter to watch the timeline rebuild. Documentation
+  · try it in the browser ·
+  contributing ·
+  issues. AI agents can model with it over MCP:
+  solidcraft-cli mcp (how).
+  What's new in SolidCraft 0.64.0 is listed below, and the
+  roadmap detail lists
+  the known limitations. Designs from every earlier version open in this one.
+  Highlights
+  - Drawings get a Center Line tool: a line between two picked holes, or a pitch circle through three or more (#19943, @CamWight). Views can be renamed in the Browser and the Edit View panel (#31501), and a detail view of a section view keeps the cut and its hatching (#31502), both by @sherbie182.
+  - Welds: a bead stops at a gap in the joint, and a fillet weld builds over a hole under its toe, each with a notice (#28970, #29090, @paulgcrabb).
+  - STEP import places Onshape assemblies where the file puts them, with their parts' names (#31491, @sethml).
+  - SolidCraft speaks Hindi, with a Devanagari font fallback (#31788, @ruchirguitar).
+  - New sketches remember your Sketch Grid choice (#31992, @tadeas66179); the bill of materials counts the copies a pattern or mirror makes of a placed part (#31606, @AXKore); bodies pasted from another design keep their material and look (#31363, @dholzric).
+  - Many fillet, shell, offset, boolean and surface fixes from the kernel work, and MCP agents get shorter replies for drawing and configuration commands (#31403, @Hainlein4711).
+  Thanks to everyone who contributed to this release; the full list of changes and their authors is below.
+  Download and installation, compatibility and migration
+  New app ID. The app ID is now io.tangencylabs.solidcraft (it was ai.storyteller.solidcraft): flatpak update offers to replace the old app, the
+  .deb, .rpm and AppImage remove the old menu entry, and settings stay. On macOS the bundle ID
+  changed too, so macOS asks once more for the permissions it had granted.
+  Old names. The zip container is the default save format. Want plain JSON? Use
+  File ▸ Save As JSON… or --save design.json. Designs saved by earlier versions, including
+  .solvecraft files, still open; the solvecraft-cli command, SOLVECRAFT_* variables and the
+  .solvecraft file association are gone. Details:
+  compatibility notes.
+  Documentation, the browser app and the Flatpak feed use the SolidCraft project Pages URLs.
+  Which file?
+  - Windows: install the .msi, or unzip the -portable.zip and run solidcraft.exe
+    (x64, x86 and arm64). IT admins: solidcraft-0.64.0-windows-policy-templates.zip
+    holds the Intune and Group Policy templates (Managing SolidCraft in an organization).
+  - macOS 11+: open the .dmg for your Mac (-macos-aarch64 for Apple silicon, -macos-x86_64 for
+    Intel) and drag SolidCraft.app onto Applications. The CLI is in solidcraft-cli-0.64.0-macos-<arch>.zip.
+    -macos-universal.dmg runs on both and is there for SolidCraft 0.56 and older to update from.
+  - Linux (x86_64 and aarch64, glibc 2.35+): the .AppImage (chmod +x, then run it), the
+    .deb or .rpm, the .flatpak (flatpak install --user <file>), or the .tar.gz.
+    For Snap, download solidcraft-0.64.0-linux-x86_64.snap or solidcraft-0.64.0-linux-aarch64.snap
+    and run sudo snap install --dangerous ./<file> with that filename. Local Snap installs do not
+    update automatically (installation instructions).
+  - FreeBSD: tar -xzf solidcraft-0.64.0-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local.
+  - Web: solidcraft-web-0.64.0.zip is a static site to host yourself.
+  - SHA256SUMS.txt: sha256sum -c SHA256SUMS.txt --ignore-missing.
+  - Files without a version in the name (solidcraft-windows-x64.msi, solidcraft-linux-x86_64.AppImage, …)
+    are the same packages under fixed names, for download links that always fetch the latest release.
+  For Flatpak feed installation and updates, add Flathub for the required runtime before
+  installing SolidCraft; keep both remotes in the same user installation:
+  flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  flatpak remote-add --user --if-not-exists solidcraft https://docs.solidcraft.io/flatpak/solidcraft.flatpakrepo
+  flatpak install --user solidcraft io.tangencylabs.solidcraft
+  flatpak run io.tangencylabs.solidcraft
+  A remote added from the old bherbruck.github.io address no longer finds updates: run
+  flatpak remote-modify --user --url=https://docs.solidcraft.io/flatpak/repo/ solidcraft, then
+  flatpak update --user.
+  Flatpak installs under the old ID ai.storyteller.solidcraft: flatpak update --user offers to replace it with io.tangencylabs.solidcraft, and settings move along.
+  Single-file .flatpak bundles include the runtime repository address; missing runtimes
+  still need an internet connection. Linux installation details.
+  The macOS app and disk images are signed with a Developer ID and notarized by Apple, so they open
+  without a warning. The Windows files aren't signed yet: SmartScreen may say "Windows protected your PC":
+  More info, then Run anyway. The other packages are unsigned.
+  Licences are built in (Help ▸ About ▸ Licences, solidcraft-cli licences); the packages also
+  install THIRD-PARTY-LICENSES.txt.
+  What's Changed
+  Sketcher and constraints
+  - perf(sketch): a profile search keeps the islands it used in the island cache by @AXKore in #31529
+  - Drawings: use system Indic and Lao fonts for fallback text and name their scripts by @ruchirguitar in #31794
+  - Sketch text: fall back per run for Indic and complex scripts, and note fallback fonts in Edit Text by @ruchirguitar in #31744
+  - Localization: add Hindi (hi) UI catalog and Devanagari font fallback by @ruchirguitar in #31788
+  - Opening an older design: a sketch point written as a whole number past the range no longer crashes two upgrade steps by @dholzric in #31888
+  Kernel, booleans and blends
+  - Surface Trim: mutual trim works on sheets of several faces (stitched patches, multi-segment extrudes, extended sheets) by @thocsmith in #31240
+  - Forms: a quad cap's certified support is a router call; geom keeps no kernel glue for it by @bherbruck in #31545
+  - Fillets: certified rounds on an earlier round use the feet's Taylor models by @bherbruck in #28339
+  - solidcore: a stitch works out its gap bounds on worker threads (tray and corner fillets 25-45% faster) by @bherbruck in #30607
+  - solidcore: a face's tight box searches its six extremes on worker threads by @bherbruck in #30608
+  - Fillet: a tab root rounds into both side rounds on a curved rim by @tinic in #31411
+  - Kernel interface: a STEP crossing for a kernel that cannot read or write the record by @bherbruck in #31487
+  - Kernel layer: name another kernel's cylinders and spheres from its face queries and topology by @bherbruck in #31611
+  - Kernel layer: join pieces apart from each other through the kernel interface by @bherbruck in #31564
+  - solidcore-kernel: the kernel's Vec3 converts to and from cad_values::Vec3 by @bherbruck in #31504
+  - kernel-api: an import's report and hidden lines' values, so doc names them in both builds by @bherbruck in #31509
+  - Tab and Slot: joints at a plate's flush edge and next to rounded holes no longer refuse as an open section (#24937) by @phobicdotno in #25381
+  - Chamfer, Fillet: skip a round's smooth edge whose tangency proof is undecided (#25628) by @Werner1303 in #31547
+  - Fillet: a round on an open spline edge of an extrusion is built on the profile too, its rim one compact spline by @bherbruck in #27669
+  - solidcore: sort a body's faces for a draft away from a parting plane by @evilmoo in #30362
+  - solidcore-offset: Stage S2 part (c) vertex mitre graphs and build_raw_offset_surface (#13827) by @3Djuche in #31641
+  - solidcore: check a body on a copy when the check memo is on, so t4812 builds the same every run by @bherbruck in #31584
+  - ui-egui: Forms soft selection, readouts and placement checks through the router by @bherbruck in #28989
+  - io: Blender cage import's point maths through the router by @bherbruck in #31669
+  - solidcore-nurbs: the plan evaluator moves in, on cad_values::Vec3 by @bherbruck in #31558
+  - Result families for the geometry operations that went round the router (surfaces, lofts, joins apart, meshes) by @bherbruck in #31370
+  - Kernel layer: report each operation asked of a registered kernel, by feature by @bherbruck in #31703
+  - Kernel layer: unite many bodies at once through the kernel interface by @bherbruck in #31575
+  - Kernel: sin, cos, exp and the other transcendental functions give the same bits on Linux, macOS, Windows and the browser by @bherbruck in #28481
+  - Problem reports: a failed operation rebuilds as a kernel rig case that replays on solidcore alone by @bherbruck in #19546
+  - Kernel layer: walk a fillet's tangent chain through the kernel holding the body by @bherbruck in #31726
+  - io: the Blender Mirror modifier's maths through the router by @bherbruck in #31737
+  - geom: tess is solidcore-nurbs' plan evaluator; the identity conversions go by @bherbruck in #31560
+  - Preferences: choose the kernel the designs are built on, switched while the app runs by @bherbruck in #31679
+  - Kernel loopback: answer a held body's mass with solidcore's own integration by @bherbruck in #31747
+  - SolidCore nightly: det's pinned bits on macOS, Windows and wasm32 by @bherbruck in #28730
+  - ui-egui: Forms viewport picks through the router by @bherbruck in #28990
+  - perf(clearance): one nearest mesh pair search per measured pair, stopped at the first contact by @AXKore in #31506
+  - Fillets: tests for a foot on a round's side and a stop in a definition part's second try by @bherbruck in #31685
+  - Kernel layer: a shell's walls are read back by the kernel holding the body by @bherbruck in #31791
+  - Kernel layer: join faces on one plane through the kernel holding the body by @bherbruck in #31766
+  - solidcore: the goldens tests pass again after the pole-vertex merge and the seam-tolerance fix (#31075) by @sadgit in #31566
+ReleaseNotesUrl: https://github.com/tangency-labs/solidcraft/releases/tag/v0.64.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

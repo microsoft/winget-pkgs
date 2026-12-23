@@ -1,0 +1,42 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.7177
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  第一次搜索全部会话时，建索引的时间和 CPU 都减少约一半。 「会话」页的搜索框（以及 magpie sessions search 和网关的会话搜索工具）会为所有会话的内容建一份索引。历史记录多的时候，第一次建索引要占满一个核心好几分钟，之后补上每天的新对话也一样慢。
+  在一台测试用的 Mac 上，用 649 个真实会话（共 3.3 GB）测量，新旧版本轮流各跑三次：
+
+  |                  | 之前（v0.1.7167） | 现在（v0.1.7177） | 变化    |
+  | ---------------- | ----------------- | ----------------- | ------- |
+  | 建索引用时       | 130–170 秒        | 72–83 秒          | 约 −50% |
+  | CPU 时间         | 115–122 秒        | 57–64 秒          | −50%    |
+  | 过程中分配的内存 | 11.2 GB           | 3.5 GB            | −69%    |
+  | 内存峰值         | 182–193 MB        | 197–201 MB        | +5%     |
+  | 索引文件         | 629 MB            | 625 MB            | −1%     |
+
+  索引里的词和以前完全相同（逐一核对了 29,838,393 个），所以搜索结果不变。内存峰值略高一点，因为现在会把几个会话的词攒在一起写入。
+  具体改动：会话改为分批写入索引，不再一个一个写；Codex 的每行记录只读一遍，以前最多要读四遍；拆分词语时不再为每个词复制一份。
+  这次更新不会重建任何缓存。已有的索引会保留并继续使用。
+  性能改进
+  会话
+  - 会话中的首次搜索现在读取并索引历史记录时仅使用一半的 CPU。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0

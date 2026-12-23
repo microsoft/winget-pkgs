@@ -1,0 +1,63 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Juwan.Zephyr
+PackageVersion: 2.6.3
+PackageLocale: en-US
+Publisher: zephyr
+PublisherUrl: https://github.com/Juwan-Hwang
+PublisherSupportUrl: https://github.com/Juwan-Hwang/Zephyr/issues
+Author: Juwan
+PackageName: Zephyr
+PackageUrl: https://github.com/Juwan-Hwang/Zephyr
+License: MIT
+LicenseUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Juwan
+CopyrightUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+ShortDescription: A modern, lightweight Mihomo GUI client built with Rust and Tauri v2.
+Description: Zephyr is a state-of-the-art cross-platform GUI client for Mihomo, combining modern desktop aesthetics, high performance with Rust and Tauri v2, and a 13-layer security defense architecture.
+Tags:
+- clash
+- gui
+- mihomo
+- proxy
+- rust
+- tauri
+- vpn
+ReleaseNotes: |-
+  Zephyr 2.6.3
+  本更新修复了设置多个全局快捷键时只有第一个生效的问题，检查或下载更新失败时会显示真正的原因，并统一了全应用的搜索框、对话框、空状态和按钮等界面细节，切换文字时按钮不再忽宽忽窄。
+  修复
+  - 全局快捷键：修复了设置多个快捷键时只有第一个生效（例如默认的「切换系统代理」Ctrl/⌘+Shift+P 不起作用）、关闭后其余组合键仍被占用等问题；失败时会提示原因并恢复原组合键，对话框也可完全用键盘操作
+  - 检查或下载更新（内核、Geo 数据和应用）失败时，会显示底层原因（如 DNS 解析失败、连接被拒绝、TLS 错误、超时），直连和经内核重试的结果一并显示，不再只有「error sending request」或「HTTP 403」
+  - 连接页：刚打开时，在首次获取到连接之前不再闪现「暂无活跃连接」；「全部关闭」进行中时，「清除全部」暂不可用，避免两者同时操作关闭历史
+  - 日志页：刚输入搜索词就离开日志页时，返回后搜索框里仍是刚输入的内容，不再变回之前的搜索词；应用事件全部被级别或搜索过滤掉时，显示「没有符合当前筛选条件的应用事件」，而不是「暂无应用事件」
+  - 代理页：切换到另一个订阅后，即使新订阅里有同名的策略组，节点搜索也会清空
+  - 修复了对话框在关闭动画中重新打开、快速连点或刚打开就关闭时，可能重复弹出、随后被隐藏或继续拦截按键的问题；覆写全屏编辑器关闭后在内联编辑器的输入不再被覆盖
+  - 设置页的 TUN 开关在模式切换进行中打开时也保持禁用，避免重复点击
+  - 在对话框中按住 Esc 只后退一层，不会连带关闭下一层或整个对话框
+  改进
+  - 统一全应用的界面细节：搜索框（连接、日志、代理、设置页的搜索框都带清除按钮 ✕）、对话框的打开和关闭动画与关闭按钮、空状态、徽标、下拉菜单和加载图标
+  - 分段标签（日志、连接、规则库、日志导出、测速、隧道协议等）改为与设置页分段控件相同的滑块样式，选中项加粗时不会挤动相邻标签
+  - 暂停 / 继续、全部关闭 / 正在关闭…、复制 / 已复制、重试 / 加载中…、测速进度等按钮切换文字时保持宽度不变，不再推动旁边的按钮；暂停按钮的图标随状态切换为播放
+  - 订阅列表和控制台首页订阅菜单中过长的订阅名以省略号结尾，鼠标悬停显示完整名称
+  - 自定义强调色很深时，深色模式下强调色徽标的文字会自动提亮，保证可读
+  - 界面文案中的「...」统一改为省略号「…」（14 种语言）
+  安全
+  - 全局快捷键命令只接受受支持的动作名，限流按动作分别计算，无法借伪造动作名绕过（#2670）
+  依赖
+  - minisign 升级至 0.11（客户端更新签名校验所用的库），chrono 0.4.46、rand 0.10.5
+  - unocss 66.14.0；构建工具链的 brace-expansion 5.1.4、tar 8.1.4、glob 14.0.8。这些都是构建和测试用的依赖，不会打包进应用
+  其他
+  - 修复了第三方许可证文件（设置 › 关于 › 第三方许可证）中 notify 组件的 CC0 许可证正文残留 SPDX 模板标记（如 <<beginOptional…>>）的问题，现已改为官方原文。生成脚本发现此类标记时会报错（#2670）
+  - 随 minisign 0.11 更新了许可证校验和并重新生成第三方许可证文件
+  开发者说明
+  - 新增前端模块 ui/seg-tabs.js（分段标签滑块）、ui/reserve-width.js（按钮文字切换时保持宽度）、ui/dialog-motion.js（对话框卡片 .dialog-card 统一的进入 / 退出动画）
+  - global_shortcut.rs 新增 KNOWN_ACTIONS，限流键改为按动作区分（register_shortcut:<动作>）；换键先释放旧键，系统释放成功后才删除登记；前端快捷键操作改为单队列串行，遇限流冷却后重试一次
+  - updater.rs 的更新请求错误改用 fetch_util::format_error_chain 输出完整原因链
+  - 新增 i18n 键 shortcutSwitchFailed、ruleLibraryLogNoMatch（14 种语言）
+  - focus-trap.js 的 passEscape 回调现在接收按键事件；按住 Esc 的自动重复不再触发 onEscape，inert 区域内的元素不再参与 Tab 循环
+  - 新增全局快捷键、reserve-width、seg-tabs 的单元测试，扩充连接页、日志页、通知、焦点陷阱和默认主题的测试
+ReleaseNotesUrl: https://github.com/Juwan-Hwang/Zephyr/releases/tag/v2.6.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

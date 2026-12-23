@@ -1,0 +1,125 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ZSeven-W.OpenPencil.CLI
+PackageVersion: 0.9.0
+PackageLocale: en-US
+Publisher: OpenPencil contributors
+PublisherUrl: https://github.com/ZSeven-W
+PublisherSupportUrl: https://github.com/ZSeven-W/openpencil/issues
+PackageName: OpenPencil CLI
+PackageUrl: https://op.zseven.tech/
+License: MIT
+LicenseUrl: https://github.com/ZSeven-W/openpencil/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 ZSeven—W
+ShortDescription: The command-line companion of OpenPencil, the open-source AI-native vector design tool.
+Description: |-
+  OpenPencil is an AI-native vector design tool with multi-agent workflows, a built-in MCP server, Figma import, and design-to-code export.
+
+  Why OpenPencil
+  🎨 Prompt → Canvas
+  Describe any UI in natural language. Watch it appear on the infinite canvas in real-time with streaming animation. Modify existing designs by selecting elements and chatting.
+  🤖 Concurrent Agent Teams
+  The orchestrator decomposes complex pages into spatial sub-tasks. Multiple AI agents work on different sections simultaneously — hero, features, footer — all streaming in parallel with per-member canvas indicators.
+  🧠 Multi-Model Intelligence
+  Automatically adapts to each model's capabilities. Claude gets full prompts with thinking; GPT-4o/Gemini disable thinking; smaller models (MiniMax, Qwen, Llama) get simplified prompts for reliable output.
+  🔌 MCP Server
+  One-click install into Claude Code, Codex, OpenCode, Kiro, or Copilot CLIs. Design from your terminal — read, create, and modify .op files through any MCP-compatible agent.
+  🎨 Style Guides
+  Built-in style guide library with tag-based fuzzy matching. Apply visual styles (glassmorphism, brutalist, retro, etc.) to AI-generated designs. MCP tools for external agent access.
+  📦 Design-as-Code
+  .op files are JSON — human-readable, Git-friendly, diffable. Design variables generate CSS custom properties. Code export to React + Tailwind or HTML + CSS.
+  🖥️ Runs Everywhere
+  Web app + native desktop on macOS, Windows, and Linux — one Rust core, a single self-contained binary, no browser engine. .op file association — double-click to open.
+  ⌨️ CLI — op
+  Control the design tool from your terminal. op design, op insert — batch design DSL, node manipulation. Pipe in from files or stdin. Works with desktop app or web server.
+  🎯 Multi-Platform Code Export
+  Export to React + Tailwind, HTML + CSS, Vue, Svelte, Flutter, SwiftUI, Jetpack Compose, React Native — all from one .op file. Design variables become CSS custom properties.
+  🧩 Embeddable SDK
+  op-web-sdk (vanilla) + op-web-sdk-react / op-web-sdk-vue adapters — embed a read-only .op viewer in your own app, powered by the same wasm renderer the editor ships.
+  🛡️ Design System Kit
+  Manage reusable UIKits with style switching and component composition. Import/export kits from .pen files. Built-in registry with MCP tools for external access.
+  👥 Real-Time Collaboration
+  Design together over authenticated peer-to-peer sessions with a public relay and built-in regional hubs. Join with a short pairing code, see live remote cursors, and resolve conflicts with per-edit detail and replay.
+Tags:
+- ai
+- design
+- figma
+- mcp
+ReleaseNotes: |-
+  v0.9.0 replaces the rendering engine underneath every OpenPencil build.
+  Skia, CanvasKit, glutin and glow are gone. Desktop, mobile, the browser and
+  headless export now draw through one pure-Rust stack: wgpu, jian-render
+  and jian-text. The editor chrome moves to the jian-kit component library.
+  This release also adds Liquid Glass refraction for background blurs.
+  Highlights
+  - One renderer on seven platforms. macOS, Windows, Linux, Web, iOS,
+    Android and HarmonyOS NEXT all paint through wgpu (Metal, Vulkan, DX12,
+    WebGPU, or WebGL2 as a fallback). No C++ toolchain is needed to build any
+    of them.
+  - Pure-Rust text. Shaping, line breaking and glyph rasterisation run on
+    jian-text (parley, fontique, swash). Glyphs are cached in a GPU
+    atlas shared by native and web.
+  - Liquid Glass. A background_blur effect can now refract the backdrop
+    through the node's rounded shape (refraction, refractionWidth,
+    dispersion). It works with or without frost.
+  - Smaller downloads. The web bundle no longer carries a CanvasKit
+    sidecar. The HarmonyOS libopenpencil.so shrank from about 84 MiB to
+    25.41 MiB, 69.9% smaller.
+  - A new editor shell. All 14 widget families run on jian-kit inside one
+    EditorKitShell. Native and web hosts share it, and the code duplicated
+    between the two hosts is 97.8% smaller.
+  Rendering
+  - Shadows, layer blurs and backdrop blurs paint at full quality during pan,
+    zoom and drag. A frame no longer switches from a degraded look to a sharp
+    one when a gesture ends.
+  - Drop shadows are cast before a clipped backdrop-blur layer. A backdrop
+    blur only blurs the region inside its clip.
+  - Retina and HiDPI displays render sharply. Desktop shares Jian's DPI scene
+    scaling.
+  - Shader fills gain a native wgsl source. Built-in presets ship WGSL.
+    Legacy sksl sources still load: they pass through a compatibility
+    translator, and a shader it cannot translate is painted in its fallback
+    colour instead of failing.
+  - Export runs on headless wgpu. PDF is vector through krilla, with a 2×
+    raster fallback for GPU-only effects. WebP is encoded through image-webp.
+  Web
+  - The browser editor runs on WebGPU and falls back to WebGL2. It rebuilds
+    the GPU context after a driver reset, a GPU process crash or a lost WebGL
+    context, instead of leaving a blank canvas.
+  - Text the bundled fonts cannot cover is drawn by the browser: emoji, Arabic,
+    Thai, Devanagari, Hangul and families that were never fetched. Layout
+    measures the same text the same way, so wrapping matches what is painted.
+  - Fonts are subset on demand, and CJK ranges load lazily.
+  - Mobile browsers get touch input through Pointer Events, a visual-viewport
+    aware layout, an IME proxy, and an accessibility mirror of the canvas.
+  Desktop and mobile
+  - Desktop no longer scans the font system every frame. Panning and
+    scrolling do less work per input event.
+  - macOS no longer shows a white first frame when the window starts hidden.
+  - Opening a file from Finder or another app while the current document has
+    unsaved changes now asks before replacing it.
+  - iOS, Android and HarmonyOS expose the editor to the platform accessibility
+    services.
+  Compatibility
+  - Existing .op files open unchanged. The schema changes are additive
+    and optional: wgsl on shader fills, and refraction, refractionWidth
+    and dispersion on background blurs. Nothing is renamed or removed, and
+    the new fields are only written when they are set.
+  - Text layout moved from Skia to jian-text. In a regression corpus of
+    437 files and 6,186 text nodes, 99.95% of wrapped paragraphs break into
+    the same number of lines as they did under Skia. Text that sizes its
+    frame can still differ by a fraction of a pixel.
+  - Custom SkSL shaders that use Skia-only features, such as child
+    shaders, may now paint their fallback colour. Rewrite them in wgsl.
+  - Opening 0.9.0 files in 0.8.x works, but 0.8.x ignores the new fields.
+    WGSL-only shaders paint their fallback colour there, glass blurs render as
+    plain frosted blurs, and saving from 0.8.x drops the new fields.
+  Security
+  - serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+    RUSTSEC-2026-0659.
+  - snow 0.9.7 fixes RUSTSEC-2026-0626.
+  - pin-project-lite moves off a yanked release.
+ReleaseNotesUrl: https://github.com/ZSeven-W/openpencil/releases/tag/v0.9.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,72 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: iwvw.WSLCC
+PackageVersion: 1.11.0
+PackageLocale: zh-CN
+Publisher: WSLCC
+PublisherUrl: https://github.com/iwvw
+PublisherSupportUrl: https://github.com/iwvw/wslcc/issues
+Author: DSUK
+PackageName: WSLCC
+PackageUrl: https://github.com/iwvw/wslcc
+License: MIT
+LicenseUrl: https://github.com/iwvw/wslcc/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 DSUK
+ShortDescription: Windows 平台上的 WSL 容器（wslc）桌面管理器。
+Description: |-
+  Windows 上的 WSL 容器（wslc）桌面管理器
+  基于微软官方 WSL Container API 与 wslc CLI，提供镜像、容器、Compose 编排、卷、日志的图形化管理。
+  特性
+  - 仪表盘：环境状态、资源配额、活动会话
+  - 容器：列表、资源统计、启停/删除、打开端口网址、日志
+  - 编排：Compose 项目部署、编辑、重建、停止、删除
+  - 镜像：查看、删除、拉取记录
+  - 卷：挂载卷管理
+  - 日志与审计：容器日志查看、操作留痕
+  - 设置：会话、镜像加速、外观
+Tags:
+- wsl
+- wslc
+- 容器
+ReleaseNotes: |-
+  v1.11.0
+  新增初始化引导、WSL 全盘托管与数据管理页，设置页改为分类式布局，并修正若干数据路径与稳定性问题。
+  初始化引导
+  - 首次启动进入引导页，选择「全盘托管」或「管理已安装程序」。
+  - 全盘托管下由程序接管系统组件启用、WSL 安装/升级/卸载；环境未就绪时点「完成」会提示且不标记完成。
+  - 设置页提供「重新运行初始化引导」。
+  WSL 全盘托管
+  - 生命周期状态机：未安装 / 等待重启 / 异常 / 已安装 / 运行正常。
+  - 安装与升级优先走 wsl --install / wsl --update，失败回退 --web-download，再回退 GitHub Release 的 MSI 静默安装。
+  - 卸载走 wsl --uninstall；MSI 安装的实例按注册表 ProductCode 走 msiexec /x，可选是否同时删除容器数据。
+  - 所有需要管理员权限的步骤统一经 ElevatedRunner 提权执行，用户取消 UAC 时给出可读提示。
+  数据管理
+  - 新增数据管理页：盘点会话 VHDX 与占用空间、备份/恢复、迁移存储路径、清理孤儿目录。
+  - 迁移先复制并校验字节数，校验通过才更新 settings.yaml，原数据保留。
+  首页 WSL 控制
+  - 新增「启动 WSL」「重启 WSL」「彻底退出 WSL」三个入口，彻底退出执行 wsl --shutdown 并释放内存。
+  设置页
+  - 改为分类式布局：首页卡片进入 7 个分类，子页带面包屑，切换有入场过渡。
+  - 全部配置项改为失焦/切换即自动保存，会话配置集中在一个「保存配置」按钮写入 settings.yaml。
+  - 本地数据库分类可查看审计、拉取历史、快照数量与库文件大小，并可清空审计记录。
+  - 新增导航布局切换（左侧/顶部）。
+  wslc 3.0.5 能力
+  - 容器 run/create 支持 --cap-add、--cap-drop、--restart（仅 always/no，与 --rm 冲突时自动跳过）。
+  - network create 支持 --ipv6；network connect 别名参数更正为 --network-alias。
+  - 版本检测排除 prerelease，避免把 3.1.0 预发布误报为可升级。
+  迷你面板
+  - 滑入/滑出动画与显示器刷新率同频、可打断折返、按时长按行程比例并设下限，尊重系统「动画效果」设置。
+  - 卡片改用 Grid 承载，去掉圆角接缝；背景材质改为延迟应用，消除硬崩溃路径。
+  修复
+  - 修复设置页子分类面板延迟卸载后，TwoWay 下拉框回调读到空控件导致的 NullReferenceException 闪退。
+  - 修复数据管理把会话目录解析为 <storagePath>\wslc\sessions 时基目录取错（官方语义：storagePath 缺省为 %LOCALAPPDATA%，VHDX 位于 <storagePath>\wslc\sessions\<session>\storage.vhdx），导致盘点、备份、迁移全部读不到数据。
+  - 修复「卸载并删除容器数据」可能误删整个 %LOCALAPPDATA% 的问题：改为按配置解析真实会话目录，并加盘符根/系统目录白名单保护。
+  - 清理孤儿目录时对重解析点只删链接本身，不递归进入目标。
+  - 数据管理操作进度不再被最终结果覆盖。
+  - 移除调试期遗留的 FirstChanceException 日志钩子与无引用的事件处理函数。
+  完整改动
+  - https://github.com/iwvw/wslcc/compare/v1.8.1...v1.11.0
+ReleaseNotesUrl: https://github.com/iwvw/wslcc/releases/tag/v1.11.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

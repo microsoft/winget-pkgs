@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.5
+PackageLocale: en-US
+Publisher: ClipboardX Contributors
+PublisherUrl: https://github.com/GXSZone
+PublisherSupportUrl: https://github.com/GXSZone/ClipboardX/issues
+PackageName: ClipboardX
+PackageUrl: https://github.com/GXSZone/ClipboardX
+License: MIT
+LicenseUrl: https://github.com/GXSZone/ClipboardX/blob/HEAD/LICENSE-MIT
+Copyright: Copyright (c) 2026 ClipboardX Contributors
+ShortDescription: Fast, fully offline, encrypted clipboard manager and account vault.
+Description: |-
+  ClipboardX is a native clipboard manager and account vault for Windows, built with Rust and GPUI. It keeps a fast, fully local history, pins screenshots and snippets to the desktop, and protects saved accounts in a separately encrypted vault.
+
+  Core features:
+  - Native Rust + GPUI rendering with a low memory footprint.
+  - Floating panel that collapses into an edge-docked glass capsule on blur and pops back on hover, with automatic edge snapping and configurable summon position.
+  - Desktop stickers: pin a screenshot, text or code snippet, file list or color swatch as an always-on-top window.
+  - Global UI scaling and customizable panel and accent colors.
+  - Smart hybrid hotkey: Alt + V taps to toggle and holds to peek; Enter or a click pastes straight into the previous window, and Ctrl + 1 to Ctrl + 9 paste the top nine items.
+  - Fast search combining full-text, Chinese Pinyin, fuzzy, regex and prefix filters, with previews for code, JSON, JWT, colors, URLs and images.
+  - Offline OCR for text in screenshots and images.
+  - Fast history database plus an isolated vault encrypted with Argon2id and XChaCha20-Poly1305 for accounts, with sequential auto-fill and clipboard restoration.
+  - LAN QR drop, client-side end-to-end encrypted WebDAV sync, read-only Ditto migration and portable .cbx archives.
+  - 100% offline-first with zero telemetry, and MIT licensed.
+Tags:
+- clipboard
+- history
+- ocr
+- password-manager
+- sync
+ReleaseNotes: |-
+  🐛 Bug Fixes & Performance
+  - Linux Dual-Tier Full-VMA Standby Working-Set Reclamation (MADV_DONTNEED + MADV_PAGEOUT):
+    - Separated SystemBackend::trim_allocator_caches (allocator-only mi_collect + malloc_trim(0) during active capture/OCR/maintenance) from SystemBackend::trim_process_working_set (unconditional full VMA reclamation on startup trim, post-hide, and deep standby);
+    - Evicts clean non-writable disk-backed mappings (including Mesa/libLLVM.so, executable text/rodata, system fonts, and caches) via MADV_DONTNEED and losslessly pages out idle private writable rw-p heaps and .so copy-on-write data segments via MADV_PAGEOUT, sharply lowering Linux standby RSS while preserving instant hotkey summon (#22, thanks @sxqsfun).
+  - Wayland Portal app_id Registration & Managed Hidden .desktop Self-Healing: Before opening GlobalShortcuts / RemoteDesktop portal sessions, atomically creates or refreshes a hidden (NoDisplay=true, StartupWMClass=clipboardx) ClipboardX-managed user-level dev.clipboardx.ClipboardX.desktop (preserving system and hand-authored entries) and calls org.freedesktop.portal.Registry.Register("dev.clipboardx.ClipboardX", {}) on the new D-Bus connection, fixing An app id is required for bare tarballs and AppImages (#22).
+  - Dynamic Cross-Platform CJK UI Font Resolution: Probes cx.text_system().all_font_names() once during font registration to select and cache the highest-priority installed UI font family (automatically matching Noto Sans CJK SC on Arch/CachyOS/Ubuntu as well as Source Han Sans, PingFang SC, HarmonyOS Sans SC, MiSans, Sarasa, Microsoft YaHei UI, WenQuanYi, and embedded Inter), eliminating missing Noto Sans SC warnings and fallback scans (#22).
+  - Fixed X11 Dual-Channel Image Paste Re-Ingesting Staged Temp PNG as Files History: Unified all platform write_batch implementations onto execute_suppressed_write_batch (registering both primary and staged Files fingerprints on sequence-less backends) and tracked SELF_SELECTION_OWNER_WINDOW in X11 watcher loops to skip self-owned CLIPBOARD notifications (#29, thanks @DabengBa).
+  - Preserved Literal POSIX Backslashes (%5C) & Trailing Spaces (%20) in file:// URI Encoders: Consolidated clipboard text/uri-list, X11 XDND drag-out, and D-Bus FileManager1 URI encoders onto a single SSOT encode_local_path_to_file_uri that only normalizes \ on explicit Windows drive/UNC paths while percent-encoding literal POSIX backslashes as %5C and preserving trailing spaces for lossless round-tripping (#30, thanks @DabengBa).
+  - AppImageHub-Compliant 256×256 PNG .DirIcon & UI Diagnostics Issue Template: Added automated 256×256 PNG .DirIcon generation and PNG-header validation to the Linux AppImage release job (backed by an architecture axiom), and updated the GitHub Bug Report template to highlight one-click Settings → About → Diagnostics & Runtime Logs (Copy Diagnostic Report / Open Logs Folder).
+  Full Changelog: https://github.com/GXSZone/ClipboardX/compare/v0.8.4...v0.8.5
+ReleaseNotesUrl: https://github.com/GXSZone/ClipboardX/releases/tag/v0.8.5
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

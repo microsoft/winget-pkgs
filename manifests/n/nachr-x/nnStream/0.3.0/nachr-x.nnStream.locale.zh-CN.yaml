@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: nachr-x.nnStream
+PackageVersion: 0.3.0
+PackageLocale: zh-CN
+ShortDescription: 专为 Windows 到 macOS 打造的局域网超低延迟游戏与桌面串流服务端。
+Description: |-
+  nnStream 是一款把 Windows 电脑通过局域网以超低延迟串流到 macOS 客户端的游戏与桌面串流方案。本安装包安装的是 Windows 服务端。
+  - 极致画质与丝滑帧率：支持最高 5K (5120×2880) / 4K、30~144 Hz 刷新率与 20~300 Mbps 码率；支持 10-bit HDR，色彩通透不发灰；普通非 HDR 显示器在客户端一键关闭 HDR 即可切换为标准 SDR 模式，同样色彩准确、支持高刷高码率。
+  - 跟手如本地的键鼠与手柄：
+    - 桌面模式：采用原生本地硬件光标渲染，移动零拖影，支持 Retina 清晰缩放。
+    - FPS 锁视角模式：自动跟随游戏隐藏光标切入原始相对位移（绕过 macOS 鼠标加速），也可按 ⌥⌘G 手动切换。
+    - 手柄即插即用：支持 Xbox / PS5 / PS4 等手柄透传为 Windows 原生 Xbox 360 手柄，带力反馈震动回传。
+  - 专为无头主机与日常使用打磨：
+    - 虚拟屏独占主显：内置 WHQL 签名虚拟屏驱动，连接时自动启用虚拟屏并迁移窗口与任务栏，断开后保留 5 分钟暖机以便秒连，超时自动恢复原显示拓扑。
+    - 开机自启 + 锁屏/UAC 穿透：Windows 端以系统服务运行，未登录桌面或弹出 UAC 提示也能正常画面与操作。
+  - 开箱即用，告别繁琐后台：Windows 端无需配置 Web 管理界面，所有画质、帧率、外设开关与中英双语界面均在 Mac 端一键调整并自动记住。
+  Windows 服务端要求 Windows 10 / 11（64 位），并配备 AMD（AMF）、Intel（Arc / 核显 QSV）或 NVIDIA（NVENC）硬件编码显卡；macOS 客户端要求 macOS 14.0 及以上的 Apple Silicon 机型，由单独的安装包分发。
+Tags:
+- 串流
+- 低延迟
+- 游戏
+- 游戏串流
+- 远程桌面
+ReleaseNotes: |-
+  新增与优化
+  - 虚拟音频路由（被控端静音与无头兜底）：
+    - 新增按设备配置的 被控端静音 能力：串流期间自动将 Windows 默认播放设备切换至已安装的虚拟声卡，断开或宿主机异常重启后自动恢复原始输出设备。
+    - 无物理扬声器或独占虚拟屏场景下自动启用虚拟声卡兜底，并在串流过程中持续跟随 Windows 默认播放设备切换，避免误录静音通道。
+  - ZakoVDD 自定义分辨率动态注册（SETMODES）：
+    - 连接时自动向 ZakoVDD 动态注册任意自定义分辨率（如 MacBook 16:10 比例的 2560×1600、1728×1116 及带鱼屏分辨率等），不再回退为 1920×1080。
+  - macOS 音频输出热切换与防破音缓冲优化：
+    - 实时监听 macOS 默认音频输出设备、采样率与声道数变化，串流中途佩戴/摘下 AirPods 或切换外放扬声器时无缝切换，无需重连。
+    - 引入蓝牙设备识别与自适应缓冲下限（蓝牙/AirPods 下限 35 ms，有线输出下限 25 ms），并优化短暂欠载时的序列号保持逻辑，消除有线局域网偶发爆音/破音。
+  - 公网/VPN 抗抖动与 4K/5K 120Hz 高码率平滑发包：
+    - 新增公网/VPN 自适应音频抖动缓冲、安全 MTU 适配与平滑 UDP 发包。
+    - 将高码率局域网单帧发包上限收紧至帧周期的 80%（突发上限 900 Mbps），优化发送队列积压一次性清理、缩短服务端 IDR 去重窗口至 80 ms，并在客户端画面恢复后立即重置 IDR 冷却，消除 4K/5K 120Hz 场景下的连环 IDR 卡顿。
+  - Windows 宿主全链路高优先级调度：
+    - 自动提升 nnstream-host 进程 CPU（HIGH）、WDDM GPU（REALTIME，降级 HIGH）、DXGI GPU 线程（7）以及采集/发送线程的 MMCSS（AVRT_PRIORITY_HIGH）调度优先级，显著改善重负载 3D 游戏下的串流稳定性。
+  修复
+  - 异常断链自动回收与抢占重连：新增宿主端 TCP/UDP 死链检测看门狗与陈旧会话抢占机制，Wi-Fi 切换、网络瞬断或 Mac 休眠唤醒后可直接重连，无需重启 Windows 服务。
+  - macOS 退出全屏菜单栏防闪烁：修复退出全屏时顶部菜单栏反复闪动及菜单裁剪日志刷屏问题。
+  - macOS 首击响应与按键状态释放：开启 acceptsFirstMouse 使未聚焦串流窗口首击即可立即生效，右键/中键点击自动获取焦点，并在失焦、切屏或关闭窗口时自动释放未抬起的鼠标按键。
+ReleaseNotesUrl: https://github.com/nachr-x/nnstream/blob/HEAD/CHANGELOG_CN.md#030---2026-12-13
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/nachr-x/nnstream/blob/HEAD/docs/zh-CN/USER_GUIDE.md
+ManifestType: locale
+ManifestVersion: 1.28.0

@@ -1,0 +1,36 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.6
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  🐛 紧急热修
+  - 修复 Linux v0.8.5 启动 3~4 秒后触发工作集清理导致段错误退出的严重回归：
+    - 将 Linux 工作集扫描从 /proc/self/maps 升级为 Fail-Closed 的 /proc/self/smaps 物理脏页校验，仅当内核明确报告 Private_Dirty == 0、Anonymous == 0 且 Rss > 0 的纯文件段（如 Mesa / libLLVM.so 干净代码段与字体缓存）才允许执行 MADV_DONTNEED；
+    - 对所有包含动态链接器重定位指针的 ELF Full RELRO（.data.rel.ro r--p 私有脏页） 与 rw-p 私有堆一律改走 100% 无损的 MADV_PAGEOUT，彻底杜绝抹除 GOT / vtable 重定位表导致的 SIGSEGV（#22，感谢 @sxqsfun 第一时间提供实测日志）；
+    - 将 trim_process_working_set() 直接接入原生启动烟雾测试（--smoke-test），在两次开窗渲染之间由 Linux CI 真实内核实弹验证，永久防止此类回归再次流出。
+  - 修正 Linux Wayland Host Portal 注册接口名：将 xdg-desktop-portal 非沙盒客户端注册接口由误写的 org.freedesktop.portal.Registry 更正为 Freedesktop 官方标准 org.freedesktop.host.portal.Registry，并提升注册日志可见性便于排查（#22）。
+ManifestType: locale
+ManifestVersion: 1.28.0

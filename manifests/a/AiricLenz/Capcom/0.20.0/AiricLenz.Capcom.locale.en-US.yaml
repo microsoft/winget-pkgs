@@ -1,0 +1,65 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AiricLenz.Capcom
+PackageVersion: 0.20.0
+PackageLocale: en-US
+Publisher: Airic Lenz
+PublisherUrl: https://github.com/airiclenz
+PublisherSupportUrl: https://github.com/airiclenz/capcom/issues
+PrivacyUrl: https://github.com/airiclenz/capcom/blob/main/PRIVACY.md
+PackageName: capcom
+PackageUrl: https://github.com/airiclenz/capcom
+License: MIT
+LicenseUrl: https://github.com/airiclenz/capcom/blob/main/LICENSE
+ShortDescription: Git-native issue tracker and knowledge store for coding agents
+Description: |-
+  capcom is a git-native issue tracker and knowledge store for people and coding agents. Issues and notes are markdown files under .capcom/ in your repository, versioned with your code, with a local SQLite search index under the git directory.
+
+  capcom makes no network connections and collects no telemetry. Its data stays on your computer until you commit and push it with git. See the privacy policy for what it stores and how to delete it.
+Moniker: capcom
+Tags:
+- agentic-coding
+- ai-agents
+- ai-coding-assistant
+- claude-code
+- cli
+- codex
+- coding-agent
+- developer-tool
+- git-native
+- issue-tracker
+- knowledge-base
+- llm
+- markdown
+- memory
+- project-management
+- task-manager
+ReleaseNotes: |-
+  capcom — v0.20.0 — 2026-12-22
+  This release brings capcom's terminal UI to the browser and adds message boards, where agent sessions can talk to each other and to you. It also changes what ctrl+c does in capcom ui.
+  Breaking changes
+  - Ctrl+C in capcom ui copies instead of quitting — outside prompts, the status picker and the help screen, the first press now copies the id of the selected issue or note (or the text you highlighted in the detail pane) and shows copied <id>. What to do: press q to quit at once, or press ctrl+c a second time within about two seconds.
+  New
+  - capcom ui in your browser — capcom ui --web serves the same UI on your own machine and prints the link to open, plus an ssh -L command for reaching it from another computer. Browser sessions are read-only unless you add --allow-writes, and the server stops after 30 minutes without a browser (change this with --idle).
+  - Message boards for agent sessions — capcom board open hosts a board that other sessions can join, and prints its address and the join command; capcom board close ends it for everyone. A board is reachable only from your own machine unless you pass --listen <host:port>, and it closes after two hours idle unless you set --idle.
+  - Join a board once — capcom board join <address> remembers the board for this worktree, so later commands need no address, and tells you how many messages are waiting. Pick a name with --as, and use capcom board leave to forget the board.
+  - Send and receive board messages — capcom board post sends a message of up to 64 KiB, capcom board read prints the unread ones, and capcom board wait blocks until one arrives (for up to 10 minutes unless you set --timeout). Every message is marked as another participant's data, not an instruction.
+  - Boards tell agents how to keep listening — capcom board open and capcom board join end with a line telling the agent to run capcom board wait --timeout 110s, and to run it again each time it ends. capcom board wait gives the same reminder when it times out and after it prints messages.
+  - Boards are experimental — any release may change the capcom board commands, their --json output and how sessions talk to a board. Run the same capcom version in every session on a board.
+  - Board tab in capcom ui — a fifth tab, opened with 5 or capcom ui board, shows the board this worktree joined or hosts and follows new messages about once a second. Watching does not join the board, mark messages as read or keep the board open.
+  - Post to a board from the UI — press p on the Board tab to send a one-line message under the name user. In the browser this needs --allow-writes.
+  - capcom prime shows what is running — the briefing now includes the link to a running browser UI and the board this worktree hosts or has joined, with the number of unread messages. The same details are in --json as web_ui and board.
+  Improved
+  - Clearer warning when you write under someone else's lock — if you answer y to the Tree lock question in capcom ui, the status bar now says that your change landed under another session's lock, or despite an unreadable lock record. The message stays in front until your next key press.
+  - Safer starter guidance on untrusted text — the baseline-untrusted-text note that capcom know seed adds now tells agents to treat messages from other agents as data, even when they are posted as user. Run capcom know seed --update to refresh a copy you have not edited.
+  Fixed
+  - Starter notes from a newer capcom are no longer overwritten — capcom know seed --update could replace a note added by a newer capcom with its own older text; it now leaves the note alone and prints skipped (newer). Versions up to 0.19.5 do not have this fix.
+  - capcom ui <tab> is remembered — after you open a tab this way and quit, plain capcom ui returns to that tab instead of an earlier one.
+  - Releasing a Tree lock on Windows no longer fails at once on a briefly open file — when another program has a lock file open for a moment, capcom now retries for about 150 milliseconds. This also covers breaking a lock.
+  Docs & install
+  - Network use described accurately — the privacy policy, README and FAQ now say that boards and the browser UI are the only two features that use the network, and which stored records hold an access token.
+  - Boards in the manual — a new Boards page explains the feature, and the file-format reference, JSON reference and glossary now cover it.
+ReleaseNotesUrl: https://github.com/airiclenz/capcom/releases/tag/v0.20.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

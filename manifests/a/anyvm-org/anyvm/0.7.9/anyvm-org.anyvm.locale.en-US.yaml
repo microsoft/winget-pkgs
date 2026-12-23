@@ -1,0 +1,76 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: anyvm-org.anyvm
+PackageVersion: 0.7.9
+PackageLocale: en-US
+Publisher: anyvm.org
+PublisherUrl: https://anyvm.org/
+PublisherSupportUrl: https://github.com/anyvm-org/anyvm/issues
+PackageName: anyvm
+PackageUrl: https://github.com/anyvm-org/anyvm
+License: MIT
+LicenseUrl: https://github.com/anyvm-org/anyvm/blob/HEAD/LICENSE
+ShortDescription: Run any VM anywhere -- bootstrap BSD, Illumos, and Linux guests with QEMU.
+Description: |-
+  anyvm boots a prebuilt BSD, Illumos, Linux, Hurd or Plan 9 guest under QEMU
+  with one command. It downloads the image, configures firmware, ssh, folder
+  sync and port forwarding for that guest on that architecture, then drops you
+  into a shell or runs your command and exits.
+
+  anyvm drives QEMU but does not bundle it, so QEMU is declared as a package
+  dependency and winget installs it first. Pass --skip-dependencies to install
+  anyvm on its own and supply QEMU yourself.
+Moniker: anyvm
+Tags:
+- ci
+- dragonflybsd
+- emulator
+- freebsd
+- haiku
+- illumos
+- netbsd
+- openbsd
+- qemu
+- solaris
+- virtual-machine
+- vm
+ReleaseNotes: |-
+  new NetBSD powerpc, alpha and i386 guests, FreeBSD ppc64le, headless
+  launch options, default release without the GitHub API
+  New guests:
+  NetBSD powerpc --arch powerpc, 11.0 and 11.1. NetBSD/macppc on QEMU
+  mac99, booted on the OpenBIOS netbsd-builder publishes.
+  NetBSD alpha --arch alpha, 11.1. QEMU clipper; anyvm loads the
+  kernel the builder publishes, and the disk is sd0 on
+  an mptsas1068 SCSI adapter.
+  NetBSD i386 --arch i386, 10.2, 11.0 and 11.1.
+  FreeBSD ppc64le --arch ppc64le, 14.5 and 15.1.
+  powerpc and alpha run under TCG only, with one CPU.
+  New options, each off by default (without them the QEMU command line is
+  unchanged): --qcow2-sha256, --qcow2-sha512, --qcow2-size, --serial off,
+  --mon, --qmp, --ssh-port off, --loopback-only, --require-accel, --seed,
+  --supervise, --shutdown-timeout-sec, --status-file and --dry-run.
+  New default builder versions:
+  freebsd 2.2.9 -> 2.3.0 14.5 and 15.1 ppc64le; sshd runs with
+  UseDNS no; 15.0-kde6 and 15.1-kde6 were not
+  rebuilt and stay at v2.2.9
+  netbsd 2.2.9 -> 2.3.2 powerpc, alpha and i386; sparc64 was not
+  rebuilt and stays at v2.2.9
+  Other:
+  - With no --release, anyvm now picks the default release from the
+    builder release's releases.json asset instead of listing releases
+    through the GitHub API, whose 60 requests per hour limit failed CI
+    legs that share an IP. Builder releases without that asset take the
+    old path.
+  - NetBSD before 9.5 and 10.2 boots under KVM -cpu host on Intel AMX
+    hosts: anyvm masks AMX (-amx-tile) instead of the guest panicking
+    while forking init.
+  - Every QEMU capability probe is bounded at 30 s, so a QEMU that
+    hangs on --version no longer stalls the launch. Chocolatey's qemu
+    2026.12.5 does (it cannot load SDL3.dll); the Windows install hint
+    now pins 2026.8.11.
+  Full Changelog: v0.7.8...v0.7.9
+ReleaseNotesUrl: https://github.com/anyvm-org/anyvm/releases/tag/v0.7.9
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

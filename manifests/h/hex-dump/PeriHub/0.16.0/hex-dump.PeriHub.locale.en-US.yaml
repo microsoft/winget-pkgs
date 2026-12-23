@@ -1,0 +1,93 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hex-dump.PeriHub
+PackageVersion: 0.16.0
+PackageLocale: en-US
+Publisher: hex-dump
+PublisherUrl: https://github.com/hex-dump
+PublisherSupportUrl: https://github.com/hex-dump/perihub/issues
+PrivacyUrl: https://hex-dump.github.io/perihub/privacy.html
+Author: hex-dump
+PackageName: PeriHub
+PackageUrl: https://github.com/hex-dump/perihub
+License: MIT
+LicenseUrl: https://github.com/hex-dump/perihub/blob/main/LICENSE
+ShortDescription: One app for gaming mice and keyboards across brands, instead of G HUB, SteelSeries GG, iCUE and Razer Synapse
+Description: Open-source app to configure gaming mice and keyboards from Logitech, SteelSeries, Razer, Corsair and other brands. Lighting, key remapping, DPI, buttons, onboard profiles and macros, with per-app profiles. No account, no telemetry.
+Moniker: perihub
+Tags:
+- corsair
+- dpi
+- gaming-keyboard
+- gaming-mouse
+- keyboard
+- logitech
+- macros
+- mouse
+- razer
+- rgb
+- steelseries
+ReleaseNotes: |-
+  PeriHub 0.16.0 adds read-only support for the Logitech G309 LIGHTSPEED, G915 X and G910, reads the alternate key table of EVision 320f:505b keyboards, and fixes G305 profile saving and undo with 1 ms intervals and unwritten macro sectors. It also prevents duplicate GitHub report submissions, distinguishes the Logitech PRO Gaming Keyboard from the PRO K/DA, uses the active connection polling rate in Test my device, and keeps SteelSeries Apex brightness diagnostics across refreshes.
+  🖱️ New devices
+  - Logitech G915 X keyboard on USB (046d:c359), read-only (#377)
+    Details
+    Added from the owner's Linux HID descriptor. Interface 2 carries only HID++ (ff00/0001 and ff00/0002) with no typing, so PeriHub opens interface 2 on both Linux and Windows (with a matching udev rule) to read its firmware, features and lighting without sending writes.
+  - Logitech G910 keyboard on USB (046d:c335), read-only (#374)
+    Details
+    Added from the owner's Windows HID descriptor (and libratbag's device list). PeriHub reads its HID++ collection (ff43/0602 on interface 1) on Windows without sending writes, and keeps interface 1 closed on Linux until a Linux descriptor confirms whether keyboard typing shares that interface.
+  - Logitech G309 LIGHTSPEED, read only (#338)
+    Details
+    A tester's report showed the G309 (wireless id 40b1, behind a c53a receiver) as an unknown device, so PeriHub listed what it has but could not show its DPI now, its polling rate or its profiles. It is now a known model, read like the PRO mice: the DPI range (100 to 25600, 383 values), the DPI in use through 0x2202, the polling rates (125 to 1000 Hz) and the one in use through 0x8061, the battery, and its five profiles of memory format 6 in 10 sectors of 255 bytes, shown on the mouse page and in the test report. Format 6 is read with the layout of format 7 without its bunny-hop byte, which libratbag's issue reports for the PRO X Superlight 2 and nobody has checked on a G309 yet: the test report marks those lines. Nothing is written, since no tool has saved to format 6 yet, and PeriHub never switches the onboard mode. The mouse also lists a Bluetooth id (046d:b03c) in its device info: PeriHub reads it over Bluetooth like the G604 (a udev rule opens its node on Linux), untried. The report is kept as the replay test logitech-g309-receiver.json.
+  🔧 Changes
+  - EVision 320f:505b keyboards with another firmware are only read, and their key table is read (#341, #220)
+    Details
+    Two testers' 505b show lighting mode 0 (no source names a mode 0), a key table in a form no source describes (20 00 29 where the documented form has 02 02 29) and status ff for the colours per key. The test report counted all 128 keys as "not described"; compared entry by entry with the table of the Glorious GMMK TKL, it holds the same keys with other bytes (20 for keys and modifiers, 30 for media, a0 for Fn), so it now counts them ("105 keys, 2 empty, 7 modifiers, 5 media, 1 Fn …"). Such a table is never written, and a keyboard that has one is only read even when its mode is one the sources name. Mode 0 is shown as a mode no source names, and the colours per key say what came back ("answered a read … with status ff") instead of "unexpected response". On such a 505b PeriHub also tries, once, the capabilities read that OpenRGB's newer controller uses (and, if it answers, the profile in use and its header), and lists the answers: the same bytes would be a valid header of that controller's layout, and the next report tells which it is. Only reads are sent.
+  🐛 Bug fixes
+  - GitHub reports and device requests
+    Details
+    — PeriHub prevents overlapping submissions of the same report, even if you reopen the panel. After a successful send, you can open the issue or send the report again after two seconds.
+  - Logitech keyboards
+    Details
+    On USB now query wired polling rates when extended rates are available. The PRO Gaming Keyboard and PRO K/DA show the reported interval alongside its frequency. On Linux, PeriHub explains why it leaves shared keyboard input and control interfaces closed even when the system lists only part of the interface.
+  - Logitech PRO Gaming Keyboard
+    Details
+    Now shows its own name when it shares USB ID 046d:c339 with the PRO K/DA (#365).
+  - Test my device
+    Details
+    Uses the polling rate reported by the current Logitech mouse connection when available. On a G502 X PLUS, the questionnaire showed the profile’s 1000 Hz even though the receiver reported 500 Hz (#358).
+  - SteelSeries Apex keyboards
+    Details
+    Keep the reason brightness could not be read in device details and test reports after a refresh (#364).
+  - Save test
+    Details
+    Skips the automatic undo test if the first change failed. It still checks and restores the original value without repeating a rejected change (#363).
+  - G305
+    Details
+    Can keep a 1 ms interval already stored in the destination profile when the receiver lists only 8 ms, and saves and undoes profiles when unwritten macro sectors answer a backup read with invalid argument (0x02) (#363). Directory, profile, and referenced macro sectors still stop the save if their read is rejected.
+  📥 Which file to download
+  ────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────
+  System                                          │File
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Windows 10/11                                   │PeriHub_0.16.0_x64-setup.exe (recommended) or
+                                                  │PeriHub_0.16.0_x64_en-US.msi
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Debian/Ubuntu                                   │PeriHub_0.16.0_amd64.deb
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Fedora/openSUSE                                 │PeriHub-0.16.0-1.x86_64.rpm
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution with Flatpak            │PeriHub_0.16.0_x86_64.flatpak
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution (including Arch/CachyOS)│PeriHub_0.16.0_amd64.AppImage
+  ────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────
+  SHA256SUMS.txt has the checksum of every file. The Windows installer is not code-signed yet: if SmartScreen blocks it, click More info → Run anyway. Quit the maker's app (G HUB, GG, iCUE, Synapse…) before using PeriHub with its devices: two programs talking to the same device get in each other's way.
+  🔄 Updating
+  - Windows: PeriHub offers the update in the tray menu and in Settings → Updates.
+  - Linux: install the new file as before. The udev rules have changed: the .deb and .rpm install them; with the AppImage or the Flatpak, install them again as the README says.
+  🧪 Help test your device
+  On a device's page, Open test form fills in a test report. Sending one only reads the device, and one report moves the device up for everyone who has it.
+  Full changelog: CHANGELOG.md · all changes since 0.15.0
+ReleaseNotesUrl: https://github.com/hex-dump/perihub/releases/tag/v0.16.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,139 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DoltHub.Dolt
+PackageVersion: 2.8.3
+PackageLocale: en-US
+Publisher: DoltHub
+PublisherUrl: https://github.com/dolthub/dolt
+PublisherSupportUrl: https://github.com/dolthub/dolt/issues
+Author: DoltHub
+PackageName: Dolt
+PackageUrl: https://www.dolthub.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/dolthub/dolt/blob/HEAD/LICENSE
+CopyrightUrl: https://raw.githubusercontent.com/dolthub/dolt/master/LICENSE
+ShortDescription: Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+Description: |-
+  Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+  Connect to Dolt just like any MySQL database to run queries or update the data using SQL commands.
+  Use the command line interface to import CSV files, commit your changes, push them to a remote, or merge your teammate's changes.
+Moniker: dolt
+Tags:
+- cli
+- data
+- git-for-data
+- versioning
+ReleaseNotes: |-
+  Merged PRs
+  dolt
+  - 12892: Bump gopsutil to v4.26.4 to fix Windows sql-server startup hang
+    Fixes #12890. On Windows, gopsutil v4.25.12's disk.Partitions spins forever when a volume's paths can't be resolved, so dolt sql-server never finishes starting. Bumping to v4.26.4 picks up the upstream fix (shirou/gopsutil#2066); purego moves from v0.9.1 to v0.10.0 along with it.
+  - 12883: Return an error when GetMany omits a chunk that a commit or tree read requires
+    Writing a commit treated a missing parent closure as empty and persisted an incomplete closure; it now errors. A missing parent commit or tree child now returns an error instead of panicking later.
+  - 12880: Keep ignored tables in the remote working set on push
+    Fixes #12879. When a remote's working set holds only ignored tables, dolt push now keeps those tables in the remote's new working root instead of resetting it to the pushed commit's root. If the pushed commit adds a table with the same name as one of the ignored tables, or the ignored tables change during the push, the push fails with the uncommitted changes error instead of losing data.
+  - 12878: Fix concurrent service shutdown and share local SQL connection setup
+    Fix a deadlock when two callers stop the service controller concurrently. A caller that found shutdown already in progress could hold the mutex while waiting for the service teardown that needed the same mutex. The regression test checks that both callers wait for teardown to finish.
+    Extract local SQL connection setup in the CLI and allow callers to supply MySQL driver options. The options apply to every physical connection opened by the pool, including replacements, while the existing CLI path keeps its current defaults.
+  - 12873: GetMany can drop chunks when a GC keeper blocks mid-scan
+    When a GC keeper blocked partway through a scan, tableReader and journalChunkSource had already marked earlier records found. Since that state was stored in a shared slice, the repeated GetMany call silently ignored those chunks.
+    The chunks stayed in the store, so most errors this would cause would be things like nil panics. One persistence failure discovered is a merge commit written during the window could lose a parent closure and be committed with an incomplete parents closure.
+    Records are now marked found only after the whole keeper scan passes.
+    Fixes #12872
+  - 12866: Check branch control write permission in foreign key editor paths
+    Writes to any table in a foreign key relationship go through GetForeignKeyEditor instead of the table's Inserter, Updater, or Deleter, so a user with only read permission could insert, update, delete, and cascade on those tables. CreateIndexForForeignKey also ran before the checked AddForeignKey, leaving the index behind inside an explicit transaction. Both now check write permission, and enginetests cover the FK DML shapes and the leftover index.
+  - 12756: Remove a database's entries in dolt_branch_control when it is dropped, and require the database of an entry for exactly one database to exist
+    Otherwise the entries of a dropped database applied to a later database with the same name. Undrop does not restore them.
+  - 12755: Require the branch of a dolt_branch_control entry for exactly one branch to exist, and remove the entry with its branch
+    Before, only the creator's admin entry was removed with its branch, so other entries for a deleted branch applied to any later branch with its name. Entries for patterns are unaffected.
+  - 12754: Roll back the edits of a failed statement to dolt_branch_control and dolt_branch_namespace_control
+    Before, a statement that failed part way kept the rows it had already edited.
+  - 12079: Report unknown backslash commands on entry in SQL shell and batch mode
+    Unrecognized backslash commands in dolt sql (interactive shell and batch mode) now report an unknown-command error immediately instead of waiting for ; and failing with a SQL syntax error.
+    repro/main> \tables
+    Unknown command: \tables. Use `\help` for a list of commands.
+    repro/main>
+    Backslash commands are recognized only when \ is the first non-whitespace character of a query. They also run in batch mode (dolt sql < file, piped stdin, -q, and dolt debug -f), and \ls is added as a slash command to match dolt ls. Mid-line backslashes, quoted strings, and comments (--, #, /* ... */) remain literal SQL.
+    Interactive-only commands (\edit, \pager, \warnings, \nowarnings, \g, \G, \c) are rejected in batch mode. \c, \g, and \G continue to work on any line in the interactive shell.
+    Fixes #12065
+  go-mysql-server
+  - 4343: Support GROUP BY...WITH ROLLUP
+    Based on #4312
+    Fixes #12791
+    Relies on dolthub/vitess#518 and bumps Vitess version
+  - 4340: go.mod: Bump dolthub/go-icu-regex.
+  - 4338: Fix panic on non-boolean filter expressions
+    We were not correctly handling SHOW VARIABLE WHERE <filter> if the filter evaluated to NULL.
+    This also fixes ON DUP WHERE <filter>, which does not exist in MySQL and is only in Postgres. The Doltgres bump for this PR will include a regression test.
+  - 4337: build(deps): bump github.com/klauspost/compress from 1.18.7 to 1.20.2 in /_integration/go
+    Bumps github.com/klauspost/compress from 1.18.7 to 1.20.2. Release notes
+    Sourced from github.com/klauspost/compress's releases.
+    > v1.20.2
+    > - zstd: Fix DecodeAll crash on specially crafted input. GHSA-fpmh-frq8-7rj8.
+    > - s2: fix LZ4 block conversion writing past dst by @klauspost in klauspost/compress#1244
+    > - dict: Stricter input validation by @klauspost in klauspost/compress#1250
+    > - zstd: reject snappy copy shorter than minimum match by @Raghuvardhan-Reddy78 in klauspost/compress#1235
+    >
+    > Full Changelog: klauspost/compress@v1.20.1...v1.20.2
+    >
+    > v1.20.1
+    >
+    > What's Changed
+    > - zstd: apply reset options to reused frame decoders by @pellared in klauspost/compress#1226
+    > - flate: Report unexpected EOF for truncated Huffman extra bits by @rupayon123 in klauspost/compress#1229
+    > - flate: avoid FMA in EstimatedBits for portable rounding by @malt3 in klauspost/compress#1224
+    > - gzhttp: preserve caller request headers in Transport by @jakezwang in klauspost/compress#1225
+    > - gzhttp: only decompress a request when gzip is the outermost coding by @youdie006 in klauspost/compress#1223
+    > - zstd/huff0: Optimizations by @lizthegrey in klauspost/compress#1203 klauspost/compress#1205 klauspost/compress#1207 klauspost/compress#1204 klauspost/compress#1208 klauspost/compress#1211 klauspost/compress#1209 klauspost/compress#1210
+    > - flate: Speed improvements by @alex in klauspost/compress#1220 klauspost/compress#1218 klauspost/compress#1216 klauspost/compress#1215 klauspost/compress#1214 klauspost/compress#1217
+    >
+    > New Contributors
+    > - @xingyaner made their first contribution in klauspost/compress#1222
+    > - @jakezwang made their first contribution in klauspost/compress#1225
+    > - @youdie006 made their first contribution in klauspost/compress#1223
+    > - @pellared made their first contribution in klauspost/compress#1226
+    > - @malt3 made their first contribution in klauspost/compress#1224
+    > - @rupayon123 made their first contribution in klauspost/compress#1229
+    >
+    > Full Changelog: klauspost/compress@v1.20.0...v1.20.1
+    >
+    > v1.20.0
+    >
+    > What's Changed
+    > - Add lzw reader/writer by @klauspost in klauspost/compress#1189
+    > - xpress: add Microsoft XPRESS (MS-XCA) decompression by @MP-GOWTHAM in klauspost/compress#1195
+    > - s2: arm64 assembly encoders, lowered from the amd64 avo program by @lizthegrey in klauspost/compress#1187
+    > - zstd, huff0: improved arm64 lowering, and narrow two table loads to MOVWQZX by @lizthegrey in klauspost/compress#1175
+    > - gzhttp: limit jitter hash to jitterBuffer bytes by @VedantMadane in klauspost/compress#1192
+    > - s2: clamp the Go EncodeBetter skip to match the assembly by @lizthegrey in klauspost/compress#1190
+    > - xxhash: bound input of non-preemptive assembly by @AskAlexSharov in klauspost/compress#1196
+    > - zstd/huff0: fold two ISA-gap x86 idioms in the avo arm64 lowering by @lizthegrey in klauspost/compress#1199
+    > - ci: test against go1.27.x, drop go1.24.x by @lizthegrey in klauspost/compress#1198
+    > - zstd/huff0: break false partial-register dependencies in seqdec/4X decoders by @lizthegrey in klauspost/compress#1197
+    > - flate: Writer L7-9 with dictionary can emit the dictionary to stream by @klauspost in klauspost/compress#1201
+    >
+    > New Contributors
+    > - @VedantMadane made their first contribution in klauspost/compress#1192
+    > - @AskAlexSharov made their first contribution in klauspost/compress#1196
+    > - @MP-GOWTHAM made their first contribution in klauspost/compress#1195
+    >
+    > Full Changelog: klauspost/compress@v1.19.2...v1.20.0
+    >
+    > v1.19.2
+    ... (truncated)
+    Commits
+    - 7f5d852 Merge commit from fork
+    - 6e6bdf1 dict: Stricter input validation (#1250)
+    - dc12663 s2: fix LZ4 block conversion writing past dst (#1244)
+    - 0dfecb5 zstd: reject snappy copy shorter than minimum match (#1235)
+    - 5d880f2 tests: Pre-release cleanups (#1231)
+    - 5ed8a01 Report unexpected EOF for truncated Huffman extra bits (#1229)
+    - 0bed724 flate: avoid FMA in EstimatedBits for portable rounding (#1224)
+    - 147b531 zstd: apply reset options to reused frame decoders (#1226)
+    - 58dac78 gzhttp: only decompress a request when gzip is the outermost coding (#1223)
+    - 9b00a55 gzhttp: preserve caller request headers in Transport (#1225)
+    - Additional commits viewable in compare view
+ReleaseNotesUrl: https://github.com/dolthub/dolt/releases/tag/v2.8.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

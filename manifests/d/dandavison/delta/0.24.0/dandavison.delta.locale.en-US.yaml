@@ -1,0 +1,103 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dandavison.delta
+PackageVersion: 0.24.0
+PackageLocale: en-US
+Publisher: Dan Davison
+PublisherUrl: https://github.com/dandavison
+PublisherSupportUrl: https://github.com/dandavison/delta/issues
+Author: Dan Davison
+PackageName: delta
+PackageUrl: https://github.com/dandavison/delta
+License: MIT
+LicenseUrl: https://github.com/dandavison/delta/blob/HEAD/LICENSE
+Copyright: Copyright 2020 Dan Davison
+CopyrightUrl: https://github.com/dandavison/delta/blob/master/LICENSE
+ShortDescription: A syntax-highlighting pager for git, diff, and grep output
+Tags:
+- delta
+- diff
+- git
+- git-delta
+- pager
+- rust
+ReleaseNotes: |-
+  The biggest change in this release is that delta's TUI becomes an interface for local document review. It supports comment threads on diffs, and files. These can be threads pulled down from (and synced to) a GitHub PR, or the review can be 100% local. The primary intention is that you would use the comment threads to discuss with an AI agent. Delta itself knows nothing about AI agents and cannot start or connect to an agent process. Instead, give your agent the skill that delta --agent-instructions outputs, and tell your agent to "listen for messages from delta".
+  You can ask your agent to produce a "walkthrough" -- a multi-file diff broken up and presented in a custom order with explanatory narrative comments; delta will display the diff in this form, and support continued agent conversation via comment threads.
+  When working on a markdown file, there is rich markdown rendering, via a fork of mdcat, with image support for compatible terminals.
+  Please note that delta's TUI is experimental and interfaces and configuration may change.
+  Configuration
+  - [delta "dark"] and [delta "light"] sections set features that apply only in dark or light mode.
+  - Features from the command line, the dark/light sections and delta's built-in sections now take precedence over features listed in [delta].
+  New commands
+  - delta cat <file> shows a file with syntax highlighting, line numbers, line ranges and highlighted lines. It renders markdown files by default; --render-markdown=false turns this off.
+  - delta rgi is an interactive search of the repository using ripgrep and fzf, with ripgrep output and preview syntax highlighted by delta. It is configured with rgi-* options and a [delta "rgi"] section.
+  Diffs
+  - GitHub PR and issue references (#123) in commit messages and log output are hyperlinked.
+  - delta <path1> <path2> follows symlinks and compares the files they point to.
+  - Within-line highlighting uses a third of the memory, and its memory and time are bounded on very long lines (#2088).
+  - Arguments in PAGER and BAT_PAGER are kept (#2033).
+  - Fixed crashes on truncated diff --git headers, on blame authors with double-width characters, on ANSI escape sequences containing control bytes, on long non-UTF-8 lines, and on ripgrep JSON offsets inside a multibyte character.
+  - git show of a single file keeps lines starting with --- (#1368).
+  - Edit highlighting is kept when "No newline at end of file" follows removed lines.
+  - Blame formatting is kept when commit-regex matches an abbreviated hash (#2426).
+  TUI (delta tui)
+  Code review
+  delta tui is now a local code review tool, for reviewing your own work, a coding agent's changes, or a colleague's PR.
+  - Comment threads. Press i to comment on a line or a file, or to reply to a thread. e edits your comment and K deletes it. A thread stays on its line as the code changes; if the line is edited the thread says so, and if the line is deleted the thread is marked outdated.
+  - What you can comment on. A branch's changes against its base (R R), a commit in git log or git show, uncommitted changes (git diff and the status screen), and any file, opened whole with . or delta tui <file>, including files outside a git repository.
+  - Reviews. R R opens the current branch's review: its diff against its base, with its threads. Comments are stored locally and shared by all worktrees of the repository. R t finds a thread by typing words from it.
+  - GitHub PRs. When the branch has a GitHub PR, the review shows the PR's state and description, and other people's review comments. R s syncs: it fetches the PR's reviews, and adds your draft comments to your pending review on GitHub. With no PR, it offers to create a draft PR. p keeps a comment local, never posted, or moves it back to the draft. x ticks a file as Viewed. R o opens the PR on GitHub. b b checks out a PR by number or URL. delta asks before posting anything others can see, and never pushes or pulls.
+  - Coding agents. @ sends an agent a message about the thread under the cursor or the whole review, and the agent replies in the thread, showing its progress as it works. An agent runs delta tui threads listen to wait for messages, or delta runs one for each message with send-message-command. @<name> sends to a particular agent, and @/ picks a canned prompt. delta tui --agent-instructions prints instructions for agents.
+  - Storage. Comments are stored in a SQLite database: a repository's in <git dir>/delta/delta.sqlite3, and those on files outside git in $XDG_DATA_HOME/delta/delta.sqlite3. Comments stored as JSON by earlier versions are imported.
+  - Walkthroughs. An agent can write a walkthrough of a branch: the diff in an order that explains it, in chapters. R w switches between the walkthrough and the ordinary diff.
+  - Command line. delta tui threads reads, writes and imports comments, and delta tui review syncs with GitHub, for scripts and agents.
+  What's Changed
+  - Add dark-features/light-features for per-mode feature activation [rebase] by @dandavison in #2327
+  - Fix pager args by @dandavison in #2373
+  - Fix rg json utf8 panic by @dandavison in #2374
+  - Fix no newline highlighting by @dandavison in #2375
+  - Preserve format-patch signature separators outside completed hunks by @pederbe in #2249
+  - Bound within-line diff by @dandavison in #2376
+  - Cut the memory of within-line highlighting by two thirds by @dandavison in #2377
+  - Don't hyperlink the old path of a renamed file by @kwy404 in #2248
+  - Render markdown in-process in delta tui using delta-mdcat by @dandavison in #2391
+  - Mode feature precedence by @dandavison in #2394
+  - delta cat by @dandavison in #2395
+  - delta rgi by @dandavison in #2397
+  - Fix file name of quoted paths followed by a tab in diff headers by @Ybucaille in #2404
+  - Don't panic on blame authors with double-width characters by @Ybucaille in #2402
+  - Don't panic on a truncated diff --git header by @Ybucaille in #2401
+  - fix(git_config): strip .git suffix from SourceHut remote URLs by @zq9hlt0 in #2392
+  - Read a single positional file argument as the diff to display by @zuromu in #2389
+  - Don't hyperlink the path of a removed file by @zq9hlt0 in #2393
+  - docs: show how to override only the dark syntax theme by @PedroFlores199 in #2398
+  - Fix clippy and rustfmt failures in hyperlinks.rs by @dandavison in #2410
+  - perf: optimize edit alignment, style superimposition, and highlighter reuse by @alexander-src in #2368
+  - Open the commits of a --oneline or --graph log in delta tui by @dandavison in #2423
+  - Keep blame formatting when commit-regex matches an abbreviated hash by @jakezwang in #2426
+  TUI
+  - Code review, comment threads and messages to coding agents (see above) dandavison/delta-tui@2aff365c
+  - Open a file whole with . or delta tui <file> [--line <n>], drawn by delta cat; . with no file under the cursor picks one, including untracked files dandavison/delta-tui@79cf2184 dandavison/delta-tui@5c2d9fcc dandavison/delta-tui@b6febaba
+  - Render markdown in-process: markdown files in the file view, new markdown files in diffs, and PR descriptions and comments; # toggles the render-markdown feature dandavison/delta-tui@88a1c739 dandavison/delta-tui@51d734c0 dandavison/delta-tui@5eb0dbb8
+  - Fold markdown <details> blocks in the file view dandavison/delta-tui@5fe0bb27
+  - Fold markdown sections by heading in the file view, as org-mode does: tab folds a section, shift+tab folds the outermost headings dandavison/delta-tui@20c54b0c dandavison/delta-tui@e8abc0b9 dandavison/delta-tui@4340e204
+  - Draw a markdown file's images in the file view with inline-images = sixel, at most inline-image-max-height of the screen (three quarters by default) dandavison/delta-tui@9169634f dandavison/delta-tui@9fc4ecc9 dandavison/delta-tui@56f5ea2b
+  - Search the repository with ,, which runs delta rgi dandavison/delta-tui@a865d20f
+  - Draw a markdown code block as an image made by a command (image-command = <language> <command>, with inline-images = sixel): I toggles between the image and the code, and + and - make the image larger or smaller. Images and their sizes are kept between sessions dandavison/delta-tui@8007c297 dandavison/delta-tui@543c6d3a dandavison/delta-tui@b5eed18f dandavison/delta-tui@3784ed41 dandavison/delta-tui@4c17db6b
+  - Show line numbers on a markdown file when line-numbers is on dccf75e5
+  - Show <br> in markdown table cells as line breaks, and wrap wide tables 3c1356b3
+  - Open the blame screen for git blame, and the status screen for git status, when delta tui is git's pager dandavison/delta-tui@0ce77ba6 dandavison/delta-tui@69fd09cb
+  - d on a commit opens the diff from that commit to HEAD. Hiding a file moves from d to backspace, and backspace no longer pages up dandavison/delta-tui@784104f5 dandavison/delta-tui@08b83720
+  - Show an error above a log in which delta found no commits, saying to set delta.commit-regex dandavison/delta-tui@fd1c13b6
+  - Draw the rebase todo's commits as the log view does, with every action in bold red dandavison/delta-tui@bfa2f0e0 dandavison/delta-tui@327dc425
+  - right opens a commit in git log --oneline and git log --graph (#2418) #2423
+  - Start every patch with its files folded (start-folded = true, the new default; false never folds, and auto folds a patch that has more than one file and does not fit on the screen, and always folds git log -p) dandavison/delta-tui@c0dd9b32 dandavison/delta-tui@d869cee5
+  - Fold each file to its diffstat row by default; file-folded-style = file-style folds it to delta's row with its name instead. This replaces the word diffstat in file-style, which is now an error dandavison/delta-tui@c0dd9b32 10901174
+  - Head the files of a patch that opens unfolded with delta's file headers, as after unfolding everything dandavison/delta-tui@bfe5ebaa
+  - Show a blank row before each file header after an unfolded file, as delta does dandavison/delta-tui@2e39110c
+  - Bind a key to several actions; it runs the first that applies where the cursor is dandavison/delta-tui@215693ae
+ReleaseNotesUrl: https://github.com/dandavison/delta/releases/tag/0.24.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

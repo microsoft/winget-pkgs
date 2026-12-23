@@ -1,0 +1,139 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: JohnMacFarlane.Pandoc
+PackageVersion: '3.15'
+PackageLocale: en-US
+Publisher: John MacFarlane
+PublisherUrl: https://github.com/jgm/pandoc
+PublisherSupportUrl: https://github.com/jgm/pandoc/issues
+Author: John Mac Farlane
+PackageName: Pandoc
+PackageUrl: https://pandoc.org/
+License: GPL-2.0
+LicenseUrl: https://github.com/jgm/pandoc/blob/master/COPYRIGHT
+Copyright: Copyright (C) 2006-2024 John MacFarlane <jgm at berkeley dot edu>
+CopyrightUrl: https://github.com/jgm/pandoc/blob/master/COPYRIGHT
+ShortDescription: If you need to convert files from one markup format into another, pandoc is your swiss-army knife.
+Tags:
+- converter
+- doc
+- docs
+- markdown
+- pandoc
+ReleaseNotes: |-
+  This is a big release, with many bug fixes, significant performance optimizations, and two new features:
+  - Metadata fields now preserve their order instead of being alphabetized (a longstanding request).
+  - A new PANDOC_USER_DATA_DIR environment variable allows overriding of the default user data directory.
+
+  API changes:
+  - Text.Pandoc.Parsing exports peekChar.
+  - Text.Pandoc.Logging: New NotRendered constructor for LogMessage.
+
+  We have made many of pandoc's readers and writers significantly faster, thanks especially to contributions from José Lorenzo Rodríguez.
+
+  - Use latest pandoc-types, which uses an ordered map for metadata (#7891). This allows metadata fields to retain the order specified by the user. Previously, pandoc would put fields in alphabetical order rather than preserving the order of metadata fields in the source document.
+    The JSON reader and JSON filters use pandoc-types’ new decodePandoc, which preserves the order of metadata fields.
+    YAML metadata (metadata blocks, --metadata-file, references) is also read into a type whose mappings keep the order of the input; scalars are converted as before.
+    Lua filters preserve the order (via pandoc-lua-marshal).
+    Defaults files (both yaml and JSON) also now preserve the order of metadata fields. Some small and good side-effects of this change: duplicate keys in a JSON defaults file are now errors, trailing comma is accepted, and errors are reported in yamlet’s format.
+    Template contexts now keep metadata fields in order, so the YAML metadata block and MMD title block in Markdown output, and meta-json, follow the order of the source document rather than sorting fields alphabetically.
+    Lua: in order to preserve the order of template context fields, we now use pushOrderedMap and peekOrderedMap from pandoc-lua-marshal for Context values.
+  - Support PANDOC_USER_DATA_DIR to set the default user data directory (#12046, Kolen Cheung). If PANDOC_USER_DATA_DIR is set, its value is used as the default user data directory instead of the XDG or legacy one. If it is set to the empty string, no user data directory is used. --data-dir still takes precedence.
+  - Empty data directories are no longer searched for defaults files, so that -d foo does not pick up ./defaults/foo.yaml (#12046, Kolen Cheung).
+  - Fix --epub-cover-image with --sandbox (#12088). The command line option handler was setting the variable directly instead of setting optEpubCoverImage.
+  - Use optCitationAbbreviations in handling --citation-abbreviations… instead of setting the metadata field directly.
+  - Use optTitlePrefix in handling --title-prefix… instead of setting the variable directly.
+  - Sandbox: use the outer clock (Jeff Lockhart). Get the current time (honoring SOURCE_DATE_EPOCH) and time zone and put them in pure state, where the sandboxed readers can access them.
+  - HTML reader:
+    - Support zero rowspans (Lu Jing).
+    - Evaluate tags as they are parsed (José Lorenzo Rodríguez).
+    - Don’t copy the rest of the input for each raw HTML tag (#12218, José Lorenzo Rodríguez).
+  - RTF reader:
+    - Avoid infinite loop on cyclic \sbasedon chains (#12121).
+  - Markdown reader:
+    - Specialize the Markdown reader to PandocIO (José Lorenzo Rodríguez).
+    - Skip block parsers that cannot match (José Lorenzo Rodríguez).
+    - Fix quadratic parsing of void HTML elements in strict markdown. htmlInBalanced now fails immediately on void elements.
+    - Use HTML’s implicit closing rules for HTML blocks. This avoids quadratic behavior on some malformed HTML. This changes the output for some invalid HTML: for example, <p><div>x</div></p> is no longer treated as a single raw block.
+    - Parse link labels and URLs in runs (José Lorenzo Rodríguez).
+    - Check the next character before trying parsers (José Lorenzo Rodríguez).
+    - Don’t rescan for elements known to be unclosed (#12216, José Lorenzo Rodríguez).
+  - CommonMark reader:
+    - Specialize commonmark-hs to the reader’s types (José Lorenzo Rodríguez).
+  - LaTeX reader:
+    - Accept cleveref’s optional argument to \label (Jeff Lockhart).
+    - Skip plain TeX font declarations (Jeff Lockhart).
+    - Accept a control sequence as the stream of \write (Jeff Lockhart).
+    - Allow empty values and entries in key-value options (Jeff Lockhart).
+    - Skip \newcolumntype and tcolorbox definitions in the body (Jeff Lockhart).
+    - Accept extra braces around a \newcommand name (Jeff Lockhart).
+    - Ignore definitions of active characters (Jeff Lockhart).
+    - Accept signs and spaces before a dimension (Jeff Lockhart).
+    - Allow \and in \address (Jeff Lockhart).
+    - Support apacite’s \cite<prefix>[suffix]{key} (Jeff Lockhart).
+    - Allow a newline before command arguments.
+    - Allow \markboth and \markright in inline contexts (Jeff Lockhart).
+    - Allow & and % in URLs in table cells (Jeff Lockhart).
+    - Support \path fromthe url package (Jeff Lockhart).
+    - Support xltabular (Jeff Lockhart).
+    - Allow @{}, !{}, >{} and <{} in \multicolumn specs (Jeff Lockhart).
+    - Read longtable head and foot sections (Jeff Lockhart).
+    - Don’t fail on \global before a non-definition (Jeff Lockhart).
+    - Handle nested raw environments of the same name (Jeff Lockhart).
+    - Keep braces that enclose only part of a key’s value (Jeff Lockhart).
+    - Drop \end{name} of an environment defined as a macro (Jeff Lockhart).
+    - Allow a line break before the name in \def (Jeff Lockhart).
+    - Accept a length register as the amount of a skip (Jeff Lockhart).
+    - Skip \titleformat* and \titleformat’s last argument (Jeff Lockhart).
+    - Parse \strut as an inline command (Jeff Lockhart).
+    - Read \algnewcommand and \algrenewcommand as definitions (Jeff Lockhart).
+    - Support \csname … \endcsname (Jeff Lockhart).
+    - Read tokens after a macro name in braces as LaTeX does (Jeff Lockhart).
+    - Allow block content in \address, \hbox and \mbox (Jeff Lockhart).
+    - Support spaces and control sequences in \def delimiters (Jeff Lockhart).
+    - Allow block content in \caption (Jeff Lockhart).
+    - Don’t read a group after \noindent as an argument (Jeff Lockhart).
+    - Close groups left open at \end{document} (Jeff Lockhart).
+    - Accept true before the unit of a dimension (Jeff Lockhart).
+    - Allow block content in \centerline (Jeff Lockhart).
+    - Accept any character but a comma, space or brace in a cite key (Jeff Lockhart).
+    - Allow rules and block content in \vbox (Jeff Lockhart).
+    - Don’t expand the result of after \expandafter (Jeff Lockhart).
+    - Match delimited macro arguments as TeX does (Jeff Lockhart).
+    - Allow block content in \date (Jeff Lockhart).
+    - Allow block content in text font commands (Jeff Lockhart).
+    - Allow \and between author blocks (Jeff Lockhart).
+    - Expand a macro right after $ in math mode (Jeff Lockhart).
+    - End an environment that is not a macro when \endname is defined (Jeff Lockhart). \endname now replaces \end{name} only when \name is a macro too, that is, when the environment is defined by macros, and \end{name} is otherwise kept.
+    - Parse \rule and \centerline in inline contexts (Jeff Lockhart).
+    - Keep \begingroup and \endgroup paired (Jeff Lockhart).
+    - Read \institute as metadata (Jeff Lockhart).
+    - Keep the contents of graphicx and adjustbox boxes (Jeff Lockhart).
+    - Keep \bgroup and \egroup paired (#12146). \bgroup and \egroup are now treated like \begingroup and \endgroup: they are not skipped as unknown commands, and a \bgroup is only parsed as a block-level group if a matching \egroup or \endgroup follows.
+    - Specialize to PandocIO and avoid ReaderT (José Lorenzo Rodríguez).
+    - Fix \newtheorem* numbering (#12212, Xingyu Zhong).
+  - RST reader:
+    - Resolve nested includes relative to the included file (#12087).
+  - Org reader:
+    - Resolve nested includes relative to the included file (#12087).
+  - Docx reader:
+    - Fix regression on tables with fewer columns in first row (#12166). A regression in 3.13 caused table columns not represented in the first row to be dropped entirely.
+    - Parse document.xml only once (José Lorenzo Rodríguez). archiveToTextWidth parsed the entire main document part just to read the page size and margins from the final w:sectPr, and archiveToDocument then parsed the same part again to build the body. We now parse the main document part once in archiveToDocxWithWarnings and derive both the body and the text width from that element. A side effect: the text width is now read from the main document part as given in _rels/.rels rather than always from word/document.xml. Previously, a document whose main part had a different name would silently fall back to the default width.
+    - Don’t drop contents of w:dir, w:bdo, w:ruby (#12157). w:dir and w:bdo are now parsed as a Span with a dir attribute. w:ruby is rendered as base text followed by the annotation in parentheses, as the HTML reader does.
+    - Report SkippedContent for dropped elements with text (#12157).
+    - Make style fields strict (José Lorenzo Rodríguez).
+    - Keep track of used anchor identifiers (José Lorenzo Rodríguez). Checking whether an identifier was already used searched all the values of the anchor map, and each header rebuilt a set from them, which is quadratic in the number of bookmarks and headers.
+  - ODT reader:
+    - Preserve spaces in inline code and code blocks (#12225).
+  - MediaWiki reader:
+    - Don’t fail on = in table cell content (#12191).
+    - Don’t crash on HTML comment after table start (#12189).
+    - Allow blank line after table caption (#12194).
+    - Handle template at start of table row (#12193).
+ReleaseNotesUrl: https://github.com/jgm/pandoc/releases/tag/3.15
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/jgm/pandoc/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

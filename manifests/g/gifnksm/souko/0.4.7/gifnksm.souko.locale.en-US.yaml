@@ -1,0 +1,38 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gifnksm.souko
+PackageVersion: 0.4.7
+PackageLocale: en-US
+Publisher: Nakashima, Makoto
+PublisherUrl: https://github.com/gifnksm
+PublisherSupportUrl: https://github.com/gifnksm/souko/issues
+Author: Nakashima, Makoto
+PackageName: souko
+PackageUrl: https://github.com/gifnksm/souko
+License: MIT OR Apache-2.0
+ShortDescription: a simple command line utility that provides an easy way to organize clones of remote git repositories
+ReleaseNotes: |-
+  What's Changed
+  Security
+  - Update serde_json from 1.0.154 to 1.0.157 to resolve three audit findings.
+    The affected code paths were unreachable in souko v0.4.6.
+    - RUSTSEC-2026-0649 allowed invalid JSON when deserializing a map into
+      RawValue. The optional raw_value feature was disabled.
+    - RUSTSEC-2026-0650 allowed JSON deserialized into serde_json::Value to
+      bypass the nesting limit and overflow the stack. The affected path requires
+      the optional raw_value feature, which was disabled in v0.4.6. souko
+      deserializes repository cache files directly into the typed JsonCache
+      struct and creates Value only by serializing Rust data for templates.
+    - RUSTSEC-2026-0659 could cause undefined behavior through an invalid UTF-8
+      error message when reading a non-ASCII JSON key into a map with boolean
+      keys. The repository cache maps use strings and paths as keys.
+  - Update serde, serde_core, and serde_derive from 1.0.229 to 1.0.230 in
+    Cargo.lock to remove the yanked versions. Cargo's fallback resolver could
+    select 1.0.229 on Rust versions older than 1.71, where the dependency chain
+    failed to build. souko v0.4.6 already required Rust 1.94.0, so supported
+    builds were unaffected. See serde-rs/serde#3088.
+  Full Changelog: v0.4.6...v0.4.7
+ReleaseNotesUrl: https://github.com/gifnksm/souko/releases/tag/v0.4.7
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

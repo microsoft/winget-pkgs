@@ -1,0 +1,47 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.18
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  全栈架构收敛、性能优化与稳定性加固版本：彻底消除主线程 OCR 校验阻塞与单进程 280ms 空转轮询，完成配置三分与存储 Schema v4 收口，重构双进程宿主边界、设置中心、历史面板、外壳状态机与三端平台接口，并修复多处交互、安全与 macOS/日志/托盘体验缺陷。
+  ⚡ 性能与后台功耗优化
+  - 消除主面板每帧 OCR 阻塞：引入进程内后台校验与无锁缓存的 OcrRuntimeRegistry，彻底移除主面板渲染帧中的磁盘扫描与二进制 SHA-256 计算；修复非 Windows 一键安装插件门控问题，并改为带备份回滚的原子重装。
+  - 事件驱动维护替代 280ms 忙轮询：单进程后台维护线程改为按最近截止时间与写入/配置事件精准唤醒睡眠，告别空闲期周期性空转；修复仅剩带标签验证码条目时后台无法跳过扫表的问题。
+  - 设置页耗时操作全部移出 UI 线程：.cbx 导入导出、Ditto 迁移、保留策略清理与 VACUUM、离线 OCR 压缩包解压以及保险箱 Argon2id 主口令修改均迁至后台执行器并配合模态守卫，避免界面卡顿与双进程待机误退出。
+  🏗️ 架构收敛与存储升级
+  - 配置三分与 Schema v4 唯一真相：将 AppConfig 拆分为跨机偏好 PortablePreferences、本机配置 LocalMachineConfig 与独立 window-state.toml（移除旧双缩放 UiFontScale）；SQLite 无损迁移至 Schema v4，以 item_formats 收口多格式存储真相并升级 .cbx v2 归档（完整导出大富文本格式、标签与派生文本），移除遗留的 v0.7 迁移代码与热读脱敏补丁；统一原子写文件（含 Windows 权限冲突重试）。
+  - 存储、同步与保险箱链路简化：将 HistoryStore 拆分为 4 个聚合根借用视图、移除 ClipboardService 透传层并引入声明式 MutationEffects；统一 Base64、WebDAV 同步调度与编排管道并拆分 lan_drop（外置静态前端页）；统一保险箱结构化错误分类、跨进程会话同步钩子，并将 19 字段回调袋收敛为单一 VaultAction 枚举。
+  - 零 GUI 宿主与单/双进程统一：抽出独立零 GUI host/ 模块，移除 daemon_main 中的伪模块声明；引入统一 HostClient（Direct / PipeRpc）收敛跨进程分叉，统一更新检查周期，拆分 updater_worker，并修复双进程修改热键冲突时不回滚旧热键的问题。
+  - 外壳状态机真接入与平台边界净化：移除未接线的旧 ShellFsm / ListSelectionState 死模型，接入精简的 ShellMachine 驱动 ShellController、统一 WindowGeometryPipeline 几何守卫，并强制托盘菜单、外部右键菜单与屏幕取色镜互斥共享瞬态弹窗槽位；在 cbx-platform-shared 引入 WinVTakeover、DaemonPump、NativeCapsuleFactory、AtomicCurtainOps 可选扩展接口与诚实默认实现，精简 Wayland 空壳样板，并将 X11 INCR 状态机与属性测试归位至 cbx-platform-linux。
+  🔒 安全与信任边界加固
+  - 保护已验签更新说明：禁止未验签的 GitHub Release 正文覆盖清单中经 Ed25519 验签的更新说明，并清理遗留旧二进制钩子。
+  - 设置页凭据按需懒加载与离页清零：打开设置中心不再提前解密 WebDAV 与 E2EE 同步口令；仅在进入「存储与备份」页时按需加载，切换离开或关闭设置页时立即清空内存中的密码输入框。
+  - 统一密钥检测规则：收敛入库拦截与预览脱敏的密钥识别为单一实现，消除规则分裂。
+  🐛 交互与跨端稳定性修复
+  - 历史面板与设置页交互修复：修复切行漏清 group_editing_id、切标签漏清 content_editing_id、设置页切页漏清 custom_color_error 与 IME 组合态漏列 ignore_title_input；用稳定内容指纹替代预览文本指针签名、将 LanDrop 接收同步移出渲染帧并绑定 Drop 自动停端口；为设置页、保险箱与历史面板 44 处手写按钮补齐盲拖点击守卫重置；清理零引用界面原语与未使用图标并去重 is_zh_locale()。
+  - 托盘、日志与 macOS 体验修复：放大透明托盘图标并按缩放比例调整托盘菜单防止溢出；为 macOS 应用图标补齐 Apple HIG 安全区留白；稳定 macOS 单实例锁路径并回收卡住的退役 UI Worker；收紧第三方日志过滤、新增突发日志限流并强化超大旧日志清理。
+ManifestType: locale
+ManifestVersion: 1.28.0

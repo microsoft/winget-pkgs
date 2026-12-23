@@ -1,0 +1,37 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MDZip.Cli
+PackageVersion: 2.2.0
+PackageLocale: en-US
+Publisher: MDZip Project
+PublisherUrl: https://github.com/mdzip-project
+PublisherSupportUrl: https://github.com/mdzip-project/mdzip-cli/issues
+Author: MDZip Project
+PackageName: MDZip CLI
+PackageUrl: https://mdzip.org/
+License: Apache-2.0
+LicenseUrl: https://github.com/mdzip-project/mdzip-cli/blob/main/LICENSE
+Copyright: Copyright (c) MDZip Project
+ShortDescription: Command-line tool for creating, extracting, validating, inspecting, and editing .mdz files.
+Description: 'mdz is a cross-platform command-line tool for working with .mdz (MDZip) files: create, add/remove files, extract, validate, inspect, and edit packaged Markdown archives.'
+Moniker: mdz
+Tags:
+- archive
+- cli
+- markdown
+- mdz
+- mdzip
+- zip
+ReleaseNotes: |-
+  Added
+  - mdz merge, a Git merge driver (#14): when two branches change the same .mdz, Git merges the archives entry by entry instead of reporting a whole-file conflict. Text entries (Markdown, SVG, CSV and similar) are merged with git merge-file, so edits to different parts of a document merge cleanly and overlapping edits get conflict markers, with the original text, inside that document while the archive stays valid. Binary entries take the side that changed; when both changed one, yours is kept and theirs is added as name.theirs.ext. Added and deleted entries are applied, and an entry deleted on one side and changed on the other is kept. Renamed entries are followed: an entry one side renamed (identical, or a text with at least 60% of its lines the same) takes the other side's changes at the new name; renamed differently on both sides, ours wins and it's reported. manifest.json is merged field by field (modified takes the later time, created the earlier, and a field set differently on both sides keeps yours; files merges by path) and stays valid JSON. Unresolved items are listed on stderr and the exit code tells Git the file is conflicted. If a version isn't a readable archive, yours is left untouched. Setup is in the README.
+  Changed
+  - Updated MDZip.Core to 2.2.0, which follows MDZip spec 1.2.2. Archives mdz creates or edits now record spec.version 1.2.2; the format is unchanged, so they open everywhere they did before. Also brings MDZip.Core 2.1.0's ZIP-bomb limits (an archive with more than 100,000 entries, an entry over 1 GiB, more than 4 GiB in total, or an entry compressed more than 1000:1 is rejected with ERR_LIMIT_EXCEEDED) and its checked reads (data past an entry's declared size, or that fails its CRC-32, is an error instead of being read as intact).
+  - Spec fixtures synced to v1.2.2.
+  Tests
+  - merge: renamed images and documents take the other side's changes; both sides renaming differently; a different file added beside a deletion isn't taken for a rename. Edits to different paragraphs merge cleanly; overlapping edits get markers with the base and the archive stays valid; added and removed entries, with manifest.json written first; an image changed on one side and on both; delete vs. change; manifest fields, timestamps and files; both sides adding the archive (empty base); an unreadable side. Also checked with real git merge runs.
+ReleaseNotesUrl: https://github.com/mdzip-project/mdzip-cli/releases/tag/v2.2.0
+InstallationNotes: The 'mdz' command is now available on your PATH. Run 'mdz --help' to get started. You may need to open a new terminal first.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

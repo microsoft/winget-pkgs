@@ -1,0 +1,110 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: marle3003.mokapi
+PackageVersion: 0.63.0
+PackageLocale: en-US
+Publisher: Marcel Lehmann
+PublisherUrl: https://github.com/marle3003
+PublisherSupportUrl: https://github.com/marle3003/mokapi/issues
+Author: Marcel Lehmann
+PackageName: Mokapi
+PackageUrl: https://github.com/marle3003/mokapi
+License: MIT
+LicenseUrl: https://github.com/marle3003/mokapi/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Marcel Lehmann
+ShortDescription: Open-source, local-first mock API tool that simulates HTTP, Kafka, MQTT, WebSocket, LDAP and mail APIs from OpenAPI and AsyncAPI specifications.
+Description: |-
+  Mokapi is an open-source, local-first mock API tool to develop and test faster. Simulate complete environments driven by OpenAPI and AsyncAPI specifications without external dependencies.
+
+  It supports HTTP/REST, Apache Kafka, MQTT, Websocket, LDAP, and SMTP from a single tool, making it useful across the whole stack, not just for REST APIs.
+
+  Use it to:
+  - Build frontend UIs before the backend exists
+  - Test error states, timeouts, and edge cases safely
+  - Run reliable CI/CD pipelines without external dependencies
+  - Validate API contracts before writing implementation code
+
+  Features:
+  - Multi-protocol: HTTP/HTTPS, Apache Kafka, MQTT, Websocket, LDAP, SMTP
+  - Spec-driven: Uses OpenAPI and AsyncAPI as the source of truth
+  - JavaScript scripting: Customize responses, simulate errors, add delays
+  - Everything as code: Version-controlled, CI/CD-ready, no UI required
+  - Config patching: Override parts of a spec without modifying the original
+  - Built-in dashboard: Real-time request and response viewer at localhost:8080
+  - Flexible providers: Load specs from files, URLs, Git repositories, or NPM packages
+Tags:
+- api
+- api-mocking
+- api-simulation
+- asyncapi
+- kafka
+- ldap
+- mock
+- mock-server
+- mqtt
+- openapi
+- rest-api
+- smtp
+- testing
+- websocket
+ReleaseNotes: |-
+  This release makes OpenAPI webhooks usable end to end: webhook() sends query and cookie parameters, and the dashboard lists the webhooks of an API together with every call a script made. Mokapi now applies the mqtt bindings of an AsyncAPI spec, rejects client packets that break them and completes the MQTT QoS 2 handshake. Generated test data fits together: addresses, phone numbers and currencies come from one country, email domains follow the company, and birth dates match the age.
+  Breaking Changes
+  - MQTT: Client packets that break the mqtt bindings are rejected. Before, Mokapi accepted every QoS and retain flag. A client that publishes with a higher QoS than qos of the operation, with the retain flag against retain: false or without the required last will now gets a rejection. Remove the key from the binding if the client should stay unchecked.
+  - MQTT: Server bindings are found by the port of host. With one MQTT server in the spec, that server applies regardless of the port, so Docker port mappings keep working.
+  - MQTT: MQTT 5 subscribers no longer get a resend every 10 seconds. Mokapi resends an unacknowledged delivery to an MQTT 5 client only when its session resumes, as MQTT 5 requires. MQTT 3.1.1 subscribers still get the resend with the DUP flag.
+  - AsyncAPI: AsyncAPI 3 documents are only loaded with version 3.0.x or 3.1.x. Before, any 3.x version such as 3.2.0 was loaded. Other versions are now skipped with not supported version: <version>.
+  - Faker: Generated values with a fixed seed change for location properties, email, age, birth dates, status, price, amount, total, timezone and locale, and for objects that contain them. Tests that compare seeded output have to be updated.
+  Features
+  - JavaScript: webhook() takes query and cookies, validated against the spec and serialized with style and explode, including parameters of the webhook's path item. Without a Content-Type header, the body uses the only request body content of the webhook. See webhook().
+  - HTTP: Mokapi logs a warning when an OpenAPI 3.0 spec has a webhooks section, which needs OpenAPI 3.1 or later.
+  - HTTP: Every webhook request a script sends is logged as an HTTP event with the request, the response, the duration, the script and the error. Webhook calls don't count as HTTP requests in the metrics.
+  - MQTT: Operation and message mqtt bindings are defaults for messages Mokapi publishes, MQTT 5 publish properties are forwarded to MQTT 5 subscribers, and retained or queued messages expire after messageExpiryInterval. Bindings show up in the dashboard, in patches and in the export. See MQTT bindings.
+  - MQTT: Client PUBLISH and CONNECT packets are checked against qos, retain, payloadFormatIndicator, lastWill and maximumPacketSize. MQTT 5 clients get PUBACK, PUBREC or CONNACK with a reason code and reason string, and maximumPacketSize is announced in the CONNACK. See Checks on client messages.
+  - MQTT: The QoS 2 handshake works in both directions. A repeated PUBLISH with a packet identifier that is still in flight isn't handled twice.
+  - OpenAPI / AsyncAPI: Any patch version of a supported minor version is accepted, for example OpenAPI 3.2.7 or AsyncAPI 2.6.1. Unknown minor versions are still rejected with not supported version: <version>.
+  - Faker: Location properties of one object come from one consistent country, the email domain follows website, domain or company, and age and birth date match. status, order states, timezone, locale and money amounts get realistic values. See Generate Realistic Test Data.
+  - WebSocket: WebSocket services can be exported as a Bruno collection with one request per channel and example messages, from the Export menu or with GET /api/services/websocket/{name}/bruno.yaml. See Export Bruno.
+  - API: New POST /api/services/websocket/validate checks a WebSocket message against the AsyncAPI specs without side effects. direction is the AsyncAPI action from the server's view, and the channel is found from the address only. See Dashboard API.
+  - Dashboard: An HTTP API with webhooks gets a Webhooks tab with the webhooks and the recent webhook calls. A webhook opens in its own view, and webhook tabs and pins show the method badge. A pin of a webhook that no longer exists is greyed out. Path views moved below /paths; old URLs redirect. See Webhooks.
+  - Dashboard: The HTTP Paths table keeps its rows compact. Deprecated paths are struck through with a "deprecated" tooltip instead of a Warning column.
+  - Dashboard: The "Last" column in all tables uses a short format (time for today, MM-DD HH:mm for this year, the date for earlier years) with the full timestamp as tooltip.
+  - Dashboard: The theme button switches between light and dark right away, without reloading the page. Scroll position, open panels and form input stay as they are.
+  - Dashboard: The header has a GitHub "Star" link next to the version. The live dashboard shows a one-time hint asking for a star from the third day it was opened on, which you can dismiss for good. The dashboard makes no requests to GitHub.
+  - Website: New comparison pages for WireMock, Prism, Microcks, MockServer and Mockoon below /compare.
+  - Website: Docs, blog and tutorial pages can end with a Related block that links further pages, and blog articles and tutorials show their publication date.
+  Bug Fixes
+  - HTTP: webhook() sends the Content-Type of the body and header parameters defined on the webhook's path item, timeout is read as milliseconds or a duration string instead of nanoseconds, insecure skips certificate verification, and a content type with parameters such as application/json; charset=utf-8 matches the spec.
+  - OpenAPI: OpenAPI 3.1.2 and 3.2.1 documents load. Before, they were rejected with not supported version.
+  - AsyncAPI: An operation with messages: [] covers no messages, as AsyncAPI 3.1.0 says, while an operation without messages still covers all messages of its channel.
+  - AsyncAPI: messages of an operation in a patch file is applied. A patch replaces the list, and messages: [] leaves the operation without messages.
+  - JSON specs: An empty array in a JSON document is read as an empty list, like in YAML. security: [] in a JSON OpenAPI or Swagger document now disables the global security, and required: [] and enum: [] in JSON schemas behave as in YAML.
+  - MQTT: A subscriber's PUBACK ends a QoS 1 delivery. Before, the message was resent every 10 seconds. Packet identifiers are never 0 and never reuse one still in flight, and short MQTT 5 acknowledgements without a reason code are accepted.
+  - MQTT: A client whose session ends with the connection (MQTT 3.1.1 CleanSession=1, MQTT 5 Session Expiry Interval 0) is removed when it sends DISCONNECT, so it no longer stays listed in the dashboard and gets no further messages.
+  - MQTT: After CONNACK 0x02 for a rejected client ID, Mokapi closes the connection, as MQTT 3.1.1 requires.
+  - MQTT: The MQTT 3.1.1 PUBACK no longer has a reason byte, and MQTT 5 will properties of a CONNECT are parsed instead of being read as part of the will topic. Unknown MQTT 5 property IDs are no longer misparsed, and packets of concurrent writers can't interleave.
+  - MQTT / Kafka: publish() and produce() with data pick the message of a channel in document order, send operations before receive operations. Before, the choice could change from run to run when several messages matched.
+  - WebSocket: The connect event is logged before the client becomes visible, so a message sent right after the handshake never appears before its connect event. A failed handshake logs a connect and a close event.
+  - API: Exporting the AsyncAPI spec of a WebSocket or MQTT service returns that service's spec. Before, it returned 404 or the Kafka spec of a service with the same name. Exporting a $ref message with a payload no longer panics.
+  - Dashboard: With full or write-blocked browser storage, tabs, layout, pins, filters, the theme and "show runs" of a job keep working for the session instead of failing halfway.
+  - Dashboard: The GitHub star hint has a visible border in the light theme.
+  - Website: Docs, blog and comparison pages no longer overflow horizontally on phones, the mobile menu no longer jumps and works with keyboard and screen readers, and the landing pages use less spacing on mobile. Protocol badges keep their gutter when they wrap.
+  - Website: The landing pages for HTTP, Kafka, LDAP and mail show screenshots of the current dashboard, and the MQTT and WebSocket pages show theirs again.
+  - Website: Quotes and < in image alt texts and titles of docs pages no longer break the page markup.
+  Documentation
+  - New Sending webhooks guide and webhook() reference page, and the HTTP dashboard page describes the Webhooks tab.
+  - New MQTT bindings page with the supported fields, precedence, message expiry, the checks on client packets and their reason codes.
+  - New Export Bruno page for WebSocket services.
+  - The OpenAPI patching rules (boolean flags, security) moved to the new page Patching OpenAPI Specifications. Patching stays the protocol-independent overview.
+  - Generate Realistic Test Data has new sections on consistent locations, people, common fields and money.
+  - The Dashboard API docs describe the endpoint that validates a WebSocket message, and the Storybook Addon docs describe WebSocket message validation and quote the texts the addon shows for passed, skipped and empty tests.
+  Dependencies
+  - Updated Go dependencies (github.com/coder/websocket, go-git, goja), npm dependencies of the dashboard (Vite, Vitest, ESLint, eslint-plugin-vue, Prettier, jsdom, @vitejs/plugin-vue, Playwright), and the Go and Alpine Docker images.
+  Full Changelog: https://github.com/marle3003/mokapi/compare/v0.62.0...v0.63.0
+ReleaseNotesUrl: https://github.com/marle3003/mokapi/releases/tag/v0.63.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mokapi.io/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

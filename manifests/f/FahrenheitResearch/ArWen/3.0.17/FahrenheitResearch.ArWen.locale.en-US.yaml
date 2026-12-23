@@ -1,0 +1,61 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.17
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  Install
+
+  - The GPU extras keep CuPy below 14.3. CuPy 14.3.0, published on 17 Dec 2026, removed the cache-key function gpuwm uses to name its compiled kernels, so an install that took it skipped the first-run kernel images and compiled its kernels on the first run.
+  - On compute capability 12.0 cards (RTX 50 series, RTX PRO 6000 Blackwell), the first run after an install compiles the Thompson microphysics module once, about 12 to 25 s, because its faster form on these cards is not yet in the first-run kernel images. Later runs reuse it. The same first-run check on an RTX 4090 compiled nothing.
+
+  Results that change
+
+  - An ArWen start from a CONUS REFS member (rrfs-ens, its own or inside refs-gfs) carries the same cycle's deterministic RRFS cloud water, ice, rain, snow and graupel; before, the first map was empty under the storms. A run on member m002-m005 with no separate start starts from that member.
+  - RCON (mp_physics = 29) gives every cloud, rain and ice mass a number at the start and on its boundary, as real.exe does. An RCON preparation from 3.0.16 or earlier is refused with the command that prepares it again.
+
+  Fixes
+
+  - dfi_opt = 2 (DDFI) and 3 (TDFI) run again: their backward pass advects with the sign of the time step, as WRF does.
+  - An ensemble member's forecast takes only a published prepared boundary head; a member could stop a minute into its forecast reading a head still being staged. Each member's preparation steps reach only that member's event stream.
+  - REFS members of an ensemble prepare one after another, so five of them no longer exhaust a 123 GB host.
+  - [tiles] in a time-lagged, multi-model or roster ensemble now streams every member; before, it was priced and then not used.
+  - A 20CRv3 start no longer fails when NOAA PSL serves a year slowly or one of its services fails: the fetch asks PSL's OPeNDAP service, then NCAR RDA ds131.3 remade on PSL's grid. A start PSL answers is byte for byte as before.
+  - A [hydro] table in a forecast configuration couples hydrology on gpuwm go, gpuwm check and the one-domain runner, as --hydro on does.
+  - Correct-mode keys such as mynn_boulac_down_sign = false are taken on the HRRR route; they were refused there.
+  - A checkpoint resumes under another install of gpuwm and its GEOG data: its identity names packaged tables and GEOG indexes by place and hash, not by folder.
+  - Hub-height maps drawn for several frames at once are all drawn.
+  - gpuwm remote stop waits for a busy node to finish stopping the job.
+  - A gpuwm les-batch run member runs radiation on the chunk workspace its price counts; two members in the room their price asks could have one written off out of memory.
+  - Thompson (mp_physics = 8) runs its water-conserving limiter faster on compute capability 12.0 cards, with the same output byte for byte.
+  - The regional adjoint differentiates the shortwave layer the forecast runs; forecasts are unaffected.
+
+  Experimental, opt-in
+
+  - relax_theta_inflow_only = true relaxes potential temperature in a specified domain's relaxation zone only where the wind enters the domain.
+  - [devices] hosts: a history frame is shared between machines on its own thread, so the step loop no longer stops at each frame.
+  - GPUWM_THOMPSON_F32=1 runs the same water-conserving Thompson limiter as the run without it.
+  - Other gfs_v17 Noah-MP option sets (GPUWM_GFS_V17_NOAHMP_OPTIONS); the adjoint refuses them by name.
+  - rrfs-ens edges for a roster's regional row.
+  - GPUWM_CF_ARCHIVE_STORE=s3://bucket/prefix/: a shared store for CF archive answers.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.17
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

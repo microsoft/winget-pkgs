@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kbkkb.APISwitch
+PackageVersion: 0.3.9
+PackageLocale: en-US
+Publisher: kbkkb
+PublisherUrl: https://github.com/kbkkb
+PublisherSupportUrl: https://github.com/kbkkb/APISwitch/issues
+PackageName: APISwitch
+PackageUrl: https://github.com/kbkkb/APISwitch
+License: MIT
+LicenseUrl: https://github.com/kbkkb/APISwitch/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 kbkkb
+ShortDescription: Provider switcher and local routing gateway for AI coding assistants.
+Description: |-
+  APISwitch is a lightweight desktop management tool and local protocol routing gateway for third-party API providers and Google Antigravity official subscriptions. It manages provider configurations for Google Antigravity, Claude Code, Claude Desktop, Codex, OpenCode, and Pi, switches Google accounts with credential snapshots, tracks quota usage, and bridges OpenAI/Anthropic protocols through a local gateway with hot reload.
+
+  ✨ Key Features
+  1. Unified Multi-Tool Management & Zero-Intrusion Switching
+  - Antigravity Quick Account Switching: Save credential snapshots and switch Google accounts with one click. Automatically captures and synchronizes the latest credentials before switching (preventing Refresh Token rotation expiration). Optionally auto-closes and smoothly restarts the IDE.
+  - Cross-Client Provider Sharing: One-click copy of provider configurations across Claude CLI, Claude Desktop, Codex, OpenCode, and Pi with intelligent field mapping (Auth Token ↔ Bearer Token / API Key). Enter once, use everywhere.
+  - Model Pool Management: Dedicated model pool mechanism for OpenCode and Pi, clearly distinguishing "In Config" from "Not in Config" states, supporting on-demand activation and batch maintenance.
+  - One-Click cc-switch Migration: Built-in migration wizard directly reads ~/.cc-switch/cc-switch.db, allowing checkbox selection to import existing providers with automatic deduplication and overwriting.
+  2. Built-in Local Protocol Routing Gateway
+  - High-Performance Local Gateway: Built-in lightweight HTTP gateway service (listening on 127.0.0.1:15725 by default, configurable Host and Port in settings, supports LAN sharing).
+  - Seamless Multi-Protocol Bridging:
+    - Codex Protocol Bridge: Translates standard OpenAI Chat Completions / Anthropic endpoints into Codex native Responses protocol.
+    - Claude CLI Protocol Bridge: Automatically manages authentication headers and request format mapping.
+    - Claude Desktop Model Mapping: Intercepts and rewrites claude-sonnet / opus / haiku requests to your designated upstream custom models.
+  - Long-Context Protection & Prompt Stripping: Automatically strips non-essential excessive system prompts and provides safeguards against massive 1M context overflows to prevent upstream 400 errors or unexpected costs.
+  - Zero-Restart Hot Reload: Point your client to the local gateway once. Provider switches reload instantly in the gateway with no client restarts needed.
+  3. Data Backup & Multi-Device Roaming
+  - One-Click Full Export: Bundle all tool provider configurations and Antigravity account data into a standardized JSON backup file.
+  - Flexible Restore Modes: Supports both "Merge & Append" (recommended: keeps existing configs while adding new or updating matching items) and "Full Overwrite" modes for seamless roaming across multiple machines.
+  - Direct Local Management: One click to open the local physical storage directory for full data ownership and transparency.
+
+  🔬 How It Works
+  - Google Antigravity: Login sessions are stored in VS Code's globalStorage SQLite database (ItemTable) under antigravityUnifiedStateSync.oauthToken and userStatus (base64-encoded Protobuf). APISwitch includes a lightweight Protobuf parser to safely extract email, subscription tier, and quota information. Account switching executes safe transactional writes with automatic .backup creation.
+  - Claude Code CLI: Precisely rewrites ANTHROPIC_* environment variables in ~/.claude/settings.json, strictly preserving all other configuration sections such as hooks and permissions.
+  - Claude Desktop: Manages Cowork inference gateway parameters (inferenceProvider, inferenceGatewayBaseUrl, inferenceGatewayApiKey, etc.). Switching back to "Official" cleanly removes these fields to restore native official login.
+  - OpenAI Codex: Configures model_provider and [model_providers.<id>] in ~/.codex/config.toml, synchronizing authentication with auth.json. Supports direct upstream connections or routing through the local gateway for protocol adaptation.
+  - OpenCode & Pi: Strictly adheres to their official specifications to read and write opencode.json and models.json / auth.json, ensuring immediate recognition by CLI and runtime environments.
+  - Safe Atomic Writes: All file modifications follow a "write temporary file → verify integrity → atomic replace" workflow, generating automatic .bak backups to prevent corruption from unexpected interruptions.
+Tags:
+- ai
+- api
+- gateway
+- proxy
+ReleaseNotes: |-
+  [License · Adopted MITNC-1.0 (MIT + NO CLAUDE License)]
+  - Replaced LICENSE with MITNC-1.0 (SPDX-License-Identifier: LicenseRef-MITNC-1.0): Adopted the official MIT + NO CLAUDE License (MITNC-1.0) retaining Copyright (c) 2026 APISwitch contributors, and updated badges and license notices across both README.md and README_zh.md.
+  - Scope Notice: Everyone except Anthropic, PBC, its affiliates, personnel acting on its behalf, and Anthropic-operated crawlers/training/evaluation systems retains full MIT-style permissions to use, modify, distribute, and sell the Work. Independent users remain free to use APISwitch with their own chosen tools and services (Section 2(c)). Note that MITNC-1.0 is a custom source-available license rather than an OSI-approved open-source license.
+  [Fixes · Weekly Quota False 100% Glitch & 30-Minute Rollout Lockout]
+  - Same-Group Active-5H Contradiction Rejection: Added RejectStandbyWeeklyWithActive5h in ApplyAntiGlitchAndRolloutGuard. Previously, an unscheduled 100% @ +7d weekly spike slipped past the < 90% threshold whenever the sibling 5H pool remained >= 90% (e.g., 91% / 97%). Now any unconfirmed jump to >= 98.5% is rejected immediately whenever the sibling 5H (or non-weekly model pool) is still actively consuming (< 99.5%) within the prior < 5h cycle, and simultaneous split-Summary 5H spikes are reverted together.
+  - Flicker-Free Snapshot Staging & 850ms Confirmation Re-Poll: RefreshQuotaAsync now parses, reconciles, and validates into a cloned snapshot before committing to the live Profile, preventing brief 100% UI flashes. Any unscheduled jump to full quota not independently confirmed by fetchAvailableModels (including when 5H is idle at 100%) triggers a single read-only confirmation re-poll after 850ms; if the re-poll falls back or fails, the spurious spike is discarded.
+  - Split-Lock Instant Release & Consecutive Rollback Escape Hatch: Added HasSplitWeeklyContradiction plus in-memory rollback streak trackers ([JsonIgnore] fields on Profile). A stale >= 98% weekly reset paired with an ongoing < 95% 5H cycle bypasses the 30-minute lockout on the very first poll; if both pools temporarily jumped full (e.g., brief tier fluctuation), 3 consecutive polls spanning >= 2 minutes reporting the same prior resetTime automatically clear the lock and restore the real cycle.
+  [Tests · SelfTest Regression Coverage]
+  - Added 4 regression test groups in App.SelfTest.cs covering 5H >= 90% isolated weekly spikes, split weekly/5H spikes above 90%, instant Case B split-lock release, the 3-poll / 2-minute streak escape hatch, and unconfirmed idle-jump detection; all --selftest probes pass.
+ReleaseNotesUrl: https://github.com/kbkkb/APISwitch/releases/tag/v0.1.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

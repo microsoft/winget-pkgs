@@ -1,0 +1,141 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: tinygo-org.tinygo
+PackageVersion: 0.45.0
+PackageLocale: en-US
+Publisher: The TinyGo Authors
+PublisherUrl: https://tinygo.org/
+PublisherSupportUrl: https://github.com/tinygo-org/tinygo/issues
+PackageName: TinyGo
+PackageUrl: https://tinygo.org/getting-started/install/windows
+License: Apache-2.0
+LicenseUrl: https://github.com/tinygo-org/tinygo/blob/HEAD/LICENSE
+Copyright: Copyright (c) The TinyGo Authors
+CopyrightUrl: https://tinygo.org/
+ShortDescription: Go compiler for small places. Microcontrollers, WebAssembly (WASM/WASI), and command-line tools. Based on LLVM.
+Description: |-
+  TinyGo is a Go compiler intended for use in small places such as microcontrollers, WebAssembly (wasm/wasi), and command-line tools.
+
+  It reuses libraries used by the Go language tools alongside LLVM to provide an alternative way to compile programs written in the Go programming language.
+Moniker: tinygo
+Tags:
+- development
+- open-source
+- tinygo
+ReleaseNotes: |-
+  This is our biggest release so far, with more than 560 commits to our main repo since 0.44.0. Important: TinyGo now requires Go 1.26 or newer. The reflect package gets much more complete: you can now build new types at run time with StructOf, FuncOf, MapOf and similar functions, call functions and methods with Value.Call and MakeFunc, and use channels. On Linux, os now starts processes with posix_spawn, which brings Process.Wait, Kill and Signal. The compiler builds faster, and better escape analysis keeps more values on the stack. The runtime adds Pinner, keeps timers in a min-heap, and grows the heap more smartly. On the hardware side, there is initial support for the new ESP32-P4. The cores scheduler now runs on the original ESP32, and PSRAM works on ESP32 WROVER, ESP32-S3 Octal and Pimoroni Pico Plus 2. There is a new machine/watchdog package, capacitive touch on ESP32 and ESP32-S3, WiFi plus PWM, SPI and flash on ESP32-C6, and many I2C fixes for AVR and the ESP32 family. New boards include the Waveshare ESP32-P4-NANO, Elecrow CrowPanel ESP32-P4, Adafruit ESP32-S3 Feather TFT and Arduino Nano R4.
+  - general
+    - all: require Go 1.26 or newer (#6133, #6139)
+    - main: add -print-bounds flag (#6445)
+    - main: use the -o extension for the format of tinygo test -c (#6688)
+    - main: get the ESP flash offset from espflasher, and update espflasher to v0.10.0 (#6394, #6473, #6549)
+    - main: open the monitor at 9600 baud for ATmega targets (#6722)
+    - main: do not count a serial port twice when it matches more than one ID (#6127)
+    - main: create libc headers before loading packages in tinygo fix (#6573)
+    - main: reject invalid packages even when no tests exist (#6046)
+    - compileopts, builder: add -libc=glibc for linking system shared libraries (#5838)
+    - compileopts: add an arch target property for -march (#6436)
+    - compileopts: reject .bin output for RP2040 and RP2350 (#6077)
+    - compileopts: forward -stack-size to wasm-ld when -scheduler=none (#6103)
+    - compileopts: let linux/386 binaries run under qemu-i386 (#6218)
+    - compileopts, loader: keep trimmed binaries reproducible (#6155, #6162)
+    - builder: allow -buildmode=wasi-legacy with any scheduler (#5994)
+    - builder: skip DWARF generation in the compiler with -no-debug (#6405)
+    - builder: build the embedded assembler with LLVM 23, and support LLVM 20 through 23 in the embedded Clang shims (#6086, #6327)
+    - builder, cgo: find the versioned Arch Linux LLVM packages (#6343)
+    - builder: keep concurrent builds within their shared limit, and release permits of jobs drained after a failure (#6156, #6149)
+    - builder: keep internal functions with clashing names (#6333)
+    - loader: reduce typechecking time for independent packages (#6110)
+    - loader: use upstream internal/poll on hosted targets (#6318)
+    - loader: preserve package diagnostics through error handling (#6109)
+    - loader: list only the PackageJSON fields (#6385)
+    - loader: strip the test suffix from mapped import paths (#6640)
+    - goenv: detect the TinyGo root with runtime.go (#6603)
+    - lib: upgrade wasi-libc (#5507)
+    - tools: add wasmprof to convert wasmtime guest profiles to pprof (#6513)
+    - tools: add update-binary-sizes and plot-binary-size (#6266, #6766)
+    - tools/gen-device-svd: generate device files faster, fix bitfield ranges and cluster sizes, and fix a duplicate ESP32-P4 register (#6183, #5821, #5811, #6360)
+    - release: prevent a nested src directory in release archives (#6062)
+    - go.mod: update go-llvm and x/tools (#6165, #6225, #6228)
+  - compiler
+    - compiler: implement syscall.Syscall* on darwin (#6557)
+    - compiler: return ^uintptr(0) in r1 on Linux syscall error, and lower unix.RawSyscallNoError as a no-error syscall (#6682, #6684)
+    - compiler: keep frame pointers on linux amd64 and arm64 (#6088)
+    - compiler: give wasm modules the same triple as clang (#6309)
+    - compiler: avoid mixing LLVM contexts in WebAssembly exports (#6352)
+    - compiler: fix two Asyncify panic/recover bugs (#6332)
+    - compiler: fix the float to int saturation bound (#6558)
+    - compiler: reject nil assertions to empty interfaces (#6147)
+    - compiler: name promoted unexported methods by their package (#5901)
+    - compiler: don't evaluate the operand of unsafe.Sizeof and Alignof (#6382)
+    - compiler: report a redeclared function instead of panicking (#6089)
+    - compiler: emit volatile accesses at the call site (#6599)
+    - compiler: avoid large aggregate values in zero stores and debug info (#6176)
+    - compiler: lower s == "" to a length check, and slice-zeroing loops to memset (#6415, #6511)
+    - compiler: skip zeroing new storage for zero constants, and a redundant bounds check in make (#6179, #6449)
+    - compiler: tell LLVM the range of slice and string lengths, and that len <= cap when reslicing (#6167, #6351)
+    - compiler: mark temporary map storage as non-capturing (#6235)
+    - compiler: compile faster by creating common types, constants and attributes once and by avoiding copies (#6240, #6245, #6247, #6220, #6261, #6456, #6274, #6243)
+    - compiler: internal cleanups and newer go-llvm APIs (#6203, #6208, #6209, #6212, #6213, #6219, #6221, #6251, #6264, #6330, #6353, #6354, #6355, #6356, #6373, #6375, #6376, #6412, #6451, #6459, #6516, #6563)
+    - cgo: accept array parameters with no size (#6275)
+    - transform: follow merged pointers in escape analysis, keep nonescaping recursive arguments on the stack, and stack allocate values that callees only check for nil (#6236, #6079, #6390, #6151, #6377)
+    - transform: avoid copying []byte to string for read-only uses (#6152)
+    - transform: switch on a type ID in interface method calls and type asserts (#6545)
+    - transform: do not add unboxed types to interface method dispatch (#6169)
+    - transform: restore the linkage of functions kept for TinyGo passes (#6380)
+    - transform: remove the typed pointer bitcast case from OptimizeAllocs, and centralize memory attribute lookup (#6248, #6379, #6099, #6625)
+    - interp: support atomic operations in global initializers (#5993)
+    - interp: skip llvm.assume (#6319)
+    - interp: preserve store order for exposed objects (#5908)
+    - interp: stop stale compile time reads after a run time call (#6204)
+    - interp: keep the alignment of loads and stores that run at runtime (#6242)
+    - interp: roll back calls that pause with the scheduler lock held (#6421)
+    - interp: stop panicking on integer constant expressions of addresses (#6043, #6044)
+    - interp: avoid runtime init for non-panicking recover calls (#6138)
+    - interp: name the function of a rollback from its instruction (#6014)
+    - interp: use less time and memory per call (#6136, #6137, #6143, #6386)
+  - core
+    - reflect: implement SliceOf, MapOf, ArrayOf, ChanOf, StructOf and FuncOf (#6081, #6439)
+    - reflect: implement Value.Call, CallSlice, MakeFunc, method lookup and callable methods (#6255, #6257, #6444, #6458)
+    - reflect: implement channel operations (#6348, #6440)
+    - reflect: support composite and interface conversions (#6180)
+    - reflect: implement SliceAt and Value.InterfaceData (#6181, #6234)
+    - reflect: recognize iterator function signatures in CanSeq, and iterate over function values with Seq and Seq2 (#6254, #6444)
+    - reflect: support deeply nested pointer types, and use the shared type cache for pointer types (#6250, #6366, #6367)
+    - reflect: avoid allocations in DeepEqual (#6079)
+    - reflect: expose function signature information, and enable more reflect tests (#6217, #6249, #6639)
+    - reflectlite: report pointer-to-pointer types as comparable (#6388, #6359, #6512)
+    - os: start processes with posix_spawn on linux, and implement Process.Wait, Kill, Signal, ProcAttr.Dir and ProcAttr.Files there (#6301, #6306, #6341, #6323, #6320, #6342, #6346)
+    - os: implement Hostname and Chtimes on linux, file seeking on 32-bit linux, and pass O_CLOEXEC when opening files (#6091, #6289, #6067, #6288)
+    - os: make Glob, ReadDir and File.Chdir work on Windows (#6073, #6659)
+    - os: support RemoveAll on WASI, and provide a null device on non-hosted targets (#6662, #6080)
+    - syscall: recognize missing files on Windows (#6065)
+    - syscall: reject empty paths in libc Open (#6641)
+    - syscall: fix WASIp1 and WASIp2 working directories (#5874)
+    - crypto/rand: use getrandom on Linux, and exclude stm32g0, which has no RNG driver (#6308, #6443)
+    - sync: drop pooled items after two collections (#6093)
+    - testing: print go test compatible benchmark output, and add B.Elapsed (#6381, #6532, #6600, #6717)
+    - testing: support the -test.timeout flag and temporary artifact directories (#6653, #6642)
+    - testing: report synctest results through the parent test (#6654)
+    - internal/bytealg: count bytes a word at a time (#6661)
+    - internal/poll: wait on wasip1 without a scheduler (#6670)
+    - machine, os, runtime: use internal/byteorder for byte order conversions (#6311, #6313)
+  - runtime
+    - implement Pinner (#6636)
+    - fully implement GOROOT and GODEBUG (#5885)
+    - grow slices as Go does on hosted targets (#6123)
+    - grow the heap when less than half is free, and start native heaps at 1 MB (#6606)
+    - stop the GC freeing objects held only in registers (#5822)
+    - work on GC block states a state byte at a time, and put a split free range back without walking the list (#6687, #6738)
+    - correct Boehm heap statistics (#6423)
+    - keep timers in a binary min-heap and reuse timer nodes (#6035, #6269, #6092, #6282, #6389)
+    - fix periodic timer overflow, timer channel synchronization and unread channel timers (#6256)
+    - don't report an already-stopped firing timer as active (#6374)
+    - allow recovery from closed channel sends (#6216)
+    - hash NaN map keys randomly, use the Go panic message for unhashable map keys, and mix the hash seed with XOR (#6339, #6338, #6340, #6104, #6271)
+    - do not link reflect type methods to compare interfaces (#6262)
+    - use Speck CTR for hardwareRand on linux and darwin, and seed the random state without allocating (#6588, #6310)
+ReleaseNotesUrl: https://github.com/tinygo-org/tinygo/releases/tag/v0.45.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
