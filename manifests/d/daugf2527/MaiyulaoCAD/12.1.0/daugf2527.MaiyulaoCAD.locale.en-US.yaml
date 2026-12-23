@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: daugf2527.MaiyulaoCAD
+PackageVersion: 12.1.0
+PackageLocale: en-US
+Publisher: daugf2527
+PublisherUrl: https://github.com/daugf2527
+PublisherSupportUrl: https://github.com/daugf2527/maiyulao-cad/issues
+PackageName: Maiyulao CAD
+PackageUrl: https://github.com/daugf2527/maiyulao-cad
+License: MIT
+LicenseUrl: https://github.com/daugf2527/maiyulao-cad/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Maiyulao CAD (卖鱼佬看图王) Contributors
+ShortDescription: Standalone tool and MCP server to draw, edit, measure, render, audit, and diff DWG and DXF files.
+Description: Maiyulao CAD reads and edits DWG and DXF drawings locally without AutoCAD or ODA. Its command-line tools can measure areas, extract quantities, compare revisions, and export drawings to PDF or SVG. It also includes a built-in MCP server.
+Tags:
+- agent
+- ai
+- bom
+- cad
+- diff
+- drafting
+- drawing
+- dwg
+- dxf
+- engineering
+- mcp
+- pdf
+- svg
+ReleaseNotes: |-
+  商业 CAD 渲染与几何对齐根治、原生 DrawingSession / 大字体委托 / exportSpec 流式导出、cad-vm 堆核算与快速 fill 加固、内存与写回零重叠、解码/图签/R12 预检修复与 doctor 字体诊断 · Commercial CAD Rendering & Geometry Parity, Native DrawingSession / BigFont Delegation / Streaming exportSpec, cad-vm Heap Accounting & Fast fill, Memory/Writeback Overlap Removal, Decode/Title-Block/R12 Preflight Fixes & doctor Font Diagnostics
+  New Features & Developer Experience (#324, #326, #353, #357, #358, #313, #322, #332, #338)
+  - Native DrawingSession, BigFont Delegation & Label Obstacle Avoidance (#358): Added native DrawingSession support in the embedded compiler, delegated CJK BigFont handling to acadrust::shx, added expansion-bomb caps, and wired label obstacle avoidance.
+  - Streaming DrawingSpec Export & Node stdin (#324, #326): Added streaming exportSpec / base_spec overlay export in the compiler runtime (#326) and stdin support in async Node wrapper commands (#324).
+  - Font Diagnostics (#353): Added read-only font diagnostics and actionable missing-SHX hints to doctor (#133).
+  - Python API Parity (#357): inspect_cad, query_entities, block_instances, stats_drawing, audit_drawing and diff_drawings results now carry the top-level doc_id that CLI and MCP have returned since 11.5.0, plus degraded_hints whenever degraded_reasons is present; inspect_cad also returns frames and multi_frame (#274). diff_drawings runs the same command as CLI and MCP diff, so it also reads .maiyulao-context.toml and may return context_applied / elicitation.
+  - CLI inspect --json Dedup (#315): inspect --json no longer repeats elicitation / context_applied at the top level; both appear only under .inspect, matching MCP cad_inspect and PyO3 (#273).
+  Security, VM & Memory Hardening (#335, #342, #348, #361, #364, #367, #368)
+  - cad-vm Heap Accounting & Fuel-Bounded Fast fill (#367): Removed the 1 KiB string exemption, accounted Object / Collection / Environment / array_holes and sparse .length growth in heap estimates and GC recompute, and added Heap::try_fast_fill with prototype accessor/non-writable fallback and exact fuel deduction.
+  - Multi-MINSERT Amplification & Expansion Admission (#361, #368): Closed multi-MINSERT amplification and memory-admission bypasses (#361). Moved check_non_pageable_model_budget onto inspect and scene build entry points so cad.open, summary, rawEntities, and edit are not charged for unbuilt scenes while keeping fast ResourceLimit rejection on deep branching block DAGs under MAIYULAO_CAD_MAX_EXPANDED=0 (#368).
+  - Snapshot Reuse & Writeback Budget Split (#368): OpenDocHandle::scene() now reuses its open CachedCadDoc snapshot (avoiding disk double-loads above 192 MiB); rawEntities() reads layer_states directly without building a scene; edit writeback splits edit working copy and edit encode buffer reservations and drops the encode buffer after flush() / sync_all() before readback.
+  - Byte-Budgeted Font/SHX Caches & In-Process Font Fallback (#336, #342, #365): Font cache and SHX registry cache now evict by estimated bytes as well as entry count (#265; defaults 4 fonts / 64 MiB and 8 registries / 128 MiB, configurable via MAIYULAO_FONT_CACHE_* / MAIYULAO_SHX_CACHE_*). Font fallback scans user/system font directories in-process without spawning fc-match (#269; use MAIYULAO_CAD_FONT for custom fontconfig dirs). Cached doc-dir SHX discovery, O(1) ShxFont budget tracking, and bounded font I/O (#365).
+  - Concurrency, Soundness & Stack Safety (#335, #348, #364): Decoupled KeyLocks and RequestSnapshot from the Rayon worker pool (#364), eliminated heapless 0.8.0 unsound advisories and suppressed concurrent malloc_trim (#335), and set an 8 MiB main-thread stack on Windows MSVC (#348).
+  Rendering, Geometry, Decode & Interop Fixes (#299, #301, #323, #325, #334, #343, #345, #350–#352, #354, #360, #362, #363, #369, #370)
+  - Commercial CAD Rendering & Layer Parity (#352, #363): Root-cause fixes for OFF/FROZEN layer containers and XREFs, Nyquist 0-coverage hatch fill, INSERT hatch scaling, wide polylines, text greeking, outlier clusters, 3D Z-buffer ordering, and vertical MText stacking.
+  - MTEXT LF Breaks, Pre-2007 TV NUL Invariant, Title-Block & Layout BBox (#369): Converted raw LF (DXF ^J) to \P and ignored bare CR (^M) in preprocess_mtext_syntax; enforced trailing 0x00 NUL termination on pre-2007 DWG inline TV strings; added 图纸名称 to canonical title-block labels/slots, removed generic 名称 from CANON_CJK_I18N to prevent BOM collisions, and consulted tb_hooks().is_label in is_any_key_label; added fast_visible_layout_extents for Model and PaperSpace summary.bbox.
+  - Interop, R12 Preflight & ExpansionEstimator (#370): Set $MEASUREMENT to 1 (metric mm/cm/m) or 0 (imperial in/ft) on new drawings; added R12 (AC1009) dangling Dimension.block_name preflight (refuse strict/default, clear with degraded_reasons under --allow-lossy); tracked parent_off in ExpansionEstimator's memo key so layer-"0" children inherit OFF visibility, and raised DEFAULT_MAX_EXPANDED_ENTITIES from 2M to 4M.
+  - Geometry, Lexers, Title-Block & TArch (#299, #301, #323, #325, #343, #345, #350, #351, #354, #360, #362): Hardened solver DM/QuickXplain and rstar decompiler round-trip (#323); reused cached scenes and isolated INSERT table scope (#325); ignored origin placeholder LINE (0,0)-(0,0) in bboxes and unified 3DFACE visible edge decoding (#275, #350); discovered SHX fonts beside drawings (#351) and deduplicated missing_shx_fonts (#343); replaced core and format_units fixed regexes with deterministic lexers (#279, #354, #360); tightened claimed area, title prefix, diagonal pipe bookends, non-axis layer token filter, and formula guards (#299, #301, #345, #362).
+  Packaging, npm & CI/CD (#312, #327–#331, #337, #339, #341, #344, #346, #347, #349, #355, #356, #359, #365, #366, #371)
+  - Packaging & Installers (#329, #330, #337, #339, #344, #346, #347, #312): Included rstar-compat in maturin sdist (#347), hardened npm postinstall staging/Windows extraction/signal forwarding/env-key casing (#312, #329, #330, #346), reused verified GitHub Release Linux binaries via Dockerfile.prebuilt (#339), copied compiler.d.ts into Docker context (#337), and hardened Release/Docker handoff (#344). install.sh now abandons stalled downloads (< 1 KiB/s for 30s) and falls back to the next source/mirror (#371).
+  - CI/CD & Repo Cleanup (#341, #349, #355, #356, #365, #366): Merged macOS CLI+Wheel jobs per arch (#349), skipped macOS in default PR/push CI (#355), deduplicated shared dispatch/export/test helpers (-1,780 lines, #356), enforced --locked across nightly.yml/identity-spike.yml (#365) and ci.yml cargo nextest (#359), and uploaded linux-cli-release artifacts on main and workflow_dispatch (#366).
+  Platform Availability Note
+  macOS binaries (darwin-arm64, darwin-x86_64) and macOS Python wheels were temporarily skipped for this publish due to GitHub Actions hosted macOS runner capacity constraints. Existing Tier-B installer checksums (Formula/maiyulao-cad.rb, install.sh, install.ps1, npm/scripts/postinstall.js) were left untouched.
+ReleaseNotesUrl: https://github.com/daugf2527/maiyulao-cad/releases/tag/v12.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
