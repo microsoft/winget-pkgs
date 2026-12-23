@@ -1,0 +1,47 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: jiacai2050.menshen
+PackageVersion: 1.7.0
+PackageLocale: en-US
+ShortDescription: A local-first AI gateway built as a single Go binary that manages upstream credentials and routes models with weighted failover.
+Description: |-
+  menshen is a lightweight, local-first AI gateway written in Go. One binary, one SQLite file: no Docker, no Postgres, no Redis.
+  Built for coding-agent workflows, it offers unified credentials, model routing with weighted failover, zero-token response caching, and automatic reconstruction of agent sessions from stateless HTTP traffic.
+  - One Port, Two Protocols: Native OpenAI and Anthropic API proxy (including SSE streaming) in a single binary.
+  - Keep Keys Local: Inject upstream API keys from config.toml; clients only see a local gateway token.
+  - Routing & Failover: Match models with wildcards, rewrite names, split traffic by weight, and keep cold standbys for errors and 429 rate limits.
+  - Zero-Token Caching: Identical requests cost zero upstream tokens, even across providers; replays both JSON and streaming SSE responses.
+  - Agent Session Reconstruction: Turns hundreds of stateless agent requests into multi-turn timelines that survive restarts and context compaction, exportable as Markdown/JSON.
+  - Offline Dashboard & Route Tester: Usage trends, full audit payloads, and dry-run routing decisions, all embedded with no CDN.
+Tags:
+- ai
+- anthropic
+- gateway
+- llm
+- local-first
+- openai
+ReleaseNotes: |-
+  Added
+  - Agent Hook Capture (POST /__ingest): Capture calls from agents that can't use a custom base URL, grouped into the same dashboard and sessions view:
+    - Antigravity (menshen -agy-hook)
+    - GitHub Copilot CLI (menshen -copilot-hook) with real latency (duration_ms)
+  - Dashboard health, latency & cache savings:
+    - Overview shows Tokens saved, Cache hits with hit rate, and fresh vs cached prompt tokens.
+    - Provider and model tables add Saved, error rate (429/499 breakdown on hover), and p50/p95 latency.
+    - Logs: Copy cURL button in log detail (uses MENSHEN_BASE_URL / MENSHEN_TOKEN placeholders).
+    - Sessions: collapsible turns, Errors and Provider filters, and a Latest ↓ jump button.
+  - Allowlisted endpoint routing and bilingual README / landing page (README.zh-CN.md).
+  Fixed
+  - Complete SSE streams closed by the client after [DONE] are now recorded as 200 instead of 499.
+  - Cache replays no longer duplicate session turns.
+  - Fixed Chart is not defined on Overview, broken Markdown/JSON export in Sessions, empty-window errors on Overview, and 4-column layout regression on Config page.
+  - Fixed /docs/ showing the landing page instead of the mdBook documentation.
+  - Fixed subagent session titles showing /antigravity/transcript in Antigravity capture.
+  - Corrected provider base_url examples and client paths in docs.
+ReleaseNotesUrl: https://github.com/jiacai2050/menshen/releases/tag/v1.7.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://jiacai2050.github.io/menshen/docs/
+ManifestType: locale
+ManifestVersion: 1.28.0
