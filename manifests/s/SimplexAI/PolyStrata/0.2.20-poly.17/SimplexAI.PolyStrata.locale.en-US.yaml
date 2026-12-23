@@ -1,0 +1,63 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SimplexAI.PolyStrata
+PackageVersion: 0.2.20-poly.17
+PackageLocale: en-US
+Publisher: simplexai
+PublisherUrl: https://github.com/simplexai-labs
+PublisherSupportUrl: https://github.com/simplexai-labs/PolyStrata/issues
+PackageName: PolyStrata
+PackageUrl: https://heylinger.com/docs/models/polystrata
+License: MIT
+LicenseUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors; Copyright (c) 2026 VecSzn and the PolyStrata contributors
+ShortDescription: Local AI inference engine for running large Mixture-of-Experts models on consumer PCs with an OpenAI/Anthropic-compatible API.
+Description: |-
+  PolyStrata runs large Mixture-of-Experts (MoE) AI models locally on consumer PCs and serves an OpenAI- and Anthropic-compatible API on localhost, keeping all data on your machine.
+
+  This Windows x64 CUDA 13 engine package provides the strata-poly inference server and the strata-vision image-encoding companion binary for supported NVIDIA GPUs (CUDA 13 runtime / cublas64_13.dll required).
+
+  Key capabilities:
+  - Runs large MoE models locally including Qwen3.6, Qwen3.8, Gemma 4, LFM2.5, Flint, Clover, Ornith 1.5, Tiel Coder, MiniCPM-V, and Kolibri 1
+  - Supports hybrid VRAM and RAM expert offloading for consumer 8 GB+ GPUs
+  - Exposes OpenAI- and Anthropic-compatible local API endpoints for chat apps and coding agents
+  - Includes speculative decoding, prefix caching, constrained decoding, and vision input support
+Tags:
+- ai
+- anthropic
+- cuda
+- gguf
+- inference
+- llm
+- local-llm
+- mixture-of-experts
+- openai
+ReleaseNotes: |-
+  PolyStrata v0.2.20-poly.17 is a focused bug-fix, stability, and community pull-request release on top of v0.2.20. It maintains a zero-byte diff against the upstream Strata core files, meaning no DeepSeek 4.1 or Mistral 95B / NemoChonk architectures are introduced (adds lightweight Qwen3-Next GGUF support built on Qwen35 via #886). Instead, this version incorporates 43 community and team pull requests that address cross-platform memory safety, disk cache, and serving fixes.
+  Highlights
+  Engine Reliability, Memory Safety & Disk Cache
+  This release fixes GPU memory and cache reliability across CUDA, HIP, SYCL, and Metal, resolving cross-stream write-after-read and VMM unmap races that caused intermittent Xid 13 illegal memory access crashes during long prefills. Uninitialized BasinKV score lanes and attention softmax padding are now zeroed. All eleven strata-poly architectures now support full save_extra_only(), making speculative burst verification lossless on Inkling 2, Gemma 4, GLM, DeepSeek, Flint, Kolibri, and Laguna. Multi-resident GPU KV pool handling is hardened, along with .bcs conversation disk-cache persistence and shutdown teardown so restored sessions never read stale KV rows or partially zeroed quantization scales. Linux Docker users get a clean file fallback instead of SIGBUS crashes when /dev/shm fills up.
+  - Cross-stream WAR & VMM unmap safety (#573, #507): Drains st_ / swap_st_ in mirror_give(), fences Qwen4 PLE transfers via ev_ple_used_, fences swap_st_ via s->freed in follow(), drains rs_ / swap_st_ across all carry_map_ vmm_unmap and lend_give() paths, fences BasinKV shared io_scratch_dev writers, and gates q4_qsa_select_prealloc to SM80+.
+  - Uninitialized memory & logit safety (#734, #963): Zeroes uninitialized BasinKV score lanes and attention softmax 16-byte padding (kernels.cu), and guards both the host sampler and GPU greedy decode against non-finite (NaN/Inf) logits.
+  - Full save_extra_only() across CUDA, HIP, SYCL & Metal (#942, #960, #804): Implements save_extra_only() / burst_needs_extra() and stream-safe load_extra() across Inkling 2, GLM, DeepSeek, Flint, Gemma 4, Kolibri, and Laguna after auditing all 11 strata-poly architectures.
+  - Multi-resident GPU KV pool & .bcs disk cache persistence (#751, #901, #902, #928): Persists active and parked conversations on clean shutdown, waits for shutdown spill on slow disks with safe *.tmp cleanup, clears stale GPU KV rows and quantized scale buffers on disk restore, and fixes multi-resident disk flush / teardown ordering.
+  - Docker /dev/shm & Linux Vision SHM protection (#860, #861, #831, #832): Handles /dev/shm exhaustion cleanly with an error line and file fallback instead of SIGBUS, keeps full hex PIDs in POSIX SHM names, and prevents orphan sweeps from unlinking live SHM segments.
+  - Additional engine fixes: Clamps Omni-Tree burst width to live max_burst_window() (#719, #749), preserves the attention cache cut under --kv-block-cache (#730, #731), accounts for BasinKV and DFlash2/DMTP drafter VRAM in the engine ledger (#838), normalizes trailing singleton 4D GGUF tensor dimensions (#841, #864, #865), caches GPU kernel capabilities per device for mixed sm_75 + sm_89 splits (#713, #752), restores Volta/V100 router host copies (#869, #878), and adds opt-in STRATA_POLY_BELL_THREAD=1 off-thread doorbell (#688, #921).
+  Platform, Backend & CLI Improvements
+  Apple Silicon Metal fixed KV restore, CoW suffix offset, and macOS temp mmap handling. Added simdgroup_matrix D=512 flash attention for Gemma 4 global layers. Opt-in Apple9 and Apple10 decode and speculative verification improvements. AMD HIP: Linux Navi 48 setup builds gfx1200 and gfx1201 together. Windows HIP packages put runtime DLL directories on child PATH to prevent missing-DLL launch errors. Qwen4 decode and XDNA2/iGPU paths received targeted fixes. Windows and CLI serving fixed CREATE_NO_WINDOW and spill-flag precedence issues. Added Windows SDK preflight probe in setup. Gated Windows prefill read-ahead on available host RAM. Fixed WDDM cliff-guard false positives. Added opt-in flags --disable-wddm-cliff-cap, --min-answer-tokens, and --cold-expert-prefetch.
+  - Apple Silicon Metal (#853, #902, #964, #993, #1002–#1004): Fixes Metal FP16 idx_pool_f16 restore clearing, KV CoW suffix prefix-shift offsets, and macOS XZone TempMmapBuf handling; adds poly_flash_512_mma for Gemma 4 D=512 global layers (#711, #853), BasinKV packed export/import optimization (#964), KV CoW auto-prefix capture (#993), and opt-in Apple9/Apple10 decode and speculative verification improvements (#1002–#1004).
+  - AMD HIP & Intel SYCL (#775, #847, #848, #914, #953, #969, #976, #1014, #1019–#1021): Builds gfx1200 and gfx1201 together for Linux Navi 48 (#908, #914), puts bundled runtime DLL dirs on child PATH (#972, #976), packages Windows HIP incremental updates and fixes setup rollback (#969), and integrates targeted Qwen4 HIP decode and XDNA2/iGPU fixes (#1014, #1019–#1021). On Intel SYCL, adds -fsycl-device-code-split=per_kernel and per-device Xe2 probing (#775), enforces a discrete-VRAM floor in graph_instantiate (#953), and integrates lossless Qwen4 prefill and opt-in FP16 XMX speedups (#847, #848).
+  - Windows, Setup & Serving CLI (#763, #765, #835, #866, #876, #880, #900, #916, #946, #959): Fixes Windows CREATE_NO_WINDOW and spill-flag precedence, adds vcvars_has_windows_sdk preflight checks (#899, #900), gates Windows per-prefill read-ahead on available host RAM (win_read_ahead.hpp, #866), fixes WDDM cliff-guard false positives (#880) and gates the WDDM prefill event kick to <=10 GiB GPUs (#904, #916), adds Ubuntu/Debian derivative CUDA repo detection (#835), and adds opt-in --disable-wddm-cliff-cap (#946), --min-answer-tokens (#876), --cold-expert-prefetch (#717, #765), --dflash2-drafter dblaze-ft (#959), and SIGTERM exit summaries with live PLE/block-cache metrics (#756, #763).
+  Integrated Community & Team PRs (43)
+  - Engine, backends & serving: #731, #749, #751, #752, #763, #765, #832, #835, #838, #847, #848, #853, #861, #864, #865, #876, #878, #880, #886, #902, #914, #916, #921, #928, #946, #953, #959, #964, #969, #976.
+  - Docs, tooling & tests: #842, #879, #888, #889, #900, #912, #922, #933.
+  - Community benchmarks: #837 (GTX 1080 8 GB), #843 (GTX 1070 8 GB), #863 (RTX 3050 6 GB Laptop), #903 (Single vs. dual RTX 2060), #905 (RTX 4050).
+ReleaseNotesUrl: https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.17
+Documentations:
+- DocumentLabel: Installation Guide
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: FAQ
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/FAQ.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
