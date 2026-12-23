@@ -1,0 +1,82 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: iFence.Steward
+PackageVersion: 0.4.0
+PackageLocale: zh-CN
+ShortDescription: Windows 启动器与插件平台，通过单一快捷键搜索已安装应用与 Windows 设置页面。
+Description: |-
+  Steward 是一款面向 Windows 的启动器与插件平台，常驻系统托盘，使用 Ctrl+Alt+Space 即可唤出。
+  可在同一个启动器中搜索已安装应用和常用 Windows 设置页面，并直接跳转到目标设置。插件命令在独立隔离进程中运行已签名的 TSX 插件，具备内存、CPU 与最小权限能力控制，支持日历、剪贴板历史、Git 仓库、本地文件查看与网络检查等扩展功能。
+Tags:
+- 剪贴板
+- 启动器
+- 命令面板
+- 快捷键
+- 托盘
+- 插件平台
+- 搜索
+- 效率
+- 系统设置
+ReleaseNotes: |-
+  - 加密的插件秘密存储：Host API 1.1.0 新增插件私有的 getSecret、setSecret、deleteSecret 和 listSecrets。秘密值通过 Windows DPAPI 绑定当前用户加密，并按插件、密钥和数据配置隔离，不会写入 SQLite 或诊断日志。Network Check 可选择保存 GitHub token，新插件 Secret Notes 展示了完整的凭据管理流程。
+  - 发布者与插件市场运营：市场运营人员可以登记由 NSH 根证书认证的发布者、轮换或恢复发布密钥， 并查看防篡改的操作审计记录；隔离插件包、插件版本、发布密钥或发布者后，公开市场同步与安装都会 重新检查隔离状态，并可为事件生成根签名撤销响应。
+  - 发布准入证据：steward-plugin review 可与上一版本比较并写出机器可读报告，列出稳定检查项和 新增/移除的能力声明；发布流程会将报告与已签名插件包一起上传。
+  开发生态
+  - 开发者循环：新增与正式安装完全隔离的开发者模式，独立使用数据目录、插件 目录、信任根和单实例锁。Settings 可选择本地 ZIP 或两文件目录安装，使用静态 Bundle 重新加载插件，并显示插件级首帧、宿主调用、能力拒绝、进程退出、崩溃和 日志诊断；诊断不保存请求负载。
+  - 一键重建：steward-plugin --developer-mode dev <project> 可完成重建、 签名、打包、校验、同版本开发包替换和重新打开；steward-plugin doctor 会对 ID、ZIP 或包目录指出启动失败的阶段。
+  - 稳定的插件 API v1：Host API 1.0.0 冻结命令式插件接口，继续兼容 0.3.x 至 0.5.x 插件包，并为每个 API 家族补充配额和故障语义；公开 API 参考文档直接从机器可读契约生成。
+  - Native Shell 0.7.0：Steward 现已升级到 NSH 0.7.0、GPUI Fast 0.1.19 和 GPUI Kit 0.11.0，同步更新 TSX 构建工具和运行时键盘作用域处理。
+  嵌入式插件页面
+  - 页面式插件入口：schema v3 清单可以为每条命令选择 windowed 或 embedded。嵌入式页面出现在启动器位置，但没有原生缩放边框；Back、Esc 和关闭操作会恢复启动器焦点并销毁隔离的插件进程。插件可以更新页面标题并 接收可见性变化，QuickJS VM 仍不会进入启动器进程。
+  - 剪贴板历史改进：Clipboard History 现在直接以嵌入式主面板打开，新增搜索、 置顶优先排序、键盘选择与复制、本地化文案、主题适配，并在页面重新可见时刷新记录。
+  - 日历优化：Calendar 现在以嵌入式页面打开，支持动态标题和返回导航， 可选择周一或周日作为每周起始日并隐藏周数列；页面重新显示时会刷新“今天” 标记，重试暂时不可用的节假日数据，并刷新过期的节假日缓存。
+  受控网络与工具执行
+  - 插件可声明具体的 HTTPS 主机、方法和路径权限，并在不经过 shell 的情况下运行 用户授权的可执行文件。启动器负责进程树清理、超时、取消、环境清洗和输出上限， 插件 VM 仍保持隔离。
+  - Network Check 与 Git Repositories 分别验证受控 HTTPS 和工具执行能力；Git 高级行为仍由插件自身实现，启动器不增加 Git 业务服务。
+  启动器
+  - 设置页样式：设置窗口改用 #1e1e1f 基础背景，Switch 使用浅色圆点和灰色关闭态轨道，并移除了外发光。
+  - 通用设置布局：通用设置中的标题与控件改为左右对齐，每个设置项之间使用细分隔线，并增加了更舒展的垂直间距。
+  - 插件设置标题：插件页不再在操作按钮和已安装插件详情上方显示重复的管理说明。
+  - 插件卡片布局：设置 > 插件现以紧凑卡片展示已安装插件，包含图标、版本、作者、 操作；顶部管理按钮与本地市场改为插件搜索框。
+  - 关于页焕新：设置中的“关于”页采用新的品牌与更新布局，展示版本、更新状态和下载进度， 并提供更新日志入口。
+  - 多语言更新弹窗：手动检查更新时会根据当前界面语言选择发布说明；发现新版本后通过 Markdown 渲染弹窗展示更新内容，已是最新版本时继续在页面内显示状态。
+  - 托盘版本：托盘右键菜单现在会显示当前运行的 Steward 版本，并与其他菜单项使用相同的系统菜单样式。
+  问题修复
+  - 通用设置分隔线：语言下拉框不再与所在行的下划线重叠。
+  - SVG 结果图标：日历插件和“打开网址”结果重新显示左侧 SVG 图标，不再出现 空白图标列。
+  插件文件与系统资源
+  - 用户选择的范围授权：插件可通过原生文件/文件夹选择器取得用户明确选择的路径， 并在该范围内执行有界遍历、文本读取和可选写入。每次调用都会重新校验规范化路径， 撤销根目录后已打开的插件也会立即失去访问权限。
+  - 安全的系统打开：插件可用默认程序打开文件或目录、在资源管理器中定位路径， 或使用已安装应用列表中的精确应用 ID 打开。接口不接受命令行，也不会通过 shell 解释参数。
+  - 真实工作负载验证：新增 Local File Inspector 和 Git Repositories 两个示例插件， 分别覆盖文档查看和仓库发现，并共用同一套文件系统与系统打开 API。
+  插件偏好与反馈
+  - 宿主托管的插件偏好：插件可在 plugin.json 中声明文本、布尔、选择、 文件夹和应用偏好，并在 Settings 中直接编辑。偏好值按插件隔离并在升级后 保留，校验失败不会传入插件进程。
+  - Toast、确认与进度：扩展 API 新增宿主托管的 Toast、破坏性操作确认和 长任务进度接口；确认由启动器处理，插件保持原有进程隔离。
+  插件生态
+  - 插件管理：设置新增“插件”页面，显示已安装包版本、签名与信任状态、 发布者密钥 ID、包哈希、策略复核项、回滚历史与本地市场条目。
+  - 安全的包生命周期：安装、更新、移除和回滚采用暂存写入与受管五版本历史； 更新必须提高语义版本和 NSH build，回滚仍遵守 NSH 防降级规则。
+  - 本地市场：可索引 %APPDATA%\Steward\marketplace\packages 中已验证的 插件 zip，并在应用内安装或更新。
+  - 发布者与吊销操作：新增 steward-plugin CLI，可检查发布者身份、创建或 应用根签名的吊销列表，并生成 NSH 插件脚手架。
+  - 插件 SDK 分发：@steward/extension-api 现在提供编译后的 JavaScript、 类型声明、显式包导出和带版本的发布 tarball。steward-plugin new 可生成 使用已发布 SDK 依赖的外部项目，并包含能力示例、无头交互测试和模拟宿主调用 测试。CI 不使用 workspace SDK 链接，完整验证 SDK 安装、签名、准入与 Steward 插件目录安装。
+  - 自动策略检查：包检查会报告发布能力上限，Release 流程在 nsh verify 之后继续使用 Steward 的安装策略检查所有生产插件归档。
+  - 公开准入复核：steward-plugin review 现在提供稳定的机器可读签名、 信任、发布者、宿主版本和能力检查；公开市场同步会拒绝通配权限以及任何 仍需人工策略复核的声明。
+  - 插件能力契约基础：新第三方插件声明 minHostVersion，使用具名 Steward 权限，并在运行时发现可用特性。启动授权会与有效用户 grant 求交，撤销立即生效；更新新增敏感权限时会提示重新确认；允许和拒绝的 host 操作都会写入审计，但不保存调用载荷。
+  - 能力授权控制：设置 > 插件页会列出每项能力、用途及“允许/撤销”操作。 Calendar、Clipboard History 和 UI Showcase 已迁移到具名 host 权限和 minHostVersion；已安装的旧版本在更新前继续使用迁移兼容策略。
+  安全与可靠性
+  - 受控进程 SDK：修复 runProcess() 向插件宿主发送的请求 ID 类型，同时 保留公开的字符串 ID 用于取消操作和结果关联。
+  - 插件契约可靠性：TypeScript SDK 与 Rust 插件宿主现在共享同一份机器可读 调用契约和测试夹具；宿主拒绝会返回稳定的结构化错误码，全部官方插件均进入 CI 测试。
+  - 插件进程资源限制：每个打开的插件现在运行在独立 Windows Job Object 中，并限制内存、CPU、进程数量和句柄数。插件异常退出不会关闭启动器； 重复启动会短暂退避，避免形成崩溃循环。
+  - Windows 支持诊断：steward-app.exe --write-diagnostics 可生成支持报告， 包含显示器 DPI、开机自启状态、数据库 schema、已安装插件包哈希、信任根 标识和最近错误，不读取剪贴板内容或插件私有存储。
+  - Windows 支持回归覆盖：自动验收现在覆盖托盘与热键生命周期、单实例 唤醒、自启修复与移除、混合 DPI 显示器定位、Unicode 键盘输入和结构化 插件包校验失败。
+  - 插件校验失败保持隔离：无效或未签名插件包现在会记录结构化启动失败并 保持启动器运行，不再在发布错误提示时 panic。
+Documentations:
+- DocumentLabel: 架构说明
+  DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/architecture.md
+- DocumentLabel: 插件生态
+  DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/plugin-ecosystem.md
+- DocumentLabel: NSH 插件 API
+  DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/nsh-plugin-api.md
+- DocumentLabel: 插件清单规范
+  DocumentUrl: https://github.com/iFence/steward/blob/HEAD/docs/plugin-manifest-spec.md
+ManifestType: locale
+ManifestVersion: 1.28.0
