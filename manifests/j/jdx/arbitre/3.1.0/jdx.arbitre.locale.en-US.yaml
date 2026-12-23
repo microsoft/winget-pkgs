@@ -1,0 +1,52 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.arbitre
+PackageVersion: 3.1.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://github.com/jdx
+PublisherSupportUrl: https://github.com/jdx/arbitre/issues
+Author: jdx
+PackageName: arbitre
+PackageUrl: https://arbitre.jdx.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/arbitre/blob/HEAD/LICENSE.txt
+Copyright: |-
+  Copyright (c) 2021 rhysd
+  Copyright (c) 2026 jdx
+ShortDescription: Check and fix GitHub Actions workflows.
+Description: arbitre detects errors and security risks in workflows and composite actions. It can preview fixes and update action versions.
+Moniker: arbitre
+Tags:
+- github-actions
+- jactionlint
+- linter
+ReleaseNotes: |-
+  arbitre 3.1.0 adds a pedantic rule for required checks that a job's if: skips, and a strict-exit config key. It also fixes false positives in the concurrency rules and makes the static Linux binaries much faster when they lint many files in parallel.
+  Added
+  - skipped-required-check rule (pedantic, policy): reports a job that provides a check listed in required-checks when the job's if: always skips it for one of the declared events. GitHub treats a skipped required job as passing, so a merge queue, for example, can merge without the validation running. With this config, a job whose condition is github.event_name == 'pull_request' is reported for merge_group:
+    profile: pedantic
+    required-checks:
+      - branches: [main]
+        events: [merge_group, pull_request]
+        name: Check
+    ci.yaml:7:9: warning: required check "Check" is skipped on "merge_group" by its job condition; a skipped job can satisfy branch protection without running validation (declared at .github/arbitre.yaml:3) [skipped-required-check]
+    The rule only judges conditions built from booleans, !, &&, || and github.event_name ==/!= a string. It reports nothing for other conditions, or when another job still reports the check for that event. It has no automatic fix. (#436, requested by @Fleshgrinder)
+  - strict-exit config key: setting strict-exit: true in .github/arbitre.yaml makes arbitre exit with status 1 on findings of any level, not only errors, just like --strict-exit. It defaults to false and a config that extends another can override it. If any config used by a linted file sets it, it applies, and you can't turn it off from the command line. (#450)
+
+  Fixed
+  - case() in concurrency groups: the values of a case() call are now counted in a concurrency group, as || and format() already were. A group such as ${{ github.workflow }}-${{ case(github.event_name == 'pull_request', github.head_ref, github.ref_name) }} no longer triggers false concurrency-cancels-prs, duplicate-triggers and concurrency-cancels-release findings. This was a regression from v2. Only the value arguments count, so a reference that appears only in a condition is still reported. (#448, reported by @risu729)
+  - concurrency-limits and reusable workflows: a workflow is no longer reported when each of its jobs either has its own concurrency: or only calls a reusable workflow with a top-level concurrency:. Local callees are read from the repository. Remote callees are read only with --online. A callee arbitre can't read still counts as having no concurrency:. (#444)
+  - Nested macOS sandbox: when arbitre itself runs inside a sandbox (for example a Nix build on Darwin), arbitre run --check-sandbox and the sandbox check now report that the sandbox is unavailable. Before, every step failed with exit status 71. (#449, reported by @Malix-Labs)
+  - Parallel linting with the static Linux binaries: the musl release binaries now use mimalloc. musl's default allocator takes a global lock that made parallel linting much slower than in v2: 15.2 s instead of 2.7 s on 1,503 workflows with 32 threads. Output is unchanged, and other platforms are not affected. (#443)
+
+  💚 Sponsor arbitre
+  arbitre is a fork of rhysd/actionlint, maintained by @jdx, an open source developer at entire.io, the title sponsor of his open source work.
+  If arbitre has a place in your development workflow, please consider becoming an individual or company sponsor. Your support funds ongoing development and helps keep arbitre fast, free, and independent.
+ReleaseNotesUrl: https://github.com/jdx/arbitre/releases/tag/v3.1.0
+Documentations:
+- DocumentLabel: Rules
+  DocumentUrl: https://arbitre.jdx.dev/rules
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
