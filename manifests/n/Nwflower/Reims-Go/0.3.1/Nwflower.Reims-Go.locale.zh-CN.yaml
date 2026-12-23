@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nwflower.Reims-Go
+PackageVersion: 0.3.1
+PackageLocale: zh-CN
+Publisher: Nwflower
+PublisherUrl: https://github.com/Nwflower
+PublisherSupportUrl: https://github.com/Nwflower/Reims-Go/issues
+Author: Nwflower
+PackageName: Reims-Go
+PackageUrl: https://github.com/Nwflower/Reims-Go
+License: MIT
+LicenseUrl: https://github.com/Nwflower/Reims-Go/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Reims-Go contributors
+ShortDescription: 在 Windows 上创建并管理带 GPU 加速的 macOS 虚拟机的桌面应用。
+Description: |-
+  Reims-Go 是 reims-vgpu 的 Windows 桌面应用。环境体检、运行时安装、下载 macOS 到创建并管理虚拟机，都在一个窗口里完成。
+  特性
+  - 开箱即用：预编译便携运行时一键在线安装，无需配置 MSYS2、Rust 或本地编译。
+  - 体检与调优：一键启用 WHPX、启动前校验提交内存、混合架构智能绑核，新建默认 NVMe。
+  - 离线装机：宿主机直连 Apple 断点续传下载，内置离线辅助盘与「粘贴为键入」。
+  - 随时调整：运行中即可修改配置并标明生效时机，支持一键进出恢复模式。
+  - 双端一致：浅色 / 深色外观与中英双语，界面与命令行共用同一套内核。
+Tags:
+- gpu加速
+- macos
+- whpx
+- 虚拟化
+- 虚拟机
+ReleaseNotes: |-
+  新增功能
+  - Windows 上从 IPSW 安装的 ARM64 macOS 虚拟机可通过 Npcap 桥接到指定网卡。恢复期间仍使用 NAT，关机后可更换网卡或切回 NAT。 — @kongweiguang
+  - 支持通过命令行参数 --headless 以无头模式启动或恢复虚拟机（vm start --headless、vm resume --headless 与 vm create --start --headless），并在桌面端与托盘中识别无头运行状态。 — @Nwflower
+  - Windows 使用兼容运行时时，x86 macOS 创建向导可选择并确认一块可写的离线物理整盘，用于手动安装。创建和每次启动前都会核对目标身份。裸设备系统盘不支持自动安装或挂起。 — @NeXTELCAS
+  - 虚拟机设置可添加 NAT 网卡、新建或挂载 NVMe 虚拟数据盘，并在兼容运行时下重定向 USB 设备。 — @NeXTELCAS
+  - reims-go vm import <目录> 把已有的 reims-ctl 虚拟机目录注册进当前数据根，列表和窗口中可直接启动，无需重新创建或移动文件 — @MisonL
+  体验优化
+  - Apple 芯片 Mac 的宿主体检、命令行和诊断统一显示虚拟化状态，补齐 Nivfold 后可刷新恢复。支持修改已关机虚拟机的配置、使用钥匙串保护插件机密和手动查看更新，修复了迁移扩展属性时的权限错误。 — @Nwflower
+  问题修复
+  - 修复 Windows 上多个任务同时预取 OpenCore、OcBinaryData 或 OVMF 时，写入缓存偶尔提示“拒绝访问”的问题。 — @reiasu2
+  - 修复受管虚拟机根进程退出且 PID 被新进程复用时，旧进程退出清理会误删新进程记录并导致按 PID 停止或状态查询失效的问题。 — @NeXTELCAS
+  - 修复 Windows Hypervisor 启动项切换为关闭并重启后按钮无法切回开启的问题，设置页现在分别显示启动项与当前运行状态。 — @xiaoshuai0317
+  - Windows 桥接网络使用 Npcap 批量发送已缓冲的出站帧，减少连续传输时的逐帧调用开销。缺少队列接口时仍逐帧发送。 — @NeXTELCAS
+  - 修复新版运行时创建或更新 macOS 虚拟机时跳过 OpenCore 与 OVMF 预取的问题，统一通过宿主网络配置（系统根证书、系统代理与 GitHub 镜像加速）预取并校验固定启动资源，避免因本地 HTTPS 代理证书触发 UnknownIssuer 失败。 — @yxc0915
+  - 通过 QMP 控制 macOS 时，多格滚轮输入会逐格发送，避免一次滚动只移动几个像素。取消操作会停止后续输入。 — @NeXTELCAS
+  - 标题栏右侧的空白区域现在可以拖动窗口，此前只有左半部分能拖动；搜索、主题与窗口按钮保持原有点击行为。 — @luluandpipi
+  - 修复在缺乏 WHPX 嵌套虚拟化属性（hr=0x80370302）的 Windows 11 宿主机上搭配具备 nested-virt-nonfatal 能力的运行时时，非致命 QEMU 警告被误判为致命错误导致自动装机看门狗误停以及启动失败重试误写入 kernel-irqchip=off 的问题；同时统一 CLI 启动准备与宿主机优化评估改用运行时 capabilities 判定，与 GUI 启动路径保持一致。 — @yxc0915
+  - 在 Windows on ARM 上运行 x64 客户端时，体检页和 doctor 会说明宿主架构限制，不再建议启用 WHPX 或重启。 — @NeXTELCAS
+  - 修复 Windows 剪贴板文本超过大小上限时被静默截断并缓存同步的问题，现在统一按超限拒绝并与图片和文件剪贴板保持一致。 — @NeXTELCAS
+  - 修复 Windows 上选择文件或取消选择时，客户端可能意外退出或键盘无法继续操作的问题。 — @yfl520
+  - 修复 Windows 上带中文名称的恢复点显示乱码及无法删除的问题。 — @Forensax
+  - 在运行中挂载或弹出 Guest Tools 工具盘后，挂起前会核对实际工具盘和启动配置，避免保存无法恢复的会话。恢复时若磁盘不符，会列出缺少和新增的文件。 — @reiasu2
+  - Intel macOS 离线安装会先检查安装介质和系统盘。无法确认磁盘为空、容量不符或分区信息不完整时，停止自动格式化。 — @reiasu2
+  - 修复插件面板、视图和镜像源因入口目录重复或缺失而无法安装或打开的问题。 — @reiasu2
+  - 恢复挂起快照时会核对虚拟机进程和磁盘，避免误操作同名实例。新版运行时无需改写配置，旧版恢复中断后也能还原原配置。 — @reiasu2
+  - 启动 macOS 自动装机前校验官方离线安装镜像，避免使用本地 DMG 或在线恢复介质时误入 REIMSHELP 缺失报错循环。 — @yxc0915
+ReleaseNotesUrl: https://github.com/Nwflower/Reims-Go/releases/tag/v0.3.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
