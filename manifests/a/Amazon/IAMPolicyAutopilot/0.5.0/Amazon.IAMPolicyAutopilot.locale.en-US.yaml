@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Amazon.IAMPolicyAutopilot
+PackageVersion: 0.5.0
+PackageLocale: en-US
+Publisher: Amazon Web Services
+PublisherUrl: https://aws.amazon.com/
+PublisherSupportUrl: https://github.com/awslabs/iam-policy-autopilot/issues
+PrivacyUrl: https://aws.amazon.com/privacy/
+Author: Amazon Web Services, Inc.
+PackageName: IAM Policy Autopilot
+PackageUrl: https://github.com/awslabs/iam-policy-autopilot
+License: Apache-2.0
+LicenseUrl: https://github.com/awslabs/iam-policy-autopilot/blob/HEAD/LICENSE
+Copyright: Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+ShortDescription: An open-source MCP server and command-line tool that analyzes application code to generate baseline AWS IAM policies.
+Description: |-
+  IAM Policy Autopilot is an open-source Model Context Protocol (MCP) server and command-line tool that helps AI coding assistants quickly create baseline AWS IAM policies that you can refine as your application evolves. It analyzes application code locally to generate identity-based policies for application roles and can also generate policies from a Terraform plan file in JSON format.
+  Capabilities:
+  - Deterministic static code analysis for Python (Boto3, Botocore), Go (AWS SDK for Go v2), TypeScript and JavaScript (AWS SDK for JavaScript v3), Java (AWS SDK for Java v2), Rust (AWS SDK for Rust), and Shell scripts (AWS CLI v2), as well as Terraform plan JSON files
+  - Three CLI commands: generate-policies, fix-access-denied, and mcp-server (stdio and HTTP transport)
+  - Service hints and policy explanation output with IAM access levels to review and refine generated permissions
+  - Stays up to date with AWS service metadata from the AWS service reference endpoint
+Tags:
+- ai
+- aws
+- cloud
+- iam
+- mcp
+- mcp-server
+- permissions
+- policy
+- security
+- static-analysis
+- terraform
+ReleaseNotes: |-
+  Added
+  - Shell scripts (.sh, .bash) that call the AWS CLI v2 are now analyzed (--language shell). aws <service> <operation> maps to the API operation of the same name and aws <service> wait <waiter> to the operation the waiter polls; commands that are not a single operation (aws s3 cp, aws logs tail, ...) are mapped through aws-cli-custom-commands.json. Commands are found behind sudo/env/xargs, inside bash -c, eval and here-documents, and when run through a variable assigned in the same file. The tree-sitter-bash grammar is enabled in ast-grep-language.
+  - Policy output can now carry UnanalyzedSource warnings: source that may call AWS but could not be mapped to operations, with a reason and a source location. The shell extractor reports commands with a non-literal service or operation, inline code in other languages, custom AWS CLI commands that are not modeled, and commands that may run the AWS CLI through a wrapper or variable it does not recognize.
+  -  --explain output now includes AccessLevelForAction: the IAM access level (List, Read, Write, PermissionsManagement or Tagging) of each explained action, taken from the action annotations in the service reference. Actions the service reference does not describe are left out.
+  - Rust source files (.rs) using the AWS SDK for Rust are now analyzed. Fluent operations (client.get_object().send().await), paginators, waiters (wait_until_*), and aws_config::sts::AssumeRoleProvider (as sts:AssumeRole) are extracted, including calls inside macro bodies such as tokio::try_join!. A call is matched to a service through its receiver's type (aws_sdk_<service>::Client, through fields, bindings, parameters, aliases, generic bounds and Deref); calls on non-SDK types are dropped, and calls on unresolved receivers are kept only with a .send()/.wait() terminal in a file that names that service's client. Code under #[cfg(test)], including out-of-line #[cfg(test)] mod tests; files, is skipped. The tree-sitter-rust grammar is enabled in ast-grep-language. (#59)
+  Fixed
+  - Resources for an action that belongs to a different service than the operation authorizing it are now taken from the action's own service reference. Previously they were looked up in the operation's service reference by bare action name, so iam:PassRole fell back to Resource: "*" and s3-object-lambda:GetObject or s3express:PutLifecycleConfiguration were scoped to S3 general purpose bucket ARNs that never match those actions.
+  - Python calls made directly on a client constructor, such as boto3.client("sqs").list_queues(), now resolve to the service named in the constructor. Previously the method name was matched against every service that has an operation of that name, so the policy could include actions for unrelated services. The same applies to boto3.resource(...), to client/resource on a boto3.Session() variable, and to an inline boto3.Session(...).
+  - Python paginators now resolve to the service of the client that creates them, whether the client is a tracked variable (c.get_paginator("list_queues")) or constructed inline (boto3.client("sqs").get_paginator(...)). Previously the paginated operation was matched against every service with an operation of that name.
+  - Python clients and resources created with the service passed as a keyword, such as boto3.client(service_name="sqs"), now resolve to that service. Previously only a positional service name was recognized.
+ReleaseNotesUrl: https://github.com/awslabs/iam-policy-autopilot/releases/tag/0.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
