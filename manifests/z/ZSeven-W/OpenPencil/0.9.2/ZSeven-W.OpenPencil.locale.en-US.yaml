@@ -1,0 +1,122 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ZSeven-W.OpenPencil
+PackageVersion: 0.9.2
+PackageLocale: en-US
+Publisher: OpenPencil contributors
+PublisherUrl: https://github.com/ZSeven-W
+PublisherSupportUrl: https://github.com/ZSeven-W/openpencil/issues
+PackageName: OpenPencil
+PackageUrl: https://op.zseven.tech/
+License: MIT
+LicenseUrl: https://github.com/ZSeven-W/openpencil/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 ZSeven—W
+ShortDescription: An AI-native vector design tool that turns prompts into editable product interfaces.
+Description: |-
+  OpenPencil is an AI-native vector design tool with multi-agent workflows, a built-in MCP server, Figma import, and design-to-code export.
+
+  Why OpenPencil
+  🎨 Prompt → Canvas
+  Describe any UI in natural language. Watch it appear on the infinite canvas in real-time with streaming animation. Modify existing designs by selecting elements and chatting.
+  🤖 Concurrent Agent Teams
+  The orchestrator decomposes complex pages into spatial sub-tasks. Multiple AI agents work on different sections simultaneously — hero, features, footer — all streaming in parallel with per-member canvas indicators.
+  🧠 Multi-Model Intelligence
+  Automatically adapts to each model's capabilities. Claude gets full prompts with thinking; GPT-4o/Gemini disable thinking; smaller models (MiniMax, Qwen, Llama) get simplified prompts for reliable output.
+  🔌 MCP Server
+  One-click install into Claude Code, Codex, OpenCode, Kiro, or Copilot CLIs. Design from your terminal — read, create, and modify .op files through any MCP-compatible agent.
+  🎨 Style Guides
+  Built-in style guide library with tag-based fuzzy matching. Apply visual styles (glassmorphism, brutalist, retro, etc.) to AI-generated designs. MCP tools for external agent access.
+  📦 Design-as-Code
+  .op files are JSON — human-readable, Git-friendly, diffable. Design variables generate CSS custom properties. Code export to React + Tailwind or HTML + CSS.
+  🖥️ Runs Everywhere
+  Web app + native desktop on macOS, Windows, and Linux — one Rust core, a single self-contained binary, no browser engine. .op file association — double-click to open.
+  ⌨️ CLI — op
+  Control the design tool from your terminal. op design, op insert — batch design DSL, node manipulation. Pipe in from files or stdin. Works with desktop app or web server.
+  🎯 Multi-Platform Code Export
+  Export to React + Tailwind, HTML + CSS, Vue, Svelte, Flutter, SwiftUI, Jetpack Compose, React Native — all from one .op file. Design variables become CSS custom properties.
+  🧩 Embeddable SDK
+  op-web-sdk (vanilla) + op-web-sdk-react / op-web-sdk-vue adapters — embed a read-only .op viewer in your own app, powered by the same wasm renderer the editor ships.
+  🛡️ Design System Kit
+  Manage reusable UIKits with style switching and component composition. Import/export kits from .pen files. Built-in registry with MCP tools for external access.
+  👥 Real-Time Collaboration
+  Design together over authenticated peer-to-peer sessions with a public relay and built-in regional hubs. Join with a short pairing code, see live remote cursors, and resolve conflicts with per-edit detail and replay.
+Tags:
+- ai
+- design
+- figma
+- mcp
+ReleaseNotes: |-
+  v0.9.2 is a patch release on top of v0.9.1. It contains:
+  - A fix for an external monitor freezing on hybrid-graphics Linux laptops.
+  - Browser screening for the local MCP and web daemon endpoints.
+  - macOS menu shortcuts such as ⌘Z that run at once.
+  - Fixes for Tailwind gradient export, iOS fold previews and the OpenHarmony
+    key callback.
+  Fixes
+  - External monitors no longer freeze on hybrid Linux laptops (#307).
+    Since v0.9.0, the desktop app chose its GPU before it looked at its
+    window, and it preferred the most powerful GPU. On a laptop whose screen
+    belongs to the integrated GPU, it rendered on the discrete GPU instead.
+    Every frame then crossed between the two GPUs. When the discrete GPU also
+    drove an external monitor through reverse PRIME, that monitor could stop
+    updating in the middle of a window drag. The desktop app now chooses the
+    GPU against its own window:
+    - On Linux it renders on the GPU that owns the screen. It uses that GPU's
+      Vulkan driver when one is installed, and its OpenGL driver otherwise.
+    - OpenGL is now a working fallback on X11 and Wayland. Before, it could
+      not draw to a window at all.
+    - The standard WGPU_BACKEND, WGPU_POWER_PREF and WGPU_ADAPTER_NAME
+      variables now choose the backend or the GPU.
+    - Run with RUST_LOG=op_host_native::wgpu=info to log the GPU, backend
+      and device type in use.
+  - macOS menu shortcuts run at once (#283, #284). A menu action such
+    as Undo (⌘Z) or Redo (⇧⌘Z) could wait until the next mouse move or caret
+    blink before it ran. The menu now wakes the editor as soon as it queues
+    an action.
+  - Tailwind export keeps gradient directions. The React + Tailwind code
+    generator added 90° to every linear-gradient angle, so a left→right fill
+    was exported top→bottom. It now uses the .op angle, which already
+    follows CSS. Fills along an axis export as bg-gradient-to-{t,r,b,l} with
+    from/via/to stops.
+  - iOS fold previews survive rounding (#301). A fold preview whose edge
+    landed a rounding error past the screen or the editor made the whole
+    resize fail. Errors up to half a device pixel are now clamped or
+    accepted. A real overlap is still refused.
+  - OpenHarmony key events cannot abort the app (#300). A panic while
+    routing a hardware key used to abort the whole app. The key is now
+    dropped instead, as the other native callbacks already did.
+  Security
+  - Local MCP endpoints refuse web pages (#298). The headless
+    --mcp-http server (op start headless) and the local --serve-web
+    daemon (op start web) run the full MCP tool set. They answered with
+    Access-Control-Allow-Origin: * and did not check Host or Origin.
+    So while either was running, a web page open in your browser could reach
+    their tools, directly or through DNS rebinding. Both now screen every
+    request before routing it, with the same rules the desktop app's live
+    MCP endpoint already applies:
+    - --mcp-http accepts only loopback requests and echoes only its own
+      loopback origin.
+    - The local --serve-web daemon accepts a loopback host, any IP address
+      and the hosts in OPENPENCIL_WEB_ALLOWED_ORIGINS. A request with an
+      Origin must come from the daemon's own origin.
+    - Neither endpoint answers with * any more. Managed and online modes are
+      unchanged.
+    What to check after upgrading:
+    - An MCP client configured by hand with http://localhost:<port>/mcp
+      against --mcp-http now gets 403. Use http://127.0.0.1:<port>/mcp,
+      which the generated integrations already use.
+    - A --serve-web daemon behind a reverse proxy on its own domain now
+      needs that origin in OPENPENCIL_WEB_ALLOWED_ORIGINS for every request,
+      not only the credential and AI routes. This includes the web Docker
+      image.
+  Build and release
+  - The vendored Jian runtime is pinned to 27f290d, which adds the GPU
+    choice described above.
+  Thanks
+  - @wilderchavezl for #298, #300 and #301.
+  - @exaland for #284.
+  - @beenotung for the detailed report in #307.
+ReleaseNotesUrl: https://github.com/ZSeven-W/openpencil/releases/tag/v0.9.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
