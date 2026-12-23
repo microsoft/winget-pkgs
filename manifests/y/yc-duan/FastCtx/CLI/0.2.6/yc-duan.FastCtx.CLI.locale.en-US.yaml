@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yc-duan.FastCtx.CLI
+PackageVersion: 0.2.6
+PackageLocale: en-US
+Publisher: yc-duan
+PublisherUrl: https://github.com/yc-duan
+PublisherSupportUrl: https://github.com/yc-duan/fastctx/issues
+PrivacyUrl: https://github.com/yc-duan/fastctx/blob/v0.2.6/README.md#security-and-privacy
+PackageName: FastCtx CLI
+PackageUrl: https://github.com/yc-duan/fastctx
+License: Apache-2.0
+LicenseUrl: https://github.com/yc-duan/fastctx/blob/HEAD/LICENSE-APACHE
+Copyright: Copyright (c) 2026 yc-duan
+ShortDescription: A local MCP tool runtime that provides file reading, content search, file discovery, batch replacement, and Bash execution for AI agents.
+Description: |-
+  FastCtx is a local tool runtime that provides file reading, content search, file discovery, batch replacement, and Bash command execution through MCP.
+  Coding agents often assemble shell commands on the fly when accessing a repository, handling quotes, escaping, paths, and platform differences before extracting useful information from terminal output. FastCtx turns common repository operations into structured input and output: the model supplies parameters such as path, pattern, range, and mode, while the runtime handles command construction, directory traversal, encoding, pagination, and output boundaries.
+  The built-in tools cover core coding workflows:
+  - inspect_local_file reads text, images, PDFs, and raw bytes;
+  - grep searches file contents;
+  - glob finds files;
+  - replace performs mechanical batch replacement;
+  - run, run_background, job_output, job_kill, and job_list execute Bash commands and manage persistent long-running jobs.
+  Each fastctx serve process acts as a thin stdio proxy sharing one private local control center per user and build, while keeping per-connection working directories, environments, cancellation state, and background-output cursors. FastCtx provides first-class setup for ChatGPT App and Codex CLI, and any MCP client can register fastctx serve directly.
+Tags:
+- agent
+- ai
+- background-jobs
+- batch-replace
+- code-search
+- file-search
+- mcp
+- repository
+ReleaseNotes: |-
+  FastCtx v0.2.6
+  Windows on ARM builds, tool schemas every provider accepts, and MCP sessions that survive a failing control center.
+  Upgrading: replacing the binary is enough. This release does not require fastctx apply.
+  Breaking
+  - glob no longer applies Git ignore rules. .gitignore, .git/info/exclude and your global Git ignore no longer remove files from a glob result, and .git is no longer excluded automatically. A model that asked where a file was could previously be told it did not exist, purely because Git ignored it. filter_mode is now ignore (default, honours plain .ignore files) or all; the old value project is still accepted and behaves as ignore. Exclude what you do not want with a negative pattern such as !target/**. grep and replace are unchanged.
+  Added
+  - Windows on ARM. FastCtx now ships an aarch64-pc-windows-msvc build with the same features as every other platform, on GitHub Releases and as @fastctx/win32-arm64.
+  - glob can report size and modification time. Pass output_mode: "details" to get each match with its byte size and UTC modification time, instead of following a search with a separate directory listing.
+  - One limit for a whole batch read. inspect_local_file accepts a top-level limit next to files; it applies to every entry that does not set its own, so a uniform cap no longer has to be repeated per entry.
+  Fixed
+  - A failing control center no longer ends your conversations. One host process runs many conversations that share a single control center, and Codex never restarts an MCP server it has lost — so one failure took every conversation of that user down at once, with no way back except starting over. A session now settles what it owes, swaps in another engine and continues; only the host ends a session.
+  - Tool schemas are published in a portable subset. Schemas used $ref and composition, which some providers reject outright — and a rejected tool declaration fails the whole request, not one parameter. Every published schema is now a flat, single-type form.
+  - Git Bash installed through Scoop is found. run reported that no Bash was available on machines where Scoop had installed one.
+  - Background jobs no longer report a false startup failure on a busy machine. The supervisor's startup window was too narrow to survive load.
+  - run says which local tasks it is for. Its description now leads with non-interactive CLI work — Git, build and test tools, package managers, database CLIs, project scripts — before the Bash execution details.
+  - The search CPU limit setting states which event makes a new value take effect: it is read once when the control center starts, which now means after every Codex process has exited.
+  - The pinned Pdfium archive is cached during builds instead of being downloaded once per build unit.
+ReleaseNotesUrl: https://github.com/yc-duan/fastctx/releases/tag/v0.2.6
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
