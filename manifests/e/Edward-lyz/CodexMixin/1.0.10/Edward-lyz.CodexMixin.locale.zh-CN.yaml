@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: Edward-lyz.CodexMixin
-PackageVersion: 1.0.9
+PackageVersion: 1.0.10
 PackageLocale: zh-CN
 ShortDescription: 轻量全能的高颜值本地 AI 网关 —— 让官方 Codex 与 52 款 Coding Agent 用上任何模型，原生支持插件扩展。
 Description: |-
@@ -19,17 +19,18 @@ Tags:
 - 聊天机器人
 - 自主智能
 ReleaseNotes: |-
-  v1.0.9
+  v1.0.10
   主要更新
-  - AGY 作为模型提供商优化：整体优化了 AGY 作为模型提供商时暴露出的风控因素。接入 Mixin 后，使用任意 Agent Harness 均不会暴露原本的指纹。
-  - GPT 账号与 Codex App 联动：在 Mixin 登录 GPT 后，Mixin 会与 Codex App 当前登录的账号联动，并在界面中标识该账号。在 Codex App 内切换账号时，Mixin 也会同步更新，修复切换后账号缺失的问题。
-  - 插件 API 1.1：兼容 API 1.0，新增模型映射、故障切换、账号轮换、定时签到、MCP、搜索和插件页面等能力。新增能力按插件声明和授权启用。
-  - Fusion 多步任务审查：Cascade 和 Critique 在给出最终答复前，结合实际代码改动和命令输出进行审查；发现问题时，可继续调用工具修正。
+  - AGY 推理档位折叠与缓存增强：将 AGY 目录中按推理档位拆分的模型折叠为基础模型，请求高档位时自动向下匹配可用档位；缓存预热优先复用常驻 CLI 会话以命中服务端 Prompt Cache；上游发生瞬时错误时等待 CLI 自身重试并保留会话与缓存；对话历史与工具调用结果均支持携带图片。
+  - 上下文归档自动控容：活跃上下文归档默认限定在 500 MB 以内并自动回收，精简手动调优配置项。
+  - Pi Roam 接入：新增 Pi Roam 客户端发现与默认服务接入支持。
+  - Fusion 审查提效：Critique 审查前自动预取 git status 与 git diff，阻塞性结论需锚定实际源码或变更行；全票通过时直接采用初稿跳过多余合成轮次；模型发现刷新期间保留既有修复状态。
   问题修复
-  - Kiro：推理请求和能力探测现在都会携带客户端标识，修复推理请求因缺少该标识而被拒绝的问题。
-  - WorkBuddy：修复 Windows 上带版本号的 WorkBuddy 安装项无法被识别的问题。
-  - Alma：应用未运行时，连接提示会明确指引用户打开 Alma 后重试。
-  感谢 @zpan26 修复 Kiro 接入问题，感谢 @BlackSmithM 修复 Windows 下的 WorkBuddy 安装检测。
+  - Fusion V2 上下文压缩：修复 Fusion 使用自定义最终模型时 V2 上下文压缩失败的问题，在展开归档前先校验压缩项，避免无效请求改写原会话归档（#254）。
+  - AGY 稳定性与兼容性：修复折叠模型传参、子代理消息与工具结果同轮到达导致重建会话、长位数工具调用 ID 截断、访问令牌提前刷新、模型 ID 被误脱敏及回放文本不一致等问题。
+  - Gemini 工具缓存：避免将 tool_search 结果混入缓存的工具列表。
+  - 用量统计：修复 strip_context_suffix 处理非 ASCII 字符边界时可能触发 panic 的问题。
+  感谢 @jjacell 修复 Fusion V2 上下文压缩问题。
 Documentations:
 - DocumentLabel: 快速开始
   DocumentUrl: https://github.com/Edward-lyz/codex-mixin/wiki/Quick-Start
