@@ -1,0 +1,70 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Terrastruct.D2
+PackageVersion: 0.10.1
+PackageLocale: en-US
+Publisher: D2
+PublisherUrl: https://terrastruct.com/
+PublisherSupportUrl: https://discord.com/invite/NF6X8K4eDq
+Author: Terrastruct, Inc.
+PackageName: D2
+PackageUrl: https://d2lang.com/
+License: MPL-2.0
+LicenseUrl: https://github.com/terrastruct/d2/blob/HEAD/LICENSE.txt
+Copyright: Copyright 2022 Terrastruct Inc.
+CopyrightUrl: https://raw.githubusercontent.com/terrastruct/d2/master/LICENSE.txt
+ShortDescription: A modern diagram scripting language that turns text to diagrams.
+Moniker: d2
+Tags:
+- diagram
+- script
+- text-to-diagram
+ReleaseNotes: |-
+  D2 adds annotations, animated scenarios, connection icons, linked-layer zooms, video export, sequence diagrams v2, TALA hierarchy layouts, image shape fitting, composite primary keys, source validation warnings, and hyphenated shape and SQL constraint names.
+  Features 🚀
+  - Annotations. Draw marks (circle, box, underline, brace, cross, highlight, arrow, trace, or lasso) and Markdown notes over a shape or connection without changing its layout. Root annotation draws a board caption whose Markdown links cue shapes in caption order. Customize colors with annotation.style.stroke and annotation.style.font-color. Annotation guide
+  Edit the annotation gallery in Playground
+  - Animated scenarios and connection icons. Set animate-interval and animate-duration to tween directly between independent scenarios, and set icon.style.animated (e.g. 2/s or 200ms) with icon.shape (circle, square, triangle, diamond, or an icon image) to send traffic along connections. When an Atlas subscriber goes down, 120 events pile up; replay clears the backlog while live delivery resumes. Animation guide · Order-outbox example
+  Edit Atlas delivery in Playground
+  - Linked-layer zoom. Animated SVG and GIF tours zoom through linked shapes as they enter or leave a layer, pause on a shared parent between sibling layers, and return to ancestors in one continuous pullback. Open the Atlas SVG and select Replay Worker to follow a delivery checkpoint down to the consumer’s inbox; clicking linked shapes in standalone SVG or D2.js explores the destination directly.
+  Edit the Atlas replay tour in Playground
+  - Video export. Export 60 fps motion as H.264 MP4 (tour.mp4) or VP9 WebM (tour.webm) with FFmpeg 5.1 or newer. Configure dimensions, quality, and clip length with --video-size, --video-quality (low, medium, high, best), and --video-duration. Exports · Atlas MP4 · Atlas WebM
+  - Motion review. Use d2 storyboard to put timestamped frames from every board into one PNG, and d2 lint --motion to report crowded transitions, short-lived labels, hidden caption targets, and possible shape ID replacements. Both are available through MCP as storyboard and lint_motion. Atlas storyboard · Motion review
+  - Sequence diagrams v2. Use shape: sequence-diagram for explicit participant and message groups (actor-group, edge-group), branched frames (shape.branched), shared rows, activation labels, repeated headers (shape.mirrored, shape: sequence-diagram-checkpoint), numbered messages (shape.numbered), participant timeline notes (shape: page), and message annotations. Existing shape: sequence_diagram diagrams keep their original layout and emit a deprecation warning ahead of D2 1.0. Guide and example · #2662
+  - TALA hierarchies. Branches and joins leave more room near box corners, grouped handoffs form aligned columns, parallel branches take symmetric routes, and TALA compares finished routes when choosing between compact placements. TALA · #3150
+  - Source validation warnings. d2 validate points out explicit settings that D2 ignores and syntax that can draw a different diagram than intended, with rule codes and source locations. Use --max-warnings 0 in CI, --json for structured diagnostics, and --warn unmatched-glob or --warn overwritten-style for optional checks. Available in the CLI, language server (d2 lsp), MCP (check), Go (d2compiler.Validate), and D2.js (d2.validate()). #3147
+  - Image shapes. Configure image sources and fitting under shape: image { src: ./photo.png; fit: cover; position: center-right }. shape.fit supports contain, cover, fill, none, and scale-down, and shape.position accepts named anchors. Existing icon sources continue to work, icon.style.border-radius rounds image corners (including through mixin classes), and shape.src: null clears an inherited source. Icons · #3149 · #3175
+  - Composite primary keys. Declare multi-column SQL table primary keys with shape: sql-table { primary-key: [tenant_id; project_id] }. Adjacent columns in key order share one PK label, while separated or reordered columns show numbered PK labels. Use shape.primary-key: [] to clear an inherited key. The language server updates composite key members when renaming columns. Example · #3148
+
+  Improvements 🧹
+  - Config theme keys. Use vars.d2-config.theme and vars.d2-config.dark-theme (accepting either theme names or numeric IDs, matching --theme and --dark-theme). theme-id and dark-theme-id remain accepted as aliases and emit deprecation warnings ahead of D2 1.0. #3179
+  - Hyphenated shape and SQL constraint names. Use sql-table, stored-data, primary-key, and foreign-key to match D2’s hyphenated naming convention. The underscore spellings (sql_table, stored_data, primary_key, foreign_key) remain accepted as aliases and emit deprecation warnings ahead of D2 1.0. #3174
+  - 60 fps easing, playback progress, and reduced motion. Step tweens target 60 fps with cubic ease-in-out on display refresh, subpixel TALA pin movement, and cubic-bezier compression for uniform grid transitions. Timed exports show a faint playback track with gaps at board changes and a background-contrasting fill (animate-progress, animate-progress-color). Reduced-motion SVGs open on a still board and keep click navigation. Animation · #3114 · #3135 · #3136 · #3139 · #3161
+  - Smaller SVG exports and WOFF2 fonts. Across 157 documentation diagrams, SVG output is 28.4% smaller raw and 35.1% smaller gzipped. D2 embeds smaller WOFF2 bundled and appendix fonts (retaining kerning, ligatures, and hinting) alongside more compact stylesheets, code blocks, arrowhead references, textures, sketch paths, and LaTeX glyphs. SVG benchmark · #3099 · #3101
+  - Smaller release archives. Compressing release archives with libdeflate shrank the six CLI archives by about 0.8–0.9 MB each. #3142 · #3144
+  - Editor, LSP, and MCP. Added language server completions and hover docs for gradient colors and composite shape options (shape.{src,fit,position,primary-key,numbered,mirrored,branched}), synced the MCP guide and d2(1) man page with new flags and config keys, and aligned d2oracle.Delete with shape keywords. #3118 · #3170
+
+  Bugfixes ⛑️
+  - Sketch mode. Sketched rectangles (including double-bordered shapes) with style.border-radius now draw rounded corners in SVG as well as PNG, GIF, and video exports. #1098 · #3168 · #3172
+  - Shared strokes and SVG rendering. Touching shape borders, shared connection segments, and coincident class or SQL table dividers draw at single-stroke weight in static diagrams. Labels that mention fill pattern class names such as paper-overlay no longer embed unused textures. Honored code font colors and whole-label text gradients, sanitized illegal XML 1.0 control characters in code blocks and legends, smoothed animated crossing gaps on large diagrams, fixed missing legend connections in Firefox, and preserved SVG fill patterns after dark-mode CSS in Apple ImageIO. #3126 · #3091 · #3089 · #3100 · #3131 · #3158
+  - Annotations and captions. Enabled Markdown links in annotations and made caption cue resolution Markdown-aware. Included 3D/multiple extrusions and leaving captions in annotation bounds, preserved layer zooms and independent viewports on annotated layers, and rejected unsupported HTML in annotations during validation and compilation. #3152 · #3153 · #3156 · #3162 · #3163
+  - Compiler, links, and validation. Unquoted HTTP and HTTPS links preserve URL #fragments (put a space before # for a trailing comment). Relative file links are preserved and unresolved board links are reported without leaking root. into unlabeled edge labels. Spreading a null edge attribute clears it while keeping the connection. Changing a composite shape (image or sql-table) to another shape type clears prior shape options. d2 validate validates vars.d2-legend image sources, rejects unknown --layout engines, and no longer emits false overwritten-style warnings on distinct unindexed parallel edges. #3130 · #3146 · #3157 · #3160 · #3166 · #3169 · #3173
+  - Animations, video, and GIF. Raised the GIF total frame area ceiling from 160 to 256 Mi-pixels, stored opaque delta rectangles, and preserved long still holds without duplicate frames. Video and PNG exports now stage non-regular destinations such as /dev/null safely without renaming special files. Animated SVG icons render their base state in raster exports (svgposter and d2svgimport fixes). Fixed d2 lint --motion subpixel start detection, skipped unnecessary camera zoom filters when animate-duration: 0, canonicalized duplicate mask/marker IDs in native motion, and fixed negative-zero tween labels, gradient stop padding/tweens, and TALA arrival + paint composition. #3116 · #3117 · #3121 · #3127 · #3129 · #3132 · #3141 · #3151 · #3154 · #3155 · #3159 · #3164 · #3165 · #3167
+  - Installer. Avoided false Homebrew installer shadow warnings. #3090
+
+  Breaking Changes
+  - Compiled d2target diagrams and JSON use hyphenated names. Compiled d2target output and JSON now emit sql-table, stored-data, primary-key, and foreign-key instead of underscore spellings. D2 source still accepts sql_table, stored_data, primary_key, and foreign_key with deprecation warnings ahead of D2 1.0. #3174
+  - annotation is now a reserved keyword. Quote any existing shape literally named "annotation". #3085
+  - CSS degree gradient angles. Degree gradients now start at the opposite edge and measure clockwise from up, matching CSS. #3123
+  - Playback progress bar and animation timing. Timed animations reserve space for a playback progress bar by default; opt out with vars.d2-config.animate-progress: false or --animate-progress=false. Composed tours take animate-interval from the entry diagram; move board-local animate-interval values to the entry diagram. #3108 · #3119
+  - Stricter d2 validate. d2 validate now compiles diagrams and imports, validates vars.d2-legend image sources and annotation HTML, and rejects unknown --layout engines. #3133 · #3160
+  - WOFF2 bundled fonts. Bundled SVG font subsets now embed as WOFF2 instead of WOFF/TTF. #3099
+
+  D2.js 0.3.0
+ReleaseNotesUrl: https://github.com/d2lang/d2/releases/tag/v0.10.1
+Documentations:
+- DocumentLabel: D2 Tour
+  DocumentUrl: https://d2lang.com/tour/intro
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: justhil.piDesktop
+PackageVersion: 0.8.2
+PackageLocale: zh-CN
+Publisher: pi-desktop
+PublisherUrl: https://github.com/justhil
+PublisherSupportUrl: https://github.com/justhil/pi-app/issues
+PackageName: pi Desktop
+PackageUrl: https://github.com/justhil/pi-app
+License: 免费软件
+ShortDescription: 面向个人开发者的 pi 桌面 GUI
+Description: |-
+  面向个人开发者的 pi 桌面 GUI：在 Electron 里跑 pi SDK，复用 ~/.pi/agent 的认证、配置与会话 JSONL，用时间线、工具卡片、改动审查和扩展兼容层替代终端里那套 TUI 交互。
+
+  核心思想
+  1. 会话以 pi 为准
+  - 对话内容、工具调用记录、分支与压缩信息，都以 pi 写在 ~/.pi/agent/sessions/ 里的 JSONL 会话文件为准。
+  - 桌面端不另建一套「聊天记录数据库」来替代 pi；本地只存窗口布局、最近项目、扩展开关、适配器覆盖等应用偏好。
+  - 好处：终端 pi 与桌面 pi 可以接着同一条会话用；卸载桌面也不丢对话历史。
+  2. 配置与认证与终端共用
+  - 模型账号、settings.json、扩展包列表（packages）、项目下 .pi/ 资源，与你在终端用的 pi 同一套路径与规则。
+  - 桌面在 设置 → Pi 里改的项会写回全局 settings.json（与终端一致）；Skills 开关等也落在全局配置里，而不是只在桌面私有文件里「假启用」。
+  3. 扩展：兼容层 + 适配器，而不是改插件源码
+  - 扩展在终端里常用 TUI（选择、确认、问卷、工具结果卡片、/命令 进配置）。桌面没有终端画布。
+  - 兼容层：在应用内部统一接收扩展的 UI 请求，转成 Electron 对话框、时间线卡片、设置表单。
+  - 适配器：每个扩展一份「在桌面上怎么显示、怎么配、哪些命令特殊处理」的说明（内置在应用里，高级用户可用 JSON 覆盖）。
+  - 原则：不动扩展 npm 包、不 fork pi；差异写在适配器说明和文档里。
+  - 给 AI 写适配器：见仓库 doc/（adapter-authoring-guide.md 可整份发给模型定制 adapter.json）。
+Tags:
+- pi
+- pi-agent
+- 人工智能
+- 代码
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  pi Desktop v0.8.2
+  新增
+  - 内置 Pi SDK 升级至 1.7.0 与终端 CLI 命令对齐（#156）：内置 @earendil-works/pi-coding-agent 升级至 1.7.0（自动加载内置 llama.cpp 扩展），并在桌面端完整打通终端 Pi 常用命令。输入框支持 !cmd（执行 Shell 命令并纳入上下文）与 !!cmd（执行但排除出上下文），时间线原生展示命令输出、退出码并支持随时中断；支持 /export（导出 HTML / JSONL）、/import（导入 JSONL 会话）、/share（分享至 Radius 或私有 GitHub Gist）、/session（会话统计详情）、/copy（复制上一条回复）、/reload、/changelog、/login / /logout（可视化引导 Provider API Key / OAuth / Device Code 登录）以及 /name、/bug
+  - Pi 包管理、npm 搜索与插件中心（#152、#156）：在设置页与新增的独立「插件中心（Plugins）」全屏页中接入 SDK 原生 DefaultPackageManager（原生与 WSL 均可用），支持全局/项目级 pi install、pi remove、pi update、pi list、检查更新与模型目录刷新，与终端 Pi 共享同一份 settings.json 与安装目录；支持直接检索 npm 上的 pi-package 生态包并标注已配置项；新增 11 个附带中/英/俄/日四语前置配置说明的推荐扩展（含 Atlassian、Figma、GitHub PR / Watch / App Auth、Gmail @guquan-2002/pi-gmail、Lark、Linear、Notion、Slack、Web Access 等，内置适配器增至 57 个）；插件页新增只读「本机账号」卡片，展示当前 gh 登录账号、git 提交作者与凭据助手（不读取或回传 Token）；支持对用户/项目级扩展与 Skill 二次确认移入系统回收站，在插件页点击左侧栏当前会话可直接切回对话
+  - SSH 远程工作区与运行环境（#152）：新增 SSH 远程运行时与远程工作区支持，可在「设置 → 连接 → SSH 远程」管理主机配置并在右侧栏与对话中直连远端项目环境
+  - AI 画布 v2、空间多模态画板与零拷贝本地媒体流：AI 画布升级支持离线 React / Tailwind 沙盒、实时 ADB 设备画面流、图表 2× 高清 PNG 导出与划选局部改写；新增可自由排版连线的**空间画板（Spatial Board）**与自定义 pi-canvas-media:// 本地流式媒体协议，支持拖入或挂载本地音频、视频、图片零拷贝直接流式播放，并补齐四语本地化
+  - 交互式 Live UI 块与新图表引擎：pi-ui 新增响应式 Live 面板、函数图像（function-plot）、图片画廊（gallery）、雷达图、漏斗图与环形进度图，引入流式渲染引擎与按需懒加载 KaTeX 样式
+  - 日语界面完整支持与土耳其语文档（#153、#154）：新增日语（ja）全量桌面端界面、主进程托盘/提示与全部 57 个内置适配器翻译；新增土耳其语 README（README.tr.md）
+  - 设置页重构与侧栏升级（#152、#155）：外观、运行时、人设注入（Purge）升级为分标签页（Tabs）布局并统一自定义数字步进器、复选框与主题化下拉框；「移动连接」与「SSH 远程」归并至「连接」分组；新增 Claude 风格侧栏导航、项目与会话拖拽排序、主页 Token 用量概览与输入框项目选择器；内置终端新增右键菜单并修复双粘贴问题
+  - 插件交互与适配器增强：新增 pi-decide 与 pi-plan-mode 内置适配器，支持问卷弹窗回停靠为输入框上方内联卡片、实时倒计时与编辑器弹窗
+  优化与修复
+  - 视觉与排版打磨：统一代码块与工具预览卡片在自定义壁纸下的毛玻璃层次与边缘渐隐；精简思考强度选择器，优化窄窗口与俄语长文案的自适应布局；Sonner 通知气泡同步跟随应用深浅色主题并在设置页补齐挂载；移除重复的下拉框样式规则并区分 Review 与 Worktrees 图标
+  - 浏览器、快捷键与跨平台加固：修复内置浏览器在 UI 缩放（90% / 110%）下因双重缩放乘法导致的视口偏移与裁切；支持 Esc 关闭弹层并收起铺满态浏览器，切换标签时地址栏同步刷新；修复 Pi SDK 浅拷贝 uiContext 导致 DesktopUIBridge 丢失的问题；加固 SSH 路径参数、扩展删除工作区鉴权与 WSL 异步删除/路径双向转换；修复 Google AI Plan 已处于目标修订时仍重复提示更新的问题；校准 timeline-scrubber 滚动判定线并修复 Linux Xvfb E2E 与 Vitest 清理竞态（#157）
+  - 启动性能优化：图标主题、内置终端与 KaTeX 样式改为按需懒加载，缩短冷启动耗时
+  重要变更
+  - 移除内置语音输入（codex-asr）（#155）：移除内置语音录制与转写（codex-asr）及相关设置页以精简桌面端体积与依赖；启动时会自动清理旧版遗留配置项
+ReleaseNotesUrl: https://github.com/justhil/pi-app/releases/tag/v0.8.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
