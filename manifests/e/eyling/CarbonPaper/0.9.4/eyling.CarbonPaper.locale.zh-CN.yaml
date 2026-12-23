@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: eyling.CarbonPaper
+PackageVersion: 0.9.4
+PackageLocale: zh-CN
+Publisher: eyling
+PublisherUrl: https://eyling.top/
+PublisherSupportUrl: https://github.com/White-NX/carbonPaper/issues
+PackageName: CarbonPaper
+PackageUrl: https://eyling.top/carbonpaper
+License: GPL-3.0-only
+LicenseUrl: https://github.com/White-NX/carbonPaper/blob/HEAD/LICENSE
+ShortDescription: 面向 Windows 的开源屏幕历史工具，帮你找回在电脑上看过的内容。
+Description: |-
+  CarbonPaper 是一款面向 Windows 的开源屏幕历史工具。它按你的设置记录屏幕快照，支持通过文字、画面描述和时间线找回历史内容，并在本机加密保存截图与识别出的文字。
+
+  功能亮点
+  - 文字与画面搜索：输入记得的关键词，或用一句话描述画面，查找相关快照。
+  - 时间线回看：按时间浏览历史记录，查看当时的画面和识别出的文字。
+  - 智能归档：写下你关心的主题，自动归档符合描述的快照；首次启用需要准备相应组件。
+  - 每日回顾：连接你选择的 AI 模型服务，概括一天的活动和进展，并回到来源记录查看细节。
+  - 记录范围由你控制：随时暂停记录，按应用或窗口标题设置过滤规则，按时间范围清除历史。
+  - 浏览器与 AI 工具集成：通过 Chrome / Edge 扩展保存网页来源，通过 MCP 向授权的 AI 助手提供历史记录。
+Tags:
+- ocr
+- 人工智能
+- 屏幕历史
+- 截图
+- 时间线
+ReleaseNotes: |-
+  紧急 I/O 修补 / Emergency I/O hotfix [CRITICAL]
+  本版本主要针对 #299 报告的日常后台异常 I/O 读写问题提供紧急修补，建议 v0.9.3 用户尽快升级。
+  修补后的实测中，异常 I/O 读写较修补前降低了约 98%。
+  This release delivers an emergency patch for the abnormal background I/O reported in #299. We recommend that v0.9.3 users update promptly.
+  In maintainer testing, abnormal I/O reads and writes fell by approximately 98% after this patch.
+  后台运行更平稳 / Smoother background processing
+  - 减少索引、后台队列和容量检查对历史数据的重复扫描。无任务或任务暂时无法推进时，延后重试，避免反复读写。 Indexing, background queues, and capacity checks perform fewer repeated history scans. Empty or stalled queues wait before retrying. #300
+  - 在内存预算内复用语义模型，减少模型文件的重复加载，并让前台搜索优先获得处理资源。 Semantic models are reused within the memory budget to reduce repeated model-file loading, with foreground searches retaining priority.
+  - 截图归档、数据库整理和空间回收共享资源预算，按批次控制读写，并在查询活跃时降低后台整理负担。 Screenshot archiving, database compaction, and space reclamation share a resource budget, pace their I/O in batches, and reduce background work while queries are active.
+  - 降低截屏暂存、密钥服务账本与文本索引更新的日常写入开销：压缩加密暂存图像数据，为本地状态库启用 WAL 日志并扩大主库检查点批次，同时对高频文本索引提前分片并分批写入，减少重复整块重写。 Lower everyday write overhead across capture staging, the key-service ledger, and text index updates by compacting encrypted staging payloads, enabling WAL journaling on local state stores with a larger main-archive checkpoint window, and sharding and batching frequent OCR index writes. #301
+  - 后台索引补漏与语义过期清理改为分页推进，例行检查不再重新加载已回收的图像检索数据；未发生变化的受保护每日回顾以及空闲状态的 Agent 同步会跳过重复写入与高频轮询，内存不足或无进展时自动智能聚类也会延后重试。 Background index repair and semantic expiry cleanup run in bounded pages without reloading evicted visual index readers during routine checks. Unchanged protected Daily Recaps and idle agent indexing skip duplicate writes and frequent polling, while automatic Smart Clustering backs off under memory pressure or stalled passes. #301
+  截图归档更紧凑 / Smaller screenshot archives
+  后台整理现在会为已有截图选择更小的加密存储形式。 #300
+  Background processing now selects smaller encrypted representations.
+  升级兼容性： 本版本会将记录库升级到新的存储格式。旧版 CarbonPaper 无法读取升级后的记录库。
+  Upgrade compatibility: This version upgrades the archive's storage format. Earlier CarbonPaper releases cannot open an upgraded archive.
+  隐私与备份修正 / Privacy and backup fixes
+  - 更一致地执行桌面与浏览器截图的排除设置，并改进锁屏时预览内容和 Agent 访问的处理。 Desktop and browser capture exclusions are applied consistently, with improved handling of preview content and agent access when the app locks. #297
+  - 最近搜索记录改为加密保存；隐私词库不可用时暂停依赖该词库的分享，并提供重新加载操作。 Recent searches are stored encrypted. Sharing that requires privacy dictionaries pauses when they are unavailable, with a reload action in settings.
+  - 备份恢复会先检查磁盘空间、限制解压规模，并在读取旧版备份内容前验证密码。 Backup restore checks disk space, limits extraction, and verifies legacy passwords before extracting archive contents.
+  完整变更 / Full changelog
+ReleaseNotesUrl: https://github.com/White-NX/carbonPaper/releases/tag/v0.9.4
+InstallationNotes: 首次启动需要已配置的 Windows Hello 解锁历史记录，并按引导完成初始设置。
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

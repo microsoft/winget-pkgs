@@ -1,0 +1,93 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MySolutionsNORDIC.NSClient++
+PackageVersion: 0.29.0
+PackageLocale: en-US
+Publisher: MySolutions NORDIC
+PublisherUrl: https://medin.name/
+PublisherSupportUrl: https://github.com/mickem/nscp/issues
+Author: My Computer Solutions NORDIC KB
+PackageName: NSClient++
+PackageUrl: https://nsclient.org/
+License: GPL-2.0
+LicenseUrl: https://github.com/mickem/nscp/blob/HEAD/COPYING
+Copyright: Copyright (C) 2026 - Michael Medin
+ShortDescription: A fully fledged monitoring agent which can be used with many monitoring tools.
+Description: |-
+  NSClient++ (nscp) aims to be a simple yet powerful and secure monitoring daemon. It was built for Nagios/Icinga, but nothing in the daemon is Nagios/Icinga specific and it can be used in many other scenarios where you want to receive/distribute check metrics.
+  The daemon has 3 main functions:
+  - Allow a remote machine (monitoring server) to request commands to be run on this machine (the monitored machine) which return the status of the machine.
+  - Submit the same results to a remote (monitoring server).
+  - Take action and perform tasks.
+Moniker: nscp
+Tags:
+- icinga
+- naemon
+- nagios
+ReleaseNotes: |-
+  Proxmox VE monitoring, a drop-in for the Icinga 2 agent, and more of the Windows checks on Linux
+  0.29.0 adds an experimental CheckProxmox module that watches a Proxmox VE node or cluster through its API, and makes the Icinga agent a near drop-in for the Icinga 2 Windows agent: it answers the ITL commands and seven Icinga for Windows plugins under their own names, and can take over an existing agent's identity. CheckMSSQL, check_file_security and check_tasksched now run on Linux. The bundled check_nsclient can show the evidence behind a failed check and have a language model explain it. On Linux the service logs to the systemd journal, and the packages keep their certificates in /etc/nsclient/security.
+  ✨ Highlights
+  - 🖥️ Proxmox VE monitoring. The new experimental CheckProxmox module reads a node or cluster over the PVE REST API with a read-only token: check_proxmox, check_proxmox_nodes, check_proxmox_storage and check_proxmox_vms, plus fact sets, metrics and discovery probes. On a PVE node, nscp-proxmox-setup creates the user, the token and the configuration in one step (#1836, #1847).
+  - 🔁 Replace the Icinga 2 agent without touching the master. IcingaAgent answers the ITL's Windows commands (disk-windows, load-windows, ...) and seven Invoke-IcingaCheck* plugins with the service's own thresholds. nscp icinga-agent import copies an Icinga 2 agent's endpoint name, certificate and parent, so nothing has to be signed again (#1765, #1869, #1822).
+  - 🗄️ CheckMSSQL runs on Linux. The Debian and Ubuntu packages carry the same module as Windows, with every check_mssql* check, the facts and the metrics, and it talks to SQL Server through unixODBC. A Linux agent can now watch a remote instance or SQL Server on Linux (#1857).
+  - 🐧 More checks on Linux. check_file_security reads owner, group, mode bits and POSIX ACLs and gains a directory walk. check_tasksched reports systemd timers (#1743, #1848).
+  - 💡 Why did the check fail? The bundled check_nsclient 1.2.2 can print the metrics and diagnostics the agent recorded when a check failed, and with --llm add an explanation from Claude, ChatGPT or a local Ollama model below the check's own output. Status, perf data and exit code stay the check's (#1874, #1864).
+  - 📝 The Linux service logs to the journal. Each line carries its level, so journalctl -u nsclient -p warning finds the warnings and errors. nsclient.log is no longer written under systemd (#1862, #1702).
+  - 🔐 Certificates move to /etc/nsclient/security on Linux and macOS. They are out of the package directory, the install scripts move existing files and generate the TLS certificate, and no CA is generated where nothing verifies against it (#1863, #1860, #1861).
+  - 📊 New checks and metrics. check_dhcp_scopes and check_dhcp_server for Windows DHCP servers (#1790), engine counters from CheckMSSQL as metrics (#1857), check_network total=true (#1835), and an smbios_uuid fact that joins an agent inside a VM to the VM's record on the hypervisor (#1855).
+  - 🛡️ Security. A wildcard in allowed files no longer exposes the tree beneath a directory it matches, allowed hosts refuses a malformed /prefix instead of guessing (#1659), and exec requests made by modules and scripts now name their caller for the permission log (#1871).
+  🔍 Detailed changes
+  🖥️ CheckProxmox — Proxmox VE
+  The module is experimental and not enabled by default. It runs on the PVE node itself or on any other Linux or Windows machine.
+  ─────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Check                │What it reports
+  ─────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_proxmox        │API reachable, version, quorum, nodes online.
+  ─────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_proxmox_nodes  │One row per node: online state, CPU, memory, root file system.
+  ─────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_proxmox_storage│One row per storage: available on its nodes, how full. A shared storage is one row however many nodes see it.
+  ─────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  check_proxmox_vms    │One row per VM and container: state, HA state, lock, CPU, memory, uptime. vm= names guests that must exist and
+                       │run.
+  ─────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  The API is configured once under [/settings/proxmox] (url, which takes several node URLs tried in order, token id plus token secret or token file, ca, and node), and the web UI has a page for it. No check accepts url=, host= or token=, so a REST caller cannot redirect the token to another server. The proxmox, proxmox.vms and proxmox.containers fact sets and the proxmox metrics are off until switched on. Discovery suggests the module on a host running pveproxy, pvedaemon or pve-cluster.
+  nscp-proxmox-setup, in the Linux packages, does the manual setup in one step when run as root on a PVE node:
+  nscp-proxmox-setup --dry-run    # print the plan
+  nscp-proxmox-setup              # user nscp@pve (PVEAuditor), a token, /etc/nsclient/pve-token, [/settings/proxmox]
+  It checks with openssl s_client that the URL verifies against the CA before it creates anything, and never replaces a token that already exists.
+  🔁 IcingaAgent — migrating from the Icinga 2 Windows agent
+  The module is still experimental and not loaded by default.
+  - ITL commands. disk-windows, load-windows, memory-windows, swap-windows, service-windows, procs-windows, uptime-windows, users-windows, network-windows, perfmon-windows, update-windows, ping-windows and the nscp-local commands are answered under their Icinga names, with the service's variables converted to the matching query's -w / -c. A script or alias that already has one of those names keeps answering it.
+  - Icinga for Windows plugins. Invoke-IcingaCheckCPU, ...Memory, ...PartitionSpace, ...UsedPartitionSpace, ...Uptime, ...Service and ...ProcessCount are answered with their thresholds and units converted (80%, 5GB, 20d, @10:20), whether the CheckCommand is PowerShell Base or imports ifw-api. A parameter with no counterpart is refused by name and the service goes UNKNOWN, rather than running a check that watches something else.
+  - Your own commands map to queries under /settings/Icinga/agent/commands. translate commands = false turns the built-in translations off.
+  - nscp icinga-agent import reads the endpoint name and parent from constants.conf and zones.conf, checks that the certificate, key and CA belong together, and copies them into NSClient++. --dry-run shows the plan, and --stop-icinga stops and disables the icinga2 service once the import succeeds.
+  🐧 Linux — file security and scheduled tasks
+  check_file_security no longer answers "not supported" off Windows. It applies the Windows rules to Unix: a write bit on other is CRITICAL, and any other user or group with write access is a WARNING unless it is root, the owner you expect or a trustee named with allow-write. New on every platform:
+  ────────────────────────────────────────────────┬────────────────────────────────────────────────────────────────────
+  Addition                                        │What it is
+  ────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────
+  expected-group, group, group_expected           │The owning group, with an allow-list like expected-owner.
+  ────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────
+  mode, setuid, setgid, sticky, has_acl           │Unix permission bits and special bits (critical=mode != '0600').
+  ────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────
+  sddl                                            │The raw Windows security descriptor.
+  ────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────
+  size, written, access, creation, age            │File metadata next to the permissions.
+  ────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────
+  max-depth                                       │Also inspect what is inside a directory, at most 10000 paths a call.
+  ────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────
+  file access, allowed files in                   │Which paths a caller may inspect, as for the disk checks.
+  [/settings/security]                            │
+  ────────────────────────────────────────────────┴────────────────────────────────────────────────────────────────────
+  check_tasksched reports the systemd timers on Linux: did the job run, did it succeed, when does it run next. The Windows defaults keep their meaning, and two Linux keywords are new: result and duration. On Windows the check now converts run times with the offset in force on that date, reports max_run_time in seconds, shows no next run for a disabled task, and actually sends the password option.
+  🗄️ CheckMSSQL — SQL Server from Linux
+  CheckMSSQL is now built for the Debian and Ubuntu packages. It is the same module as on Windows: every check_mssql* command, the inventory facts and the opt-in metrics, talking to SQL Server through unixODBC instead of the Windows driver manager. A Linux agent can monitor a remote instance, or SQL Server running on Linux (#1857).
+ReleaseNotesUrl: https://github.com/mickem/nscp/releases/tag/0.29.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nsclient.org/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

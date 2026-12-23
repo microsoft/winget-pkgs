@@ -1,0 +1,92 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wslkit.skrog
+PackageVersion: 0.16.4
+PackageLocale: en-US
+Publisher: wslkit
+PublisherUrl: https://github.com/wslkit
+PublisherSupportUrl: https://github.com/wslkit/skrog/issues
+PackageName: Skrog
+PackageUrl: https://github.com/wslkit/skrog
+License: Apache-2.0
+LicenseUrl: https://github.com/wslkit/skrog/blob/main/LICENSE
+Copyright: Copyright (c) Skrog contributors
+ShortDescription: Run the upstream Docker Engine on Windows via WSL2, with no licence fees.
+Description: |-
+  Skrog serves the real Docker Engine API on the named pipe docker.exe already
+  talks to, backed by upstream dockerd running in a WSL2 distro it owns. Compose,
+  Dev Containers, Testcontainers, buildx and the Docker CLI work unmodified,
+  because the thing answering is genuinely dockerd.
+
+  It is headless by design: no GUI, no Kubernetes, no tray ceremony, and no
+  licence fee. A supervisor starts the engine at logon, survives crashes,
+  `wsl --shutdown` and sleep/resume, and idle-stops the engine to return its RAM.
+  `skrog lock` pins the exact dockerd, containerd, runc and BuildKit commits so a
+  laptop and a CI runner install the same engine.
+
+  Installing this package places the skrog command on PATH. It does not provision
+  anything: run `skrog install` next to set up the engine, then `skrog start`.
+  Skrog does not install a docker CLI - use Docker Desktop's, or `skrog cli install`.
+Moniker: skrog
+Tags:
+- containers
+- devcontainers
+- docker
+- docker-engine
+- dockerd
+- testcontainers
+- windows
+- wsl
+- wsl2
+ReleaseNotes: |-
+  A fix release from the same code review. skrog relocate's errors now say what
+  happened and how to recover, removing a named engine keeps its snapshots and audit log
+  unless --purge, and skrog prune --volumes --until is refused instead of removing
+  every unused volume. Saving a snapshot over an existing name keeps the old one until the
+  new one is complete, and skrog doctor and skrog wsl-config apply lose two false
+  alarms.
+  Fixed
+  - skrog relocate's errors now say what actually happened (found in a code
+    review). A --fast that fell back to the export after stopping the engine, then
+    found too little space, said "Nothing was changed" about an engine it had left
+    stopped. Every failed import was reported as "the engine distro was removed", even
+    when it failed before anything was removed, and a --restart that failed at the new
+    location printed a wsl --import that fails, because the distro is still
+    registered there. Each case now gets its own message and recovery, and after a real
+    failed import the manifest names the directory the printed command imports into.
+  - Removing a named engine no longer deletes its snapshots and audit log (found in
+    a code review). skrog uninstall keeps both unless --purge, and its help says so,
+    but the named engines it removes along the way, and skrog target remove, deleted
+    the engine's whole directory. Both are now kept in kept-engines\<name> in the state
+    directory, outside the engines folder so the removed engine isn't listed. skrog target remove gains --purge to delete them, and skrog uninstall --purge deletes
+    them as before.
+  - skrog prune --volumes --until <age> is refused instead of removing every unused
+    volume (found in a code review). --until said "only remove objects older than
+    this", but docker's volume prune has no age filter, so the volume step ignored it.
+    The combination now exits with a usage error before anything runs, and the help says
+    --until covers containers, images and the build cache. Scheduled prunes never
+    touch volumes and are unaffected.
+  - Saving a snapshot over an existing name no longer risks losing both (found in a
+    code review). The old archive was replaced before the new one's record was written,
+    so if that write failed (a full disk, typically), the new archive was discarded and
+    the old one was already gone. The old archive is now set aside until the new record
+    is written, and put back if it isn't.
+  - Two writers of the same supervisor state file no longer collide (found in a code
+    review). Every write of a file such as the desired state went through one fixed
+    temporary file, so the supervisor and a command writing at the same moment could
+    overwrite each other's or fail with "being used by another process". Each write now
+    has its own temporary file.
+  - skrog doctor no longer flags macvlan and ipvlan networks as subnet clashes
+    (found in a code review). Those networks put containers on a real network, so their
+    subnet matches that network's route on purpose; the check from 0.16.0 warned about
+    them anyway.
+  - wsl.networking-mode removes older [experimental] copies of its keys (found in
+    a code review). Before WSL 2.0.9, networkingMode, dnsTunneling and autoProxy
+    were [experimental] keys, and a .wslconfig edited by hand then kept those lines
+    after skrog wsl-config apply wrote the [wsl2] ones, so the file held two copies
+    that could disagree. The diff now shows the old copies going, as it already did for
+    autoMemoryReclaim.
+ReleaseNotesUrl: https://github.com/wslkit/skrog/releases/tag/v0.16.4
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: CarthageSoftware.Mago
+PackageVersion: 1.68.0
+PackageLocale: en-US
+Publisher: Carthage Software
+PublisherUrl: https://carthage.software/en/
+PublisherSupportUrl: https://github.com/carthage-software/mago/issues
+PackageName: Mago
+PackageUrl: https://mago.carthage.software/
+License: Apache-2.0
+LicenseUrl: https://github.com/carthage-software/mago/blob/main/LICENSE-MIT
+ShortDescription: Mago is a toolchain for PHP that aims to provide a set of tools to help developers write better code.
+Description: Mago is a comprehensive toolchain for PHP that helps developers write better code. Inspired by the Rust ecosystem, Mago brings speed, reliability, and an exceptional developer experience to PHP projects of all sizes.
+Moniker: mago
+Tags:
+- ast
+- dev
+- formatting
+- lint
+- php
+- semantic-checks
+- static-analysis
+ReleaseNotes: |-
+  Mago 1.68.0 updates the MongoDB stubs for driver 2.6.0：documents are generic and readable through property access, and the analyzer models `Int64` operators. It adds the opt-in `excessive-npath-complexity` lint rule, lets guard perimeter restrictions exclude symbols with `not-dependency`, accepts `#[Override]` on class constants on PHP 8.6, and shows analyzer plugins in `mago extension list`. It also fixes 57 bugs, among them exponential time on nested loops that reset a counter, and makes the analyzer faster in functions with many variables.
+
+  ## ✨ Features
+
+  ### Prelude
+
+  • **MongoDB 2.6.0**：adds `ClientEncryption` constants for the `String` algorithm and prefix, suffix and substring queries. (#3163, d6964e4)
+  • **MongoDB generics**：makes `Document`, `PackedArray` and the BSON `Iterator` generic, and read-only methods mutation-free. (a6efd1b)
+  • **MongoDB documents**：can be read through property access, as in `$document->name`. (25dfb70)
+
+  ### Analyzer
+
+  • **MongoDB `Int64` operators**：infers the operators `Int64` overloads, and `allow-operator-overloading` accepts them. (b173618)
+  • **`#[Override]` on class constants**：accepted on PHP 8.6, and an `invalid-override-attribute` when no parent constant exists. (6cd7e2e)
+
+  ### Linter
+
+  • **`excessive-npath-complexity`**：flags functions and methods with over 200 paths (`threshold`); off by default. (#3162, 2fbcfcb, 02c1bbd)
+
+  ### Guard
+
+  • **`not-dependency`**：a perimeter restriction can exclude symbols from its `dependency`. (#3179, a53a4aa)
+
+  ### CLI
+
+  • **`extension list`**：shows each extension's analyzer plugins, whether they are enabled and what they register. (#2854, #2855, 252f703)
+
+  ## 🐛 Bug Fixes
+
+  ### Analyzer
+
+  #### Loops
+
+  • **Nested loops**：reuse every earlier result, ending exponential time when they reset a counter. (#3181, #3182, 92a16b5)
+  • **Nested loop replays**：run only while variable hints are unchanged, so undefined-variable hints see later passes. (#3166, #3167, 965c016)
+  • **Call assertions in loops**：are dropped before the next pass instead of mixing passes. (#3174, #3175, 07ff4e6)
+  • **`do`-`while` conditions**：no longer change what Mago knows about the outer loop. (#3172, #3173, d6deb95)
+  • **Nested loops that always leave the function**：end the body around them. (c12a82e)
+
+  #### Control Flow
+
+  • **`catch` and `finally`**：see values overwritten later in the `try`; `finally` sees them only when no `catch` runs. (509df03, f52ad05)
+  • **Assignments in ternary and `match` arms**：count as assignments, so later conditions do not use stale facts. (37e61ab, 750a9f3)
+
+  #### Narrowing
+
+  • **Ternary conditions**：narrow like the disjunction of their arms, so `$c ? $a instanceof A : $a instanceof B` gives `A|B`. (22e3007)
+  • **Loose equality with templates**：`$a == $b` no longer narrows a template to its bound. (c6fee8a)
+  • **Loose equality with numbers**：keeps the objects and resources that can match, as in `int|Foo == 1`. (a154b68)
+  • **Ints and non-numeric strings**：never loosely equal on PHP 8, so `$int == 'a'` is a `redundant-comparison`. (d095db8)
+  • **Coalesces compared with literals**：narrow their left side, and narrow array items only on arrays. (a621126, b302976)
+  • **Assertions on `T` from a `class-string<T>`**：an inexact class-string makes them identity checks, so the false branch stays. (47cbe39)
+
+  #### Arrays
+
+  • **Merged optional keys**：keep the values that earlier arrays may hold under them. (7e7c7f3)
+  • **Spreading shapes with an int-key rest**：the int items get no fixed order. (eb84ef8)
+  • **Nested writes under unknown keys**：`$user[$key]['done'] = 1` leaves the items it cannot write through. (9542827)
+  • **`array_column()` without a column key**：returns the rows themselves. (3043255, cf8f699)
+
+  #### Strings
+
+  • **Nested and template string offset writes**：update the string. (ce34e46)
+  • **Strings grown in loops**：stay `literal-string`. (a99dfd1)
+
+  #### Numbers
+
+  • **`intdiv()`**：by zero has type `never`, and `num2` is found by name too. (5c98248, 19eae9a)
+  • **`(int)` and `(float)` of a MongoDB `Int64`**：give its int or float value. (ebcc401)
+
+  #### Generics
+
+  • **Method calls on unions**：keep the template arguments of each member apart, whatever the class names. (#3160, #3161, be9a12d)
+  • **Static calls on template objects**：resolve on every class of the bound. (2473314)
+  • **`parent<...>` in assertions**：checks its template arguments, reporting `excess-template-parameter`. (65e619b)
+
+  #### Classes and Members
+
+  • **Magic property exceptions**：reads and writes count what `__get()` and `__set()` throw. (dbb54d7)
+  • **Magic property types**：resolve the class templates in them. (3049be4)
+  • **Magic properties typed by templates**：are not `non-documented-property` when the template is unbound. (8fd949c)
+  • **Property initialization**：a check such as `isset($this->prop)` that proves a property set marks it initialized. (2d4facf)
+  • **Early constructor returns**：count the properties that methods called before them initialize. (88a14b3)
+  • **`finally` in constructors**：what it initializes counts at the returns it runs before. (16c817d)
+  • **Undeclared static properties**：reading one gives no value, not `mixed`. (8d0f82b)
+
+  #### Unused Code
+
+  • **`unused-property` and traits**：a property that a used trait accesses on `$this` is used. (#3180, af50c94)
+
+  ### Codex
+
+  • **Unions of `mixed`**：a member that may be null keeps the union nullable, so `truthy-mixed|mixed` is `mixed`, not `nonnull`. (692b273)
+  • **Zero objects**：a `GMP`, `BcMath\Number` or MongoDB `Int64` of zero is falsy. (643e280)
+  • **Nested named functions**：no longer see the templates of the function around them. (a846fc0)
+  • **`string&callable` in docblocks**：is a `callable-string`. (1182d92)
+
+  ### Prelude
+
+  • **String transforms**：`ucfirst()`, `strrev()`, `addslashes()`, `basename()` and others keep a non-falsy string non-falsy. (746d6a2)
+  • **`parse_str()` and `mb_parse_str()`**：the keys they write may be ints. (5c6b9b8)
+  • **`round()`**：accepts only the rounding modes as `$mode`. (9fe1ac3)
+  • **`DateTime` mutators**：return `static`. (64e5a8f)
+  • **`ReflectionEnum`**：is generic over its enum and accepts any class name. (0e68aa8, a9cb1cb)
+  • **`PDOStatement`**：is generic over its rows. (505c76c)
+
+  ### Formatter
+
+  • **Template PHP blocks**：write the indent copied from the HTML in the configured style, so tabs and spaces no longer mix. (#3178, 04ea0aa)
+  • **`print` and `include` values**：lay out like the value of `echo`, without an extra indent. (#3169, #3185, e27dafe)
+  • **Comments before braceless bodies**：a comment before a braceless `if` or loop body stays on its own line. (#3145, #3146, e606fbf)
+  • **Trailing `?>` as a body**：keeps a trailing `?>` that is an `if` or loop body, instead of leaving invalid PHP. (#3150, #3151, 473aeb3)
+  • **Comments before a removed `?>`**：get their empty line on the first run, not the second. (#3143, #3144, 9ab4736)
+  • **`<?php namespace Foo;` with a trailing `?>`**：puts `<?php` on its own line, so a second run changes nothing. (#3148, #3149, cf82b2f)
+
+  ### PHPDoc Syntax
+
+  • **Conditional callable parameters**：`Closure($value is null ? int : string): void` parses again, as before 1.66.0. (#3112, 617b819)
+
+  ### Casing
+
+  • **camelCase names**：`variable-name` and `property-name` accept a lowercase letter after a digit, as in `$isB2b`. (#2556, #3099, f98eae4)
+
+  ### CLI
+
+  • **`--fix --dry-run`**：prints each diff whole under its file name, in a stable order, and builds them in parallel. (#3183, #3184, 4cb6ec7)
+
+  ## 📖 Documentation
+
+  • **Linter rules**：regenerates the rules reference with the new rules. (73af7c1)
+
+  ## 🏗️ Internal
+
+  ### Performance
+
+  • **Plain variable names**：skip the access-path checks that searched every local on each assignment and call. (#3164, #3165, 64fb4f8)
+  • **Branch merges**：cost less in functions with many variables. (#3170, #3171, ffb007a)
+  • **Ignored issues**：are dropped as soon as each file is analyzed, not kept until the end. (#3176, #3177, b55dcd2)
+  • **Guard patterns**：are compiled once instead of on every match. (#3156, 89ec0f7)
+
+  ### Testing
+
+  • **Guard tests**：gates the deserialization tests on the `serde` feature. (166d8a0)
+
+  ## 🧩 Extension Protocol
+
+  No protocol changes in this release.
+
+  ## 🙏 Thank You
+
+  ### Contributors
+
+  Thank you to everyone who contributed to this release:
+
+  • @AbsSadhu：#3099
+  • @AJenbo：#3112
+  • @kzmshx：#3156, #3179
+  • @Neirda24：#2855
+  • @odyriavin：#3162
+  • @rlorenzo：#3178
+  • @thunderer：#3144, #3146, #3149, #3151, #3161, #3165, #3167, #3171, #3173, #3175, #3177, #3182, #3184, #3185
+
+  ### Issue Reporters
+
+  Thank you to everyone who reported issues that shaped this release:
+
+  • @BafS：#2556
+  • @bendavies：#3180
+  • @kczx3：#3169
+  • @Neirda24：#2854
+  • @thunderer：#3143, #3145, #3148, #3150, #3160, #3164, #3166, #3170, #3172, #3174, #3176, #3181, #3183
+
+  **Full Changelog**：https://github.com/carthage-software/mago/compare/1.67.0...1.68.0
+ReleaseNotesUrl: https://github.com/carthage-software/mago/releases/tag/1.68.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mago.carthage.software/
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -1,0 +1,124 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nub.Nub
+PackageVersion: 0.11.5
+PackageLocale: en-US
+Publisher: nub contributors
+PublisherUrl: https://nubjs.com/
+PublisherSupportUrl: https://github.com/nubjs/nub/issues
+Author: nub contributors
+PackageName: Nub
+PackageUrl: https://nubjs.com/
+License: MIT
+LicenseUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 nub contributors
+CopyrightUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+ShortDescription: The all-in-one JavaScript toolkit that augments Node.js instead of trying to replace it.
+Description: "An all-in-one toolkit for Node.js. One Rust binary to run your files and scripts, install dependencies, and manage Node itself — a Bun-like modern DX on top of the node you already have. There's no new runtime to adopt and no lock-in: every augmentation rides on Node's own public extension surfaces."
+Moniker: nub
+Tags:
+- javascript-runtime
+- node-version-manager
+- nodejs
+- package-manager
+- script-runner
+ReleaseNotes: |-
+  Nub v0.11.5 installs stale dependencies automatically before a run when configured, links locked remote tarballs from the store offline, expands Node flag and loader support, and drops stalled downloads after 60 seconds.
+  A few changes can surface in an existing project, listed in Upgrading from v0.11.4.
+  Installing stale dependencies
+  Setting "verifyDeps": "install" in nub.jsonc runs nub install automatically when dependencies are stale, and stops the run if the install fails (#1191). Fixes #1190.
+  {
+    // ...
+    "verifyDeps": "install"
+  }
+  The check covers nub run, nub <file>, nub exec, and nubx, and keeps "warn" as the default:
+  ───────────┬──────────────────────────
+  Value      │Effect
+  ───────────┼──────────────────────────
+  "warn",    │Warn and run (the default)
+  true       │
+  ───────────┼──────────────────────────
+  "error"    │Stop instead of running
+  ───────────┼──────────────────────────
+  "install"  │Run nub install, then run
+  ───────────┼──────────────────────────
+  false      │Skip the check
+  ───────────┴──────────────────────────
+  You can also enable it with NUB_VERIFY_DEPS=install or pnpm's verifyDepsBeforeRun: install.
+
+  Installs and lockfiles
+  Locked remote tarballs and github: dependencies now link from the store offline, local file: dependencies track manifest and archive updates across lockfiles, and npm lockfile writes match npm more closely.
+  - Offline remote tarballs and github: dependencies. A tarball-URL or github: dependency links from the store when the lockfile pins its integrity, so nub install --offline works and warm installs no longer fetch from the tarball host (#1193). Fixes #1192.
+  - Local file: freshness checks. Running nub install compares each file: package's manifest with its locked entry, as pnpm 11 does, so a version bump or an added or removed dependency reaches pnpm-lock.yaml and nub.lock. A rebuilt file: tarball records its checksum and reinstalls when changed (#1203).
+  - Local directories in npm projects. A file: directory's own dependencies, dev dependencies included, link into its node_modules and are recorded in package-lock.json where npm expects them, so npm ci accepts the lockfile Nub writes. The file: freshness check covers package-lock.json too (#1204).
+  - Lockfile parity in npm projects. An npm workspace root with no dependencies of its own no longer ignores the first one added, and a package declared in two sections gets the version npm installs (devDependencies win, then optionalDependencies). Keys write in npm's en locale order (string_decoder before string-width), and bin entries normalize (./bin.js becomes bin.js) (#1204).
+  - VS Code task detection. Running nub install writes packageManager: nub@<version> into node_modules/.modules.yaml, so VS Code's npm task detection stops throwing Cannot read properties of undefined (reading '0') and runs scripts with nub run. Existing trees are repaired by the next nub install (#1186). Fixes #1185.
+  - Per-word lookalike checks. The similar-name check in nub add measures edits per word instead of across the full name, so @ui-sdk/core is no longer refused as a lookalike of @aa-sdk/core (#1197). Fixes #1196.
+  - Global-store patch updates. Running nub patch-commit on a package ejected from the global store now re-applies a changed patch (#1187).
+
+  Node flags and loaders
+  Nub now reads Node options from NODE_OPTIONS and the command line through one parser, broadens loader and flag support across Node versions, and transpiles .cts files with import/export syntax to CommonJS.
+  - Unified option parsing. Quoted values and --flag=value spellings in NODE_OPTIONS and on the command line now decide Nub's loader mode and preload the same way everywhere (#1202).
+  - Loaders beside nub run and CommonJS TypeScript. An inherited --import from NODE_OPTIONS now counts when Nub selects its loader mode under nub run, nubx, install scripts, and child node processes, not only nub <file>. With NODE_OPTIONS="--import tsx", a nub run script running a CommonJS .ts file now runs instead of failing with ERR_INVALID_RETURN_PROPERTY_VALUE, and a user's load hook sees the entry under nub run. CommonJS TypeScript also transpiles beside another loader on Node 22.15 through 24.11 and 25.0 through 25.1 (#1205).
+  - Hook compatibility. Nub's hooks run under --no-experimental-require-module, including the standalone runner's --require form, where CommonJS TypeScript failed before. A TypeScript hook module that a program registers with module.register() loads on Node 24.12+ and 25.2+. A data: hook module loads on Node 23.5 and 23.6, and CommonJS TypeScript files on Node 22.0 no longer load as ES modules (#1206).
+  - Flag handling. Under --no-addons, JavaScript runs and a TypeScript file fails with an error naming the missing native TypeScript addon instead of throwing a TypeError. Passing --experimental-default-type=module on Node 20.10 through 22.x no longer crashes Nub's hook thread. Passing --permission where Nub requires Node's hook thread (below Node 22.15, or beside another loader through 24.11 and 25.1) now fails with an error naming --allow-worker (#1209).
+  - CommonJS TypeScript in .cts files. A .cts file written with import/export transpiles to CommonJS the way tsc does. Importers receive module.exports as the default export, plus the "module.exports" export from Node 23, __esModule, and any names assigned to exports, while import() follows the tsconfig module setting (#1209).
+  - V8 coverage runs. Child processes spawned with NODE_V8_COVERAGE and coverage runs inside nub run scripts no longer start with Nub's default V8 compile cache warm, which previously counted a module's top-level code twice (#1210).
+
+  Downloads
+  A download that sends nothing for 60 seconds is now dropped, with up to three attempts in total, while slow downloads that keep moving still finish (#1215). The timeout applies across:
+  - Shell and PowerShell installers (install.sh and install.ps1), which then exit with an error naming npm install -g @nubjs/nub.
+  - Nub's setup-node action, which falls back to npm.
+  - Self-updates via nub upgrade and downloads of a pinned Nub version.
+  - Node and package-manager provisioning, which previously waited 10 minutes per attempt.
+  - The nub login web flow.
+
+  nub node
+  With no Node pin and no node on PATH, a run already used the newest Node in Nub's cache, and status commands and scripts now report and use that same binary (#1226). Fixes #1224.
+  $ nub node which
+  /Users/you/.cache/nub/node/26.13.0/bin/node
+  » resolved from nub's cache (newest — no pin, no node on PATH)
+  Commands, scripts, and the GitHub Action now match that resolution:
+  - Reporting. Commands including nub node which, bare nub node, nub --version, and nub node ls now report that cached Node, with its source shown as "nub's cache".
+  - Scripts. Both nub run and install lifecycle scripts receive the cached binary's real path in npm_node_execpath, instead of the bare word node.
+  - Errors. A pinned version that isn't installed now says so even with no node on PATH, an empty cache suggests nub node install latest, and bare nub node explains why no Node resolved.
+  - Uninstall. Running nub node uninstall protects the binary the current directory runs, and allows removing the newest cached version when nothing is pinned.
+  - GitHub Action. Nub's setup-node action puts the cached Node on PATH for an unpinned project on a runner with no Node, and drops a false "project pins X" warning.
+
+  Bundled documentation
+  The documentation bundled into nub agent docs now matches CLI behavior (#1223, contributed by @spiflicate). Fixes #1222.
+  - Passing -- after a script name in nub run forwards -- to the script, matching pnpm.
+  - Setting NODE_ENV selects the .env file mode when APP_ENV is unset.
+  - The FAQ states when Nub writes to package.json.
+  - The install guide lists nub install, nub add, nub remove, and nub update as the first commands that declare Nub in a new project.
+
+  Upgrading from v0.11.4
+  - An explicit pnpm verifyDepsBeforeRun: install setting now runs nub install when dependencies are stale; before, it acted as warn (#1191).
+  - Recursive -r runs now check the selected workspace members for stale dependencies, not only the root (#1191).
+  - Passing --frozen-lockfile now fails on a stale file: entry, except in projects pinned to a pnpm version older than 11.28.7 (#1203, #1204).
+  - The first install after upgrading may reorder keys and normalize bin paths in an existing package-lock.json that Nub wrote (#1204).
+  - Nub's default V8 compile cache is now off on Node 22.1 through 22.7, which lack module.enableCompileCache (#1210).
+
+  What's Changed
+  - install: write packageManager into node_modules/.modules.yaml by @colinhacks in #1186
+  - install: re-apply a changed patch to packages ejected from the global store by @colinhacks in #1187
+  - runtime: skip network interfaces in the runner's musl check; remove dead code by @colinhacks in #1188
+  - install: link locked remote tarballs from the store instead of downloading them by @colinhacks in #1193
+  - pm: judge similar-name edits per word, not across the whole name by @colinhacks in #1197
+  - run: verifyDeps "install" installs a stale tree before the run by @colinhacks in #1191
+  - runtime: remove version.mjs, which nothing reads by @colinhacks in #1189
+  - Acknowledge the JSONC and logger flags on Node 28 nightly by @colinhacks in #1200
+  - docs: use placeholders for machine-specific paths in agent skills by @mrlubos in #1198
+  - tooling: configure the remote builder project per clone by @colinhacks in #1201
+  - pm: update the lockfile when a file: dependency's manifest changes by @colinhacks in #1203
+  - runtime: read Node options through one parser by @colinhacks in #1202
+  - runtime: count a folded --import in the tier gate, and compile CommonJS TypeScript beside another loader by @colinhacks in #1205
+  - runtime: keep Nub's hooks with require(esm) turned off by @colinhacks in #1206
+  - runtime: keep Nub's default compile cache out of the environment by @colinhacks in #1210
+ReleaseNotesUrl: https://github.com/nubjs/nub/releases/tag/v0.11.5
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://nubjs.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

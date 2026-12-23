@@ -1,0 +1,119 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MartinPospisil.Gleanvolt
+PackageVersion: 1.4.0
+PackageLocale: en-US
+Publisher: Martin Pospisil
+PublisherUrl: https://github.com/mpospisil
+PublisherSupportUrl: https://github.com/mpospisil/gleanvolt/issues
+PrivacyUrl: https://github.com/mpospisil/gleanvolt/blob/main/docs/PRIVACY.md
+PackageName: Gleanvolt
+PackageUrl: https://github.com/mpospisil/gleanvolt
+License: PolyForm Noncommercial License 1.0.0
+LicenseUrl: https://github.com/mpospisil/gleanvolt/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Martin Pospisil
+CopyrightUrl: https://github.com/mpospisil/gleanvolt/blob/main/LICENSE
+ShortDescription: Locally hosted controller for a SolaX hybrid inverter and EV charger, over Modbus TCP.
+Description: |-
+  A standalone background service for managing and monitoring a SolaX X3-HYB-G4 PRO hybrid inverter and a SolaX X1/X3-HAC EV charger. It operates entirely within the local network over Modbus TCP, with no cloud dependency, so polling is immediate and the data stays on the premises.
+  It reads PV generation, battery state of charge and grid power flow, and uses them to drive EV charging and home-battery use from household surplus: charging the car on live solar, holding the battery back when the forecast says it will be needed, and targeting a departure time. A web UI is built in, and it can publish itself to Home Assistant over MQTT.
+  The built-in web interface requires a password. A fresh installation serves only the page that asks you to set one, and shows no history and no controls until you have; it then asks you to sign in. Authentication can be switched off deliberately for an isolated network, which is not the default. The interface speaks plain HTTP, so it belongs on a network you trust or behind a TLS proxy.
+  This build is free for any noncommercial purpose under the PolyForm Noncommercial License 1.0.0. Commercial use requires a separate licence -- see the LICENSE file.
+Moniker: gleanvolt
+Tags:
+- battery
+- ev-charger
+- home-assistant
+- inverter
+- modbus
+- solar
+- solax
+ReleaseNotes: |-
+  Install
+  Debian, Ubuntu, Raspberry Pi OS (64-bit)
+  Installs the controller and its web UI as a systemd service, started with the default
+  configuration. Run it again to upgrade; settings and data are kept.
+  curl -fsSL https://github.com/mpospisil/gleanvolt/releases/latest/download/install.sh | sudo sh
+  Or by hand, choosing amd64 or arm64:
+  wget https://github.com/mpospisil/gleanvolt/releases/download/v1.4.0/gleanvolt_1.4.0_arm64.deb
+  sudo apt install ./gleanvolt_1.4.0_arm64.deb
+  Then open http://<device>:8090 and follow the setup wizard.
+  Docker
+  docker pull ghcr.io/mpospisil/gleanvolt:1.4.0
+  Or download a self-contained build below and run it — no .NET installation needed.
+  gleanvolt-1.4.0-win-x64.zip for Windows, linux-arm64 for a Raspberry Pi,
+  linux-x64 for an x64 Linux host or NAS.
+  Plugins
+  Plugins are released on their own, not with Gleanvolt. The weather (OpenWeatherMap) comes from
+  gleanvolt-feeds, as the image
+  ghcr.io/mpospisil/gleanvolt-plugin-openweather; the openweather
+  profile of the compose stack runs it.
+  The charger plugins (SolaX, Huawei SCharger, go-e, Shelly TopAC) are released on their own, from
+  gleanvolt-chargers; the compose stack runs one with
+  GLEANVOLT_PLUGINS. Since 1.4 a charger plugin is the only way Gleanvolt drives a charger.
+  Breaking since 1.4: the built-in charger drivers are removed (#445). Pv:Chargers is ignored,
+  with a warning at startup naming the plugin that replaced the driver it chose. The deploy scripts run that
+  plugin for a Pi whose .env has EV_CHARGER_HOST and no charger plugin; elsewhere, start it yourself.
+  The site API no longer has chargers or chargerDriver, and Settings has no charger section or charger
+  register snapshot. See Your charger.
+  The .nupkg files are the libraries. The MIT ones a plugin is built on are also on nuget.org:
+  Gleanvolt.Providers.Contracts, Gleanvolt.Providers.Client, Gleanvolt.Providers.Testing,
+  Gleanvolt.Plugins.Hosting, Gleanvolt.Chargers.Hosting, Gleanvolt.Cars.Hosting, Gleanvolt.Feeds.Hosting and
+  Gleanvolt.Modbus, at 1.4.0.
+  Verify your download
+  SHA256SUMS covers every file here. From the directory you downloaded into:
+  sha256sum -c --ignore-missing SHA256SUMS
+  --ignore-missing because you have probably taken one file rather than all of them.
+  On Windows, without installing anything:
+  Get-FileHash gleanvolt-1.4.0-win-x64.zip -Algorithm SHA256
+  and compare it with the line in SHA256SUMS. PowerShell prints the hash in upper case;
+  the file lists it in lower case, and they are the same hash.
+  Each zip, .deb, install.sh and .nupkg also carries a build provenance attestation, which says
+  which workflow run and which commit produced it rather than only that the bytes are
+  unchanged. That needs no trust in this page:
+  gh attestation verify gleanvolt-1.4.0-linux-arm64.zip --repo mpospisil/gleanvolt
+  Changes
+  - Product line 1.4 (#516)
+  - Charger unavailable and Suspended since over MQTT; the integration's charger entities documented (#513) (#515)
+  - Docs: the integration's runtime settings, Gleanvolt 1.3 and later (#394) (#514)
+  - Manual: a ready command for every plugin, and "IP address" for devices (#512)
+  - Setup guides per platform, start to first charge (#511)
+  - A clear message when Gleanvolt's web port is already in use (#509) (#510)
+  - The deploy doesn't start a Docker plugin beside its .deb (#499) (#507)
+  - Design: plugin pages through Gleanvolt's port (#505) (#506)
+  - Plugins log Microsoft at Warning, not every page request (#503) (#504)
+  - The .deb pins the last four data paths under /var/lib/gleanvolt (#501) (#502)
+  - Plugin host: a single-file plugin runs from its install directory (WinGet's Links\ shim) (#498) (#500)
+  - Docs for 1.4: the charger plugin by .deb and winget (#497)
+  - A band on every page for any plugin that needs its owner (#488) (#496)
+  - OpenWeather and the samples move to gleanvolt-feeds (#495)
+  - Gleanvolt no longer builds the OpenWeather plugin (#494)
+  - Page guard: a ticket in capitals is removed too; the clean address stays on the plugin (#493)
+  - Feed plugins on the shared host, and a plugin page that opens directly (#492)
+  - Settings: Car tab moves between Forecast & prices and Integrations (#491)
+  - The car moves to a Settings tab; a remembered car plugin is the feed (#489) (#490)
+  - Remove the car's own MQTT feed; the Car page offers a car plugin or nothing (#486) (#487)
+  - Remove the built-in car feeds (#477) (#485)
+  - Ship the car plugins, and deprecate the built-in car feeds (#476) (#484)
+  - The Volkswagen plugin and the vehicle sample move to gleanvolt-cars (#474) (#481)
+  - The car layer for car plugins, and a vehicle test hub (#473) (#480)
+  - A shared plugin host for every plugin kind (#472) (#479)
+  - Help when a plugin is missing, and "External providers" becomes "Plugins" (#470) (#471)
+  - Integrations: the API first (#469)
+  - Settings in five tabs, each fact said once (#468)
+  - Plugin pages keep the viewer's language after the charger's first reading (#467)
+  - Plugin host: Gleanvolt's ?culture= decides the language, English for one the plugin lacks; Words.From (#466)
+  - Stop and restart no longer sit out the 30 s shutdown timeout (#465)
+  - Provider pairing: a plugin runs before Gleanvolt and is paired by the owner's Accept (#464)
+  - Settings: External providers get their own tab (#463)
+  - Charger plugins own the address, the port and the search (#459, #461) (#462)
+  - Settings: External providers at the top, a Charger section, less text (#457) (#458)
+  - Remove the built-in charger drivers: the charger is always a plugin's (#445) (#456)
+  - No battery hold in charge-control dry run, and a quiet start before the plugin attaches (#454)
+  - A charger behind a plugin no longer crashes a web page (#453)
+  Licence: free for any noncommercial purpose under the PolyForm Noncommercial
+  License 1.0.0. Commercial use requires a separate licence — see LICENSE.
+ReleaseNotesUrl: https://github.com/mpospisil/gleanvolt/releases/tag/v1.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

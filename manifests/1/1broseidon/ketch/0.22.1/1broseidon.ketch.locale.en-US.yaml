@@ -1,0 +1,49 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 1broseidon.ketch
+PackageVersion: 0.22.1
+PackageLocale: en-US
+Publisher: 1broseidon
+PublisherUrl: https://github.com/1broseidon
+PublisherSupportUrl: https://github.com/1broseidon/ketch/issues
+PrivacyUrl: https://github.com/1broseidon/ketch/blob/main/PRIVACY.md
+Author: George Dikeakos
+PackageName: ketch
+PackageUrl: https://ketch.run/
+License: MIT
+LicenseUrl: https://github.com/1broseidon/ketch/blob/main/LICENSE
+Copyright: Copyright (c) 2026 George Dikeakos
+ShortDescription: Command-line tool for web search, code search, library docs, and converting web pages to markdown.
+Description: |-
+  ketch is a fast, stateless command-line tool for agentic web research.
+  It searches the web, greps real open-source code, fetches library
+  documentation, scrapes pages to markdown, and crawls sites - and it
+  answers on a fresh install, with no API key required.
+
+  It also runs as an MCP server over stdio, exposing the same search,
+  code, docs, scrape, and crawl surfaces to agents that a person gets
+  from the CLI.
+Moniker: ketch
+Tags:
+- agent
+- ai
+- cli
+- code-search
+- crawler
+- markdown
+- mcp
+- scraper
+- search
+- web-search
+ReleaseNotes: |-
+  ketch doctor reports throttled backends as rate_limited instead of ok. Search providers and Context7 that answer with HTTP 429 (DuckDuckGo 202, SerpBase status 1029) now show rate_limited in the status column and --json output rather than ok with (rate limited) in the detail. When every reachable provider in the auto search chain is throttled, auto reports rate_limited instead of ok.
+  ketch search (auto) cools down rate-limited providers for 60 seconds. Within a running process such as ketch mcp serve, a provider that returns a rate limit or bot challenge is deferred to the back of the auto chain for 60 seconds so subsequent searches try healthy providers first.
+  Context7 tracks bare 429 responses and prefers fresher cross-process quota state. A Context7 HTTP 429 with no ratelimit-remaining or reset header now marks the quota spent with a 1-minute default cooldown instead of leaving it unknown, and quota checks prefer the newest record on disk so a rate limit hit by another process is not masked by stale in-memory state.
+  Stricter ketch docs resolution and cache admission. A transient error while probing a requested library version no longer silently drops a stronger project and hands resolution to a lesser rival; it fails instead. Ecosystem hints only dismiss a rival when both projects' weights are known. Resolutions where an auxiliary lookup (web search, go.mod, or pkg.go.dev) failed are no longer cached, and the resolution cache format moves to docs-resolution/v3 so earlier entries refresh cleanly. Discovery now enforces opTimeout when called without a deadline and distinguishes timeouts and transport errors from missing files.
+  Fixed ketch search -b ddg ignoring cancellation during its HTTP 202 retry wait.
+  For Go importers: health.StatusRateLimited and doctor.StatusRateLimited are added.
+  Install: brew install ketch, npx ketch-cli, or curl -fsSL https://ketch.run/install | sh. Full details in the CHANGELOG.
+ReleaseNotesUrl: https://github.com/1broseidon/ketch/releases/tag/v0.22.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

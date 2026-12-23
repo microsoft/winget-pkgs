@@ -1,0 +1,89 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Terrastruct.D2
+PackageVersion: 0.12.0
+PackageLocale: en-US
+Publisher: D2
+PublisherUrl: https://terrastruct.com/
+PublisherSupportUrl: https://discord.com/invite/NF6X8K4eDq
+Author: Terrastruct, Inc.
+PackageName: D2
+PackageUrl: https://d2lang.com/
+License: MPL-2.0
+LicenseUrl: https://github.com/d2lang/d2/blob/HEAD/LICENSE.txt
+Copyright: Copyright 2022 Terrastruct Inc.
+CopyrightUrl: https://raw.githubusercontent.com/d2lang/d2/master/LICENSE.txt
+ShortDescription: A modern diagram scripting language that turns text to diagrams.
+Moniker: d2
+Tags:
+- diagram
+- script
+- text-to-diagram
+ReleaseNotes: |-
+  D2 v0.12 improves TALA, grids and sequence diagrams. You can now connect to a named port or even to another connection. There's a fair amount of breaking changes as we get ready to cut v1.0.
+  Better layouts with TALA
+  TALA is much improved, in both performance and results.
+  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Before · v0.11.0                                                                                                                                 │After · v0.12.0
+  ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  D2 source · Open in Playground
+
+  Grids
+  Grids get a huge upgrade of enhancements and ergonomics. They are now declared with layout: grid.
+  D2 source · Open in Playground
+
+  Ports
+  Declare a port with Orders.place.shape: port. Then connect to it with Store -> Orders.place.
+  D2 source · Open in Playground
+
+  Connections on connections
+  Endpoints of connections may now be declared as other connections.
+  D2 source · Open in Playground
+
+  Sequence diagrams
+  Sequence diagrams now use layout: sequence and number messages by default. Ton of new features like actor lifetimes, messages crossing in flight, lost replies, timeouts, and numbered branches. Also a new look.
+  D2 source · Open in Playground
+
+  Breaking Changes
+  - Move placement to layout. Before D2 1.0, replace shape: hierarchy with layout: hierarchical and shape: sequence-diagram with layout: sequence. Move the options on those declarations to layout as well. Message frames still use shape: edge-group.
+  - Reserved names. Quote objects named "layout" or "grid-map" in declarations and references, including paths like "layout".input. Reserved keywords
+  - Wildcard paths. A wildcard path now selects existing objects all the way to the last name. With prod.api and qa.db, *.api.style.fill: salmon colors only prod.api. To create an API under both parents, write *: {api.style.fill: salmon}. The same rule applies to wildcard connection endpoints. #1724
+  - Recursive globs. **.Question* now matches objects at the top level and inside containers. Remove a separate Question* rule if it duplicates the recursive one. Use *.**.Question* to keep matching only nested objects. #1933
+  - Glob filters. Filters such as &shape: cylinder now match properties supplied by classes. A direct assignment still wins. Use &class: store to match by class membership even if an object overrides the shape. Migration examples
+  - Classes and globs. A property set directly on a shape or connection wins over a class value. A class value wins over a glob default, even if the glob comes last. If you relied on a glob to override a class, update the class or set the property directly. Overriding classes · #1766 · #3282
+  - Sequence numbering. layout: sequence now numbers arrows by default and skips waits (--). Omitting numbered or setting it to true selects paired. Use layout.numbered: false to hide numbers or layout.numbered: inline for text prefixes. Numbering · #3344
+  - Sequence lifetimes. In layout: sequence, implicit one-way message targets named Worker.create and Worker.delete now start and end the actor's lifeline. To keep an ordinary activation, write Worker."create" or Worker."delete", or declare the span explicitly. The legacy sequence_diagram spelling keeps its previous lifetime and numbering rules. Actor lifetimes · #3342
+  - Connection edits. Select the connection by index. Use (a -> b)[0]: null to delete the first connection or (a -> b)[*]: null to delete all matches. The same rule applies to suspend, unsuspend and dotted properties. Replace (a -> b).style.stroke: red with a -> b: {style.stroke: red} to declare a new red connection or (a -> b)[0].style.stroke: red to recolor the first one.
+
+  Features 🚀
+  - Cycles and hubs. Use layout: cycle with TALA to place peers clockwise. Add layout.center: hub to put one child in the middle. TALA rotates the ring toward callers unless you pin the first member with layout.start. Examples · #2069 · #3413
+  - Grid spans. Set layout: grid and use layout.map to place objects by name. Repeat a name to span rows or columns and use _ for an empty cell. d2 fmt aligns the map. Example · #2391 · #3408
+  - Grid sizing. Use widths: fit 2 1 to fit the first column to its contents and give the second twice the width of the third. heights works the same way for rows. Nested grids expand to fill their cells. Set width: fit on a cell to keep it compact. A grid’s gaps default to 40 px. The space inside a named grid’s frame follows the gap on each axis unless you set padding. Examples · #3419
+  - Layout per container. Omit layout for automatic placement, or choose hierarchical, orthogonal, grid, cycle or sequence. A package can now use layout: grid {columns: 2; gap: 20} or layout: hierarchical while keeping its outline. Mix and match layouts · #3411
+  - Named ports. Declare Payments.charge.shape: port and connect to it with Checkout -> Payments.charge. Several wires can share a port or continue inside the box. Use shape.side to choose a side and shape.icon to select square, tab, or none. The language server suggests ports as you type. Ports · #628 · #3368 · #3490
+  - Connecting to connections. Use (Packed -> Shipped)[0] -> Tracking to branch off the first matching connection. Either end can refer to a connection, so you can also link two transitions directly. D2 chooses the junction and spreads multiple branches along the line. Examples and limits · #423 · #3385
+  - Message timing. Sequence messages can overlap, cross, and arrive out of order. Follow Shop -> Bank: Pay {height: 80; vertical-gap: -40} with Shop -> Bank: Cancel {height: 20}. The shop sends the cancellation while the payment is in flight. The bank receives the cancellation first. Numbers follow send order. Message timing · #3391 · #3392 · #3399
+  - Lost messages and local waits. Use Server -> Client: Reply {width: 100; target-arrowhead.shape: cross} to stop a reply in transit. Follow it with Client -- Client: Timeout to pause just the client. Lost messages · #3390
+  - Branch numbering and lifetimes. Set shape: edge-group {branched: true; numbered: true} to number each path separately. After step 1, alternatives start at 2a and 2b. Numbering resumes after the longest path. Create and delete a worker in the same branch to show it only on that path. Checkpoints and mirrored headers repeat live actors. Branched groups · #2633 · #3373
+  - Shared notes. Put Shop.expiry: Hold expires at noon {shape: page} immediately before Bank.expiry: {shape: page} to draw one note across adjacent actors. Notes · #3379
+  - Fit a sequence into a column. Use --sequence-width 640 or D2_SEQUENCE_WIDTH=640 for a standalone sequence or a single board selected with --target. The width includes padding. D2 wraps plain messages, auto-sized page notes, and printed footnotes, then warns if the diagram still needs more room. Go callers can use CompileOptions.SequenceWidth and SequenceTarget. Fit a column · #3342 · #3401
+  - Claude Code plugin. Run /plugin marketplace add d2lang/d2 and then /plugin install d2@d2lang to install the D2 agent skill and MCP server together. The plugin needs uv to start the server. MCP and AI tools · #3315
+
+  Improvements 🧹
+  - Grid connections. Calls and replies between the same two cells can take separate paths. D2 makes room for labels and retry loops, routes around spanning cells and lines up arrows to shared services with the rows or columns they serve. #3410 · #3449 · #3472 · #3483 · #3485
+  - Grid editing. The language server suggests widths and heights lists that match the grid. D2 warns when automatic placement leaves the last weighted row or column empty. In a literal map, d2oracle updates every occurrence of a renamed cell and leaves _ where you delete a cell. #3421 · #3487
+  - TALA layout. On crowded diagrams, TALA can try a hierarchy or a different starting arrangement and compare the finished drawings. It aligns parallel stages, reduces crossings between branches, and routes wires through gaps between facing ports. TALA · #3320 · #3339 · #3395 · #3396 · #3491
+  - TALA performance. TALA runs independent layout trials in parallel, skips duplicate searches, and reuses obstacle and crossing calculations. The WebAssembly build allocates less memory during scoring and routing. #3288 · #3341 · #3360 · #3376
+  - Watch mode and Go. d2 --watch --layout=tala keeps up to four recent single-board layouts for compatible edits, including recoloring, undo, and redo. In Go, set CompileOptions.LayoutReuse to true and share a *d2lib.LayoutCache across calls with the same layout settings. #3343 · #3382
+  - Sequence styling. Choose paired, filled, tinted, or inline numbering. Paired markers distinguish calls from dashed one-way replies, which get outlined markers and open arrowheads. Waits use dotted lines and centered captions. Explicit styles still take precedence. #3344
+  - Sequence layout. Participants have finer outlines, activation bars have rounded corners, and branch labels sit below the centered frame title. D2 fits actor lanes to the messages and tries placing activation captions on either side before widening a lane. Standalone and individually targeted sequences default to 24 pixels of outer padding. Use --pad 100 for the previous margin. #3342 · #3344
+  - Sequence exports. Code blocks in messages follow the diagram theme. ASCII and Unicode exports preserve delivery order and show numbers inline. Give a short standalone sequence a --title to let D2 generate an accessible SVG description, or supply your own with --description. Exports · #3374 · #3401
+
+  Bugfixes ⛑️
+ReleaseNotesUrl: https://github.com/d2lang/d2/releases/tag/v0.12.0
+Documentations:
+- DocumentLabel: D2 Tour
+  DocumentUrl: https://d2lang.com/tour/intro
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

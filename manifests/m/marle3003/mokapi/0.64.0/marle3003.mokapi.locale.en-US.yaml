@@ -1,0 +1,94 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: marle3003.mokapi
+PackageVersion: 0.64.0
+PackageLocale: en-US
+Publisher: Marcel Lehmann
+PublisherUrl: https://github.com/marle3003
+PublisherSupportUrl: https://github.com/marle3003/mokapi/issues
+Author: Marcel Lehmann
+PackageName: Mokapi
+PackageUrl: https://github.com/marle3003/mokapi
+License: MIT
+LicenseUrl: https://github.com/marle3003/mokapi/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Marcel Lehmann
+ShortDescription: Open-source, local-first mock API tool that simulates HTTP, Kafka, MQTT, WebSocket, LDAP and mail APIs from OpenAPI and AsyncAPI specifications.
+Description: |-
+  Mokapi is an open-source, local-first mock API tool to develop and test faster. Simulate complete environments driven by OpenAPI and AsyncAPI specifications without external dependencies.
+
+  It supports HTTP/REST, Apache Kafka, MQTT, Websocket, LDAP, and SMTP from a single tool, making it useful across the whole stack, not just for REST APIs.
+
+  Use it to:
+  - Build frontend UIs before the backend exists
+  - Test error states, timeouts, and edge cases safely
+  - Run reliable CI/CD pipelines without external dependencies
+  - Validate API contracts before writing implementation code
+
+  Features:
+  - Multi-protocol: HTTP/HTTPS, Apache Kafka, MQTT, Websocket, LDAP, SMTP
+  - Spec-driven: Uses OpenAPI and AsyncAPI as the source of truth
+  - JavaScript scripting: Customize responses, simulate errors, add delays
+  - Everything as code: Version-controlled, CI/CD-ready, no UI required
+  - Config patching: Override parts of a spec without modifying the original
+  - Built-in dashboard: Real-time request and response viewer at localhost:8080
+  - Flexible providers: Load specs from files, URLs, Git repositories, or NPM packages
+Tags:
+- api
+- api-mocking
+- api-simulation
+- asyncapi
+- kafka
+- ldap
+- mock
+- mock-server
+- mqtt
+- openapi
+- rest-api
+- smtp
+- testing
+- websocket
+ReleaseNotes: |-
+  This release adds streaming HTTP responses: Mokapi mocks Server-Sent Events, JSONL, NDJSON and JSON-seq endpoints from the OpenAPI spec or from a script, and keeps notification feeds open so scripts can push events to connected clients. The dashboard lists streams in a new Streaming tab and keeps each sent message as its own event, so the newest messages of a long stream are always there. Strings with a JSON contentSchema now contain generated JSON, and send() of mokapi/smtp gets a timeout and no longer panics or sends Bcc recipients twice.
+  Features
+  - HTTP: Responses with text/event-stream, application/jsonl, application/x-ndjson and application/json-seq are streamed, from the spec (itemSchema in OpenAPI 3.2, schema in 3.0 and 3.1) or with response.stream() and HttpStream.send() in a script. Changes to the status code, headers or rebuild() after stream() are ignored with a warning. See Streaming Responses.
+  - HTTP: res.stream({ keepOpen: true }) keeps a stream open as a notification feed. Scripts push to open feeds with app.http().send(path, item) and route(path).send(item). See Notification feeds.
+  - HTTP: Every message of a streamed response is stored as its own event with its index, offset, SSE fields and data, in a store per HTTP path. event.store.<name>.streamSize (default 1000, flag --event-store-default-stream-size) sets how many are kept; the oldest drop out first. The request event has response.eventCount, and a stream shows up in the log as soon as it starts. See Keeping messages.
+  - Dashboard: The request page and the request log panel show the messages of a streamed response in an Events table with paging and a Newest first / Oldest first select, next to a Raw view of the body. The table says how many old messages are no longer kept, and an open feed shows open instead of a duration.
+  - Dashboard: An HTTP API whose spec has a streaming response gets a Streaming sub tab with the recent streams (format, events, size, duration), and streams in the request log get a stream badge. See Streaming.
+  - API: GET /api/events takes order=newest|oldest (default newest) for every query, and the HTTP filter http[stream]=true|false. The messages of a stream are read with traits[streamId]=<request event id>. See Dashboard API.
+  - MCP: getEvent(id) of a streamed request returns its stream messages; getEvents lists the request without them.
+  - Faker: Strings with a JSON contentMediaType and a contentSchema contain JSON generated from contentSchema. See JSON inside a string.
+  - Website: The Petstore demo dashboard has a streamed order status feed (GET /store/order/{orderId}/events), so it shows the Events and Raw views of a streamed response.
+  Bug Fixes
+  - JavaScript: send() of mokapi/smtp throws a catchable error when the server is unreachable instead of crashing with a nil pointer, and closes the connection on every error path.
+  - JavaScript: send() of mokapi/smtp takes a fourth options argument with timeout (milliseconds or a duration string, default 60s, 0 or less turns it off). Before, it blocked the script forever when the server accepted the connection but never answered. See send().
+  - JavaScript: send() of mokapi/smtp no longer throws when the server accepted the mail but the final QUIT fails, so a retrying script doesn't send the mail twice.
+  - JavaScript: send() of mokapi/smtp sends each Bcc recipient once and writes a Date header, from the mail's time or the current time.
+  - JavaScript: A script that is closed while it loads, for example after a quick file change, no longer keeps running or races with the reload.
+  - AsyncAPI: A Kafka, MQTT or WebSocket patch file without a server (for example one that only changes info.description) is merged into its service. Before, it was dropped and could stop the running cluster. The patch file must sort after its base file.
+  - MQTT: Mokapi sends the SUBACK before the retained messages of a SUBSCRIBE. Under load a client could get a retained message before the SUBACK.
+  - Config: Mokapi no longer crashes with a concurrent map iteration and write when the HTTP provider polls its files while a spec loads a new $ref URL.
+  - Events: Reading the stored events (dashboard API, MCP) while new events arrive no longer races.
+  - API: Several HTTP filters in one events query are all applied. Before, requestHeader, responseHeader, statusCode and clientIP replaced the other filters, and some combinations could panic.
+  - API: A request header filter with a name only (http[requestHeader]=X-Request-Id) matches every request with that header. Before, it matched nothing.
+  - Dashboard: Header filters of the request log compare the name case-insensitively and the value exactly, as the events API does. The demo dashboard on mokapi.io no longer treats the value as a regular expression, and the value field no longer says "Value [Regex]".
+  - Dashboard: Changing the filter of a log goes back to the first page. Before, a filter set on page 3 showed page 3 of the filtered events, often an empty table.
+  - Dashboard: The paging line of mails, jobs, webhook calls, stream messages and Kafka, MQTT and WebSocket messages names what it lists instead of always saying "requests".
+  - Dashboard: A dashboard tab opens again on the sub tab it was left on.
+  - Dashboard: The link in the detail panel of a log is labelled Full details, since the full view shows more than the panel.
+  - Dashboard: Durations of a minute or more are shown in minutes. Before, values such as the Kafka transaction timeout of 60000 ms showed 0 [ms].
+  - Dashboard: The Close badge of the WebSocket connection log has a background and is visible in the light theme.
+  Documentation
+  - New Streaming Responses guide and HttpStream reference, with notification feeds, sending to one client and keeping a feed alive with a ping event.
+  - New reference pages for mokapi/mqtt (publish(), PublishArgs, PublishResult) and the mqtt event of on().
+  - New reference pages for mokapi/smtp MailMessage and Auth, and send() describes the host, the Bcc and Date headers and the timeout.
+  - New page Export AsyncAPI, linked from the Kafka, MQTT and WebSocket dashboard pages, and fakeAsync() is documented in fake() with a TypeScript definition.
+  - The mail quick start uses port 2525 and curl, the patching pages explain which patch changes are supported and how parameters are matched, and the security, overview and quick-start examples use app.http() and app.websocket().
+  Full Changelog: https://github.com/marle3003/mokapi/compare/v0.63.0...v0.64.0
+ReleaseNotesUrl: https://github.com/marle3003/mokapi/releases/tag/v0.64.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mokapi.io/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

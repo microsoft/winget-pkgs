@@ -1,0 +1,76 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nub.Nub
+PackageVersion: 0.11.6
+PackageLocale: en-US
+Publisher: nub contributors
+PublisherUrl: https://nubjs.com/
+PublisherSupportUrl: https://github.com/nubjs/nub/issues
+Author: nub contributors
+PackageName: Nub
+PackageUrl: https://nubjs.com/
+License: MIT
+LicenseUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 nub contributors
+CopyrightUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+ShortDescription: The all-in-one JavaScript toolkit that augments Node.js instead of trying to replace it.
+Description: "An all-in-one toolkit for Node.js. One Rust binary to run your files and scripts, install dependencies, and manage Node itself — a Bun-like modern DX on top of the node you already have. There's no new runtime to adopt and no lock-in: every augmentation rides on Node's own public extension surfaces."
+Moniker: nub
+Tags:
+- javascript-runtime
+- node-version-manager
+- nodejs
+- package-manager
+- script-runner
+ReleaseNotes: |-
+  Nub v0.11.6 is a bug-fix release, mostly for installs and lockfiles.
+  Upgrading from v0.11.5
+  - Setting ignore-scripts=true in .npmrc or the environment now disables project hooks and dependency builds; before, it was ignored (#1228).
+  - Settings in .npmrc now follow npm's parser: inline # comments are stripped from unquoted values, and keys under a [section] header are no longer read as settings (#1228).
+  - Local file: directories and unbuilt git dependencies now install only the files npm pack would publish, as in pnpm; set deploy-all-files to keep every file (#1228).
+  - Packing with nub pack or nub publish now always excludes root lockfiles, root node_modules, .git/, and .npmrc, even when files in package.json matches them, as npm does (#1270).
+  - A .npmignore or .gitignore inside a subdirectory now applies to that directory in nub pack, nub publish, file:, and git dependencies, as in npm and pnpm. An output folder whose build tool writes a .gitignore containing * now yields no files where v0.11.5 packed and installed the whole folder; put an empty .npmignore in that folder to turn its .gitignore off (#1270, #1278).
+  - Package files matching across nub pack, nub publish, file:, and git dependencies now honors ! exclusions and patterns such as /dist, dist/**, and dist/*.{js,d.ts}. For nub pack and nub publish, those patterns can now pack files that v0.11.5 missed; for file: and git dependencies, honoring files can install fewer files than v0.11.5 did (#1270, #1278).
+  - Overlapping overrides now follow the project's package manager (the pinned pnpm rule, current pnpm when unpinned or in Nub projects, npm 11, or Bun): --frozen-lockfile fails on a different pick for a direct dependency until nub install rewrites it, and nub update no longer writes an override's version into the manifest or a catalog (#1242, #1252, #1254).
+  - Workspace patterns now match as in pnpm and npm (packages/** includes packages itself, * matches one directory, and wildcards skip dot directories), which can change which packages count as members (#1228).
+  - Boolean flags now follow pnpm's grammar: --prod=false turns the flag off, values other than true or false are refused, and --prod --dev installs production dependencies (#1228).
+  - In pnpm projects, pnpmfile, globalPnpmfile, and ignorePnpmfile are now read instead of pnpmfilePath, and a frozen install fails if the pnpmfile changed since the lockfile was written (#1228).
+  - A .yarnrc.yml beside package.json with no yarn.lock now counts as a Yarn project, so install commands stop and name the Yarn command or nub pm use nub (#1227); Yarn 2+ lockfiles with missing entries are now refused (#1228).
+  - On Node 24.12+ and 25.2+, a program's own module.register() hooks and --loader now run before Nub's TypeScript handling, so they take effect on project .ts files (#1235).
+  - Imported .cts files and CommonJS .ts files now run in Node's CommonJS loader, so they appear in require.cache and are shared with require() (#1235).
+
+  What's Changed
+  - actions: bump nubjs/setup-nub to v0.6.3 in install and npm-ci by @colinhacks in #1236
+  - download: raise retry backoff from 400ms to 1s by @colinhacks in #1233
+  - ci: report timed-out jobs on main in trunk-red by @colinhacks in #1232
+  - tests: retry the corpus harnesses' fetches from GitHub by @colinhacks in #1208
+  - pm: a .yarnrc.yml beside package.json makes a Yarn project; bare ancestors decide nothing by @colinhacks in #1227
+  - runtime: defer to user module.register hooks, fix CommonJS imports and Windows cache by @colinhacks in #1235
+  - Keep test builds and harnesses off the developer's real environment by @colinhacks in #1237
+  - pm: fix install bugs found by model checking and differential tests by @colinhacks in #1228
+  - upgrade: retry Windows renames held by another process by @colinhacks in #1249
+  - pm: test an exact prerelease against a match-all range in intersects, as npm does by @gorkemhayan in #1240
+  - pm: share override matching between resolution and lockfile drift by @colinhacks in #1242
+  - pm: check a frozen lockfile against the override the project's pnpm selects by @colinhacks in #1252
+  - launcher: heal symlinked bin entries through to their target by @colinhacks in #1238
+  - pm: apply overrides once, as the project's pnpm selects them by @colinhacks in #1254
+  - pm: read an SCP-style path after ssh:// in a git spec as pnpm does by @gorkemhayan in #1243
+  - provision: share one download across concurrent first runs by @colinhacks in #1255
+  - pm: pick an unranked misspelling in the typo corpus test by @colinhacks in #1251
+  - pm: resolve a #semver: git spec to its highest matching tag, as pnpm does by @gorkemhayan in #1244
+  - fix(registry): drop inline ; and # comments from unquoted .npmrc values by @gorkemhayan in #1241
+  - pm: match registry auth to a URL with capitals in its scheme or host, as pnpm does by @gorkemhayan in #1247
+  - pack: read files as npm does by @colinhacks in #1270
+  - pack: read ignore files and extended globs as npm does by @colinhacks in #1278
+  - pm: dlx leaves out the project settings that place the project's files by @colinhacks in #1276
+  - pm: stop copying the compatibility database on every engine context read by @colinhacks in #1271
+
+  New Contributors
+  - @gorkemhayan made their first contribution in #1240
+ReleaseNotesUrl: https://github.com/nubjs/nub/releases/tag/v0.11.6
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://nubjs.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
