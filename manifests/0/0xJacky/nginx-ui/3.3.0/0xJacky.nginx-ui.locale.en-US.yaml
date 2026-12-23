@@ -1,0 +1,100 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 0xJacky.nginx-ui
+PackageVersion: 3.3.0
+PackageLocale: en-US
+Publisher: 0xJacky
+PublisherUrl: https://github.com/0xJacky
+PublisherSupportUrl: https://nginxui.com/
+Author: 0xJacky
+PackageName: Nginx UI
+PackageUrl: https://github.com/0xJacky/nginx-ui
+License: AGPL-3.0
+LicenseUrl: https://github.com/0xJacky/nginx-ui/blob/HEAD/LICENSE
+Copyright: Copyright (c) Nginx UI Team
+ShortDescription: Yet another Web UI for Nginx
+Description: Yet another WebUI for Nginx
+Tags:
+- chatgpt-app
+- code-completion
+- copilot
+- cron
+- deepseek-r1
+- docker
+- go
+- letsencrypt
+- linux
+- macos
+- mcp
+- nginx
+- self-hosted
+- vue
+- webui
+- windows
+ReleaseNotes: |-
+  Features
+  - Users have a role, administrator or read-only. A read-only user sees configuration, sites and logs without stored secrets and changes only their own account; every other request is refused, also on other nodes, over WebSockets and through tokens they create. Existing users stay administrators, the last enabled administrator cannot be demoted, disabled or deleted, and OIDC can set the role from groups with AdminGroups. Downgrading to an older version makes every user an administrator again (#165) by @0xJacky (0d237bd8)
+  - OIDC can create a local user at the first login. Set AutoCreateUser together with AllowedGroups; the account is bound to the issuer and subject of the token, and has no password (#1633). A new guide describes signing in with LDAP or Active Directory accounts through an OIDC provider (#839) by @0xJacky (3122dd73, 97bb0fd0)
+  - Password files for basic authentication are managed in the UI and chosen for a server or a location in the site editor. Users can be added and changed without a reload, the files follow a site to its sync nodes, and password files you created yourself are never changed (#915) by @0xJacky (e6049839)
+  - The server dashboard shows the last hour, 12 hours, day or 7 days of CPU, network and disk I/O next to the live charts. The new [analytic] section sets how long the history is kept (7 days by default, 0 turns it off) and can limit the network statistics to named interfaces (#413) by @0xJacky (23edab64)
+  - The new page Upstream Traffic shows requests, 4xx and 5xx errors, traffic and response times per upstream server. It needs advanced log indexing and a log format that records $upstream_addr; the page offers one to copy (#1708, #1789) by @0xJacky (79bfdd28)
+  - Shared upstream groups can be synced to chosen nodes from the Upstream page. Later edits and switching a server down follow to these nodes, and a group converted from a site keeps the nodes of the site (#2127) by @0xJacky (77e47835)
+  - Upstream servers can be checked with the probe kinds of plugins instead of the built-in TCP or TLS connect, with their own interval and timeout. The check only reports the status and never changes the Nginx configuration (#2134) by @0xJacky (a4ec3faa)
+  - The Sites dashboard can monitor any http, https, grpc or grpcs URL, with the same checks and alerts as sites (#2050) by @0xJacky (fcd9e0c8)
+  - Saving a site or stream reports for each sync node whether the change is live or waits for a reload, instead of a plain success (#2182) by @0xJacky (a4eeb9f6)
+  - API clients that update access lists often can pass min_reload_interval to POST /api/access_lists/:id, so several updates share one reload (#2145) by @0xJacky (39e04325)
+  - The MCP server can list certificates (mcp:read) and issue them with HTTP-01 or DNS-01 (mcp:write). Existing tokens with mcp:write can issue certificates after the upgrade (#2281) by @0xJacky (326118e0)
+  - The status of a manually managed certificate shows its remaining days by @EFX1SZH (48d59e75)
+  - Swedish is available as an interface language by @0xNorin (0ebfefb3)
+  - The Spanish, French and Italian translations are completed, and the messages missing in the other languages are filled in by @mountaa @0xJacky (ea989333, f46763d8, cbd6a52e, 0990042c)
+  - Go plugins created with nginx-ui plugin init build to about half the size, and the first ./build.sh after init no longer fails by @0xJacky (633c71ed)
+  Bug Fixes
+  - Nginx UI starts again when an ACME user has Register On Startup switched on and the certificate authority answers with a rate limit or not at all; the registration runs in the background. A failed registration keeps the existing ACME account, so renewals no longer fail with "JWS verification error" (#2255) by @0xJacky (c1103cdd)
+  - Issuing a certificate no longer fails when Let's Encrypt briefly answers 404 for the new certificate, and one rate limited certificate no longer blocks the others for hours by @0xJacky (27987299)
+  - Nodes that sync sites, streams or files to each other keep their own sync nodes, namespace and deploy targets when they receive a change (#927) by @0xJacky (57a3d248)
+  - Saving in the block editor keeps the configuration as written: quoted values over several lines are not indented further on every save, comments stay in place, and typed statements with several blocks or directives without arguments are no longer lost. The parser behind it is new and replaces gonginx by @skssingh-source @0xJacky (48abc15e, 8416dc30, 74e565d5)
+  - The HTTPS setup no longer removes a guarded HTTP to HTTPS redirect that has a comment after its brace by @0xJacky (74e565d5)
+  - Access lists and blocklists take effect when the directive before them continues on the next line by @0xJacky (59f09af0)
+  - A Lua block with an unclosed quote no longer hides the directives after it from the configuration checks by @Hintay (91aebc36)
+  - Sorting works in the streams list, follows the arrow in the log list, and uses the deployment status in the tabs of remote namespaces; rows with equal values are listed by name by @0xJacky (b88b4874, d6542ae1)
+  - The live log view switches away from a busy log at once, and handles CRLF line endings, very long lines and truncated files over SFTP by @0xJacky (b426ab4d, a21cbdc6)
+  - EAB credentials can be typed directly when an ACME user is added. They are redacted in every response and shown only after step-up verification by @0xJacky (b8dd2854, 529be9f4)
+  - Revealing a secret while another record is opened no longer puts it into the form of that record by @0xJacky (cbe69d19)
+  - Read-only access tokens no longer reach private keys, password files and other secret files through the live log view, site, stream and snippet reads, the configuration search or certificate details, nor AI assistant conversations. These files are also left out of the audit log by @Hintay @0xJacky (d181a493, 9931a466, 3202ed36, 0aa93868, ef434052, 79349e55, 887af180, ef1b9a71)
+  - Downloading the GeoLite2 database and WebSocket connections to the HTTP route of a plugin require a token with a write scope, also when the client splits its Connection header by @Hintay @0xJacky (5a553a3d, cd5dc630, f11c14c1)
+  - A TOTP code is accepted only once, and a signed request between nodes cannot be replayed while its signature is valid by @Hintay (152e24f9, dd3a1b9c)
+  - Configuration that Nginx UI generates or receives through settings is checked like saved configuration before it is written: maintenance mode and its host, the HTTP challenge port, ingress files, extra directives of upstream discovery, and the new name when a file is renamed over MCP by @Hintay @0xJacky (644cf206, e8c549c9, e419651c, 95267593, 386b0e3c, 7a5115bc)
+  - Custom headers of a site health check are not sent to another host after a redirect, and the HTTP proxy of plugins sets its own headers so that a request cannot remove them by @Hintay (75d3a0c2, 75ed5203)
+  - Plugin links are shown only when they are http or https, templates stop at a limit for loops and output, and the proxy cache directory is created only after the settings are validated by @Hintay (b53cb20a, b42bc2e8, f8cfe6c4)
+  - Lists can only be sorted by the columns they offer by @0xJacky (b9d96922)
+  - The schedule of a deleted auto backup stops at once, and the web interface keeps running when HTTP/3 cannot start by @0xJacky (32de7d7d)
+  - Connections to a node are closed when it refuses a WebSocket, Telegram notifications through a proxy no longer leave connections open, and an invalid proxy URL is reported without its credentials by @0xJacky (3de427f0)
+  - Errors of the SSH host setup are shown as text instead of a code by @0xJacky (51dc422a)
+  - Dependencies are updated, among them cosy v1.38.0, Vue 3.5.48, antdv-next 1.8.6 and vue-router 5.7.6 by @0xJacky (32de7d7d, 5af45a94, 98f8484d)
+  中文更新日志
+  新功能
+  - 用户分为管理员和只读两种角色。只读用户可以查看不含已保存密钥的配置、站点和日志，只能修改自己的账户；其他请求一律拒绝，包括发往其他节点的请求、WebSocket 以及用其创建的令牌发出的请求。已有用户仍是管理员，最后一个启用的管理员不能被降级、禁用或删除，OIDC 可以通过 AdminGroups 按用户组设置角色。降级到旧版本后，所有用户会重新变成管理员（#165） by @0xJacky (0d237bd8)
+  - OIDC 可以在首次登录时自动创建本地用户。需要同时设置 AutoCreateUser 和 AllowedGroups；账户与令牌的签发者和主体绑定，且没有密码（#1633）。新增指南，说明如何通过 OIDC 提供方使用 LDAP 或 Active Directory 账户登录（#839） by @0xJacky (3122dd73, 97bb0fd0)
+  - 可以在界面中管理基本认证的密码文件，并在站点编辑器中为 server 或 location 选用。添加和修改用户无需重载，密码文件会随站点同步到其节点，您自己创建的密码文件不会被改动（#915） by @0xJacky (e6049839)
+  - 服务器仪表盘除实时图表外，还能显示最近 1 小时、12 小时、1 天或 7 天的 CPU、网络和磁盘 I/O。新增的 [analytic] 段可以设置历史保留时长（默认 7 天，0 为关闭），并可将网络统计限定为指定网卡（#413） by @0xJacky (23edab64)
+  - 新增“上游流量”页面，按上游服务器显示请求数、4xx 和 5xx 错误、流量和响应时间。需要启用高级日志索引，并使用记录 $upstream_addr 的日志格式，页面会提供可复制的格式（#1708、#1789） by @0xJacky (79bfdd28)
+  - 可以在上游页面选择共享上游组要同步到的节点。之后的编辑和停用服务器操作都会同步到这些节点，由站点转换而来的组会沿用该站点的节点（#2127） by @0xJacky (77e47835)
+  - 上游服务器可以改用插件提供的探测方式进行检查，代替内置的 TCP 或 TLS 连接，并可单独设置间隔和超时。检查只报告状态，不会更改 Nginx 配置（#2134） by @0xJacky (a4ec3faa)
+  - 站点仪表盘可以监控任意 http、https、grpc 或 grpcs URL，检查和告警方式与站点相同（#2050） by @0xJacky (fcd9e0c8)
+  - 保存站点或 Stream 时，会逐个节点说明更改已经生效还是等待重载，不再只显示成功（#2182） by @0xJacky (a4eeb9f6)
+  - 频繁更新访问列表的 API 客户端可以在 POST /api/access_lists/:id 中传入 min_reload_interval，让多次更新共用一次重载（#2145） by @0xJacky (39e04325)
+  - MCP 服务器可以列出证书（mcp:read），并通过 HTTP-01 或 DNS-01 签发证书（mcp:write）。升级后，已有的 mcp:write 令牌也可以签发证书（#2281） by @0xJacky (326118e0)
+  - 手动管理的证书会在状态中显示剩余天数 by @EFX1SZH (48d59e75)
+  - 界面新增瑞典语 by @0xNorin (0ebfefb3)
+  - 西班牙语、法语和意大利语翻译已补全，其他语言缺失的文案也已补齐 by @mountaa @0xJacky (ea989333, f46763d8, cbd6a52e, 0990042c)
+  - 用 nginx-ui plugin init 创建的 Go 插件，构建产物体积约减少一半，初始化后第一次运行 ./build.sh 也不再失败 by @0xJacky (633c71ed)
+  问题修复
+  - ACME 用户开启“启动时注册”后，即使证书颁发机构返回速率限制或没有响应，Nginx UI 也能正常启动，注册改为在后台进行。注册失败时保留原有 ACME 账户，续签不再因“JWS verification error”失败（#2255） by @0xJacky (c1103cdd)
+  - Let's Encrypt 对刚签发的证书短暂返回 404 时，签发不再失败；某个证书被限速时，也不会再让其他证书等待数小时 by @0xJacky (27987299)
+  - 互相同步站点、Stream 或文件的节点，在收到更改时会保留自己的同步节点、命名空间和部署目标（#927） by @0xJacky (57a3d248)
+  - 在块编辑器中保存时，配置会保持原样：跨多行的引号内容不会在每次保存时继续缩进，注释保留在原位，包含多个块的语句和不带参数的指令不再丢失。背后的解析器已重写，取代了 gonginx by @skssingh-source @0xJacky (48abc15e, 8416dc30, 74e565d5)
+  - HTTPS 配置不再误删花括号后带注释的、有条件的 HTTP 到 HTTPS 重定向 by @0xJacky (74e565d5)
+ReleaseNotesUrl: https://github.com/0xJacky/nginx-ui/releases/tag/v3.3.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,119 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DoltHub.Dolt
+PackageVersion: 2.8.5
+PackageLocale: en-US
+Publisher: DoltHub
+PublisherUrl: https://github.com/dolthub/dolt
+PublisherSupportUrl: https://github.com/dolthub/dolt/issues
+Author: DoltHub
+PackageName: Dolt
+PackageUrl: https://www.dolthub.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/dolthub/dolt/blob/HEAD/LICENSE
+CopyrightUrl: https://raw.githubusercontent.com/dolthub/dolt/master/LICENSE
+ShortDescription: Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+Description: |-
+  Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+  Connect to Dolt just like any MySQL database to run queries or update the data using SQL commands.
+  Use the command line interface to import CSV files, commit your changes, push them to a remote, or merge your teammate's changes.
+Moniker: dolt
+Tags:
+- cli
+- data
+- git-for-data
+- versioning
+ReleaseNotes: |-
+  Merged PRs
+  dolt
+  - 13001: Cap tuple length target at MaxTupleDataSize
+    target_row_size accepts values up to 65535, but the maximum tuple data size is 65504. A value that fits under the target but not the maximum stays inline, and inserting into such a row can cause a panic.
+    TupleBuilder.WithMaxRowSize now caps the target at MaxTupleDataSize.
+    This issue and fix were found while working on issue #12952 (PR #13000) but are independent of it.
+  - 13000: Compute AdaptiveValue.outOfBandSize using payload length
+    Fixes #12952
+    AdaptiveValue.outOfBandSize read the length varint from an inline value's 0 marker byte, so it always counted 1 byte. Payloads of 241 bytes or more need 2–3 bytes, so BuildPermissive could stop moving values out of band too early.
+    At the default target the miscount is harmless, but rows on the 2048-byte boundary could spill differently depending on whether their values arrived inline or out of band.
+  - 12981: go/libraries/events: Bound and clean up telemetry files in eventsData
+    Fixes #10021. Telemetry files in .dolt/eventsData no longer grow without bound: oversized and corrupt files are deleted, and files that can't be uploaded are kept only up to a size, count, and age limit.
+  - 12974: go/store/nbs: Don't wait for unlocked reads under nbs.mu when swapping out a tableSet.
+    The last release now closes a retired tableSet's sources. GC's swapTables and ConjoinTableFiles wait for that after unlocking, and Close waits for all retired sets.
+  - 12973: go: sqle/remotesrv.go: Fire commit hooks for replicated working set updates, so a cluster standby runs auto GC when the primary never calls dolt_commit.
+    go: sqle/remotesrv.go: Fire commit hooks for replicated working set updates, so a cluster standby runs auto GC when the primary never calls dolt_commit.
+    Reported in #12947.
+  - 12972: go/store/nbs: Fix data races in rotatingGCCopier.cancel and newlyWrittenSources.append.
+    cancel closed the written sources before waiting for the rotate goroutines that append to them; it now waits first. append now pins nbs.tables under nbs.mu. Fixes #12953.
+  - 12956: Release git remote spool files when remote operations finish
+    Fixes #12946
+    When dolt sql-server ran DOLT_FETCH, DOLT_PULL, or DOLT_PUSH against a git remote, the server kept its cached remote open and never closed or deleted the temporary spool files created under .dolt/git-remote-cache/spools/. Over repeated syncs, those files stayed open and grew until the server restarted.
+    This change tracks active operations on each cached git remote and closes and deletes its temporary spool files once no operation is actively using it, while keeping the remote cache itself alive. Future reads re-extract spool files from the local git cache on demand.
+  - 12951: /go/store/nbs/aws_table_persister: fix part sizing
+    Prior to this change, table files were always uploaded to S3 in 5 MiB parts. A table file larger than about 48.8 GiB needed more than S3's maximum of 10,000 parts, so its upload failed with exceeded total allowed configured MaxUploadParts (10000). This broke dolt_backup to an AWS remote for any database with a table file that large. The part size now scales with the file size, so the upload always fits within 10,000 parts. Files under the old limit still use 5 MiB parts.
+  - 12949: integration-tests/go-sql-server-driver: auto_gc_test: Test auto GC on a cluster standby whose database is created by replication.
+    integration-tests/go-sql-server-driver: auto_gc_test: Test auto GC on a cluster standby whose database is created by replication.
+    Only run the cluster replication cases with archives enabled, and require one auto GC per server instead of three on macOS CI.
+  - 12933: Implement user-defined stored functions
+    Implements user-defined stored functions stored in dolt_user_functions.
+    Fixes #6193
+    Companion PRs:
+    - dolthub/vitess#524
+    - dolthub/go-mysql-server#4367
+    - dolthub/doltgresql#4160
+  - 12922: Reject path separators and dot components in new database names
+    dolt_clone and dolt_backup restore now validate the name before touching disk.
+  - 12905: Optimize unseeded ORDER BY RAND() LIMIT queries with Prolly tree ordinal sampling
+    Implements positional ordinal lookups on committed Prolly-tree primary indexes so small unseeded ORDER BY RAND() LIMIT K queries seek directly to K uniformly sampled row positions instead of scanning the table.
+    Blocked by dolthub/go-mysql-server#3902
+    Fixes #11900
+  - 12699: Preserve existing files when dolt init fails
+    If dolt init fails after directory setup, it removes the files and directories it created and preserves existing config, temporary directories, and Git remote caches. It closes any store it opened and evicts its cache entry so a new environment can retry in the same process.
+    Init and clone now check the contents of symlinked .dolt directories. Clone returns errors for invalid or unreadable destinations before writing its in-progress marker, preserving existing files.
+  - 12320: fix(csv): return the flush error from CSVWriter.Close
+    CSVWriter.Close did _ = csvw.wr.Flush(), discarding the error from flushing the buffered rows (256 KiB buffer). When that final flush fails, for example because the disk filled up, dolt table export and dolt sql -r csv leave a truncated CSV and still exit with code 0.
+  go-mysql-server
+  - 4412: Add CUME_DIST() and NTH_VALUE() window functions
+    Fixes #4406 by adding the CUME_DIST() and NTH_VALUE() window functions, matching MySQL 8.4 behavior for peer groups, default and explicit frames, and argument validation.
+  - 4411: Fix TIME_FORMAT %l, %T, negative times and empty format
+    Takes over #4405 from @amalsaidov.
+    Fixes several TIME_FORMAT differences from MySQL:
+    - %l printed the letter "l" instead of the 12-hour value.
+    - %T wrapped the hour at 24, so 838:59:59 came out as 22:59:59.
+    - Negative times were formatted incorrectly, such as -1:30 instead of -01:30 for %H:%i.
+    - An empty format now returns NULL.
+  - 4410: Let the sql package build without cgo again
+    Since #4384, sql imports internal/regex, which needs cgo or the gms_pure_go tag, so nothing that imports sql builds with CGO_ENABLED=0. This breaks the Doltgres parser build that its "Verify format" check runs, as seen in dolthub/doltgresql#4211. The regexp functions now translate the regex timeout and stack overflow errors to sql errors, with the same messages and MySQL error codes.
+  - 4399: Enforce max_allowed_packet limits in CONCAT and CONCAT_WS
+    Fixes #3831. CONCAT and CONCAT_WS now return NULL with warning 1301 when the result would be larger than @@max_allowed_packet, as SPACE, REPEAT, LPAD and RPAD already do. Both are now reported as nullable, so NOT EXISTS filters and CREATE TABLE ... AS SELECT handle that NULL the way MySQL does.
+    Takes over #4339 by @Mitulol, with their commit intact.
+  - 4398: Unwrap values before computing grouping keys
+    GROUP BY, ROLLUP and COUNT(DISTINCT) checked hash.HashesCanonically before unwrapping the value. Equal values of an extended type hashed differently when one was stored inline and the other out-of-band, so they were treated as distinct.
+    Fixes: dolthub/doltgresql#4198
+  - 4396: Resolve UPDATE JOIN check constraints against the target's alias
+    Fixes: #12784
+    Alternative to #4390. Check constraints for an UPDATE JOIN target were resolved against the base table name, so they failed to resolve, or resolved against the wrong table, when the target was aliased. resolveUpdateTargets now returns the name the UPDATE uses for each target along with its base table, and the join path resolves checks against that name. Target validation and the UPDATE privilege check stay in resolveUpdateTargets.
+    Includes the test from #4390, plus tests that checks are enforced through an alias and through swapped aliases.
+  - 4394: Evaluate volatile expressions per row in WHERE and JOIN filters
+    Volatile expressions (unseeded RAND(), UUID(), UUID_SHORT(), RANDOM_BYTES(), SYSDATE(), SLEEP(), and non-DETERMINISTIC stored functions) now evaluate per row in filter and join predicates rather than folding or duplicating during planning:
+    SELECT * FROM t WHERE RAND() > 0.5;
+    SELECT * FROM t a JOIN t b ON a.id = b.id AND RAND() > 0.5;
+    SELECT * FROM t WHERE id IN (FLOOR(RAND() * 100), 1);
+    SELECT * FROM t WHERE RAND() BETWEEN 0.6 AND 0.4; -- 0 rows
+    Statement-stable functions such as NOW(), DATABASE(), LAST_INSERT_ID(), and seeded RAND(n) still fold and use index scans.
+    SLEEP() is now also nondeterministic, so CHECK constraints and functional indexes reject it and subqueries containing it are not cached.
+    > [!NOTE]
+    > Added sql.VolatileExpression (embedding sql.NonDeterministicExpression) to distinguish per-evaluation volatility from statement-level nondeterminism.
+    > Related to #12960
+    > Blocks dolthub/doltgresql#4212
+  - 4393: Zero-pad two-digit year in DATE_FORMAT %y
+    Zero-pads the %y two-digit year format specifier in DATE_FORMAT.
+  - 4392: Parse JSON_TABLE DEFAULT ON EMPTY and ON ERROR values as JSON
+    MySQL's JSON_TABLE function requires that the values provided to ON EMPTY and ON ERROR are strings that get parsed as JSON. We were previously evaluating the inputs as ordinary SQL literals, which is not correct.
+  - 4389: Add analyzer rule to plan set-returning functions
+  - 4387: Enforce NOT NULL in ON DUPLICATE KEY UPDATE
+    Fixes dolthub/doltgresql#4176. Setting a NOT NULL column to NULL in ON DUPLICATE KEY UPDATE (ON CONFLICT DO UPDATE in Doltgres) skipped the nullability check and panicked in Dolt's storage layer. It now returns the same error as a plain UPDATE, or stores the zero value with a warning under INSERT IGNORE.
+    Doltgres tests are in dolthub/doltgresql#4194.
+  - 4386: Fix wrong columns read from a non-lateral subquery in a lateral join
+ReleaseNotesUrl: https://github.com/dolthub/dolt/releases/tag/v2.8.5
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

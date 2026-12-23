@@ -1,0 +1,42 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.11
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  汇总 v0.8.11-beta.1 ~ beta.4 及最新一轮渲染流畅度与内存深度优化，面向三端全面升级：macOS 切换默认零 Metal 纯 2D IOSurface 局部重绘引擎并压榨活跃/待机内存、Linux 切换 Ubuntu 22.04 容器基线（GLIBC <= 2.35）并加固 Wayland/X11 桌面集成、落地「定位到时间线」/来源窗口标题/Cmd/Ctrl+Enter 仅复制收起/顶栏悬停提示，并上线官方 macOS Homebrew Cask 与系统自适应模板托盘图标。
+  ⚡ macOS 零 Metal 纯 2D IOSurface 局部重绘引擎与极致内存优化（#36）
+  - 默认零 Metal 纯 2D 渲染与精准脏区增量重绘：macOS ClipboardX-ui 默认切换为共享纯 CPU 2D 软件光栅核心 gpui-pre-swrast + IOSurface/CALayer 零拷贝合成，彻底绕过 MTLDevice、Apple GPU 驱动与 CAMetalLayer 三重纹理（保留 GPUI_MACOS_RENDERER=metal 一键切回）；新增像素级等价的带边框实色矩形、圆角图片内部直写快路径及 SceneDiff::{Unchanged, Partial(DirtyRect), Full} 脏区增量重绘，2x Retina（1520×984）悬停行切局部重绘仅 ~0.73 ms（约 17× 提速）、光标闪烁 ~0.01 ms（约 1,250× 提速），无变化帧直接跳过且低频局部更新原地复用当前缓冲。
+  - 全链路活跃内存压榨、抑制 AutoFill 伴生进程与 20 秒无缝退回零 GPU 胶囊：遮挡/隐藏瞬间清空 CALayer.contents、释放 IOSurface 池并将字形图集裁剪至 256 KiB；收起 200 ms 即时清理预览大图，温待机宽限由 60 秒 收紧至 20 秒 自动交接回原生零 GPU 小胶囊并退出 ClipboardX-ui（全系统仅剩约 7.2 MB 守护进程）；消除静态图片重复 PNG 编码、按屏幕 DPR 精准选边 Fit 预览（480 / 640 / 768 px，原图磁盘 100% 无损）并解码后主动还页；Info.plist 启用 NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac 抑制约 11.7 MB 的 AutoFill (ClipboardX) 伴生进程；守护进程剥离网络/TLS/同步依赖树、OCR 与配置写入懒启动并空闲退出、收紧 SQLite 缓存（实测 macOS 6×1600×1000 PNG 满载峰值从 47 MB 降至 ~29.5 MB（-37%），展开 ~17–21 MB，MALLOC_LARGE 降低 52.7%）。
+  🐧 Linux 低版本 GLIBC 发行版兼容、Wayland 首登/零轮询与 X11 无边框加固（#39, #44, #45）
+  - Linux ubuntu:22.04 容器基线构建与 GLIBC <= 2.35 强门禁（#44）：Linux 正式发行包（AppImage / tar.gz）统一在 ubuntu:22.04 容器内构建并通过 ELF 符号上限门禁，原生兼容 Deepin 23、Debian 12、Ubuntu 22.04+ 等主流发行版。
+  - Linux X11 无边框浮动主窗与 Wayland 首登/零轮询/存储 OCR 全面加固（#39, #45）：X11 主面板改由 WM 原生托管无边框浮动窗体（_NET_WM_STATE_SKIP_TASKBAR/SKIP_PAGER/ABOVE），支持原生焦点切换与 8 方向平滑缩放并加固窗口/焦点探测；修复 KDE Wayland 首次登录热键 30 秒超时（刷新桌面数据库与 kbuildsycoca + Portal 注册短退避重试）；Unix 套接字监听在线时彻底跳过 16 Hz wakeup.signal 轮询并转为事件驱动动态休眠；保留上限启动/突发及时裁剪、升级 SQLite 部分稀疏索引并收紧 PRAGMA wal_autocheckpoint 至 256 页、无可用 OCR 引擎零读图零刷屏，并消除建窗占位字体 WARN 与退出期 zbus 拆流日志。
+  🧭 定位到时间线、轻量来源窗口标题与快捷交互升级（#12, #38）
+  - 「定位到时间线」、轻量来源窗口标题与单栏右键防误关（#12）：搜索/筛选态按需提供「定位到时间线」（单栏外置右键菜单 / 双栏右栏顶部芯片），一键清空筛选、自动扩展深层历史窗口、居中高亮并防鼠标被动悬停覆盖，再次点击当前激活 Tab 平滑回顶；双栏右栏与单栏 Hover 预览新增清理后的轻量来源窗口标题（自动剔除无痕模式/敏感凭据/疑似密钥与云同步、全仓静态门禁保证日志零明文）；修复单栏外置右键弹窗弹出瞬间被焦点轮询误关。
+  - Cmd/Ctrl+Enter 仅复制并收起、顶栏全图标 Tooltip 与 macOS 原生生态（#38, #40, #41, #42）：新增 ⌘Enter / Ctrl+Enter 仅复制并自动收起面板（保留 Enter 默认直贴、Shift+Enter 纯文本直贴、Cmd/Ctrl+C 仅复制保窗，支持搜索框聚焦与多选合并并同步快捷键速查表）；顶栏 9 个纯图标按钮全量补齐主题同步悬停 Tooltip；macOS 菜单栏切换系统自适应着色品牌剪影模板图标，并正式上线官方 Homebrew Cask（GXSZone/clipboardx/clipboardx 与 clipboardx@beta）及发布后自动同步校验值。
+  🙏 社区致谢
+  衷心感谢 @ye4241（PR #40 / #41 / #42 与 macOS 真机实测）、@SHENRUN622（Issue #44 与 PR #45）、@lhuanyun（Issue #39 深度性能体检）、@tonghejiao（Issue #36 / #38）与 @kadidalax（Issue #12）的宝贵反馈与贡献！
+ManifestType: locale
+ManifestVersion: 1.28.0

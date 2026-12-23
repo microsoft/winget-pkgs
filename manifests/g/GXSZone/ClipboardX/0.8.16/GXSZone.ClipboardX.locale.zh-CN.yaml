@@ -1,0 +1,44 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.16
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  E2EE WebDAV 同步引擎 10× 瘦身与主界面极简主动同步入口版本（#57 深度根治）：彻底消除稳态重复 Argon2id（64 MiB/次）与 10 次串行无缓存 HTTP 开销，将空闲探测压缩至单次 1-RTT PROPFIND、未开启同步唤醒降至 0 次/小时，并在主面板双栏顶栏与单栏工具箱落地零侵入式一键双向同步与状态联动（100% 兼容现有 v1 远端仓库，零新增依赖）。
+  ⚡ 密码学与网络 10× 瘦身（零重复 Argon2id · 1-RTT 探测 · 方向解耦）
+  - 零重复 Argon2id 密钥缓存：以 SHA-256(passphrase) + repo_salt_hex 绑定缓存已验证的 Zeroizing<E2eeMasterKey>；单进程常驻于 CoreEngineActor 受锁会话（修改 URL/目录/口令或关闭同步时立即清零），双进程密封复用于系统凭据库/加密凭据文件中的 StoredSyncCredentials，--sync-webdav-once 冷启直接复用、彻底消灭 64 MiB 内存与 CPU 尖峰；遇 repo_salt 变更、AuthenticationFailed 或远端仓库清空时自动失效并回退完整校验。
+  - 轻量持久化缓存与连接复用：在 <data_dir>/webdav_sync_cache.json（按 endpoint + remote_dir 哈希绑定，零明文剪贴板或凭据）持久化目录、盐值、本机 manifest 与远端节点指纹；稳态跳过 4 × MKCOL、repo_meta.json、key_check.cxs、manifest.cxs 与 nodes/<local>.cxs（PUT 遇 404/409 自动回退重建目录）；单进程长命复用 WebDavTransport（Keep-Alive 连接池与系统 CA 根证书）。
+  - 1-RTT 单请求变更探测与 429 限流退避：新增 SyncDirection::{Bidirectional, PushOnly, PullOnly}，写后防抖仅执行 PushOnly（0 次 PROPFIND、0 次 peer GET）；将 PROPFIND Depth: 1 nodes/ 升级为同时请求 ETag / Last-Modified / Content-Length 并结合 If-None-Match（304 直接跳过，无指纹服务器自动平滑回退）；统一识别 HTTP 429 / 503 并解析 Retry-After 触发精准退避；新增 BlobStorePort::exists 替换 Pull 阶段整块读盘检查。
+  🔋 三档调度重塑、零空转睡眠与跨进程安全
+  - 三档调度模型（100% 兼容旧配置）：重塑为「仅手动/唤窗（OnDemand，自动兼容旧 balanced：0 后台定时，仅唤窗/手动同步）」「智能省电（默认 PowerSaver：复制 5 秒后轻推 · 唤窗 1-RTT 极速拉取 · 每 10 分钟保底）」「实时协作（Realtime：复制 2 秒后轻推 · 唤窗 3 秒冷却拉取 · 每 30 秒保底）」。
+  - 彻底消灭 1 秒空转轮询：单进程后台同步线程改为由 CoreEngine 写入事件驱动并按 next_due_in 精确睡眠，未开启同步或 OnDemand 空闲时彻底实现 0 唤醒/小时；凭据按需缓存于 Zeroizing 内存，静默无变更同步不唤醒已隐藏窗口。
+  - 跨进程 RAII 锁与双进程热重开：单/双进程共享 <data_dir>/webdav_sync.lock 排他 RAII 文件锁（Drop 显式 unlock()），防止后台 --sync-webdav-once 与手动同步并发踩踏；Linux/macOS 薄守护进程在热重开已有 UI Worker 时同步触发唤窗拉取，同时保持守护进程零 TLS/零 GPU 体积不变。
+  🧭 主界面极简主动同步入口与状态联动
+  - 未启用 WebDAV 时 0 像素变化：未开启或未配置同步地址时，主面板与工具箱保持完全干净不变。
+  - 双栏顶栏微状态与单栏工具箱入口：双栏模式在 ● 监听中 右侧紧邻渲染极简可点击同步微状态（正常态轻刷新图标、同步中 同步中…、异常/限流红/琥珀点），悬停 280ms 弹出摘要与报错详情，单击立即跳过冷却双向同步（右侧 4 枚固定图标对称性 0 破坏）；单栏模式在工具箱弹窗内紧邻「局域网秒传」新增「立即同步（WebDAV）」行与状态微胶囊，同步异常时工具箱按钮亮起提示点；全应用共享统一防重入 trigger_manual_webdav_sync() 与双语国际化文案。
+  🙏 社区致谢
+  - 感谢 @SHENRUN622 在 Issue #57 中持续提供真实跨端同步体验反馈与改进建议，推动本次 E2EE WebDAV 同步链路彻底重构升级。
+ManifestType: locale
+ManifestVersion: 1.28.0
