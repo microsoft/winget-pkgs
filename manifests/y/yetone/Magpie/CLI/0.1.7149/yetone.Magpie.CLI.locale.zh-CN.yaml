@@ -1,0 +1,40 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.7149
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  agent 干活时，「用量」页的「会话」标签 CPU 占用再降约 43%。 以前这个标签每刷新一次，magpie 都会把列表里的每一行重新做一遍、再编码一遍，才知道哪一行变了：在实测的历史里，为了找出变化的那一行，要做约 6,600 行。现在直接在原处比对会话，只做标签里还没有的那几行。
+  在测试用的 Mac 上实测：24,704 个会话文件、18,181 个会话，两次刷新之间有一个会话在增长：
+
+  |                                              | 之前（v0.1.7142） | 现在（v0.1.7149） | 变化 |
+  | -------------------------------------------- | ----------------- | ----------------- | ---- |
+  | 整个标签刷新 40 次的 CPU（列表、统计、概览） | 4.3–4.6 s         | 2.4–2.7 s         | −43% |
+  | 请求一次列表                                 | 60–74 ms          | 40–46 ms          | −34% |
+  | 每次刷新临时占用、随即丢弃的内存             | 31.1 MB           | 12.3 MB           | −60% |
+
+  从 v0.1.7135 算起，这 40 次刷新的 CPU 从 7.8–8.1 s 降到 2.4–2.7 s，少了约 68%；请求一次列表从 126–137 ms 降到 40–46 ms。
+  magpie 常驻的内存没有可测出的变化（前后都是 211–226 MB）：省掉的是每次刷新时临时占用又释放的内存，省下来的是 CPU。会话越多收益越大，会话很少时差别不大。
+  这次更新不会重建任何缓存。
+  错误修复
+  会话
+  - 修复了会话页面，使轮询不再创建空行。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
