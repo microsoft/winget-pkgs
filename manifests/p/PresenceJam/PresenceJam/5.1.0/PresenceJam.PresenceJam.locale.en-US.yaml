@@ -1,0 +1,133 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: PresenceJam.PresenceJam
+PackageVersion: 5.1.0
+PackageLocale: en-US
+Publisher: PresenceJam
+PublisherUrl: https://github.com/Carme99/PresenceJam-Desktop
+PublisherSupportUrl: https://github.com/Carme99/PresenceJam-Desktop/issues
+Author: PresenceJam
+PackageName: PresenceJam
+PackageUrl: https://github.com/Carme99/PresenceJam-Desktop
+License: MIT
+LicenseUrl: https://github.com/Carme99/PresenceJam-Desktop/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 PresenceJam
+ShortDescription: Spotify to Teams Status Sync
+Description: Automatically syncs your currently playing Spotify track to your Microsoft Teams status message. Set a custom status message using placeholders like {artist}, {track}, {album}, and {emoji}.
+Moniker: presencejam
+Tags:
+- microsoft
+- presence
+- productivity
+- spotify
+- status
+- teams
+ReleaseNotes: |-
+  Security and operator-facing fixes: every cargo-audit advisory is now cleared,
+  two npm advisories are closed, the deprecated node20 audit action is gone, and
+  --serve has a supported first-boot token path. Before this release the
+  accepted-risk list omitted three of the nine advisories it reports, dep-audit's reporting
+  leg could not publish its result, and the bearer token could only be read by
+  hand from the OS keychain. The new CLI flag adds a capability users did not
+  have, so this is a minor release rather than a patch.
+  Security
+  - Clear the two cargo-audit vulnerabilities that turned dep-audit red. cargo audit reported RUSTSEC-2026-0594 (cookie 0.18.1 — private-cookie nonces can repeat in a process that forks) and RUSTSEC-2026-0592 (url 2.5.8 — stack overflow in Url::origin() on nested blob: URLs). Both have a fix published but no released advisory range, so the gating cargo leg failed on every PR regardless of what that PR touched — which is why five Dependabot PRs (#1214, #1215, #1217, #1218, #1219) all show a red Dependency audit while every other job is green. cookie moves to 0.18.3 and url to 2.5.9, which clears both; the lockfile diff is those two crates plus form_urlencoded, their only transitive change.
+    Neither is reachable here. cookie arrives through Tauri's HTTP stack for the presencejam:// deep-link callback and the localhost --serve API, and the process does not fork() after the webview starts on any supported platform; url's overflow needs a deeply nested blob: URL, and nothing in the app accepts one from outside. Three further advisories landed on 2026-12-06 against serde_json 1.0.154 (RUSTSEC-2026-0649/0650/0659), which is why this PR also moves that crate to 1.0.157; all three are fixed in that release. The same pass clears five yanked/unsound warnings — serde, serde_core and serde_derive 1.0.229 → 1.0.230, pin-project-lite 0.2.17 → 0.2.19 and rustix 1.1.4 → 1.1.6 — taking the cargo audit result from 5 vulnerabilities / 16 allowed warnings to 0 vulnerabilities / 11 allowed warnings. The resolution also re-points one cssparser-macros edge from syn 3.0.2 to syn 2.0.117 and three windows-sys edges from 0.52 to 0.59; cargo test --all-targets, clippy, fmt, npm run check and the Vitest suite were all re-run on that exact lockfile. SECURITY.md now resolves the three entries #1226 found missing: rustix and pin-project-lite are fixed, and chrono is accepted with a direct-dependency reachability statement.
+  Under the bonnet
+  - Removed the node20 RustSec/audit-check step from dep-audit (#1228). The
+    action's latest release still declares runs: using: node20, so every run
+    carried a deprecation annotation; under this job's contents: read permission
+    it also could not publish its check, and its stats.critical > 0 threshold is
+    exactly what let three real vulnerabilities ship with a green job in 2026-11.
+    The explicit cargo audit gating step stays and now pipes its full output to
+    $GITHUB_STEP_SUMMARY, so accepted advisories are readable from the run page
+    rather than buried in the log. A stub-cargo mutation check confirms the step
+    still exits 1 when the audit fails and 0 when it passes.
+  Documentation
+  - Batched P2 documentation defects from the v5 grounding audit (#1171). The
+    Linux deep-link .desktop path was wrong in five files. tauri-plugin-deep-link
+    names the file from the running binary's own filename, not the product name and
+    not the scheme — so it is presence-jam-handler.desktop, written into Tauri's
+    data_dir(), which on Linux is plain ~/.local/share with no bundle-id
+    subfolder. SETUP.md and TROUBLESHOOTING.md told the reader the app never
+    creates that file, which is false and left a stale launcher behind on uninstall.
+    Also corrected: the main-window guard count (13 → the actual 19 guarded
+    commands, 18 in commands/*.rs plus stage_deferred_update in updater_bg.rs);
+    the detached capability set (it never granted opener, and carries four
+    notification grants, not one); the RuleDecision shape, which has had a fourth
+    field, preferred_presence, since #866, plus its "the two presence fields can
+    never both be Some" invariant; the config-integrity layer count (three →
+    four — config_from_sections/field_or_fallback is the #926 fourth); the
+    commands/ family count in the system diagram (nine → thirteen); the glossary's
+    CLI-flag count (five → nine); the tray rebuild dedup key (six → the actual nine
+    inputs, adding devices_bucket, queue_bucket and active_profile_key); and
+    the two stale (vX) section labels. The keychain slot names are now literal in
+    frontend.md so they are greppable.
+  - link-audit.py's docstring now states its real scope. It claimed to audit
+    "every" relative link and "every anchor a browser can reach". Both were false:
+    LINK matches only the inline markdown-link form, so the 48 reference-style
+    definitions in CHANGELOG.md are never resolved, and EXPLICIT_ANCHOR requires
+    a literal <a, so <h2 id="…"> anchors are reported dead. No behaviour change —
+    the docstring now says what the script does and does not cover.
+  - The profile → oid auth claim is now cited rather than asserted. The
+    grounding audit marked it EXTERNAL-UNVERIFIED because the repo's own comment
+    was the only source. Microsoft's access-token claims reference states it
+    directly, so the page now quotes it with a link. Conversely, the borrowed
+    app-registration's ownership and how the consent entry is displayed in the
+    Entra portal are now marked as project assertions — the id is byte-exact and
+    test-pinned, but the repository maintains no copy of the registration record and
+    cannot verify either claim.
+  Features
+  - --serve-token-file <path> gives --serve a supported first-boot token path (#1230). The --serve bearer token used to be retrievable only by reading the OS keychain with platform tools, a workflow the docs explicitly called unsupported and whose two documented commands were both wrong. The new flag reads (or creates) the keychain entry itself and writes it to an operator-chosen file: created 0600 on POSIX, one token plus a newline, create_new(true) so an existing file is never clobbered. Only the path is in argv; the value is never an argument and never logged. docs/API.md and docs/HEADLESS.md now lead with this path instead of the ⚠ gap, and the corrected keychain attributes are retained as an unsupported fallback. Tested by serve_token_file_is_private_and_never_overwritten plus the CLI parse table; this host has no Secret Service, so the keychain read itself was not exercised here.
+  - --serve's /snooze and /profile routes now do what they say. Both
+    previously validated their input, logged it, and returned 204 without
+    changing anything — a documented trap, because an external scheduler saw
+    success and concluded the snooze or profile switch had happened. They now
+    publish a new in-memory AppConfig through the config write guard (via
+    clamped_config, so the published snapshot is always inside the bounds a
+    reader would enforce) and emit config-changed, which is what the poller's
+    snooze_gate and effective_config read on the next iteration. The pause or
+    switch is therefore immediate for the poller. The webview does not listen for
+    config-changed, so an open Dashboard refreshes on its next mount rather than
+    live — these routes are the event's first callers, not a push notification.
+    The persistence contract is unchanged and now stated precisely: no route
+    writes config.json. The tray's snooze and profile picker persist; these
+    routes do not write on their own, so a restart returns to the pre-call on-disk
+    state.
+    One honest caveat, found in review: the value lives in the same in-memory
+    AppConfig other writers clone before saving, so it can reach disk indirectly.
+    In --serve mode the reachable path is clear_snooze_if_expired
+    (polling/gate.rs), which saves the whole document when a snooze lapses —
+    carrying a runtime-set active_profile with it. So /profile survives a
+    restart if a snooze expires afterwards; /snooze does not, because that sweep
+    clears the very field. docs/API.md carries the per-scenario matrix and a test
+    pins the behaviour so it cannot change silently. Full isolation (runtime
+    overrides in a layer a whole-config save cannot see) is a separate change.
+    A previously valid call now takes effect, which is a behaviour change an
+    existing scheduler may notice.
+    /profile also gained real validation: an id that names no configured profile
+    is now 404 unknown profile: <id> instead of a silent success, base / none
+    clear to the base configuration, and the id is matched against the config's own
+    clamped profile list under the same guard that publishes the change — so a
+    profile deleted mid-request cannot be selected. A request arriving before any
+    config is loaded is 409 no config loaded rather than a panic.
+    The decision logic moved into two pure helpers (snooze_deadline_from_query,
+    active_profile_from_query), which is what makes the bounds, the 400/404/409
+    mapping and the length/character rules unit-testable without a live server. A
+    source guard asserts serve.rs never calls save_config, store_snooze or
+    store_active_profile, so the runtime-only contract cannot regress silently.
+  Testing
+  - The glib accepted risk now expires by test, not by memory (#1197).
+    SECURITY.md accepts glib 0.18.5 (RUSTSEC-2024-0429) as unfixable on
+    Tauri 2.x and said to re-evaluate "when Tauri 3 lands" — an instruction in
+    prose, which nothing enforces. cargo update -p glib --precise 0.22.10 fails
+    (gtk v0.18.2 requires glib "^0.18"), and Tauri 3.0.0-alpha.6 still takes
+    gtk = "^0.18", so the migration genuinely has not arrived. The new
+    src-tauri/tests/accepted_risk_currency.rs reads Cargo.lock and fails the
+    moment glib resolves at or above 0.20.0 — or vanishes from the tree — so the
+    exception cannot outlive the condition that justified it. The advisory's
+    practical reach is also narrowed in SECURITY.md: the unsound type's only
+ReleaseNotesUrl: https://github.com/Carme99/PresenceJam-Desktop/releases/tag/v5.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

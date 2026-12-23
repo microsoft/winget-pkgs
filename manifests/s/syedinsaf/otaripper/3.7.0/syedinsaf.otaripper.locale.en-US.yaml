@@ -1,0 +1,81 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: syedinsaf.otaripper
+PackageVersion: 3.7.0
+PackageLocale: en-US
+Publisher: Syed Insaf
+PublisherUrl: https://github.com/syedinsaf
+PublisherSupportUrl: https://github.com/syedinsaf/otaripper/issues
+Author: Syed Insaf
+PackageName: otaripper
+PackageUrl: https://github.com/syedinsaf/otaripper
+License: Apache-2.0
+LicenseUrl: https://github.com/syedinsaf/otaripper/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Syed Insaf
+ShortDescription: 'Fast, safe, and reliable Android OTA partition extractor '
+Description: otaripper is a high-performance, multi-threaded partition extractor for Android OTA packages (payload.bin and full OTA .zip files). Built in Rust, it features SIMD-accelerated memory operations and robust fail-safe behavior.
+Moniker: otaripper
+Tags:
+- android
+- aosp
+- cli
+- payload
+- terminal
+ReleaseNotes: |-
+  What's New in v3.7.0
+  The Pipelined Verification, 1-RTT Streaming, Windows ARM64 & ARB Expansion update. v3.7.0 focuses on end-to-end extraction and verification throughput, 1-RTT remote ZIP streaming, native Windows 11 ARM64 (aarch64-pc-windows-msvc) builds, expanded arbscan (arb) support for raw payload.bin files, replacing unmaintained chrono with jiff, and automated multi-platform CI/AUR/Winget/Crates.io release pipelines.
+  Highlights
+  - Pipelined SHA-256 Verification & Bulk Zstd Reuse: Computes partition SHA-256 digests incrementally across monotonic operations while decompression writes finish, and reuses thread-local zstd::bulk::Decompressor instances for zero-allocation single-extent REPLACE_ZSTD extraction.
+  - Weight-Based Dispatch & Phase --stats: Batches small local operations by weight/size to reduce scheduling overhead and expands --stats with per-phase timings (open, fetch+hash, decomp+write, final-hash).
+  - Expanded SIMD Engine (SSE4.1 / NEON / AVX): Unrolled non-temporal and all-zero SIMD loops, added dedicated SSE4.1 and ARM64 NEON paths, and gated non-temporal stores with L3 cache heuristics.
+  - Native Windows 11 ARM64 (aarch64-pc-windows-msvc): Added first-class native Windows ARM64 builds (for Snapdragon X / Copilot+ PCs) compiled with static CRT (+crt-static) and verified natively on windows-11-arm CI runners.
+  - 1-RTT Remote HTTP Streaming & Session Reuse: CachingHttpReader now pre-fetches ZIP headers in a single round-trip with keep-alive-friendly connection draining and a sliding miss buffer, while sharing hardened HTTP/ZIP sessions across extraction, metadata, and ARB inspection.
+  - Raw payload.bin ARB Scanning & CLI Refinements:
+    - arbscan (now visible via otaripper arb) supports direct local and remote raw payload.bin (CrAU) inspection alongside OTA ZIPs, EDL ZIPs, ELF images, and directories.
+    - Added upfront remote ZIP STORED enforcement, checked_add ELF header bounds guards, a 32 KiB ELF metadata read cap (HASH_READ_LIMIT), and device-model prefix deduplication in exported JSON filenames.
+  - Dependency & Toolchain Modernization: Replaced unmaintained chrono with jiff 1.1.0 (#67) and updated dependencies (zip 9.9.0, sysinfo 0.40.5), gated platform-specific dependencies cleanly in Cargo.toml, and enabled unused_dependencies / unsafe lints.
+  - Build Scripts, AUR & Release Automation:
+    - build.sh & build.ps1: Added --local, --lite, and --ref flags, compiler/curl/unzip preflight checks, and safe cleanup traps.
+    - CI & Packaging: Added rustfmt, clippy -D warnings, --locked, and --no-default-features test coverage across all 9 targets; added aur/otaripper/PKGBUILD (options=('!lto'), makedepends=('cargo')) and aur/otaripper-bin/PKGBUILD templates; and wired AUR, multi-arch WinGet, and Crates.io releases to run automatically after every GitHub Release.
+  What's Changed
+  - perf(extractor): add pipelined SHA-256, bulk Zstd reuse, weight dispatch, and phase stats
+  - perf(simd): unroll NT/zero loops, gate L3 cache NT stores, and add SSE4.1/NEON paths
+  - perf(remote,metadata): 1-RTT reader init, keep-alive sliding cache, zero-copy reads, and shared HTTP/ZIP metadata session
+  - perf(arbscan): cap ELF segment reads at 32 KiB (HASH_READ_LIMIT) and reuse single HTTP/ZIP session
+  - feat(arbscan,cli): support raw payload.bin, guard remote ZIP/ELF parsing, deduplicate model prefixes in JSON filenames, and expose arb alias
+  - build(deps): replace unmaintained chrono with jiff 1.1.0 (#67), bump zip to 9.9.0 (#66), sysinfo to 0.40.5 (#65), and patch dependencies (#61, #63)
+  - fix(build,cargo): harden build.ps1, add --local/--lite/--ref and preflight checks to build.sh, gate platform deps, and ignore native build dirs
+  - ci,aur,docs: add Windows ARM64 (aarch64-pc-windows-msvc), Codeberg mirror, aur/ PKGBUILDs (!lto), automatic AUR/Winget/Crates.io workflow_call publishing, and v3.7.0 docs updates
+  Full Changelog: v3.6.0...v3.7.0
+  Download Guide - Pick the Right Build
+  ───────────────────┬──────────────────────┬────────────────────────────────────────────────┬──────────────────────────────────────────
+  Platform           │Architecture          │Download                                        │Notes
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🪟 Windows         │x86_64 (MSVC)         │⬇️ otaripper-3.7.0-windows-msvc-x86_64.zip      │⭐ Recommended for most Windows x64 users
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🪟 Windows         │ARM64 (MSVC)          │⬇️ otaripper-3.7.0-windows-msvc-arm64.zip       │⭐ Native for Snapdragon X / Copilot+ PCs
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🪟 Windows         │x86_64 (MinGW / GNU)  │⬇️ otaripper-3.7.0-windows-gnu-x86_64.zip       │Only if you explicitly need MinGW
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🐧 Linux           │x86_64 (glibc)        │⬇️ otaripper-3.7.0-linux-x86_64.tar.gz          │Standard dynamic Linux build
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🐧 Linux           │x86_64 (static / musl)│⬇️ otaripper-3.7.0-linux-static-x86_64.tar.gz   │Fully portable, works on almost any distro
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🐧 Linux           │ARM64 (aarch64)       │⬇️ otaripper-3.7.0-linux-arm64.tar.gz           │ARM servers, SBCs, phones
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🍎 macOS           │Intel (x86_64)        │⬇️ otaripper-3.7.0-macos-x86_64.tar.gz          │Intel-based Macs
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🍎 macOS           │Apple Silicon (ARM64) │⬇️ otaripper-3.7.0-macos-arm64.tar.gz           │M1–M6 Macs
+  ───────────────────┼──────────────────────┼────────────────────────────────────────────────┼──────────────────────────────────────────
+  🤖 Android / Termux│ARM64                 │⬇️ otaripper-3.7.0-android-arm64.zip            │Termux-only environment
+  ───────────────────┴──────────────────────┴────────────────────────────────────────────────┴──────────────────────────────────────────
+  Integrity & Verification
+  Verify the compressed archives using the master checksums.txt file attached to this release:
+  # Verify downloaded archive
+  sha256sum -c checksums.txt
+  # Verify extracted binary integrity
+  sha256sum -c *.sha256
+ReleaseNotesUrl: https://github.com/syedinsaf/otaripper/releases/tag/v3.7.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

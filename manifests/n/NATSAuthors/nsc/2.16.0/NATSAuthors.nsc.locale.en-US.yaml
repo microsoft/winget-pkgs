@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: NATSAuthors.nsc
+PackageVersion: 2.16.0
+PackageLocale: en-US
+Publisher: NATS Authors
+PublisherUrl: https://github.com/nats-io
+PublisherSupportUrl: https://github.com/nats-io/nsc/issues
+PackageName: nsc
+PackageUrl: https://github.com/nats-io/nsc
+License: Apache-2.0
+LicenseUrl: https://github.com/nats-io/nsc/blob/HEAD/LICENSE
+ShortDescription: A tool for creating NATS account and user access configurations.
+ReleaseNotes: |-
+  This release adds post-quantum (ML-DSA, FIPS 204) keys to nsc, with commands to move an existing Ed25519 environment to post-quantum keys one step at a time. New operators default to ML-DSA-44. See the [post-quantum migration guide](https://github.com/nats-io/nsc/blob/main/pq-migration-notes.md).
+
+  ## Breaking changes
+  • New operators default to ML-DSA-44; pass `--alg ed25519` for an Ed25519 operator.
+  • `-H`/`--all-dirs <dir>` puts nsc's config, stores and keystore under one directory. It used the same directory for the stores and the keystore, so an operator could take a name the keystore reserves (`keys`, `creds`) and their files mixed. It now mirrors the default layout：`<dir>/nsc.json`, `<dir>/stores` and `<dir>/keys`. A directory made with an earlier `-H` is refused, with the commands that convert it in place. Setups without `-H` are unaffected.
+  • `nsc pull --force` is removed. When an account is signed by a key the local operator JWT doesn't have, update the operator first (`nsc pull --all`, or get the current operator JWT from its owner), then pull again.
+  • Operator, account and user names are checked more strictly, including names in JWTs that are pulled, imported or restored.
+
+  ## What's Changed
+  • feat：post-quantum keys and key rotation: `--alg` (`mldsa44`, `mldsa65`, `mldsa87`, `ed25519`, `x25519`, `xwing`) on every command that creates a key; `nsc reissue operator` and the new `nsc reissue account` rotate identity keys without downtime; managed stores rotate accounts with signed rotation requests; `nsc edit account --require-signing-keys` by @derekcollison in https://github.com/nats-io/nsc/pull/857
+  • feat：post-quantum keys are stored under `<kind>/PQ<alg>/<shard>/<id>.nk`; a key file that doesn't match its ID is rejected and `nsc list keys` reports it by @aricart in https://github.com/nats-io/nsc/pull/858
+  • feat：JWTs signed by a rotated or removed key load, so nsc can re-sign them; `nsc validate` checks every JWT against its parent's current keys, as nats-server does, and reports what is no longer trusted by @aricart in https://github.com/nats-io/nsc/pull/859
+  • feat：`nsc backup -o <file>` and `nsc restore <file>`: operators, accounts, users and keys in one JSON file; restore checks everything first, never overwrites, and regenerates creds by @aricart in https://github.com/nats-io/nsc/pull/861
+  • feat：reissue messages name the command that recovers by @aricart in https://github.com/nats-io/nsc/pull/864
+  • feat：`nsc edit operator|account|user --resign -K <key>` signs a JWT again with another key without changing its key, ID or claims; without `-K`, a user edit keeps its current signer by @aricart in https://github.com/nats-io/nsc/pull/865
+  • feat：`nsc reissue user` gives a user a new key (and ID), keeping its claims and signer, and rewrites its creds; `nsc validate` warns when an auth callout user isn't a user of the account by @aricart in https://github.com/nats-io/nsc/pull/867
+  • feat：`nsc edit signing-key --copy <key|role> --role <new-role>` adds a scoped signing key with a copy of an existing scope, such as a post-quantum copy of an Ed25519 one; a role must name one signing key, and when several share it nsc asks for the key by @aricart in https://github.com/nats-io/nsc/pull/868
+  • feat：`nsc reissue account --convert-to-signing-key` keeps the old principal key as a signing key, matching `nsc reissue operator` by @aricart in https://github.com/nats-io/nsc/pull/869
+  • fix!：`-H <dir>` keeps the stores and the keystore in separate directories (`<dir>/stores`, `<dir>/keys`) so their files can't mix, and `nsc init` honors `--data-dir` by @aricart in https://github.com/nats-io/nsc/pull/860
+  • fix：removed a debug print from `nsc edit operator --require-signing-keys` by @aricart in https://github.com/nats-io/nsc/pull/871
+  • docs：guide to migrating an nsc environment to post-quantum keys by @aricart in https://github.com/nats-io/nsc/pull/870
+  • ci：goreleaser config updated for goreleaser-action v7 by @aricart in https://github.com/nats-io/nsc/pull/852
+  • chore：nkeys v0.5.1, jwt/v2 v2.9.1
+
+
+  **Full Changelog**：https://github.com/nats-io/nsc/compare/v2.15.1...v2.16.0
+ReleaseNotesUrl: https://github.com/nats-io/nsc/releases/tag/v2.16.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

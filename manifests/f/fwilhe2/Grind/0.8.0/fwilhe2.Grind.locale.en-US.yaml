@@ -1,0 +1,149 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: fwilhe2.Grind
+PackageVersion: 0.8.0
+PackageLocale: en-US
+Publisher: Florian Wilhelm
+PublisherSupportUrl: https://github.com/fwilhe2/grind/issues
+PackageName: grind
+PackageUrl: https://github.com/fwilhe2/grind
+License: AGPL-3.0-or-later
+LicenseUrl: https://github.com/fwilhe2/grind/blob/HEAD/LICENSES/AGPL-3.0-or-later.txt
+Copyright: Copyright (C) 2026 Florian Wilhelm
+ShortDescription: An ODF-native office suite with native clients for Windows, macOS, GTK, the browser, the terminal and the command line.
+Description: |-
+  grind is an ODF-native office suite written from scratch, with a native application for each platform rather than a cross-platform toolkit: a Windows program, a Mac program, GTK windows, a terminal UI, a browser client and a command line. Its native format is OpenDocument (odf).
+
+  - A plain-text projection of a document makes every cell a line, so a spreadsheet can live in git and be reviewed and audited as diff, and it still opens in the window.
+  - Formulas can be shown as self-documenting text instead of terse references, for example Future Value(Rate: Loan.B7/12, Number Of Periods: 10*12, Payment: -Loan.B6) in place of =FV(Loan.B7/12;10*12;-Loan.B6).
+  - A domain specific language based on rhai generates spreadsheets from dynamic data without a Turing complete language, and without macro support.
+  - A scratch calculator for the times where a calculator comes first and a spreadsheet would be easier later: define names, calculate line by line, and promote the tape to a real spreadsheet.
+  - The CLI is a first class citizen, whether it is used by a human, in shell scripts or by AI agents; discover it with grind --help.
+  - Excel workbooks are imported and their formulas recalculated, and their bar, line, pie and area charts are brought along.
+
+  The clients are the spreadsheet and the word processor for Windows, macOS, GTK and the browser, the terminal version grind-tui, the command line grind, and a VS Code extension for .grind and .rhai files.
+Tags:
+- docs
+- document
+- editor
+- odf
+- office
+- spreadsheet
+- word
+- word-processor
+- work
+ReleaseNotes: |-
+  What changed
+  Breaking changes
+  - Your settings are now in one text file, ~/.config/grind/settings.kdl, and grind settings lists
+    them, says where each value comes from and changes them. The old files are not read, so choose
+    your settings again: if you save anonymously, run grind settings set identity.anonymous on
+    before you save anything else. In the browser, choose the spelling language, the grammar
+    settings and Fit on Open again too. Your personal dictionary is kept. The old commands are gone:
+    - grind locale de-DE is grind settings set locale de-DE, and --clear is
+      grind settings unset locale.
+    - grind identity --name "Ada Example" is grind settings set identity.name "Ada Example", and
+      anonymous and named are grind settings set identity.anonymous on and off.
+    - grind text spelling de is grind settings set spelling.text de, and grind sheet spelling is
+      the setting spelling.spreadsheet.
+    - grind grammar builtin and off are grind settings set grammar.check on and off, and
+      --style is the setting grammar.style. --ignore and --unignore are
+      grind settings set grammar.ignore, with every rule to ignore.
+    - grind sheet fit-on-open on is grind settings set view.fit-on-open on.
+  - A setting that cannot be read, GRIND_LOCALE included, now ends a command with an error that
+    names it. It was ignored before. A window says so and goes on without it, and until an unreadable
+    anonymous setting is put right, documents are saved anonymously.
+  Changes
+  - Footnotes and endnotes can be written and edited, in every window and on the command line:
+    - Insert Footnote…, Insert Endnote… and Edit Note… ask for the note's text; in the terminal
+      they are :footnote, :endnote and :note, and on the command line grind text note
+      (--endnote for an endnote). A change keeps the formatting of the words it does not touch.
+      Only the GNOME window edits a note of several paragraphs; the others ask for one line.
+    - grind text type, set, erase, split, format and get take a place in a note: the
+      place of its number, a slash and the place in the note (p12+40/p1+3).
+    - Inserting, moving or deleting a note numbers the rest again, each kind on its own, as
+      LibreOffice numbers them, and a cross-reference showing a note's number follows it. One undo
+      puts the note and every number back.
+    - Find, replace, spelling, grammar, correct, lint and the word count read the notes too; a
+      finding in one is printed as p12+40/p1+3, and Go to and Problems take you to its number. A
+      note holding a field or a picture is searched but left as it is by replace.
+    - Converting to .grind keeps them, written ^[text] where they are cited, and Markdown export
+      cites each as [^1], its text after the document's. It was a bare number.
+  - grind sheet dependencies, and :dependencies in the terminal, list what a cell reads and what
+    reads it, as deep as asked. They name the conditional formats and charts that read it too, mark
+    a cycle where it closes, name what refers to nothing, and say when OFFSET or INDIRECT may hide
+    cells. The terminal marks them in the grid too, < what the cell reads and > what reads
+    it, while you visit them. In the GNOME spreadsheet, Trace Dependencies (right-click, or the
+    command palette) outlines what the cell reads with a solid line and what reads it with a dashed
+    one, thicker one step away, and lists both beside the grid with what each cell shows; choose one
+    to go there. In the browser, Ctrl+K ▸ Trace dependencies lists them in the side pane and
+    marks them on the grid the same way. On Windows, Data ▸ Trace Dependencies… outlines them
+    the same way and lists them; choose one to go there. On the Mac, View ▸ Trace Dependencies
+    (or right-click) outlines them and lists them in the sidebar.
+  - The setting document-form (GRIND_DOCUMENT_FORM) set to package saves a new document whose
+    name has no extension as .ods or .odt, the zip, instead of one XML file. A name with an
+    extension, or a file already there, still decides. Save As in the GNOME windows and on Windows
+    proposes that form for a new or imported document, and lists it first; on the Mac an untitled
+    document saves with its extension, and in the browser it downloads under it.
+  - Every window shows your settings and changes them for every document: Preferences (Ctrl+,) in
+    the GNOME windows' menu, File ▸ Preferences… on Windows, Grind ▸ Settings… (⌘,) on the Mac
+    and Preferences in the browser's palette. In the terminal, :set lists them, :set <key>
+    shows one and where it comes from, and :set <key> <value> changes it; Tab completes the key
+    and the value. A setting a variable decides says so.
+  - Every setting has a variable that counts more than the file, such as GRIND_SPELLING_TEXT=off, so
+    a script or a container needs no settings file.
+  - grind can run in a sandbox that sees only the folders you give it, for documents you do not
+    trust: each release now has the grind command as a WebAssembly component,
+    grind-X.Y.Z-wasi.wasm, for Wasmtime. doc/wasi.md has the commands.
+  Fixes
+  - A message saying why an edit was refused, such as p9 is past the end, no longer begins with
+    xml:, as if the file were broken.
+  - A paragraph holding a picture with a caption, as LibreOffice's Insert Caption makes one, can be
+    saved after an edit. Saving refused it before.
+  - Footnotes and endnotes follow their marks while you edit. Typing before a mark, splitting its
+    paragraph or erasing it moves or removes the note on the page at once, and gives its room back
+    to the text; it waited until the document was opened again. Endnotes that follow the last line
+    are no longer shown twice on that page.
+  - A footnote or endnote whose file gives its text no style is printed small and with a hanging
+    indent, as LibreOffice prints it, rather than as body text.
+  - Typing in a paragraph LibreOffice saved with revision marks no longer pulls the words after a
+    marked stretch into it when the document is saved.
+  - Headings numbered as items of a list keep their place and their numbers. Split in two with
+    Enter, both halves stay in the list; saved after splitting or joining a paragraph, they keep
+    their numbers; and a list item turned into a heading no longer makes the items after it count
+    from 1 again once the document is saved and opened.
+  - A paragraph that names its style as LibreOffice shows the style's name, such as Text body, wears
+    that style, as it does in LibreOffice.
+  - A paragraph given a page break keeps its spacing once the document is saved and opened again. The
+    lines after the break moved up.
+  - A picture set among the words of a paragraph, as LibreOffice saves one by default, is drawn
+    on the screen and in a PDF. It was a small box.
+  - A character none of grind's fonts has, such as Chinese, is a box on the screen, as it is in a
+    PDF. It was blank, so a page of such text looked empty. In a PDF, the text after it keeps its
+    colour; it turned black.
+  - A document in the packaged form (.ods, .odt) whose name has no extension, or an unusual one,
+    stays packaged when you save it. It was turned into flat XML.
+  - A long column of formulas, each reading the one below it, no longer crashes grind when it is
+    recalculated, and every cell gets its value. It crashed at about 4,000 cells.
+  - A cropped picture, or one centred on its line, keeps its look when you split or join the
+    paragraph it is in. It lost it until the document was opened again.
+  - Saving a spreadsheet after a recalculation that changed a very long column is much faster.
+  - Uninstalling Grind on Windows no longer sometimes ends by asking for a restart.
+  - In a Word document, text after a tab no longer runs into the right margin: it wraps at the edge
+    like the rest of the line.
+  - A document in a font you do not have, such as Corbel or Verdana, is set in a sans-serif
+    substitute when the font is one, even if the document says otherwise.
+  - A page border is drawn round the page in ODF documents, and Word documents bring theirs along
+    when they are imported.
+  - Items of a bulleted or numbered list in a Word document no longer stand apart with an empty
+    line between them when the document leaves their spacing to Word.
+  - An empty table cell keeps its paragraph's style and its bookmarks when you edit the table.
+    Saving dropped them, and with the style the row's height.
+  - A Word document with no settings of its own spaces its paragraphs as LibreOffice does.
+ReleaseNotesUrl: https://github.com/fwilhe2/grind/releases/tag/v0.8.0
+Documentations:
+- DocumentLabel: User guide
+  DocumentUrl: https://github.com/fwilhe2/grind/blob/HEAD/doc/user-guide.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

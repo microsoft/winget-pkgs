@@ -1,0 +1,35 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.22.0.20261215.0825
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.22.0 是 macOS、Windows 和 Linux 上基于 0.21.4 的功能版本。
+  新功能
+  - 无需 Runner 账号，通过局域网（LAN）与 Tailscale 直连远程控制。 同一 Wi-Fi、以太网或 Tailscale（及 Headscale）tailnet 下的电脑现在可以直接建立端到端加密连接，也可以与 Runner 加密中继（现标注为 Private beta / 内测）组合使用。两条直连线路共用 41920 端口（可更改），仅监听私有 IPv4 或系统 Tailscale 隧道网卡；当某条线路关闭或更高优先级线路恢复可用时，已打开的终端会平滑切换并保留滚动位置。连接或重连时，已启用的直连线路共享 500 ms 先行窗口，超时后再拨号中继。 (#1640, #954)
+  - 支持一次性二维码与配对链接，同时保留中继 PIN 配对。 在 Settings → Remote access 点击 Pair a device 或运行 runner remote pair（支持 SSH），即可打开 5 分钟单次有效的配对窗口，生成供 iPhone 端扫描的二维码和 runner://pair 链接；在另一台电脑（无论是否登录账号）通过 Add a computer 或 runner remote pair '<link>' 粘贴即可配对。远程电脑现以主机密钥指纹标识，一次配对即可通用于局域网、Tailscale 与中继；同时 Runner 中继继续保留 6 位 PIN 配对，失败锁定计数独立，升级无需重新配对。 (#1640, #1691)
+  - 全新实时连接拓扑图、紧凑的远程访问设置与单机线路控制。 Settings → Remote access 顶部新增自适应连接图，直观展示局域网、Tailscale 与中继连接方向、实测往返延迟、异常警告，以及空列表时的 Pair a phone or Mac / Add a computer 快捷操作。入站 Local network、Tailscale 与 Runner relay 控制整合为三张紧凑卡片（局域网监听时在 Linux 显示 ufw、在 Windows 显示 Defender 防火墙提示），并与始终可见、可拖动的出站 Route order 栏明确区分。点击任意设备的线路胶囊或警告标签即可打开统一的 Routes 弹窗，覆盖线路顺序、开关单条线路、编辑手动 LAN 或 Tailscale 地址并执行 3 秒 Test & Save 连通性探测，或点击 Retry now 立即重测。 (#1708, #1722)
+  - 电脑选择器优先列出在线电脑。 Switch computer（⇧⌘H / Ctrl+Shift+H）与侧边栏 Computers 弹窗现统一将 This computer 排在首位，随后是在线设备（包含活跃的局域网和 Tailscale 连接），最后是离线设备，并在设备状态变化时保持当前高亮项不跳走。 (#1673)
+  - 在接收窗格直接投递等待中的任务汇报与收件箱通知。 投递暂挂时，关联聊天窗格会显示 Report waiting，任务成员窗格会显示带未读数的 Inbox waiting。需要跳过推断草稿立即发送时，点击 Deliver now 即可主动触发一次投递，同时保留正常的提交与交互安全检查。 (#1216)
+  - 本地终端 Kitty 图形流式渲染更流畅。 已附着的桌面查看端现直接负责 Kitty 图形渲染，不再每帧通过守护进程落盘像素文件，显著降低 60–120 Hz 图形流的延迟与 CPU 占用，并修复 kitten icat 自动探测。切换标签页与移动窗格均保留图像；使用 Keep running 退出后重新打开应用时，需程序重新发送图像（跨重开持久化将作为后续更新提供）。 (#1548)
+  - 普通终端不再误报智能体状态，并实时显示前台程序标题。 普通 Shell 窗格不再显示智能体的 Working 旋转图标、未读圆点或关注汇总，保持终端应用般的安静体验，同时在窗格标题栏、侧边栏、任务抽屉标签页和远程窗口中实时显示当前运行的命令或程序标题，并保留手动重命名。 (#1596)
+  问题修复
+  - 输入法组合输入时保留光标后的终端文本可见。 在终端行中使用中文或其他输入法组合输入时，光标后的文本会临时向右移位，不再被预编辑区域遮挡，宽字符保持完整且不超出窗格边界。 (#1680)
+  - 切换主题时实时刷新 Codex 配色（macOS 与 Linux）。 运行中的 Codex CLI 0.175.0 及以上会话在切换 Runner 主题或系统外观（包括深色切深色、浅色切浅色）时，现会自动重绘输入框与已提交提示词配色。Windows 实时刷新仍受限于 Codex 上游实现。 (#1337)
+  - 切换远程标签页和任务时保持键盘焦点。 在远程窗口使用数字快捷键（⌘1–⌘9 / Ctrl+1–Ctrl+9）切换时，键盘焦点现会正确移至选中的终端、任务 Feed 或活跃成员，不再滞留在上一个远程终端，且命令面板打开时不受干扰。 (#1615)
+  - 在系统减弱动态效果下保持加载图标旋转。 系统开启减弱动态效果时（例如 Windows 关闭客户端区域动画），加载与 Working 旋转图标继续正常动画，而窗格拆分/关闭过渡以及 GIF/WebP 动图预览继续遵循系统设置。 (#1713)
+  - 低像素密度屏幕下保持卡片边框柔和。 卡片与窗格 1 像素边框现针对非 Retina 屏幕（如 1× Linux 桌面、100–150% 缩放的 Windows 与非 Retina Mac）按缩放比例调整透明度，观感与 Retina 屏一致，不再显得刺眼。 (#1705)
+  - 在开始页搜索框中支持快捷键开关左侧边栏。 聚焦启动器搜索框时，macOS 的 ⌘S 以及 Windows / Linux 的 Ctrl+B 现可正常展开和收起左侧边栏。 (#1719)
+  - 设置页与窗格标题栏视觉细节修复。 修复 Settings → Appearance 主题预览卡片中缩略侧边栏边角溢出圆角边框的问题（#1710），并恢复 Stop/Resume、窗格控制与右侧边栏开关之间的细竖分隔线（#1701）。
+ManifestType: locale
+ManifestVersion: 1.28.0

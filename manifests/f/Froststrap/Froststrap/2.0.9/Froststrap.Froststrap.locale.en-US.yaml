@@ -1,0 +1,113 @@
+# Created by Anthelion using komac v0.0.92
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Froststrap.Froststrap
+PackageVersion: 2.0.9
+PackageLocale: en-US
+Publisher: Froststrap
+PublisherUrl: https://github.com/Froststrap
+PublisherSupportUrl: https://github.com/Froststrap/Froststrap/issues
+PackageName: Froststrap
+PackageUrl: https://github.com/Froststrap/Froststrap
+License: MPL-2.0
+LicenseUrl: https://github.com/Froststrap/Froststrap/blob/HEAD/LICENSE
+ShortDescription: Froststrap is a fork of Bloxstrap and Fishstrap, focused on performance and customization.
+Tags:
+- bloxstrap
+- bootstraper
+- fishstrap
+- froststrap
+- linux
+- macos
+- windows
+ReleaseNotes: |-
+  Froststrap v2.0.9
+
+  Interface
+  - Region Selector has been merged into Quick Play
+  - Region filtering, server size, loading more servers and newest/oldest sorting are in the Quick Play server list
+  - Quick Play's top section is simplified
+  - Searching keeps the results list instead of rebuilding it every keystroke
+  - Server lists show each server's Job ID
+  - Changing the language applies immediately in every open window
+    - The restart button in Settings has been removed, as it is no longer needed
+  - Right-to-left layouts, titlebar padding and the Thai font switch correctly with the language
+  - Redesigned Mod Generator, Shortcuts, Custom Integrations, About window, Community mod info, message boxes and exception dialog
+  - Overlays and popups follow the active theme
+  - Sidebar groups are spaced apart instead of split by lines
+  - On macOS, Froststrap leaves the Dock while only the activity watcher is running, and lives in the menu bar
+  - Accent colour detection has changed
+    - Linux now reads it over D-Bus instead of gsettings
+    - Some Linux desktops, mostly standalone window managers, don't provide it, so the colour may not be detected and fall back to a blue
+    - A custom accent colour setting has been added for those cases
+    - Windows reads it from the registry
+  - The UI follows system appearance changes live
+  - Launching Roblox while it's already running now asks to close it first, so mods and settings get applied
+  - "Open Settings" has been added to the Activity Watcher menu
+  - Restart onboarding has moved to the Deployment page
+  - Force reinstall Roblox unticks itself once the reinstall has finished
+
+  Updater
+  - Froststrap now ships its own fork of Velopack
+    - The updater shows no windows of its own and is much smaller (Linux: 8.5 MB -> under 1.6 MB)
+    - If an update fails to apply, Froststrap starts on the current version and shows why, instead of failing silently
+  - macOS packages chown to user, so updates apply without admin rights
+
+  Performance
+  - Ported to Rust from a mix of C# and Python
+    - About 25x faster in a local benchmark on slow hardware (50s -> under 2s)
+  - Settings pages stay loaded once opened
+  - Fast Flags and Global Settings editors recycle rows and only create a text box when you edit a cell
+    - Global Settings editor allocations: 70 MB -> 12 MB
+  - Lighter control templates, lazily built expander content and community mod thumbnails loaded on scroll
+  - Memory
+    - The garbage collector is set to conserve memory
+    - Avatar and image caches are capped
+    - Unused pages and subscriptions are disposed
+  - Smaller app: the main binary went from 47.70 MB to 42.61 MB on macOS arm64
+  - Logging is faster, and global settings are only written when something changed
+
+  Changed
+  - Console logs are cleaner
+  - Your home directory is replaced with ~ in logs
+  - The Windows uninstall entry uses the MSI-style registry key, and the old entry is migrated automatically (#245)
+  - The MSI installer has custom artwork
+
+  Fixed
+  - Studio version dates on macOS failed to load (403 error)
+  - Sober could crash when launched from Firefox, e.g. through a join link
+    - Sober now starts through systemd-run with a clean environment, falling back to old way if systemd-run isn't available
+  - Activity watcher crashing (#294, @Chipislol)
+  - Clicking Launch Roblox twice quickly, or cancelling just as the launch finished, could crash Froststrap (#304)
+  - Windows notifications failed to register meaning sometimes it wouldn't show
+  - Memory leak in the process ID tracker
+  - Shortcuts created from the AppImage pointed at its temporary mount instead of the AppImage file
+  - Double-clicking the tray icon now works on Linux
+  - Progress rings no longer keep animating off-screen
+  - About window sizing, and the alignment of the bootstrapper icon picker
+
+  Security
+  - Community mod downloads are checked against the signed catalog checksums
+  - The plain-HTTP download fallback has been removed, and macOS bundles are verified against their code signature
+  - Custom theme files can't reach outside the theme folder
+  - Linux cookie and backup files are readable only by their owner
+  - The WebView2 installer on Linux is SHA-256 verified, and TLS hostname errors are no longer ignored (#293)
+
+  Removed
+  - Old single-dash command-line arguments (LegacyArgs)
+    - Shortcuts or scripts still using them may stop working and need the current arguments
+  - The --background-updater flag
+    - Background updates now run inside Froststrap itself
+  - Linux no longer registers roblox:// handlers itself while running
+    - It wrote its own ~/.local/share/applications/froststrap.desktop, which failed on read-only systems like NixOS and could point at a broken path
+    - The packages provide the desktop entry now
+
+  Codebase
+  - Now uses .NET 11 and Avalonia 12.2.1
+  - Large client and launch refactor: one launch pipeline, with Roblox and Sober handled through a client registry
+  - Avalonia's logs go through NLog
+  - FluentAvalonia heavily trimmed ahead of its removal
+  - Early FreeBSD build support: the UI runs- a new release upcoming update will have proper support for functionality
+ReleaseNotesUrl: https://github.com/Froststrap/Froststrap/releases/tag/v2.0.9
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.7.3
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Local CLI model & reasoning-effort tracking, per-tool defaults, and quick dropdown switching: Save default models and reasoning effort levels per tool under Connect Agent → Manage models, or switch the tool, model, and effort directly from the borderless task footer switcher before launching (Codex loads local cached models and per-model supported reasoning tiers automatically, Claude surfaces configured models and built-in aliases, and Antigravity fetches agy models with readable labels on demand); at launch MuseLink resolves configured and CLI-reported models/efforts into your local ledger only (never sent externally), displays the model and effort cleanly in the task detail header with an in-place detail popover, and shows Unknown for missing configs or legacy tasks.
+  - Headless managed auto-launch and governance for Antigravity CLI (agy) (#66, suggested by @LeafBanks): Antigravity (agy) can now be chosen as the default execution tool under Connect Agent or launched directly from task details via Run now, with a one-click agy mcp add setup command and first-run sign-in hint; managed runs use your own local CLI account and quota while MuseLink handles task confirmation, isolated worktrees, timeout cleanup, and Git-evidence review.
+  - Auto-detect Claude Code editor plugins (VS Code / Cursor) with allowlisted in-memory environment inheritance: When Claude Code is installed as a VS Code, VS Code Insiders, or Cursor extension rather than a standalone claude CLI (including custom endpoints such as DeepSeek), MuseLink now automatically detects the bundled native-binary, labels the plugin source, and inherits missing allowlisted environment variables and concrete model selections in memory at launch time without ever writing secrets to disk or logs.
+  Improved
+  - Raised controlled command execution timeout cap to 20 minutes and unified app-wide tooltips (#70): Increased /agent/v1/exec timeout_sec maximum from 300 s to 1200 s (keeping the 60 s default) and updated Muse setup polling guidance so slow builds and test suites are less likely to time out at 5 minutes; also unified all tooltips across the app with a dark bordered component (replacing native HTML title hints, adding a scenario tooltip for Copy pickup prompt, and showing auto-detected paths cleanly as placeholders in Custom paths).
+  - Hard process-tree timeouts, emergency-disable cleanup, and multi-CLI frontend unification: Added both a pre-claim timeout (180 s) and a task-linked hard execution timeout to all managed CLI runs so stalled launches, cancellations, and emergency token revocations cleanly terminate the full process tree, while replacing binary Claude/Codex frontend branches with a unified cliToolMeta registry.
+  - Clearer file-access scope visibility and streamlined remote-approval flow: Token entries on the Connection page now display the actual effective global scope directly (folder count or full disk), initial full-disk saves require explicit confirmation and write an audit log entry, and the remote approval web console plus desktop Permissions and Connect Agent pages now clearly distinguish command auto-execution from collaboration task approvals with a direct link to enable mobile remote approval.
+  - Added PC-only internal diagnostic logging for 403 file-access denials (for investigating #67): While keeping the external HTTP response as an opaque 403 "file access denied" (preserving anti-oracle protection), MuseLink now records the denial reason code, whether a query string was present, and bounded root/path previews in local desktop logs to make troubleshooting intermittent or encoding-related 403 errors straightforward.
+  - Upgraded desktop system notifications with full collaboration lifecycle alerts, per-source brand avatars, and deep-link navigation: In addition to app updates and incoming approvals, MuseLink now sends desktop notifications when the window is unfocused or minimized for execution plans awaiting review, agent clarification questions, completed deliverables ready for review, paused/failed/timed-out runs, and reverse-handoff results returned by Muse; Windows and Linux toasts dynamically display a transparent brand icon matching the sender (MuseLink for updates, Muse for Muse messages, and Claude / Codex / Antigravity / Cursor / etc. for local agents, with automatic light/dark monochrome inversion on Windows), clicking any notification jumps straight to the target task or update prompt, and Settings adds a single toggle for collaboration task notifications.
+  Fixed
+  - Added Interrupted state and safe reopen flow for exited managed CLI runs, plus model comparison and sidebar layout fixes: When a managed local CLI exits after claiming a task without submitting a result, the list, canvas, and detail view now clearly show Interrupted instead of staying stuck on Running and let you confirm reopening while preserving existing changes; also guided headless Antigravity runs to prefer built-in file tools, avoided false mismatch warnings between Claude [1M] and [1m], and prevented long model names from wrapping the sidebar merge label.
+  - Fixed managed CLI isolation when launched before worktree creation, added primary-repo unexpected-write detection, and polished UI layout: MuseLink now pre-creates each task's isolated Git worktree before spawning Claude Code, Codex, or Antigravity so auto-edit and workspace sandbox boundaries bind directly to the isolated copy rather than the primary repository; updated the one-click Claude MCP setup command to user scope (--scope user), added primary-repository drift warnings on delivery if files outside the worktree are unexpectedly modified, and fixed English/Korean permission dropdown clipping as well as bottom-right toasts overlapping sticky action buttons.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.7.3
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
