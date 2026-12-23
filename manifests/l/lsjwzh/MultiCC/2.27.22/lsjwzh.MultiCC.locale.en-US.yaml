@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: lsjwzh.MultiCC
-PackageVersion: 2.27.21
+PackageVersion: 2.27.22
 PackageLocale: en-US
 Publisher: MultiCC Team
 PublisherUrl: https://github.com/lsjwzh
@@ -42,14 +42,10 @@ Tags:
 - self-hosted
 - task-management
 ReleaseNotes: |-
-  v2.27.21 - Smart-routing escalation floor, AI direct-pick guardrails, and unified line policy (2026-12-22)
-  - Enforce a hard escalation floor on upward tier nudges: when a session applies an upward tier nudge (smartTierNudge: "up"), smart routing now requires the selected slot's effective score to be strictly stronger than what the previous turn actually ran (accounting for the recorded reasoning effort or the effort embedded in an agy model id), capping at the strongest slot in the pool that can serve the turn (for example excluding a non-vision model on an image turn) instead of landing back on the same or a weaker rung. Both AI direct picks and local utility scoring enforce this floor.
-  - Hand unguarded AI direct picks back to local scoring: when an Aux verdict picks a superseded model generation (unless custom routing rules are active), a model lacking required capabilities (such as vision on an image turn or a sufficient context window), a slot below the escalation floor, or the exact line and model that failed on the previous turn while that line is still recovering, smart routing hands the turn back to local utility scoring with a recorded reason rather than landing on the unpenalized pick.
-  - Preserve literal agy effort rungs and effortHint defaults in direct picks: match literal model ids before normalized ids so Antigravity rungs that fold effort into the model id (such as -low vs. -xhigh) land on the exact rung Aux named rather than the first-listed rung sharing the base name; on lanes with a separate reasoning effort, an Aux pick without an explicit effort follows effortHint (falling back to medium) instead of defaulting to the first-listed level.
-  - Share one LinePolicy between the Aux candidate table and final selection: unify line-level eligibility rules (hard-blocked or cooldown health, cross-CLI, cross-trust pinning against the sticky line even when the sticky line was already attempted, background restrictions, and attempted providers) so the Aux evaluator is only offered lines that select_best can actually accept.
-  - Record structured PreviousTurn history for smart routing and cache keys: persist the previous turn's CLI lane, provider, model, reasoning effort, tier, and sanitized outcome/error under autoProviderLastRoute.lastTurn, include it in the Aux prompt (referencing the line's current row in the candidate table or noting when it dropped out), and fold PreviousTurn::fingerprint() into the smart-evaluation cache key so a changed turn outcome never reuses a stale cached verdict.
-  - Add replay and gateway integration tests covering agy rung matching, escalation floors, capability and recovery handbacks, unified LinePolicy filtering, and previous-turn persistence.
-ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.21
+  v2.27.22 - Per-line stream idle timeout for Codex lanes and Gemini optional plugins (2026-12-23)
+  - Configure the Codex stream idle timeout per line: the gateway now computes a stream idle timeout for each provider line (default 90 seconds) and an optional separate value for the sub-agent line, and passes both to the Codex runner. The runner clamps values to 10-600 seconds (0 falls back to the default) instead of using a hard-coded 90 seconds, so slow lines such as Web2API that return data only after the full generation finishes can be given a longer window.
+  - Add the optional gemini-web2api and gemini-session-keeper plugins (Rust, with local build/install scripts, a status UI and an end-to-end test) for connecting a Gemini web session to Codex lanes.
+ReleaseNotesUrl: https://github.com/lsjwzh/MultiCC/releases/tag/v2.27.22
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://github.com/lsjwzh/MultiCC/blob/HEAD/docs/README.md
