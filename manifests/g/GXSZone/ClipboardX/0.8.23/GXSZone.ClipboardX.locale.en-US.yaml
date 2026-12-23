@@ -1,0 +1,52 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.23
+PackageLocale: en-US
+Publisher: ClipboardX Contributors
+PublisherUrl: https://github.com/GXSZone
+PublisherSupportUrl: https://github.com/GXSZone/ClipboardX/issues
+PackageName: ClipboardX
+PackageUrl: https://github.com/GXSZone/ClipboardX
+License: MIT
+LicenseUrl: https://github.com/GXSZone/ClipboardX/blob/HEAD/LICENSE-MIT
+Copyright: Copyright (c) 2026 ClipboardX Contributors
+ShortDescription: Fast, fully offline, encrypted clipboard manager and account vault.
+Description: |-
+  ClipboardX is a native clipboard manager and account vault for Windows, built with Rust and GPUI. It keeps a fast, fully local history, pins screenshots and snippets to the desktop, and protects saved accounts in a separately encrypted vault.
+
+  Core features:
+  - Native Rust + GPUI rendering with a low memory footprint.
+  - Floating panel that collapses into an edge-docked glass capsule on blur and pops back on hover, with automatic edge snapping and configurable summon position.
+  - Desktop stickers: pin a screenshot, text or code snippet, file list or color swatch as an always-on-top window.
+  - Global UI scaling and customizable panel and accent colors.
+  - Smart hybrid hotkey: Alt + V taps to toggle and holds to peek; Enter or a click pastes straight into the previous window, and Ctrl + 1 to Ctrl + 9 paste the top nine items.
+  - Fast search combining full-text, Chinese Pinyin, fuzzy, regex and prefix filters, with previews for code, JSON, JWT, colors, URLs and images.
+  - Offline OCR for text in screenshots and images.
+  - Fast history database plus an isolated vault encrypted with Argon2id and XChaCha20-Poly1305 for accounts, with sequential auto-fill and clipboard restoration.
+  - LAN QR drop, client-side end-to-end encrypted WebDAV sync, read-only Ditto migration and portable .cbx archives.
+  - 100% offline-first with zero telemetry, and MIT licensed.
+Tags:
+- clipboard
+- history
+- ocr
+- password-manager
+- sync
+ReleaseNotes: |-
+  ✨ Multi-Monitor Summon, Local Image File Preview, Linux Dual-Binary Self-Update & Reliability Refactoring
+  Adds single local image file preview (PR #67) and cursor-monitor summoning with a centered popup position (PR #68), enlarges slim hover image previews with independent persisted zoom steps (#65), enables atomic paired Linux .tar.gz dual-binary self-updates (#66), fixes held-modifier conflicts during rapid sequential paste (#69), and ships four architectural hardening waves covering supervised workers, idle self-healing, typed daemon IPC, and explicit UI write error handling.
+  - Cursor-Monitor Summon & Centered Popup Position (PR #68): Adds the ScreenCenter popup option in Appearance settings and aligns cursor-display summoning across both single-process and resident-daemon hosts.
+  - Local Image File Preview on Shared Canvas (PR #67): Renders single copied local image files directly on the shared tiered image preview canvas, hardened with bounded single-handle reads and header re-validation against probe-to-load TOCTOU.
+  - Larger Slim Hover Image Preview & Independent Zoom Persistence (#65): Raises slim-mode hover image preview height to 160px and persists image and text hover zoom steps independently.
+  - Atomic Paired Linux .tar.gz Dual-Binary Self-Update (#66): Supports paired verification, hardlink .old backups, and daemon-first atomic replacement for clipboardx + clipboardx-daemon, deferring .old cleanup until matching version/protocol worker handshake succeeds, and aligns ExternalManual update labels, banners, and download gating.
+  - Modifier-Aware Sequential Paste & Empty-Queue UX (#69): Introduces modifier-aware paste chord emission (paste_chord) so holding a sequential paste hotkey (Ctrl+Shift+G) works reliably across consecutive presses, and adds empty-queue guidance and shortcut hints.
+  - Supervised Workers, Idle Self-Healing, Typed Daemon IPC & Explicit UI Write Checks:
+    - Introduces worker_supervisor (spawn_tracked_task, SelfHealingActor) with an axiom gate forbidding discarded thread spawns; folds single-process periodic update checks into maintenance_worker's unified scheduler and wires lock-free idle heartbeat respawning so confidential scrubbing, OTP expiry, and vault auto-lock recover automatically after transient EAGAIN failures; fails closed on confidential clipboard writes if the maintenance worker cannot run.
+    - Splits WorkerToDaemonMsg into ACK-mandatory DaemonCommand and one-way DaemonNotice (protocol v2) with a single ACK exit path in daemon::ipc_dispatch, surfacing broken-pipe errors for relaunch, queue recording/clear, checked auto-paste, and vault autofill.
+    - Self-heals legacy WebDAV group divergence on upgrade, applies OTP sync exclusion/expiry to edited text, fails closed on corrupt outbound group oplogs, and recovers in-process when WebDAV credentials return; validates .cbx archives pre-import, uses full semantic keys for vault restore deduplication, refreshes image staging mtime, prevents thumbnail fallbacks from caching as full resolution, surfaces SQLite WAL busy checkpoints in Settings, and adds #[must_use] plus an axiom gate preventing UI modules from discarding critical write errors.
+  - Community Thanks: Thanks to @JohnWJ-co for contributing PR #67 and PR #68, and to @LiuliGejin (#65), @SHENRUN622 (#66), and @JsonBorn98 (#69) for detailed reports and UX feedback.
+  Full Changelog: https://github.com/GXSZone/ClipboardX/compare/v0.8.22...v0.8.23
+ReleaseNotesUrl: https://github.com/GXSZone/ClipboardX/releases/tag/v0.8.23
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

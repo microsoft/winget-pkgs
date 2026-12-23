@@ -1,0 +1,83 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Pinvou.PinvouAgent
+PackageVersion: 1.0.4
+PackageLocale: zh-CN
+Publisher: pinvou
+PublisherUrl: https://pinvou.com/
+PublisherSupportUrl: https://github.com/Pinvou/pinvou-agent/issues
+PackageName: pinvou3
+PackageUrl: https://pinvou.com/
+License: MIT
+LicenseUrl: https://github.com/Pinvou/pinvou-agent/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Pinvou
+ShortDescription: 开源桌面 AI 智能体工作台，覆盖工具、文件、知识与工作流。
+Description: Pinvou Agent 是一个开源的桌面 AI 智能体工作区，面向工作、设计与编程。它把日常事务、可视化设计和软件开发整合进同一个桌面工作区，让任务以真实结果收尾：可以使用工具、处理文件、积累个人知识，通过 ACP 在真实项目中引入专用编码智能体，或将提示词变成可持续编辑的可视化作品。
+Tags:
+- mcp
+- 人工智能
+- 工作流
+- 智能体
+- 知识库
+ReleaseNotes: |-
+  官方下载 / Official Downloads
+  Pinvou 已在新华三官网提供官方下载渠道：
+  - Windows x64：新华三官网 — pinvou3 for Windows
+  - macOS Universal：新华三官网 — pinvou3 for macOS
+  - H3C LinSeer MegaCube（Linux ARM64）：新华三官网 — pinvou3 for MegaCube
+  新华三官网与 GitHub Assets 均为官方分发渠道，版本同步可能存在时间差；下载前请确认页面显示的版本。
+  Pinvou 1.0.4 是 1.0 系列的第四个维护版本，收录 v1.0.2（#895 合入点 7e6b658310）之后进入 main 的 34 个 PR——其中 30 个属 1.0.3 区间（2026-11-18 → 2026-11-27）、4 个属 1.0.4 区间（2026-11-27 → 2026-11-30）。
+  说明：v1.0.3 的版本提升（#925，2026-11-27）已合入 main，但 GitHub Release 此前未发布。本版本安装包完整包含 1.0.3 与 1.0.4 两个区间的全部更新，下方更新日志按此合并呈现，不再单独发布 v1.0.3。
+  新功能
+  - 会话：新增 get_session_stats 会话时间线统计命令——聚合轮次、token、缓存命中、首末时间戳与按状态分类的终态计数（当前为诊断专用 IPC 面，应用内消费入口属后续切片）。（#857）
+  - 远端知识库：移植官方构建的 rename/trash/分页 API——远端重命名链、非分页 documents 列表、trash 便捷助手与 upload_bytes 可见性；配套 remote_kb_trashed_collections / remote_kb_trashed_documents / remote_kb_update_collection 命令面，及 trash 分页修复（永不返回短页的恶意对端在 100 整页处大声报错而非无限循环）。（#858/#867）
+  - 定时任务：CRON 每月调度升为一等产品形态——创建向导、调度编辑器与任务列表接入其产品子集；同时修复调度编辑器在任何无关保存时把 CRON 规则静默改写为 FREQ=WEEKLY 的数据破坏，任务列表以「每月 D 日 HH:MM」等人类可读文案替代裸 rrule 字符串。（#900）
+  - 内置浏览器：页面下载经操作系统原生保存对话框放行——此前内置浏览器内一切下载均被拒绝；用户自选目录与文件名、无大小限制、最多 16 个下载同时存活，完成通知携带 Save as… 与 Discard download 动作；建议文件名做无害化收敛，混合归属歧义一律 fail-closed 报 failed；简中/英文/日文三语事件与文案。（#916）
+  问题修复
+  - Windows 安装器：vc_redist 退出码 1638（机器上已有更新运行时）此前落入硬失败、即使运行时充足也无法安装，现路由至就绪分支；卸载器在「他人授权提升」（标准用户输入另一管理员凭据）下会把 $PROFILE\.pinvou3 解析到提权账号、删错人的应用数据，现经会话 ID + SID 匹配定位交互会话属主，任何歧义时保持数据不删并给出三语手动清理指引。（#873）
+  - 远程控制：重新落地 #822 的真实评审修复波——#822 squash 合并时分支头已被误推的无关链覆盖，实际只交付了 9 行载荷、评审过的内容从未到达 main；本批次将完整载荷 rebase 重新落地，并叠加多轮 fresh review 的修复。（#876）
+  - 会话附件：单文件上限 20 MiB → 50 MiB——含内嵌媒体的图片型 PPT/PPTX 常超旧上限而完全无法添加；上下文占用仍由解析文本 token 预算封顶。（#894）
+  - computer-use：修复 Windows 隐藏桌面（虚拟屏幕）的鼠标/键盘/启动失败——隐藏桌面不是 input desktop，指针 API 整类被拒；改为后端维护虚拟指针状态驱动 hit-test 与合成窗口消息；打包（MSIX/UWP/WinUI）应用忽略消息级注入的既有限制改为回执附加显式警告，不再假报「已输入 N 字符」。（#896）
+  - 内置浏览器：标签页打开时语音听写/bridge 不再失效——挂载 agent-browser-* 子 WebView 后 app.webview_windows() 静默丢失 main，主窗口改从原生 Window 句柄解析。（#901）
+  - 净化器：DOMPurify 3.4.17 → 3.4.18——修复 SAFE_FOR_TEMPLATES 模式的 mXSS 绕过（GHSA-qm7q-q8h9-jg8q，medium）并硬化 DOM clobbering 检查；该净化器处理全部不可信 LLM markdown，随安全版本及时跟进。（#903）
+  - 会话显示：重新打开的会话不再把模型侧文本显示为用户气泡——压缩检查点摘要与场景路由负载两个独立泄漏，显示层经结构化判别在历史重放与远端准入两条路径上过滤；持久化文本、模型上下文与导出不受影响。（#911）
+  - chat：#911 场景负载逆解析器的三项显示侧加固——过期层锚点误截断（手打引文后内容丢失）、无记录双命中时的字节精确恢复优先级、持久化 CR/LF 致精确层整体失配。（#918）
+  - computer-use：macOS 27 上虚拟显示器从「始终不可用」修复为可构建并激活——三个独立根因（必需选择器表永不满足、身份建立接口缺失、激活时序）在 macOS 27.3 主机逐项实机验证；新增的四条恢复文案补齐三语本地化（此前以裸后端英文呈现）。（#914/#919）
+  - 插件市场：Windows 上已导入插件的卸载不再被自持有的 MCP 进程卡死——卸载路径在回收前复用 EnginePool retirement 边界，busy 拒绝保留任务与可用 actor（可立即重试）；同一 runtime fence 亦应用于安装回滚，未知回执保持 fail-closed。（#839）
+  内部改进
+  - 依赖：跟进 tauri 2.12.7 线——Rust 侧 tauri/tauri-build 及 dialog/log/notification/single-instance 插件随动，tauri-runtime-wry 按 lockstep 钉 =2.12.5，JS 侧 @tauri-apps/cli 同线，刷新 NSIS 模板。（#906）
+  - 依赖：安全公告解除——url 2.5.9（RUSTSEC-2026-0592，嵌套 blob: URL origin() 栈溢出）、cookie 0.18.3（RUSTSEC-2026-0594，fork 进程 private cookie nonce 可重复），三锁同步、无 deny 豁免。（#910/#913）
+  - 依赖：三个 Rust workspace 区间内 cargo update 清扫（含 rustix 1.1.6 解除 RUSTSEC-2026-0486 xattr UB 公告）；pinvou-cli 文件锁收敛到 fd-lock（fs4 退役）、移除冗余直接 url 依赖。（#905/#908/#904）
+  - CodeWhale：gitlink 两次跟进 pinvou3-clean 维护分支（cc2adf8ef → 44142616，覆盖工具 schema 重写/xAI 根联合/网关镜像、引擎容量恢复/路由输出预算、MCP 只读分类器统一、kimi k3.1 修复、依赖清扫等 fork PR）；父仓侧同批完成 rusqlite 0.41→0.43 跟进。（#915/#926）
+  - 构建：移除启动体积预算门——上限引入 8 周内被迫上调 14 次、并未阻止增长；改为直接做其名义上保护的事：惰性契约 + 周期性测量与重构（结构性拓扑门保留）。（#912）
+  - CI：fast-gate 解释器钉 Python 3.13——托管 runner 选中 3.15.2 后 MCP 文档依赖安装选中 lxml 源码分发包而失败；并落地 RUSTSEC-2026-0620 持有（curve25519-dalek 4.1.3 经 age → x25519-dalek，补丁线 semver 不可达，本仓暴露两次为零）。（#927）
+  - 重构：store.rs/recycle_bin.rs 字节同构的 load_locked/save_locked 收进共享泛型，scheduled 存储损坏处理统一到平台 quarantine_corrupt_file 原语；UI 侧迁移共享 ConfirmDialog（portal-to-body、IME/busy 守卫 Escape、焦点捕获/恢复）与门控轮询 interval。（#899/#902）
+  - 文档与测试：回填 12 篇官方工程文档并校对 8 篇既有文档（内部端点/主机/账号已脱敏）；fork 登记簿两批对齐（评审残留补齐 + 压缩检查点印记父仓消费族登记）；修正 THIRD_PARTY_NOTICES.md 中 marked 的版本持有原因；macOS 虚拟显示身份槽循环补 CI 可执行红线；12 采集 lane 的 lint/构建技术债清扫。（#866/#898/#924/#907/#920/#889）
+  注意事项
+  - v1.0.3 未曾发布 GitHub Release（版本提升 #925 已合入 main、发布流程未执行）；本版本安装包完整包含 1.0.3 与 1.0.4 两个区间的全部更新，v1.0.3 tag 不再单独发布。
+  - Windows 和 macOS 安装包尚未正式签名。Windows 首次安装可能出现 SmartScreen 提示；macOS 首次打开如被 Gatekeeper 拦截，可在确认安装包来源可信后解除隔离再打开。
+  - LoongArch64 安装包继续随发布提供（dpkg 架构 loong64，面向 UOS V25 / deepin 23/25 新世界系统）；平台降级面不变：本地嵌入不可用（知识库检索自动降级全文检索）、连接器与 Codex/Claude 原生运行时无按需安装器（PATH 已装二进制继续可用）。
+  - 官网页面版本同步可能滞后，下载前请确认页面显示的版本。
+  - 安装包与发布产物由版本 PR（#928）合入 main 后触发的发布工作流构建，未在本地构建。
+  - 依赖门持有：本批次新增 RUSTSEC-2026-0620（curve25519-dalek 4.1.3，维护状态公告、无可达补丁线，暴露两次为零）；既有 RUSTSEC-2026-0543（chrono unmaintained，1.0.2 批次引入）随基线保持。均附移除条件注释，与产品行为无关。
+  构建来源：main @ e2976f665 / Actions #46470968459（五平台安装包同源构建）
+  官网更新日志
+  zh-CN
+  新功能
+  - 内置浏览器页面下载经操作系统保存对话框放行（最多 16 个并发，带 Save as…/Discard 动作与三语文案）；远端知识库 rename/trash/分页 API 与配套命令面；新增会话时间线统计命令；CRON 每月调度接入创建向导、编辑器与任务列表，并修复 CRON 规则被静默改写。（#916/#858/#867/#857/#900）
+  修复
+  - Windows 安装器 vc_redist 1638 硬失败与卸载器删错应用数据；远程控制 #822 评审修复波重新落地；会话附件上限提升至 50 MiB；Windows 隐藏桌面鼠标/键盘恢复并披露注入限制；浏览器标签页打开时听写失效；DOMPurify mXSS 安全更新；会话重开不再把模型侧文本显示为用户气泡（含显示侧加固）；macOS 27 虚拟显示器可用并补三语文案；Windows 插件卸载不再被 MCP 进程卡死。（#873/#876/#894/#896/#901/#903/#911/#918/#914/#919/#839）
+  内部改进
+  - tauri 2.12.7 线跟进；url/cookie 安全公告解除；CodeWhale gitlink 两次跟进（含父仓 rusqlite 0.43）；启动体积预算门移除；fast-gate 钉 Python 3.13 并新增一条依赖门持有；store 孪生去重与共享 ConfirmDialog；12 篇工程文档回填与登记簿对齐；区间内依赖清扫。（#906/#910/#913/#915/#926/#912/#927/#899/#902/#866/#905/#908/#904/#898/#924/#907/#920/#889）
+  en-US
+  New Features
+  - Built-in browser page downloads are now allowed via the native OS save dialog (up to 16 concurrent, with Save as…/Discard actions and trilingual copy); remote knowledge base rename/trash/pagination APIs with matching command surface; a new session timeline stats command; CRON monthly schedules wired into the wizard, editor and task list, with a fix for CRON rules being silently rewritten. (#916/#858/#867/#857/#900)
+  Fixes
+  - Windows installer vc_redist 1638 hard failure and uninstaller deleting the wrong user's app data; the #822 remote-control review fix wave re-landed; session attachment limit raised to 50 MiB; mouse/keyboard restored on the Windows hidden desktop with injection limits now disclosed; dictation no longer breaks when browser tabs open; DOMPurify mXSS security update; reopened sessions no longer render model-side text as user bubbles (plus display-side hardening); the macOS 27 virtual display now works with localized recovery copy; Windows plugin uninstall no longer hangs on a self-held MCP process. (#873/#876/#894/#896/#901/#903/#911/#918/#914/#919/#839)
+  Internal improvements
+  - tauri 2.12.7 line; url/cookie RustSec advisories cleared; two CodeWhale gitlink follow-ups (with parent-side rusqlite 0.43); startup size budget gates removed; fast-gate pinned to Python 3.13 plus one new dependency-gate hold; store twin dedup and shared ConfirmDialog; 12 engineering docs backfilled and fork register aligned; in-range dependency sweeps. (#906/#910/#913/#915/#926/#912/#927/#899/#902/#866/#905/#908/#904/#898/#924/#907/#920/#889)
+  Full Changelog: https://github.com/Pinvou/pinvou-agent/compare/v1.0.2...v1.0.4
+ReleaseNotesUrl: https://github.com/Pinvou/pinvou-agent/releases/tag/v1.0.4
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
