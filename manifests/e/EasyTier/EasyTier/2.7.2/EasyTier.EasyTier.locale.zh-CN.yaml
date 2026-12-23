@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: EasyTier.EasyTier
+PackageVersion: 2.7.2
+PackageLocale: zh-CN
+PackageUrl: https://easytier.rs/
+ShortDescription: 一个简单、安全、去中心化的内网穿透 VPN 组网方案
+Tags:
+- 交换机
+- 以太网
+- 内网
+- 内网穿透
+- 网络
+ReleaseNotes: |-
+  🚀 新功能
+  - 支持通过 DERP 组网 — 即使两台设备都在 NAT 后，没有可直连的初始节点，也能通过兼容 DERP 的中继服务发现彼此并建立连接。支持通过 --derp-map 导入节点列表，也可以直接在桌面端和 Web 管理界面配置。@KKRainbow #3011 #3012 #3034
+  - 端口转发支持备注 — 可以为每条端口转发规则添加备注，方便区分不同服务的用途。支持在图形界面、命令行和 TOML 配置文件中设置。@fanyang89 #2946
+  - Web 管理端支持自定义组网密码和接入地址 — 创建网络时可以自行填写密码，也可以修改已有网络的密码。对于部署在反向代理或 NAT 后的管理服务器，可通过 --config-server-host 指定设备接入命令中的实际地址。@225284228a-droid #2668 #2742
+  - 更多 Linux 设备支持 Magic DNS — 没有使用 systemd-resolved 等 DNS 管理器的 Linux 设备，在 /etc/resolv.conf 为普通文件且只有一个受支持的上游 DNS 时，也可以通过 --accept-dns 启用系统级 Magic DNS。@KKRainbow #2827
+  ⚡ 体验与性能改进
+  - 降低内存占用 — 减少路由表中的重复数据和空闲连接预留的缓冲空间，优化多连接之间的发送队列分配，尤其适合内存有限的路由器和连接数较多的中继节点。@fanyang89 #2989 #2990 @KKRainbow #2868
+  - 减少离线节点的重连开销 — 手动添加的节点持续离线时，自动延长重试间隔并错开重连时间，最长 60 秒。连接恢复后重置间隔，同时减少重复的报错日志。@fanyang89 #2877 #3001
+  - 改善多网卡环境下的连接稳定性 — QUIC 会同时尝试多个网卡，选择最先握手成功的接口。UDP 回包也会尽量使用对端实际访问的 IP 地址，减少因源地址变化导致的连接失败。@KKRainbow #3039 #3023
+  🐞 问题修复
+  - 修复节点误报离线和重复连接 — 主机名包含大写字母时，已连接的节点可能仍显示离线并不断重连。同时修复了双方同时发起连接时可能出现的连接丢失和异常退出。@lumpenop #3017 @FellowTraveler #3008
+  - 修复 Magic DNS 解析异常 — 上游 DNS 响应缓慢时，不再拖慢虚拟网卡的其他流量和本地域名解析。同时修复了部分 Windows 系统下主域名可以解析、子域名却无法解析的问题。@KKRainbow #2854 #2841
+  - 修复代理连接长时间不释放 — TCP 代理连接目标失败时，客户端现在能及时收到连接关闭通知。修复了 KCP 和 SOCKS5 代理在客户端中断传输或连接半关闭后可能持续占用资源的问题。@4evour #3038 @prnake #2913 @KKRainbow #2945
+  - 修复桌面端提权后的异常 — 修复了 Linux Wayland 环境下提权后可能无法启动的问题，以及 Windows 以管理员身份运行时无法正常导入、导出配置的问题。@rinnein #3002 @KKRainbow #3022
+  - 修复 Web 流量图和设备配置同步 — 修复了首次打开状态页或节点重连时流量图出现异常峰值的问题。设备配置同步现在会校验设备标识，确保不同设备各自获取对应的配置。@Dv2Corn #2815 @KKRainbow #3027
+  - 修复长时间运行时的资源泄漏 — QUIC 连接断开后会及时释放空闲的 UDP 会话，Windows FakeTCP 连接结束后也会正常释放 WinDivert 占用的系统句柄。@fanyang89 #3000 @KKRainbow #2968
+  - 多项安全加固与修复 — 包含多项网络连接、握手和会话安全方面的加固与问题修复，建议所有用户尽快升级。
+  ⚠️ 升级提示
+  - 使用 DERP 前，请先升级同一 OSPF 拓扑中的所有节点。 DERP 需要开启安全模式，组网密码至少为 16 个 UTF-8 字节，并包含大写字母、小写字母、数字、其他字符中的至少两类。
+  - 从 2.6.x 升级的用户，请先备份 Web 数据库和 Android 配置，检查配置服务器地址，并迁移旧版 WireGuard 门户配置。详见 v2.7.0 和 v2.7.1 的升级说明。
+  - 下载后可使用 SHA256SUMS 校验文件完整性。
+  🔗 完整变更记录：GitHub Compare
+ReleaseNotesUrl: https://github.com/EasyTier/EasyTier/releases/tag/v2.7.2
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://easytier.rs/guide/introduction.html
+ManifestType: locale
+ManifestVersion: 1.28.0
