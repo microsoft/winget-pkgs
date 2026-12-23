@@ -1,0 +1,28 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: chenhg5.Linker
+PackageVersion: 0.7.9
+PackageLocale: zh-CN
+ShortDescription: 基于 sing-box 内核、面向用户与 Agent 的代理客户端命令行工具，支持按应用和网站分流、本地 API 与 MCP。
+Description: Linker 是基于 sing-box 内核的代理客户端，让桌面操作和 Agent 自动化共用同一个代理引擎。命令行工具提供结构化 JSON 输出、本地 HTTP API、MCP 服务接入、订阅与 Clash/mihomo 配置管理，以及按应用和网站分流控制。
+Tags:
+- 代理
+- 代理客户端
+- 网络
+ReleaseNotes: |-
+  这一版清理了和订阅重复的手动线路，每个订阅可以单独设置 User-Agent，远程 DNS 可以不走代理，菜单和弹层也更容易看清。
+  - 重复的线路： 手动添加的线路如果和某个订阅里的线路完全一样（除了名字），现在只在订阅下面显示一次，「手动添加」里只留真正自己加的（#397）。「线路」页会说有几条这样的线路，并提供「去掉重复的手动线路」：策略组、规则和当前选择改用订阅里的那条，会先存一个恢复点，可以撤销。导入 Clash 或 Surge 配置、粘贴线路时，也不会再复制订阅里已有的线路。命令行：linker node duplicates 列出，linker node dedupe 去掉。
+  - 每个订阅可以设 User-Agent： 有的机场只认特定客户端。订阅的设置里多了「User-Agent」一栏，留空时和以前一样用 Linker 自己的（#402）。保存新的 User-Agent 后会马上用它重新下载订阅。导入 Clash 配置时，订阅的 header 里的 User-Agent 优先，没有就用配置里的 global-ua。命令行：linker sub set --name <订阅名> --user-agent "<值>"。
+  - 远程 DNS 可以不走代理： 「设置」里「远程 DNS」下面多了一行「远程 DNS 怎么连」，可选「走代理」（默认，和以前一样）或「直连」，适合自己能直接连上的解析器，比如路由器上的 mosdns、局域网里的 DoH（#412）。填在 127.0.0.1 或 ::1 上的远程 DNS 总是直连，因为走代理永远问不到。配置文件里是 dns.remote_detour: direct，命令行是 linker settings set --dns-remote-detour direct。
+  - 菜单和弹层更容易看清： 「筛选」弹层、线路和路线的菜单、地区「更多」弹层、悬停说明和窄窗口里的请求详情，都和提示一样有了清楚的边框和阴影，深色模式下底色也亮一些。
+ReleaseNotesUrl: https://github.com/chenhg5/linker/releases/tag/v0.7.9
+Documentations:
+- DocumentLabel: 配置参考
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/profile.md
+- DocumentLabel: API 参考
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/api.md
+- DocumentLabel: Agent 接入指南
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/agent-setup.md
+ManifestType: locale
+ManifestVersion: 1.28.0
