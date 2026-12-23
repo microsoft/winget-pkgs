@@ -1,0 +1,152 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.27
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Security
+  - A blocked shell command no longer runs anyway. The bash, zsh, fish,
+    PowerShell and PATH-shim wrappers ran a command raw when lean-ctx exited
+    126, which is also the code of a block, and ran a command that itself exited
+    126 or 127 a second time. They now run raw only when lean-ctx cannot start.
+    Inline GIT_SEQUENCE_EDITOR, LESSOPEN, LESSCLOSE and SUDO_ASKPASS
+    assignments are blocked too, and so is a MANPAGER that names a command
+    outside the allowlist. Shells that are already open keep the old wrapper until they
+    are restarted.
+  - A cache directory that a repository ships as a symlink no longer opens its
+    target. A node_modules, site-packages or similar link could make any
+    directory readable. A relocated cache that is not recognizable as one now
+    needs an entry in read_only_roots; the refusal names the setting.
+  - A key that LeanCTX holds never goes to another provider. When a model
+    alias led from a provider with api_key_env, or from the Cloud models, to a
+    provider without its own key, the request carried the first provider's key or
+    the instance token. It now goes there without credentials.
+  - The proxy enforces the team policy security.allowed_models. A request
+    for another model, or one whose model cannot be read, is refused before it
+    leaves (destination.model_not_allowed). Batches, Azure deployment paths and
+    x-grok-model-override are checked too. Per-person and per-project cost and rate
+    limits, which one instance cannot decide, are reported as unenforced instead
+    of being accepted silently.
+  Fixed
+  - A saved [telemetry] enabled = false always stays off. 3.11.1 to
+    3.12.26 could switch it back on once on a new machine, in a container or
+    after the state directory was deleted, when no preference stood beside it.
+    Check yours with lean-ctx telemetry status.
+  - A model alias keeps its target. A request whose alias names another
+    provider went to the default provider when LeanCTX undid its own rewrites or
+    could not translate the body. It now goes to the alias target or is refused
+    with destination.route_unavailable. A Responses WebSocket turn for an alias
+    is refused the same way, because aliases apply to HTTP requests only.
+  - An alias without a usable target is refused. An alias that named an
+    unknown provider, a malformed target or a provider with another wire format
+    sent the request to the default provider. It is now answered with HTTP 400
+    destination.route_unavailable, and the message says to correct the alias.
+    This includes count_tokens calls for an alias that is only reachable through
+    translation, and Anthropic batches that name an alias. Setups that relied on
+    the old fallback need a corrected alias.
+  - ctx_patch no longer edits an identical line in the wrong place. When an
+    earlier edit shifted the file, an old anchor could match an equal line (}, a
+    blank line) at its old number. It now gives a conflict that names the present
+    position and shows fresh anchors.
+  - The proxy no longer shortens or rewords conversation text silently.
+    Older messages were cut to 200 characters and sentences were split or
+    dropped. Now only an exactly repeated paragraph is replaced, by a visible
+    marker.
+  - Config files that cannot be read or parsed are never replaced. This
+    covers lean-ctx's own config.toml (tool profile, auto-updates, setup) and
+    the configs of other agents (agent setup, proxy enable): the file stays as
+    it is and the message names it. The same holds for shell profiles that are
+    not valid UTF-8. Your own hooks, servers and rules survive every install.
+  - Config edits keep what you or another program changed. When another
+    program saves a config or shell profile while LeanCTX edits it, LeanCTX
+    repeats its edit or stops with a message and leaves the file alone. The
+    original and the latest version are kept in config-backups/ in the data
+    directory, readable only by you, instead of in .bak files beside the
+    config; your own .bak files are never overwritten or deleted.
+  - uninstall keeps config-backups/ and prints its path. It deleted these
+    copies, and any .bak file that mentioned lean-ctx.
+  - unwrap keeps edits made since wrap. It restored the old copy over the
+    whole file. It now removes only the lean-ctx parts of a file you edited.
+  - A half-deleted LeanCTX block no longer takes your own lines with it. When
+    the end line of a block was missing in a shell profile or rules file, setup,
+    unwrap and uninstall could delete everything down to the next end line.
+    They now remove only LeanCTX's own lines, or leave the block and say so. Rules
+    files with your own text around the block are no longer deleted as a whole.
+  - uninstall removes a linked data directory as a link and leaves the
+    directory it points to.
+  - Uninstall replaces config files as a whole and reports what it could not
+    change, instead of printing success after a failed write.
+  - ctx_patch and ctx_edit change exactly the place they matched.
+    ctx_patch follows a shifted anchor only when recorded edits show that the
+    line moved, also when the file became shorter, and reports it. ctx_edit reports ambiguous blocks and never
+    reports success without a change. Line endings of untouched lines stay as
+    they are.
+  - ctx_shell reads cat files from the call's directory and reports a
+    missing file as an error. A file that a policy withholds stays withheld.
+    Saved full outputs of different projects no
+    longer overwrite each other, and a build in the middle of a compound command
+    gets the long timeout.
+  - Semantic search embeds whole functions, not only their first ten lines,
+    and notices edits anywhere in them. The semantic index is rebuilt once after
+    the update.
+  - Search and graph indexes stay complete. Imported issues and pull
+    requests survive a full rebuild, skipped files no longer cause constant
+    rebuilds, and a build stopped by memory pressure never replaces a complete
+    index or deletes semantic vectors. A file that could not be read is tried
+    again, a log that keeps growing past the size limit triggers no rebuild, and
+    processes that update vectors at the same time keep each other's work.
+    Results from an incomplete index say so, and a failed save is reported.
+  - Work queued while a team is stopped waits and is sent after the release
+    instead of failing. Items lost to an earlier stop are queued again once.
+    lean-ctx cloud unlink also drops the folder's failed knowledge drafts.
+  - ctx_search names every large file it skipped also when it stops at its
+    time limit (#2350, reported by @tr3lane). With a warm index, large files
+    that sort after the stopping point were missing from the note. Without an
+    index the note now says "at least".
+  - PowerShell runs a program that is on the PATH twice. When PowerShell's
+    own output was captured, for example by an agent, git with two PATH entries
+    ended in "not recognized".
+  - lean-ctx-raw works in PowerShell. It failed on every command and left
+    LEAN_CTX_RAW set for the session.
+  - A command is no longer lost in PowerShell on macOS and Linux when the
+    lean-ctx file has no execute permission; it runs without lean-ctx instead.
+  Changed
+  - CI and release builds run the path-jail tests again; --all-features had
+    compiled the jail out.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.26...v3.12.27
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.27
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
