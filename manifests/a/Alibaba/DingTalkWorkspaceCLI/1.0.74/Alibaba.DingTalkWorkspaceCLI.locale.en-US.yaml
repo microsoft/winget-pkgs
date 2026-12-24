@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Alibaba.DingTalkWorkspaceCLI
+PackageVersion: 1.0.74
+PackageLocale: en-US
+Publisher: DingTalk (Singapore) Private Limited
+PublisherUrl: https://www.dingtalk.io/
+PublisherSupportUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/issues
+PrivacyUrl: https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202102181006_34132.html
+Author: DingTalk (Singapore) Private Limited
+PackageName: DingTalk Workspace CLI
+PackageUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Alibaba Group
+CopyrightUrl: https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202010161503_40649.html
+ShortDescription: dws — DingTalk Workspace on the command line, built for humans and AI agents.
+Description: |-
+  dws — DingTalk Workspace on the command line, built for humans and AI agents.
+  Why dws?
+  - For humans — --help for usage, --dry-run to preview requests, -f table/json/raw for output formats.
+  - For AI agents — structured JSON responses + built-in Agent Skills, ready out of the box.
+  - For enterprise admins — zero-trust architecture: OAuth device-flow auth + domain allowlisting + least-privilege scoping. Not a single byte can bypass authentication and audit.
+Moniker: dws
+Tags:
+- dingding
+- dingtalk
+ReleaseNotes: |-
+  本版本将已交付的 v1.0.74-beta.1 晋级正式版，并纳入 beta 后合入的变更。
+  Changed
+  - OpenHarmony arm64 分发与 Skill 安装（#1768、#1771）— 支持 OpenHarmony arm64 的 npm 安装与镜像升级、纯 Node.js 校验解压，并在不支持硬链接的目录中回退为独立文件复制安装和升级 Skill。
+  - Paseo 与 T3 Code 本机渠道（#1774、#1775）— 机器人、数字员工与小钉本地 Runner 新增 --channel paseo 与 --channel t3code 本机接入能力，支持会话隔离、流式回复、续聊校验与防重发保护。
+  - 小钉本地 Runner Orca Bot 主动通知与后端稳定性（#1767、#1770、#1773、#1786）— dws dev runner connect --channel orca 新增服务端门控的 Orca Bot 主动通知与引用续聊锚点登记；按 deviceId 隔离多设备个人流 sourceId；修复 Qoder 60s 握手死锁、Codex 重连误杀、流式错误归因及 Codex 续聊短暂占用恢复。
+  - Runtime context 与 macOS Keychain 性能优化（#1752、#1776、#1777、#1782、#1783）— macOS 默认钥匙串支持进程内 30s DEK 复用与并发合并；升级内嵌 runtime payload 至 20261216；收紧业务等待预算、引入跨进程失败指数退避、Agent 识别异步非阻塞与 24h 缓存，并与认证快照并发重叠。
+  - 事件总线、MCP 请求头与 Schema 缓存修复（#1761、#1778、#1780、#1787）— 修复 Linux 旧 PID 复用导致本地事件总线启动失败并透出原因，支持跨临时目录复用事件总线与只读 MCP 地址查询重试；受信任官方网关保留 x-dingtalk-ext 与 x-dws-agent-* 请求头；修复缓存路径含软链接时 Schema 缓存反复重建问题。
+  Changes since v1.0.74-beta.1
+  Added
+  - Chat message projection and batch decryption — Batch message fetches now populate media body and status; message read shortcuts expose messageType, standalone Markdown titles (including quoted and forwarded messages), text emotion markers, and A2UI cardSummaryForModel; conversation list shortcuts restore latest message timestamps; chat message list-all auto-decrypts with batch chunking and returns stable CRYPTO_BATCH_LIMIT_EXCEEDED error codes and chunking hints when server batch limits are exceeded.
+  - Conference participant listing and VoIP/meeting events — Added top-level dws conference member list to query deduplicated conference participants by room code or conference ID, extended user_meeting_ended output with optional minutes task UUID fields, and added VoIP call-ended personal event subscriptions.
+  - Document and AI table readback & validation — Added post-write semantic readback verification for documents and AI tables, exposed document table-cell attachments with deterministic download diagnostics, and rejected invalid user UIDs in AI table advanced permission role member commands.
+  - EC knowledge space tasks and wiki workflows — Find dataset imports per space with ec task list, inspect batch learning with ec task status, and expand EC knowledge ingestion, retrieval readback, customer graph, connector source selection, and wiki rebuild workflows.
+  - Local date and time-window search ranges — chat +search-msg and minutes +search now accept local dates (YYYY-MM-DD) and local date-times alongside RFC3339 timestamps, mail +search-mail supports --start and --end flags that convert local time windows into UTC KQL date filters while keeping legacy --query KQL intact, and chat +at-me adds a --start flag mutually exclusive with --days to specify a local or RFC3339 search start time.
+  - Parameter aliases and Schema execution metadata — Unified common parameter aliases and misuse hints (such as rejecting --output-dir on drive +download in favor of --output ./downloads/), and expanded Schema execution metadata covering aliases, pagination bounds, retry policies, result paths, and dry-run capabilities.
+  - Service window commands (gray-gated) — Added the gray-gated dws service-window product (article, tag, my, follower — 16 commands) with local parameter validation, fail-closed receipt verification, user confirmation for tag mutations, and an embedded gray Skill.
+  Changed
+  - Product-to-gray Schema migration ledger — Added scripts/policy/interface-migrations/approved-product-gray-migrations-v1.json (with dingtalk-tag declared pending) and scripts/policy/product-gray-migration.py wired into authoritative Schema compatibility checks.
+  - Skill workflows, context budgets and minutes script fix — Migrated 8 legacy Skill Python helper scripts to native CLI commands (retaining calendar_today_agenda.py for owned multi-calendar discovery), moved minutes script tests out of the distributed Skill tree, added the Skill engineering guide and 16-root context budget checks, and fixed minutes_recent_summary.py to recognize UUID-only records.
+  - Whiteboard committed write receipts and host direct mode — Whiteboard write and image insertion commands consume committed write receipts with targeted --revision readback, fail closed without automatic replay on unknown or conflicting receipts, retain legacy overwrite compatibility, and support direct create/edit mode without preview or secondary confirmation when explicitly invoked with DWS_AGENT_PRODUCT=qwenwork.
+  Fixed
+  - auth login --device (#1726) — 同时使用 --device 和 --profile <corpId> 时，CLI 现会提示设备授权无法预选组织，并在授权组织与目标组织不一致或无法确认授权组织时拒绝保存本次授权取得的 token，真正的组织预选仍需服务端支持。
+  - Chat merged-forward media download (#1790) — 合并转发聊天记录中的图片现使用外层可读消息作为下载授权上下文，接收方不必进入原始会话即可下载；若服务端仍拒绝，会返回明确的合并转发下载错误。
+  - 合并转发中的媒体下载 — 顶层和各层 forwarded 的媒体下载参数统一使用最外层可读消息的身份。缺少消息或会话 ID 时，resourceRefs 会列出缺失项，避免混用子消息的 ID 导致下载失败。
+  - Windows host-agent cache reliability and UMID overlap — Hardens host-agent ancestry collection (monotonic start-time PID-reuse guard, 16-level walk with 6-level normalized cap, and Windows transparent console/PTY wrapper allowlist), adds bounded Windows sharing-conflict retries, atomic temp-file writes, hot-key overwrite deduplication and LRU ModTime refresh without extending the 24h TTL, reuses the UMID wait window for in-flight host-agent collection, and removes the Windows first-LoadLibrary SKILLTRACE_CONFIG initialization race.
+  - CLI input reliability and diagnostics — Missing local credentials now report an authentication error (including during document export), misspelled global flags require explicit correction, calendar accepts dates, local date-times (DWS_TIMEZONE, default Asia/Shanghai), RFC3339, and Unix timestamps, workspace file I/O failures retain the internal error category, MCP and composite commands classify input errors consistently before dispatch, invalid jq filters return validation errors with available top-level keys on stderr (suppressed by --quiet), and schema cache assembly recovers in-process if the isolated child cannot start or is killed.
+  - Person resolution, free-busy and unified collaboration pagination — Improved exact userId resolution, multi-user free-busy verification, and root/negative department queries across calendar, to-do, doc, and contact; unified bounded pagination with completeness, stop reasons, warnings, and error.details.partialResult across chat, AI table, minutes, OA, report, drive, mail, attendance, to-do, wiki, and whiteboard; narrowed +recent-conversations / +active-conversations default to one page and a 20s query budget and preserved chat continuation cursors and search completion states.
+  - Event startup deadline and Windows reliability — Fixed short-duration cold-start startup deadlines in event consume, non-directory parent path checks in EC context init on Windows, Windows path formatting and Skill publish rename retries under transient sharing locks, and platform coverage gate reliability on Windows.
+ReleaseNotesUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/releases/tag/v1.0.74
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
