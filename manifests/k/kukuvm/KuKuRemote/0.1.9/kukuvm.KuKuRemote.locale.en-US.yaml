@@ -1,0 +1,42 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: en-US
+ShortDescription: A cross-platform P2P remote-control engine built for high refresh rates and low latency.
+Description: |-
+  KuKu Remote is a cross-platform remote-control engine written in Rust and Tauri for Windows, macOS, Linux, Android, iOS/iPadOS, and HarmonyOS NEXT, built for high refresh rates up to 144Hz and low latency.
+  Its three-tier transport (KRP v1, KRP-UDP, and striped relays) races a Happy-Eyeballs LAN/WAN direct path with UPnP, PCP, and NAT-PMP hole punching, Fake-IP TUN bypass, and XOR FEC with NACK/TLP tail recovery, then falls back to a self-hosted zero-telemetry relay or to sign-in based cloud mesh at remote.kukuvm.com.
+  End-to-end encryption is mandatory: every control, video, audio, file, clipboard, and PTY terminal packet uses X25519 with ChaCha20-Poly1305 and pins host identities with Ed25519, so relays cannot inspect a single pixel or keystroke.
+  On Windows the host engine captures through DXGI Desktop Duplication with WGC and GDI fallback, adds Media Foundation H.264 encoding, scRGB HDR tone mapping, and SSE4.1 row swizzle, and supports a pre-login Winlogon service with Secure Desktop through SendSAS plus a controlled-side banner and privacy curtain.
+  It also provides a multi-device screen wall, bidirectional file transfer, pinning remote Android apps as native desktop shortcuts, and a Zero-SSH persistent terminal with an MCP gateway.
+Tags:
+- e2ee
+- file-transfer
+- lan
+- low-latency
+- p2p
+- remote-control
+- remote-desktop
+- screen-mirroring
+- secure-desktop
+- streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.9.040 (2026-12-24)
+  Fix Windows service stack overflow, macOS fullscreen mouse hover & Wayland cursor shape, Relax cloud mesh polling fallback when live updates are active, Fix MttVDD, VMware keyboard, Android blur, macOS bitrate cap, WAN UDP pacing & VP9 color; add batch OTA & auto-update & 1 More Updates
+  🐛 Bug Fixes
+  - windows,macos,linux,input: Fix #99: Raise Windows PE main-thread stack reserve to 8 MiB (/STACK:8388608), split Tauri run() into a thin trampoline plus #[inline(never)] run_gui_app() so headless service/helper sub-invocations never hit MSVC __chkstk overflow, and give the KuKuRemoteService supervisor and Tokio worker threads 8 MiB stacks. Fix #101: Restore NSWindow acceptsMouseMovedEvents, firstResponder, cursor rects, and recursive WKWebView updateTrackingAreas on both macOS borderless fullscreen enter/exit plus a 60ms post-layout re-assertion. Fix #100: Read live PipeWire SPA_META_Cursor metadata on Linux Wayland sessions and stop falling back to stale XWayland XFixesGetCursorImage (fixes stuck ew-resize cursor).
+  - kuku-remote,kuku-relay: 1) Windows MttVDD: skip redundant SETDISPLAYCOUNT/RELOAD_DRIVER restarts, extend pipe wait, extend topology for unattached virtual adapters, add ChangeDisplaySettingsExW fallback and adapter diagnostics. 2) Windows VMware keyboard: check focused child hwnd (GetGUIThreadInfo) for UIPI, route VM guest keyboard events through KuKuRemoteService when available, and emit hardware scancodes (KEYEVENTF_SCANCODE). 3) Android WebView blur: remove :has() overlay z-index hack, explicitly layer Dialog/AlertDialog overlays below content, and drop fullscreen backdrop blur. 4) macOS bitrate cap: omit sticky VideoToolbox Quality under ⇐25 Mbps caps (recreating session on cap transitions), tighten DataRateLimits, apply live bitrate updates, and handle both downward and upward cap crossings. 5) WAN UDP pacing & transport switching: scale WAN pacing budget up to 300ms, treat RTT>=15ms as WAN, add PLI backoff & escalating UDP demote cooldown, and force clean IDR on TCP<->UDP switches. 6) VP9 color blocks: skip H.264 QP bounds for VP9/AV1, use BT.709 & bounded GOP (300) on VP9 MFT, and pass explicit BT.709 colorSpace in WebCodecs. 7) macOS fullscreen hover reliability: decouple UDP hover seq from video ACK with trailing TCP sync, coalesce hover under WS backpressure, add pointerLockGenRef, and restore cursor visibility on fullscreen exit. 8) Self-hosted relay: wire Disconnect & Switch to Official Relay button (including failed login state), preserve default TLS ports in wss:// URL builder, and add RELAY_PUBLIC_URL / RELAY_PROXY_TLS + Traefik auto-TLS docs in kuku-relay. 9) Batch OTA & auto-update: add Batch Device Upgrade modal (reuses live connections, skips PIN-locked hosts without saved PINs, cleans up ephemeral checks safely) and opt-in Auto-Update toggle (off by default, deferred during incoming/outgoing remote sessions).
+  ✨ Improvements & Architecture
+  - kuku-remote: Relax periodic /v1/mesh/nodes fallback polling to 30s (focused) / 60s (unfocused) with focus debounce once synced, cutting redundant cloud API load.
+  - plugins: Introduce microkernel plugin architecture (ABI v1.4), 19 official standalone plugins, 3-tab Plugin Center (Installed/Market/Updates), sandboxed permission verification, signed CRL revocation/lift, and author download-points rewards.
+  - release,updater: Add dual-track X.Y.Z Stable (with transparent GitHub Actions Store builds) vs X.Y.Z.BBB Dev versioning, user opt-in Dev update toggle, and decoupled manual-only plugin updates.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.040
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: Security and signature verification
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: locale
+ManifestVersion: 1.28.0

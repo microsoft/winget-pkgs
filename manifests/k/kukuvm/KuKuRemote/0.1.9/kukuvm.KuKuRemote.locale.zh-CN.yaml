@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: zh-CN
+Publisher: kukuvm
+PublisherUrl: https://remote.kukuvm.com
+PublisherSupportUrl: https://github.com/kukuvm/kuku-remote/issues
+PrivacyUrl: https://kukuvm.com/privacy
+Author: KuKuVM
+PackageName: KuKu Remote
+PackageUrl: https://github.com/kukuvm/kuku-remote
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 KuKuVM Contributors
+ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
+Description: |-
+  KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
+  三层传输（KRP v1 + KRP-UDP + 分条带中继）：Tier 0 为 LAN / WAN 直连 P2P，使用 Happy-Eyeballs 竞争与 UPnP/PCP/NAT-PMP 打洞、Fake-IP TUN 绕行、XOR FEC 与 NACK/TLP 尾包恢复；Tier 1 为可自部署的零遥测中继；Tier 2 为登录 remote.kukuvm.com 后免配置的云端组网。
+  强制端到端加密：控制、视频、音频、文件、剪贴板与 PTY 终端的每个数据包都使用 X25519 + ChaCha20-Poly1305 加密，并以 Ed25519 主机身份固定，中继无法读取任何画面或按键。
+  Windows 主机端使用 DXGI 桌面复制 → WGC → GDI 回退采集，配合 Media Foundation H.264 编码、scRGB HDR 色调映射与 SSE4.1 行重排；支持登录前 Winlogon 服务与安全桌面（SendSAS），以及受控端常驻提示与隐私幕布。
+  同时提供屏幕墙、双向文件传输、把远端 Android 应用固定为桌面快捷方式，以及 Zero-SSH 持久终端与 MCP 网关能力。
+Tags:
+- p2p
+- 低延迟
+- 屏幕墙
+- 文件传输
+- 游戏串流
+- 端到端加密
+- 远程控制
+- 高刷新率
+ReleaseNotes: |-
+  修复 Windows 服务栈溢出、macOS 全屏后悬停失效与 Wayland 指针卡住、降低客户端设备列表轮询频率减轻云端压力、修复虚拟副屏/VMware 键盘/安卓模糊/码率上限/公网 UDP 卡顿/VP9 偏色，新增批量升级与自动更新等 4 项更新
+  📋 中文更新说明
+  - [修复 · windows,macos,linux,input] 修复 #99：Windows PE 主线程栈预留提升至 8 MiB（/STACK:8388608），并将 Tauri run() 拆分为轻量入口与 #[inline(never)] run_gui_app()，同时为 KuKuRemoteService 监控线程与 Tokio 工作线程配置 8 MiB 栈，根治服务与子进程开机 0xc00000fd 栈溢出崩溃循环。修复 #101：macOS 无边框全屏进入/退出调用 setStyleMask: 后显式恢复 acceptsMouseMovedEvents、firstResponder、cursorRects 与递归 updateTrackingAreas（并在 60ms 布局稳定后再次确认），解决全屏后悬停指针卡住与滚轮位置错位。修复 #100：Linux Wayland 会话优先从 PipeWire SPA_META_Cursor 读取实时光标形状，避免回退至陈旧 XWayland XFixesGetCursorImage 导致指针长期卡在 ew-resize。
+  - [优化 · kuku-remote] 客户端已接入实时信令推送时，将设备列表前/后台兜底轮询放宽至 30s/60s 并增加窗口聚焦防抖，大幅降低云端 /v1/mesh/nodes 请求压力。
+  - [修复 · kuku-remote,kuku-relay] 1) Windows 虚拟副屏 (MttVDD)：跳过冗余 SETDISPLAYCOUNT/RELOAD_DRIVER 重启并延长管道等待，对未附着虚拟显示器自动触发扩展拓扑，补全 ChangeDisplaySettingsExW 降级重试与适配器诊断日志。2) Windows VMware 键盘：UIPI 检测纳入焦点子窗口 (GetGUIThreadInfo)，VM 客户机键盘事件优先路由至 KuKuRemoteService 并以硬件扫描码 (KEYEVENTF_SCANCODE) 注入。3) 安卓 WebView 全屏模糊：移除旧版 WebView 不支持的 :has() 遮罩层级 hack，显式分离 Dialog/AlertDialog 遮罩与内容层级并移除全屏模糊滤镜。4) macOS 码率上限：严格上限 (<=25 Mbps) 时禁用粘性 Quality 覆盖并动态重建 VideoToolbox 会话、收紧 DataRateLimits 并同步更新实时码率与 QP 上限（支持双向切换）。5) 公网 UDP 卡顿与画面切换：WAN 分包平滑预算扩展至 300ms、RTT>=15ms 不再误判 LAN、PLI 退避与直连降级冷却阶梯递增，并在 TCP/UDP 切换时强制发送干净 IDR。6) VP9 硬解花块：VP9/AV1 跳过 H.264 QP 限制，VP9 MFT 改用 BT.709 与有界 GOP (300)，WebCodecs 显式指定 BT.709 色彩空间。7) macOS 全屏悬停与输入稳定性：UDP 纯悬停序号与视频 ACK 解耦并增加 TCP 尾沿同步、ws 高水位悬停合并重试、pointerLockGenRef 并发保护与退出全屏光标恢复。8) 自建中继：补齐登录失败/待机态『断开并切回官方中继』入口，修复 https/wss 默认端口误拼 :17690；kuku-relay 支持 RELAY_PUBLIC_URL / RELAY_PROXY_TLS 并补充 Traefik 自动 TLS Compose 文档。9) 设备管理与更新：新增批量设备在线升级弹窗（复用现有连接、自动跳过无已存 PIN 设备、关闭自动清理临时连接）与设置中『自动更新』开关（默认关闭，有主被控会话时自动延后且支持回滚保护）。
+  - [优化 · plugins] 正式合入微内核插件架构（ABI v1.4）、19 个官方独立插件、三栏插件中心（已安装/市场/更新）、沙箱权限校验、CRL 远程吊销/解除与作者下载积分激励体系。
+  - [优化 · release,updater] 新增 X.Y.Z 稳定版（含透明 GitHub Actions 商店版构建）与 X.Y.Z.BBB 开发版双轨机制，支持用户自由开关「接收开发版更新」，插件独立手动检查与更新不与主程序捆绑。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.040
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: 安全与签名验证
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
