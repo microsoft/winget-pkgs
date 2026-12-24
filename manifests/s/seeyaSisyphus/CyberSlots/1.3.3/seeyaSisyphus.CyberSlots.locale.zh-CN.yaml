@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: seeyaSisyphus.CyberSlots
+PackageVersion: 1.3.3
+PackageLocale: zh-CN
+ShortDescription: 多引擎桌面 AI 编程智能体客户端，支持 Codex、Claude Code、Kimi Code、opencode、Oh My Pi、Pi、DSH 与 Antigravity。
+Description: CyberSlots（赛博老虎机）是一款多引擎桌面与移动端 AI 编程智能体工作台，直连本机 Claude Code、Codex、Kimi Code、opencode、Oh My Pi、Pi、DeepSeek Harness (DSH) 与 Antigravity CLI。支持对话中途无感切换引擎、跨引擎子代理（XAgent）、多模型赛马与独立审计、手机全功能 PWA 远控、研发内置浏览器与三端桌面操控、仓库外影子 Git 快照、Worktree 隔离及 IDE 级工作区。
+Tags:
+- claude-code
+- codex
+- mcp
+- opencode
+- 人工智能
+- 大模型
+- 大语言模型
+- 开发工具
+- 智能体
+- 编程
+ReleaseNotes: |-
+  ✨ 本版本新增
+  - 📦 OpenCode 与 DSH 复用桌面端内置 CLI 兜底 — 仅安装桌面端而未装独立 CLI 时，自动探测并复用内置 sidecar CLI（OpenCode 覆盖 macOS、Windows、Linux；DeepSeek Harness 覆盖 Windows），避免误报未安装或误拉起桌面 GUI 窗口。内置 CLI 统一标记为由桌面端管理（跳过自升级），DSH 桌面运行时在空闲 4 秒后自动释放，避免阻塞桌面端自身更新。
+  - ⚡ 会话启动时延优化与 Antigravity 温备进程池 — 新建与切换历史对话引入串行发射闸门与分引擎空闲挂起淘汰策略，减少重进程互相挤占；Antigravity 新增 1:1 温备进程池（按账号槽、凭据指纹与 CLI 版本隔离，换号、外部刷新凭据或 CLI 失效时即时作废），Oh My Pi 模型预校验启用新鲜缓存直通并在只读恢复时跳过冗余切模。
+  - 🚀 全链路性能治理与并发可靠性提升 — 基于 Linux/Windows 性能日志收敛主线程卡顿、慢 IPC、快照写放大与 Worktree 重复预检热点，落地 CLI 升级全局串行、Worktree 预检单飞（兼容非 ASCII 路径）、启动期跳过忙仓快照扫描，以及有界流式缓冲、用量会话索引与渲染层共享查询。
+  - 🎨 双端「外观」设置页统一 — 桌面端将「详细过程（CLI 风格）」与「输入框功能区设置」（含 Provider 前缀与自定义 host 开关）从「通用」移入「外观」并同步搜索词；手机端新增「外观」分类（通用 → 外观 → 权限），收拢主题、输入框功能区设置与详细过程（双端均排在页末），设置字段与存储位置保持不变。
+  - 🌐 日常浏览器 Chrome 144+ CDP 直连认证 — 直接复用已校验的回环 DevTools WebSocket 路径完成附着（跳过在 Chrome 144+/147+ 附着模式下可能 404 的 /json/version），并用轻量 TCP 探活避免误判端口失效后重复拉起浏览器，同时支持干净取消在途附着握手。
+  - 🔍 内置浏览器 MCP 动作证据、写屏障与自定义性能轨道 — 动作前后同步保存不可变基线（含关页前终态）并返回结构化回执（写操作已派发但未结算或页面关闭时返回 OUTCOME_UNKNOWN）；弹窗开启期间保持 handle_dialog 放行，写屏障支持单调用取消；加固快照代次隔离与跨源 iframe 等待，统一右键与双击参数，并在 performance_analyze_insight 中支持解析 console.timeStamp / performance.measure 自定义轨道。
+  🐛 问题修复
+  - 📏 Oh My Pi 长对话分叉与 Sidechat 1 MiB 单帧上限 — 交接种子新增 UTF-8 字节预算（预留 64 KiB 信封）并对存量超限种子执行硬截断，消除中文与 JSON 转义导致的首问超限报错；忙态或中断会话分叉改为在副本上回退至最后闭合回合，不改写源转录、不残留悬空工具调用或孤儿 .jsonl 文件。
+  - 🪟 停靠内置浏览器隐藏与视图路由收口 — 隐藏或切换视图时可靠清除停靠矩形并在 dom-ready 即时隐藏，结合统一的壳视图路由与停靠视图边界/冻结帧管理，避免隐藏后的浏览器浮层残留遮挡其他页面。
+  - 🛡️ Sidechat 转正继承默认权限档 — 将 Sidechat 转正为正式对话时，权限档改为读取「通用 → 默认权限」并按引擎能力归一化（支持 yolo 的引擎不再被硬编码回落为 default，Pi 仍保持 default）。
+  - 📱 手机端单档思考深度正常显示 — 仅支持单一档位的模型（如 Pi / Oh My Pi 仅提供 high）现会在手机底栏与选择抽屉中正常展示并附单档提示，不再整块隐藏；首末档刻度行仅在多档时渲染，会话与 SideChat 底栏宽度计算同步计入后缀。
+  - ✉️ 输入框预览样例与手机端发送钮溢出 — 双端输入框多 Provider 预览样例由 Trae 改为 Claude；快捷图标胶囊在窄屏优先收缩并右缘渐隐，确保模型名与发送钮始终留在卡片内。
+  - 📄 手机端回退确认抽屉超长文件名溢出 — 修复回退确认抽屉的跳过清单在窄屏下超长文件名击穿容器、压住右侧原因文案的问题，改为合理换行与截断。
+  - 🧭 恢复会话缺失判定透传工作目录 cwd — 修复宿主桥接遗漏透传会话 cwd 的问题，确保 Pi 与 Oh My Pi 的恢复目标缺失判定匹配正确目录。
+ReleaseNotesUrl: https://github.com/seeyaSisyphus/cyberslots/releases/tag/v1.3.3
+ManifestType: locale
+ManifestVersion: 1.28.0

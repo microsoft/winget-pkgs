@@ -1,0 +1,45 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: seeyaSisyphus.CyberSlots
+PackageVersion: 1.3.3
+PackageLocale: en-US
+Publisher: seeyaSisyphus
+PublisherUrl: https://github.com/seeyaSisyphus
+PublisherSupportUrl: https://github.com/seeyaSisyphus/cyberslots/issues
+PackageName: CyberSlots
+PackageUrl: https://github.com/seeyaSisyphus/cyberslots
+License: MIT
+LicenseUrl: https://github.com/seeyaSisyphus/cyberslots/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 seeyaSisyphus
+ShortDescription: Multi-engine desktop AI coding agent client for Codex, Claude Code, Kimi Code, opencode, Oh My Pi, Pi, DSH, and Antigravity.
+Description: CyberSlots is a multi-engine desktop and mobile AI coding agent workbench that connects directly to local CLIs including Claude Code, Codex, Kimi Code, opencode, Oh My Pi, Pi, DeepSeek Harness (DSH), and Antigravity. It supports mid-conversation engine switching, cross-engine subagents (XAgent), multi-model races with independent audit, a full mobile PWA client, a built-in dev browser with computer use, out-of-repo Shadow Git snapshots, Git worktree isolation, and an IDE-grade workspace.
+Tags:
+- agent
+- ai
+- claude-code
+- codex
+- coding
+- developer-tools
+- llm
+- mcp
+- opencode
+ReleaseNotes: |-
+  ✨ New in this release
+  - 📦 Built-in desktop CLI fallback for OpenCode & DSH — when only the desktop app is installed without a standalone CLI, CyberSlots now detects and uses the bundled sidecar CLI for OpenCode (macOS, Windows, Linux) and DeepSeek Harness (Windows) without accidentally launching GUI windows or reporting the engine as missing. Bundled CLIs are marked as desktop-managed (skipping self-upgrade prompts), and the DSH desktop runtime automatically releases after 4 seconds idle so it never blocks the desktop app's own updater.
+  - ⚡ Faster session startup & Antigravity warm standby pool — opening new or switching historical conversations now uses serialized start gating and per-engine idle suspension policies so heavy engines do not starve each other. Antigravity adds a 1:1 warm standby process pool (isolated by account slot, credential fingerprint, and CLI version, invalidated immediately on account switch, credential refresh, or CLI failure), while Oh My Pi model pre-validation uses fresh cached results and skips redundant switches on read-only restores.
+  - 🚀 Performance & concurrency improvements — reduces main-thread stalls, slow IPC calls, snapshot write amplification, and duplicate worktree prechecks across Linux and Windows by serializing CLI upgrades globally, single-flighting worktree prechecks (with non-ASCII path support), skipping busy repos during startup snapshot sweeps, and introducing bounded stream buffering, usage session indexing, and shared renderer queries.
+  - 🎨 Unified Appearance settings on desktop & mobile — desktop moves Verbose transcript (CLI style) and Composer toolbar settings (including provider prefix and custom host options) from General into Appearance with updated search terms; mobile adds the Appearance category (General → Appearance → Permissions) holding theme, composer toolbar settings, and verbose transcript (placed last on both platforms). Existing settings and storage locations remain unchanged.
+  - 🌐 Direct Chrome 144+ CDP attach for Everyday Browser — attaches directly to Chrome's active loopback DevTools WebSocket path (skipping /json/version, which can return 404 in Chrome 144+/147+ attach mode) with lightweight TCP liveness checks so healthy browsers are not misclassified as stale and relaunched, plus clean cancellation for pending attach attempts.
+  - 🔍 Built-in browser MCP action evidence, write barrier & custom perf tracks — captures immutable before/after action baselines (including pre-close state) and returns structured receipts (OUTCOME_UNKNOWN when a dispatched write does not settle or the page closes), keeps handle_dialog unblocked while a dialog is open, adds per-call cancellation on the write barrier, hardens snapshot isolation and cross-origin frame waiting, unifies click button/double-click options, and adds console.timeStamp / performance.measure custom-track parsing to performance_analyze_insight.
+  🐛 Bug fixes
+  - 📏 Oh My Pi 1 MiB single-frame limit on long forks & Sidechats — enforces a UTF-8 byte budget (with 64 KiB envelope reserve) on handover seeds and clamps legacy oversized seeds so CJK text and JSON escaping no longer trigger "message exceeds single-frame limit" on the first message after forking or opening a Sidechat; busy or interrupted forks now trim a copy back to the last closed turn without rewriting the source transcript or leaving dangling tool calls or orphan .jsonl files.
+  - 🪟 Docked built-in browser hiding & view routing — clears docked browser bounds reliably when hiding or switching views and hides immediately on dom-ready, backed by unified shell view routing and centralized docked-view bounds/freeze handling so hidden browser overlays no longer linger over other screens.
+  - 🛡️ Sidechat promotion inherits default permission mode — promoting a Sidechat into a regular conversation now inherits General → Default permission mode (normalized to engine capabilities, so modes such as yolo carry over where supported while Pi stays default) instead of hardcoding default.
+  - 📱 Mobile single-effort thinking depth visibility — models that support only one thinking depth (such as Pi or Oh My Pi models offering only high) now appear in the mobile bottom bar and picker drawer with a single-depth note instead of being hidden; range tick rows show only for multi-level models, and session/SideChat bottom bars account for the suffix cleanly during truncation.
+  - ✉️ Composer preview brand & mobile send button overflow — replaces the Trae multi-provider sample label with Claude in desktop and mobile composer previews, and lets the shortcut icon pill shrink with a right-edge fade so the model label and send button always stay inside the card on narrow screens.
+  - 📄 Mobile undo sheet long filename overflow — wraps skipped file rows and truncates long filenames properly so they no longer overlap right-hand reason text on narrow mobile screens.
+  - 🧭 Resume target lookup passes session cwd — passes the session working directory through host-bridged missing-session resume checks so Pi and Oh My Pi lookups match the right directory.
+ReleaseNotesUrl: https://github.com/seeyaSisyphus/cyberslots/releases/tag/v1.3.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
