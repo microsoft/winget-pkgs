@@ -1,0 +1,53 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.7406
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  An agent sends its whole conversation with every request. With masking on, Magpie remembers the messages it found nothing private in and doesn't read their texts again, but it still went through every one of them, byte by byte, three times over just to get past it. Now the ones known to be clean are passed over together in one step. Measured on a test Mac with conversations of 1.3 MB sent again and again, masking and its local model on (150 requests a run, 4 runs each before and after, medians):
+
+  |                                                         | Before (v0.1.7398) | After (v0.1.7406) | Change |
+  | ------------------------------------------------------- | ------------------ | ----------------- | ------ |
+  | Masking a long Claude Code request with one new message | 1.13 ms            | 0.56 ms           | −50%   |
+  | Masking a long Codex request with one new message       | 1.77 ms            | 0.61 ms           | −65%   |
+  | CPU per Claude Code request, everything included        | 17.2 ms            | 16.0 ms           | −7%    |
+  | CPU per Codex request over HTTP, everything included    | 21.0 ms            | 19.8 ms           | −6%    |
+
+  - The longer the conversation, the more it saves: the work left is for what is new, and one look at each older message to know it again.
+  - Nothing is masked less: a message is passed over only while it is, to the byte, one that was read whole a moment ago with nothing found in it. Everything else is read as before.
+  What is sent is the same to the byte: random conversations, with new messages put in at every place, came out exactly as when every message is read. This is for conversations over 32 KB with masking on; shorter ones are as before. The memory magpie holds did not change measurably, and neither did how soon an answer comes back. This change rebuilds no cache.
+  Performance Improvements
+  Masking
+  - Redaction now skips batches of messages with nothing to redact, making processing faster.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7406
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
