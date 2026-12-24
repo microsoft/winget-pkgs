@@ -1,0 +1,65 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Juwan.Zephyr
+PackageVersion: 2.6.5
+PackageLocale: en-US
+Publisher: zephyr
+PublisherUrl: https://github.com/Juwan-Hwang
+PublisherSupportUrl: https://github.com/Juwan-Hwang/Zephyr/issues
+Author: Juwan
+PackageName: Zephyr
+PackageUrl: https://github.com/Juwan-Hwang/Zephyr
+License: MIT
+LicenseUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Juwan
+CopyrightUrl: https://github.com/Juwan-Hwang/Zephyr/blob/main/LICENSE
+ShortDescription: A modern, lightweight Mihomo GUI client built with Rust and Tauri v2.
+Description: Zephyr is a state-of-the-art cross-platform GUI client for Mihomo, combining modern desktop aesthetics, high performance with Rust and Tauri v2, and a 13-layer security defense architecture.
+Tags:
+- clash
+- gui
+- mihomo
+- proxy
+- rust
+- tauri
+- vpn
+ReleaseNotes: |-
+  Zephyr 2.6.5
+  本版本为安全更新，包含一项高危安全修复，建议所有用户尽快升级。同时为 Windows 带来 TUN 服务：只需授权一次，之后开启 TUN 不用再以管理员身份重启 Zephyr。另外修复了多节点解锁对比时表格滚动被打断的问题。
+  安全修复
+  - 修复 JS 覆写可导致本机代码执行的问题（GHSA-r6mf-7vv5-qv89，高危）：上游 JavaScript 引擎 QuickJS-ng 存在内存安全漏洞（RUSTSEC-2026-0709），由 Rust 绑定库 rquickjs 0.15 以前的版本内置带入；Zephyr 2.6.4 及更早版本经 Prism Engine 使用了受影响的版本。普通 JS 代码即可触发，恶意覆写脚本可能借此以当前用户权限执行代码。本版本升级到已修复的 rquickjs 0.15；同时修复 Prism 脚本沙箱可经函数原型链重新拿到 Function 构造器的问题
+    - 只有 JS 覆写（本地或远程）受影响，YAML 覆写、订阅与 deep link 导入不受影响
+    - 暂时无法升级：停用或删除来源不可信的 JS 覆写，尤其是 http:// 开头的远程覆写
+  新功能
+  - Windows TUN 服务：开启 TUN 时可以选择「安装 TUN 服务」（推荐）。Windows 只询问一次权限，之后开启 TUN 无需重启 Zephyr，也不会再弹窗；「以管理员身份重启」仍然可选
+    - 设置 → 网络 → TUN 服务 显示服务状态，可以安装、更新或移除；同一台电脑上的多个 Windows 账户各自安装一次即可使用
+    - 服务只为安装过它的账户、以该账户的管理员权限运行 Zephyr 内核，不运行其他程序；启动前核对内核文件的 SHA-256，文件被替换时拒绝运行。Zephyr 退出或崩溃时内核随之停止
+    - 服务程序与安装包内的 Zephyr.exe 均已签名；NSIS 与 MSI 安装、升级、卸载前都会先停止服务中的内核，MSI 完整卸载时一并移除服务
+    - 服务没有响应时，不需要 TUN 的启动直接以普通权限运行，不会卡住
+    - 便携版（包括 Scoop 安装的版本）不支持，仍通过以管理员身份重启来开启 TUN
+  修复
+  - 解锁检测：多节点对比测试进行中，表格滚动（包括触控板惯性和拖动滚动条）不再被刷新打断，表头和服务列保持固定；滚到表格顶部或底部后会继续滚动页面
+  - 自定义启动参数：-config、-ext-ui、-ext-ctl-tls、-ext-ctl-unix、-ext-ctl-pipe 等由 Zephyr 自行设置的参数在应用时就会被拒绝并说明原因，不再等到内核启动失败；升级时会自动删除已保存的此类参数，启动失败卡片的「重试」也会删除它
+  改进
+  - 覆写（Prism Engine 0.3.1）：$filter / $remove 表达式支持 startsWith、endsWith、indexOf(...) !== -1 和 /正则/i.test(p.name) 写法；rules 的 $prepend / $append 可以给单条规则加 __when__ 条件
+  - JS 覆写脚本：注释和字符串里出现 process、import 等单词不再被误拦截，re.exec()、p.path、class / constructor() 等正常写法可以使用
+  依赖
+  - Prism Engine（clash-prism-*）升级到 0.3.1，脚本引擎 rquickjs 0.11 → 0.15（修复 RUSTSEC-2026-0709）；notify 9（随 Prism 更新），并重新生成第三方许可证文件
+  注意
+  Prism 0.3.1 修正了几处脚本 API 的旧行为，依赖旧行为的 JS 覆写结果可能不同：
+  - utils.rules.prepend 多条规则按给出的顺序插入（以前是倒序）
+  - utils.proxies.remove(pred) / utils.rules.remove(pred) 删除 pred 为真的元素（以前相反）
+  - utils.* 的修改现在会真正写入输出
+  - 调用 config.* / utils.* 后顶层字段会被重建：调用前保存的引用（如 const rules = config.rules）需要在调用后重新读取再修改
+  开发者说明
+  - 新增 crate crates/service（zephyr-service）：Windows 服务 ZephyrService 与命名管道 \\.\pipe\zephyr-service 上的协议（PROTOCOL_VERSION = 1；StartCore 带可选的 expected_core_sha256，服务不符时返回 core_changed，应用再核对 Started.core_sha256）。发布流程把 zephyr-service.exe 构建进 src-tauri/service/，经 tauri.windows.conf.json 随 NSIS / MSI 分发；NSIS 钩子 windows/hooks.nsh 与 MSI 的 WiX fragment windows/service.wxs（bundle.windows.wix.fragmentPaths / componentGroupRefs）在安装 / 卸载前用 sc control ZephyrService 128 停止服务中的内核，ci.yml 新增 msi-fragment job 用 WiX 3.14.1 编译链接该 fragment 并检查动作顺序
+  - Windows 发布先 tauri build --no-bundle，经 SignPath 签名 Zephyr.exe 与 zephyr-service.exe（可用仓库变量 SIGNPATH_BINARIES_ARTIFACT_CONFIGURATION 指定工件配置）后再以 tauri bundle --no-binary-patching 打包 Full / Lite，最后解开安装包核对内部二进制的签名；crates/service/build.rs（tauri-winres）为服务程序嵌入与应用一致的版本资源。fork 缺少 SIGNPATH_API_TOKEN / MINISIGN_PRIVATE_KEY 时发布未签名产物，上游仓库缺少则失败
+  - 新增命令 can_run_tun、get_tun_privilege、get_tun_service_status、install_tun_service、uninstall_tun_service、find_reserved_core_arg（共 211 个）；新增错误码 CORE_SERVICE_UNREACHABLE 1015
+  - 自定义内核参数的保留规则移到 zephyr_service::core_args（11 个保留参数），所有平台共用；启动与 patch_settings 遇到保留参数返回 reserved_core_arg: <flag>；设置 schema_version 升到 2（迁移删除已保存的保留参数）
+  - Prism 沙箱标志（script_set_sandbox、script_grant_plugin 等）不赋予脚本任何能力，Zephyr 始终以严格预检运行脚本：变更改以 INFO 级 PRISM_SANDBOX_CHANGED 记录，前端移除沙箱标志设置与安全确认（删除 i18n 键 sandboxSecurityWarningTitle / sandboxSecurityWarningDesc）
+  - CoreData 的进程类型改为 CoreChild（本地子进程或服务运行的内核）；新增 utils/dom-morph.js（morphChildren）
+  - Scoop / winget / AUR 分发工作流改为读取发布的正式标签（草稿临时标签 untagged-… 会重新查询），拒绝不合规标签与降级，同一渠道串行执行，并支持手动填入标签补发；修复 Scoop 清单中 autoupdate 地址的 $version 占位符生成错误（旧写法在 heredoc 中被展开成反斜杠加空串）
+ReleaseNotesUrl: https://github.com/Juwan-Hwang/Zephyr/releases/tag/v2.6.5
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
