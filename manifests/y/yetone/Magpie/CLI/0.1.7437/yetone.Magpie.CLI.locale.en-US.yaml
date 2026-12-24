@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.7437
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  An agent sends its whole conversation with every request. Magpie read all of it once more for a few small facts: which turn the request belongs to and which folder it works in. Now what the earlier messages say about that is remembered, and only the new messages are read. Measured on a test Mac with conversations of 1.3 MB sent again and again, masking and its local model on (300 requests a run, 5 runs each before and after, medians):
+
+  |                                                      | Before (v0.1.7406) | After (v0.1.7437) | Change |
+  | ---------------------------------------------------- | ------------------ | ----------------- | ------ |
+  | Finding a long Claude Code request's turn and folder | 0.98 ms            | 0.18 ms           | −82%   |
+  | Finding a long Codex request's turn and folder       | 1.7 ms             | 0.22 ms           | −87%   |
+  | CPU per Claude Code request, everything included     | 14.2 ms            | 12.5 ms           | −12%   |
+  | CPU per Codex request over HTTP, everything included | 18.2 ms            | 16.4 ms           | −10%   |
+  | Garbage collections in 300 Codex requests            | 75                 | 59                | −21%   |
+
+  - The longer the conversation, the more it saves: the work left is for what is new, not for the whole conversation.
+  - Usage counts the same: turns, folders and branches come out exactly as when the whole conversation is read. Anything unusual is still read whole.
+  What is sent is the same to the byte. This is for conversations over 32 KB; shorter ones are as before. The memory magpie holds did not change measurably. This change rebuilds no cache.
+  Improvements
+  Routing
+  - The gateway now reads the facts of a long conversation from the request before continuing.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7437
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
