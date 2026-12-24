@@ -1,0 +1,92 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SimplexAI.PolyStrata
+PackageVersion: 0.2.20-poly.18
+PackageLocale: en-US
+Publisher: simplexai
+PublisherUrl: https://github.com/simplexai-labs
+PublisherSupportUrl: https://github.com/simplexai-labs/PolyStrata/issues
+PackageName: PolyStrata
+PackageUrl: https://heylinger.com/docs/models/polystrata
+License: MIT
+LicenseUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors; Copyright (c) 2026 VecSzn and the PolyStrata contributors
+ShortDescription: Local AI inference engine for running large Mixture-of-Experts models on consumer PCs with an OpenAI/Anthropic-compatible API.
+Description: |-
+  PolyStrata runs large Mixture-of-Experts (MoE) AI models locally on consumer PCs and serves an OpenAI- and Anthropic-compatible API on localhost, keeping all data on your machine.
+
+  This Windows x64 CUDA 13 engine package provides the strata-poly inference server and the strata-vision image-encoding companion binary for supported NVIDIA GPUs (CUDA 13 runtime / cublas64_13.dll required).
+
+  Key capabilities:
+  - Runs large MoE models locally including Qwen3.6, Qwen3.8, Gemma 4, LFM2.5, Flint, Clover, Ornith 1.5, Tiel Coder, MiniCPM-V, and Kolibri 1
+  - Supports hybrid VRAM and RAM expert offloading for consumer 8 GB+ GPUs
+  - Exposes OpenAI- and Anthropic-compatible local API endpoints for chat apps and coding agents
+  - Includes speculative decoding, prefix caching, constrained decoding, and vision input support
+Tags:
+- ai
+- anthropic
+- cuda
+- gguf
+- inference
+- llm
+- local-llm
+- mixture-of-experts
+- openai
+ReleaseNotes: |-
+  PolyStrata v0.2.20-poly.18 is now available, adding native NemoChonk Nano 95B-A7B (Mistral 5 Nano) support on CUDA, Windows and Linux CPU, AMD HIP, and Apple Silicon Metal 4, with a zero-byte diff against upstream Strata core files.
+  It includes 14 community pull requests and 38 team engineering commits covering backend reliability, HIP graph capture stability, child-process cleanup, and build acceleration.
+  Highlights
+  Native NemoChonk Nano 95B-A7B (Mistral 5 Nano)
+  - Windows / Linux CUDA, CPU & AMD HIP (#872, #881, #944, #947, #948, #949, #974): Adds full NemoChonk text and Pixtral vision support, MTP drafting with GDP rollback snapshots, --kv q8_0, 512K BasinKV, --layer-split, opt-in GPU top-k prompt routing, SM80+ Tensor Core prompt attention, VMM prompt-stage lending, AVX2/AVX-VNNI/AVX-512 & IQ1_S CPU kernels, Windows VirtualLock / Linux mlock host expert cache, zero-replay RO-verify, LOOK-32 burst, and low-VRAM MTP guard.
+  - Apple Silicon Metal 4: Adds a native Metal 4 NAX NemoChonk 95B engine with Tile256 64x64 NAX kernels, 3-stage GDP, 2-bit shortlist head, 2-barrier routing, and MTP-3 speculative decoding with exact T=0 greedy parity.
+  On an 8 GB RTX 5060 laptop running the 24.92 GiB UD-IQ2_XXS GGUF from local NVMe, PolyStrata reaches 45.62 tok/s on plain prose, 54.98 tok/s on LOOK-32 structured JSON, and 754.0 tok/s on 4K prefill with --kv q8_0, outpacing llama.cpp on the same machine and file by 48.0% on plain decode and 2.44x on 4K prefill.
+  On a 256 GB Apple M5 Ultra running UD-Q4_K_XL with mtp-Q8_0, the native Metal 4 NAX engine reaches 122.3 tok/s on plain decode, 221.4 tok/s on MTP-3 JSON, 364.8 tok/s on structured JSON transform, and 3,356.8 tok/s on 4K prefill, with exact T=0 greedy parity.
+
+  | Hardware & Weight                                 | Scenario                        | PolyStrata v0.2.20-poly.18 | Reference Baseline                             |
+  | ------------------------------------------------- | ------------------------------- | -------------------------- | ---------------------------------------------- |
+  | RTX 5060 8 GB (Windows, UD-IQ2_XXS, local NVMe)   | Plain prose (256 tok steady)    | 45.62 tok/s                | 30.83 tok/s (llama.cpp b13689, same PC & file) |
+  | RTX 5060 8 GB (Windows, UD-IQ2_XXS, local NVMe)   | LOOK-32 JSON                    | 54.98 tok/s                | 30.83 tok/s (llama.cpp b13689, same PC & file) |
+  | RTX 5060 8 GB (Windows, UD-IQ2_XXS, --kv q8_0)    | 4K prefill                      | 754.0 tok/s                | 309.0 tok/s (llama.cpp b13689, same PC & file) |
+  | Apple M5 Ultra 256 GB (macOS, UD-Q4_K_XL + MTP-3) | Plain short decode              | 122.3 tok/s                | 80.9 tok/s (Strata v0.2.41 published)          |
+  | Apple M5 Ultra 256 GB (macOS, UD-Q4_K_XL + MTP-3) | MTP-3 JSON                      | 221.4 tok/s                | 108.5 tok/s (Strata v0.2.41 published)         |
+  | Apple M5 Ultra 256 GB (macOS, UD-Q4_K_XL + MTP-3) | MTP-3 structured JSON transform | 364.8 tok/s                | 308.3 tok/s (cantkow Metal 4.1 NAX published)  |
+  | Apple M5 Ultra 256 GB (macOS, UD-Q4_K_XL)         | 4K prefill (resume=0)           | 3,356.8 tok/s              | 2,165 tok/s (Strata v0.2.41 published)         |
+  | RTX 4090 D 24 GB (Linux, UD-Q2_K_XL, local NVMe)  | 4K prefill                      | 872.8 tok/s                | Exact T=0 256/256 plain vs MTP parity          |
+
+  Stability, Backend & Packaging Fixes
+  - Fixed cross-stream dependency errors during Windows RDNA4 HIP graph capture (#1066).
+  - Fixed HIP Q6_K GR-up row bounds (rows <= 8) and restored default-on q4_gr_fast_active() on HIP (#1042, #1044, #1069).
+  - Reaped untracked background child processes inherited across exec in the server (#1008, #1043).
+  - Fixed batch host-KV ring slice offset in clear_stale_kv_at_restore (#1067), guarded SYCL rsqrtf under !__GLIBC__ (#1055), marked models with missing GGUF shards unavailable (#1085), and fixed Test 8e argument order (#1045).
+  - Fixed Pixtral GPU vision gather chunk offset (r0), zero-route MoE residual zeroing, and aligned package library path normalization (#1139).
+  - Enabled incremental fingerprinted release builds, ccache/sccache launcher support, --minimal-upstream, and --zip-level 1 defaults in release tooling.
+  Prebuilt Packages (1d358f5cc985e559ff9ec0517c23836cb659e4a5)
+  All 13 binary archives and 3 G0 attestations are built from 1d358f5cc985e559ff9ec0517c23836cb659e4a5 and verified across target platforms.
+
+  | Asset                                                                    | Size (bytes) | SHA-256                                                          |
+  | ------------------------------------------------------------------------ | ------------ | ---------------------------------------------------------------- |
+  | strata-poly-linux-x64-cuda13-932700327a247a50.tar.gz                     | 126,725,296  | df3b2a645af50c00a0bdf88e04e947c7e3154fc05f017108a57bdcfdba16737c |
+  | strata-poly-linux-x64-cuda13-932700327a247a50.tar.gz.g0-attestation.json | 1,451        | 35560fae134c3f334db4cba6310bb00983b1481d11fa05406f974391fa40ec69 |
+  | strata-poly-linux-x64-hip-igpu-7519242a8142cce4.tar.gz                   | 190,370,897  | b3ec9b9c09b4d828c858fe6fc60acfc12f4097abe6523e1c295ac424e90eeac4 |
+  | strata-poly-linux-x64-hip-rdna1-7519242a8142cce4.tar.gz                  | 176,052,598  | a8adb1ae4f3849139a4ba6c72b404effebe89781a9b6ffe5e947277bb57af2a0 |
+  | strata-poly-linux-x64-hip-rdna2-7519242a8142cce4.tar.gz                  | 193,199,722  | 6abbee00e9272dfc50f7e19a3cd139d424b40e7ad48c8ebb820db82aceaf82c8 |
+  | strata-poly-linux-x64-hip-rdna3-7519242a8142cce4.tar.gz                  | 238,205,735  | 228787149ffa9b6f2cf145532b39aeddbfac2a6cff29a5835ff4cb17f965b4ed |
+  | strata-poly-linux-x64-hip-rdna4-7519242a8142cce4.tar.gz                  | 567,806,508  | 51aa089e5eaa5cdaaa6c3a9def7151a3b1cd8664b303fd8cdaa20e5871f06723 |
+  | strata-poly-macos-arm64-932700327a247a50.tar.gz                          | 5,043,708    | 27516d21ff23695805edd0936e360aee2c8cb3174d1e95b00d0253852a3d7512 |
+  | strata-poly-macos-arm64-932700327a247a50.tar.gz.g0-attestation.json      | 2,900        | 91412ad626f45635b89ba78ea43735a238e1055e5eae23b478e5b5f9e03a6eb5 |
+  | strata-poly-windows-x64-932700327a247a50.zip                             | 141,403,554  | 963bcf47bf0670d9e422ac0569669d0fc5ae93736b1619c52b5009f5e760e701 |
+  | strata-poly-windows-x64-932700327a247a50.zip.g0-attestation.json         | 1,248        | 102bfafb0890d31d615f1fc7c2db144cd34e1edfda4b8e660f83e1fed71e1a4d |
+  | strata-poly-windows-x64-hip-igpu-7519242a8142cce4.zip                    | 177,040,571  | 39118e0c37db5c049e43dfb330aaf96e049ef669c586f88db8d708505c4f75d4 |
+  | strata-poly-windows-x64-hip-rdna1-7519242a8142cce4.zip                   | 159,821,663  | 66c5a12e1809f96e7ec1898e1704b58eedef714d658d8f1f56d7f56793e8b095 |
+  | strata-poly-windows-x64-hip-rdna2-7519242a8142cce4.zip                   | 187,573,596  | c4cd597a686e6635d23846fd88a831b2cfa042f49d725eda7e116d4fa4179c3e |
+  | strata-poly-windows-x64-hip-rdna3-7519242a8142cce4.zip                   | 241,197,123  | 6020ffbfe86b70b451b4585bbda4529e6cdf39af31d6c9038a5caaa81b3e518e |
+  | strata-poly-windows-x64-hip-rdna4-7519242a8142cce4.zip                   | 556,141,837  | 81ffba3ed89372170b7d7edcd76cf044b6c5bb8650657e5c6dafda19fb6904c1 |
+ReleaseNotesUrl: https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.18
+Documentations:
+- DocumentLabel: Installation Guide
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: FAQ
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/FAQ.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
