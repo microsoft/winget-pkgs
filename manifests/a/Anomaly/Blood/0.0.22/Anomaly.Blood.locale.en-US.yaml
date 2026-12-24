@@ -1,0 +1,47 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Anomaly.Blood
+PackageVersion: 0.0.22
+PackageLocale: en-US
+Publisher: Anomaly
+PublisherUrl: https://anoma.ly/
+PublisherSupportUrl: https://github.com/anomalyco/blood/issues
+Author: Anomaly
+PackageName: Blood
+PackageUrl: https://blood-lang.org
+License: MIT
+LicenseUrl: https://github.com/anomalyco/blood/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Anomaly
+ShortDescription: A fast systems programming language that compiles to native code and WebAssembly.
+Description: Blood is a systems programming language that compiles to native code and WebAssembly. It features incremental checks, compile-time ownership memory safety without a garbage collector, structured concurrency, algebraic service effects for testing, and batteries-included standard libraries.
+Tags:
+- blood
+- cli
+- compiler
+- programming-language
+- systems-programming
+- webassembly
+ReleaseNotes: |-
+  Blood 0.0.22
+  Pre-alpha compiler release with compiler, standard library, package, and installer hardening alongside fixes landed on dev since v0.0.21.
+  Warning
+  Blood is early pre-alpha and will change with no backward compatibility before 1.0. Cryptography and TLS packages remain unaudited; do not use them in production.
+  Highlights
+  - Compiler & encapsulation: priv struct field reads are now enforced across user package boundaries, not only std and blood (the trusted std/compiler bridge remains). Diagnostic source locations passed to std.dbg and std.test.expect_at must come directly from std.dbg_site(), and assert in tests and std.test.Asserts scopes routes to the built-in test check rather than a custom provider.
+  - Filesystem & storage hardening: std.sys.Stat now reports nlink (with std.sim.mem_tree_nlink for simulated trees), and std.sys.Fs.read_regular_bounded_fd plus std.Ord for FileId support descriptor-pinned bounded reads. pkg/bsqlite rejects hard-linked mutable sidecars (-shm, and -wal/-journal for writers) and seals ShmMap inside its owning package. pkg/kv validates writable file identity and rejects hard-linked writable files. pkg/git deduplicates pack indexes by file identity across alternate paths.
+  - Networking & TLS: pkg/tls, pkg/quic, pkg/pg, and pkg/redis (and pkg/http via pkg/tls and pkg/quic) reject ambiguous numeric IPv4 spellings before DNS hostname matching and SNI. pkg/http HTTP/2 bounds inbound HPACK dynamic-name work.
+  - Data, terminal & installer: pkg/arrow enforces record-wide materialization and metadata budgets across IPC reads and rejects overlapping buffer ranges. pkg/vt bounds Kitty image reclamation and automatic image ID allocation. POSIX and Windows installers verify and extract archives from a single snapshot.
+  - Additional dev changes: includes compiler, syntax highlighting, pkg/bsqlite, pkg/ui, and toolchain fixes landed on dev since v0.0.21 (including the vendored site highlighter drift fix in #3345).
+  Breaking changes
+  - Cross-package priv field reads rejected: external callers reading another package's priv struct fields now fail to compile with sealed_field_read. Use the new public accessors where applicable: cli.Hit.os_path, diff.Window.{start, a_end, b_end, base}, regex.Matcher.{is_anchored, has_fast_wide_class, prefilter}, regex.Parsed.has_text_anchor, ui.engine.SemTree.name_bytes, ui.doc.Document.text, and vt.KittyStack.len.
+  - pkg/bsqlite ShmMap: ShmMap is now sealed with private variants; read-only callers use ShmMap.len and ShmMap.load_u32_le.
+  - pkg/regex PatternInfo: adds five required public fields (mixed_anchor, has_lazy, has_choice, has_multiline, captures).
+  - std.dbg_site and std.test.expect_at: std.dbg_site() may only appear directly as a site argument, and std.dbg / std.test.expect_at reject arbitrary u64 site values.
+  - pkg/tls and pkg/quic: adds tls.looks_like_ipv4. pkg/quic now declares .Fs in caps ([.Net, .Clock, .Fs]); consumers must include .Fs in their Dep grant, and ambiguous numeric IPv4 server names return InvalidConfig.
+  - std.sys and std.sim: adds Stat.nlink: u64 = 0, std.sim.mem_tree_nlink, std.sys.Fs.read_regular_bounded_fd, and std.Ord for FileId. Custom std.sys.Fs layers must report real nlink and file IDs; the nlink = 0 default causes pkg/kv and pkg/bsqlite mutable opens to fail with Io.
+  - pkg/http and pkg/git: adds HpackError.WorkLimit (exhaustive matches must handle it) and git.resolve_object_path.
+  - Cache and store vintage: bumps CACHE_FORMAT from 33 to 34 and SIG_HASH_DOMAIN from b2.sig.v15 to b2.sig.v16. Existing query caches are invalidated cleanly on first run.
+ReleaseNotesUrl: https://github.com/anomalyco/blood/releases/tag/v0.0.22
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
