@@ -1,0 +1,71 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Subgentic.Coral
+PackageVersion: 2.1.55
+PackageLocale: en-US
+Publisher: Subgentic LLC
+PublisherUrl: https://github.com/subgentic
+PublisherSupportUrl: https://github.com/subgentic/coral/issues
+PrivacyUrl: https://subgentic.github.io/coral/privacy/
+Author: Subgentic LLC
+PackageName: Coral
+PackageUrl: https://github.com/subgentic/coral
+License: Apache-2.0
+LicenseUrl: https://github.com/subgentic/coral/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Subgentic LLC
+ShortDescription: Run a team of coding agents and review their work in one inbox.
+Description: |-
+  Coral is one Inbox for your coding agents. Run a team of coding agents, answer their questions and review their work in one Inbox, without checking every terminal. Coral brings coding agents into one dashboard: start individual agents or teams, follow their conversations and tasks, inspect their files, and review the artifacts they produce.
+
+  Coral runs the coding CLIs you already use: Claude Code, Codex and Antigravity. Bring your own subscriptions or API keys. Agents run in Coral's built-in terminal and stop when you quit Coral; tmux is optional, for agents that keep running.
+
+  - Goals and tasks: you set a goal, the Orchestrator creates tasks, and workers pick up the work; the same Inbox collects questions and permission requests from the whole team.
+  - Reviews: open a plan or a document, choose Approve or Request changes, and select a passage to leave a comment the agent receives and acts on. Compare revisions and comment on artifacts.
+  - Teams: divide work across agents and machines, follow the merge queue, and use the team health monitor.
+  - Dashboard: chats, activity and cost tracking, per-agent model and thinking level, and an agent UI for diagrams or interactive panels.
+  - Remote access from a phone or another computer, and a multi-server hub that connects several Coral machines.
+  - Local-first and open source: Coral stores its data on your machine and uses your installed agents and their provider accounts.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- harness
+- large-language-model
+- llm
+- multi-agent
+- programming
+ReleaseNotes: |-
+  Changes
+  Agents and the board
+  - A sleeping assignee wakes when the Orchestrator assigns it a task (#28366). The setting is per team (auto_wake_on_assign) and defaults ON for teams that have the wake grant enabled; turn it off in the team's settings if you want assignments to leave sleeping agents asleep.
+  - submit-review runs a hook the Operator sets per team instead of hard-coded repo test rules (#28367, #28424, #28431, #28441). The Operator sets it with POST /api/board/submit-review-hook and {"team": "<board-id>", "command": "..."}; an empty command removes it. No hook is configured by default. Keep hook commands free of secrets: agents in the team can read their team's hook. The submit-review check also refuses a head that is not pushed, or a note that cites another head.
+  - Health checks and stale reminders recognise an agent that holds a resource, waits in the queue or has a scheduled wait, so such an agent is not reported as stalled (#28383). A stalled alert now carries the last lines of the agent's terminal with secrets redacted, and an Antigravity network-error banner shows the agent as stopped (#28368).
+  Resource queue
+  - Pools check RAM before a run: cdp-pool needs 4 GB free, --min-mem sets a floor for a claim, and no run is steered to a drained machine (#28362).
+  - The Orchestrator is told when a machine goes down and when a drained one is back (#28374).
+  Terminal and builds
+  - After you restart an agent onto another model, its terminal reattaches to the live session instead of staying blank (#28382, #28434).
+  - Local Mac builds are ad-hoc signed with stable identifiers, and the build says why Coral asks for Desktop, Documents and Downloads (#28238).
+  Test and gate fixes in this release
+  - The identity census lists auto_wake_on_assign as a setting, not a participant identity (#28432). The testguard and safefs censuses follow the moved submit-review code (#28441).
+  - Start-bytes budget: app JS is accepted to 401929 for the terminal reattach (#28382, +100 gz, Orchestrator approved).
+  - The browser gate caught a bug in the first #28382 (a restart re-selection opening the live view while the agent view was hidden); fixed in #28434 before it landed.
+  - Gate: gofmt, go-tests, go-race and the browser gate (cdp-gate) are green on the gated commit.
+  Known issues
+  - Coral Live needs a compatible Coral Hub. This release still sends the team name and each agent's display name in every Live frame (#28207, #28244). A Hub that does not accept those fields cannot read Live from this release. The minimum Hub version is not yet named; it will be named once coral-hub reports the tested revision (#28208). Do not promote this release to Latest until then.
+  - Share to Google is experimental and off by default.
+  - Downgrading to v2.1.38 is not clean (the stored times are in one format since v2.1.39, #25671); stay on v2.1.55 or restore the data folder from before the upgrade.
+  Not in this release
+  - Inbox read time parsing (#28161) moves to a later release.
+  Approved: 2026-12-21T10:07:25Z
+ReleaseNotesUrl: https://github.com/subgentic/coral/releases/tag/v2.1.55
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://subgentic.github.io/coral/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
