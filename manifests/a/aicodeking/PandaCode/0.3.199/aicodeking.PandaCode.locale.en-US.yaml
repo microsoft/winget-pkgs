@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aicodeking.PandaCode
+PackageVersion: 0.3.199
+PackageLocale: en-US
+Publisher: pandacode
+PublisherUrl: https://github.com/aicodeking
+PublisherSupportUrl: https://github.com/aicodeking/pandacode/issues
+Author: aicodeking
+PackageName: PandaCode
+PackageUrl: https://github.com/aicodeking/pandacode
+License: MIT with an attribution requirement
+LicenseUrl: https://github.com/aicodeking/pandacode/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 PandaCode contributors
+ShortDescription: Native desktop workspace for running coding agents side by side with your projects, Git, a terminal and a browser.
+Description: |-
+  PandaCode is a small, native desktop workspace for coding agents. It runs the coding CLIs you already use, such as Claude Code, Codex, GitHub Copilot CLI, OpenCode, Cursor CLI, DeepSeek and Pi, side by side with your projects, Git, a terminal and a browser in one window. It is built with Tauri 2, Rust, SQLite and TypeScript and uses the operating system webview, so no Chromium, resident Node server or React runtime is bundled.
+
+  Each conversation is a thread with one card per turn, and you can tile up to six threads side by side while the others keep updating live. The sidebar sorts tasks into Active, Finished and Settled, and the same work is available as a Board and a GitHub view. A floating action dock keeps panels, agents, run and deploy actions over the thread without taking layout space.
+
+  Pick the harness, model and reasoning effort per task and switch between them from the composer. Agent teams pair an architect with workers that mix harnesses and models, run at the same time, can start their own helpers and share a notes board, and automatic teams can let a local router pick each worker model. Local models run through Ollama or Apple Silicon MLX, account pools move a task to the next Claude Code or Codex account when one hits its usage limit, and schedules, bots, /btw side threads and projectless chats cover the rest.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- multi-agent
+- programming
+ReleaseNotes: |-
+  Lower idle CPU use, faster macOS startup, and a smaller executable
+  Performance
+  - Fewer idle wakeups. In 0.3.198, WebKit could keep animating a hidden sidebar indicator after a stream ended. That animation now stops, and a deferred sky redraw gets just one retry per timer tick. Both fixes reduce CPU wakeups when PandaCode sits idle in the foreground.
+  - Start typing sooner on macOS. You can type as soon as the window appears. Closing the window while the launch editor is showing, or before the workspace has saved your text, hides it and keeps your draft. There can be a short gap after that, before the menu bar item appears, when closing quits PandaCode instead. By then your draft is saved or empty. The full workspace can finish loading slightly later.
+  - Less work at launch. Local transcription and Panda Router’s local profiler run in separate helpers that start on demand. This moves transcribe.cpp, ONNX Runtime and tokenizers out of the main executable. On macOS, the linker uses macos-startup.order to group startup code at the front of __TEXT,__text in launch order.
+  - Smaller main executable. In the hosted Apple silicon builds, the main executable shrank by 34.6%, from 80.2 MB in the 0.3.198 release to 52.5 MB in a 0.3.199 pre-release build. Static initializers fell from 63 to 1. The main executable no longer embeds the Metal shader library or links directly to Core ML, Metal or Accelerate.
+  - Disk and download sizes. In the same hosted builds, the two helpers take up 29.9 MB on disk. All three executables total 82.4 MB, up 2.7% from 0.3.198. The DMG grew from 37.6 MB to 38.6 MB.
+  Reliability
+  - Your latest task choice takes priority. A click counts from the moment you make it, even if the task list is still loading. This includes a task picked from the menu bar before the workspace has loaded: starting a new task or chat afterwards wins. Restoring the previous workspace at startup never overrides your choice. Deleting the current thread keeps your pending choice from the menu bar, launcher or Agents dock.
+  - Prompts no longer disappear when you switch threads. In 0.3.198, a PandaOS setup prompt or the text after /plan was dropped if you opened another thread before it was sent. The PandaOS prompt is now sent to its own chat in the background, and that run can’t control apps on your computer. If you switch threads before text typed after /plan, /fork, /init or /recap is sent, PandaCode doesn’t send it. The text waits as a draft in the thread it was meant for, next to any attachments there, until you send it. A new task you leave this way is kept too, and New task opens it again.
+  - Quitting during launch on macOS. The app menu and menu bar item are added once the workspace first draws, or about 5 seconds after startup if that takes longer. Until then, Cmd+Q does nothing. Afterwards, Cmd+Q or Quit from either menu asks before discarding launch text the workspace hasn’t saved. As before, quitting from the Dock icon and logging out skip the warning.
+  - Task links on macOS. The latest unopened link waits for the workspace to be ready, even with a browser tab open.
+  - Safer updates. If an update started from your phone receives no data for a minute, the download stops so the desktop can try again. PandaCode only starts helpers beside its own executable and keeps them stopped during updates and shutdown. If a helper can’t be stopped, the update isn’t installed and PandaCode shows an error. PandaCode updates itself on Windows, on macOS when it runs from an app bundle, and on Linux when it runs from its own AppImage. Other macOS and Linux copies only report new versions and need a manual update. On macOS, the build targets macOS 12 for the helpers, checks them for known newer system features, and signs them before signing the app bundle. --local-sign follows the same order.
+  Compatibility & Notes
+  - The database stays on SCHEMA_VERSION = 37, so you can roll back to 0.3.198. The new Rust crates are internal. This release adds no third-party dependencies.
+  - All six desktop packages include pandacode-speech beside pandacode. Apple silicon, Linux ARM64 and Windows ARM64 packages also include pandacode-profiler. On x86_64, Panda Router continues to use keywords without the local ONNX profiler.
+  - For contributors. Use npm run test:rust, or run npm run engines:build before cargo test. Local Tauri builds pass --offline and --frozen through to helper builds. The helpers are also included when you run npm run tauri -- build --no-bundle and npm run tauri -- bundle separately. Both commands accept -t=<triple> and now fail for a target that has no helpers.
+  Verification
+  - On Apple silicon, the frontend, website and self-hosted relay built successfully. Node reported 2,864 passes and 65 skips. All 164 release tests passed.
+  - All browser cases selected by CI passed locally, with 203 passes in Chromium and 197 in WebKit.
+  - An earlier, broader Chromium run of 724 tests had 683 passes, 40 failures and one skip. In repeated runs, 39 of the failing tests also failed on 0.3.198. The other, a sidebar tooltip test, passed all 15 repeats on both versions.
+  - Workspace Clippy passed on Rust 1.100.1 with warnings treated as errors. All 15 engine and protocol tests passed using a local ONNX Runtime archive. An earlier full app run passed 7,485 tests and ignored 143. Another 15 failed while browser suites were running and Claude Code settings were present in the shell; all 15 passed when rerun without either. The 69 Panda Router tests selected by CI passed on the final code. A local updater test that installs into a temporary app also passed.
+  - Not covered locally — live SIGTERM and SIGINT shutdown of pandacode serve, native macOS launch and Quit interactions, live speech and phone preview rendering, native Windows and Linux builds, and AppImage updates on Linux. Hosted CI on main and the Apple silicon smoke test in release-smoke.yml run separately and must pass on the release commit before it is tagged.
+ReleaseNotesUrl: https://github.com/aicodeking/pandacode/releases/tag/v0.3.199
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/aicodeking/pandacode/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
