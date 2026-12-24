@@ -31,16 +31,14 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  优化更新存储空间不足提示、自动清理旧安装包与过旧版本信令退避、修复透明代理误报在线、Windows 4K NVENC 零拷贝与 Wi-Fi 局域网 QoS/UDP 抖动、新增开机 Webhook 账号级端到端加密同步（可选）等 7 项更新
+  修复 Windows 服务栈溢出、macOS 全屏后悬停失效与 Wayland 指针卡住、降低客户端设备列表轮询频率减轻云端压力、修复虚拟副屏/VMware 键盘/安卓模糊/码率上限/公网 UDP 卡顿/VP9 偏色，新增批量升级与自动更新等 4 项更新
   📋 中文更新说明
-  - [修复 · ota] 下载更新包前自动清理 updates/ 与 Android cacheDir/updates/ 中残留的旧安装包与分片文件；遇到磁盘空间不足（os error 28/112 / ENOSPC）立即中止无意义镜像重试并返回多语言友好提示（建议保留至少 200 MB）；对过旧客户端被拒（client_verification_required）的信令重连退避至 60 秒，避免每 1.2–2.5 秒频繁刷屏。
-  - [修复 · network,video,windows,mobile] 修复 #97：局域网/自定义端点探测升级为 WebSocket 101 + X-KuKu-Host-Proof + 1-RTT KRP X25519 E2EE 活体与身份校验（兼容旧版被控端），不再被 EasyTier/Clash/sing-box 透明代理裸 TCP 握手误报为在线。修复 #96：打通 Windows DXGI/WGC → 共享 ID3D11Device → ID3D11VideoProcessor → D3D11 NVENC 零 CPU 回读直通编码链路（失败或开启 KuKu-GFX/HDR 时自动无感回退 RGBA）；将 KRP-UDP 单帧分片上限提升至 2800（约 2.68 MiB，经 KRP_HELLO_FLAG_LARGE_UDP_FRAGS 兼容旧端 1200 上限），并放宽 Wi-Fi 局域网 LanDirect → WanP2pDirect 误降级阈值（握手 >=55ms / 连续 15 次 ACK min_rtt >=40ms / <18ms 持续 3s 恢复）。修复 #95 #6：双击拖动启动前先刷新未完成的 40ms 点击脉冲抬起事件，消除快速双击拖动时被定时器误抬起按键的竞态。
-  - [优化 · wol/sync] 支持在「远程开机 Webhook」设置中按需开启账号级端到端加密同步（kuku-webhook://enc1/，PBKDF2-SHA256 210k + AES-256-GCM 域隔离 AAD，仅上传密文，基于时间戳与删除墓碑 LWW 合并）；退出登录自动重置本机同步开关防跨账号串传，且默认保持仅本机保存。
-  - [修复 · discovery] 将自定义端点与覆盖网络存活探测从裸 TCP 连接升级为 1-RTT KRP 协议探活与主机身份校验（WS 101 + X-KuKu-Host-Proof + 0x7E X25519 握手），零认证副作用并消除 EasyTier/Clash/TUN 代答 SYN 导致的假在线。
-  - [修复 · input/mobile] 双击并拖动（或双击长按）期间不再发出 buttons=0 的预拖拽悬停偏移，并将拖拽起点严格锚定在第一次点击像素（例如 Windows 1–4px 缩放边框）。
-  - [修复 · input/display] 按下鼠标按键期间禁止未锁定边缘自动平移，并收紧非 DOM 相对鼠标回中边界及延长防抖窗口，解决窗口长按拖拽自动下移；统一 WGC/GPU 零拷贝光标嵌入标记，避免 DXGI→WGC 切换时叠加双光标，并在拖拽期间跳过输入线程同步等待；修复 MttVDD 无线副屏配置同步与重载竞态、补充标准分辨率吸附及 1080p 回退，新增 SetDisplayConfig SDC_ALLOW_CHANGES 扩展拓扑容错，并将创建副屏 RPC 超时从 120s 收紧至 45s 且加入 50s/8s UDP 防误降级宽限期。
-  - [优化 · video/nvenc] Windows D3D11 NVENC 在 nvEncOpenEncodeSessionEx 返回 NV_ENC_ERR_INVALID_VERSION 时串行重试并自动回退至 API v11.1，同时过滤 0 显存/虚拟 DXGI 适配器并丰富降级日志；消除未缩放 padded 行距场景下 rgba_to_nv12_scaled_strided_into_slice 的 packed_scratch 中转与单线程回写拷贝，直接复用 Nv12WorkerPool 并行转换。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.039
+  - [修复 · windows,macos,linux,input] 修复 #99：Windows PE 主线程栈预留提升至 8 MiB（/STACK:8388608），并将 Tauri run() 拆分为轻量入口与 #[inline(never)] run_gui_app()，同时为 KuKuRemoteService 监控线程与 Tokio 工作线程配置 8 MiB 栈，根治服务与子进程开机 0xc00000fd 栈溢出崩溃循环。修复 #101：macOS 无边框全屏进入/退出调用 setStyleMask: 后显式恢复 acceptsMouseMovedEvents、firstResponder、cursorRects 与递归 updateTrackingAreas（并在 60ms 布局稳定后再次确认），解决全屏后悬停指针卡住与滚轮位置错位。修复 #100：Linux Wayland 会话优先从 PipeWire SPA_META_Cursor 读取实时光标形状，避免回退至陈旧 XWayland XFixesGetCursorImage 导致指针长期卡在 ew-resize。
+  - [优化 · kuku-remote] 客户端已接入实时信令推送时，将设备列表前/后台兜底轮询放宽至 30s/60s 并增加窗口聚焦防抖，大幅降低云端 /v1/mesh/nodes 请求压力。
+  - [修复 · kuku-remote,kuku-relay] 1) Windows 虚拟副屏 (MttVDD)：跳过冗余 SETDISPLAYCOUNT/RELOAD_DRIVER 重启并延长管道等待，对未附着虚拟显示器自动触发扩展拓扑，补全 ChangeDisplaySettingsExW 降级重试与适配器诊断日志。2) Windows VMware 键盘：UIPI 检测纳入焦点子窗口 (GetGUIThreadInfo)，VM 客户机键盘事件优先路由至 KuKuRemoteService 并以硬件扫描码 (KEYEVENTF_SCANCODE) 注入。3) 安卓 WebView 全屏模糊：移除旧版 WebView 不支持的 :has() 遮罩层级 hack，显式分离 Dialog/AlertDialog 遮罩与内容层级并移除全屏模糊滤镜。4) macOS 码率上限：严格上限 (<=25 Mbps) 时禁用粘性 Quality 覆盖并动态重建 VideoToolbox 会话、收紧 DataRateLimits 并同步更新实时码率与 QP 上限（支持双向切换）。5) 公网 UDP 卡顿与画面切换：WAN 分包平滑预算扩展至 300ms、RTT>=15ms 不再误判 LAN、PLI 退避与直连降级冷却阶梯递增，并在 TCP/UDP 切换时强制发送干净 IDR。6) VP9 硬解花块：VP9/AV1 跳过 H.264 QP 限制，VP9 MFT 改用 BT.709 与有界 GOP (300)，WebCodecs 显式指定 BT.709 色彩空间。7) macOS 全屏悬停与输入稳定性：UDP 纯悬停序号与视频 ACK 解耦并增加 TCP 尾沿同步、ws 高水位悬停合并重试、pointerLockGenRef 并发保护与退出全屏光标恢复。8) 自建中继：补齐登录失败/待机态『断开并切回官方中继』入口，修复 https/wss 默认端口误拼 :17690；kuku-relay 支持 RELAY_PUBLIC_URL / RELAY_PROXY_TLS 并补充 Traefik 自动 TLS Compose 文档。9) 设备管理与更新：新增批量设备在线升级弹窗（复用现有连接、自动跳过无已存 PIN 设备、关闭自动清理临时连接）与设置中『自动更新』开关（默认关闭，有主被控会话时自动延后且支持回滚保护）。
+  - [优化 · plugins] 正式合入微内核插件架构（ABI v1.4）、19 个官方独立插件、三栏插件中心（已安装/市场/更新）、沙箱权限校验、CRL 远程吊销/解除与作者下载积分激励体系。
+  - [优化 · release,updater] 新增 X.Y.Z 稳定版（含透明 GitHub Actions 商店版构建）与 X.Y.Z.BBB 开发版双轨机制，支持用户自由开关「接收开发版更新」，插件独立手动检查与更新不与主程序捆绑。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.040
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
