@@ -31,17 +31,16 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  紧凑可隐藏被控悬浮条与默认自适应分辨率、优化跨网段内网 TCP 卡顿与解码突发积压、修复老款 Intel 核显非 16 对齐马赛克与软件编码清晰度等 8 项更新
+  优化更新存储空间不足提示、自动清理旧安装包与过旧版本信令退避、修复透明代理误报在线、Windows 4K NVENC 零拷贝与 Wi-Fi 局域网 QoS/UDP 抖动、新增开机 Webhook 账号级端到端加密同步（可选）等 7 项更新
   📋 中文更新说明
-  - [优化 · ux] 将桌面端被控安全悬浮条瘦身为更紧凑的 428×48（收起 164×32；有权限警告或麦克风开启时自动自适应增宽），在 Windows 11 上启用原生 DWM 圆角，新增一键隐藏到系统托盘按钮及托盘显示/隐藏菜单（保持待审批与远程麦克风开启时强制可见且受远端指针防误触保护），并通过 URL 参数同步收起状态消除重连裁剪；新增「连接时默认自适应分辨率」全局开关，并移除顶栏「1:1 全屏」按钮的窄窗自动隐藏限制。
-  - [修复 · qos] 收紧跨网段内网（10.x / 高延迟 Wi-Fi 等）的 pseudo-LAN 判定与 UDP 分包微平滑阈值（20ms 握手/ACK 重分类、8ms/10ms 回落至 BBR 拥塞控速与 FEC 保护、TCP 降级下不再跳过控速与快速恢复），避免大突发冲垮发送缓冲与重复触发降级；同时将 WebCodecs JS 待解码队列上限提升至高于下行突发批大小（8），消除 burst backlog 误丢 P 帧引发的关键帧风暴。
-  - [修复 · video] 对老款 Intel Gen7/7.5/8 核显（含 HD 4600 等）在非 16 像素对齐分辨率下直接跳过有驱动缺陷的 QSV 硬件 MFT，避免 9.8s 卡死与分屏马赛克；修复异步 MFT 失败计数约 1 秒后被误清零导致每 30–90 秒反复死循环的问题（改为连续运行 ≥120 秒且 ≥600 帧才清零，并将冷却时间升级为 30s→5min→1h）；同时为 Microsoft H264 软件编码解锁 Main/High Profile、CABAC 与更清晰的默认质量档位，显著改善局域网文字清晰度。
-  - [修复 · linux] Linux 预登录 Root DRM 服务在检测到 no_primary_plane_fb 时同样触发 DPMS 唤醒，并将初次创建 uinput 的设备就绪等待从 25ms 提升至 250ms、在预登录/锁屏下附加无害 Shift 轻按与带间隔位移以防被 GDM/Mutter 吞掉（解锁桌面会话内不发送 Shift 避免切换输入法）；在拥有 CAP_SYS_ADMIN 与 DRM 显卡时避免因开机瞬态 sysfs modes 为空导致死锁与误导性 X11 提示；瞬态抓帧失败不再反复关闭重开 DRM_CARD_POOL 句柄（仅在 errno=5/9/19 等致命错误时驱逐）；并在桌面端导出诊断包时通过 SO_PEERCRED 受控 IPC 自动附带脱敏后的 prelogin-diag-tail.log。
-  - [修复 · ota] 统一 Linux .deb/.AppImage 与桌面端/移动端控制条在 full_installer 与 core_silent 升级重启阶段的 handoff_ready 状态与断连容错，避免被控端已成功升级重启却误报失败（同时保留应用阶段真实非断连报错）；修复无云端租约/纯局域网模式下 handoff_token 因随机 UUID 与稳定 device_id 不一致被拒并销毁的问题（公钥验签通过后允许安全交接且不误烧令牌）；补全智能连接回退时的已保存密码读取与失效清理，防止升级重连误弹密码输入窗。
-  - [修复 · kuku-remote] 1) Linux 启动时自动通过 GST_PLUGIN_FEATURE_RANK 将异常组件 vaapidecodebin 降级为 0（保留其他硬解与用户自定义配置，支持 KUKU_ALLOW_GST_VAAPIDECODEBIN=1 恢复）；2) 新增「视频解码方式」本地设置（自动/硬解/软解），可在设置页、桌面工具栏与移动端控制中心即时切换且不随云端覆盖其他设备；3) 修复中继 KRP-UDP 首帧 ACK 死锁、公网自建中继打洞丢失 NAT hint/同 NAT 标志、云端与自建打洞串行及预热中继过早中止打洞的问题，并避免自建中继小帧打字触发 slow-start 飙升与过深发送队列。
-  - [修复 · video] 修复 Windows Intel QSV 硬件编码器在动态平衡模式下频繁脉冲调整码率与 QP 导致的画面闪烁、马赛克及频繁关键帧问题，并补齐窄带码率滞回；加强 KuKu-GFX 在关键帧突发与切编码重订阅后的退避与解析宽限；修复宿主机与控制端剪贴板在第三方远控同时运行导致序号变化但内容未变时的重复同步与提示弹窗，完善并发写入串行回滚与原生端重试机制（同时保留正常 A→B→A 重拷同步）。
-  - [修复 · input] 修复被控端运行 VMware/VirtualBox/QEMU 等虚拟机窗口时，宿主机 ClipCursor 限制导致无法点击虚拟机外部、智能相对模式误锁以及 MKS 忽略 Unicode 文本注入导致的输入失灵问题；同步修复 UAC 输入桥接 Shift 修饰键清理与退出复位，并将虚拟机文本提交改为按前台键盘布局与 CapsLock 状态的 VK/组合键注入。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.038
+  - [修复 · ota] 下载更新包前自动清理 updates/ 与 Android cacheDir/updates/ 中残留的旧安装包与分片文件；遇到磁盘空间不足（os error 28/112 / ENOSPC）立即中止无意义镜像重试并返回多语言友好提示（建议保留至少 200 MB）；对过旧客户端被拒（client_verification_required）的信令重连退避至 60 秒，避免每 1.2–2.5 秒频繁刷屏。
+  - [修复 · network,video,windows,mobile] 修复 #97：局域网/自定义端点探测升级为 WebSocket 101 + X-KuKu-Host-Proof + 1-RTT KRP X25519 E2EE 活体与身份校验（兼容旧版被控端），不再被 EasyTier/Clash/sing-box 透明代理裸 TCP 握手误报为在线。修复 #96：打通 Windows DXGI/WGC → 共享 ID3D11Device → ID3D11VideoProcessor → D3D11 NVENC 零 CPU 回读直通编码链路（失败或开启 KuKu-GFX/HDR 时自动无感回退 RGBA）；将 KRP-UDP 单帧分片上限提升至 2800（约 2.68 MiB，经 KRP_HELLO_FLAG_LARGE_UDP_FRAGS 兼容旧端 1200 上限），并放宽 Wi-Fi 局域网 LanDirect → WanP2pDirect 误降级阈值（握手 >=55ms / 连续 15 次 ACK min_rtt >=40ms / <18ms 持续 3s 恢复）。修复 #95 #6：双击拖动启动前先刷新未完成的 40ms 点击脉冲抬起事件，消除快速双击拖动时被定时器误抬起按键的竞态。
+  - [优化 · wol/sync] 支持在「远程开机 Webhook」设置中按需开启账号级端到端加密同步（kuku-webhook://enc1/，PBKDF2-SHA256 210k + AES-256-GCM 域隔离 AAD，仅上传密文，基于时间戳与删除墓碑 LWW 合并）；退出登录自动重置本机同步开关防跨账号串传，且默认保持仅本机保存。
+  - [修复 · discovery] 将自定义端点与覆盖网络存活探测从裸 TCP 连接升级为 1-RTT KRP 协议探活与主机身份校验（WS 101 + X-KuKu-Host-Proof + 0x7E X25519 握手），零认证副作用并消除 EasyTier/Clash/TUN 代答 SYN 导致的假在线。
+  - [修复 · input/mobile] 双击并拖动（或双击长按）期间不再发出 buttons=0 的预拖拽悬停偏移，并将拖拽起点严格锚定在第一次点击像素（例如 Windows 1–4px 缩放边框）。
+  - [修复 · input/display] 按下鼠标按键期间禁止未锁定边缘自动平移，并收紧非 DOM 相对鼠标回中边界及延长防抖窗口，解决窗口长按拖拽自动下移；统一 WGC/GPU 零拷贝光标嵌入标记，避免 DXGI→WGC 切换时叠加双光标，并在拖拽期间跳过输入线程同步等待；修复 MttVDD 无线副屏配置同步与重载竞态、补充标准分辨率吸附及 1080p 回退，新增 SetDisplayConfig SDC_ALLOW_CHANGES 扩展拓扑容错，并将创建副屏 RPC 超时从 120s 收紧至 45s 且加入 50s/8s UDP 防误降级宽限期。
+  - [优化 · video/nvenc] Windows D3D11 NVENC 在 nvEncOpenEncodeSessionEx 返回 NV_ENC_ERR_INVALID_VERSION 时串行重试并自动回退至 API v11.1，同时过滤 0 显存/虚拟 DXGI 适配器并丰富降级日志；消除未缩放 padded 行距场景下 rgba_to_nv12_scaled_strided_into_slice 的 packed_scratch 中转与单线程回写拷贝，直接复用 Nv12WorkerPool 并行转换。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.039
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
