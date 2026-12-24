@@ -1,0 +1,83 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Yu-jq.MuseIsle
+PackageVersion: 0.1.0
+PackageLocale: zh-CN
+ShortDescription: 专为 Meta Muse 打造的防连坐多账号隔离桌面工作站
+Description: |-
+  项目概述与设计理念
+  MuseIsle 专注于 Meta Muse (https://muse.ai) 的多账号协同与安全隔离场景。与逆向私有协议或魔改第三方壳子的方案不同，MuseIsle 直接在 Electron 原生 WebContentsView 中渲染官方 Muse 网页，并在主进程层为每个账号构建严格、Fail-Closed（故障即阻断）的防连坐隔离沙箱。
+  - 纯粹聚焦 Muse：不堆砌多平台适配代码与冗余依赖，专注做好 Muse 多账号体验。
+  - 原生官方界面：通过 Electron WebContentsView 完整呈现 https://muse.ai 官方体验与登录流程，自动跟随官方迭代。
+  - 零协议逆向：不拦截篡改私有接口协议，稳定、轻量且易于维护。
+  - 温润桌面美学：界面采用低视觉干扰的 Sand / Charcoal 暖灰沙色调与编辑级排版，视觉灵感源自 BotArk（特此致谢），并围绕 Muse 多账号工作流进行了深度定制。
+  核心特性
+  1. 六层防连坐隔离体系（Fail-Closed）
+  每个 Muse 账号运行在彼此独立的隔离环境中，最大限度避免跨账号关联风险：
+  1. 独立 Session 分区：每个账号拥有专属的 persist:muse-<id> 会话目录，Cookie、localStorage、IndexedDB、缓存与 Service Worker 完全物理隔离。
+  2.  1:1 独占静态代理池 + 本地回环认证桥：静态代理与账号严格一对一绑定。支持 http://、https://、socks5://、socks5h:// 代理，鉴权凭据经由 Electron safeStorage 系统级加密，并通过账号专属本地回环代理桥转发，避免上游代理账密暴露在 Chromium 参数或弹窗中。
+  3. Fail-Closed 黑洞兜底：开启 strictProxyOnly 的账号在未绑定有效代理前默认指向黑洞规则 http://127.0.0.1:9；一旦代理失效、缺失或被隔离，直接阻断出网，绝不静默回退至本机直连 IP。
+  4. 启动前出口 IP 校验、冲突拦截与隔离冻结：加载 https://muse.ai 前自动探测代理真实出口 IP，若与其它账号出口 IP 冲突则拒绝启动；出现异常的代理可一键标记为 quarantined（隔离态），立即冻结对应视图并禁止再分配。
+  5. 协议与弹窗防泄漏：
+     - WebRTC 强制锁定为 disable_non_proxied_udp
+     - 在 app.whenReady() 之前注入 --disable-quic 与 --host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1 , EXCLUDE ::1"，彻底阻断 HTTP/3 UDP 旁路与本地 DNS 泄漏（若刻意关闭账号的 strictProxyOnly 以使用本机直连模式，请在启动时设置环境变量 MUSEISLE_SKIP_HOST_RESOLVER_RULES=1）
+     - OAuth 登录与外部弹窗严格约束在同一 persist:muse-<id> 会话内
+  6. 冻结态 CDP 指纹档案 + 错峰防关联调度：为每个账号生成持久化、确定性的浏览器指纹配置，通过 Chrome DevTools Protocol（CDP）同步对齐时区、语言环境、Accept-Language、User-Agent 及 Client Hints（Sec-CH-UA*）；多账号并发派发自动经过错峰调度器（默认 3–12 秒 随机抖动），避免同步请求特征。
+  2. 账号身份备注、热保活池与双栏分屏
+  - 手动身份/分工备注（roleNote）：在界面中为每个 Muse 账号自定义身份备注（如“架构与后端评审”、“前端交互专家”），本地持久化保存并直接暴露给 Orchestrator 与 MCP list_muses。
+  - 热保活池（Warm Pool）与置顶（Pin）：默认保留最近活跃的 4 个 Muse 视图在内存中秒切响应，并支持将核心账号 Pin 置顶 以免被 LRU 回收。
+  - 双栏分屏（Dual Split-View）：支持同屏并排操作两个 Muse 账号；打开弹窗、设置或非 Muse 标签页时自动隐藏原生 WebContentsView，避免遮挡 React 界面。
+  3. 硬隔离 standalone 独立私人模式
+  任意账号均可切换为 visibility: "standalone"（独立私人账号），由主进程 VisibilityGuard 执行五条硬规则，彻底实现逻辑空气隔离：
+  1. 零预加载、零脚本注入：绝不向 standalone 视图挂载 museTeamPreload.js 或注入 museSiteAdapter。
+  2. 对 Orchestrator 彻底隐身：不会出现在编排器账号花名册、系统提示词或工具列表中。
+  3. 禁止参与群聊室：无法加入群聊；将账号从 team 切换为 standalone 时，自动销毁其视图并将其从所有群聊室移出。
+  4. 零记忆与日记采集：绝不读写或索引至 MEMORY.md、muses/*.md 或 diaries/*.md（切换为 standalone 时可选一键擦除其历史记录）。
+  5. 防枚举 MCP 隔离：list_muses 中完全不可见；通过 send_to_muse 直接调用 standalone 账号 ID 时，返回与不存在 ID 完全一致的 Account not found 错误，不泄露账号存在性。
+  4. 内置纯调度型编排器（Orchestrator）
+  - 严格 OpenAI 兼容 POST /chat/completions：兼容 OpenAI、DeepSeek、OpenRouter、vLLM 等任意标准 /chat/completions 接口。
+  - 纯粹调度与汇总：结合可见 team 账号的身份备注、实时状态与 Markdown 记忆简报，自动拆解复杂目标、分派给最合适的 Muse 并整合答复。
+  - 高级网络与请求头定制：支持自定义 User-Agent、任意自定义 HTTP Headers、温度、Token 上限与工具调用模式（native_tools / 提示词回退）。
+  - 独立网络出口：Orchestrator 支持独立配置出口模式（system 系统代理 | direct 直连 | custom 自定义代理），绝不复用任何 Muse 账号代理。
+  5. 多账号协同群聊室（Rooms）
+  - 编排器主导模式：在群聊室发布目标，由 Orchestrator 自动协调多个参与的 team 账号分工讨论与收敛总结。
+  - 手动 @mention 点名模式：直接通过 @账号名 向指定的一个或多个 team Muse 提问对比观点。
+  - 自动错峰派发：群内多账号同时触发时统一经由防关联错峰调度器执行。
+  6. 本地 Markdown 记忆与每日日记
+  所有记忆均以透明、可读、可手动编辑的纯 Markdown 文件保存在 <userData>/memory/ 目录下：
+  - MEMORY.md — 长期工作区记忆（个人偏好、长期项目背景、团队约定）
+  - muses/<accountId>.md — 单个 team Muse 账号的档案与近期任务滚动记录
+  - diaries/YYYY-MM-DD.md — 按日归档的任务时间线与可选每日摘要
+  默认隐私优先策略：
+  - 轨道 A（派发任务记录）：默认自动记录通过 Orchestrator、群聊室与 MCP 派发给 team 账号的任务。
+  - 轨道 B（手动聊天观察器）：默认 off（关闭），绝不窥探或采集你在原生 Muse 页面中的手动聊天；用户可在设置中按需为 team 账号开启 title_only（仅标题）或 summary（摘要），standalone 账号始终严格零采集。
+  7. 本地双模 MCP 服务器（面向 Claude Code 与 Codex）
+  MuseIsle 内置仅监听回环地址（127.0.0.1:39391）的 Streamable HTTP MCP 服务器，让 Claude Code、Codex 等外部编码 Agent 安全协作调用你的 Muse 团队：
+  - 双模路由策略（可在设置中实时切换）：
+    - both （默认）：同时暴露 delegate_task（交由编排器统筹）与 send_to_muse（直连指定 team Muse）
+    - orchestrator_only：仅暴露 delegate_task
+    - direct_only：仅暴露 send_to_muse
+    - 常驻读取与控制工具：list_muses、get_workspace_brief、get_task_result、cancel_task
+  - 纵深安全防护：
+    - 仅绑定本地回环 127.0.0.1，不对外网暴露
+    - 256-bit Bearer Token 经 safeStorage 加密存储，常量时间比对，支持一键轮换
+    - 桌面端实时审批闸门（默认 prompt_every_write 每次写操作弹窗确认，可选 allow_authorized 或 read_only）
+    - 内置调用冷却与频率限制（默认 15 秒 冷却、每小时上限 30 次任务）
+  安全与免责声明
+  - 凭据本地加密：代理账密、Orchestrator API Key 与 MCP Bearer Token 均通过操作系统级 Electron safeStorage 加密存储，绝不以明文落盘至普通配置 JSON。
+  - 零云端遥测：MuseIsle 完全在本地运行，网络请求仅发往 https://muse.ai（经由对应账号的独立代理）、你配置的代理出口探测地址以及你自行配置的 Orchestrator API 端点。
+  - 合规声明：MuseIsle 为独立开源桌面工作站工具，与 Meta 或 Muse 官方无任何隶属或背书关系。请使用者自行遵守 Meta Muse 的服务条款及所在地区法律法规。项目提供的隔离与防关联机制旨在增强账号边界保护与隐私隔离，不构成对平台风控策略的绝对免疫保证。
+Tags:
+- mcp
+- muse
+- 人工智能
+- 代理
+- 多账号
+- 工作站
+- 编排器
+- 自动化
+- 隐私
+- 隔离
+ManifestType: locale
+ManifestVersion: 1.28.0
