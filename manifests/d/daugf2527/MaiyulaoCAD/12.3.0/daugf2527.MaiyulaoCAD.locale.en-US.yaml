@@ -1,0 +1,65 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: daugf2527.MaiyulaoCAD
+PackageVersion: 12.3.0
+PackageLocale: en-US
+Publisher: daugf2527
+PublisherUrl: https://github.com/daugf2527
+PublisherSupportUrl: https://github.com/daugf2527/maiyulao-cad/issues
+PackageName: Maiyulao CAD
+PackageUrl: https://github.com/daugf2527/maiyulao-cad
+License: MIT
+LicenseUrl: https://github.com/daugf2527/maiyulao-cad/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Maiyulao CAD (卖鱼佬看图王) Contributors
+ShortDescription: Standalone tool and MCP server to draw, edit, measure, render, audit, and diff DWG and DXF files.
+Description: Maiyulao CAD reads and edits DWG and DXF drawings locally without AutoCAD or ODA. Its command-line tools can measure areas, extract quantities, compare revisions, and export drawings to PDF or SVG. It also includes a built-in MCP server.
+Tags:
+- agent
+- ai
+- bom
+- cad
+- diff
+- drafting
+- drawing
+- dwg
+- dxf
+- engineering
+- mcp
+- pdf
+- svg
+ReleaseNotes: |-
+  老版天正（AC1015/AC1018/AC1021）全链路接通与渲染/表格/坐标/房间校准、新增源码运行本地 Web UI、编辑功能增强（标注样式/线型/关联填充/ByLayer/ByBlock/镜像阵列文字与 XDATA）、计量与渲染参数校验对齐、3D/字体/XREF 性能与稳定性加固 · Legacy Tianzheng (AC1015/AC1018/AC1021) End-to-End Pipeline & Renderables, Source-Run Local Web UI, Drawing Edit Enhancements (DimStyles/Linetypes/Associative Hatch/ByLayer/ByBlock/Text Mirror-Array/XDATA), Measure & Render Validation Parity, 3D/Font/XREF Perf & Stability Hardening
+  Local Web UI (#457)
+  - Local Loopback Web UI (web/, source-run): Added a local browser-based drawing viewer and editor (npm run dev under web/, React/Vite/Hono). Binds strictly to 127.0.0.1 with loopback IP, Host allowlist, Origin, Sec-Fetch-Site: same-origin, and X-Maiyulao-Client: web guards, streaming upload/JSON limits, quota-tracked temp files, shell-free execFile, and strict XML/SVG allowlist sanitization. Note: web/ is "private": true (0.0.0) and runs from source; it is not bundled into the standalone CLI/PyPI/npm release artifacts.
+  Legacy Tianzheng (AC1015 / AC1018 / AC1021) Decoding & Renderables (#477, #515, #524)
+  - Legacy O(1) Decoders & Dual-Track PROXYGRAPHICS Contract (#477, #515): Added dual-track PROXYGRAPHICS handling, O(1) anchored legacy decoders across architectural/MEP/annotation/symbol/table classes, inline object_scale normalization, and audit fixes across legacy Tianzheng binaries.
+  - Unified DecodedCustomRenderable Pipeline & Tags 0x04/0x08 (#524):
+    - Added tag == 0x04 and tag == 0x08 decoders for TCH_TEXT, TCH_DIMENSION2, TCH_ELEVATION (0x08), and TCH_RUPTURE (0x08); unified inspect, query, rich_ir/normalize, and scene_ir/leaf_visit via dec.renderable(...).
+    - Fixed TCH_COORD survey coordinates (eliminated WCS elbow doubling, added horizontal underline shelf with split X=/Y= layout), fixed TCH_AXIS_LABEL outward bubble rendering (eliminating extreme outlier rays), switched curved walls to deterministic arc tessellation, and emitted merged-edge-suppressed TCH_SHEET gridlines + cell text spans.
+    - Raised DEFAULT_MAX_ENABLER_ENTITIES from 2,000 to 20,000 (keeping samples bounded at 16) and hid internal MEP catalog ID strings (<name>(hex)-hex, TWTSYS(hex)) from canvas text while preserving bowtie geometry and TarchEnabler semantic metadata.
+    - Passed resolved document style fonts into non-mutating visual-corner decoding and table extraction, cutting spurious undecodable_percent_code warnings on structural drawings by ~98%.
+    - Integrated TCH_SPACE and curved TCH_WALL polylines into measure --rooms, tightened room-name header rejection, required parenthesized SI-unit column headers + numeric data rows for three_line_open table exclusion, and added fail-closed corroboration for explicit unitless declared-unit notes.
+  - Known Limitations (tracked for next wave): AC1021 MEP TDBXDATAMAP UTF-16LE pipe strings, TCH_OPENING wall cutouts/swing arcs and stair footprints, angular TCH_DIMENSION2 degree formatting, filled north-arrow wedge, paper-space TCH_DIMENSION2 height scaling, remaining unextracted proxies, and upstream acadrust issues (#1687 closed awaiting rev bump, #1779, #1780).
+  Drawing Edits & Writeback (#423, #444, #445, #456, #464, #501, #510, #511, #514, #516, #517/#529, #527)
+  - Linetypes in Edits (#492, #517/#529): annotate --edit and cad.edit accept the same linetypes list as a new drawing and add the linetypes before the operations run. A name that already exists keeps its pattern.
+  - Dimension Styles in Edits (#508, #516): annotate --edit and cad.edit accept the same dimension_styles list as a new drawing and add the styles before the operations run. Sizes are drawing sizes, even when the drawing's Standard style has its own DIMSCALE.
+  - Associative Hatch on Existing Outlines (#505, #511): annotate --edit can now add an associative hatch to an outline that is already in the drawing, with or without holes, and to an outline that already has a hatch. It was refused with LOSSY_WRITE_REFUSED: unintended edit. The outline is reported as modified because it stores a link to the hatch.
+  - New Associative Hatch Follows Its Outline (#512, #514): When one edit adds an associative hatch and then moves, rotates or scales its outline, the hatch now moves with it, as a saved hatch does. Before, it silently stayed at the old place. Moving only some of its boundaries in that edit is refused.
+  - Dimension Text Position & Arrowheads (#507, #510, #527): Dimensions added or moved with annotate --edit now place their text at a distance that includes the style's DIMSCALE, so the line no longer runs through the text (#510); radial and angular custom arrowheads now also honor dimension_scale(style) (#527).
+  - Mirror and Array Text (#453, #464): mirror and array now accept TEXT and MTEXT. Mirrored text stays readable and covers the mirrored box; with MIRRTEXT set to 1 in the drawing, it is reflected, including the attributes of a mirrored INSERT.
+  - Extended Data in Mirror, Array and Offset (#487, #501): annotate --edit no longer refuses to mirror with the source kept, array, offset or split an object with extended data (XDATA). The new object keeps the data, as with copy; data that stores a handle (1005) is still refused. The arc or line that fillet and chamfer add starts without extended data.
+  - AC1009 (R12) DWG Edits (#374, #423): Editing an R12 DWG no longer fails with LOSSY_WRITE_REFUSED: readback altered … owner(…). R12 stores no handles for block records, text styles and layouts, so they are renumbered on every read; readback verification now restores them by name before comparing. Real owner changes, ambiguous names and handle collisions are still refused.
+  - ByLayer / ByBlock in Drawing Edits (#450, #456): color and lineweight of an entity now accept "ByLayer" and "ByBlock", and lineweight also "Default", in annotate --edit, --create and cad_eval edits. Changing the color of a DWG object that had a color book color is no longer refused.
+  - Draw-Order Deletes & Budget Enforcement (#440, #444, #445): Fixed deleting entities referenced by draw-order tables (#444) and honored the max operation budget in strict transactions (#445).
+  Measure, Render, Core Correctness, Perf & Architecture (#377, #395, #420, #427, #434, #436–#438, #446, #455, #459, #461, #467, #470, #471, #473, #475, #525/#529, #526)
+  - Unit and Scale for Rooms and Symbols (#525/#529): measure --rooms and measure --symbols, and the same modes of cad_measure, now use --unit and --scale. Both were accepted and silently ignored, so room areas and door widths came out in the wrong unit or not at all. They follow the same rules as measure --loops, and a scale in the drawing context now applies to these modes too.
+  - Region in Render Modes That Ignore It (#526): render and cad_render now refuse --bbox / --norm together with --tiles, --preview, --split-frames, --export-cad-dir or a .glb output. The region was silently ignored and the whole drawing was written; only split-frame PDFs were refused.
+  - XREF Origin Placeholder Lines & Local Coord Isolation (#275, #471, #473): A LINE (0,0)-(0,0) in the model space of an external reference no longer pulls the host drawing's inspect / render bbox to the origin, matching the existing behaviour for top-level and block-nested lines (#471); avoided leaking local coordinates for expanded INSERT/XREF children (#473).
+  - Decompiler Colors, clamp Panic Guards & Source-Overwrite Refusal (#434, #455, #459, #470): Preserved explicit entity-level ACI colors across types and blocks (#455), guarded inverted/non-finite f64::clamp panic sites in title-block, render, and takeoff paths (#459, #470), and refused to overwrite the source drawing with a derived render output (#434).
+  - Perf, Fonts, Tiles & Layer Visibility (#427, #436–#438, #446): Expanded each 3D solid once per inspect request (#427), skipped oversized fonts when choosing fallbacks (#436), probed scanned fonts without mmap and cached misses (#437), applied layer rules for blocks on OFF layers in summary (#438), and reset tile parser state after empty CRS XML elements (#446).
+  - Project Audit & Lexer Refactor (#279, #420, #461): Project audit now recognizes concrete / rebar grades, tolerances, drawing scales, equipment tags, ratings and door / window tags written directly against Chinese text (采用 C35 混凝土，HRB400 级，比例 1:100) (#420); replaced scale, GEODATA, and attribute-tag regexes with deterministic lexers (#461).
+  - Centralized Environment Configuration & CI/Release Hygiene (#283, #377, #395, #467, #475): cad-kernel, cad-shx and cad-sidecar no longer read environment variables; the CLI, MCP and Python entry points inject RuntimeConfig values. Added MAIYULAO_SHX_DIR and MAIYULAO_OCR_SIDECAR as primary names; CADPEEK_SHX_DIR, CADPEEK_OCR_SIDECAR and all ablation variables keep working (#395, fixed empty-string shadowing in #467). Added cargo-deny policy and NaN-safe check cleanup (#377) and gated release sync-back and MCP Registry publish with independent repository variables (#475).
+ReleaseNotesUrl: https://github.com/daugf2527/maiyulao-cad/releases/tag/v12.3.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
