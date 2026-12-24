@@ -1,0 +1,36 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.136
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.136
+  A commit is barred only by the judgments it made pending
+  - The backlog no longer bars a commit. An incremental check --changed bars on a blocking gate's pending judgment only when the change made it pending. That means its target is a file the change touched, or the judgment held in the map at the base (HEAD, or the --base) and the change staled it. A judgment that was already pending at the base, on what the change only reaches, bars nothing. The check counts those apart and points to anchors judge --pending. Editing a code file still asks again for its spec's judgment, because that judgment held at HEAD and the edit staled it. If the base's map can't be read, every pending judgment bars, as before. (CGPCH-B132, reported from a project)
+    - The case behind it: a contract change that added one optional field reached every unit consuming the contract. A merge was barred on 188 judgments, and 95% of them were already pending before the change. With this release, the same merge is barred only by the 12 judgments on the specs it changed.
+  - anchors guide work says what bars and what is counted apart.
+  The merge in memory no longer leaves files in the work tree
+  - Temporary merge files stay out of the work tree. The propagation check and the branch distance merge two refs in memory with git merge-tree. The project's merge drivers, for the map, its signals and the progress file, run there as in a real merge. Git writes their .merge_file_* files in the folder it is called from, which was the project root. During a check, those files appeared and vanished while the check read the tree, so the commit failed and then passed on a retry. merge-tree now runs from a temporary folder of its own, removed afterwards, and reads the attributes from HEAD so the drivers still run. This needs git 2.40 or newer. Any .merge_file_* left in a work tree by an earlier version can be deleted. (BRDSB-B06, reported from a project)
+  Changelog
+  - d43b672 fix(check,branch): bar only judgments the change made pending; merge-tree runs outside the tree
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.136
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

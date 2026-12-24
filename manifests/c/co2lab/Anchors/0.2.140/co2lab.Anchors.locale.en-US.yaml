@@ -1,0 +1,43 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.140
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.140
+  A copy before a command discards uncommitted work
+  The work lost between sessions that share a tree didn't come from edits. It came from a git checkout --, a restore from HEAD, or a cp over a file that had changes of its own, and an edit check never sees those (reported from a project).
+  - Before such a command runs, the plugin keeps a copy of what it would discard, then lets it run. The answer names the snapshot. (AGGRG-B12, SNPSH-B01, SNPSH-B02) It covers:
+    - git checkout -- <paths>, git checkout <ref> -- <paths> and git checkout -f;
+    - git restore, git reset --hard, and git switch --discard-changes or -f;
+    - git stash (with -u or -a, the untracked files too), git stash drop and git stash clear;
+    - git clean (what its dry run with the same flags lists), git apply -R and git rm;
+    - rm, and mv or cp over a tracked file with changes.
+  - The copies live in the git dir (git rev-parse --git-path anchors/snapshots), one set per worktree, so a git clean -fdx can't remove them. They are capped at 1 GB and 14 days, and the oldest are pruned first. (SNPSH-B03)
+  - When the copy can't be kept, the command is refused with the reason and the ways out: anchors snapshot prune, committing or copying the files, or ANCHORS_NO_SNAPSHOT=1 <command> to discard with no copy. (AGGRG-B13)
+  - anchors snapshot list | restore <id> | prune. restore writes back the kept files and stores back the kept stashes. It refuses a file someone changed after the command and shows the lines that differ; --force writes the copy over it. (SNPSH-B04, SNPSH-B05)
+  - anchors doctor says how many snapshots are held and how much room they take (snapshots-held). (DCTRO-B53)
+  The hook is the plugin's existing PreToolUse on Bash: the git command itself is unchanged, so a permission rule that matches it still sees the real command.
+  Changelog
+  - 459757b feat(snapshot,plugin): a copy before a command discards uncommitted work
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.140
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

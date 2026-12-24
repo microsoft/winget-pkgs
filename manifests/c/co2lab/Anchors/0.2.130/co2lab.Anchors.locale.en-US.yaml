@@ -1,0 +1,85 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.130
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.130
+  This release brings what agents need to work with fewer calls: shorter output, a commit in one command, a unit changed as a whole, and the plugin's MCP tools for all of it.
+  Short output by default, test --json, MCP check and test_changed
+  On a project, agents read the saved check output 370 times, 90 of them to grep for ✗. The screen now shows, by default:
+  - each finding that bars, with its detail and the way to its gate's guide;
+  - the decisions awaited;
+  - one line counting the informative findings by gate;
+  - the verdict.
+  The mirror file (.anchors/check-changed.txt, check-all.txt) ends with the full listing. --full prints the full listing on the screen. --summary, --gate, --only-issues, --only-blocking, --show-drift, --show-skips and --json print as before. (CGPCH-B130, CHLGC-B08)
+  anchors test and anchors mutation: one line per suite, the failures, and --json
+  - Each run's output now goes to .anchors/<command>-<workspace>-<layer>.log.
+  - The screen gets one line per run: the result, the counts from its JUnit report, the seconds and the log. Each failing test follows, with its file and the start of its message.
+  - A failed run whose report names no failing test shows the last 30 lines of its output.
+  - --full streams the runner's output live, as before.
+  - --json prints anchors.test/v1 (or anchors.mutation/v1) alone on stdout when the command ends. (STPRS-B21–B23)
+  Two more MCP tools
+  - test_changed runs the tests a change can break and ingests their results, answering anchors.test/v1.
+  - check answers the short listing of the gates over a change; pass gate to list one gate's findings.
+  Both take what the worktree changed when no files are given. The retest and why skills and the plugin guide point to them. (MCSPM-B02, MCSPM-B03)
+  The plugin keeps updated_at after each edit
+  On a project, agents spent 87 edits only to bump a header's updated_at. The plugin now has a hook after Edit, Write, MultiEdit and NotebookEdit: anchors agent-guard runs anchors touch on the edited file.
+  - touch sets the date only when the file changed against HEAD and its date is not today's, so it writes at most once per file per day. A file without an Anchors header is left alone.
+  - When the date is written, the agent is told that the edit went through, that the file changed on disk, and not to edit the date by hand.
+  - When nothing is written, or the file is outside a project, the hook says nothing. (AGGRG-B09)
+  anchors close
+  After its last edit, an agent made a median of 7 calls before committing, in no fixed order (measured on a project). anchors close -m "<message>" (or -F <file>) now does it in one call:
+  1. It checks the message the way the commit-msg hook reads it, before anything runs.
+  2. It runs the tests the staged files can break, when a suite declares run_changed:.
+  3. It runs the pre-commit gates: the commit's own hook runs them when anchors install-hooks installed it, and close runs them itself when it did not.
+  4. It runs git commit.
+  It stops at the first step that fails, naming the step. It never stages anything: git add the files first. --dry-run lists the steps and runs none. (CLSPC-B01–B04)
+  The plugin's MCP server gains the close tool. The msg and ready skills, the work guide and the plugin guide point to it. (MCSPM-B02, MCSPM-B03)
+  Change a unit as a whole
+  - anchors unit move <file|code> <folder> moves every piece of a unit (spec, feature, test, code) into a folder together, with git mv.
+    - The codes stay, and a plan's path in the progress file follows the move.
+    - The map is rebuilt. A moved file that is now in no layer is warned of.
+    - The lines that still name an old path are listed for you to fix. Anchors rewrites no imports. (UOSNT-B01, UOSNT-B02)
+  - anchors unit rename <file|code> <Name> renames the pieces in place: Login.spec.md, Login.feature and Login.test.ts take the new name. (UOSNT-B03)
+  - anchors unit remove <file|code> removes the pieces. It is refused while a file outside the unit cites its code or one of its rules, and it names those lines. (UOSNT-B04)
+  - anchors rule add <file|code> "<rule>" allocates the next CODE-Bnn and writes it in three places (UOSNT-B05):
+    - the spec row;
+    - a scenario tagged @CODE-Bnn @unit-level;
+    - the test case, from the new dialect.tests.case_template ({{code}}, {{title}}, {{ident}}).
+    Without the template, the test case is left for you to write, and the command says so. anchors doctor notes a dialect with tests: and no case_template (case-template-missing, DCTRO-B47).
+  The plugin's MCP server gains rule_add, unit_move and unit_rename. The unit skill and the guides point to them.
+  The plugin as a whole
+  - MCP tool progress. One call reads the progress file (summary, groups, show) or marks a task (start, done), instead of reading anchors.progress.md. A tool parameter with only a few accepted values now lists them in an enum. (MCSPM-B02, MCSPM-B03)
+  - /anchors:tools skill. It says which tool to use instead of grep, Read or a chain of commands, and in what order after an edit: test_changed, check, git add, then close.
+  - The session start names the MCP tools and the tools skill. (AGGRG-B02)
+  - anchors doctor adds a mcp-not-offered note when an .mcp.json declares MCP servers but not anchors mcp, and names the entry to add. A project that recommends the plugin, which brings the server, gets no note. The plugin-not-offered note now mentions the MCP tools. (DCTRO-B48)
+  - Docs. The plugin page on the site now covers the MCP tools, the edit hook and the new skills.
+  Changelog
+  - 4379d66 docs(release): v0.2.130 carries the agent commands in one release
+  - d7e5990 feat(agent-guard): an edit keeps its header's updated_at through the plugin
+  - 914d5ac feat(check,test,mcp): short output by default, test --json, MCP check and test_changed
+  - 5ae98ff feat(close): close what is staged in one command, and the MCP close tool
+  - af95ee4 feat(plugin,mcp,doctor): the progress tool, the tools skill, and the MCP named at start
+  - 8f6f35d feat(unit,rule): move, rename or remove a unit as a whole, and rule add
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.130
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,49 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.138
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.138
+  Less churn in git while an agent works
+  - anchors init writes Anchors' working area into .gitignore. The lines are .anchors/ and anchors.graph.yaml.lock*. If .gitignore is missing, init creates it; if it exists, init adds only the missing lines. anchors doctor warns with working-area-not-ignored when a git project's .gitignore lacks them. (GTSTG-B11, DCTRO-B50)
+  - The watcher no longer queues the files Anchors writes itself: the map and its lock, the signals and their deltas, the progress, the board's state and events, the renames, and the declared marks. (WTCHA-B18)
+  - A triage task closes when its file is committed through the gates. When the commit's last hook passes, the watcher's triage tasks for the files in that commit are closed. A triage for a file the commit doesn't carry stays, and so does every task that is not a triage. The root guide no longer tells the agent to drop the triage of its own edits by hand. (VPFVR-B15)
+  - Claiming a judgment or a triage task no longer writes a card into anchors.board.yaml. Only plan work becomes a card. (WRQUW-B24)
+  - anchors progress start keeps "in progress" on this machine, in .anchors/progress-doing.json. Every read still shows the task in progress. The versioned anchors.progress.md changes only when its text changes, for example when a task is done, cancelled or added. If the file still holds a task in progress, the next write moves that mark to the local file. (DMLDD-B29)
+  - anchors queue done on a task already done says so and succeeds. A judgment task closes with its anchors judge, and needs no done. (TSQUT-B20)
+  Plans and progress
+  - anchors new plan registers only the demand. A phase still titled by the template, such as TODO name of the first phase, is not a stage yet. When the plan names a phase, it becomes the stage with the same code. The stage's title follows the plan's heading whenever the heading changes. (DMLDD-B30)
+  Init
+  - Init asks for the project's language (lang:, --lang). The default is the machine's locale. The language sets the Gherkin keywords, Anchors' messages and the spellcheck. A project in pt-BR or es gets cspell with that language's dictionary alongside English, because typos knows only English. (INQSN-B16, DFGTD-B25)
+  - The generated CONTRIBUTING no longer goes stale. It points to anchors.yaml for the layers and to anchors guide gates for which gates bar, instead of copying lists that later went out of date. (CNGDC-B04, CNGDC-B06, CNGDC-I01)
+  anchors test --changed runs what changed
+  - A changed test file runs only itself. A changed code file hands its suite only itself and the tests on its impact path. The code it imports is still on the impact path that check confronts, but it is no longer handed to the runner. Before, --findRelatedTests received every dependency, and nine test files ran a whole workspace's suite. Mutation still gets the whole path's code. (STPRS-B24)
+  A stem for each unit (codes.unique_stem)
+  - codes: { unique_stem: true } turns on a check in code-conforms: a code whose stem another unit's codes share is reported as a divergence. The finding names the unit that keeps the stem (the first to hold it) and the code the fix would give. A code the change inherited is not charged. anchors code fix rewrites such codes with a stem no other unit holds. Off by default, because codes from the older generator share stems. severity: { divergence: block } makes the divergence bar. anchors doctor says when the setting is on but the divergence only informs (unique-stem-informs). (CDCNC-B21, CNHLC-B04)
+  Pipeline
+  - The release accepts a macOS check run on a Mac when GitHub has no macOS runner. The release normally requires a green CI. It now also accepts a CI whose only non-green job is a cancelled portability (macos-latest), never failed, when the commit carries the status portability (macos, local) set to success. That status comes from running the same build, vet and test steps on a Mac, on a clean checkout of that commit. Every other job must have passed.
+  Changelog
+  - e7ef3a4 ci(release): accept a macOS check run on a Mac when GitHub gives no macOS runner
+  - 3acdf96 fix(watch,progress,test,code): less churn while an agent works; --changed runs what changed
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.138
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

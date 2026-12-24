@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Victor-Quqi.Axiopera
+PackageVersion: 0.6.0
+PackageLocale: zh-CN
+ShortDescription: 把 Claude Code、Codex 和 Grok Build 互相编排成子 agent 的协作工具，一个可执行文件加一个 skill 即可接入。
+Description: |-
+  Axiopera 打通 Claude Code、Codex 与 Grok Build，让主 agent 把它们派生为子 agent 并接收结果。更轻量、更高效、更易用的 agent 协作，对现有配置的改动很小：一个可执行文件加一个 skill，沿用你已有的 agent 登录态和用量额度，默认不改动 agent 配置。
+  主 agent 可以请其他 agent 审阅或干活，运行中随时追加指令、改变方向，也可以在另一个终端用 axiopera top 实时查看所有子任务。任务默认共用当前工作目录，`--cwd` 可另行指定，并行写入的任务应各用一个 git worktree。后台守护进程负责协调各个会话。
+  同一个程序也是命令行：axiopera create、send、reply、watch、top、daemon、status 等子命令负责派发任务、审批和进度上报，已取消的任务还能续接。
+Tags:
+- claude-code
+- codex
+- grok
+- 人工智能
+- 代码
+- 任务编排
+- 多智能体
+- 大模型
+- 大语言模型
+- 子智能体
+- 智能体
+- 智能体协作
+- 智能体团队
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  Axiopera 0.6.0 新增 DeepSeek Harness、Pi 只读任务和内置更新命令。Skill 统一更名为 axiopera-multi-harness-delegation。
+  新增
+  - 用 axiopera spawn dsh --tier read "任务" 或 --tier full 派发 DeepSeek Harness（DSH）任务，支持轮中追加、后台作业和原生接管。DSH Web 作为宿主时，可安装通知插件，在子任务有新消息时唤醒空闲会话。
+  - Pi 在 --tier full 之外新增 --tier read。只读任务可读文件、搜索和收发消息，禁用 shell、用户扩展和外部 MCP。
+  - 用 axiopera update 更新程序和已独立安装的 Skill，用 --check 检查版本，用 --from <文件> 从本地压缩包或可执行文件安装。
+  改进
+  - Codex 终端通过工具输出接收子任务消息。直推需要 0.151.0 或更高版本的共享 Codex daemon。版本过低或无法识别时，用 axiopera wait 和 axiopera inbox 收件。每批最多 12,000 个 UTF-8 字节，截断时附全文路径。
+  - 任务日志记录每段消息的轮次和发送者，包括问题的回答和兄弟任务的留言。
+  修复
+  - Windows 上，使用绝对路径作为数据目录时，daemon 启动后会释放原工作目录，方便重命名或删除该目录。
+  其它说明
+  - 从 0.5.x 或更早版本升级时，先安装 0.6.0。装过独立 Skill 的用户再运行一次 axiopera update。程序已是最新版也会执行迁移，并保留自定义文件。
+  - 独立 Skill 和插件内的 Skill 从 axiopera 统一改为 axiopera-multi-harness-delegation（#4）。请更新显式调用、路径引用和禁用规则。Codex 独立 Skill 从 ~/.agents/skills 迁到 ~/.codex/skills。此前依赖共享副本的其他宿主需分别安装。
+  - Codex 插件用 codex plugin marketplace upgrade axiopera 单独更新，重新信任 hook 并新开会话。插件自带 Skill，单独安装会重复。
+  - Antigravity CLI（AGY）最低版本为 1.5.16。Pi 使用自定义配置目录时，原生接管需要 Pi 1.7 或更高版本。
+  - Axiopera 0.3.0 前因超时记为 cancelled 的任务保留原状态。0.5.2 前创建且未保存模型的 OpenCode 会话，续接时可能跟随项目默认值切换模型。
+  - 请在 Axiopera 0.7.0 前将 AGY 升至 1.5.26 或更高版本，将 OpenCode 升至 2.4 或更高版本。0.5.4 创建的 AGY 只读 hook 任务请在 0.6.x 期间完成，或新建任务。
+ReleaseNotesUrl: https://github.com/Victor-Quqi/Axiopera/releases/tag/v0.3.1
+Documentations:
+- DocumentLabel: 使用说明
+  DocumentUrl: https://github.com/Victor-Quqi/Axiopera/blob/HEAD/docs/usage.md
+- DocumentLabel: 后端支持
+  DocumentUrl: https://github.com/Victor-Quqi/Axiopera/blob/HEAD/docs/backends.md
+- DocumentLabel: 设计说明
+  DocumentUrl: https://github.com/Victor-Quqi/Axiopera/blob/HEAD/docs/design.md
+ManifestType: locale
+ManifestVersion: 1.28.0

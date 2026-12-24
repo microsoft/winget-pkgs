@@ -1,0 +1,91 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: can1357.oh-my-pi
+PackageVersion: 19.8.0
+PackageLocale: en-US
+Publisher: Can Bölük
+PublisherUrl: https://can.ac/
+PublisherSupportUrl: https://github.com/can1357/oh-my-pi/issues
+Author: Can Bölük
+PackageName: oh-my-pi
+PackageUrl: https://omp.sh/
+License: MIT
+LicenseUrl: https://github.com/can1357/oh-my-pi/blob/HEAD/LICENSE
+Copyright: |-
+  Copyright (c) 2025 Mario Zechner
+  Copyright (c) 2025-2026 Can Bölük
+ShortDescription: ⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more
+Description: |-
+  omp is a terminal-first coding agent that runs on your machine, talks to any provider, and treats sessions like git branches.
+  omp (pronounced “oh-em-pi”, binary omp) is a fork of Mario Zechner’s Pi. It runs as a single Bun process, drives any model provider you have credentials for, and ships a flat tool surface the model uses to read code, run commands, edit files, drive a debugger, and spawn subagents that coordinate over an in-process IRC bus.
+  Sessions persist as JSONL under ~/.omp/agent/sessions/. You resume, fork, branch, and share them. Settings, credentials, plugins, and caches all live under ~/.omp/agent/. Nothing leaves the machine unless you call a tool that does.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  @oh-my-pi/pi-ai
+  Added
+  - Added the stencil-systemone API for Stencil Cloud judgments at /v1/systemone, with image inputs sent as OpenRouter media parts.
+  - Chat Completions now supports WAV and MP3 attachments from prompts and tool results when the model accepts audio.
+  - Added omp pass usage tracking for the stencil provider. The 5-hour and weekly usage windows update from inference responses and periodic checks that follow Stencil Cloud’s refresh interval.
+  - Added a beta WebSocket delta tunnel for the stencil provider’s omp pass. Enable it with the deltaTunnel stream option to upload only what changed after the first request in a session. The tunnel uses Stencil bearer authentication at /v1/tunnel on Stencil Cloud and is also available through omp auth-gateway at GET /v1/tunnel.
+  Changed
+  - The auth gateway now forwards /v1/spotlight requests to the Stencil Cloud instance configured by STENCIL_CLOUD_URL.
+  Fixed
+  - /fast and /ultrafast now switch to an eligible account before falling back to standard speed while account checks are pending. Concurrent Fast refusals no longer disable the selected speed setting.
+  - OpenAI Codex requests over WebSocket now fail after the pong timeout (60 seconds by default) if the connection stops responding to pings, instead of hanging indefinitely.
+  @oh-my-pi/browser-relay
+  Changed
+  - Browser tabs that omp is working in now keep their original site icons instead of switching to the omp logo.
+  @oh-my-pi/pi-catalog
+  Added
+  - Added jev-1.16 to the catalog, served through Stencil and OpenRouter
+  - Added the stencil provider for the omp pass. It discovers models from Stencil Cloud, uses each vendor’s native API, and supports jev-* judge models. Set STENCIL_CLOUD_URL to use a different Stencil Cloud deployment.
+  - GPT-6.3 Astra on the omp pass now advertises audio input support, even when using the bundled catalog offline.
+  - Added the supports-delta-tunnel provider rule to indicate support for the WebSocket delta tunnel at /v1/tunnel. Stencil enables this rule.
+  Changed
+  - Default model selection for the smol, slow, and judge roles now prefers Stencil-hosted models
+  - Stencil now appears first in /login, without the “invite only” label.
+  - New sessions reuse the previously downloaded model catalog when it hasn’t changed, avoiding another download.
+  @oh-my-pi/pi-coding-agent
+  Added
+  - Attach WAV or MP3 audio to prompts for GPT-6.3 Astra on the omp pass. Run omp models to see which models accept audio.
+  - omp pass sessions now send only what changed after the first request, reducing upload size on later turns. Sessions fall back to HTTP if the server declines the WebSocket connection. Set providers.stencilDeltaTunnel to false to disable this behavior.
+  - Export omp Wrapped cards as an animated GIF. Press s to star cards, then g to save the starred cards (or the current card if none are starred) as omp-wrapped-<year>.gif in Downloads. The GIF omits prompts, session titles, and MCP and other non-omp tool names, and replaces project names with labels such as Project A (#23257 by @wolfiesch).
+  - When you're signed in to Stencil without a Parallel key, web_search uses Stencil Cloud's Parallel key and bills searches to your Stencil account. Results are still labeled Parallel. Without Stencil Cloud access, searches continue to use Parallel's public MCP.
+  Changed
+  - Set STENCIL_CLOUD_URL to use a different Stencil Cloud deployment for Spotlight, Stencil web search, and omp pass models. Set STENCIL_SEARCH_URL to override only the search endpoint. Stencil Cloud web search now honors the configured endpoint.
+  - Spotlight :raw reads now preserve text verbatim. For multiline reads over roughly 12,000 characters, Spotlight shows the opening lines verbatim and tells you which line range to read next instead of trimming by relevance.
+  - The downloaded Chrome for Testing now follows the current Chrome Stable release instead of the version pinned at omp's release. Newer releases (checked twice a day) download in the background, resume across sessions, and are used from the next session; outdated copies are deleted once no browser runs them.
+  Fixed
+  - Fixed session freezes during large file rewrites in commit.draft() and other selective-commit calls. Edit auto-repair now also leaves a syntax warning instead of freezing when an edit rewrites most of a large file and introduces a syntax error.
+  - Fixed malformed edit calls from GPT models on OpenAI and Codex. If a header follows @@:find, @@:before, or @@:after without the required content, the call now reports which rows are missing rather than treating the header as edit content.
+  - Fixed Spotlight incorrectly hiding files as already seen when the agent read or printed them after writing them.
+  - Fixed completion() failing on the smol or slow tier without a modelRoles entry when the role's preferred default model is unavailable. It now uses the next available model in the role's default list.
+  @oh-my-pi/pi-metaharness
+  Fixed
+  - Fixed an issue where a Docker out-of-memory event could kill the agent running an omp trial.
+  - Fixed Harbor job resumption with --resume when trials are selected for rerun by preserving the job’s original Docker Compose overlay.
+  @oh-my-pi/pi-utils
+  Changed
+  - browsers.install() now resumes an interrupted browser download instead of starting over.
+  @oh-my-pi/pi-wire
+  Breaking Changes
+  - Removed DEFAULT_SPOTLIGHT_URL. The Spotlight endpoint is now derived from STENCIL_CLOUD_URL.
+  What's Changed
+  - feat(wrapped): save your favourite Wrapped cards as a GIF without your prompts or project names by @wolfiesch in https://github.com/can1357/oh-my-pi/pull/23257
+  Full Changelog: https://github.com/can1357/oh-my-pi/compare/v19.7.1...v19.8.0
+ReleaseNotesUrl: https://github.com/can1357/oh-my-pi/releases/tag/v19.8.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omp.sh/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

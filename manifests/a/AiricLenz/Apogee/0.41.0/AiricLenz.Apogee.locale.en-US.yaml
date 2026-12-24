@@ -1,0 +1,63 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AiricLenz.Apogee
+PackageVersion: 0.41.0
+PackageLocale: en-US
+Publisher: Airic Lenz
+PublisherUrl: https://github.com/airiclenz
+PublisherSupportUrl: https://github.com/airiclenz/apogee/issues
+PrivacyUrl: https://github.com/airiclenz/apogee/blob/main/PRIVACY.md
+Author: Airic Lenz
+PackageName: apogee
+PackageUrl: https://github.com/airiclenz/apogee
+License: MIT
+LicenseUrl: https://github.com/airiclenz/apogee/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Airic Lenz
+CopyrightUrl: https://github.com/airiclenz/apogee/blob/main/LICENSE
+ShortDescription: Terminal coding agent for local LLMs (llama.cpp, Ollama, vLLM) and any OpenAI-compatible API. OS-sandboxed autonomy, MCP, sessions. Go.
+Description: |-
+  apogee is an open-source AI coding agent that runs in your terminal. It reads, edits, runs and tests code in your workspace through a tool-using model, with four approval modes and an operating-system sandbox for the unsupervised one. One binary for Windows, macOS and Linux.
+
+  apogee has no built-in model service and collects no telemetry. It talks only to the model servers you configure. With a model server on your own machine or network (llama.cpp, Ollama, LM Studio, vLLM), your code stays there.
+
+  When you configure a remote endpoint (any hosted OpenAI-compatible API, OpenRouter, or Claude over the Anthropic API), apogee sends that endpoint your prompts, the conversation history, relevant workspace content such as files and command output the agent reads, tool results and supported image attachments, and that provider handles them under its own terms. Web search (DuckDuckGo by default), web fetch, MCP servers and webhooks send data to the services they name, under your approval settings.
+
+  apogee keeps session history, prompt history and undo snapshots locally under ~/.apogee, readable only by your user account, until you delete them or set a retention limit. On its own it makes two requests, both of which can be turned off: a start-up check for a newer release on github.com, and a background git fetch against your repository's own remote. See the privacy policy for details.
+Moniker: apogee
+Tags:
+- agentic-ai
+- ai-agents
+- cli
+- coding-agent
+- coding-assistant
+- developer-tools
+- golang
+- llama-cpp
+- llm
+- lm-studio
+- mcp
+- ollama
+- openai-api
+- terminal
+- tui
+- vllm
+ReleaseNotes: |-
+  apogee — v0.41.0 — 2026-12-18
+  This release is about models that stop too early: replies that come back empty or are cut off before the answer are now retried in more cases, and when a turn still fails, apogee says what it tried.
+  Breaking changes
+  - The retry-carries-reasoning setting is gone — it was off by default; if you had turned it on, retries no longer repeat the model's discarded reasoning back to it, and a config file that still sets it loads without a warning and ignores the value. What to do: delete the line from your config file; if you embed apogee in a Go program, also remove any code that uses this setting, because it no longer compiles.
+  New
+  - first-write-nudge setting — turn it on in your config file or in /settings to have apogee remind the model to write a small first file before planning the whole solution, until it has written one. It is off by default and has no effect with --bypass.
+  - empty-retry-ladder setting — turn it on in your config file or in /settings to make the second and third retries after an empty reply ask for a concrete next step, such as writing the first file, instead of repeating the first reminder. It is off by default and has no effect with --bypass.
+  Improved
+  - Clearer error when the model returns nothing — the upstream returned an empty reply message now ends by saying what apogee did about it: retried and how many times, had no retry left, or did not retry at all.
+  - More detail in apogee headless --format json — each reaction_fired line for empty-response-recovery now says in its detail field which reminder the retry sent: nudge, ladder-write or ladder-act. The field used to be empty.
+  Fixed
+  - Cut-off replies no longer pass as finished work — when the model hit its output limit after only an opening line, the run ended as if it had succeeded; apogee now sends the request once more. If that reply is cut off the same way, the turn fails with a message naming the limit, and apogee headless exits with code 3 instead of 0.
+  - Empty replies are retried whichever tools the model used — a few messages into a task, an empty reply could fail the turn at once if the model had only explored with commands or directory listings. Any two different tool calls now count as progress, so apogee retries.
+  Internal
+  - Live switching for Go programs that embed apogee — the two new settings can also be changed on a running agent, and both stay off in bypass mode.
+ReleaseNotesUrl: https://github.com/airiclenz/apogee/releases/tag/v0.41.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
