@@ -1,0 +1,34 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Primordial-Order.Tianshu
+PackageVersion: 1.1.1
+PackageLocale: en-US
+ShortDescription: A Cognitive Runtime for Coding Agents
+Description: |-
+  Tianshu is a coding-agent runtime whose terminal TUI, desktop app, and VS Code extension share one agent kernel. Between the model and the real world it places a Cognitive Virtual Machine (CVM) that lifts goals, state, evidence, permissions, and termination conditions out of the conversation history and hands them to the runtime:
+  - Task contracts: Every task gets a TaskContract recording goal, scope, constraints, and success criteria. Long sessions are held by the runtime, not by the model's memory.
+  - Separated commit, verification and review: deliver_task performs only an ownership-scoped safe commit, blocking on ownership, cross-session conflicts, and version consistency while disclosing verification gaps honestly. Targeted verification uses run_tests, and independent review uses review_changes or /review.
+  - Deterministic outer loop: 75 runtime hook modules across five phases of a turn, together with Sensorium state awareness and stall detection, observe and correct between model output and real action.
+  - Bundled runtime & multi-provider support: The desktop app includes its own runtime, 25 built-in model provider presets, and support for any OpenAI-compatible endpoint.
+Tags:
+- agent
+- ai
+- automation
+- code
+- coding
+- development
+- llm
+ReleaseNotes: |-
+  [Hotfix 1.1.1] Official Long-Stream Stability · Local Sidecar Probe-Timeout Remediation · Update Restart & New-Session Fluency
+  - Pairs with the live official model gateway and edge rollout (180s dedicated inference TTFB, 180s activity-sliding idle timeout, 30-minute stream cap, 15s SSE heartbeats) and adds structured mid-stream retry, gateway-to-direct circuit-breaker failover, undici keep-alive alignment, and desktop transport notice / deliverable card polish.
+  - End-to-end 3-layer remediation for 'Cannot reach local service / Local probe timed out' 3-minute stalls: self-heals corrupt/missing session index.json with stat-stamp caching, bounds all main-thread sync git calls, fixes StarShield sync-worker exit handling and credential retry backoff, aligns server keepAliveTimeout (65s) and SSE graceful shutdown; upgrades the Rust supervisor to fresh-connection kubelet-style probes, 128 KiB /readyz buffer, 2-probe recovery hysteresis, and live degraded retry probing; fixes zero-timeout getHealth(signal), decouples loopback liveness from official-account queries, adds networkMode: 'always', and closes cross-window HTTP/1.1 6-socket exhaustion holes.
+  - Permanently fixes the in-app 'Restart & Update' failure reporting 'Session save verification failed (0 failed · 0 pending)' by limiting the restart barrier to dirty/active sessions with bounded concurrency, eliminating the 30s idle-chain spin in flushThrough, reconciling historical index.json watermarks, propagating diagnostic causes from Rust, and keeping the incremental progress bar at 100% during the preparing phase.
+  - Eliminates the stutter when creating or switching to a new session: removes the 100ms+ main-thread AudioContext freeze on Chromium/WebView2, preloads ThreadView during idle time, caches Welcome workspace/model configs via React Query, makes Minimal-mode new-session switch instant, and adds settled skill-package freeze caching and official catalog deduplication on the backend.
+Documentations:
+- DocumentLabel: Getting Started
+  DocumentUrl: https://tianshuharness.com/docs/getting-started
+- DocumentLabel: User Guide
+  DocumentUrl: https://github.com/Primordial-Order/Tianshu-harness/blob/HEAD/docs/user-guide.md
+ManifestType: locale
+ManifestVersion: 1.28.0
