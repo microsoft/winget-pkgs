@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: qybaihe.BotArk
+PackageVersion: 0.27.0
+PackageLocale: en-US
+Publisher: qybaihe
+PublisherUrl: https://github.com/qybaihe
+PublisherSupportUrl: https://github.com/qybaihe/botark/issues
+PackageName: BotArk
+PackageUrl: https://botark.space
+License: MIT
+LicenseUrl: https://github.com/qybaihe/botark/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 BotHub contributors
+ShortDescription: All your personal AI agents in one native desktop workspace.
+Description: |-
+  BotArk brings your personal AI agents — including Grok Bot, Google Antigravity, ChatGPT Dot, Meta Muse, Hark, and open-source Hermes — into one native desktop workspace.
+
+  Key capabilities:
+  - Connect multiple agent platforms via interactive window or browser auth, direct credential paste, or batch fleet import
+  - Run 1:1 chats or orchestrate multiple agents side by side in Multi-Agent Collaboration Rooms
+  - Export chats and room transcripts as Markdown or JSON, and branch local rooms from any message
+  - Expose local Dispatch MCP tools and review agent-submitted compute-only mini apps in a sandboxed Decision Inbox
+Tags:
+- agent
+- ai
+- assistant
+- chatgpt
+- grok
+- multi-agent
+- productivity
+- workspace
+ReleaseNotes: |-
+  Highlights
+  Added
+  - Agent-built compute-only mini apps via Dispatch MCP (#301, refs #298): lets agents submit compute-only mini apps (submit_mini_app) that users review and approve or reject in Decision Inbox (canonical SHA-256 digest, input/output schemas, read-only code preview, 60s auto-reject timeout; any edit resets the app to pending until re-approved). Authorized tokens can discover approved apps via list_mini_apps (never returning source code) and invoke them via call_mini_app with subset JSON-Schema validation, optional per-token allowedMiniApps scoping, and untrusted-data output wrapping. Each call runs in a fresh node:worker_threads + vm sandbox with no host globals, code generation/Wasm disabled, memory and timeout watchdogs, and 64 KiB input/output bounds; revoking an app or token immediately terminates in-flight executions. Includes a Settings manager under Cross-Platform Dispatch, redacted audit logging, factory-reset/credential-wipe cleanup, and all 6 locales.
+  - Branch a local room from any message (#299, refs #272): adds a Branch from here action on human, assistant, and final-answer messages in local Collaboration Rooms (excluding PeerSync multi-owner, Slack-bound/forked, and coordinator rooms). Copies only messages up to the branch point, rebuilds room.memory strictly from the copied slice, resets member sessions and cursors, and starts in manual mode without inheriting attached workspaces, outbox entries, streaming state, or scheduled automations. Adds a Branched from <Parent Room> header banner with jump-to-parent navigation and a user-confirmed Send conclusion to parent room action that posts a selected reply as a user-attributed message without auto-triggering a parent turn, localized across all 6 locales.
+  - Transcript export (Markdown/JSON) & Copy as Markdown for chats and rooms (#300): adds one-click Export as Markdown (.md), Export as JSON (.json), and Copy as Markdown to 1:1 Bot chats, local Collaboration Rooms, and read-only PeerSync room transcripts via a shared header menu, a native save dialog (botark:transcript-export:save with atomic writes and .md/.json enforcement, with Blob download fallback in dev:web), and localized toasts. Rebuilds exports from whitelisted public fields only (stripping account/session IDs, cursors, mediaSource, dataBase64, local paths, rich widgets, and request_secret rows, and replacing inline data URLs), hardens filenames against reserved Windows names, control/bidi characters, and UTF-8 length limits, and handles nested/unterminated code fences and lone surrogates across all 6 locales.
+  Fixed
+  - Muse New chat preserves current conversation and surfaces a retryable error when session.start fails (#296, fixes #294): explicit New chat now requires an allocated session ID from session.start; on rejection, blank/null ID, or missing bridge, BotArk keeps the active session, transcript, composer draft, conversationEpoch (so queued outbox draft follow-ups remain deliverable), and in-flight ACK binding instead of clearing the chat into an unallocated draft that could post into the main conversation. Surfaces a localized role="alert" banner with a Retry button across all 6 locales while preserving implicit first-send session allocation and stale-completion ordering guards.
+  Performance
+  - PeerSync room snapshots, Ed25519 key checks, persistence & outbox fan-out (round 9) (#297): keeps wire formats, PeerSyncStateView bytes, and on-disk JSON (rooms/<id>.json, rooms/seen.json, outbox.json) byte-for-byte identical while caching bounded per-room views and immutable message rows with directory-revision invalidation, adding single-room roomView(roomId) lookups for bot attach/dispatch, and skipping full transcript copy/sort on ordered appends. Replaces affine Ed25519 torsion-check doubling with projective Edwards doubling (zero modular inversions) plus a bounded 512-entry memo of validated keys, incrementally serializes room JSON on flush/roster-only saves with chunked seenOrder compaction and ascending-epoch fast path, and indexes outbox/inflight entries per peer with memoized JSON fragments. In 5 interleaved A/B rounds, view building over 100 appends dropped 84.3% (45.65 ms → 7.16 ms), single-room attach/dispatch 79.0% (299.84 ms → 63.08 ms), cold Ed25519 validation 84.1% (284.10 ms → 45.23 ms), bot-cert verification 97.7% (3378.85 ms → 78.51 ms), room flushes 23.2% (199.08 ms → 152.89 ms), and outbox polling 84.2% (7.20 ms → 1.14 ms).
+  CI & Build
+  - Regression, differential, sandbox & E2E coverage (#296, #297, #299, #300, #301): adds unit, differential, sandbox-escape, IPC, and E2E suites covering Muse session.start failure recovery, byte-identical PeerSync hot-path persistence and snapshots, room branching isolation and parent conclusion posting, transcript export whitelisting/filenames/save IPC, and mini-app sandbox execution, digest binding, revocation, and factory-reset wipe.
+  Full Changelog: https://github.com/qybaihe/botark/compare/v0.26.0...v0.27.0
+ReleaseNotesUrl: https://github.com/qybaihe/botark/releases/tag/v0.27.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
