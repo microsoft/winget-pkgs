@@ -1,0 +1,118 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: pagebrooks.maxdop
+PackageVersion: 0.2.1
+PackageLocale: en-US
+Publisher: Page Brooks
+PublisherUrl: https://github.com/pagebrooks
+PublisherSupportUrl: https://github.com/pagebrooks/maxdop/issues
+PackageName: maxdop
+PackageUrl: https://github.com/pagebrooks/maxdop
+License: MIT
+LicenseUrl: https://github.com/pagebrooks/maxdop/blob/HEAD/LICENSE
+ShortDescription: An opinionated T-SQL formatter that runs in CI and checks its own work.
+Description: |-
+  maxdop formats T-SQL using Microsoft's own parser, ScriptDom — the one behind DacFx and SQL
+  database projects — so it reads stored procedures, GO batches and SQL Server 2000-era syntax the
+  way the server does, rather than guessing from tokens.
+
+  Every format is re-parsed and compared against the input: token stream, syntax tree and comments.
+  On any mismatch your original file is returned untouched with a distinct exit code, so a formatter
+  bug cannot corrupt your source. Measured across 2,215 real-world files it refused nothing, crashed
+  on nothing, and lost none of their 11,261 comments.
+
+  It is one static binary with no .NET runtime to install, and the same binary runs in your editor
+  and your build pipeline. Style lives in a .maxdop.json committed next to the code, so a repository
+  formats the same way for everyone who opens it.
+Moniker: maxdop
+Tags:
+- cli
+- database
+- formatter
+- mssql
+- sql
+- sql-server
+- sqlserver
+- t-sql
+- tsql
+ReleaseNotes: |-
+  No formatting changes to files 0.2.0 formatted, with one narrow exception at the end of the MERGE
+  section below. A file formatted by 0.2.0 comes out of 0.2.1 byte for byte the same. This release
+  fixes four bugs reported against 0.2.0 (#63–#66). Two of them are shapes 0.2.0 refused to format.
+  In the other two it moved a comment and then moved it again on the next run, so --check failed on
+  the output of --write.
+  A comment after a WHEN condition (#64, #65)
+  A comment at the end of a WHEN condition's line now keeps the THEN on a line of its own:
+  SELECT
+      CASE
+          WHEN T.Kind = 1 -- after condition
+              THEN 'B' -- after value
+      END
+  FROM dbo.Things AS T;
+  0.2.0 joined the condition to its THEN with a space, so the comment was pushed to the end of
+  whatever line it landed on, somewhere inside the value:
+  - With a comment after the value as well, the two ran together on one line,
+    THEN 'B' -- after condition -- after value. That swallowed the second comment, so maxdop refused
+    the file and left it unchanged (#64).
+  - With a value that breaks, a subquery or a long call, the comment landed after the value's
+    opening parenthesis, THEN ( -- a comment. The next run treated it as the subquery's comment and
+    moved it onto a line of its own (#65).
+  - With a short value and no second comment, the comment ended up after the value,
+    THEN 2 -- after condition. It was stable but described the wrong code.
+  A comment on its own line before a THEN now stays before the keyword, as one before ON or AND
+  already did:
+          WHEN T.Kind = 1
+              -- only the first kind
+              THEN 2
+  Files 0.2.0 already formatted are left as they are. A comment that 0.2.0 placed after the value is
+  now the value's comment, and 0.2.1 keeps it there. A CASE with no comments, or with an inline
+  /* … */, is laid out exactly as before.
+  A comment before a derived table's closing parenthesis (#66)
+  A comment on its own line after the query, before the ), now stays inside the parentheses:
+  SELECT D.Id
+  FROM (
+      SELECT S.Id FROM dbo.Source AS S
+      -- a comment
+  ) D;
+  The derived table's range runs on to its alias, so the comment was treated as the alias's and printed
+  after the parenthesis. Without AS, 0.2.0 printed ) -- a comment with the alias on the next line,
+  and the next run moved the comment back inside. With AS it printed ) AS -- a comment, which was
+  stable but on the wrong side of the parenthesis.
+  The gap after the parenthesis had the same instability. A comment on its own line between ) and an
+  alias written without AS now keeps its own line instead of moving onto the parenthesis's line, and
+  one before an AS stays in front of the keyword.
+  MERGE … WHEN MATCHED AND EXISTS (…) (#63)
+  MERGE dbo.Target AS T
+  USING dbo.Source AS S
+      ON T.Id = S.Id
+  WHEN MATCHED AND EXISTS (SELECT 1 FROM dbo.Other AS O WHERE O.Id = T.Id) THEN
+      UPDATE SET T.Value = S.Value;
+  When a MERGE action's condition began with EXISTS, 0.2.0 printed the keyword twice,
+  AND EXISTS EXISTS (. The output no longer parsed, so maxdop refused the file and left it unchanged.
+  That covered every WHEN form, and conditions that go on with AND or OR after the EXISTS.
+  AND NOT EXISTS (…) and AND x = 1 AND EXISTS (…) were not affected.
+  The exception. A comment written between EXISTS and its parenthesis,
+  WHEN MATCHED AND EXISTS -- why with (SELECT …) on the next line, made 0.2.0 give up on the whole
+  statement and leave it as written. 0.2.1 formats that statement, and the comment comes out before
+  EXISTS, as it already did after a WHERE or an IF.
+  Security
+  Two advisories against the VS Code extension's packaging tools: parse5 moves to 8.1.1 for
+  GHSA-wp8c-jm64-5g84 (CVE-2026-133245, a denial of service through incorrect low-surrogate pairing), and
+  semver to 7.8.6 for GHSA-rfgr-cjwv-66j6 (a ReDoS in range parsing). Both are dependencies of vsce
+  and ovsx, which build and publish the extension. This is build tooling only: neither ships in the
+  VSIX, and the extension has no runtime npm dependencies.
+  The release binaries are unchanged in this respect. They are still built with .NET SDK 10.0.405, so
+  the runtime compiled into them is 10.0.16, and no later .NET 10.0 security release exists.
+  Toolchain
+  - CI. The macOS test leg now runs on pull requests and on the default branch rather than on every
+    push. Hosted macOS runners are scarce enough that the duplicate job regularly went unstarted and
+    turned the run red.
+  - Dependencies. Microsoft.NET.Test.Sdk 18.13, plus routine bumps to the extension's packaging
+    tools (ovsx 1.5, @types/node 22.20.8).
+ReleaseNotesUrl: https://github.com/pagebrooks/maxdop/releases/tag/v0.2.1
+Documentations:
+- DocumentLabel: CLI reference
+  DocumentUrl: https://github.com/pagebrooks/maxdop/blob/main/docs/cli.md
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
