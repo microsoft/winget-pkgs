@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: f4exb.sdrangel
+PackageVersion: 8.4.0
+PackageLocale: en-US
+Publisher: f4exb
+PublisherUrl: https://github.com/f4exb
+PublisherSupportUrl: https://github.com/f4exb/sdrangel/issues
+PackageName: SDRangel
+PackageUrl: https://github.com/f4exb/sdrangel
+License: GPL-3.0
+LicenseUrl: https://github.com/f4exb/sdrangel/blob/HEAD/LICENSE
+ShortDescription: SDR Rx/Tx software for Airspy, Airspy HF+, BladeRF, HackRF, LimeSDR, PlutoSDR, RTL-SDR, SDRplay RSP1 and FunCube
+Tags:
+- airspy
+- airspyhf
+- bladerf
+- d-star
+- dmr
+- dpmr
+- funcube-dongle
+- hackrf
+- limesdr
+- plutosdr
+- receiver
+- rtl-sdr
+- sdr
+- sdrplay
+- transmitter
+- ysf
+ReleaseNotes: |-
+  # SDRangel v8.4.0 Release Notes
+
+  This release is primarily about four new plugins that bring analogue cellular telephony and TETRA trunked radio to SDRangel：the **Cellular** feature and its **Cellular Rx** and **Cellular Tx** channel plugins, which together run NMT-450, NMT-900, AMPS, TACS and JTACS base stations on SDRangel radios, and the **TETRA Demodulator** channel plugin, along with a new Audio Scope in the Demod Analyzer and a large set of fixes and improvements across the codebase since v8.3.0.
+
+  ## New plugins
+
+  ### Cellular (`plugins/feature/cellular`)
+
+  A new feature plugin that runs analogue cellular base stations — **NMT-450, NMT-900, AMPS, TACS and JTACS** — on the radios of SDRangel. Phones register, make and receive calls and, on NMT, send short messages. Calls to numbers that are not registered are answered by an echo or by music. A console at the PC is a phone of its own on every network：it calls the phones and is called by them, with the speaker and the microphone of the PC.
+
+  A network is one base station with its own carriers, registered phones, calls and event log. Several networks may run at the same time, on the same radios or on different ones; each network uses exactly one receiving device set and one transmitting device set, which may be on different SDRs. More than one Cellular feature may run at once, each on its own radios with its own book, console and log.
+
+  The NMT and AMPS family protocol and signal processing are rewritten from osmocom-analog by Andreas Eversberg, with thanks.
+
+  Highlights include:
+
+  • **NMT**：calling, traffic, combined, access and test channels, country plans and country digit Y1, roaming updates, calls from and to the phones, short messages to and from the phones with a retry queue, message waiting indicators, and call waiting with the register recall
+  • **AMPS, TACS and JTACS**：control and voice channels, registration, calls from and to the phones, handoff, power orders, message waiting order with count, call waiting with flash and flash with info, Audit and Disable DTMF orders, SID and manufacturer code tables, plus colour code and supervisory tone checks that keep the phones of networks that hear each other apart
+  • **Dialplan per network**：ordered rules to a phone, the console, the SMS centre, echo, music, a refusal or SIP, with rewriting of the dialled and the calling number, tested without a call
+  • **SIP** (optional at build time with `ENABLE_FEATURE_CELLULAR_SIP`, needs Libre 4.13.0 or later)：account or trunk, L16, PCMU and PCMA speech over RTP, touch tones as RFC 4733 events, short messages by SIP MESSAGE, voice mail notices (RFC 3842) as message waiting indicators, optional OPTIONS keep-alive of a trunk, and the connection's state on the SIP button
+  • **Book of the phones**：learned and typed values, every phone heard kept until forgotten, records with ESN and manufacturer code for AMPS, TACS and JTACS phones, and signal measurements on the control channel
+  • **Log** of all frames and messages by the names of their standards, with a `.csv` recording, and speech meters and listening in on calls
+  • **Networks and Carriers tabs**：devices checked against all their networks (rate needed, a centre with no carrier on another's mirror), a network switched off with the reason when the computer cannot keep up, and an uplink band strip
+  • **Message Center**：networks are endpoints of the Message Center and their events are its messages
+  • Full **WebAPI** settings, report and actions with generated Swagger documentation
+
+  It comes with three supporting modem libraries (`modemcellular`, `modemnmt` and `modemamps`), each with its own unit tests.
+
+  ### Cellular Rx (`plugins/channelrx/cellularrx`)
+
+  A new channel RX plugin that receives the carriers of the phones of all the Cellular networks that use the device. Put one on each receiving device set that a network uses.
+
+  It has no radio settings of its own：the Cellular feature gives it the carriers of all networks that use the device. For each carrier it shifts the channel to the centre, filters it, demodulates the FM and hands the audio of all carriers to the feature, one block of 10 ms at a time, on the sample clock of the device.
+
+  The channel window shows a carrier table (channel, type, frequency, state, level, speech level) and SDRangel's scope on one carrier (FM discriminator, power, I/Q). Any sample rate from 96 kS/s works; a multiple of 96 kHz needs a little less CPU. The Cellular button opens the feature, or adds one when there is none.
+
+  ### Cellular Tx (`plugins/channeltx/cellulartx`)
+
+  A new channel TX plugin that transmits the carriers of the base stations of all the Cellular networks that use the device. Put one on each transmitting device set that a network uses.
+
+  It has no radio settings of its own：the Cellular feature gives it the carriers of all networks that use the device and the audio of each carrier. The plugin keeps a queue of audio for each carrier that holds the lead of the transmitter over the receiver and follows the small difference between the clocks of the two devices by resampling by up to 200 ppm. It modulates the FM, shifts the carriers to their place in the stream and adds them up, keeping the sum below full scale so the output never clips. The channel window shows the carrier table with the state of each carrier, the milliseconds of audio in its queue and the speech level. Any sample rate from 96 kS/s works.
+
+  ### TETRA Demodulator (`plugins/channelrx/demodtetra`)
+
+  A new channel RX plugin that demodulates and decodes **TETRA** (Terrestrial Trunked Radio) signals using [libtetra](https://github.com/sp5wwp/libtetra) and the [OpenACELP](https://github.com/sp5wwp/OpenACELP) speech codec. It currently decodes TMO (trunked mode) downlink transmissions：cell information, call control, short data and speech.
+
+  The channel samples are shifted by the channel frequency offset, decimated by the down channelizer and fed to a pi/4-DQPSK demodulator (RRC matched filter, Gardner timing recovery, differential detection with rotation tracking). The resulting soft bits are decoded by libtetra; each traffic slot gives two 137-bit speech frames that OpenACELP decodes to 8 kHz PCM, resampled to the audio output rate. After a carrier fade the receiver searches again and re-acquires automatically.
+
+  Highlights include:
+
+  • **Status log**：SYNC acquired/lost, cell information (MCC, MNC, colour code, location area, downlink and uplink frequencies, air encryption flag), network broadcast, Mobility Management PDUs and other layer 2/3 PDUs
+  • **Calls table**：promiscuous monitoring of all call control on the carrier (SETUP, CONNECT, TX-GRANTED/CEASED, ALERT, RELEASE ...) with the TDMA position (multiframe/frame/timeslot), call ID, source and destination SSI, group/individual, encryption flag, allocated timeslots and release cause
+  • **SDS log**：short text messages (GSM 7-bit, ISO 8859-1 and UCS-2 converted to UTF-8, including SDS-TL transport), pre-coded status messages, location reports (LIP and NMEA) and raw user-defined data
+  • Speech with BFI error concealment and frame counters
+  • Full **WebAPI** settings and report support
+  • Built with the external libraries when libtetra and OpenACELP are not found (`ENABLE_CHANNELRX_DEMODTETRA`, on by default)
+
+  ## Other notable changes
+
+  • **Demod Analyzer – Audio Scope**：a new Audio Scope view shows a Lissajous / vectorscope of any audio source of the Demod Analyzer (the same `demod` data pipe as the spectrum and scope views): `L / R` and `90° Hilbert` modes, zoom with the mouse wheel or a two-finger drag, exponential brightness decay, segment length in ms, granularity and Catmull-Rom smoothing, rendered with an OpenGL accumulation framebuffer (#3372)
+  • **BFM demod**：CNR measured again on retune, stereo blend from the CNR at the pilot, pilot hysteresis, softer and deeper soft mute (#3365); RDS parser read under the sink lock and kept as a copy (#3348); null RDS parser dereference in the GUI update fixed (#3332)
+  • **ADS-B**：single-bit CRC correction in extended squitters and DF11 replies, two-bit CRC correction using bit confidence, Mode S preamble validation, skip only the preamble after a decoded frame, and reduced demodulator CPU overhead (#3380); photo panel cleared when the highlighted aircraft expires (#3264); chart toggle relayout fixed (#3371); table sorting, selection and column layout fixed (#3389)
+  • **USRP**：rates shown as the device runs them, a running stream's rate kept and failed opens retried (#3340); warn when UHD cannot open a device by its serial (#3337); device sets sharing one B2xx, failed streams shown and replay buffer resized without stalls (#3326)
+  • **LimeSDR**：rate changes while streaming, automatic hardware decimation and interpolation, temperatures and serialized Tx settings (#3293)
+  • **RTL-SDR**：out of range device settings clamped before they reach the device or the DSP, and low-range mode left when the rate is clamped to 2400000 (#3299); the driver's return codes reported correctly (#3278)
+  • **Fobos**：top LNA step made reachable and DC/IQ correction separated from LNA gain (#3335)
+  • **SoapySDR**：GUI windows made scrollable and vertically resizable (#3353); bounds check and channel settings lookup fixes in `DeviceSoapySDRParams` (#3330)
+  • **External libraries and build**：centralized external library platform handling in CMake (#3387), three-state `ENABLE_EXTERNAL_LIBRARIES` option and FFTW3F package detection fix (#3274), libperseus CMake 4.x compatibility (#3307), SoapyRemote updated (#3360), avoid repeated external project update checks, pkg-config skipped in FindSoapySDR when `SOAPYSDR_DIR` is set, VST3 directories search on Linux (#3386), build with Qt on GLES platforms such as Linux aarch64 (#3359), optional Codec2 dependency for DSD/DSE dropped (#3289), CUDA `CUarray` type fix (#3294)
+  • **Web API**：Swagger files regenerated and web interface fixed (#3390); 405 returned for
+ReleaseNotesUrl: https://github.com/f4exb/sdrangel/releases/tag/v8.4.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/f4exb/sdrangel/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
