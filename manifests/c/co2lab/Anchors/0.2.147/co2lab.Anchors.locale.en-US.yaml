@@ -1,0 +1,49 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.147
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.147
+  A panel reads the project in one process
+  - anchors panel --json writes, as anchors.panel/v1, what a project's panel reads, in one process. Each part is the document its own command writes, unchanged: the board, check --last, check --last=changed, check --last --ci, monitor runs, branch flow, progress and roadmap. A panel that ran the eight commands loaded the map eight times (requested from a project). (CLPNC-B01..B03)
+    - A part with nothing to say (no check kept yet, a CI not reachable) is in errors with what its command said. The other parts are still written.
+    - took gives each part's time, and anchorsVersion the binary that wrote it. --only and --skip choose the parts. --offline asks the CI nothing.
+    - A part records no run, journal event or notice of its own: the panel is the run.
+  The map is read once, then from its cache
+  - A map read is kept in .anchors/cache/map.gob and read from there while its sources stay as they were. Its sources are the map, its signals file and each delta, by size and time, plus the release and the binary. On a large project, board --json went from 20 s and 640 MB to 3 s and 140 MB. (GRPRG-B22)
+    - A new delta, a rebuilt map or another binary reads afresh.
+    - A cache that does not read is no failure.
+    - ANCHORS_MAP_CACHE=off turns it off, and anchors doctor tells when it is off. (DCTRO-B56)
+  - The progress reads the project's placeholder markers once per read, not once per phase. On the same project, that loaded the configuration again for every phase of every plan: two and a half seconds of each board --json.
+  The board gives the work in hand
+  - anchors board --json --open --resolved-since 7d --limit 500 keeps the tickets not resolved and those resolved in the window, at most the limit. The board counts the rest in anchors:omitted. A board of 1,400 judgment tickets wrote 1.8 MB for a panel that shows a few dozen. (BRDPS-B33)
+  Branches and the CI do not hang a reader
+  - branch flow keeps whether a destination already carries a branch's content, by the two commits' ids, in .anchors/cache/carried.json. The answer is a merge in memory, which cannot change while the commits are the same. On a large repository the first read took over five minutes and 935 MB; the next, 6 s of CPU and 48 MB. (BRPRB-B15)
+  - A read of the forge (gh api) or a fetch of the CI's notes waits 20 s for an answer, then fails saying so. A push, the CI's own write, waits as long as it takes. (CMSTC-B08)
+  - check --last --ci keeps each result it reads, by commit, with when it was read (readAt). --offline gives the kept one and asks the forge nothing. A forge that does not answer also gives the kept one, saying so. (CGPCH-B133)
+  Measuring a slow command where it is slow
+  - ANCHORS_CPUPROFILE=<file> and ANCHORS_MEMPROFILE=<file> write a CPU profile and an allocation profile of any command. Read them with go tool pprof. The profile names Anchors' functions, never the project's files, so it can go into a report. anchors guide report-bug shows how. (CLMNC-B06)
+  Changelog
+  - 16b39bb perf(mapx,panel,board,ci): the map read is cached; one panel call; board filter; no hung reads
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.147
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
