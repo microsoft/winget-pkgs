@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: daugf2527.MaiyulaoCAD
+PackageVersion: 12.5.0
+PackageLocale: en-US
+Publisher: daugf2527
+PublisherUrl: https://github.com/daugf2527
+PublisherSupportUrl: https://github.com/daugf2527/maiyulao-cad/issues
+PackageName: Maiyulao CAD
+PackageUrl: https://github.com/daugf2527/maiyulao-cad
+License: MIT
+LicenseUrl: https://github.com/daugf2527/maiyulao-cad/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Maiyulao CAD (卖鱼佬看图王) Contributors
+ShortDescription: Standalone tool and MCP server to draw, edit, measure, render, audit, and diff DWG and DXF files.
+Description: Maiyulao CAD reads and edits DWG and DXF drawings locally without AutoCAD or ODA. Its command-line tools can measure areas, extract quantities, compare revisions, and export drawings to PDF or SVG. It also includes a built-in MCP server.
+Tags:
+- agent
+- ai
+- bom
+- cad
+- diff
+- drafting
+- drawing
+- dwg
+- dxf
+- engineering
+- mcp
+- pdf
+- svg
+ReleaseNotes: |-
+  本版整合关联编辑与 DWG/DXF 写回校验，支持移动共用边界、更新关联尺寸、拉伸矩形单边和编辑布局对象。复杂边界仍可能无法安全重接，交付前请在目标 CAD 中复开并核对填充和尺寸。
+  Associative editing and writeback
+  - Shared boundaries and dimensions (#640). Moving supported boundary segments can update adjacent hatch loops and attached dimensions together. Edits check source snapshots, dependent geometry and the reopened drawing before publishing the result. Some finite supports and mixed curves still prevent safe reconnection. Check hatches and dimensions after regeneration in the target CAD application.
+  - Stretch one rectangle edge (#538). The new stretch_rect_edge operation moves two vertices of a closed, axis-aligned, straight-sided four-vertex LWPOLYLINE and keeps the opposite side fixed. The opening relocation example shows how to include related objects in one transaction.
+  - DWG and DXF fidelity (#598, #601, #640, #641). Check text encoding and dictionary entries on writeback, resolve text styles for default table styles and account for defaults the destination format cannot store. Built-in hatch patterns follow the drawing’s $MEASUREMENT setting independently of insertion units.
+  Export, Web UI and project audits
+  - Export and decompilation (#617, #618, #630, #639). PDF page coordinates use three decimal places. Decompiled code preserves gradient colors, lineweights and layer plot settings, and converts MTEXT formatting to plain text.
+  - Local Web UI (#625, #626, #642). Keep drawings loading with many tabs open and prevent unknown command names from launching unrelated commands. The CLI smoke test checks hatch spacing with the sample’s imperial pattern library.
+  - Project audits (#563). Project audit failures use typed errors. A per-file CI check prevents growth in string-based errors.
+  Layouts, drawing operations and measurement
+  - Decompiled Hatch Patterns (#545): decompile() writes the lines of a custom hatch pattern without the scale and angle, which it writes separately. Running the code applied both twice.
+  - Edit Objects on a Sheet (#494): annotate --edit changes, moves, copies, trims and deletes objects on a layout sheet, not only in Model. add takes layout with the name of an existing sheet; Model stays the default. One operation cannot use objects of two layouts, and viewports stay protected. expected_changes, assertions and impact cover the sheets (scope is then layout_entities / top_level_layouts). query --dependencies accepts objects on a sheet.
+  - Layer and Color of Linked Objects and Dimensions (#486): set with only layer, color, linetype or lineweight in annotate --edit and cad_eval now accepts objects linked by a constraint, an associative hatch, a group or an attached dimension, every kind of DIMENSION, and every block reference. It was refused as if the object moved. The graphics of a dimension change layer with it (refused when two dimensions share them), and a hatch keeps its new color when its outline moves in the same edit. A set that also changes geometry or text keeps all checks.
+  - Draw Order in Edits (#509): annotate --edit, --create and cad.edit accept draw_order to send Model objects to the back or front, or just behind other objects. A solid hatch no longer has to cover the text inside it.
+  - REGION Area (#280): Planar REGION entities whose boundary closes now report their net area (holes subtracted, projected onto XY) as one closed row per face in query, and the same area enters measure and audit totals. A ring shared by two adjacent faces is listed by --loops but not subtracted from their union. When a REGION covers part of a hole of another one, the totals are withheld with unresolved_curve_containment. measure --source and render --source accept these rows.
+  - REGION Area Certainty (#280): When the area of a REGION in the measured selection cannot be computed, measure and audit now withhold net and gross totals, report area_certainty partial or unavailable and name acis_region_geometry_omitted(N) instead of returning a total marked exact.
+  - REGION Placement (#280): Inside a drawing, REGION outlines no longer have their ACIS body placement applied twice, so query, inspect, render and block extents report them where they are drawn.
+ReleaseNotesUrl: https://github.com/daugf2527/maiyulao-cad/releases/tag/v12.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
