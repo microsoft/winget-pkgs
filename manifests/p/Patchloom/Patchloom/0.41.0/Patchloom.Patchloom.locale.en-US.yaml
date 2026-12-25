@@ -1,0 +1,52 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Patchloom.Patchloom
+PackageVersion: 0.41.0
+PackageLocale: en-US
+Publisher: Patchloom
+PublisherUrl: https://github.com/patchloom
+PublisherSupportUrl: https://github.com/patchloom/patchloom/issues
+Author: Patchloom
+PackageName: Patchloom
+PackageUrl: https://github.com/patchloom/patchloom
+License: MIT
+LicenseUrl: https://github.com/patchloom/patchloom/blob/HEAD/LICENSE
+Copyright: Copyright (c) Patchloom contributors
+ShortDescription: Structured file editing CLI for AI agents
+Description: |-
+  Patchloom is a single-binary CLI that gives AI coding agents safe, structured
+  file editing: search and replace, unified diffs, parser-backed JSON/YAML/TOML
+  document ops, markdown section editing, AST-aware renames, multi-file
+  transactions, undo, and an MCP server for tool calls.
+Moniker: patchloom
+Tags:
+- ai
+- cli
+- developer-tools
+- mcp
+- rust
+ReleaseNotes: |-
+  Patchloom 0.41.0
+  Replace now rewrites the program inside more shells' -c scripts. Library code can signal a process tree by pid and wait on its own handle.
+  Highlights
+  zsh -o NO_NOMATCH -c "sudo python" rewrites python. A quoted script is peeled. An unquoted extra word is not, so bash -c sudo python stays as it is. fish -c "echo python" still stays on echo.
+  exec::kill_process_tree still signals the child and then waits. New exec::kill_process_tree_pid signals the tree and returns. Pid 0 does nothing.
+  New features
+  - Signal a process tree by pid. exec::kill_process_tree_pid(pid) sends the tree signal and does not wait. exec::kill_process_tree still calls that function and then waits, so existing callers keep the same signature. Pid 0 returns before any signal. On Unix, a pid that does not fit in a positive pid_t returns without calling killpg. On Windows, a non-zero pid is passed to taskkill /F /T /PID as its own argument (#2870).
+  Bug fixes
+  - zsh, fish, dash, and other command-string shells left the inner program unchanged. One -c script is now peeled for bash, sh, dash, ash, ksh, ksh93, rksh, rksh93, mksh, lksh, oksh, pdksh, yash, zsh, and fish. --noprofile and --norc before -c are still only bash and sh. A long flag after -c, such as bash -c --noprofile python, is the script and is left as it is. zsh -bc python is left as it is. Quoted fish -c "sudo python" rewrites python. Unquoted fish -c sudo python is left as it is. fish -c "sh -c sudo python" does not peel the inner sh, because that script is unquoted and has more than one word. csh, tcsh, nu, elvish, rc, ion, xonsh, and hush are left as they are (#2870).
+  Upgrading
+  - Callers of kill_process_tree do not pass a new argument. Use kill_process_tree_pid when you have a pid and will wait yourself. The crate still does not depend on tokio.
+  - Set the crate requirement to 0.41.0, or run cargo install patchloom. Homebrew: brew upgrade patchloom. Scoop: scoop update patchloom. npm: npm install -g patchloom. winget may need winget source update after Microsoft publishes Patchloom.Patchloom. Chocolatey can lag while moderation runs.
+  - New releases are not published to Smithery.
+  Full changelog
+  patchloom-v0.40.2...patchloom-v0.41.0
+ReleaseNotesUrl: https://github.com/patchloom/patchloom/releases/tag/patchloom-v0.41.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://patchloom.github.io/patchloom/
+- DocumentLabel: Installation
+  DocumentUrl: https://github.com/patchloom/patchloom/blob/main/docs/getting-started/installation.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
