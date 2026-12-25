@@ -1,0 +1,74 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.1.0
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  Speed. One 3 km case takes 32.6 % less time than with 3.0.19: 11.3 seconds per forecast hour instead of 16.8 (350 x 280 x 49 grid, one NVIDIA GeForce RTX 5090, without preparation and maps). Earlier pairs on a busy machine gave 31, 33, 39 and 11 %.
+
+  The first release after 3.0.19. docs/public/RELEASE-3.1.0.md holds every change, with its measurements and switches. Repairs are on in a plain run; new abilities are off until a file or a command asks for them. GPUWM_WRF_EXACT=1 and strict numerics keep WRF's words where this list says that a rule departs from them.
+
+  Prepare again: a start prepared by 3.0.19 or older is refused, because the settings it was made with are described anew. gpuwm go CONFIG.toml --prepare-only makes it. A stopped forecast of one domain goes on from its checkpoint; one with nests is refused, so finish it under 3.0.19. docs/public/PREPARED-RESTART.md, "After an upgrade".
+
+  Speed and defaults
+  - A forecast with nothing set runs with ArWen+ and every fast part on, its kernels in single precision where that was measured to give the same fields. GPUWM_FAST_DEFAULTS=0 brings the old path, ARWEN_PLUS=0 or GPUWM_BINARY32=0 one part of it. On 21 December 2026, with the build of that day, one 6 h 3 km forecast (300 x 300 x 49, HRRR start, 16 GB card) took a median 97 ms between steps against 163 ms with 3.0.19, with station and radar scores within a few hundredths. docs/regional-fast.md, docs/arwen-plus.md.
+  - A first forecast downloads the land data under its own domains, not the whole world: 73 MB instead of 2.2 GB for the README's. Cards of compute capability 7.5, 8.0 and 8.6, and Windows, get ready-made kernels.
+  - New files at 4 km and finer take longer steps, up to 36 s at 3 km and 12 s at 1 km, with WRF's implicit vertical advection: 40 to 46 % fewer steps on three storm days with terrain_clock = "pinned", wind errors up to 0.11 m/s larger. --clock fixed and existing files keep their step. A 3 km start from HRRR keeps to the 24 s 3.0.19 allowed there. Steps with 3.0.19 and now, with the file gpuwm domain writes: 1,093 and 677 in 6 h over Iowa, 926 and 914 in the South (15 March 2025), 610 and 610 in 4 h over Washington's Cascades. Strong wind at crest height or a strong jet shortens the step.
+  - The model top is open by default, as in WRF and HRRR. A file that states top_lid = true keeps its lid.
+  - gpuwm domain chooses convection by each grid's own spacing: Grell-Freitas at 4 km and coarser, none finer.
+  - The HRRR suite runs what NOAA's HRRR runs, from every start: aerosol optics, albedo that follows the sun, HRRR's cloud sizes over land and sea, terrain drag, the lake model, blended land types, HRRR's land settings. A hand-written file with that suite's schemes takes the suite's switches it leaves out, and one line lists them. An imported WRF namelist keeps WRF's.
+  - The suite for 4 to 15 km grids (cu_physics Grell-Freitas) runs RAP's own radiation interval (20 minutes), vertical-velocity damping and off-centring.
+  - Default history files leave out eleven 3-D fields a scheme keeps for itself, as WRF's do; [output] preset = "full" writes them. Nine physics suites have plain names; the old names are still accepted. docs/public/PHYSICS.md.
+  - --cycle latest with no source runs from HRRR inside its area and GFS elsewhere.
+  - GFS runs use the HRRR suite and hourly edges (to hour 120) by default. The first start takes about a minute longer than 3.0.19's. gpuwm domain --cadence 3 writes a file with three-hourly edges; a file made with 3.0 keeps its own. ERA5 has hourly edges too.
+  - The first run of a new kind of setup builds some GPU programs once; later runs do not.
+  - GFS, RRFS and 13 km RAP files downloaded with 3.0 are fetched again: they lack the clouds and rain 3.1 starts with, GFS's also the leaves' water and the ice's thickness. gpuwm go downloads the same hours beside the old folder, so a saved case needs the network once.
+  - Outside the United States maps are in C, millimetres and centimetres; --units us or metric chooses.
+  - HAILCAST is 3 to 4 times faster on compute capability 12.0. Morrison runs a step in 47 ms against 99 (12 km, 340 x 260 x 49). A 3-1 km nest (500 x 450 with 900 x 840) runs 1.6 times faster on two 96 GB cards than on one; small nests run slower on two.
+
+  Results that change: the start
+  - Runs from GFS, GDAS, ECMWF, ERA5, RAP, RRFS, GEFS, NARR, ICON-EU and ICON start with the cloud, rain and snow the source publishes, also through the edges. [ingest] cloud_fields = "wrf" gives WRF's clear start back.
+  - The air near the ground is the source's. GFS, ECMWF and ERA5 give the air at 2 m and then at a level 17 to 50 hPa up, and the line between the two, as in real.exe, made the lowest 400 m too warm and moist by day, too cold by night and its wind too slow. Held against HRRR's own columns, the daytime error with ECMWF's levels falls from 0.67 to 0.10 K and the night's rms from 1.46 to 0.88 K.
+  - The US snow analysis is carried from 06Z to the hour of the start: what melted since is gone, what fell is there. A start in Michigan's thaw of 22 December 2026 was 2.3 F too cold after two hours at 41 stations, not 10.3.
+  - Sea ice starts at the source's own thickness and snow, not 1 m and bare. HRRR publishes its ice as yes or no; such a start takes the share and thickness of GFS's analysis inside HRRR's ice edge.
+  - Small frozen lakes start as ice, from the daily observed analysis; HRRR and RRFS keep their own ice and ask the analysis only for lakes they hold below freezing without ice. A lake under a cold skin runs as water in the surface layer too.
+  - Snow on a frozen lake starts at the source's temperature, not at the 250 K of WRF's lake model, which cooled the air over four lakes of southern Alaska by 5 to 10 K in the first hour of a forecast from HRRR (22 December 2026).
+  - Soil water of 0.25 degree ECMWF files is read against all the soils round each point, not one, so there are fewer false wet and dry patches at soil borders; ERA5's is read against ERA5's own soil map. ECMWF's soil water reaches Noah and Noah-MP as published. Over dry ground, RUC starts from GFS, ECMWF and ERA5 no longer begin with a surface twice too wet.
+  - Leaves start with the source's own water. Snow has its source's own depth, and GFS's snow on sea ice no longer has twice the water. A glacier's ice no longer spreads over the land round it. HRRR starts take HRRR's own soil types.
+  - Southern Lambert and polar grids turn their winds the right way in plain runs; up to 21.8 degrees off at Buenos Aires before.
+
+  Results that change: the forecast
+  - Thompson (mp_physics 8, 28, 38) loses no rain on its way down (0.05 to 0.59 % a step before) and no longer makes 24 % too much graupel just below 0 C. Snow and graupel melt by the vapour density of the air in Thompson, RCON, TEMPO and Milbrandt-Yau; WRF weighs a mixing ratio, and in dry air at 500 hPa ice stayed frozen that should melt.
+  - TEMPO's graupel keeps its density where it dries and no longer turns into dense hail: 10 to 12 % lighter in a March squall line, with 517 cells over 50 dBZ after 6 h where there were 626 (radar: 129).
+  - Cloud schemes keep their water, heat and rain: a column gives the ground what it loses to 0.1 %. WDM5, WDM6 and WDM7 made almost no rain from warm cloud; Kessler rained 21 % too little; rain fell through the wrong layers in Morrison, P3, Ishmael and Milbrandt-Yau.
+  - MYNN's fair-weather clouds are as buoyant as their cloud makes them. On a March afternoon the plumes reached 7 % higher, with 6 % less low cloud water where no rain fell. Strict numerics keep WRF's words there.
+  - Clouds reach the radiation in the size its tables take, from the first call on. Against GOES-16, sunshine under ice cloud was 85 W/m2 too strong and is now 45. The top of a storm's anvil is cloud to the radiation with MYNN too.
+  - Calm, clear nights are no longer too warm with RUC: plants insulate the soil, 85 % of grass, crops and forest, half of shrubs, none of towns and bare ground. Its plants transpire by their leaf area, its ground evaporates 4 to 6 % more on a moist noon, dew gives the skin all its heat, and dry sand makes no water.
+  - High ground gets its whole surface heat flux (5 % short at 840 hPa, 14 % at 590 hPa, as in WRF), and the air gets the water the ground evaporates.
+  - Convection rains what it takes from the air, and stops in time. Kain-Fritsch rain was 8 % too much at 12 km and 33 % at 4 km, over real columns from the whole globe held fixed for three hours. Grell 3D lost 3 to 4 % of its rain's water. The Kain-Fritsch schemes go on in very hot, humid air.
+  - Where air leaves the domain the model's own air passes out (lbc_outflow = "model"), with no false line of storms, and the outermost row stays within 1 K of the driving data and the model.
+  - Over terrain the sixth-order filter smooths temperature itself, as WRF's does; through 3.0.19 it was up to 2.7 K/h different at places on a 12 km start. diff_opt = 1 mixes from the base state.
+  - A nest that moves keeps its turbulence, soil and running totals. The ocean options keep the heat and salt they are given.
+  - gfs_v17 hands back exactly the water its schemes moved; dry-season savanna is no longer too hot.
+  - On cards of compute capability 7.5 to 9.0 the columns that run side by side stay in step. In earlier versions a rare wrong value there cannot be ruled out; no crash is known.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.1.0
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
