@@ -1,0 +1,85 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: finch-xu.GetCat
+PackageVersion: 1.8.0
+PackageLocale: zh-CN
+PackageUrl: https://getcat.io/zh/
+ShortDescription: 用 Rust 和 GPUI 打造的原生跨平台 HTTP 接口调试工具
+Description: |-
+  GetCat 是用 Rust 和 GPUI 打造的原生跨平台 HTTP 接口调试工具，GPU 渲染、低资源占用、无需账号、数据全在本地。
+  亮点
+  - 原生且轻快：GPU 渲染的原生窗口，不是 Electron / Tauri / WebView；macOS、Linux、Windows 三平台同一套界面。
+  - 大响应不卡：流式接收、实时进度、随时取消；≤ 5 MB 用高亮编辑器，≤ 64 MB 按行虚拟化（照样能拖选、⌘C 复制），更大的落盘预览 + 一键保存，百 MB 响应也不会拖住界面。响应体与响应头都有一键复制。
+  - 完整的请求构造：GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS；Path 参数（URL 中 {name}）、Query、Headers；Body 支持 form-data（文本 / 文件字段，文件定长流式上传）、x-www-form-urlencoded、raw JSON / Text / XML、binary 整文件上传。
+  - 大模型流式调试：SSE（text/event-stream）响应边收边显示，不必等流结束；自动识别 OpenAI Chat Completions / Responses 与 Anthropic Messages 的流格式，提供事件流 / 拼装文本 / 原始三种视图，附 TTFT、事件数、token 用量与生成速率统计。侧栏自带三家接口的请求模板（纯文本 / 含图片 / 流式），以及 MCP 两个协议时代的模板。
+  - 命令进出自如：右侧栏可把当前请求转成 cURL / Python 示例，也能反过来粘一条 curl 命令导进来——浏览器「以 cURL 格式复制」的输出直接可用，没搬过来的选项会如实列出。
+  - 多级集合：已保存请求可放进任意层级的文件夹，拖放移动；每个文件夹可设 base URL、鉴权、请求头、变量与前后置操作，里面的请求自动继承。
+  - 鉴权与网络：Bearer、Basic、API Key、Digest、AWS Signature V4、OAuth 2.0（客户端凭证、授权码 + PKCE，令牌缓存与自动刷新）；客户端证书（mTLS）；系统 / 手动 / 不使用代理；每个环境一个 Cookie 罐。
+  - 导入导出：Postman Collection v2.0 / v2.1、OpenAPI 3.0 / 3.1 与 Swagger 2.0（JSON 或 YAML），导入前可预览；可从 OpenAPI 规范重新同步文件夹；文件夹可导出为 Postman 集合。
+  - 好用的历史：可搜索的请求历史（URL、方法、状态、时间窗），可选保存响应并逐行对比，JSON 响应支持 JSONPath 过滤，⌘K 命令面板。
+  - 集合运行器与命令行：按顺序运行文件夹，支持迭代、间隔、失败即停与 CSV / JSON 数据文件，可导出 JSON 或 JUnit 报告；getcat-cli 在终端或 CI 里运行同一份集合。
+  - 不止 REST：GraphQL 请求体（introspection 拉 schema、字段补全）；WebSocket 连接（收发时间线、消息模板）；MCP 客户端（列出 tools / resources / prompts，按表单调用工具）；多模型并排对比（TTFT、token 用量、吞吐与成本估算）。
+  - 变量、前后置操作与脚本：全局 / 文件夹 / 环境三层变量，{{var}} 与 {{$timestamp}} 替换；发送前设变量、响应后提取字段到变量与断言可零代码完成，也支持沙箱化 JavaScript 前置/后置脚本（request、response、test / expect、crypto）；JSON 请求体支持 //、#、/* */ 注释（JSONC）并在发送前自动剥离；Postman environment 导入导出；敏感变量在界面上掩码显示。
+  - 数据属于你：无需账号，不上传任何东西。已保存请求、文件夹、变量、历史与设置都是美化过的 JSON 文件，可手工编辑、可用 Git 管理；历史里保存响应正文需要手动开启。
+  - 主题与语言跟随系统，也可固定浅色 / 深色、English / 简体中文 / 繁體中文 / 日本語 / Français / Deutsch / Español；自绘标题栏，三平台外观一致。
+  - 无障碍：所有控件都有可访问名称，屏幕阅读器可用。
+Tags:
+- api
+- curl
+- graphql
+- http
+- mcp
+- openapi
+- sse
+- websocket
+- 开发者工具
+- 接口客户端
+- 接口测试
+- 接口调试
+- 模型上下文协议
+ReleaseNotes: |-
+  GetCat 1.8.0
+  ✨ 新增与亮点
+  - 内置本地 MCP 服务（AI Agent 接入）与桌面端随附 CLI：
+    - getcat-cli mcp 通过 JSON-RPC 2.0 Stdio 将 GetCat 工作区暴露给 Claude Code、Cursor、Windsurf、VS Code、Codex 等 AI 编码助手。默认严格只读并自动脱敏密钥与敏感请求头、拦截受保护环境（Prod Guard）变更操作，支持工作区 / 环境发现、模糊检索与脱敏检查请求、全部 11 种目标语言代码生成，以及执行已保存的 HTTP、gRPC Unary、网络诊断、STUN / TURN、WebRTC、S3 与 WebDAV 请求或文件夹。
+    - 新增可选 --allow-write 写入模式（默认关闭，对只读工作区始终禁用），开放原子化编辑工具（upsert_request、create_folder、set_variable、import_collection），内置 Leak Guard 警告、密钥变量保护与受保护环境校验。
+    - 左侧边栏底部新增「MCP 服务（AI Agent 接入）」抽屉（亦可从「设置 → 数据」与命令面板打开），提供 CLI 状态检测、工作区范围与 --allow-write 开关，以及一键复制 AI 提示词、MCP JSON（mcpServers）与 CLI 命令。
+    - macOS .app、Linux .tar.gz / .deb 与 Windows .msi 安装包现已内置 getcat-cli（开箱即用），同时提供独立的 getcat-cli-<os>-<arch> 压缩包用于 CI 与便携环境。
+  - 可视化 Git 版本管理工作流：
+    - Git 工作区新增顶部栏分支 / 同步胶囊（点击展开快捷弹层，支持同步、分支搜索 / 切换 / 新建与快捷提交）与左侧栏「Git 版本管理」抽屉，内置「变更」、虚拟化贝塞尔曲线「提交树」与「分支」三页签，支持 ULID 到可读接口路径映射、带密钥脱敏的语义 / 原始 JSON 差异、提交详情检查、单文件丢弃确认，以及覆盖 Rebase、Merge、Cherry-Pick、Revert 与 Stash-Pop 的「保留本地 / 采用远端」冲突解决（提交严格限定在工作区目录内，首次推送自动设置上游追踪，并自动维护 CATALOG.md）。
+    - 新建与迁移工作区向导将共享工作区拆分为「Git 仓库协作」「本地同步文件夹」与「远程存储（S3 / WebDAV）」，提供 5 态目录预检（为现有代码仓库提供 .getcat 子目录指引）、嵌入式一键 git init（默认分支与可选 origin），工作区概览新增本地工作区一键迁移至 Git 目录快捷入口。
+  - 原生 S3 与 WebDAV 对象存储浏览器与接口调试器：
+    - 请求类型 Bento 菜单新增一级协议类型 S3 与 WebDAV（DAV），支持「文件浏览 · 简易模式」与「接口调试 · 开发模式」双视图及可折叠的 HTTP Wire Trace 抽屉。
+    - S3：内置 AWS S3、Cloudflare R2（含 EU 管辖区）、阿里云 OSS、腾讯云 COS、MinIO 与自定义端点预设，支持按分隔符浏览目录、有界 Range 预览、单次与自动分片上传（出错自动中止）、HEAD / DELETE、预签名与公开 URL 生成、完整 AWS SigV4 规范请求 / 待签字符串拆解与 cURL 导出。
+    - WebDAV：内置 Nextcloud、ownCloud、群晖（Synology）、坚果云、Box 与自定义服务预设，支持 Basic / Bearer / Digest 鉴权、按需 Depth: 1 PROPFIND、递归 MKCOL、上传 / 下载 / 删除及 207 Multi-Status 表格 / 原始 XML 切换查看。
+  - 定时任务、统一「活动」侧栏、全协议历史记录与系统集成：
+    - 定时任务：支持为已保存的 HTTP 请求或文件夹配置单次、间隔、每日（含星期掩码）与 5 字段 Cron 触发器（持久化于 schedules.json 并纳入数据目录迁移），可在右侧「定时任务」抽屉与集合右键菜单管理，支持一键导出系统调度配置（getcat-cli、crontab、launchd、schtasks），getcat-cli run 新增 --request 选项。
+    - 「活动」侧栏与全协议历史记录：左侧「历史」面板升级为「活动」，图标栏显示实时运行计数徽章，集成带 SCHED 标签与暂停 / 撤销操作的定时任务卡片及 scheduled 来源筛选；统一记录、展示、筛选、搜索与重新打开全部 13 种协议（HTTP、SSE、GraphQL 及订阅、gRPC、WebSocket、Socket.IO、MQTT、MCP、网络诊断、STUN / TURN、WebRTC、S3、WebDAV）的历史条目，同时保留未展开的 {{变量}} 模板。
+    - macOS 系统辅助功能与可选桌面通知：实时响应 macOS NSWorkspace 的减弱动态效果、自动高对比度主题切换（可关闭）、不使用颜色区分状态指示与降低透明度表面扁平化；新增可选跨平台系统桌面通知，覆盖定时任务失败、集合运行完成与长耗时请求（≥ 5 秒）。
+  - 集合压测模式、流程编排、本地 Mock 服务与抓包代理：
+    - 压测模式、流程控制与 HTML 报告：集合运行器与 getcat-cli run 新增基于 Tokio 的并发「压测模式」（--concurrency 1–256、按持续时长或总请求数停止，实时汇总 RPS、成功率、P50 / P90 / P95 / P99 / 平均耗时与状态 / 错误分布）；响应后脚本新增 runner.setNextRequest(target) 流程跳转（内置 500 步防死循环保护）；功能测试支持执行 gRPC Unary 请求；两种模式均支持导出自包含深浅色 HTML 报告（--reporter html）。
+    - Mock 与抓包代理：右侧工具栏新增「Mock 与抓包代理」抽屉（同步提供只读 getcat-cli mock 子命令）：Mock 服务可在本地 127.0.0.1 依据已保存 HTTP 请求与响应示例提供路径模板匹配（结合文件夹 base_url）、$request.path/query/header 动态替换、x-mock-example / x-mock-status 指定、逐次命中展开 {{变量}} / Faker 与 CORS 预检；抓包代理支持本地 HTTP 代理抓包与 HTTPS CONNECT 透明隧道，实时查看请求往来并一键在新标签页打开或保存到集合。
+  - 变量智能补全、环境继承、多格式导入 / 导出与 API 文档：
+    - 变量补全、悬浮预览、环境继承、管道与链式引用：请求体、GraphQL、脚本与 WebSocket 编辑器新增 {{变量}} 实时自动补全与悬浮预览（展示生效作用域徽章、密钥遮罩与未定义告警）；环境变量支持防环校验的「继承自」多级继承（最多 8 层）；新增 14 个零依赖 $faker.* 动态变量、内联管道转换（| base64、base64url、urlencode、urldecode、sha256、md5、upper、lower、trim）、声明式 {{$response.<请求>.(body.<jsonpath>|header.<名称>|status)}} 自动链式引用，以及可选开启的 1Password {{$op.<vault/item/field>}} 密钥读取。
+    - 多格式导入 / 导出、Postman pm.* 兼容层、文档 / 示例、后置操作与 11 种代码生成：支持自动识别导入 Bruno（.bru 与 JSON）、Insomnia v4（JSON / YAML）与 HAR 1.2；内置 pm.*（environment、globals、variables、request、response、test 及 Chai 风格 expect）脚本兼容层，Postman v2.1 导入 / 导出完整保留前置与测试脚本；请求与文件夹新增带实时预览的 Markdown 文档页签与响应示例保存 / 对比功能，文件夹右键支持导出 OpenAPI 3.1（JSON / YAML）及离线 Markdown / 单文件 HTML5 API 文档；可视化后置操作扩展支持 DurationMs、BodyText、Cookie、Regex（捕获组）与 XPath 数据源及 NotContains、MatchesRegex、数值比较与纯 Rust JSON Schema 校验；HTTP 代码生成由 3 种扩展至 11 种目标（新增 HTTPie、JavaScript fetch、Node.js axios、Go net/http、Rust reqwest、Java HttpClient、Swift URLSession 与 PowerShell）。
+  - 富媒体响应查看器、鉴权与网络增强、AI 推理流式解析与模板库升级：
+    - 富媒体响应查看器：新增原生 GPU 图片预览（支持 PNG、JPEG、WebP、GIF、BMP、SVG，最大 32 MiB 并展示尺寸元信息）、虚拟化二进制 Hex 查看器、流式零 panic XML / HTML 美化器，以及面向对象数组的虚拟化 JSON 表格视图（最高 10,000 行 × 64 列，固定表头）。
+    - 鉴权、单请求设置与跨协议网络对齐：新增动态 JWT Bearer 签名（HS256 / HS384 / HS512 / RS256 / ES256 / EdDSA）、OAuth 2.0 密码模式（ROPC） 与 设备码模式（RFC 8628）（支持 audience、client_auth_in_body 与 OIDC use_id_token）及 Cookie API Key；新增单请求「设置」页签（超时、TLS 校验、重定向策略 / 最大次数 / 保持原方法 / 鉴权头 / 移除 Referer、禁用 Cookie 罐、自动 URL 编码与 Unix 域套接字）及全局默认 HTTP 版本；新增自定义根 CA 证书（PEM） 与主机 DNS 解析覆盖，并将代理（HTTP CONNECT / SOCKS5）、自定义 CA 与 mTLS 能力对齐至 WebSocket、GraphQL 订阅、gRPC 与 MQTT。
+    - AI / LLM 流式解析与效率提升：LLM 指标与 SSE / NDJSON 解析扩展支持 Google Gemini（generateContent 与 /v1beta/interactions Interactions API）、OpenAI / DeepSeek / Qwen / Anthropic / Gemini 的思考 / 推理块及推理 Token / 首个回答延迟指标，以及 Ollama NDJSON 流；「模板」抽屉重构为涵盖 6 大分类共 37 条可搜索示例的模板库（含 3 条 Gemini Interactions 模板）；已保存列表新增树搜索、右键「复制请求」与 ⌘/Ctrl 多选批量移动 / 删除；标签栏新增「固定标签页」（⌘/Ctrl+W 跳过固定页）。
+  🔄 变更
+  - 动效系统接入主题 Token 与侧栏打磨：基于 gpui-kit 1.1.0 的 MotionTokens 统一抽屉滑入 / 滑出过渡与 MotionReveal 折叠动画（默认模式平滑缓动、优先效果模式临界阻尼弹簧，遵守系统减弱动态效果）；侧栏与主内容区拖拽分隔条居中对齐并加入悬停抓手，统一已保存、活动与模板卡片视觉；精简工作区概览，将重复的内联 Git 控件收敛为直达「Git 版本管理」抽屉的专属卡片。
+  - Windows 启动 / 内存优化、依赖升级与发布打包增强：Windows 上新增 DirectWrite IDWriteFont1::IsMonospacedFont 字体预过滤、持久化 last_update_check_at 限制 24 小时内重复启动检查更新、启用 HeapCompact 堆整理并延迟 getcat-cli 探测至打开 MCP 抽屉时执行；升级 gpui-kit 至 1.1.0、tokio 至 1.55.0；Linux 打包脚本新增可选 --deb 支持，Windows 发布流程新增可选 Authenticode 签名钩子，发布流水线自动生成 Homebrew Cask / Winget / Scoop / Arch AUR 包管理器清单。
+  🔧 修复
+  - 修复从临时弹出菜单打开工具抽屉并关闭后窗口焦点悬空的问题，并将「管理全局请求头」与「保存」改为从 RequestTab 焦点句柄直接派发，避免按钮点击偶发失效（#19）。
+  - 修复窄窗口下超长 URL 标题撑破顶部标题栏或将 Windows / Linux 窗口控制按钮挤出视野的问题（支持中间 / 头部省略及完整 URL 悬浮提示），并修复模板与运行中列表卡片右侧紧贴滚动条被裁切的问题。
+  - 修复创建工作区后才初始化 Git 的外部目录（sync = none）隐藏 Git 控件的问题，修正 git rebase 冲突解决中 Ours / Theirs 语义反转，在 Git 操作前刷新待落盘写入并抑制文件监听误重载，确保提交严格限定在 .getcat 子目录范围内。
+  - 对 AuthConfig 与 ClientCertKind 的 Debug 输出中的密钥字段统一脱敏为 <redacted>，并确保指定自定义根 CA 或自定义 TLS 配置时 HTTP 客户端 TLS 回退改为严格失败（fail-closed）而非绕过证书校验。
+  ⚠️ 降级须知
+  旧版（1.6.x）仍可正常读取 1.8.0 写入的普通请求、文件夹、环境、历史记录、工作区状态与 settings.json（环境 parent_id、请求 / 文件夹 Markdown description、响应示例 examples、固定标签页、单请求设置 / Unix 域套接字、自定义根 CA、DNS 解析覆盖、系统通知、跟随高对比度与非 HTTP / 定时任务历史元数据等新增可选字段会被忽略，但降级后若在 1.6.x 编辑并重新保存，这些字段将被丢弃；schedules.json 在 1.6.x 中不会被加载）。若保存的请求、草稿或历史记录使用了 1.8.0 新增枚举值——包括 S3 / WebDAV 请求类型、JWT Bearer 鉴权、OAuth 2.0 密码 / 设备码模式、Cookie 位置 API Key，或含新增提取源（DurationMs、BodyText、Cookie、Regex、XPath）与断言运算符（NotContains、MatchesRegex、数值比较、JsonSchema）的可视化后置操作——旧版（1.6.x）无法解析，加载时可能会隔离或跳过对应条目；降级前请先备份数据目录。
+ReleaseNotesUrl: https://github.com/finch-xu/GetCat/blob/HEAD/release-notes/1.8.0/zh-CN.md
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://getcat.io/zh/docs
+ManifestType: locale
+ManifestVersion: 1.28.0
