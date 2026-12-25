@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Anomaly.Blood
+PackageVersion: 0.0.23
+PackageLocale: en-US
+Publisher: Anomaly
+PublisherUrl: https://anoma.ly/
+PublisherSupportUrl: https://github.com/anomalyco/blood/issues
+Author: Anomaly
+PackageName: Blood
+PackageUrl: https://blood-lang.org
+License: MIT
+LicenseUrl: https://github.com/anomalyco/blood/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Anomaly
+ShortDescription: A fast systems programming language that compiles to native code and WebAssembly.
+Description: Blood is a systems programming language that compiles to native code and WebAssembly. It features incremental checks, compile-time ownership memory safety without a garbage collector, structured concurrency, algebraic service effects for testing, and batteries-included standard libraries.
+Tags:
+- blood
+- cli
+- compiler
+- programming-language
+- systems-programming
+- webassembly
+ReleaseNotes: |-
+  Blood 0.0.23
+  Pre-alpha release with compiler, toolchain, stdlib, package, and editor updates since v0.0.22.
+  Warning
+  Blood is early pre-alpha with no backward compatibility before 1.0. Crypto and TLS packages (including pkg/bls, pkg/kzg, pkg/secp256k1, and pkg/merkle) are unaudited; do not use them in production.
+  Highlights
+  - Styled CLI output (Scalpel): interactive terminals style help, version, toolchain, update, build, new, lint, pkg, cache, map, show, profile, and daemon status (#3736, #3901, #4043). Piped, CI, --json, NO_COLOR, and TERM=dumb stay plain.
+  - Native blood rewrite --pass: single-file surface passes (#3771, #4080). Five idempotent passes are ready: namespace-semicolon, explicit-visibility, bare-match-variant, callable-type, attribute-syntax. (flip-visibility is reserved for a future cutover; do not run it yet.)
+  - Correctness & codegen: fixes triangular pair loop miscompiles from v0.0.21/v0.0.22 (#4872), ARM64 SIMD checked-int overflow on older LLVM (#5140), wasm32 f16 SIMD FMA (#4522), shard ref-slot hash order (#4528), reproducible move-twin symbols (#4973), borrow-free returns from nested callback wrappers (#5221), and call-return pattern view promotion (#5236). Gates raw io_uring, membarrier, and statx on Android (#4615) and emits 32-bit blood_cnfds_t on Android (#5215).
+  - Comptime & lint: removes the native LLVM comptime worker (#3646); stops blood lint --fix from auto-adding @derive(Copy) (#5019, #4980).
+  - Hardening: exclusive memo.tmp creation and symlink-refusing cache opens; external-package declarations (priv and pub) confined to their declared namespace with implicit runtime-helper roots restricted to std; Git replace refs disabled on dependency fetches; @-prefixed rpaths restricted to Mach-O and relative rpaths refused; uncaught main failures print only the error type name; AlwaysShared exception for objc.SendableRetained removed.
+  - Editors & packages: VS Code breakpoint debugging (#5149); Neovim LSP docs, indent, folds, and variant highlighting (#4368, #4927, #5160); clearer native test spawn/window errors (#4576); pkg/ui in-place tail appends (#5077); pkg/html CSS URLs/noscript (#5037); pkg/svg nested viewports/gradients/strokes (#4492); pkg/http Linux io_uring Exchange servers (#5079); plus fixes in pkg/bsqlite, pkg/yaml, pkg/grammar, pkg/proto, pkg/ui, and bgrep.
+  Breaking changes & upgrade notes
+  - Workspace cache (#4083, #4483, #5064): default stores moved from <repo>/.blood/ to <cache>/v1/ws/<key>/f36/ (--slot, BLOOD_CACHE_DIR, BLOOD_CACHE_MAX_GB); locked packages are read from <cache>/v1/pkgs/. rm -rf .blood and git worktree remove do not free v1/ws/ yet (automatic eviction and cross-worktree sharing are planned for v0.0.24). CI caching .blood/ misses; set BLOOD_DB outside the checkout if needed.
+  - Minimum checkout pin: OLDEST_CHECKOUT_PIN is now 0.0.23 (was 0.0.20). Raise older manifest pins, or set BLOOD_TOOLCHAIN=X.Y.Z (or local) for trusted checkouts.
+  - Git deps: receipt domains bumped and replace refs disabled; run blood pkg fetch once.
+  - Uncaught main errors: prints only the error type name, not payload fields.
+  - Linker rpath: relative rpaths (e.g. -Wl,-rpath,lib) are refused; use a system lib dir, or @loader_path/@executable_path/@rpath in a macos Link section with no matching local path.
+  - External namespaces: add namespace <pkg> if a package file omits it.
+  - Scoped dot-calls (#2052, #3723): list sibling packages in deps or test_deps.
+  - Non-zero trace IDs (#4001): SpanId, TraceId, and SpanContext are now non-zero.
+  - Cache vintage: CACHE_FORMAT 34 to 36, PROBE_VERSION 23 to 25, FACTS_SIG_DOMAIN v13 to v15 (WIRE_VERSION 31, SIG_HASH_DOMAIN b2.sig.v16).
+ReleaseNotesUrl: https://github.com/anomalyco/blood/releases/tag/v0.0.23
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
