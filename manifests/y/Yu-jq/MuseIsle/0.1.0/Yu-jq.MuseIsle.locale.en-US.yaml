@@ -1,0 +1,95 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Yu-jq.MuseIsle
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: MuseIsle Contributors
+PublisherUrl: https://github.com/Yu-jq
+PublisherSupportUrl: https://github.com/Yu-jq/museisle/issues
+Author: Ricky Yu
+PackageName: MuseIsle
+PackageUrl: https://github.com/Yu-jq/museisle
+License: MIT
+Copyright: Copyright © 2026 MuseIsle contributors
+ShortDescription: Muse-only, anti-chain-ban multi-account isolated desktop workstation
+Description: |-
+  Overview & Philosophy
+  MuseIsle is purpose-built exclusively for Meta Muse (https://muse.ai) multi-account workflows. Instead of reverse-engineering private web protocols or maintaining brittle third-party UI clones, MuseIsle renders the official Muse web application directly inside native Electron WebContentsView instances while wrapping every account in strict, fail-closed anti-chain-ban isolation.
+  - Muse-Only Focus: Zero bloat from multi-platform adapters or unrelated services.
+  - Native Official UI: Uses Electron WebContentsView for authentic https://muse.ai rendering, login flows, and live updates.
+  - Zero Protocol Reverse-Engineering: All interactions stay inside the official browser runtime with clean, minimal boundaries.
+  - Warm Editorial Aesthetic: The desktop shell's Sand/Charcoal palette, typography, and low-clutter workspace layout are inspired by BotArk, adapted specifically for Muse multi-account operations.
+  Key Features
+  1. Six-Layer Anti-Chain-Ban Isolation (Fail-Closed)
+  Every Muse account runs in an isolated sandbox designed to prevent cross-account correlation:
+  1. Dedicated Session Partitions: Each account uses its own persist:muse-<id> Electron session (isolated cookies, localStorage, IndexedDB, cache, and service workers).
+  2.  1:1 Exclusive Proxy Pool & Loopback Auth Bridge: Static proxies are bound strictly 1-to-1 per account. Upstream http://, https://, socks5://, and socks5h:// credentials are encrypted with Electron safeStorage and bridged through per-account loopback HTTP proxies so upstream credentials are never exposed in Chromium proxy strings or auth popups.
+  3. Fail-Closed Blackhole Guard: Accounts with strictProxyOnly enabled default to the blackhole proxy rule http://127.0.0.1:9 before a verified proxy is bound—if a proxy fails, is missing, or is quarantined, the account is hard-blocked instead of silently falling back to your local IP.
+  4. Pre-Launch Exit-IP & Collision Gate + Quarantine: Before loading https://muse.ai, MuseIsle probes the proxy's real exit IP and blocks launch if two accounts share the same exit IP. Compromised or flagged proxies can be placed into quarantined status to immediately freeze the bound view and prevent reassignment.
+  5. Protocol & Popup Leak Prevention:
+     - WebRTC IP handling locked to disable_non_proxied_udp
+     - Chromium --disable-quic and --host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1 , EXCLUDE ::1" applied before app.whenReady() to stop HTTP/3 UDP and local DNS leaks (if you intentionally run an account with strictProxyOnly disabled / direct mode, launch with MUSEISLE_SKIP_HOST_RESOLVER_RULES=1)
+     - OAuth / popup windows stay confined inside the exact same persist:muse-<id> session
+  6. Frozen CDP Fingerprint Profile & Anti-Correlation Stagger: Each account receives a deterministic, persistent fingerprint profile applied via Chrome DevTools Protocol (CDP) aligning timezone, locale, Accept-Language, User-Agent, and Client Hints (Sec-CH-UA*), paired with a staggered task scheduler (3–12s randomized delay by default) to avoid synchronized bursts.
+  2. Per-Account Identity Notes, Warm Pool & Split-View
+  - Manual Role / Identity Notes (roleNote): Assign each account a clear role note (e.g., "Architecture & Backend Reviewer", "Frontend & CSS Specialist") directly in the UI. Notes persist locally and are surfaced to the Orchestrator and MCP list_muses.
+  - Warm Keep-Alive Pool & Pin: Keep up to N (default 4) recently used Muse views alive in memory, and Pin critical accounts so they are never evicted by LRU rotation.
+  - Dual Split-View: View and interact with two Muse accounts side by side with synchronized viewport bounds and automatic overlay hiding when modals or non-Muse tabs open.
+  3. Air-Gapped standalone Private Mode
+  Any account can be set to visibility: "standalone" for completely private, personal use. Enforcement happens at the main-process boundary (VisibilityGuard) via five hard rules:
+  1. Zero Preload & Zero Script Injection: museTeamPreload.js and museSiteAdapter are never attached or injected into standalone views.
+  2. Invisible to Orchestrator: Excluded from the Orchestrator roster, system prompts, and tool schemas.
+  3. Excluded from Collaboration Rooms: Cannot be added to rooms; switching an account from team to standalone immediately destroys its view and strips it from all rooms.
+  4. Zero Memory & Diary Collection: Never read, written, or indexed in MEMORY.md, muses/*.md, or diaries/*.md (with optional one-click historical memory purge when switching to standalone).
+  5. Anti-Enumeration MCP Isolation: Excluded from list_muses, and direct send_to_muse calls targeting a standalone ID return the exact same uniform Account not found error as a nonexistent ID.
+  4. Built-in Pure-Dispatcher Orchestrator
+  - Strictly OpenAI-Compatible POST /chat/completions: Works with OpenAI, DeepSeek, OpenRouter, vLLM, or any standard /chat/completions gateway.
+  - Pure Dispatcher & Aggregator: Reads your visible team accounts' roleNote, live status, and Markdown memory brief, decomposes complex goals, dispatches subtasks to the right Muse accounts, and synthesizes results.
+  - Advanced Request Customization: Configure custom User-Agent, arbitrary custom HTTP headers, temperature, token limits, and tool-calling mode (native_tools or prompt fallback).
+  - Independent Network Egress: Orchestrator traffic uses its own egress setting (system | direct | custom proxy) and never reuses Muse account proxies.
+  5. Multi-Account Group Chat Rooms
+  - Orchestrator-Led Rooms: Post a goal into a room and let the Orchestrator coordinate participating team accounts automatically.
+  - Manual @mention Rooms: Tag one or more team Muses directly with @Name for targeted multi-perspective answers.
+  - Staggered Execution: Concurrent dispatches to multiple accounts are automatically paced through the anti-correlation stagger scheduler.
+  6. Local Markdown Memory & Daily Diary
+  All memory is stored transparently as plain Markdown files under <userData>/memory/:
+  - MEMORY.md — Editable long-term workspace memory (preferences, ongoing projects, team conventions)
+  - muses/<accountId>.md — Per-account profile and rolling archive of recent tasks
+  - diaries/YYYY-MM-DD.md — Chronological daily timeline and optional automated daily summary
+  Privacy-first tracking defaults:
+  - Track A (Dispatched Tasks): Tasks sent via Orchestrator, Rooms, or MCP are recorded automatically for team accounts.
+  - Track B (Manual Chat Observer): Defaults to off (zero observation of your manual Muse chats). Users can optionally enable title_only or summary per preference in Settings for team accounts only (standalone accounts remain strictly untouched).
+  7. Local Dual-Mode MCP Server (Claude Code & Codex)
+  MuseIsle embeds a loopback-only (127.0.0.1:39391) Streamable HTTP MCP server so external coding agents like Claude Code and Codex can collaborate with your Muse team safely:
+  - Dual-Mode Routing Policy (configurable in Settings):
+    - both (default): Exposes both delegate_task (via Orchestrator) and send_to_muse (direct to a specific team Muse)
+    - orchestrator_only: Exposes delegate_task only
+    - direct_only: Exposes send_to_muse only
+    - Always available (read/control): list_muses, get_workspace_brief, get_task_result, cancel_task
+  - Defense-in-Depth Security:
+    - Loopback-only binding (127.0.0.1)
+    - 256-bit Bearer Token encrypted via safeStorage with constant-time verification and one-click rotation
+    - Desktop Approval Gate (prompt_every_write default | allow_authorized | read_only) with interactive toast notifications
+    - Rate limiting & cooldowns (15s cooldown, 30 tasks/hour default)
+  Security & Disclaimer
+  - Local-First Credentials: Proxy credentials, Orchestrator API keys, and MCP Bearer tokens are encrypted at rest using OS-backed Electron safeStorage and never written in plaintext to config JSON files.
+  - No Cloud Telemetry: MuseIsle operates strictly locally on your machine; network traffic goes only to https://muse.ai (via each account's dedicated proxy), your configured proxy health-check endpoint, and your configured Orchestrator API endpoint.
+  - Compliance Notice: MuseIsle is an independent desktop workspace utility and is not affiliated with or endorsed by Meta or Muse. Users are solely responsible for complying with Meta Muse's Terms of Service and applicable local laws. Anti-correlation and isolation features are designed to protect account separation and privacy, and cannot guarantee immunity against platform enforcement policies.
+Tags:
+- ai
+- automation
+- isolation
+- mcp
+- multi-account
+- muse
+- orchestrator
+- privacy
+- proxy
+- workstation
+ReleaseNotes: |-
+  MuseIsle v0.1.0
+  Muse-only, anti-chain-ban multi-account isolated desktop workstation.
+ReleaseNotesUrl: https://github.com/Yu-jq/museisle/releases/tag/v0.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
