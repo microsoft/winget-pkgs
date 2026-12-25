@@ -1,0 +1,65 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: HydrusNetwork.HydrusNetwork
+PackageVersion: '700'
+PackageLocale: en-US
+Publisher: Hydrus Network
+PublisherUrl: https://github.com/hydrusnetwork/hydrus
+PublisherSupportUrl: https://github.com/hydrusnetwork/hydrus/issues
+PrivacyUrl: https://hydrusnetwork.github.io/hydrus/privacy.html
+Author: Hydrus Network
+PackageName: Hydrus Network
+PackageUrl: https://github.com/hydrusnetwork/hydrus
+License: WTFPL
+LicenseUrl: https://github.com/hydrusnetwork/hydrus/blob/HEAD/LICENSE
+Copyright: Copyright (C) 2011 Hydrus Developer
+CopyrightUrl: https://github.com/hydrusnetwork/hydrus/blob/master/LICENSE
+ShortDescription: A personal booru-style media tagger that can import files and tags from your hard drive and popular websites. Content can be shared with other users via user-run servers.
+Description: |-
+  The hydrus network client is an application written for Anon and other internet-fluent media nerds who have large image/swf/webm collections.
+  It browses with tags instead of folders, a little like a booru on your desktop. Advanced users can share tags and files anonymously through custom servers that any user may run.
+  Everything is free and privacy is the first concern. Executable releases are available for Windows, Linux, and macOS.
+  The program is in python, so you can also run it straight from the source code.
+Moniker: hydrus-network
+Tags:
+- booru
+- cross-platform
+- image-database
+ReleaseNotes: |-
+  refresh rates
+  - hydrus is now aware of your monitors' refresh rates and keeps track of your fastest (while capping it to a 30-480 bound to catch crazy situations). the core hydrus UI animation timer is no longer set at 5ms but instead works a little faster than your fastest refresh rate
+  - the thumbnail animation system is no longer locked to 60Hz but instead follows your fastest refresh rate. it works correct, no Gamebryo physics here
+  - a new setting under options->gui lets you force a different animation refresh rate, so if you want 5Hz or your Docker is reporting a silly number, go for it
+  - these numbers are now reported in help->about
+  audio playback size
+  - you can now customise the initial size of the audio media player under options->media playback. default values are what was previously hardcoded--360x240
+  - audio players can now be properly zoomed in, larger than 100%
+  - if you have image art in your audio player, it now scales correctly in the QtMediaPlayer on resizes
+  - audio players are still locked to 'show at canvas fit/100%' on initial show, but I think a good next step here would be to open these options up. let me know how this part goes and I'll come back here
+  misc
+  - Mr Bones now tells you the size of your largest currently imported file
+  - added three new checkboxes to options->tag editing to govern whether, by default, parent and sibling decoration should appear on suggestion taglists like 'recent tags' and such. previously, they used the same settings as the primary taglist. I'd like to pipe these options into the list right-click menu too, somehow, or even just have memory of what you set last. let me know what you think
+  - the new 'external lookups' panel in the manage tags dialog suggested tags system has a new 'download' submenu for parsed urls. it'll send the URL straight to a new 'urls' downloader page in the background
+  - thanks to a user, copying a negated namespace or wildcard text (like -creator:* or -t*st ) from a search predicate now correctly copies the negated text (previously it was always dumping the inclusive version) (issue #1987)
+  - to reduce confusion, the 'edit Client API permissions' panel now hides the specific permission list and tag filter if you click 'permits everything'
+  client api
+  - /manage_database/mr_bones now gives the new largest_filesize number
+  - the hydrus server core now handles HEAD requests properly and efficiently. HEAD requests work like a GET but with no response data, only header metadata, and are requested by browsers and other downloaders sometimes to check if files are still available, have been modified or moved, that sort of thing. they are a quick way to check a URL without getting the full content
+  - previously, hydrus was doing a quiet default behaviour where it'd just render the GET for a HEAD, which for our purposes meant loading up and streaming whole files just for quick status requests
+  - this situation is resolved, and HEAD requests now skip the actual body correctly. I don't think that any of my Client API GETs do a huge amount of CPU, so I haven't tried to add additional optimisations and the HEAD remains Content-Length precise and such; it just now doesn't waste time. this mostly affected file requests, and we are sorted there now. some download managers should be less laggy when plugging into hydrus. thanks to the users who noticed this, and if you have been profiling the Client API and a third-party client, let me know how it goes
+  - added some unit tests to check this
+  - Client API version is now 98
+  boring stuff
+  - migrated the final eight booleans from the old options structure to the new. there's like fourteen things left to do now, mostly simple
+  - fixed an issue with errors raised when clicking the greyspace of certain lists while their parent dialog was shutting down
+  - cleaned up some event handling code with nicer type definitions
+  - the search result objects that manage lists of id or media result pairs for the potential pairs system are now thread-safe. we had an issue recently where my new deferred delete tech caused a miscount for one guy, it seems because of two workers poking at the cache at the same time, and I patched it at the time with some hacky count guard; now all the access is atomic and this class of issues shouldn't happen here again
+  - using the 'update selected with current options' button on the gallery import or watcher pages now triggers an update for the highlighted import/watcher panel, so if you do this while highlighted, you'll see those changes immediately
+ReleaseNotesUrl: https://github.com/hydrusnetwork/hydrus/releases/tag/v700
+PurchaseUrl: https://hydrusnetwork.github.io/hydrus/support.html
+Documentations:
+- DocumentLabel: FAQ
+  DocumentUrl: https://hydrusnetwork.github.io/hydrus/faq.html
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
