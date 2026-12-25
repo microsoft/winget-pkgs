@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: osuki-dev.MuqunGateway
+PackageVersion: 0.14.3
+PackageLocale: en-US
+Publisher: osuki
+PublisherUrl: https://osuki.dev/
+PublisherSupportUrl: https://github.com/osuki-dev/muqun-desktop/issues
+PrivacyUrl: https://muqun.dev/privacy/
+Author: osuki
+PackageName: Muqun Gateway
+PackageUrl: https://muqun.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/osuki-dev/muqun-desktop/blob/HEAD/LICENSE
+ShortDescription: Self-hosted local gateway service connecting coding agents and workspaces to Muqun.
+Description: |-
+  Muqun Gateway is the local service underneath Muqun. It runs on your own computer, drives your coding agents and native ConPTY sessions, and answers Muqun Desktop and the Muqun mobile app directly without an account or external relay server.
+
+  It implements two planes in a single binary:
+  - Session control plane: manages workspaces, tabs, panes, output, scrollback, and Server-Sent Events over native Windows ConPTY.
+  - Agents plane: coordinates coding agent sessions, models, prompts, tasks, permissions, approvals, and event history across supported adapters including Claude Code, Codex, OpenCode, DeepSeek, Cursor, and more.
+Tags:
+- agent
+- ai
+- code
+- coding
+- gateway
+- mcp
+- remote
+- self-hosted
+- service
+ReleaseNotes: |-
+  Muqun Gateway v0.14.3
+  Muqun Gateway v0.14.3 hardens Shepherd orchestration routing and per-session MCP Hub credentials across all coding agents, prevents cold-start ACP capacity and metadata timeouts, and keeps idle replay buffers compact on long-running machines.
+  Highlights
+  Shepherd orchestration & direct Lead routing
+  - Direct Lead message delivery without hardcoded text classifiers. When Shepherd is enabled on an idle conversation, every user message — including questions, discussions, and image attachments — now routes straight to the configured Lead model with full Turn-1 Shepherd Lead guidance instead of bypassing orchestration on punctuation or keyword heuristics. The Lead model itself decides whether to answer directly or delegate bounded work to Bots via tasks.delegate, while follow-ups to an active run or busy turn continue through the session's native queue/steer channel (routed: "plain").
+  - Per-run MCP Lead eligibility and supervisor self-healing. Agents that mint isolated per-run or per-task MCP credentials (including Antigravity, Claude Code, Copilot CLI, Grok, Qoder CLI, and FX) remain eligible to lead Shepherd runs even when a retained external session withholds the shared runtime credential, and runtime supervisors automatically retry shared MCP registration on subsequent passes.
+  - Resilient MCP credential lifecycle across reuse and interrupts. Local session MCP credentials stay valid across mid-turn interrupts, run completion, and warm Bot reuse, eliminating transient 403 invalid_token rejections when delegating or continuing tasks.
+  Agent runtime & memory reliability
+  - Account-global Antigravity model catalog caching. Antigravity (agy models) model listings are now cached globally across working directories with timeout retry and last-known-good catalog fallback, preventing transient metadata timeouts when opening sessions in new repositories.
+  - ACP idle child retirement & on-demand LRU eviction. Verified-idle ACP child processes retire cleanly across rebound session IDs (asid != native_id), compacted Claude Code transcripts, and tool-only tasks.complete turns, and evict the oldest idle child on demand instead of failing new sessions at the active-process cap. Antigravity offline discovery also filters out non-CLI IDE conversations.
+  - Idle replay memory compaction. MemoryMirror compacts untouched idle replay buffers after 10 minutes and returns freed heap pages on Linux via throttled malloc_trim(0), while stabilizing bursty Pi session output and keeping Named Bot resident sessions out of the top regular session list.
+  Compatibility and upgrade
+  - Compatibility: Works with the official Muqun mobile App on Google Play and iOS, and Muqun Desktop 0.1.3+ (as well as earlier 0.1.x Desktop builds) across Linux (x86_64, aarch64), macOS (Apple silicon and Intel), and Windows 10 1809+ / Windows 11 (x86_64). Existing App endpoints remain backward-compatible, and newer clients gate optional features behind explicit capabilities.
+  - Bundled herdr-core: 0.1.23 (protocol generation 1) on macOS and Linux for persistent kept terminals (running terminals stay alive across Gateway restarts); native Win32 ConPTY on Windows.
+  - Upgrade & migration:
+    - macOS & Linux: Run curl -fsSL https://muqun.dev/gateway.sh | sh, or update directly from Muqun App / Muqun Desktop.
+    - Windows (PowerShell): Run irm https://muqun.dev/gateway.ps1 | iex, or update from Muqun Desktop.
+    - Local SQLite state migrates automatically with no manual steps. Managed login services restart the Gateway automatically; restart manually once if you run muqun-gateway outside service management.
+ReleaseNotesUrl: https://github.com/osuki-dev/muqun-desktop/releases/tag/v0.14.3
+Documentations:
+- DocumentLabel: User Guide
+  DocumentUrl: https://muqun.dev/support/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
