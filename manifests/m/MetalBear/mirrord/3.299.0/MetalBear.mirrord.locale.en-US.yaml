@@ -1,0 +1,57 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MetalBear.mirrord
+PackageVersion: 3.299.0
+PackageLocale: en-US
+Publisher: MetalBear
+PublisherUrl: https://github.com/metalbear-co
+PublisherSupportUrl: https://github.com/metalbear-co/mirrord/issues
+PackageName: mirrord
+PackageUrl: https://github.com/metalbear-co/mirrord
+License: MIT
+LicenseUrl: https://github.com/metalbear-co/mirrord/blob/HEAD/LICENSE
+ShortDescription: Connect your local process and your cloud environment, and run local code in cloud conditions.
+Tags:
+- api
+- backend
+- backend-development
+- cli
+- cloud
+- cloud-native
+- debug
+- develop
+- developer-tools
+- development
+- devops
+- devtool
+- ide
+- kubernetes
+- rust
+- shift-left
+ReleaseNotes: |-
+  Changed
+  - jq filters (header_jq HTTP filters and queue splitting's jq_filter) are
+    now checked and run with jaq 3, which can change whether some filters match:
+    - Indexing null produces null instead of an error, so .missing.field == null is true. null | has("key") is false instead of an error.
+    - fromjson reads every JSON value in a string, so a string holding two or
+      more values produces one output per value instead of an error.
+    - f as $x | g binds with the same precedence as in jq.
+    - A filter that raises an error before its first true or false doesn't
+      match, as jq stops at the first error. Before, mirrord skipped the error and
+      a later true matched. Add ? to a step that can fail: .items[] | .sku? == "A1" instead of .items[] | .sku == "A1".
+    - A header_filter_jq filter can be at most 4 KiB. The agent refuses a
+      longer one when the app listens on the port, and ends the session with an
+      error.
+    - The agent runs header_filter_jq filters in separate processes. A filter
+      that uses more than 250 milliseconds of CPU time or 16 MiB of memory on a
+      header, or recurses too deep, doesn't match the request, and neither does one
+      that runs past agent.jaq_time_limit.
+    See the jaq 3.0.0 release
+    notes for the full list.
+  Fixed
+  - Updated the base images and the Debian packages of the agent's and the CLI's
+    images to their latest versions.
+ReleaseNotesUrl: https://github.com/metalbear-co/mirrord/releases/tag/3.299.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

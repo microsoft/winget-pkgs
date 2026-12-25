@@ -1,0 +1,94 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nub.Nub
+PackageVersion: 0.11.7
+PackageLocale: en-US
+Publisher: nub contributors
+PublisherUrl: https://nubjs.com/
+PublisherSupportUrl: https://github.com/nubjs/nub/issues
+Author: nub contributors
+PackageName: Nub
+PackageUrl: https://nubjs.com/
+License: MIT
+LicenseUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 nub contributors
+CopyrightUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+ShortDescription: The all-in-one JavaScript toolkit that augments Node.js instead of trying to replace it.
+Description: "An all-in-one toolkit for Node.js. One Rust binary to run your files and scripts, install dependencies, and manage Node itself — a Bun-like modern DX on top of the node you already have. There's no new runtime to adopt and no lock-in: every augmentation rides on Node's own public extension surfaces."
+Moniker: nub
+Tags:
+- javascript-runtime
+- node-version-manager
+- nodejs
+- package-manager
+- script-runner
+ReleaseNotes: |-
+  Nub v0.11.7 runs on older x64 Linux systems, such as Ubuntu 20.04, Debian 11, and RHEL 8. It needed glibc 2.34 before, and now starts wherever Node's official builds do. The rest of the release is bug fixes, mostly for installs and lockfiles.
+  Upgrading from v0.11.6
+  - In projects that use the shared store, the default outside CI, the first install links node_modules again and runs build scripts once more. Before, one project's built files could show up in another (#1266).
+  - In Bun projects, --frozen-lockfile now refuses a bun.lock with a version outside a workspace project's range, or with a tarball URL dependency listed as a registry package. Older versions of Nub could write both; run nub install once and commit the result (#1279, #1299).
+  - In a workspace, nub audit now checks every project in the lockfile, from the root or from inside a project. Before, it checked only the dependencies of the root package.json and could report no vulnerabilities when another project had one, so a CI job that runs it can start to fail (#1316).
+  - In pnpm, Nub, and Bun projects, nub install now records edits to overrides, ignoredOptionalDependencies, and patches in the lockfile even when no package changes version; before, later frozen installs failed (#1264).
+  - The next time a pnpm or Nub lockfile is resolved, an optional peer dependency can move to a copy inside its range, and peer entries that pnpm leaves out are dropped (#1282, #1308).
+  - Global installs, nubx, and nub dlx no longer follow the current project's overrides or node_modules layout, and global installs no longer use its registry. For nubx and nub dlx, the project still sets registries, credentials, and the minimum release age, which is now read from pnpm-workspace.yaml too (#1239).
+  - A preload set with --require or --import in NODE_OPTIONS, such as a monitoring agent, now also runs in the tasks Turborepo starts below Nub, as it does with npm (#1275).
+  - Coverage reports from node --test no longer list Nub's own files, however the run starts, so a percentage can go up (#1277).
+  - On a Linux machine without libatomic, which Node 25 and later need, Nub now takes Node 24 when it picks the version itself. A project that pins Node 25 or 26 stops with the name of the package to install (#1296).
+  - On Windows, Nub now waits for the program it runs after Ctrl+C and exits with that program's status, and the program ends when Nub is killed; before, it could keep running (#1253).
+  - Packages in bundleDependencies are now included by nub pack and nub publish; before, they were left out (#1289).
+  - Asking nub view <pkg> <field> for a field the package doesn't have now prints nothing and exits 0; it used to exit 1 (#1293).
+  - Workflows on nubjs/nub/setup-node@v0 get this without upgrading: one Nub version now runs the whole job, nub-version if it is set, else an exact version in packageManager, else the latest (#1301). An explicit node-version now also applies to nub run and nub install, over the project's pin (#1311).
+
+  What's Changed
+  - node: pick a release this machine can start, and name the library it lacks by @colinhacks in #1296
+  - pm: accept an annotated tag object as the commit a git dependency pins by @colinhacks in #1246
+  - pm: keep each project's own versions in a workspace's bun.lock by @colinhacks in #1279
+  - pm: bind peers again when resolving from a pnpm lockfile, as pnpm does by @colinhacks in #1282
+  - pm: install a dependency aliased to its own name by @colinhacks in #1261
+  - pm: save a range that admits the version update installs by @colinhacks in #1262
+  - test: keep the launch loop tests off the system's Node by @colinhacks in #1267
+  - setup-node: keep the shims out of the shell profile with an older Nub too by @colinhacks in #1274
+  - ci: run every test crate after one fails by @colinhacks in #1256
+  - pm: remove directory links on Windows through one helper by @colinhacks in #1286
+  - cache: keep a running program's unpacked files from the cleanup by @colinhacks in #1283
+  - pm: prune the side-effects cache in nub store prune by @colinhacks in #1284
+  - pm: find a workspace project's local paths in a Yarn 1 lockfile by @colinhacks in #1292
+  - pm: print several fields and JSON fields in view by @colinhacks in #1293
+  - pm: read top-level catalogs in Bun workspaces by @colinhacks in #1280
+  - pack: include bundled dependencies by @colinhacks in #1289
+  - pm: take options in every position pnpm does by @colinhacks in #1291
+  - runtime: run a .ts file with only type imports and a top-level await as an ES module by @colinhacks in #1294
+  - docs: sync Darjeeling and adopt its square drafting style by @colinhacks in #1269
+  - run: end the program Nub runs when Nub is stopped by @colinhacks in #1253
+  - runtime: keep one Nub preload when a launch crosses Node tiers by @colinhacks in #1272
+  - runtime: keep a user's preload when a task runner drops Nub's variables by @colinhacks in #1275
+  - runtime: keep Nub's own files out of coverage reports by name, not by flag by @colinhacks in #1277
+  - install, npm-ci: run nubjs/setup-nub v0.6.4 by @colinhacks in #1302
+  - setup-node: install the nub version the project pins, unless the workflow names one by @colinhacks in #1301
+  - tsconfig: refuse only the runs an unreadable config governs by @colinhacks in #1259
+  - pm: install tarball URLs and repo web URLs from Yarn 1 lockfiles by @colinhacks in #1300
+  - pm: write tarball URL dependencies in bun.lock as Bun does by @colinhacks in #1299
+  - release: start on x64 Linux wherever Node does by @colinhacks in #1303
+  - pm: build an approved package in its own shared-store entry by @colinhacks in #1266
+  - pm: find git and tarball packages by the graph's own key by @colinhacks in #1285
+  - pm: global installs and dlx run detached from the current project by @colinhacks in #1239
+  - pm: read a registry's client certificate from files, as npm and pnpm do by @colinhacks in #1281
+  - ci: run the script and tool gates in every requested round by @colinhacks in #1298
+  - Refuse package installs and test runs from agents on a developer Mac by @colinhacks in #1309
+  - pm: keep a package's own optional dependency when it is also an optional peer by @colinhacks in #1308
+  - setup-node: install Node after the npm fallback on Windows by @colinhacks in #1307
+  - installers: find the newest release without GitHub's API by @colinhacks in #1297
+  - setup-node: run Nub on the Node version the workflow names by @colinhacks in #1311
+  - pm: read a hosted repo's web URL and a .git shorthand as git specs, as pnpm does by @gorkemhayan in #1245
+  - test: run on the builder what CI's test job runs by @colinhacks in #1304
+  - pm: record private git dependencies so pnpm can install them by @colinhacks in #1290
+  - pm: follow Bun's section precedence for packages in multiple sections by @colinhacks in #1310
+  - pm: write lockfile config that moves no version, and keep what pnpm and Bun recorded by @colinhacks in #1264
+  - pm: audit every project of a workspace by @colinhacks in #1316
+ReleaseNotesUrl: https://github.com/nubjs/nub/releases/tag/v0.11.7
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://nubjs.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

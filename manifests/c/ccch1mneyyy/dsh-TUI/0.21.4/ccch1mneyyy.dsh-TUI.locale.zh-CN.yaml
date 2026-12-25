@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: ccch1mneyyy.dsh-TUI
+PackageVersion: 0.21.4
+PackageLocale: zh-CN
+ShortDescription: DeepSeek Harness 官方首推的终端界面：高性能、低占用。
+Description: dsh-TUI 是 DeepSeek Harness（DSH）的交互式终端界面，支持全屏会话、像素鲸鱼伴侣、流畅鼠标交互和低占用，并提供供脚本驱动的独立 headless 命令 dst。
+Tags:
+- deepseek
+- deepseek-harness
+- dsh
+- harness
+- 人工智能
+- 代码
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  自 v0.21.3 以来，dsh-TUI 带来完整的 ACP（Agent Client Protocol）后端支持：Antigravity、OpenCode、Gemini CLI、Qwen Code、Pi 与自定义第三方 ACP agent 都可以通过 /kernel 选择并共用同一套聊天界面；启动页与内核选择器也针对多后端做了紧凑布局。同版把主验证内核推进到 DSH 0.3.0-rc.5，修复 /resume 列出未落盘空会话、侧栏长按重复键连续切页以及消息中间 /skill 手势无法补全等问题。
+  亮点
+  - 完整 ACP 后端支持 — 新增 5 个内置 ACP 后端：acp-agy（Antigravity）、acp-opencode、acp-gemini、acp-qwen 与 acp-pi（Pi，经社区 pi-acp 桥接），可通过 /kernel、/kernel <id>、dsh-tui --backend <id> 选择，另有 /acp [agy|opencode|gemini|qwen|pi|id]、/agy、/pi 快捷入口。支持自定义第三方 ACP 后端：在 /kernel 按 m 打开管理向导，保存到 ~/.dsh-tui/acp-backends.json（0600，原子写入），新增、编辑或删除后列表立即刷新。具体功能取决于 agent 声明的能力，使用前需先安装对应 CLI。(#2255 by @ccch1mneyyy)
+  - ACP 会话体验 — ACP 会话按能力声明支持目录列表、恢复与 session/fork；忙时 Enter/Tab 进入通道侧有界 FIFO 排队，空闲后自动投递，Alt+Up 取回，Ctrl+Enter 中断并重新排队。审批面板可展示彩色 diff 预览与位置，ACP 工具调用、图片、累计费用与 Antigravity 的 update_steps 待办快照接入既有界面。斜杠命令转发 agent 的参数提示，冲突命令以 /acp:<cmd> 消歧后提交；/doctor 可查看脱敏诊断输出，/kernel 会只读探测 OAuth 登录状态。(#2255 by @ccch1mneyyy)
+  - Antigravity 登录与终端交接 — 已打开的 agy 会话里执行 /login 会列出声明的登录方法；Gemini Key 从启动环境读取 GEMINI_API_KEY（spec.env 优先于父进程环境），也支持 agent 自有的浏览器登录流程。需要终端认证时安全挂起 Ink 界面与 raw stdin，完成后再恢复 TUI 并继续会话。无界面主机可通过 openAgyAuthentication 在打开会话前完成认证。(#2255 by @ccch1mneyyy)
+  - Claude / Codex 后端与宿主接口增强 — 宿主可以把 MCP 服务器借给 Claude、Codex 与 ACP 会话；Claude 与 Codex 增加会话清单（MCP、技能、子代理、指令文件）与离线会话预览（只读本地转录或 rollout，不启动 SDK、CLI 或 app-server）。Claude 渠道连接按会话隔离，Codex 账号会话与渠道模型的用量、模型映射和 Windows .cmd/.bat shim 启动参数也做了修正。(#2255 by @ccch1mneyyy)
+  - 启动页与内核选择器适配多后端 — 启动页把多个非当前 ACP 后端收成一行紧凑的 ACP · ... 摘要，当前 ACP 仍单独高亮；内核选择器在空间不足时自动切换为单行列表，让 8–10 个后端都能同时显示和点击，窄高度下的列表窗口仍作为兜底；同时修正命令补全浮窗的右边距扣减。(#2257 by @ccch1mneyyy)
+  修复
+  - /resume 不再把未落盘的空会话列在首位 — 句柄式 JSONL 提供方对尚未落盘的 pending 会话只返回 { header, revision }，此前会被当成可恢复会话显示并抢走默认焦点。现在根据公开的 SessionPersistenceSnapshot 字段跳过这些 pending 快照，光标回到上一段真实对话；session-index.json 中已有的分支记录会保留到落盘，未落盘即关闭的会话仍会在下次列表时回收。该修复不清理磁盘上已有的空壳会话，非 JSONL 与旧版提供方不受影响。(#2284 by @Lucas2011wastaken)
+  - 侧栏长按方向键只切一页 — 阅读层与 btw 编辑层长按 ←/→/[/] 时不再连续切页；btw 输入框内长按方向键仍连续移动光标，光标到达行首或行尾后停在边上，松开后重新按下才切页。Kitty 键盘协议升级到 CSI >3u 以接收重复与释放事件，win32-input-mode 同样区分长按与重按；无事件类型的终端走 100ms 确认窗兜底。(#2285 by @Lucas2011wastaken)
+  - 消息中任意 /skill 手势都能补全 — 此前只有行首 / 命令会触发技能补全，消息中第二个及之后的 /skill token 无法在原地弹出匹配技能。现在单行输入框内任意空白分隔的 DSH /name 技能手势都会在当前 token 处打开补全：Tab 或点击候选原位替换该 token，Enter 仍发送整条草稿，行首 /name 保持原有补全与提交行为。行首命令与 /… 参数补全保持原优先级，隐藏命令、当前后端不可用或带前导空白的行首本地命令以及 Claude/Codex/ACP 的后端 slash command 不会作为中间手势；多行草稿不打开中间补全面板，扫描也不跨越原子折叠块边界。(#2280 by @vaisaga)
+  - 开屏回归夹具与节日彩蛋隔离 — 开屏相关回归统一显式关闭日期彩蛋，节日日期不再导致测试误报；生产环境的节日彩蛋逻辑不变。(#2292 by @Lucas2011wastaken)
+  适配 DSH 0.3.0-rc.5
+  - 主验证内核推进到 0.3.0-rc.5 — peer 范围追加 0.3.0-rc.3、0.3.0-rc.4、0.3.0-rc.5，旧验证线继续保留。rc.3–rc.5 没有改动 TUI 适配层读取的接缝：上游变化集中在阻塞问答超时、CUA/指针与可选工作目录/工具配置、chat 预设行，以及 bash/pwsh 的 description 可选与 Web 终端卡片呈现；宿主复刻指纹与 rc.2 逐字节相同，patch-surface.snapshot.json 仅追加 0.3.0-rc.5 对比键。框架包随线更新到 4.2.1 / 3.20.1 / 1.2.1 / 1.3.1 / 1.10.1 补丁版本。(#2290 by @Lucas2011wastaken)
+  需要留意的行为变化
+  - ACP 后端缺少 CLI 时显式指定会启动失败 — 已注册的 ACP 后端缺少外部 CLI 时，/kernel 不允许选择；显式通过 --backend 或配置指定会报启动错误，不再自动改用 DSH。未知或未注册的后端 ID 在未请求恢复时仍按 DSH 启动并告警。(#2255 by @ccch1mneyyy)
+  - ACP 能力与限制 — 具体功能取决于 agent 声明的能力；恢复只在声明 resume/load 时可用，两者都未声明时明确拒绝，不伪造空历史。Pi 走社区 pi-acp 桥接；首次 TUI 启动登录页尚未接入 agy 认证入口，Google 登录链接传往远程设备仍未实现。(#2255 by @ccch1mneyyy)
+  - 消息中间 /skill 补全仅限单行 DSH 技能 — 中间手势只识别带 skill 标记且非后端来源的 DSH 技能；行首命令、/… 参数补全仍优先，隐藏、当前后端不可用或带前导空白的行首本地命令会抑制后面的手势；多行草稿不打开中间补全面板，扫描不跨越折叠块边界，Enter 不会把候选替换进草稿。(#2280 by @vaisaga)
+  - 侧栏长按判定依赖终端按键事件 — 支持按键重复/释放上报的终端（Kitty CSI >3u、win32-input-mode）可精确区分长按与重按；无事件类型的终端走 100ms 确认窗兜底，极快连按可能被合并，在系统首次重复后立即松手的短按仍可能再切一页。(#2285 by @Lucas2011wastaken)
+  - DSH 0.4.0-alpha.1 不在本版验证范围 — 该 alpha 线与 workspace storage v3 的兼容问题仍未解决，相关跟踪见 #2288。
+  兼容与升级
+  - DSH 主适配线：0.3.0-rc.5；0.3.0-rc.3、0.3.0-rc.4、0.3.0-rc.2、0.2.2-rc.5 及更早验证线仍在契约内，契约外版本打漂移警告。
+  - DSH 在 npm 上的标签：latest 当前为 0.3.0-rc.4，next 为 0.3.0-rc.5。程序内 /update 不看标签，而是在目标 TUI 的 peer 范围内选当前 Node 能启动的已发布最高版本（从不降级）：Node 满足 ^24.22.3 || >=26.13.1 时对齐到 0.3.0-rc.5；Node 满足 >=24.9.0 但不满足该范围时停在 0.2.2-rc.5；更低或无法运行 0.2.2 线的 Node 只会选能在当前 Node 启动的更早验证线，没有候选时提示升级 Node。
+  - Windows 离线安装器：按既有契约选择构建时最新兼容的 RC，本版构建时选到 0.3.0-rc.5；安装时仍会按捆绑引擎与系统 Node 的要求校验运行时。
+  - 从 v0.21.3 升级：程序内 /update，或 npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui@0.21.4。命令里的 @deepseek-ai/dsh 取 latest，即 0.3.0-rc.4，已在 peer 范围内；想直接对齐主验证线可显式安装 @deepseek-ai/dsh@0.3.0-rc.5。DSH 0.3.0 线要求 Node ^24.22.3 || >=26.13.1，0.2.2 线要求 >=24.9.0；本包自身仍声明 ^22.19 || >=24。
+  - 嫡系插件清单：随包的 tui-profile/feed/first-party.json 钉到 0.21.4。
+  Full Changelog: https://github.com/ccch1mneyyy/dsh-TUI/compare/v0.21.3...v0.21.4
+ManifestType: locale
+ManifestVersion: 1.28.0

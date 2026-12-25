@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.6.1
+PackageLocale: zh-CN
+ShortDescription: 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+Description: |-
+  MuseLink 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+  文件授权：选择指定文件夹及其子目录，或从本机固定磁盘中选择授权范围，默认保护凭证与敏感系统路径。
+  本机文件工具：让 Muse 按文件名查找文件、列出目录、读取内容，并按需写入与建目录。
+  受控命令执行：默认关闭；按需开启后，让 Muse 在授权项目子目录内运行开发工具与受控 PowerShell/cmd，运行于每工作区独立 SID 的 Windows 写受限沙箱与三档审批弹窗下。
+  公网连接：默认使用 Tailscale Funnel，也支持 Cloudflare 命名隧道（自有域名）。
+  专用凭证：在「连接」生成并复制 Muse 接入说明与专用令牌，在「设置 → 数据」轮换、撤销或定位令牌文件，日志自动脱敏令牌。
+  桌面管理：按时间、结果、范围与关键词检索日志，在「设置 → 数据」查看占用、清除/导出（JSONL/CSV）日志与管理本机索引；支持开机静默自启、关闭时最小化到托盘、退出自动回收全部托管子进程，支持简体中文 / English。
+Tags:
+- cloudflare-tunnel
+- muse
+- tailscale
+- 人工智能
+- 文件共享
+- 文件搜索
+- 沙箱
+- 远程访问
+ReleaseNotes: |-
+  新增功能
+  - Windows 支持授权 SMB/UNC 网络共享文件夹（MVP）（#46，#48）：在 Windows 文件夹模式下现可直接输入 UNC 路径或选择已映射的网络盘符（自动归一化为规范 UNC 路径），开放文件读取、写入、列目录与按需搜索；单根离线时不会阻塞应用启动或影响本机磁盘，并严格禁止对网络目录执行命令及后台 Everything 监控。
+    - 在 core/access.rs、core/path_guard.rs、core/access_runtime.rs 与 core/api.rs 实现 UNC 识别与映射盘归一化（is_network_path / normalize_network_root）、启动加载与保留编辑时的单根离线容错，并在运行时访问离线网络目录时返回 HTTP 503（network folder is currently offline or unreachable）而非误报 400。
+    - 在 core/handle/windows.rs 适配企业 SMB 共享顶层无访问权时的安全打开降级与 UNC 大小写规范比对，对网络根采用规范路径去重规避 SMB DirectoryId=(0,0) 冲突；在 core/exec_runtime.rs 与 access_runtime.rs 显式禁止网络目录执行命令（403）；在 core/everything.rs 与 core/search.rs 将网络目录排除出后台预热、Everything 持续监控与持久 FindFirstChangeNotificationW 监听，改用有界按需扫描，同时保留纯本地搜索走 Everything 加速。
+    - 在 lib.rs 新增 resolve_network_folder 命令并在 file-access-panel.tsx 的 Windows 文件夹模式下提供「添加网络路径」入口与网络目录徽标提示，同步更新四语文案与 README*.md 权限边界说明。
+  问题修复与体验优化
+  - 文件管理授权变更即时自动保存（#48）：完成首次初始化后，在「文件权限」页添加/移除本机或网络目录、切换至指定文件夹或调整磁盘范围将立即保存并弹出结果通知，不再需要额外点击右上角「保存授权」按钮；切换至「整机磁盘授权」时通过确认弹窗二次核实后再立即生效，避免误触与遗漏保存。
+    - 在 src/components/file-access-panel.tsx 与 src/pages/roots.tsx 中，对已配置授权的常态视图移除右上角手动「保存授权」按钮（首次配置引导仍保留「确认并继续」）；添加/移除目录立即提交 save_file_access 并展示通知，移除最后一个目录或列表为空时给出明确提示与一键「恢复已保存设置」；磁盘多选下拉菜单关闭时合并提交一次以减少索引重启，保存失败时自动回滚界面状态。
+  - 优化 Tailscale Funnel 授权链接提取与超时诊断，并在引导步骤 2/4 补充 ACL 与切换通道入口（#47）：流式捕获 tailscale funnel 输出，遇到一次性浏览器授权链接时立即提示并支持一键打开，不再死等 90 秒超时后丢弃输出；无输出超时时明确引导核查 Funnel ACL 与本机代理/VPN 直连规则，并支持从引导页直接跳转切换连接方式。
+    - 将 src-tauri/src/tunnel.rs 的 CLI 执行改为异步流式管道读取（run_cli_with_options + drain_cli_pipe），对 funnel 写命令实时识别 https://login.tailscale.com/f/... 一次性授权链接并提前终止等待返回四语提示；超时时保留脱敏尾部输出，空输出超时时提示检查管理台 Access controls 及代理直连规则。
+    - 在 src-tauri/src/lib.rs 新增 open_tool_setup("tailscale_acls") 与带严格白名单校验的 open_tailscale_auth_url，并在 setup-guide.tsx、connection.tsx 与四语 README*.md 补齐一键打开授权页/ACL 设置、引导步骤 2/4 快捷切换连接方式及 tailscale-ipn 进程直连放行说明。
+  - 补充沙箱拦截多进程工具时的诊断引导与接入边界说明：不放宽沙箱安全隔离，在沙箱任务因拉起外部驱动或子进程被拒绝访问失败时自动附带 sandbox_hint 引导改用 "unsandboxed": true 申请非沙箱执行，并同步补齐四语接入说明与 README 常见问题。
+    - 在 core/exec_runtime.rs 的 ExecJobView 新增可选字段 sandbox_hint，仅在沙箱命令非零退出且输出同时命中权限拒绝与子进程/驱动特征（如 Playwright WinError 5 / EACCES）时返回四语切换提示，不干扰普通单进程命令。
+    - 在 src/lib/agent-setup.ts 与四语 README*.md 常见问题中明确写受限沙箱面向单进程/工作区内命令，多进程工具应显式传 "unsandboxed": true 经确认后在非沙箱模式运行。
+  - 优化首次接入链路：解除入口自检硬门禁、拆分令牌接入与名称同步状态、常显弹窗接入说明按钮、完善指引关闭体验并增加 Tailscale 同步异常识别：本机自检连接/超时失败现降级为非阻断参考提示，收到真实 Muse 活跃调用后自动优先显示「已确认可达」；令牌在任意已认证调用后立即切换为「已接入 · 未同步名称」而非长期停在等待同步；新建令牌弹窗始终显示「复制接入说明」并在前置条件未就绪时直出原因；首次配置完成后自动隐藏右下角指引浮窗并将「连接」页按钮改为「关闭指引」；同时自动读取 Tailscale Health 告警识别协调服务器失联并提示排查本机代理/VPN 分流规则。
+    - 在 src-tauri/src/lib.rs 与 service.rs 中将 .ts.net 本机探测默认绕过系统 HTTP 代理（.no_proxy()），区分传输/超时类未确认结果（agent_probe_inconclusive）与确定性 HTTP/协议异常，并在收到真实 Muse 专用令牌调用时记录 agent_peer_verified_at（排除内部健康探针）且于令牌首次使用时立即推送 bridge-snapshot 消除 15 秒轮询延迟；前端 setup-guide.tsx、connection-presentation.ts、overview.tsx 与 App.tsx 同步取消自检对向导下一步的硬阻断、对未确认结果改用温和提示，并以真实 Muse 实测状态优先。
+    - 在 src/components/agent-connection.tsx 将令牌主标题与「是否已使用」和「是否已同步 Muse 名称」解耦（已调用未同步时显示「已接入 · 未同步名称」并附说明），并将新建/轮换令牌弹窗的「复制接入说明」按钮由条件隐藏改为常显，未开启连接或未保存设备名时置灰并展示明确前置提示。
+    - 在 src-tauri/src/tunnel.rs、service.rs 与 src/pages/connection.tsx 解析 tailscale status --json 的 Health 告警数组与节点在线状态，识别协调服务器失联/同步异常（OutOfSync / tailscale_out_of_sync）并记录脱敏运行日志、展示排障引导，同时在四语 README*.md 常见问题中补充本机代理/VPN 排查说明。
+  - 优化 Tailscale Serve 代理路由排障指引与命令执行参数说明：在四语接入说明与 README 常见问题中补充 Tailscale Serve 代理路由排查顺序（避免将沙箱/代理走错端口导致的无响应断开误判为设备离线），并明确命令接口的 timeout_sec 与直调程序名规则。
+    - 在 src/lib/agent-setup.ts 的四语 tailnetOnly 提示中补充环境无关的代理路由排查顺序（优先核对 .ts.net 是否走环境预留的 Tailnet 代理路由，再核对同网/证书与临时切 Funnel）；在 POST /agent/v1/exec 说明中补充可选 timeout_sec（默认 60 秒、最高 300 秒）以及 direct 模式 program 仅接受不含 /、\、: 的裸程序名提示。
+    - 在四语 README*.md 的常见问题章节同步新增 Tailscale Serve「本机显示正常但 Muse 连不上/空回复断开」排查条目。
+  完整变更见 CHANGELOG.md，使用说明见 中文使用指南。
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.6.1
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.md#使用指南
+- DocumentLabel: 更新日志
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0

@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: sdcxb.Codem
+PackageVersion: 1.18.30
+PackageLocale: zh-CN
+Publisher: codem
+PublisherUrl: https://github.com/sdcxb
+PublisherSupportUrl: https://github.com/sdcxb/codem/issues
+Author: sdcxb
+PackageName: Codem
+PackageUrl: https://github.com/sdcxb/codem
+License: 专有软件
+ShortDescription: 对标 Codex 的 AI 编程助手桌面客户端，支持代码生成、文件操作与终端执行。
+Description: Codem 是基于 Tauri v2 + React + TypeScript 构建的 AI 编程助手桌面应用，为 MiMo Code 等 CLI 提供可视化界面，支持代码生成、项目文件读写、终端执行、子智能体协作、技能与插件扩展，以及 Git 项目与 worktree 管理。
+Tags:
+- harness
+- 人工智能
+- 代码
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 聊天机器人
+- 自主智能
+ReleaseNotes: |-
+  本版要点
+  1. 新增对标 DSH 的逐轮交付卡片：模型在任务完成后通过 present 显式提交最终交付文件，界面用卡片展示，不再把普通源码改动混成“成果”。
+  2. 修复长任务和目标模式会话里的上下文压缩死循环：长上下文可以真正压缩到新的边界，不会压完立刻又压；gpt-6.3-astra 等动态模型按 400k 上下文窗口运行，旧缓存中的 128k 值会自动升级。
+  3. 修复完全访问模式下沙箱仍误拦项目子目录命令、目标模式深规划偶发 120 秒非流式超时，以及默认暗色皮肤中突兀的粉色停止按钮和失败提示。
+  变更
+  新增与改进
+  - present 工具：只接受真实存在的普通文件，一次最多 8 个；自动按路径去重，并保留首次出现顺序与最新的文件说明。
+  - 回合末尾交付卡片：显示文件类型图标、文件名与说明；单文件整行、多文件双列；超过 4 个默认折叠。点击卡片在右侧栏预览，点击文件夹按钮在系统文件管理器中定位。
+  - 只有成功且显式调用 present 的结果才生成卡片；普通工具调用、中间产物和修改过的源码不会自动变成交付物。
+  - 修复最终回答里的文件提及：Codem 工具的 path 参数与 present 交付物现在都能被识别为可点击文件。
+  修复
+  - 上下文压缩：单用户长回合的轮次保底不再突破 token 预算；压缩标记改用实际压缩时间，旧标记会从模型视图排除，避免 cutoff 永远停在原始用户消息。
+  - 模型窗口：gpt-6.3-astra 等 GPT-5/6 动态模型按 400k 窗口识别，旧模型中保存的 128k 默认值会自动升级。
+  - 上下文提示：未知读数不再显示成“当前占用 0% / 剩余 0 tokens”；仅提示本轮已精简时收为一行，详情留在上下文面板。
+  - 沙箱：命令文本里的 JavaScript 字符串（如 includes("..")）不再被当成路径；相对路径按命令的 workdir 解析。真实越界（../outside、绝对路径、cd ..）仍会拦截。
+  - 目标模式：深规划请求改用流式聚合，并恢复规划专用的 8192 输出上限，避免整包响应触发 120 秒非流式超时。
+  - 默认暗色皮肤：停止按钮改为中性深色按钮；文档索引的“失败”胶囊改为中性胶囊 + 红点，去掉粉色块和粉色描边。
+  升级说明
+  - 可直接覆盖安装，无需手动操作；现有会话、项目、设置和本地数据都会保留。
+  - 启动后模型窗口缓存会自动迁移，不需要用户重新刷新模型列表。
+  - 交付卡片依赖模型显式调用 present；如果模型只修改了源码并在回答里给文件链接，不会额外伪造交付卡片。
+  已知问题 / 后续
+  - 目标模式规划仍依赖模型服务端可用性；本版修复的是客户端的非流式总超时与输出上限，服务端长时间不可用时仍会如实失败并回退普通执行。
+  - 交付卡片只展示模型主动声明为最终交付物的文件；中间产物和仅修改的源码文件不会出现在卡片中，可在右侧“改动”相关视图查看。
+  - 个别长任务仍受模型自身上下文窗口与输出能力限制；上下文压缩解决的是客户端上下文边界问题，不改变模型能力上限。
+ReleaseNotesUrl: https://github.com/sdcxb/codem/releases/tag/v1.18.30
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

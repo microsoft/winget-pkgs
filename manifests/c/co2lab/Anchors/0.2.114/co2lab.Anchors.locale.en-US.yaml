@@ -1,0 +1,58 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.114
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.114
+  Would this branch pass its merge? anchors ready
+  A feature branch whose branch_overrides entry runs a few gates commits green, and its merge then runs every gate and bars hundreds of findings (reported from a project). anchors ready [target] is that merge's check run beforehand. It checks what the branch changed since its target, with the target's gates, and counts the findings:
+  $ anchors ready develop
+    ✗ [BLOCKS] typecheck — 1
+        (project) (1)
+    ✗ [informative] token-defined — 367
+        apps/admin/src/components/molecules/CommandPath.tsx (1)
+        … and 362 more file(s)
+  Without a target, it takes the one the branch_flow sends the branch to. The same pieces are in check:
+  - check --as <branch> judges with that branch's gates. With --base, --as base takes the base's.
+  - check --summary counts the findings by gate and by file instead of listing each one.
+  - check --gate <name> runs only that gate and lists its findings in full.
+  - check --only-blocking lists only what bars.
+  Waivers from every commit of the branch
+  A CI that checks the tip read no waiver from the branch's commits. When the top commit became a merge, the waiver written below it was lost and the pull request turned red (reported from a project). check --branch-waivers reads the [skip-<gate>@<CODE>: reason] markers of every commit the branch made since its base. The seeded anchors-gates.yml workflow now passes it; a project with its own workflow adds the flag to its anchors check line.
+  Waivers checked before the commit
+  anchors commit-msg reads the message from -m "<message>" or from the standard input (-), so a message can be checked in a second, before committing. It now also checks the waivers the message writes:
+  - a [skip… the check would read as nothing: no reason, the gate and code swapped, or a lowercase code;
+  - a gate the project does not declare;
+  - a code no file of the map carries.
+  The commit-msg hook runs it too, so a commit whose waivers would do nothing is refused with the reason.
+  anchors brief
+  It shows, in a few lines and without running anything, what a session needs before working on a branch:
+  - how many gates run on the branch;
+  - where the branch merges, and the anchors ready command that checks it as the merge will;
+  - the Anchors versions: this binary, the one that wrote the map, min_version, and the one the CI last ran (from the CI notes, which now record it). It warns when they differ.
+  --json gives the same in the contract anchors.brief/v1.
+  Changelog
+  - dfe8699 docs(release): v0.2.114 notes
+  - 5d80608 feat(check): ready, --as, --summary, --gate, --branch-waivers, brief, and commit-msg checks waivers
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.114
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

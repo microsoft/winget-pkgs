@@ -1,0 +1,124 @@
+# Created with WinGet Tracker using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AnalyseDeCircuit.OxideTerm
+PackageVersion: 2.5.7
+PackageLocale: en-US
+Publisher: AnalyseDeCircuit
+PublisherUrl: https://github.com/AnalyseDeCircuit
+PublisherSupportUrl: https://github.com/AnalyseDeCircuit/oxideterm/issues
+Author: AnalyseDeCircuit
+PackageName: OxideTerm
+PackageUrl: https://github.com/AnalyseDeCircuit/oxideterm
+License: GPL-3.0
+LicenseUrl: https://raw.githubusercontent.com/AnalyseDeCircuit/oxideterm/main/LICENSE
+ShortDescription: Local-first SSH workspace for local shells and remote machines.Zero Electron, zero OpenSSL, zero telemetry, and no app subscription for core SSH workflows.
+Tags:
+- agent
+- ai-terminal
+- bring-your-own-key
+- filemanager
+- mcp
+- rag
+- russh
+- rust
+- sftp
+- ssh-client
+- tauri
+- terminal
+- terminal-emulator
+- tool-calling
+- wslg
+- xterm-js
+ReleaseNotes: |-
+  中文 | English
+  中文
+  ✨ 本版必看亮点
+  - 直接编辑远端文件：右键即可用内置或外部编辑器打开文件，外部编辑器保存后可自动回传，遇到远端变更默认先询问。
+  - 按窗格提权与批量改权限：在当前 SFTP 窗格使用 sudo 访问受限目录，或一次修改多个文件的 POSIX 权限。
+  - 切换目录少等待：SFTP 浏览复用已有通道，重访目录可先看缓存，连续导航不再排队等旧目录读完。
+  - 终端批量处理输出：新终端引擎复用行边界与字符宽度，减少中英文混排、彩色日志和高频刷新时的重复工作。
+  - 先看命令，再决定是否批准：内置 AI 和外部 MCP 的审批框直接展示待发送的终端输入，并标明是否追加回车。
+  📂 SFTP 编辑与权限
+  - 编辑器选择：在侧栏或双栏文件列表中右键选择「编辑」，无需先打开预览。可在「设置 → SFTP 传输」配置默认编辑器、启动参数和扩展名关联；扩展名匹配优先于默认编辑器，也可通过「使用外部编辑器打开」临时指定。（#929）
+  - 保存与回传：外部编辑器默认开启自动回传，也可暂停或手动同步。若远端文件已被他人修改，默认会询问是覆盖远端、重新拉取，还是保留本地副本并暂停回传。
+  - 使用 sudo 提权：从窗格菜单或权限不足提示进入，选择目标用户，支持免密 sudo、手动输入密码或使用已保存的提权凭据。需要远端允许在不分配 TTY 的情况下运行独立的 sftp-server；仅提供 internal-sftp 或强制 requiretty 的主机不支持此方式。（#983）
+  - 提权范围：状态栏标明当前提权身份，可随时退出。提权仅作用于当前窗格，其他窗格、控制台、AI、MCP 和插件不会继承；重连后需重新授权。提权传输只走 SFTP，不切换到 SCP 或 tar。
+  - 修改权限：侧栏、双栏和目录树都支持单选或多选后右键修改权限。勾选框与八进制输入双向同步，多选时可只改指定权限位；支持 SetUID、SetGID 和 Sticky 位。无法读取的权限不再显示为 000。（#986）
+  ⚡ SFTP 浏览与传输
+  - 目录浏览：目录切换、展开目录树和路径补全复用浏览通道，文件传输仍按原有连接策略运行。浏览含大量符号链接的目录时，最多并发执行 8 个目标查询请求。
+  - 连续导航：新请求可立即开始，旧请求在当前回包后停止继续读取并关闭目录句柄。快速切换时保留列表，超过 150 毫秒才在底部显示加载提示。
+  - 返回最近目录：每个窗格最多缓存 8 个目录，合计不超过 4,096 项、约 2 MiB，有效期 30 秒。缓存按实际会话隔离；旧列表和缓存预览在服务器确认前不可用于文件操作。
+  - 大文件与批量传输：同一 SSH 连接上的后续文件可沿用近期验证过的传输窗口，上传、下载分别调整。乱序到达的数据纳入下载缓冲预算，上传缓冲按协商的写入上限分配，目录下载不再为每个数据块计算延迟分位数。
+  - 超时与取消：等待数据、队列空间和最后一批写入确认时也有超时保护。取消可打断传输等待和限速休眠，不会断开共享 SSH 连接。
+  - 下载重名处理：按本地磁盘上的实际文件检查冲突，不再只看当前列表。「保留两者」会复查新文件名；若文件在下载开始前被其他程序创建，SFTP 和 SCP 会重新提示处理冲突。（#994）
+  - SFTP 访问说明：用户指南补充了全局和单个连接的面板设置，以及为什么关闭自动打开面板后，远程 Shell 集成仍可能在后台访问 SFTP。（PR #998）
+  🔐 SSH、FTP 与 FTPS
+  - 批量 SSH 登录：共用同一 TOTP 凭据的连接会在认证前排队，等待下一个验证码不再占用交互认证的超时时间。「避免重复使用验证码」默认开启，可按凭据调整。（PR #1000）
+  - 连接管理器：「会话管理器」更名为「连接管理器」，侧栏标题改为「连接管理」。在这里管理已保存的连接，在「活动会话」中查看正在使用的会话。
+  - SSH 系统图标：选择「自动识别」后，连接成功并识别出远端系统时，「连接管理」中的已保存连接与「活动会话」会同步更新图标。识别结果保存在本机，手动指定的图标不受影响。
+  - FTPS 登录兼容性：对于要求先登录再协商数据通道保护的服务器，修复了因命令顺序不兼容而导致的 530 错误。显式 FTPS 仍在证书和主机名验证通过后才发送凭据；服务器未接受加密数据通道时，连接会中止，不会降级为明文。
+  - FTP 连接诊断：首次连接、浏览目录时重连或为文件传输新建连接时，错误提示会区分登录前协商、账号认证和登录后初始化三个阶段。即使服务器都返回 530，也能看出失败发生在哪一步。
+  - 已保存的 FTP 密码：凭据无法读取或保存记录已变化时，会在连接前提示重新输入，不再尝试用空密码登录。仍支持主动使用空密码。
+  🖥️ 终端引擎与性能
+  - 统一终端引擎：本地 PTY、SSH、串口、Telnet、Mosh、ET 和 tmux 等共用 oxideterm-terminal-engine。OxideTerm 独立维护从 Alacritty 演化而来的屏幕和历史存储代码，ANSI 指令由引擎解释，底层字节流仍由 VTE 解析。
+  - 批量写屏与历史记录：解析、写屏和写入历史共用已验证的 UTF-8、行边界及列宽信息。中英文混排行可直接复用连续双宽字符区间，并在支持的 ARM64 和 x86-64 处理器上使用 SIMD 加速。
+  - 彩色日志与图文混排：批量处理常用颜色和样式指令，减少 Shell 集成与终端对同一 OSC 序列的重复解析。同步刷新时按原顺序处理图形和文本，减少临时复制，处理完大型 OSC 消息后释放过大的缓冲区。
+  - 终端图片：Kitty 图片分包到达时逐步解码，收到最后一包再显示，减少大型图片的临时复制。
+  - 光标移动与闪烁：光标独立于文本布局绘制。仅光标闪烁时无需重建终端视图；移动光标时，未变化的文本行可复用已有布局。
+  - 选择、搜索与链接悬停：拖选文本、切换搜索结果或悬停链接时，只更新受影响的高亮区域，复用未变化行的绘制指令。长行和折叠区域的搜索定位也会复用已有结果。
+  - 繁忙与空闲会话：持续输出时优先重试当前聚焦窗格的画面更新；会话空闲时释放不再使用的读取资源。修复录制回放到结尾时最后一帧可能未显示的问题。
+  ⌨️ 终端输入与快捷键
+  - 快捷键优先级：在「设置 → 快捷键」选择「终端优先」，即可在 Bash 中用 Ctrl+W 删除前一个单词，而不关闭标签页。默认仍为「应用优先」，也可选择「自定义」，逐项决定终端获得焦点时哪些 Ctrl + 字母 组合键交给终端。（#991）
+  - 区分回车与换行：新增 xterm modifyOtherKeys 支持，并修正 Kitty 键盘协议下 Shift+Enter 的编码，让启用这些协议的终端程序能区分它和普通回车。未启用时保留原有按键行为。（#991）
+  - Windows 粘贴：「使用 Ctrl+V 粘贴」与快捷键设置同步，支持改绑、取消绑定和冲突检测，也适用于 Win+V 剪贴板历史。修复自由输入模式抢占已配置快捷键的问题；关闭该选项后，默认仍可用 Ctrl+Shift+V 或 Shift+Insert 粘贴。（#1001）
+  - 命令提示与历史：关闭「读取本地 Shell 历史」后，终端命令提示和底部命令栏都不再使用本地 Shell 历史，当前会话中输入的命令仍会保留。
+  - 命令发送器：可单独隐藏底部命令栏的输入行。工具栏按钮与「显示命令发送器」设置同步，重启后保留选择。（#926）
+  🛡️ 主机工具、AI 与 MCP
+  - AI 提供商独立代理：每个提供商可跟随应用网络、直连，或使用系统、共享、自定义代理。自定义代理支持 HTTP、HTTPS 和 SOCKS5 及代理认证。代理密码存入凭据库，相同配置可复用连接，不影响其他提供商和应用请求。
+  - MCP 后台连接：调用 nodes_connect 时指定 background: true，即可通过返回的 operation_ref 查询进度或取消等待。取消不会断开已被终端、SFTP 或端口转发接管的共享连接。（PR #1000）
+  - 按连接控制主机工具：新增「启用主机工具」开关，默认开启。关闭后，该连接的主机监控、快照和运维工具不可用，也适用于 AI、MCP 和插件发起的主机工具请求。监控面板隐藏时停止相应的页面采样，连续失败时延长重试间隔。
+  - 审批预览：内置 AI 工具卡收起参数时仍可查看待执行命令。外部 MCP 的「查看详情」直接展开当前请求；终端输入预览区分控制键和追加回车。修复浮动审批框只能拖动滚动条、不能用滚轮查看长命令的问题。（#996）
+  - 工具调用与续聊：达到最大工具轮数或单轮调用数量上限时显示具体原因。遇到轮数限制、临时流式错误或用户取消时，续聊保留已完整配对的工具调用和结果。最大工具轮数不再限于 30，默认仍为 25。（#995）
+  - AI 设置滚动：在「提供商设置」和「模型上下文容量（高级）」中，滚轮优先滚动指针下的列表，到达边界后再交给外层页面，避免内外列表一起移动。
+  🛠️ 桌面兼容性修复
+  - Windows：修复切换应用图标后，系统托盘已更新但任务栏仍显示旧图标的问题。
+  - Ubuntu：修复在 X11 和 XWayland 下首次启动应用时，Dock 可能未高亮当前窗口的问题。
+  - Nix：修正 russh 源码校验值与锁定版本不一致导致的构建失败。（PR #1000）
+  👥 贡献者
+  感谢以下贡献者参与本次更新：
+  - @TrustAsia：补充 SSH 连接时的 SFTP 面板设置与后台访问说明（PR #998）。
+  - @BilityLeu：改进共享 TOTP 凭据的批量 SSH 登录，并为 MCP 增加可取消的后台连接（PR #1000）。
+  English
+  ✨ Key Highlights
+  - Edit remote files directly: Open a file in the built-in editor or an external app, upload changes on save, and review conflicts if the remote copy has changed.
+  - Elevate one pane and edit permissions in bulk: Use sudo to browse restricted directories in a single SFTP pane, or update POSIX permissions on multiple files at once.
+  - Spend less time waiting for directories: SFTP reuses browsing channels, shows recent listings from cache, and starts new navigation without waiting for the previous directory to finish loading.
+  - Batch terminal output: The new terminal engine reuses line boundaries and character widths to reduce repeated work on mixed-width text, colored logs, and frequent screen updates.
+  - Review commands before approving: Built-in AI and external MCP approvals show pending terminal input and whether Enter will be sent.
+  📂 SFTP editing and permissions
+  - Choose an editor: Right-click a file in the sidebar or dual-pane browser and choose Edit to skip the preview. Configure a default editor, launch arguments, and file extensions in SFTP settings. Extension matches take precedence, and Open with External Editor lets you choose an app for a single edit. (#929)
+  - Upload on save: External editing defaults to automatic uploads. You can pause uploads or sync manually. If the remote file changes while you edit, the default policy asks whether to overwrite it, reload it, or keep your local copy and pause uploads.
+  - Elevate with sudo: Choose a target user from the pane menu or permission-denied prompt. Use passwordless sudo, enter a password, or reuse a saved elevation credential. The host must allow sudo to run a standalone sftp-server without a TTY. Hosts limited to internal-sftp or enforcing requiretty are not supported. (#983)
+  - Keep elevation local: A status strip shows the elevated account and lets you exit. Other panes, the console, AI, MCP, and plugins do not inherit elevation. Reconnecting requires fresh authorization. Elevated transfers use SFTP only, with no SCP or tar fallback.
+  - Edit permissions: Right-click one or more items in the sidebar, dual-pane browser, or directory tree. Checkboxes and octal input stay in sync, and you can change only selected bits across files. SetUID, SetGID, and Sticky bits are supported. Unknown permissions no longer appear as 000. (#986)
+  ⚡ SFTP browsing and transfers
+  - Channel reuse: Directory navigation, tree expansion, and path completion reuse the browsing channel. Transfers still follow the connection’s configured policy. Directories with many symlinks now use up to eight concurrent target lookups.
+  - Rapid navigation: A new request can start immediately. The previous request stops reading after its current reply and closes its directory handle. The list stays visible, with a loading indicator in the footer only after 150 ms.
+  - Revisit recent directories: Each pane caches up to eight directories for 30 seconds, with a combined limit of 4,096 entries and a 2 MiB data budget. Caches are isolated by session. Previous and cached listings remain read-only until the server confirms the new listing.
+  - Large files and batches: Subsequent files on the same SSH connection can reuse recent transfer windows, tracked separately for uploads and downloads. Out-of-order data now counts toward the download buffer budget. Upload buffers respect negotiated write limits, and directory downloads no longer calculate latency percentiles for every chunk.
+  - Timeouts and cancellation: Timeouts now cover waits for data, queue capacity, and final write acknowledgments. Cancellation interrupts transfer and rate-limit waits without disconnecting the shared SSH connection.
+  - Download conflicts: Conflict checks now inspect the local filesystem instead of relying on the visible list. Keep Both rechecks the new filename. If another program creates the target before the download starts, SFTP and SCP prompt again. (#994)
+  - SFTP access guide: The user guide explains how to control the panel globally or per connection, and why remote shell integration may still use SFTP in the background when the panel stays closed. (PR #998)
+  🔐 SSH, FTP, and FTPS
+  - Batch SSH logins: Connections that share a TOTP credential now queue before authentication. Waiting for a fresh code no longer counts against the interactive prompt timeout. Prevent code reuse is on by default and can be changed per credential. (PR #1000)
+  - Connection Manager: Renamed Session Manager to Connection Manager. Manage saved connections under Connections in the sidebar and see running sessions under Active Sessions.
+  - SSH system icons: With automatic detection enabled, saved connections and active sessions now show the same OS icon once OxideTerm identifies the remote system. OxideTerm remembers the result locally and leaves manually selected icons unchanged.
+  - FTPS login compatibility: Fixed 530 errors on servers that require login before data channel protection is negotiated. Explicit FTPS still verifies the certificate and hostname before sending credentials and stops if the server refuses encrypted data transfers.
+  - FTP connection diagnostics: Initial connections, directory reconnects, and new transfer connections now distinguish negotiation failures before login, login failures, and setup failures after login, even when the server returns 530 for all three.
+  - Saved FTP passwords: If OxideTerm cannot read a saved credential or its reference has changed, it asks you to re-enter the password before connecting instead of trying a blank password. Intentionally empty passwords still work.
+  🖥️ Terminal engine and performance
+  - One terminal engine: Local PTYs, SSH, serial, Telnet, Mosh, ET, and tmux now share oxideterm-terminal-engine. OxideTerm maintains the Alacritty-derived screen and history code and handles ANSI commands in the engine. VTE still parses the byte stream.
+ReleaseNotesUrl: https://github.com/AnalyseDeCircuit/oxideterm/releases/tag/v2.5.7
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

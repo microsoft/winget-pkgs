@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: hellobertrand.zxc
+PackageVersion: 1.1.0
+PackageLocale: en-US
+Publisher: Bertrand Lebonnois
+PackageName: zxc
+License: BSD-3-Clause
+ShortDescription: Asymmetric lossless compression built for ultra-fast decode
+ReleaseNotes: |-
+  # Release Notes
+
+  v1.1.0 (codename： **Helium**) is the first minor release of the 1.x series. Levels 3 to 7 compress 16 % to 71 % faster and write smaller archives, small blocks decode faster, two new parameters trade a little size for compression speed or for decode speed, and a round of fixes hardens the decoders, the stream engine and the CLI.
+
+  **Same format v9, same ABI.** The soname stays `libzxc.so.6` (file `libzxc.so.6.1.0`). Two functions are added and one is deprecated; nothing is removed and no signature changes, so binaries built against 1.0.x run unchanged. Archives written by 1.1.0 decode with any 1.0.x decoder, and the reverse.
+
+  > ℹ️ **The compressed bytes change at levels 3 to 7.** Archives are no longer byte-identical to those of 1.0.x at these levels; levels 1 and 2 write the same bytes. Pipelines that compare compressed output against a stored copy, rather than the decoded data, must refresh their references.
+
+  > ⚠️ **clang 18 with AVX-512 but no VBMI (#700).** Built with clang 18 and `-march=x86-64-v4`, `skylake-avx512` or a similar target, the encoder wrote wrong 1-byte offsets in SPL blocks (levels 3 to 7), and those blocks decoded to wrong bytes. 1.0.x has the same code and will not get a separate fix：upgrade to 1.1.0. The offsets are now written by a plain loop. Archives from such a build should be re-encoded: those written by the CLI carry checksums by default and fail `zxc -t`, others must be compared against their source.
+
+  ## Performance
+
+  Silesia (202 MB), single thread, 512 KB blocks, lzbench 2.4.2, best of at least three runs.
+
+  ### Smaller archives (#687, #688, #696, #698)
+
+  Levels 3 to 5 replace most chain walks with a dual-hash probe (level 3) and hash rows (levels 4 and 5, and level 5 on every block from 16 KB up), and levels 6 and 7 add 8- and 32-byte chains for long matches. RLE now pays a 6.25 % decode premium below level 6, as it decodes slower than a copy on short strings, which costs level 3 about 0.3 % of size. The sizes are the same on every machine:
+
+  | Level | v1.0.x | v1.1.0 | Size |
+  |:---|---:|---:|---:|
+  | -1, -2 | unchanged | unchanged | 0 % |
+  | -3 | 46.65 % | 46.20 % | **-1.0 %** |
+  | -4 | 43.43 % | 42.14 % | **-3.0 %** |
+  | -5 | 40.83 % | 40.00 % | **-2.0 %** |
+  | -6 | 36.28 % | 36.20 % | -0.2 % |
+  | -7 | 33.09 % | 33.06 % | -0.1 % |
+
+  ### Faster compression (#631, #687, #688, #692, #696, #724)
+
+  On top of the new match search, the encoder now decides which matches to split at levels 3 to 5 from SIMD scans of 32 sequences at a time (#724), for the same output.
+
+  Compression speed against 1.0.x:
+
+  | Level | Apple M3 | Neoverse-V2 | EPYC Zen 5 | EPYC Zen 3 |
+  |:---|---:|---:|---:|---:|
+  | **-1** | +5.5 % | +7.5 % | +8.8 % | +8.6 % |
+  | **-2** | +5.1 % | +6.9 % | +9.0 % | +9.5 % |
+  | **-3** | +33.1 % | +27.7 % | +32.0 % | +28.4 % |
+  | **-4** | +50.2 % | +33.0 % | +39.7 % | +34.0 % |
+  | **-5** | +55.1 % | +47.7 % | +70.9 % | +60.3 % |
+  | **-6** | +38.6 % | +40.3 % | +30.7 % | +16.0 % |
+  | **-7** | +56.2 % | +70.1 % | +56.9 % | +37.2 % |
+
+  Level 3 compresses at **386 MB/s** on Apple M3 and **334 MB/s** on Zen 5, level 7 at **17.5** and **16.0 MB/s** (11.2 and 10.2 MB/s in 1.0.x). At this block size, decompression goes from 1.6 % slower to 4.4 % faster than 1.0.x.
+
+  ### Small blocks (#725)
+
+  Databases and filesystems call the block API on blocks of 4 to 64 KB, where the fixed costs of each block weigh most. The decoder now keeps its unrolled loops up to the end of the literals when they are stored raw, and levels 6 and 7 build their Huffman tables faster, in the encoder and the decoder. The compressed bytes are the same.
+
+  On Apple M3 with 4 KB blocks, against the same code without this change:
+
+  | | Level 3 | Level 7 |
+  |:---|---:|---:|
+  | Decompression | **+5 % to +48 %** | **+35 % to +45 %** |
+  | Compression | unchanged | **+13 % to +35 %** |
+
+  The ranges cover Silesia and two sets of ClickHouse columns. The gain shrinks as blocks grow：at 64 KB, decompression gains 1 % to 5 % at level 3 and 11 % to 14 % at level 7. These sizes have not been timed on x86.
+
+  ### Against the codec with the nearest ratio
+
+  Decompression speed of ZXC over its rival, which it also beats on size：61.76 % against 61.90 %, 46.20 % against 47.32 %, 36.20 % against 36.46 %, 33.06 % against 34.53 %. Level 6 is now compared with LZ4HC's highest level, `-12`, which it also outruns at compression, by 1.1x to 1.4x.
+
+  | Machine | `-1` vs `lz4 --fast` | `-3` vs `lz4` | `-6` vs `lz4hc -12` | `-7` vs `zstd -1` |
+  |:---|---:|---:|---:|---:|
+  | Apple M3 | **2.45x** | **2.30x** | **1.66x** | **3.21x** |
+  | Neoverse-V2 | **1.83x** | **1.56x** | **1.25x** | **2.20x** |
+  | EPYC Zen 5 | **1.93x** | **1.55x** | **1.09x** | **2.58x** |
+  | EPYC Zen 3 | **1.64x** | **1.30x** | **1.05x** | **2.35x** |
+
+  Level 1 decodes at **15.3 GB/s** on Apple M3 and **11.8 GB/s** on Zen 5, level 3 at **11.4** and **8.4 GB/s**. Full tables：[README](https://github.com/hellobertrand/zxc/blob/v1.1.0/README.md#benchmarks) and [WHITEPAPER](https://github.com/hellobertrand/zxc/blob/v1.1.0/docs/WHITEPAPER.md#7-performance-analysis-benchmarks).
+
+  *The 1.0.x figures are the published 1.0 runs (lzbench 2.4.1). The benchmarks now use zstd 1.6.0 and lzav 7.2; on Apple M3, zstd 1.6.0 decodes 9 % to 15 % slower than 1.5.7, which explains the rise of `-7` vs `zstd -1` from 2.93x to 3.21x.*
+
+  ## Two speed modes
+
+  Both work at levels 3 to 7, do nothing at levels 1 and 2, and change only the encoder's choices：any v9 decoder reads the result. They exclude each other: setting one while the other is on returns `ZXC_ERROR_BAD_PARAM`.
+
+  ### `ZXC_C_FAVOR_ENCODE_SPEED` / `--favor-encode-speed` (#693)
+
+  For encode-bound pipelines. No match split at levels 3 to 5, no lazy step at levels 3 and 4, no end probe at level 3, level 4's rows at level 5, and a quarter of the optimal parser's search at levels 6 and 7.
+
+  Compression / decompression speed against the same level without the mode:
+
+  | Level | Size | Apple M3 | Neoverse-V2 | EPYC Zen 5 | EPYC Zen 3 |
+  |:---|---:|---:|---:|---:|---:|
+  | **-3** | 46.20 -> 46.22 % | **+13.0 %** / -14.6 % | **+14.7 %** / -8.0 % | **+14.4 %** / -16.0 % | **+13.0 %** / -8.1 % |
+  | **-4** | 42.14 -> 42.02 % | **+14.2 %** / -13.0 % | **+16.3 %** / -6.9 % | **+16.3 %** / -13.9 % | **+13.6 %** / -7.2 % |
+  | **-5** | 40.00 -> 40.09 % | **+37.6 %** / -9.0 % | **+34.2 %** / -4.2 % | **+20.2 %** / -11.2 % | **+24.0 %** / -5.5 % |
+  | **-6** | 36.20 -> 36.42 % | **+47.4 %** / -1.3 % | **+46.3 %** / -1.2 % | **+41.0 %** / -1.6 % | **+40.6 %** / -1.6 % |
+  | **-7** | 33.06 -> 33.19 % | **+54.9 %** / -1.1 % | **+48.3 %** / -0.8 % | **+43.1 %** / -1.4 % | **+43.6 %** / -1.1 % |
+
+  The size barely moves. At levels 3 to 5 decoding slows down, because matches are no longer split for the decoder's fast path.
+
+  ```c
+  zxc_cctx_set_param(c, ZXC_C_FAVOR_ENCODE_SPEED, 1);
+  ```
+
+  ### `ZXC_C_FAVOR_DECODE_SPEED` / `--favor-decode-speed[=PCT]` (#644)
+
+  For read-mostly data：filesystems, asset loading, archives decoded many times. The encoder re-emits escaped matches of up to 128 bytes as inline sequences that the decoder's fast path handles, within a budget of block growth from 1 to 100 %. `ZXC_FAVOR_DECODE_SPEED_DEFAULT` (25), also the CLI's bare `--favor-decode-speed`, is the point past which decoding barely gets faster.
+
+  Decompression / compression speed against the same level without the mode, default budget:
+
+  | Level | Size | Apple M3 | Neoverse-V2 | EPYC Zen 5 | EPYC Zen 3 |
+  |:---|---:|---:|---:|---:|---:|
+  | **-3** | 46.20 -> 47.41 % | **+10.3 %** / -4.7 % | **+3.6 %** / -4.0 % | **+13.3 %** / -3.9 % | **+2.2 %** / -3.6 % |
+  | **-4** | 42.14 -> 43.64 % | **+13.6 %** / -4.1 % | **+4.7 %** / -3.3 % | **+17.5 %** / -3.5 % | **+2.7 %** / -3.3 % |
+  | **-5** | 40.00 -> 41.75 % | **+18.9 %** / -3.0 % | **+7.2 %** / -2.5 % | **+23.6 %** / -2.7 % | **+5.4 %** / -2.0 % |
+  | **-6** | 36.20 -> 38.22 % | **+22.7 %** / +0.9 % | **+9.2 %** / +2.1 % | **+29.4 %** / -0.5 % | **+8.6 %** / 0.0 % |
+  | **-7** | 33.06 -> 34.70 % | **+13.9 %** / -0.6 % | **+4.9 %** / -0.7 % | **+22.5 %** / -1.9 % | **+5.1 %** / +0.9 % |
+
+  The gain is largest on Apple M3 and Zen 5：level 3 then decodes at **12.5 GB/s** on Apple M3 (2.54x LZ4) and **9.6 GB/s** on Zen 5, for a size close to LZ4's (47.41 % against 47.32 %).
+
+  ```c
+  zxc_cctx_set_param(c, ZXC_C_FAVOR_DECODE_SPEED, ZXC_FAVOR_DECODE_SPEED_DEFAULT);
+  ```
+
+  ## API
+
+  • **Fixed-output block compression (#669).** `zxc_compress_block_destsize()` fills a fixed output size, as filesystems that pack data into fixed-size clusters need. It parses the input once, keeps the largest prefix of sequences that fits `dst_capacity`, and reports in `*src_size` how many input bytes it consumed. It supports checksums, dictionaries and static contexts, and its output depends only on the call's arguments.
+  • **Dictionary-aware memory estimate (#665).** `zxc_estimate_cctx_memory(src_size, level, dict_size)` counts the dictionary. `zxc_estimate_cctx_size()` is deprecated and returns `zxc_estimate_cctx_memory(src_size, level, 0)`. Go：`EstimateCctxMemory`.
+  • **Speed modes (#644, #693)**, as above, through `zxc_cctx_set_param()`, the streams and the push API.
+
+  ## Decoder
+
+  • **SPL match copy picked per escape branch (#666).** The 4x batches no longer test the match length twice：block API decompression gains up to 12 % at levels 3 to 5.
+  • **Undersized destinations (#616)** are decoded straight into `dst` by the strict decoder, instead of through a bounce buffer.
+  • **AVX512-VBMI (#629).** Overlap runs index all 32 bytes at once with `vpermb`. MSVC builds now enable AVX512-VBMI/VBMI2.
+  • **RISC-V (#636).** On targets with fast misaligned access (`-mtune=generic-ooo`), 32-byte copies stay inline instead of calling `memcpy`：decompression is 1.6x to 4.5x faster on a C910.
+
+  ## Dictionaries
+
+  • **Seeded tables reused across blocks (#664).** Consecutive blocks with the same dictionary reuse its seed
+ReleaseNotesUrl: https://github.com/hellobertrand/zxc/releases/tag/v1.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

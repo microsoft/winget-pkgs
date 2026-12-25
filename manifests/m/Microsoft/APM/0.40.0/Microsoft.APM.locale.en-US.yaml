@@ -1,0 +1,68 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Microsoft.APM
+PackageVersion: 0.40.0
+PackageLocale: en-US
+Publisher: Microsoft Corporation
+PublisherUrl: https://github.com/microsoft/apm
+PublisherSupportUrl: https://github.com/microsoft/apm/issues
+Author: Microsoft Corporation
+PackageName: APM – Agent Package Manager
+PackageUrl: https://microsoft.github.io/apm/
+License: MIT
+LicenseUrl: https://github.com/microsoft/apm/blob/HEAD/LICENSE
+Copyright: Copyright (c) Microsoft Corporation
+CopyrightUrl: https://github.com/microsoft/apm/blob/HEAD/LICENSE
+ShortDescription: The package manager for AI-Native Development.
+Description: |-
+  An open-source, community-driven dependency manager for AI agents.
+  Think package.json, requirements.txt, or Cargo.toml — but for AI agent configuration.
+Moniker: apm
+Tags:
+- ai-agents
+- artificial-intelligence
+- artificialintelligence
+- claude-code
+- codex-cli
+- context-engineering
+- github-copilot
+- package-manager
+- prompt-engineering
+ReleaseNotes: |-
+  Highlights
+  - apm list is now an offline inventory of your agent config: every skill, agent, instruction, hook, plugin and MCP server on disk for each detected harness, at project and user scope, grouped by folder with package, pin and lock state; -f json gives a versioned document. (#5812, #5916)
+  - New pi target for the Pi coding agent: skills in .agents/skills/, prompts in .pi/prompts/, instructions in AGENTS.md and MCP servers in .pi/mcp.json (user scope under ~/.pi/agent/ or $PI_CODING_AGENT_DIR); auto-detected and part of --target all. (closes #2908, #5771, #5785, #5906)
+  - apm install is faster, most of all with many local plugins: fewer modules at start-up, one walk per package, copy-on-write clones, and reuse of verified local plugin copies and stored records for the apm compile -g hint. (#5839, #5840, #5841, #5842, #5843, #5849, #5852, #5858, #5866, #5870, #5876)
+
+  Breaking changes and upgrade notes
+  - Bare apm list no longer prints apm.yml scripts; use the new apm run --list, which prints them without running anything. In apm list -f json, harnesses is deprecated in favour of lock_target and is removed in schema 2. (#5806, #5812, #5916)
+  - Non-interactive installs no longer fill a required registry MCP variable from other environment variables; it stays unset and is named in a warning. Set it where the harness starts; GitHub's own MCP server keeps its documented token variable.
+  - An Antigravity project .agents/mcp_config.json never receives values resolved from the environment: such servers are skipped with a warning, and the next apm install removes old entries. Rotate any secret that was in a committed .agents/mcp_config.json. (#5915)
+  - Claude Code user scope now writes ${VAR} MCP references instead of values; set them where Claude Code starts and run apm install -g once to rewrite ~/.claude.json. Rotate any token that was in a synced or committed ~/.claude.json. (#5919)
+
+  Changed
+  - Copilot user-scope hooks anchor command and powershell script paths to $HOME on macOS and Linux, so they survive a home move. (#5933)
+  - On Antigravity user scope, Hermes and Windsurf, a hand edit that changes only an MCP value is no longer reported on install, and apm uninstall removes that server's entry. (#5915)
+
+  Fixed
+  - apm compile --target all describes .grok/ and places applyTo instructions there like other harness roots. (#5743)
+  - apm uninstall removes empty shared deploy roots (.agents/, agent-data/); apm init offers kiro and grok-build; unsupported-primitive warnings print once. (#5771)
+  - apm install --dry-run shows an Agent Plugins dependency the selected targets exclude as skipped, with the real install's diagnostic. (#5784)
+  - MCP header values given as a mapping are checked like list-form headers, and --frozen skips registry servers a normal install skips. (#5814)
+  - Enabled experimental targets work in apm.yml targets: like --target, and are retired by the next apm install when removed. (#5816)
+  - apm install removes skill copies an earlier APM layout left in per-client folders, only when their bytes match. (#5836)
+  - apm install and apm update remove __pycache__ folders from deployed skills, as apm uninstall already did. (#5837)
+  - Local plugin reuse refuses any path that points into the staging area. (#5850)
+  - The apm-usage skill's documentation links resolve after install. -- by Sihan Udayaratna (@SihanUdayaratna03) (closes #5848, #5884)
+  - apm install deploys skill files with consecutive dots in their names, such as Astro's [...slug].astro. -- by Sergio Sisternes (@sergio-sisternes-epam) (closes #5889, #5890)
+  - apm update previews and removes the final dependency dropped from apm.yml, preserving edited deployments and configured services. -- by Aayush D C Dangi (@dcaayushd) (closes #5892, #5893)
+  - Explicit marketplace refreshes succeed for catalogs that list a source type APM cannot install, naming each skipped plugin once. (#5910)
+  - Commit-pinned HTTPS dependencies authenticate again when Git config resets the credential helper list and then adds a helper. (#5913)
+  - apm audit --ci no longer fails intermittently with "Directory not empty" after a read-only commit reachability check. -- reported by Shuai Zhang (@hcoona) (closes #5888, #5917)
+  - apm update <key> always updates the dependency with that exact key, even when a virtual package of the same repository is declared first. (#5925)
+  - apm update moves a marketplace plugin to the subdirectory its catalog now names. (#5926)
+  - Claude-style plugin agents deployed to OpenCode without mode: get mode: all, so OpenCode can run them as subagents. (#5932)
+ReleaseNotesUrl: https://github.com/microsoft/apm/releases/tag/v0.40.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

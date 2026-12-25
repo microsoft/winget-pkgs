@@ -1,0 +1,30 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.StrataManager
+PackageVersion: 0.2.62
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/hongfaqiu
+PublisherSupportUrl: https://github.com/hongfaqiu/strata-manager/issues
+Author: hongfaqiu
+PackageName: Strata Manager
+PackageUrl: https://hongfaqiu.github.io/strata-manager/
+License: MIT
+LicenseUrl: https://github.com/hongfaqiu/strata-manager/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Strata Manager contributors
+ShortDescription: 'A desktop workspace for local inference with Strata: prepare the runtime, manage models and services, and monitor your local API.'
+Description: Strata Manager is an open-source desktop app for managing Niko1221/Strata, a local LLM inference engine. It bundles runtime setup, model downloads, service controls, streaming chat, hardware and API usage monitoring, task-based tuning, and benchmarking into a single workspace. Model weights already on your machine stay untouched.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  - Switching a runtime dropped component: engine references (#280): when you switched from Windows to a WSL, Mac or Linux runtime, the switch logic treated exe = "component:strata-q4-lite" as a plain file path, joined it to the source folder, ended up with an empty path, and stopped with "the engine shares the source root, cannot determine the target engine directory". Qwen4 workspaces, which run on a shape engine, could not be switched at all. The reference is now resolved before anything is stopped, component references are kept as they are (including lib_dirs and the component's own vision.exe), and plain paths behave exactly as before. The bug has been there since much earlier versions; it was not a recent regression.
+  - The drafting controls now recognise Qwen4 and say what the engine actually runs: qwen4-35b-a3b-* used to open the drafting section but never offered DFlash2 or a custom pack, and it falsely reported "no MTP draft layer" because Qwen4 keeps MTP in its own qwen4_mtp key rather than in the launch arguments. Qwen4 is now recognised the way upstream does it (including component:strata-q4-lite and arch=qwen4exp_q4_lite), DFlash2 is offered only when the upstream threshold can be met (NVIDIA compute capability 7.5 or newer; AMD, Apple and Intel see why it is not offered), and choosing Auto, MTP or DFlash2 also clears mtp:false and qwen4_mtp_mode:"off" so the upstream #8954 combination cannot be built. The concurrency hint only appears when DFlash2 is picked by hand and loop or tier concurrency is actually on. All long notes in the drafting section now live behind a keyboard-focusable ⓘ hover button, and only the short state and real warnings stay visible.
+  - Three GSQ-RCO tiers in the Qwen4 catalog: IQ2_S, IQ3_XXS and IQ3_S: taken from the upstream v0.2.29 Qwen4 catalog, repository ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF. All three include a shared PLE shard and mmproj, so the full download is 36.05 GB, 38.20 GB and 39.28 GB respectively rather than the main model files alone. The gate is Manager 0.2.62 or newer, engine 0.1.76 or newer, and upstream app 0.2.29 or newer; the backends are NVIDIA and AMD only, and on an Intel Arc only setup the three tiers are greyed out with the reason. There is no performance or quality claim, and the one figure upstream marks as an estimate is labelled as an upstream estimate.
+  - The Mac engine stays pinned at 0.1.47.
+ReleaseNotesUrl: https://github.com/hongfaqiu/strata-manager/releases/tag/v0.2.62
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
