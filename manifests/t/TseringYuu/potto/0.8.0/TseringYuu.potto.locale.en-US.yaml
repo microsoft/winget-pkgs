@@ -1,0 +1,52 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: TseringYuu.potto
+PackageVersion: 0.8.0
+PackageLocale: en-US
+Publisher: Tsering Yuu
+PublisherUrl: https://github.com/TseringYuu
+PublisherSupportUrl: https://github.com/TseringYuu/potto/issues
+Author: Tsering Yuu
+PackageName: potto
+PackageUrl: https://potto.aiware.store
+License: MIT
+LicenseUrl: https://github.com/TseringYuu/potto/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Tsering Yuu
+ShortDescription: A minimal app builder and runtime for macOS, Windows, and Web.
+Description: |-
+  potto is a minimal, zero-Node.js app builder and runtime for macOS, Windows, and Web.
+
+  Key capabilities:
+  - Build local-first desktop and static Web apps from a single codebase using native WebView, TypeScript, and CSS
+  - Access native filesystem, SQLite, dialogs, clipboard, multi-window management, system tray, shortcuts, notifications, and networking via potto:sys
+  - Run deterministic headless WebView verification and contract assertions with potto verify
+  - Package standalone macOS, Windows, and static Web bundles with potto pack, or port existing Vite projects with potto migrate
+Tags:
+- agent
+- ai
+- app-builder
+- mcp
+- runtime
+- webview
+ReleaseNotes: |-
+  Full desktop/Web runtime parity, production packaging (--dmg, --notarize, --installer), and contract-first potto verify hardening backed by 190 automated unit + live WebView E2E tests and a 38-app real-world zero-regression sweep.
+  Added — Desktop Native Capabilities & Multi-Window Parity (potto:sys)
+  - Multi-window management (win in host/window.rs, bridge.js, web_bridge.js): win.open({ label, title?, url?, width?, height?, resizable?, titlebar? }), win.list(), win.focus(label?), win.emit(target, event, payload), win.onMessage(cb) with clean Web BroadcastChannel fallback.
+  - Native desktop chrome (menu, tray, shortcut, notify): application menu bar (menu.set/onClick), system tray / status bar (tray.set/remove/onClick), global hotkeys (shortcut.register/unregister/list/onTrigger), and OS notifications (notify.send).
+  - True chunked SSE streaming (net.fetchStream): zero-CORS chunked UTF-8 streaming with AsyncIterable<string>, .abort(), .onChunk, .onDone, .onError, and 5× TLS retry resilience.
+  - Persistent app data & updater (app.paths, app.checkUpdate, $DATA): app_data = true grants OS-standard $DATA paths with persistent SQLite WAL connection pooling (src/sys/db.rs) and automatic isolation during potto verify --fresh-storage (including relative ./data sandbox redirection).
+  - Distribution packaging (src/pack/macos.rs, src/pack/windows.rs): macOS --dmg, --sign, --notarize support; Windows portable .zip + per-user NSIS --installer script generation; monorepo frontend subdir auto-detection in potto migrate.
+  Hardened — Deterministic Pre-Gate potto verify & Adversarial Test Suite
+  - Full-DOM & media probes (runtime-js/inspect.js, bridge.js): decoupled compact DOM tree (treeBudget=160) from full-DOM audit (auditBudget=4000, depth 32, 300 interactive boxes); added ui.broken_image (naturalWidth == 0), runtime.stylesheet_failed, ui.font_load_failed, ui.placeholder_leak (NaN / [object Object] / undefined outside code/editors), ancestor-aware isElementVisible, Shadow-DOM hit-test isElementClickable, dense Uint32Array canvas scanning, and pointer-events: none / aria-hidden overlap exclusion.
+  - Layer 0–1 static proofs (static_audit.rs, spec.rs): added static.missing_local_import, static.missing_html_asset, static literal exec/net policy validation, upfront potto.verify.toml spec/predicate/action validation even in --static-only, and glob-aware [[allow]] selector matching.
+  - Expanded contract DSL & auto-polling (contracts.rs): added clickable(), has_class()/!has_class(), img_loaded(), moved(), attr()/prev_attr(), style()/prev_style(), no_failed_requests, no_console_errors, inline { op = "assert", predicate }, automatic async settle-polling, and fuzz.missing_resource 404 detection.
+  - Visual diff masking & blank-screen guard (visual_diff.rs, verify/mod.rs): DPR-agnostic mask_selectors + ignore_rects, automatic ui.blank_screenshot solid-color guard (runs even without --screenshot), --initial-screenshot, --viewport WxH, per-contract screenshot, and per-viewport Verdict.viewports metrics.
+  - Release & CI alignment: unified release asset naming (potto-<tag>-<target> + SHA256SUMS.txt) across release.yml, install.sh, install.ps1, and Homebrew Formula; added 32 live WebView adversarial E2E integration tests (tests/verify_e2e.rs).
+  - Windows 11 WebView2 & headless parity (src/host/windows_chrome.rs, src/pack/windows.rs, src/host/window.rs, runtime-js/bridge.js): native Win32 menu/tray/hotkey/notification FFI (zero subprocesses), pure-Rust PNG-to-ICO + PE VS_VERSION_INFO/RT_GROUP_ICON embedding + NSIS WebView2 Runtime check, single-load hermetic EphemeralVerifySession boot (eliminating double-load storage races & cutting E2E runtime by ~2×), Win32 headless viewport restoration & Screen.prototype clamping on low-resolution CI displays, benign Chromium ResizeObserver loop filtering, and automatic macOS AppleDouble (._*) skip across directory walkers.
+ReleaseNotesUrl: https://github.com/TseringYuu/potto/blob/HEAD/CHANGELOG.md#080---2026-12-23
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://potto.aiware.store/llms.txt
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
