@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: nemoalex.UnEasyConnect.CLI
-PackageVersion: 0.8.0
+PackageVersion: 0.8.2
 PackageLocale: zh-CN
 ShortDescription: 跨平台 VPN 命令行客户端，支持 EasyConnect、aTrust 和天融信 TopSAP
 Description: |-
@@ -23,15 +23,17 @@ Tags:
 - 天融信
 - 网络
 ReleaseNotes: |-
-  v0.8.0 重新设计了桌面版的连接概览、侧栏和配置页面。
-  桌面版
-  - 连接概览重新排列了链路信息、流量和系统路由，侧栏显示应用名称和版本号。Windows 标题栏新增应用图标和名称，macOS 应用菜单中的名称也已修正。
-  - 连接概览新增配置操作菜单，可重命名、创建副本、在文件管理器中显示或删除配置。保留 YAML 导入，移除单独的 YAML 导出入口。
-  - 切换协议或登录方式时保留已填写的草稿。切换开关、增删证书指纹时保持页面滚动位置，修复选择文件后路径未正确填入的问题。
-  更新与诊断
-  - 从 v0.8.0 开始，使用桌面版安装后续更新时，安装成功后会断开 VPN 并自动重启应用。 请在可以中断连接时操作。
-  - Windows 下创建 TUN 失败时，提示会区分失败阶段，并提供更明确的冲突信息和脱敏诊断记录。
-ReleaseNotesUrl: https://github.com/NemoAlex/UnEasyConnect/releases/tag/v0.8.0
+  TUN 路由与多 VPN 共存
+  - 使用「网关下发」时，多个配置的路由部分重叠，已连接的配置会优先处理重叠地址。连接概览会标明受影响的地址和配置名。
+  - 其他 VPN 或网络工具使用相同网段时，客户端会尝试调整分流规则，保留其他软件的路由。如果 IP、DNS 或必须由当前 VPN 处理的地址发生无法解决的冲突，客户端会停止本次连接并提示解决办法。详见 TUN 路由冲突说明。
+  - 报障日志可能包含冲突相关的 IP、网段、端口和网卡名称，分享前请先检查。
+  EasyConnect
+  - 改用 L3 双通道心跳和 TimeQuery 管理会话，移除 HTTP 定时保活，修复部分网关保活接口返回 404 后隧道异常断开的问题。#26
+  - 兼容网关下发的端口冲突策略。#16
+  - 网关能确认单个绑定手机号时，可手动重发短信验证码。桌面版点击「重新发送」，命令行版在验证码提示处输入 /resend，每次登录最多请求重发 3 次。
+  macOS
+  - 短信验证码和 RADIUS 口令输入框支持使用系统提供的一次性验证码自动填充建议。#25
+ReleaseNotesUrl: https://github.com/NemoAlex/UnEasyConnect/releases/tag/v0.8.2
 Documentations:
 - DocumentLabel: 文档
   DocumentUrl: https://nemoalex.github.io/UnEasyConnect/
