@@ -1,0 +1,43 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.73
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.73
+  Breaking — map format 9. Run anchors migrate once and commit anchors.graph.yaml, anchors.signals.jsonl, anchors.yaml and .gitattributes (after anchors install-hooks). A binary before 0.2.73 refuses the new map and asks to be updated; raise min_version to 0.2.73.
+  The evidence lives beside the map
+  The map held the structure — nodes, layers, edges, stamps — and the evidence measured on it — proofs, coverage, mutation, run times, the proofs set aside. The evidence changes at every ingestion with no line of code changed, and together they passed 50 MB on a project, the size GitHub warns at.
+  - anchors.signals.jsonl, beside the map, holds the evidence: one compact JSON line per measured node, in the map's order. A merge and a diff deal with the nodes that changed. Neither file is compressed: git stores text as deltas, and a compressed file would change whole at every write.
+  - Nodes by key. Inside both files a node is named by the first twelve hex digits of the sha256 of its path; the path is written once, as the node's id:. The edges' ends and the files a test's closure read carry the key. The key is computed, never stored; two paths with one key are refused when the map is written.
+  - Merge. anchors install-hooks registers anchors map merge-signals: for each node, the side that ingested last; the proofs set aside of both sides are kept. The map's driver now reads and writes the map alone.
+  - Commit hook. The map's two files are staged together.
+  Measured on a project: a 44.5 MB map became 18.3 MB of map and 14.8 MB of signals, with every node and edge read back the same.
+  Reports no suite declares stop piling up
+  A report ingested under a name of its own — a run of a few tests, junit-task-12.xml — was kept under its path forever: no later run replaced it. A full run of a suite tests: declares now drops what those reports measured again, as it already did for reports from outside the repository. Ingesting such a report says it is kept apart, and how to make it replace: ingest it as the suite's report, or name it with --suite.
+  Documentation
+  The concept page The Graph & Map says where the graph lives, what each file holds and how they merge.
+  Changelog
+  - 0bd65b5 docs(release): v0.2.73 notes
+  - effeb07 feat(map): the evidence beside the map, the nodes by key (format 9)
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.73
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

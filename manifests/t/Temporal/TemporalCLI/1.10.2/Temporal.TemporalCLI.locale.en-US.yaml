@@ -1,0 +1,65 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Temporal.TemporalCLI
+PackageVersion: 1.10.2
+PackageLocale: en-US
+Publisher: Temporal Technologies Inc.
+PublisherUrl: https://temporal.io/
+PublisherSupportUrl: https://github.com/temporalio/cli/issues
+PrivacyUrl: https://temporal.io/global-privacy-policy
+Author: Temporal Technologies Inc.
+PackageName: Temporal CLI
+PackageUrl: https://github.com/temporalio/cli
+License: MIT
+LicenseUrl: https://github.com/temporalio/cli/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Temporal Technologies Inc. All rights reserved.
+CopyrightUrl: https://temporal.io/terms-of-service
+ShortDescription: Command-line interface for running Temporal Server and interacting with Workflows, Activities, Namespaces, and other parts of Temporal
+Tags:
+- temporal
+ReleaseNotesUrl: https://github.com/temporalio/cli/releases/tag/v1.10.2
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://docs.temporal.io/cli
+ReleaseNotes: |-
+  ## Highlights
+
+  This patch release embeds [Temporal Server v1.32.3](https://github.com/temporalio/temporal/releases/tag/v1.32.3), which fixes reported vulnerabilities, and backports three changes from `main`: two experimental compute configuration commands and a fix that keeps unrecognized fields in the config file. `go.temporal.io/api` stays at v1.63.5 and the bundled Web UI stays at v2.56.4.
+
+  ### Added
+
+  - **`temporal worker deployment version compute-config aws-agentcore create | update`** *(experimental)* sets a Worker Deployment Version's compute configuration for an Amazon Bedrock AgentCore Runtime, including `--scaling-group` and the scaler flags. ([#1261](https://github.com/temporalio/cli/pull/1261))
+  - **`temporal worker deployment version compute-config gcp-cloud-run create | update`** *(experimental)* does the same for a GCP Cloud Run worker pool. ([#1262](https://github.com/temporalio/cli/pull/1262))
+
+  The existing `compute-config` commands and the `create-version` flags are unchanged.
+
+  ### Fixed
+
+  - **`temporal config set` and `config delete` keep fields they don't recognize** instead of removing them when they rewrite the config file. This covers unknown profile keys and unknown sections such as `[profile.<name>.oauth]`. Unknown keys *inside* the `tls` and `codec` sections are still removed, as in v1.10.1. ([#1271](https://github.com/temporalio/cli/pull/1271), backported in #1290)
+
+  The embedded Server v1.32.3 and its dependency updates fix the following reported vulnerabilities:
+
+  | Dependency | Version | Fixes |
+  |---|---|---|
+  | OpenTelemetry | v1.47.0 | CVE-2026-128085, CVE-2026-81870 |
+  | `golang.org/x/crypto` | v0.59.0 | GO-2026-5932 |
+  | `github.com/apache/thrift` | v0.25.0 | CVE-2026-63772, CVE-2026-66055, CVE-2026-83663, CVE-2026-94637 |
+
+  Server v1.32.3 also includes its own security fixes. See its [release notes](https://github.com/temporalio/temporal/releases/tag/v1.32.3).
+
+  ### Changed
+
+  - The `temporalio/temporal` Docker image now upgrades all Alpine packages when it's built. This picks up the busybox fix for CVE-2026-140044 (High), which isn't in the `alpine:3.24.4` base image yet. ([#1289](https://github.com/temporalio/cli/pull/1289))
+
+  ## What's Changed
+
+  * CLI v1.10.2: server v1.32.3 security fixes, compute-config and config-command backports by @ks-temporal in https://github.com/temporalio/cli/pull/1290
+      * Set up aws agentcore compute config commands under worker deployment version tree by @mani-j9 in https://github.com/temporalio/cli/pull/1261
+      * Set up gcp cloud run compute config commands under worker deployment version tree by @mani-j9 in https://github.com/temporalio/cli/pull/1262
+      * Preserve unrecognized subsections (e.g. oauth) in config commands by @jeri-temporal in https://github.com/temporalio/cli/pull/1271
+  * Upgrade Alpine packages in the Docker image in https://github.com/temporalio/cli/pull/1289
+
+  **Full Changelog**: https://github.com/temporalio/cli/compare/v1.10.1...v1.10.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

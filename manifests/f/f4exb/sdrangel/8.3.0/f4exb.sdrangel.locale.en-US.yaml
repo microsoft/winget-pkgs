@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: f4exb.sdrangel
+PackageVersion: 8.3.0
+PackageLocale: en-US
+Publisher: f4exb
+PublisherUrl: https://github.com/f4exb
+PublisherSupportUrl: https://github.com/f4exb/sdrangel/issues
+PackageName: SDRangel
+PackageUrl: https://github.com/f4exb/sdrangel
+License: GPL-3.0
+LicenseUrl: https://github.com/f4exb/sdrangel/blob/HEAD/LICENSE
+ShortDescription: SDR Rx/Tx software for Airspy, Airspy HF+, BladeRF, HackRF, LimeSDR, PlutoSDR, RTL-SDR, SDRplay RSP1 and FunCube
+Tags:
+- airspy
+- airspyhf
+- bladerf
+- d-star
+- dmr
+- dpmr
+- funcube-dongle
+- hackrf
+- limesdr
+- plutosdr
+- receiver
+- rtl-sdr
+- sdr
+- sdrplay
+- transmitter
+- ysf
+ReleaseNotes: |-
+  # SDRangel v8.3.0 Release Notes
+
+  This release is primarily about three new plugins that bring full radio paging support to SDRangel, along with a large set of hardening, fixes and improvements across the codebase since v8.2.0.
+
+  ## New plugins
+
+  ### Radio Paging Demodulator (`plugins/channelrx/demodradiopaging`)
+
+  A new channel RX plugin that decodes the three radio paging protocols **simultaneously** on a single channel:
+
+  • **POCSAG** at 512, 1200 and 2400 bit/s (ITU-R M.584-2)
+  • **FLEX** in all four modes 1600/2, 3200/2, 3200/4 and 6400/4 (ARIB RCR STD-43A)
+  • **GSC** (Golay Sequential Code) with 300 bit/s address words and 600 bit/s data blocks (ITU-R Rep. 900-2 Annex I)
+
+  Each protocol can be switched off independently, and each decoder hunts its own synchronisation at every speed/mode and in both polarities, so no per-network selection is needed. Decoded messages are shown in the channel window and published as message records on the `messages` pipe for features such as the Message Center.
+
+  Highlights include:
+
+  • FLEX network state tracking：fragments, retransmission and duplicate detection, group (temporary address) messages, message numbering, roaming and network time (with time zone and extended second)
+  • GSC voice pages with audio playback and WAV recording, voice timeout handling, non-battery-saver transmissions
+  • Per-protocol pager codepages, including custom codepages with an editor, import/export and text direction (right-to-left)
+  • Bit error rate reporting, carrier frequency offset correction (DC correction), quality/duplicate tagging on every record
+  • Output to UDP (Pager or JSON format), CSV logging/loading, address filters and configurable notifications (highlight, speech, command, Map position)
+  • Full WebAPI settings/report support
+
+  ### Radio Paging Modulator (`plugins/channeltx/modradiopaging`)
+
+  A new channel TX plugin that transmits radio paging messages in the same three protocols:
+
+  • **POCSAG** at 512, 1200 and 2400 bit/s
+  • **FLEX** in all four modes, including network mode
+  • **GSC** with tone, numeric, alphanumeric and voice pages
+
+  It supports one-shot and continuous **network** modes. In FLEX network mode it implements the time grid with UTC-aligned cycle 0 frame 0, collapse, message numbering, message copies/retransmissions, roaming system ID, date/time/time-zone block information, system event notifications, group messages (up to 5461 pagers) and **mixed POCSAG-in-FLEX** operation (STD-43A Chapter 7). GSC can send voice from a WAV file or the microphone.
+
+  Messages can be queued from the channel composer, from the Message Center, or through the WebAPI `tx` action. A channel transmits one protocol at a time; POCSAG messages can be sent at other speeds and any message in the other polarity.
+
+  ### Message Center (`plugins/feature/messagecenter`)
+
+  A new feature plugin that acts as the hub for radio paging messages and events:
+
+  • Collects the message records published by the Radio Paging channels (and other sources) into one searchable log
+  • Live view and time-range queries over the history, with rich filtering (contact, protocol, direction, polarity, type, quality, channel, address, text, and conditions on any record field), including FLEX fragment rows
+  • Routes messages through an ordered set of **rules** to sinks：the log, the transmit queue, JSON-lines and CSV files, UDP datagrams, a command, speech, a mark in the log, or a position on the Map
+  • Queues pages to transmitters by channel name
+  • Contacts, group members, and import/export of JSON-lines and CSV logs
+  • Sources include the channels, the WebAPI, JSON-lines files, CSV logs and UDP datagrams
+
+  It can be opened from the Message Center button of the Radio Paging demodulator and modulator, and is fully WebAPI-enabled.
+
+  ## Other notable changes
+
+  • **SDRplayV3**：handle and report API errors, open devices by serial number (supporting multiple simultaneous devices), set gain control background to red on RF overload, and don't wait for RF change for bandwidth. (#2990, #3098)
+  • **RTL-SDR**：major robustness overhaul for unresponsive/lost devices, including recover-and-reopen a stalled handle, automatic resume of streaming after a USB error, hardened worker-exit handling with a generation counter, and keeping the sampling device settings across a device reload.
+  • **Audio** (many commits)：20 ms block writes and output-rate reports for audio demods, audio codec demods and audio writers; rate-matched FIFO reading with a reserve for audio output; FIFO registration while running with manager input tables; microphone input through `AudioInputReader` with rate reports for modulators; saturate (instead of wrap) audio samples in AM, VOR, ILS and WFM demods.
+  • **FreeDV and M17**：modulator mic, rates and frame reads; FreeDV demod timing; M17 demod inputs the modem at the modem's level again (clamped); M17 modulator live voice rate change.
+  • **Timer-paced devices**：FileOutput and TestSource now pace samples from elapsed time; timer-paced devices sample from elapsed time.
+  • **MCP server**：added `rename_configuration` and `delete_configuration` tools; tools now run on the main thread; reject duplicate initialize in batches; emit explicit null id in JSON-RPC error responses.
+  • **FreqScanner**：fixes for empty frequency list, cleared stale scan results, scanner rate in stopped-sink report, and focus for keyboard value entry.
+  • **DSD (P25/DMR/NXDN/D-STAR)**：many initialization and state fixes; MOTOTRBO non-voice frames are erased in the DMR receiver; DSDcc removed.
+  • **BFM demod**：audio level and quality, stereo blend, and RDS fixes.
+  • **Other**：automatic release update checks with notifications; spectrum measurement row/column visibility menus; WebAPI exposure of Denoiser feature settings; sample object narrowing-conversion fixes; numerous uninitialized-state fixes across demods (droneid, acars, dsdr, ambe, m17) and baseband DSP.
+
+  ## Additional fixes and hardening
+
+  • Denoiser settings PATCH round-trip crash fix and null VST3 deref fix
+  • ACARS/ARINC 622 CRC and message-field initialization; external libacars target fix
+  • ADS-B：better helicopter/aircraft model matching and crash fix when closing while running
+  • SDRgui：automatic update checks, missing UI reference removal
+  • `libmirisdr-6` support and macOS SDRplay library path fix
+  • Swagger UI fixes and regenerated Swagger API
+  • Filesink recording lifecycle improvements and spectrum squelch recording requirement
+
+  ## What's Changed
+  • Fix swagger UI by @f4exb in https://github.com/f4exb/sdrangel/pull/3082
+  • Try to fix path to SDRplay library on MacOs. by @srcejon in https://github.com/f4exb/sdrangel/pull/3083
+  • DSD Demod：Erase MOTOTRBO frames that aren't voice by @srcejon in https://github.com/f4exb/sdrangel/pull/3084
+  • Fix possible narrowing conversions with the Sample object. Fixes #3081 by @f4exb in https://github.com/f4exb/sdrangel/pull/3086
+  • Fix 2d map crash on zoom by @srcejon in https://github.com/f4exb/sdrangel/pull/3091
+  • Use libmirisdr-6 for support of wider range of SDRplay devices by @srcejon in https://github.com/f4exb/sdrangel/pull/3092
+  • FileOutput, TestSource：pace samples from the elapsed time. Fixes #3094 by @VasylSamoilov in https://github.com/f4exb/sdrangel/pull/3095
+  • fix：musl incompatibility in msghdr field layout by @strophy in https://github.com/f4exb/sdrangel/pull/3099
+  • SDRplayV3：Handle and report errors from API. Try to support multiple devices. by @srcejon in https://github.com/f4exb/sdrangel/pull/3100
+  • filesink recording improvements by @rgetz in https://github.com/f4exb/sdrangel/pull/3102
+  • external：Fix libacars target missing on CMake reconfiguration by @rgetz in https://github.com/f4exb/sdrangel/pull/3104
+  • ADS-B：Fix crash when closing demod while still running by @srcejon in https://github.com/f4exb/sdrangel/pull/3108
+  • Radio paging RX and TX channels, and the Message Center feature.  by @VasylSamoilov in https://github.com/f4exb/sdrangel/pull/3097
+  • ADS-B：Improve model matching for helicopters and some other aircraft by @srcejon in https://github.com/f4exb/sdrangel/pull/3114
+  • Fix crash in Denoiser settings PATCH round-trip (null VST3 pointers) by @dpc00 in https://github.com/f4exb/sdrangel/pull/3118
+  • Update libmirisdr-6 to latest commit.  by @srcejon in https://github.com/f4exb/sdrangel/pull/3146
+  • Fix Mac CI build by @srcejon in https://github.com/f4exb/sdrangel/pull/3152
+  • Expose full ADS-B report data (statistics + extended aircraft fields) through WebAPI and MCP by @dpc00 in https://github.com/f4exb/sdrangel/pull/3156
+  • Radio paging：no variables named small. Fix #3157 by @VasylSamoilov in https://github.com/f4exb/sdrangel/pull/3158
+  • Fix out-of-range ValueDial digit index on click/scroll/arrow keys by @dpc00 in https://github.com/f4exb/sdrangel/pull/3160
+  • Fix stale spectrum axis and peak frequencies after device retune by @dpc00 in https://github.com/f4exb/sdrangel/pull/3161
+  • Fix missing SFDR row in spectrum measurement row-visibility menu by @dpc00 in https://github.com/f4exb/sdrangel/pull/3163
+  • Fix crash on right-click in Mask measurement table by @dpc00 in https://github.com/f4exb/sdrangel/pull/3164
+  • Release AMBE controllers before destroying the engine by @dpc00 in https://github.com/f4exb/sdrangel/pull/3165
+  • Stop Local Source worker before destroying its QThread by @dpc00 in https://github.com/f4exb/sdrangel/pull/3166
+  • Stop SID worker thread when the feature is destroyed by @dpc00 in https://github.com/f4exb/sdrangel/pull/3167
+  • Guard DRM settings string pointers against null after PATCH round-trip by @dpc00 in https://github.com/f4exb/sdrangel/pull/3168
+  • Document receiver profile gain applied when tuneGain is false by @dpc00 in https://github.com/f4exb/sdrangel/pull/3169
+  • Remove duplicate map source-change connection by @dpc00 in https://github.com/f4exb/sdrangel/pull/3171
+  • Emit explicit null id in MCP JSON-RPC error responses by @dpc00 in htt
+ReleaseNotesUrl: https://github.com/f4exb/sdrangel/releases/tag/v8.3.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/f4exb/sdrangel/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -1,0 +1,55 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.137
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.137
+  How Anchors runs is decided before the first plan
+  - anchors guide setup is the step between discovery and the first plan. The agent decides with the user, one question at a time, what init would otherwise default:
+    - the work mode: local, manual or github;
+    - which gates run: as many as the project allows;
+    - how much they bar: block is recommended;
+    - up to which level they bar (severity): divergence is recommended;
+    - the rest that is costly to change later: layers, the rule-code vocabulary, tests and evidence, who judges, branches and pipeline, the board, concerns, min_version.
+    anchors guide, the project guide and init's discovery prompt now put this step before planning. The plan guide stops when the mode is undeclared.
+  - anchors init asks for these three decisions and never defaults them. --workflow, --gate-blocking (block|inform) and --severity (fail|divergence|pending) are required answers in the non-interactive mode.
+    - Breaking: --defaults without them writes nothing and names the three. A script that ran init --non-interactive --defaults must now pass them.
+    - block makes every seeded gate blocking except those that measure an ingested test, coverage or mutation report. Init names those; they stay informative until the suite reports in CI.
+    - The wizard asks the same three questions as choices.
+    - The mode is written even when it is local.
+    (INQSN-B15, ININT-B16, INWZN-B28, DFGTD-B24)
+  - anchors doctor names what of the setup nobody decided, as information only: workflow-mode-undeclared when anchors.yaml declares no workflow.mode, and gates-mostly-informing when more than half of the enabled gates only inform. Gates that measure an ingested report are not counted. (CNHLC-B03)
+  The guides recommend the MCP tools
+  - anchors guide (the root guide) recommends the MCP tools. A new section tells agents to call Anchors' MCP tools first, before grep, reads or chains of commands, and lists what each group answers. When the tools are missing, it says why and what to do:
+    - the plugin is not installed;
+    - the session started before the plugin had the server: reconnect with /mcp;
+    - the host is not Claude Code: register anchors mcp.
+  - The setup guide has a sixth decision: the agents' tools. It recommends the plugin for the whole project (anchors install-hooks --plugin) and covers which mcp.toolsets groups the agents get.
+  A new project is born in the current format
+  - init seeds the current format and a version floor. It wrote version: 1 while the current format is 9. anchors migrate starts from the lower of the map's and the config's formats, so on a freshly initialized project it would have run every migration from format 1, including the rule-letter renames. Init now writes the current format, plus the release that ran it as min_version; a development build writes no floor. The constant the config's own format checks used had stayed at 6 and is now 9. (ININT-B17)
+  Fixes
+  - The healthy-project test no longer depends on the free space of the machine it runs on.
+  Changelog
+  - b71bb18 feat(init,guide)!: how Anchors runs is decided before the first plan; init seeds the current format
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.137
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

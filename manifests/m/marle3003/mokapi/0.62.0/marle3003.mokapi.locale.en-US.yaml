@@ -1,0 +1,105 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: marle3003.mokapi
+PackageVersion: 0.62.0
+PackageLocale: en-US
+Publisher: Marcel Lehmann
+PublisherUrl: https://github.com/marle3003
+PublisherSupportUrl: https://github.com/marle3003/mokapi/issues
+Author: Marcel Lehmann
+PackageName: Mokapi
+PackageUrl: https://github.com/marle3003/mokapi
+License: MIT
+LicenseUrl: https://github.com/marle3003/mokapi/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2021 Marcel Lehmann
+ShortDescription: Open-source, local-first mock API tool that simulates HTTP, Kafka, MQTT, WebSocket, LDAP and mail APIs from OpenAPI and AsyncAPI specifications.
+Description: |-
+  Mokapi is an open-source, local-first mock API tool to develop and test faster. Simulate complete environments driven by OpenAPI and AsyncAPI specifications without external dependencies.
+
+  It supports HTTP/REST, Apache Kafka, MQTT, Websocket, LDAP, and SMTP from a single tool, making it useful across the whole stack, not just for REST APIs.
+
+  Use it to:
+  - Build frontend UIs before the backend exists
+  - Test error states, timeouts, and edge cases safely
+  - Run reliable CI/CD pipelines without external dependencies
+  - Validate API contracts before writing implementation code
+
+  Features:
+  - Multi-protocol: HTTP/HTTPS, Apache Kafka, MQTT, Websocket, LDAP, SMTP
+  - Spec-driven: Uses OpenAPI and AsyncAPI as the source of truth
+  - JavaScript scripting: Customize responses, simulate errors, add delays
+  - Everything as code: Version-controlled, CI/CD-ready, no UI required
+  - Config patching: Override parts of a spec without modifying the original
+  - Built-in dashboard: Real-time request and response viewer at localhost:8080
+  - Flexible providers: Load specs from files, URLs, Git repositories, or NPM packages
+Tags:
+- api
+- api-mocking
+- api-simulation
+- asyncapi
+- kafka
+- ldap
+- mock
+- mock-server
+- mqtt
+- openapi
+- rest-api
+- smtp
+- testing
+- websocket
+ReleaseNotes: |-
+  This release adds mail and LDAP routers to the app JavaScript API: handle mails per mail API and mailbox, deliver mails without an SMTP connection, and answer or reject every LDAP operation from a script. A $ref or open() can now point to a single file in a Git repository. Each protocol gets a scripting page in the docs, and a batch of MQTT, IMAP, SMTP, Kafka and WebSocket fixes makes common clients such as mosquitto and curl work against Mokapi.
+  Breaking Changes
+  - JavaScript: on('smtp') handlers now get the fields time and encoding, as the TypeScript definitions always declared. At runtime they were named date and contentTransferEncoding before. Scripts that read the old names have to switch to time and encoding.
+  - JavaScript: SearchScope from mokapi/ldap now has the protocol values BaseObject 0, SingleLevel 1 and WholeSubtree 2, the same values a search request carries in scope. Before, they were 1, 2 and 3, so comparing req.scope with a SearchScope constant gave the wrong result. Scripts that worked around this with hard-coded numbers have to use the constants or the protocol values.
+  Features
+  - JavaScript: New app.mail() and app.api('<title>').mail() with message(), mailbox(), send() and sendAsync(). A handler can pass the address fields of a received mail (from, to, sender, ...) straight to send(), for example for an auto reply. See MailRouter.
+  - JavaScript: on('smtp') handlers get the mail API's info.title in api and also run for mails sent with app.mail().send().
+  - JavaScript: Changes a mail handler (on('smtp') or app.mail()) makes to the mail are stored. IMAP, the mail view and the dashboard mail log show the changed mail. The recipients the mail is delivered to stay the ones from the SMTP envelope or send().
+  - JavaScript: sender in send() from mokapi/smtp accepts an Address object as declared in the TypeScript definitions, a string still works.
+  - JavaScript: New app.ldap() and app.api('<title>').ldap() with dn(), bind(), search(), compare(), add(), modify(), delete() and modifyDn(). Handlers appear as actions in the dashboard LDAP log. on('ldap') stays as it is and now also gets api. See LdapRouter.
+  - JavaScript: ResultCode in mokapi/ldap has the RFC 4511 result codes, such as InvalidCredentials, InsufficientAccessRights, NoSuchObject and EntryAlreadyExists. See ResultCode.
+  - JavaScript: app.websocket().send('<channel>') and channel('<channel>').send() without a message generate one from the channel's schema, as sendAsync() does.
+  - LDAP: DNs match regardless of spaces around =, both in the directory and in dn() of the router.
+  - Git: A $ref, open() and providers.git accept git+https URLs that reference a single file in a repository. See GIT.
+  - Git: Entries in providers.git (url, urls, repositories) that point to the same repository and branch, with or without git+ or .git, share one clone. A file is loaded if any of these entries allows it with files or include. Auth and pullInterval come from the first entry that sets them, and a different value in a later entry logs a warning.
+  - Git: A $ref to a git:// URL reports unsupported scheme.
+  - TypeScript: Types for app.mail(), MailRouter, MailboxRouter, MailEventMessage and MailMessage, and api on SmtpEventMessage.
+  - TypeScript: Types for app.ldap(), LdapRouter and its request and response types, and a typed mokapi/ldap module.
+  - Dashboard: Every view shows a breadcrumb again, also in the tabbed layout: HTTP paths and operations, request and message details, logs, servers, clients, Kafka groups, jobs and configs. Every parent level is one click away.
+  - Dashboard: The info card of an HTTP request shows the matched operation (method badge and path template, such as GET /pet/{petId}) and the API, each as a link, instead of a generic "Specification" field.
+  - Dashboard: The Paths table of an HTTP API shows the methods before the path, and a Warning column at the end marks paths whose operations are all deprecated.
+  - Website: Docs pages have an "On this page" column with the page's sections on wide screens (1400px and up), and every heading has an id, so in-page links like #partial-responses work.
+  Bug Fixes
+  - HTTP: The dashboard shows the response body again. Since 0.61.0 it showed "No body returned for response" although Mokapi sent a body.
+  - Kafka: A message() handler that produces to the topic and partition it runs for no longer deadlocks. Before, the client's produce request timed out and the whole script stopped answering. A second batch with several records also passes the sequence check now.
+  - MQTT: Clients with an empty client ID can connect, so mosquitto_pub and mosquitto_sub work without -i. Mokapi assigns an ID and returns it in the MQTT 5 CONNACK. MQTT 3.1.1 with an empty ID and CleanSession=0 is still rejected, as the spec requires. The 23 character limit for client IDs is gone.
+  - MQTT: A change to message.value in a message() handler is applied. Subscribers, the retained message and the message log get the changed value, and Mokapi validates it again, as for Kafka.
+  - MQTT: publish() from a script writes a non-empty value as is, without validation, as documented and as Kafka produce() does. Only data is validated.
+  - MQTT: The reason string of an MQTT 5 PUBACK for an invalid payload is a single line, so clients like mosquitto show the reason code instead of rejecting the packet as malformed.
+  - Mail: The SMTP server creates a mailbox when the mail is delivered, not at RCPT TO. A recipient rejected by a rule or limit no longer leaves an empty mailbox behind with autoCreateMailbox.
+  - Mail: SMTP accepts AUTH PLAIN without an initial response (RFC 4954), so curl --user can send mails.
+  - Mail: IMAP returns the full message for FETCH BODY[] and BODY.PEEK[], also without parentheses, and answers LOGOUT as RFC 3501 requires. curl 'imap://...;MAILINDEX=1' now prints the message.
+  - LDAP: Compare and modify DN responses are encoded as an RFC 4511 LDAPResult with matchedDN and diagnosticMessage, so LDAP clients read the result and message correctly.
+  - WebSocket: event.reply() and event.client.send() with a message that doesn't match the channel throw an error you can catch with try/catch. Before, the handler was aborted.
+  - WebSocket: app.websocket().send() throws an Error with the text in e.message instead of a plain string.
+  - Git: Pulling a configured repository with ?ref=<branch> failed with object not found and never updated.
+  - Git: Mokapi no longer crashes with fatal error: Unlock of unlocked RWMutex when one repository uses GitHub authentication and another one doesn't.
+  - Dashboard: A link to a log entry that is no longer in the event store opens the detail panel with a short not found message and a link to the event store size setting, instead of a full-page card.
+  - Dashboard: The detail panel beside a log has the same background as the cards next to it, and the close button stays on the right when "Open as tab" is hidden.
+  - Website: Code blocks on docs pages keep their lines and indentation and scroll horizontally, docs use the full width when the sidebar is hidden, and headings, emphasis and link hover are easier to tell apart.
+  Documentation
+  - New scripting pages for HTTP, Kafka, MQTT, WebSocket, LDAP and Mail, organized by task. Their examples run as acceptance tests, so they stay correct.
+  - New MailRouter and LdapRouter pages, and pages for ResultCode and SearchScope of mokapi/ldap. The on('smtp') docs list the event fields, and the mokapi/smtp send() page points to the router.
+  - The GIT provider docs describe git+https URLs and how to reference repository files.
+  - The NPM provider docs describe the JSON pointer and the order in which scopes are searched for npm:// references.
+  - The Storybook Addon docs use the shop orders showcase with new panel images, describe the toolbar headlines and icons, show a partial story with an invalid response and document the global mokapiTest.
+  Dependencies
+  - Updated Go dependencies (golang.org/x/net, golang.org/x/text, gocron, bleve, goja) and npm dependencies of the dashboard (Vite, Vitest, ESLint, Prettier, @vue/test-utils, @types/mokapi), and the Node.js image.
+ReleaseNotesUrl: https://github.com/marle3003/mokapi/releases/tag/v0.62.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mokapi.io/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,94 @@
+# Created with komac v2.17.1
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: SubhransuDe.ControlFreak
+PackageVersion: 0.4.0
+PackageLocale: en-US
+Publisher: ControlFreak contributors
+PublisherUrl: https://github.com/Subhransu-De
+PublisherSupportUrl: https://github.com/Subhransu-De/ControlFreak/issues
+PrivacyUrl: https://github.com/Subhransu-De/ControlFreak/blob/main/PRIVACY.md
+Author: Subhransu De
+PackageName: ControlFreak
+PackageUrl: https://github.com/Subhransu-De/ControlFreak
+License: MIT
+LicenseUrl: https://github.com/Subhransu-De/ControlFreak/blob/main/LICENSE
+ShortDescription: Local computer-use MCP server for Windows with screenshots, OCR, window control and mouse and keyboard input.
+Description: |-
+  ControlFreak is an MCP server that an AI client such as Claude Code or Codex starts over STDIO.
+  It captures displays and windows, reads text with local Windows OCR, manages windows and virtual desktops, and sends mouse and keyboard input.
+  It has no network code, telemetry or update check.
+  Setup can add ControlFreak to supported MCP clients. A silent install configures no clients unless /CLIENTS is passed.
+Moniker: controlfreak
+Tags:
+- ai-agents
+- automation
+- computer-use
+- mcp
+- mcp-server
+- ocr
+- screenshot
+- windows-automation
+ReleaseNotes: |-
+  Added
+  - Releases include ControlFreak-<version>-portable.exe, the MCP server as a single file. Save it anywhere and point your MCP client at it, with nothing to install. The installer and the ZIP are unchanged. controlfreak --licenses prints the license and third-party notices.
+  - Input actions can watch a small region for changes. run_actions accepts a final wait before capture, scroll_mouse can read text after scrolling, and find_elements can stop at the first match.
+  - Interrupted input reports next_step. A stop during verification still tells the client to stop, with the cause in warning_reason when all input was sent. Desktop availability, worker queue time and helper reuse are easier to diagnose.
+  Changed
+  - A session now draws one hand-drawn blue line around every display instead of a turquoise strip along the top. A loop in each side follows the pointer, and the words at the top say what the agent is doing, with the stop control beside them. Clicks, scrolls, drags and typing get a brief mark. Elevated sessions are red and say "administrator". A key that may be stuck shows an amber double line. Allow again ignores presses in its first second, so a double click on Stop no longer allows input again. Nothing changed in the tools, and screenshots still show none of it.
+  - Screenshots resize faster at exact 2× and 3× reductions. Waiting for a window to settle needs one fewer full-size frame buffer.
+  - controlfreak.exe now starts normally when launched by an elevated MCP client instead of refusing startup with elevated_operation_requires_opt_in. Removed the --allow-elevated server flag and elevated_operation_allowed from get_server_status and --print-capabilities (security_context); remove --allow-elevated from any client config that passed it. Elevated sessions still show the red line and the word "administrator" on the tab, report elevation and integrity level, and enforce lock-screen, UAC, and target-integrity boundaries.
+  - prompts/list, resources/list, resources/templates/list and completion/complete now return JSON-RPC error -32601 (method not found) instead of an empty result. ControlFreak advertises only tools, and rmcp 3.11.0 rejects methods for capabilities a server does not advertise.
+  - A tools/call whose arguments is null or not an object now gets JSON-RPC error -32602 (invalid params) (rmcp 3.13.0). Before, null counted as no arguments. Leave arguments out or send {} instead. The error does not repeat what was sent.
+  - tools/list now refuses a cursor with JSON-RPC error -32602 instead of ignoring it. ControlFreak returns all tools in one page and never issues a cursor.
+  Fixed
+  - A request larger than 16 MiB now gets a JSON-RPC -32600 (Invalid Request) error instead of no reply, when its id can be read from the start of the message (rmcp 3.12.1).
+  - Results sent to clients on protocol 2026-07-28 now include resultType: "complete" as that version requires (rmcp 3.15.0).
+  - The server now frees the stdio buffer after a large message such as a screenshot, instead of holding memory about twice the size of its largest message until it exits (rmcp 3.15.0).
+  Windows x64: ControlFreak-0.4.0.exe installs ControlFreak and can connect MCP clients. ControlFreak-0.4.0-portable.exe is the MCP server itself: save it anywhere and point your client at it, with nothing to install. The ZIP holds the same server with the setup helper, license information and SBOMs. These binaries are unsigned. SHA-256 checksums are included.
+  What's Changed
+  Pull requests
+  - chore(deps): follow up rmcp 3.11 and cargo-deny 0.22 upgrades by @Subhransu-De in #231
+  - chore(deps): follow up windows 0.101 and rmcp 3.12 upgrades by @Subhransu-De in #256
+  - feat(server): allow elevated startup without --allow-elevated by @Subhransu-De in #259
+  - feat(mcp): keep typed text out of rmcp errors and refuse unissued cursors by @Subhransu-De in #267
+  - test(mcp): cover rmcp 3.15 resultType and note its fixes by @Subhransu-De in #271
+  - feat: verify desktop actions with scoped feedback and faster screenshots by @Subhransu-De in #272
+  - feat: show the agent as one hand-drawn line around the screen by @Subhransu-De in #278
+  - refactor: forbid unsafe code outside one small crate by @Subhransu-De in #279
+  - feat: ship the MCP server as a portable EXE in each release by @Subhransu-De in #283
+  - chore: release v0.4.0 by @github-actions[bot] in #284
+  Dependency updates
+  - chore(deps-actions): bump EmbarkStudios/cargo-deny-action from 2.1.2 to 2.1.3 by @dependabot[bot] in #218
+  - chore(deps): bump toml from 1.2.1+spec-1.1.0 to 1.2.2+spec-1.1.0 by @dependabot[bot] in #225
+  - chore(deps-actions): bump taiki-e/install-action from 2.90.6 to 2.90.8 by @dependabot[bot] in #228
+  - chore(deps): bump toml_edit from 0.25.19+spec-1.1.0 to 0.25.20+spec-1.1.0 by @dependabot[bot] in #226
+  - chore(deps): bump zip from 9.8.1 to 9.8.2 by @dependabot[bot] in #230
+  - chore(deps): bump rmcp from 3.10.0 to 3.11.0 by @dependabot[bot] in #214
+  - chore(deps): bump jsonschema from 0.61.2 to 0.63.1 by @dependabot[bot] in #229
+  - chore(deps): bump serde_json from 1.0.154 to 1.0.157 by @dependabot[bot] in #254
+  - chore(deps): bump clap from 4.6.9 to 4.6.10 by @dependabot[bot] in #233
+  - chore(deps-actions): bump EmbarkStudios/cargo-deny-action from 2.1.3 to 2.1.5 by @dependabot[bot] in #243
+  - chore(deps-actions): bump taiki-e/install-action from 2.90.8 to 2.90.16 by @dependabot[bot] in #255
+  - chore(deps): bump toml_edit from 0.25.20+spec-1.1.0 to 0.25.21+spec-1.1.0 by @dependabot[bot] in #235
+  - chore(deps): bump sha2 from 0.11.1 to 0.11.3 by @dependabot[bot] in #244
+  - chore(deps): bump zip from 9.8.2 to 9.9.0 by @dependabot[bot] in #242
+  - chore(deps): bump jsonschema from 0.63.1 to 0.64.1 by @dependabot[bot] in #250
+  - chore(deps): bump toml from 1.2.2+spec-1.1.0 to 1.2.3+spec-1.1.0 by @dependabot[bot] in #234
+  - chore(deps): bump rmcp from 3.11.0 to 3.12.1 by @dependabot[bot] in #249
+  - chore(deps): bump windows from 0.62.2 to 0.101.0 by @dependabot[bot] in #246
+  - chore(deps-actions): bump taiki-e/install-action from 2.90.16 to 2.90.17 by @dependabot[bot] in #258
+  - chore(deps): bump jsonschema from 0.64.1 to 0.65.0 by @dependabot[bot] in #257
+  - chore(deps): bump tokio from 1.54.1 to 1.54.2 by @dependabot[bot] in #263
+  - chore(deps): bump rmcp from 3.12.1 to 3.13.0 by @dependabot[bot] in #260
+  - chore(deps-actions): bump taiki-e/install-action from 2.90.17 to 2.91.1 by @dependabot[bot] in #266
+  - chore(deps): bump jsonschema from 0.65.0 to 0.66.1 by @dependabot[bot] in #265
+  - chore(deps-actions): bump taiki-e/install-action from 2.91.1 to 2.91.2 by @dependabot[bot] in #270
+  - chore(deps): bump rmcp from 3.13.0 to 3.15.0 by @dependabot[bot] in #269
+  Full Changelog: v0.3.1...v0.4.0
+ReleaseNotesUrl: https://github.com/Subhransu-De/ControlFreak/releases/tag/v0.4.0
+Documentations:
+- DocumentLabel: Install and configure
+  DocumentUrl: https://github.com/Subhransu-De/ControlFreak/blob/main/docs/install.md
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: FrankZhu.ZManagerCLI
+PackageVersion: 2.4.0
+PackageLocale: en-US
+Publisher: Frank Zhu
+PublisherUrl: https://github.com/frankmanzhu
+PackageName: Z-Manager CLI
+PackageUrl: https://github.com/frankmanzhu/zmanager
+License: Apache-2.0
+LicenseUrl: https://github.com/frankmanzhu/zmanager/blob/v1.0.4/LICENSE
+ShortDescription: Fast, safe archive utility for ZIP, 7z, TAR.ZST, and broad extraction.
+Description: Z-Manager CLI extracts broad real-world archive formats safely and creates focused modern ZIP, TAR.ZST, and 7z archives.
+Tags:
+- archive
+- compression
+- zip
+- 7z
+- tar
+- zstd
+ReleaseNotes: |-
+  # ZManager CLI 2.4.0 Release Notes
+
+  ## Rust API changes
+
+  • This is a minor release because public `zmanager-core` changes can break 2.3.x Rust callers that construct or exhaustively match these types.
+  • `TzapLocalIdentityInventory.storage_revision` rejects stale concurrent writes. Set it to `None` for a new inventory, or use `..TzapLocalIdentityInventory::empty()` where appropriate. Inventories loaded from a store carry the revision needed for their next save.
+  • `ExtractionPolicy.flatten_paths` enables basename-only extraction; its default is `false`.
+  • `CreateReport`, `ExtractReport`, `TzapExtractReport`, and `JobProgressState` gained fields for partial outcomes and preparation progress. Callers using struct literals or exhaustive destructuring must account for them.
+  • `OverwritePolicy::Skip`, additional `JobEvent` progress variants, and `ArchiveBrowserError::EntrySkipped` require callers with exhaustive matches to handle the new variants.
+
+  ## Correctness and safety
+
+  • Forced archive publication preserves the previous file if publishing its replacement fails. TZAP archive and sidecar updates are rolled back together, and stale sidecars are removed when a forced replacement no longer emits one.
+  • Extraction rejects replacing a destination directory with an archive file. Batch extraction applies byte and entry limits cumulatively.
+  • Archive tests fail when integrity testing is unsupported. CLI test filters that match no entries report an error instead of testing the whole archive.
+  • `--test-after` carries credentials forward and preserves incomplete-creation failures.
+  • Browser extraction reports the materialized destination path and bytes written, including duplicate paths.
+  • Identity stores detect stale inventory revisions instead of overwriting concurrent updates.
+  • LocalSend receiver startup and send IDs are reserved safely; expired transfer responses are reported instead of appearing successful.
+  • Apple Archive creation and reading honor passwords; unsupported volume-size requests are rejected.
+
+  ## Build and release changes
+
+  • The declared Rust minimum is 1.95, matching the locked dependency graph.
+  • The installer prepares pinned sibling dependencies for source builds, and notarization polling continues after an individual draft fails.
+ReleaseNotesUrl: https://github.com/tzap-org/zmanager/releases/tag/v2.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

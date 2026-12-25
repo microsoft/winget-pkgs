@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Kuddev.Pebrel
+PackageVersion: 2.6.2
+PackageLocale: zh-CN
+ShortDescription: 一款 GPU 加速的 Windows 终端：关闭窗口不杀会话，重新打开，你的 claude 对话原样回来。
+Description: Nebula 是一款 Windows 上的终端模拟器，以 Rust 编写，构建在 GPU 加速渲染内核之上，并围绕一个理念设计：终端会话太宝贵，不该随窗口一起消失。它把 tmux 式的常驻会话模型、玻璃质感界面、AI CLI 感知侧边栏和无需额外配置的 shell 体验组合在一起。
+Tags:
+- claude
+- codex
+- ssh
+- 终端
+ReleaseNotes: |-
+  macOS、Linux 和 Android 下载为预览版。
+  新增
+  - 新增外部安装的 DSH 生命周期 Hook 支持，并把完整回答接入现有阅读器。开启 ai_hooks_dsh=1 后，由插件调用 pebrel-hook dsh，通过标准输入传入 Claude 风格 JSON 载荷。对应 #1105。
+  修复
+  - 修复本地 PowerShell 提示符下 Shift+Home、Shift+End 无法选择行内文字的问题。对应 #1052。
+  - 修复 ls Env: 因读取文件时间而报错的问题。环境变量等非文件 provider 对象保留原生属性和管道行为。对应 #1063。
+  - 修复已将导入终端配置设为默认 Shell，分屏却回退到引擎默认 Shell 的问题。连续分屏保留导入配置的程序和参数。对应 #1074。
+  - 修复 SSH 网关接受 PTY、却在目标主机通过管道执行启动探测时直连登录卡住的问题。目标端没有终端时改用交互 Shell，已在 JumpServer/KoKo 4.10.19 验证。对应 #1078。
+  - 修复 Explorer 重建任务栏后 Windows 托盘图标未重新注册的问题。对应 #980。
+  - 修复 Windows 安装后启动的会话继承安装器 Redirection Guard，导致普通用户 junction 或符号链接访问失败的问题。对应 #551。
+  - 修复原生身份探测拒绝已确认归属、但标记为 source=vscode 的 Codex TUI 用户会话的问题；共享后台 Hook 投递的独立报告仍在排查。对应 #633。
+  - 修复 Claude Code 恢复时丢失 Hook 已报告权限模式的问题，包括 bypass 模式。对应 #1108。
+  - 修复 --hold 在命令退出后仍关闭终端的问题，并保留配置的启动目录。对应 #1098。
+  - 修复 PowerShell 环境变量赋值把命令和表达式改写为字面字符串的问题。对应 #1092。
+  - 修复 Windows 管理员窗口关闭时丢失后台会话，以及唤醒隐藏工作区时额外创建窗格的问题。对应 #1082。
+  - 修复管理员隔离启动时首个终端忽略配置启动目录的问题。对应 #1081。
+  - 修复 Windows 本地 ConPTY 会话在增强键盘请求后 Escape、Ctrl+C 失效的问题；直接 SSH 和其他桌面系统继续使用各自协商的键盘协议。对应 #1080。
+  - 修复关闭 Hook 时 OMP 收到第一条回复后因消息重绘丢失任务标题的问题。对应 #1029。
+  - 修复壁纸模糊边缘漏底及浅色、深色窗口背景层次不一致的问题，并保持选中命令行与文件夹行的图标对齐。
+  - 修复 Agent 在接收委派内容后切换键盘模式，导致回车未提交、指令留在输入框的问题。
+  - 修复 Claude Code 已经给出最终答复，发起委派的窗格却显示没有最终消息的问题。
+  - 修复新任务刚被委派时，调用方可能收到上一轮答复的问题。
+  - 修复 WSL 中的 Agent 完成任务后，发起委派的窗格收不到答复的问题。
+  - 修复远端 Bash 提示符的时钟变化后，退出 Codex 的 SSH 窗格仍显示 Codex 身份的问题。对应 #1059。
+  - 修复独立运行的 Codex 在 /new 后恢复旧对话的问题。窗格同时持有新旧两份记录时，Pebrel 会核对空输入框下方显示的完整对话 ID。无法确认时，重启后可在 Codex 中选择对话。
+  改进
+  - 改进 Windows Hook 命令：优先使用 PATH 或常见安装位置中的 PowerShell 7，缺失时回退 Windows PowerShell，并继续识别已有的托管 Hook 命令。对应 #1112。
+  - 改进浅色和深色壁纸合成，统一整窗背景，复用有界模糊缓存，并为设置页提供独立 Mica 纹理。
+  - 改进设置页背景。设置壁纸后，侧栏和正文会显示同一张模糊壁纸，顶部平滑渐隐。
+ReleaseNotesUrl: https://github.com/Kuddev/pebrel/releases/tag/v2.6.2
+Documentations:
+- DocumentLabel: 安装指南
+  DocumentUrl: https://github.com/Kuddev/pebrel/blob/main/INSTALL.md
+- DocumentLabel: Lua 配置
+  DocumentUrl: https://github.com/Kuddev/pebrel/blob/main/docs/lua-configuration.md
+ManifestType: locale
+ManifestVersion: 1.28.0

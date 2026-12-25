@@ -1,0 +1,40 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: eladser.mtop
+PackageVersion: 1.8.0
+PackageLocale: en-US
+Publisher: Elad Sertshuk
+PublisherUrl: https://github.com/eladser
+PublisherSupportUrl: https://github.com/eladser/mtop/issues
+PackageName: mtop
+PackageUrl: https://github.com/eladser/mtop
+License: MIT
+LicenseUrl: https://github.com/eladser/mtop/blob/HEAD/LICENSE
+ShortDescription: htop for your local AI
+Description: A terminal dashboard for local AI servers (Ollama, llama.cpp, LM Studio, vLLM). Shows loaded models and their VRAM, the GPU, and every request with its tok/s. Unloads models that overstay.
+Tags:
+- gpu
+- llamacpp
+- local-llm
+- ollama
+- tui
+ReleaseNotes: |-
+  Graph your local model server in Grafana: /metrics holds up under rate() now, and the repo has a dashboard for it. llama.cpp routers get the context fit line too.
+  grafana
+  The request and token counters on /metrics used to be counted from the last 256 requests. Past that they stalled or went down, and Prometheus read every drop as a restart, so any rate panel built on them was wrong. They count everything since mtop started now.
+  Added
+  - docs/grafana/mtop.json: GPU, decode tok/s and time to first token per model, request and token rates, tokens per joule, CPU offload and context overflows, with data source, instance and model pickers. Import it from Dashboards → New → Import.
+  - /metrics has HELP and TYPE lines, a prompt token counter, time to first token per model, and an index label so two identical GPUs stop sharing one series.
+  - The context fit line for models on a llama.cpp router started with --models-memory-margin (b11930 and later). The router measures each model's memory at two context sizes, so what a token of context costs comes straight from llama.cpp.
+  - vLLM and SGLang rows show the prefix cache hit rate (· prefix 73%).
+  Changed
+  - mtop_tok_per_s is per model, with _sum and _count. The quantile lines without a model label are gone, so queries on them need a model filter.
+  - A model already at its full trained context reads full 40k fits on GPU instead of no room to grow on GPU.
+  Fixed
+  - GPU temperature read 0°C on NVIDIA driver 621, whose nvidia-smi prints it as 34.91, so the temperature alert never fired.
+  - Prometheus in a Docker Desktop or Podman container got a 403 from /metrics. host.docker.internal and host.containers.internal can read /metrics now, and nothing else.
+  Install: brew install eladser/tap/mtop, scoop install mtop, winget install eladser.mtop, or a zip below. Full list in the changelog.
+ReleaseNotesUrl: https://github.com/eladser/mtop/releases/tag/v1.8.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

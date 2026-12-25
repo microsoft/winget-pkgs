@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.15
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Fixed
+  - ctx_patch with replace_all edits a file the path jail admits outside
+    the project (#2308, reported by @HaleTom). With path_jail = false or
+    path_jail_scope = "home", replace_all refused such a file as outside the
+    rooted read boundary although replace_unique edited it. The bulk replace
+    now reads the file rooted at its own directory; the no-follow open, the size
+    cap and the gateway admission still apply.
+  - A symlinked config outside $HOME no longer crashes every command (#2309,
+    reported by @tryweb). When config.toml was a symlink to a file outside
+    $HOME, the one-time config migration asked the config for
+    allow_symlink_roots before writing through it, which started the migration
+    again until the stack overflowed (SIGSEGV on Linux, no output). The nested
+    load no longer migrates; the write is refused as before and lean-ctx keeps
+    the file's values.
+  Security
+  - sqlite3, psql and mysql can no longer run programs past the shell
+    allowlist (#2310, reported by @kecsap). sqlite3 x.db ".shell id" ran
+    any program although only sqlite3 was allowed. sqlite3 now runs only in
+    safe mode (-safe) with known options; psql -c and mysql -e are refused
+    with \!, psql's backquotes and \o |, \o :var, \g |, \w |,
+    COPY … TO/FROM PROGRAM (client and server side), and mysql's system.
+    mysql/mariadb are refused with --plugin-dir, --default-auth, --pager,
+    --defaults-file, --defaults-extra-file and --login-path. An allowed
+    openssl is refused with the options that load an engine, a provider or a
+    config file. PSQLRC, PSQL_PAGER, PSQL_EDITOR, MYSQL_HOME,
+    OPENSSL_CONF, OPENSSL_MODULES and OPENSSL_ENGINES can no longer be set
+    on a command line. Script files (psql -f, mysql < x.sql) stay unchecked.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.14...v3.12.15
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.15
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

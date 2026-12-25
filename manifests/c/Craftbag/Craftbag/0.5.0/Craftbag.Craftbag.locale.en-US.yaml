@@ -1,0 +1,53 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Craftbag.Craftbag
+PackageVersion: 0.5.0
+PackageLocale: en-US
+Publisher: Craftbag
+PublisherUrl: https://github.com/craftbag
+PublisherSupportUrl: https://github.com/craftbag/craftbag/issues
+Author: Craftbag
+PackageName: craftbag
+PackageUrl: https://github.com/craftbag/craftbag
+License: MIT
+LicenseUrl: https://github.com/craftbag/craftbag/blob/HEAD/LICENSE
+Copyright: Copyright (c) Craftbag contributors
+ShortDescription: Discover and load Agent Skills for CLI and MCP hosts
+Description: |-
+  craftbag walks project and home skill trees and catalogs, loads, explains,
+  and validates Agent Skills (SKILL.md). The same operations are available
+  over MCP stdio as craftbag-mcp for hosts that do not embed the Rust crate.
+Moniker: craftbag
+Tags:
+- agents
+- cli
+- mcp
+- rust
+- skills
+ReleaseNotes: |-
+  Highlights
+  You can write a skill package that already has its own instructions, and set whether it shows up as a slash command.
+  The library writer now refuses a second folder when the collection already has one with the same name, including an empty folder.
+  New features
+  - Write your own instructions and slash-command flag. write_skill_package_with takes a description, an optional markdown body, and an optional user-invocable value. Leave the body out to keep the placeholder heading and Instructions for the agent. Leave the flag out and the file omits it, which still means the skill is user-invocable. Pass false and the file contains user-invocable: false. A description such as yes stays quoted (#481).
+  write_skill_package_with(
+      root,
+      "demo",
+      &SkillPackageWrite {
+          description: "yes",
+          body: Some("run the command"),
+          user_invocable: Some(false),
+      },
+  )?;
+  Bug fixes
+  - write_skill_package created foo next to an empty ｆｏｏ folder. The call now returns skill already exists: and the existing folder path. A folder that already contains SKILL.md is left as it is. The exact folder this call would create still names SKILL.md when that file is already there. craftbag new uses the same check (#481).
+  Upgrading
+  Install 0.5.0 with Homebrew (brew install craftbag/tap/craftbag), Scoop (scoop install craftbag/craftbag), the GitHub release archive, or from crates.io as craftbag, craftbag-cli, and craftbag-mcp.
+  cargo add craftbag writes the current crates.io release into Cargo.toml. A pin of craftbag = "0.4" stays on 0.4.0. Set the requirement to 0.5 to take this release.
+  write_skill_package(root, name, description) is unchanged. Hosts that already have instructions call write_skill_package_with. No field was added to an existing public struct, and no enum variant changed, so an existing match or struct literal from 0.4.0 still compiles. Command flags and MCP tool names are unchanged. The minimum supported Rust version stays 1.85.
+  Full changelog
+  v0.4.0...v0.5.0
+ReleaseNotesUrl: https://github.com/craftbag/craftbag/releases/tag/v0.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

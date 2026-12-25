@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.22.2.20261221.0157
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.22.2 是 macOS、Windows 和 Linux 上基于 0.22.1 的功能版本。
+  新功能
+  - 远程电脑上的 Git worktree 工作流。 桌面窗口通过任意路由连接到已配对远程电脑时，现已支持完整的 Git worktree 操作：在远程启动器中选择已有检出目录或创建新 worktree，归档远程聊天或任务时预览并清理干净的托管 worktree（自动保护有未提交修改的目录），以及在远程 worktree 被移除后使用 在主检出中恢复（Restore in main checkout）恢复聊天或任务。(#1414)
+  - Active 侧边栏按角色分组。 Active 侧边栏视图现将进行中的工作分为 角色（Roles）、会话（Sessions）和 任务（Missions）。直接角色聊天按角色归入可折叠卡片（侧边栏宽度达到 240 px 及以上时，相邻折叠角色两列并排），悬停或聚焦卡片时可点击 + 直接在该角色下新建聊天，展开后展示完整的双行位置信息和实际运行时图标，点击角色标题会回到该角色最近查看的聊天。可随时在 Settings → Left sidebar → 角色分区（Roles section）中开关分组；项目（Projects）视图及其单条聊天置顶保持不变。(#1752)
+  - Mission Feed 与 CLI 支持文件和图片附件。 在本地任务的 Feed 输入框中，现可粘贴图片、拖入文件或一次添加多个附件（每条消息最多 8 个，单张图片上限 10 MiB），也可在 CLI 中通过可重复的 --image 与 --file 参数发送。Runner 会随任务保存图片副本并提供应用内查看器（适应窗口、100% 拖动、复制、在文件管理器中显示），其他文件则保留原始路径链接，runner msg read 会输出附件路径与图片尺寸。远程视图目前仅展示附件数量，远程发送附件将在 #1745 跟进。(#987)
+  - 独立的单台远程电脑路由设置页。 将已配对电脑的路由弹窗替换为独立设置页，从 Settings → Remote access 通过 Remote access › <电脑名> 面包屑进入。支持拖拽调整路由优先级，内联使用 测试连接（Test connection）/ Test & Save / 测试中继（Test relay）验证 LAN、Tailscale 或 Relay 节点，通过不暴露密钥的 粘贴配对链接（Paste pairing link）对话框导入直连地址，或关闭全部出站路由（已关闭 / Turned off）而无需取消配对。(#1742, #1757)
+  - 统一远程连接拓扑图与主题色活跃链路。 简化了 Settings → Remote access 中的连接图：移除独立的 Relay 方框，严格按访问方向分为 访问本机（Opens this computer）与 本机访问和双向（Outbound & both）；活跃的 LAN、Tailscale 与 Relay 连接统一使用当前主题强调色高亮，并通过路由标签与图标区分传输方式。(#1757, #1763)
+  - CLI 会话筛选、终端抓取与受检终端输入。 为 runner session list 新增可组合筛选参数（--live、--project、--mission、--tab、--search 等），新增 runner session capture 按行数抓取当前屏幕和回滚历史（支持纯文本、VT 和 HTML），并新增 runner session send 与 runner session send-key 进行带确认的终端写入，遵循终端模式并避开桌面正在输入或输入法组合状态。(#1530)
+  - runner mission start 继承聊天所属项目，并支持同时传入 --project 与 --cwd。 由直接 Agent 聊天通过 CLI 启动的任务现会继承该聊天当前所属项目（未归档则归入 Recents），不再按 cwd 推断。runner mission start 和 runner chat start 现允许同时指定 --project 与 --cwd；runner session show 在 Agent 聊天或任务成员内默认查看当前会话并显示实时 PROJECT。(#1609)
+  问题修复
+  - 修复 macOS 签名包中本地 CLI 无法请求麦克风权限的问题。 签名版 macOS 构建现包含 com.apple.security.device.audio-input 权限声明与 NSMicrophoneUsageDescription，使在 Runner 下运行的本地编程 Agent 与终端工具（如 Antigravity CLI 和 Codex CLI 语音模式）可以正常触发 macOS 麦克风授权提示。(#1776)
+  - 已保存的直连远程地址不再等待中继主机列表返回。 已登录账户且启用了 LAN 或 Tailscale 地址的配对电脑在启动或打开窗口时会直接拨号直连地址，不再等待中继目录接口返回；直连失败时仍会自动回退到 Relay。(#1736)
+  - 远程写入进行期间推迟主动路由升级。 从 Relay 切换到新可达的 LAN 或 Tailscale 路由前，现会等待进行中的写操作（如远程 Fork 聊天）完成，避免回复丢失或重试造成重复创建。(#1736)
+  - 减少远程工作区重复扫描并提升侧边栏渲染性能。 打开远程电脑窗口时复用首次连接概览，不再重复扫描主机两次；主机在重建概览时缓存未变化的任务日志；桌面侧边栏在每次投影时一次性建立项目、位置和角色索引，降低大量会话时的渲染开销。(#1736, #1772)
+  - 新打开的远程终端自动获得键盘焦点。 通过快捷键、命令面板或启动器打开远程终端后，终端附加完成即自动将焦点移至新终端，无需额外点击即可直接输入。(#1734)
+  - 加快未提交更改列表与 CRLF 文件预览速度。 当 CRLF 转 LF 可解释 blob 差异时直接复用 Git 的统计与 hunk，并将未提交文件预览限定到单个请求路径，大幅减少含 CRLF 文件仓库中的 Git 进程调用。(#1630)
+  - Crews 和 Roles 侧边栏在视口阈值内自动加载分页。 高窗口或轻微溢出列表中的 Crews 与 Roles 侧边栏现会自动加载后续分页而无需先手动滚动，底部行也明确区分空闲态 加载更多（Load more）与加载中 正在加载更多（Loading more）。(#1777)
+  - 将 Android 配套客户端识别为手机设备。 已配对的 Android 设备现与 iOS 客户端一致，在桌面端按手机图标和设备类型显示。(#1782)
+  Nightly 渠道
+  - main 分支的 Nightly 现会在 Ubuntu 上等待 20 分钟静默窗口后再统一构建全平台包，仅改文档或 Markdown 的推送不会重置等待计时；手动触发与 preview-nightly 仍立即构建。(#1758)
+ManifestType: locale
+ManifestVersion: 1.28.0

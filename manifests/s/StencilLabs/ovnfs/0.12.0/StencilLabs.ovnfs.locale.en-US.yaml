@@ -1,0 +1,90 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: StencilLabs.ovnfs
+PackageVersion: 0.12.0
+PackageLocale: en-US
+Publisher: Stencil Labs, Inc.
+PublisherUrl: https://stencil.so/
+PublisherSupportUrl: https://github.com/stencil-hq/ovnfs/issues
+PrivacyUrl: https://stencil.so/legal/privacy
+Author: Stencil Labs, Inc.
+PackageName: ovnfs
+PackageUrl: https://github.com/stencil-hq/ovnfs
+License: MIT
+LicenseUrl: https://github.com/stencil-hq/ovnfs/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Stencil Labs, Inc.
+ShortDescription: Isolated, copy-on-write checkouts of any folder for agents, served by one daemon as a single mount.
+Description: |-
+  Checkouts for agents: isolated, copy-on-write views of any folder, a git repository or not, opened without copying it. Agents work in the checkout; you review with diff and merge back with a three-way apply. Checkouts can be snapshotted, forked, and attached to another machine, where their content arrives on first read.
+
+  One daemon serves every checkout as a folder of a single mount: NFSv3 on macOS, FUSE on Linux, SMB or WinFsp on Windows. No root, and no kernel extension beyond WinFsp where you install it.
+
+  Opening a folder sorts every path into a class. source paths are captured: they are what diff, apply and snapshots see, and the only bytes that leave the machine. cache and local paths (build outputs, ignored files, secrets) show the live folder until the checkout writes them. hidden paths are absent. Writes go to the checkout's own copy-on-write layer, so the folder is never written until you apply. In a git repository the checkout gets a private git directory: commit freely, then apply --branch NAME to bring the commits back.
+
+  ovnfs reads and writes git repositories itself, so it needs no git installation; fetches use git when it is on the PATH. Verbs start the daemon when none is running, and start, stop, restart and status manage it. restart swaps in the daemon of the binary you run, e.g. after an upgrade, leaving an NFS or SMB mount and the shells inside it in place.
+
+  - new opens a checkout on a folder, git revision or snapshot; run uses a disposable checkout that is removed afterwards.
+  - snap freezes a checkout's changes into a snapshot; fork opens a second checkout on one.
+  - diff lists source changes since a snapshot, optionally as a git patch; apply merges them back with a three-way merge.
+  - grep and glob search the daemon without traversing the mount.
+  - ls, prune and rm manage checkouts and their snapshots.
+  - attach, send, pull and push move a checkout to another machine over ssh, fetching content lazily on first read.
+  - explain reports which class a path gets and which rule decided; completion provides bash, zsh and fish completion.
+
+  ovnfs isolates files, not processes: it is not a sandbox.
+Tags:
+- checkout
+- copy-on-write
+- git
+- snapshot
+- workspace
+ReleaseNotes: |-
+  Changelog
+  - 4e3f3e79280fc8d160f6bc5a033a4e4e87b7d504 Merge PR #105: feat(checkout): link checkouts' git hooks to the folder's, behind git_hooks (@Dangerboi)
+  - 20a86aa44339661998ebeec5b944c3ca97eb4b9a Merge PR #106: feat(checkout): record a checkout's folder in its git config as ovnfs.source (@Dangerboi)
+  - ecafcb7f5d99e57829bf9917d5f0f11dffb295f9 Merge PR #108: feat(cli): add ovnfs source to print the folder a checkout was opened on (@Dangerboi)
+  - 3f1c0136a015ced2416b6461a6469c4ece36f027 Merge PR #110: fix(git): kept one escaped trailing space in .gitignore lines (@fcy222fcy)
+  - 6efc3447150966de7e3e5b17fc12d83c5d506126 Merge PR #114: fix(checkout): guard removal by checkout ID (@J4ck1e2000)
+  - 8cc4f0d5e2b5e3f3311bcd12c48b2170c17b7d75 Merge PR #116: fix(serve): moved a busy empty mount point aside and mounted again (@MonsieurBarti)
+  - b9274f60f66c74a04fe7269030755972d024c78c Merge PR #117: fix(fuse): dropped the kernel's caches of what a pull wrote (@albertov)
+  - 156687288e531587305ed2d692310bc3060752b5 Merge PR #122: feat(smb): created hard links over smb (@H4vC)
+  - 4a7aaea98f3aee8f71aaf4e9eca695e8f6b82cf0 Merge PR #123: fix(base): freeze nested Git state in virtual local snapshots (@J4ck1e2000)
+  - cf647f9d09d1b60cb3fa678540d172e88aaeeb07 feat(checkout): fenced rm on touched and drop on dependents
+  - 21d9f9bf559ef9c616ed553fcff59f8b4e614d58 feat(checkout): linked checkouts' git hooks to the folder's behind git_hooks
+  - 0e04aaf0f3a73e4e2ad959616b6218a5f8e196f2 feat(checkout): recorded a checkout's folder in its git config as ovnfs.source
+  - d693c51502f390a535dfb077d815737e36a2dad2 feat(cli): added ovnfs source to print the folder a checkout was opened on
+  - 399dc269a7190fe5bb3b47cdbf9e696897ba3293 feat(fuse): added serve --allow-other for other users on the mount
+  - 79642f919032e348f53d973d04b190bbd92fbb38 feat(git): linked a private git directory's hooks to the repository's
+  - c4b12115196afd3278a625f70a47ba992825e9ba feat(serve): restarted macos daemons that die leaving their nfs mount
+  - 9d501f4575c3c89c5ee87a894369e58296ca0af1 feat(smb): created hard links over smb
+  - ab829346b02805a39a5aa991c553d67ed3b42291 fix(base): bounded concurrent walks of the cache roots
+  - 51511cbdb4feac4860b1f84f9b46ac53ca371f32 fix(base): freeze nested Git state in virtual local snapshots
+  - 9e3c0dffb66aec5ef88724bc17dac14971133d38 fix(base): kept a cache file in the view when the folder only relinked it
+  - 66da546f2e5bba31ffc45a9b2f1b74de980abfc6 fix(base): opened no fifo or symlink a cache snapshot's record holds
+  - b96ba4cc73982b95143d79d3aa645f3631cf5267 fix(base): probed a clone before warning of byte copies
+  - 0e59e8097765f90fb95a19bab2444402571e04da fix(base): remembered every identity a snapshot handed out
+  - febb71d0af9b66d46a637df062f360ad285ee188 fix(base): shared a held handle's answered time atomically
+  - 8ba2a7bf44ffcfd102e959dadcb89a93b6e7e120 fix(base): stopped the walk of a released cache snapshot
+  - 37885b3be6b16f6b507e220d4b308f388befd0e9 fix(base): summed a held file without moving its read offset
+  - 50635efea8ec4e38c7e4625eb905b23d59adbffe fix(checkout): guard removal by checkout ID
+  - d0b4bef395cf3e2bfb70aa3f5a08173d9f1f60af fix(checkout): reported a stale rm id before kept commits
+  - 072e161de73710c7ba380e75e9541ee209bb0973 fix(cli): kept drive-root spellings to windows drive mounts
+  - d189b5c6b098ce4cd07df0a35194f59970f488ee fix(cli): kept ovnfs auto-start out of bash cleanup
+  - 79f4cedfcb4a5057af06560400d121d3477211be fix(fuse): dropped the kernel's caches of what a pull wrote
+  - bae22f95454f3456e3ec2f24788d1e3629bd419b fix(git): kept one escaped trailing space in .gitignore lines
+  - b426bfe78a7451917407bb2918cf3d2f51cb8382 fix(nfs): kept dropped appledouble files' bytes and names in memory
+  - 93165eaff9fba09548d2f63d96428b6939650359 fix(serve): kept a busy mount point link in place
+  - 5d00dbf1948bd688b027a6ffe6fd935d2161ec01 fix(serve): kept moved mount points' mode and removed free ones
+  - 13c3b6266e5bd724abc6d2d3aaf1457c7c901579 fix(serve): moved a busy empty mount point aside and mounted again
+  - fb35017bf8cf0b2305d9ce738e934c225baac18c fix(smb): guarded the test link refusal and dropped stale docs
+  - 90c0e02c3863608043b62a6603d9448373374e4a perf(base): reused unchanged sums of an earlier snapshot's walk
+  - 7edbad7e1c73bc09c1124975a809fbc57bd9218a perf(nfs): resolved looked-up handles without locating them again
+  - 8b29fe83031b1eb313355bf43af172c9462d1c9a perf(overlay): stopped settling a directory time chtimes replaces
+  - 1fcf6976ee6a8ec31a451bf28b4353e476eb7b6d test(base): skipped the walk record check on windows
+  - a41fdaa67ed4e3e37025d40e5ccb64e440179336 test(fuse): showed a pull through the mount at once
+  - f5c79a51c792eb9a146cbfa2643b3f033ab170c3 test(git): pinned trailing-space trimming after escaped backslashes
+  - e29351d7a9dd6795bc1c376cc0e946f10fec54b9 test(nfs): made the link change test independent of clock granularity
+ReleaseNotesUrl: https://github.com/stencil-hq/ovnfs/releases/tag/v0.12.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

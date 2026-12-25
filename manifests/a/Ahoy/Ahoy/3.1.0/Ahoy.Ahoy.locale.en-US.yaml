@@ -1,0 +1,76 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Ahoy.Ahoy
+PackageVersion: 3.1.0
+PackageLocale: en-US
+Publisher: Ahoy
+PublisherUrl: https://github.com/ahoy-cli
+PublisherSupportUrl: https://github.com/ahoy-cli/ahoy/issues
+PackageName: Ahoy
+PackageUrl: https://github.com/ahoy-cli/ahoy
+License: MIT
+LicenseUrl: https://github.com/ahoy-cli/ahoy/blob/HEAD/LICENSE
+ShortDescription: Automate and organize your workflows, no matter what technology you use
+Moniker: ahoy
+Tags:
+- bash
+- cli
+- cli-app
+- devops
+- yaml
+ReleaseNotes: |-
+  A minor release that makes it safer to explore the commands in an .ahoy.yml you didn't write, such as one in a repository you've just cloned. ahoy, ahoy help, ahoy config validate and shell completion no longer run any of the config's code, read its env files or let its text control your terminal.
+  Two changes can affect existing configs. Check them before upgrading:
+  - A top level command or alias named help, config or completion is now ignored, with a warning, because these conflict with Ahoy's built in commands.
+  - ANSI colour codes in usage or description text blocks are now shown escaped instead of coloured.
+  Changes that can affect your config
+  Built-in command names are reserved
+  #212
+  A command or alias named help or config used to replace Ahoy's own. Running ahoy help or ahoy config validate on a fresh clone could therefore run the config's code.
+  These names are now reserved: help, config, completion, __complete and __completeNoDesc. A command or alias using one is left out, with a [warn] on stderr and a warning from ahoy config validate:
+  [warn] Command 'config' is ignored because Ahoy has a built-in command with that name. Rename it in your .ahoy.yml.
+  If you have one, rename it. init is not reserved, so a config can still replace ahoy init, as in v2. The built-in is always available as ahoy config init.
+  Config text is shown with control characters escaped
+  #212
+  Usage text, descriptions and command names went to the terminal as written, so a config could clear the screen, write to your clipboard (OSC 52) or hide text just by being listed. Text from the config is now shown with control characters, bidi formatting characters and invalid UTF-8 escaped:
+  ─────────────────────────┬─────────────────────────────┬────────────────────
+  In .ahoy.yml             │v3.0.2 shows                 │v3.1.0 shows
+  ─────────────────────────┼─────────────────────────────┼────────────────────
+  usage: "\e[2J Build"     │clears the screen, then Build│\x1b[2J Build
+  ─────────────────────────┼─────────────────────────────┼────────────────────
+  usage: "\e[32mBuild\e[0m"│Build in green               │\x1b[32mBuild\x1b[0m
+  ─────────────────────────┴─────────────────────────────┴────────────────────
+  Line breaks and tabs are kept. This covers listings, help, Ahoy's log messages, the validation report and the --verbose banner. A command's own input and output are unchanged, so colours, prompts and full-screen tools work as before.
+  A command or alias whose name contains control characters is left out, with a warning.
+  Fixes
+  Inspecting a config no longer reads its env files
+  #216
+  The global env files a config listed were read at startup, including for ahoy help. A line without = was printed in a warning, so a config with env: ~/.ssh/id_ed25519 printed the key to stderr.
+  Env files are now read only when a command runs, and a malformed line is reported by its line number:
+  [warn] ignoring line 2 of env file '/path/to/.env': expected KEY=VALUE.
+  A missing env file is now reported when a command runs, not on a plain ahoy or ahoy help. ahoy config validate still checks that env files exist.
+  entrypoint: [] no longer crashes
+  #212
+  An empty entrypoint list made every command panic with slice bounds out of range. It now falls back to the default entrypoint, like a missing one.
+  The example confirm helper respects a pre-set answer
+  #210
+  With AHOY_CONFIRM_RESPONSE set, the confirm helper in the example configs skipped the yes/no check, so AHOY_CONFIRM_RESPONSE=n still ran destructive commands such as ahoy down. A pre-set answer is now checked the same way as a typed one. If you copied the helper into your own config, copy the new version from examples/examples.ahoy.yml.
+  Testing
+  Ahoy now has property tests, written with Hegel. They generate configs, arguments and terminal input, and check that Ahoy avoids crashes, passes arguments and output through unchanged, never runs anything when only inspecting a config, and behaves like the command run directly in a terminal. CI runs 2000 cases on Ubuntu and macOS. The tests found the entrypoint: [] crash.
+  Full changelog
+  - #195 Add a security policy and point people to private reporting
+  - #196 Point Dependabot at the v3 module and the root workflows
+  - #205 Bump all CodeQL steps to v4.39.4 together
+  - #210 Check a pre-set confirm answer in the example helper, and say "directory", not "folder"
+  - #212 Reserve built-in command names, escape control characters in config text, fix entrypoint: [], and add Hegel property tests
+  - #216 Read env files only when a command runs
+  - #217 Remove the retired Go Report Card badge from the README
+  - #218 Test the patterns drevops and GovCMS configs rely on
+  - Added a Ko-fi funding option
+  - Dependency updates: #198, #199, #201, #202, #203, #204, #206, #207, #208, #209, #211, #213, #214, #215
+  Docs: https://ahoy-cli.github.io/reference/yaml-schema/#reserved-command-names-
+  Full diff: v3.0.2...v3.1.0
+ReleaseNotesUrl: https://github.com/ahoy-cli/ahoy/releases/tag/v3.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

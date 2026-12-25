@@ -1,0 +1,111 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: can1357.oh-my-pi
+PackageVersion: 19.8.1
+PackageLocale: en-US
+Publisher: Can Bölük
+PublisherUrl: https://can.ac/
+PublisherSupportUrl: https://github.com/can1357/oh-my-pi/issues
+Author: Can Bölük
+PackageName: oh-my-pi
+PackageUrl: https://omp.sh/
+License: MIT
+LicenseUrl: https://github.com/can1357/oh-my-pi/blob/HEAD/LICENSE
+Copyright: |-
+  Copyright (c) 2025 Mario Zechner
+  Copyright (c) 2025-2026 Can Bölük
+ShortDescription: ⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more
+Description: |-
+  omp is a terminal-first coding agent that runs on your machine, talks to any provider, and treats sessions like git branches.
+  omp (pronounced “oh-em-pi”, binary omp) is a fork of Mario Zechner’s Pi. It runs as a single Bun process, drives any model provider you have credentials for, and ships a flat tool surface the model uses to read code, run commands, edit files, drive a debugger, and spawn subagents that coordinate over an in-process IRC bus.
+  Sessions persist as JSONL under ~/.omp/agent/sessions/. You resume, fork, branch, and share them. Settings, credentials, plugins, and caches all live under ~/.omp/agent/. Nothing leaves the machine unless you call a tool that does.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  @oh-my-pi/pi-ai
+  Fixed
+  - xAI-compatible models quarantine tools whose object-typed root still carries an object-branch anyOf/oneOf, instead of failing the whole turn with HTTP 400 (#23277, #23308 by @azharpratama).
+  - Fixed Antigravity CLI steering giving up after the 5s cancellation timeout while the previous model call settles; steer acceptance now has its own 120s timeout (#23238 by @koeria)
+  - Native judges now reject a yes/no probability outside 0 to 1, so the judgment falls back to the next judge instead of returning and caching it (#23231 by @Xytronix).
+  - A rejected native judgment response now reports the usage its provider billed through onPartialUsage, including a failing chunk of a split judgment (#23231 by @Xytronix).
+  - Fixed tool calls failing with "expected string, received function" when they omit an optional argument named like a built-in object member such as toString or constructor (#23293).
+  - Fixed a crash when a session reused a saved OAuth login with no refresh token (#22630, #23275 by @J4ck1e2000).
+  - Fixed /login otari opening a stale API keys page and suggesting the old tk_ key prefix; it now opens app.otari.ai/keys and shows otk_v1_... (#23306 by @koeria)
+  - Codex streaming quota errors now preserve the reset time so retry.waitForUsageReset can resume an interrupted turn even when cached usage still shows quota remaining (#23252 by @SAKANA-MOONLIGHT).
+  - LiteLLM chat streams now record the gateway's reported cost for dynamically routed models, including free requests (#23254, #23279 by @callmejie6).
+  @oh-my-pi/pi-catalog
+  Changed
+  - omp pass (stencil) models now carry their list prices and are marked included in the pass
+  - The omp pass (stencil) default model is now DeepSeek V4.1 Flash instead of Gemini 4 Neon
+  Fixed
+  - Fixed the omp pass DeepSeek V4.1 Flash context window: 1M tokens instead of 128K
+  - Dynamically routed LiteLLM models now use the gateway’s reported cost for streaming Chat Completions, even when the routing alias has no catalog price (#23254, #23279 by @callmejie6).
+  @oh-my-pi/pi-coding-agent
+  Changed
+  - Model pickers show the list price of models a plan includes (the omp pass) struck through, marked "(included)"
+  Fixed
+  - Stopping the text prediction unit (omp ps stop, or its 15-minute idle stop) now frees its completion engines; previously each restart loaded another engine (about 500 MB for SmolLM) into the background process without releasing the old one.
+  - Pressing Tab with text selected in the composer no longer replaces your selection with the end of a suggestion (#23301 by @wolfiesch)
+  - A tool approval or question that arrives while a full-screen report such as /context is open no longer takes the keys from it; Esc closes the page, then the prompt gets the keys (#23280 by @koeria).
+  - The browser relay no longer brings Chrome (or Brave) in front of your app when omp brings a tab forward (Page.bringToFront, Target.activateTarget): the tab is selected in its window without focusing it (#23227 by @koeria).
+  - Editors using the bundled MCP schema now accept server names with colons or single internal spaces (#23284 by @callmejie6).
+  - Background task subagents now show their short generated label in the task call's rows, as foreground subagents already do, instead of their full assignment (#23272 by @connect-kai).
+  - Fullscreen extension views in the terminal keep keyboard focus until closed, then hand it to any waiting question or approval (#23258, #23273 by @J4ck1e2000).
+  - Extension widgets with invalid content, or a factory that throws, now show a warning instead of crashing the session (#23289, #23296 by @azharpratama).
+  - Keys typed ahead of a large or native paste no longer stall Send, and a native paste now places what the clipboard held when you pasted rather than something copied afterwards (#23218 by @Xytronix).
+  - commit.draft() now selects files that lsp.formatOnWrite formatted when several edit/write calls in one message were batched, instead of holding them for review as rewritten by an unrecorded change (#23250).
+  - OpenRouter web searches now respect provider ordering and restrictions (compat.openRouterRouting, @provider pins, and compat.extraBody.provider overrides) and are attributed to omp on OpenRouter (#23220 by @stevenwhitlow)
+  - Eval commit() offers the deletion of files behind a symlinked directory, such as the old side of a git mv replaced by a link, and refuses a selection that would put a file and a directory at the same path instead of writing a tree git fsck and remotes reject (#23214)
+  @oh-my-pi/pi-natives
+  Added
+  - TextPredictor.close() stops the engine thread and frees the engine (model weights included) without waiting for garbage collection.
+  @oh-my-pi/pi-utils
+  Fixed
+  - Fixed readBoundedBody hanging on a stalled body when its abort signal was already aborted (#23297 by @brixtonpham)
+  What's Changed
+  - fix(ai): checked own properties in json schema object validation by @roboomp in https://github.com/can1357/oh-my-pi/pull/23294
+  - fix(otari): point AUTH_URL at /keys and update key placeholder by @koeria in https://github.com/can1357/oh-my-pi/pull/23306
+  - fix(commit): committed a git mv's old path behind a symlinked directory by @roboomp in https://github.com/can1357/oh-my-pi/pull/23216
+  - fix(coding-agent): let held input ahead of a queued paste replay and read the native clipboard at paste time by @Xytronix in https://github.com/can1357/oh-my-pi/pull/23218
+  - fix(web-search): honour OpenRouter provider routing and app attribution by @stevenwhitlow in https://github.com/can1357/oh-my-pi/pull/23220
+  - test(coding-agent): wait for a fresh frame before checking scrollback replay by @nikimagic in https://github.com/can1357/oh-my-pi/pull/23225
+  - fix(browser-relay): keep Page.bringToFront and Target.activateTarget from stealing the front on macOS by @koeria in https://github.com/can1357/oh-my-pi/pull/23227
+  - fix(ai): reject out-of-range noul judgments and report rejected usage by @Xytronix in https://github.com/can1357/oh-my-pi/pull/23231
+  - fix(antigravity-cli): give steering its own timeout instead of failing after 5s by @koeria in https://github.com/can1357/oh-my-pi/pull/23238
+  - docs(compaction): documented display.collapseCompacted default by @roboomp in https://github.com/can1357/oh-my-pi/pull/23248
+  - fix(lsp): journaled batch-flush formatting of earlier edit/write calls by @roboomp in https://github.com/can1357/oh-my-pi/pull/23251
+  - fix(ai): preserve Codex streaming quota reset deadlines by @SAKANA-MOONLIGHT in https://github.com/can1357/oh-my-pi/pull/23252
+  - test(utils): publish the installer child PID before quitting the host by @nikimagic in https://github.com/can1357/oh-my-pi/pull/23269
+  - fix(coding-agent): keep the generated task label on background task jobs by @connect-kai in https://github.com/can1357/oh-my-pi/pull/23272
+  - fix(coding-agent): keep keyboard focus on fullscreen extension views by @J4ck1e2000 in https://github.com/can1357/oh-my-pi/pull/23273
+  - fix(ai): handle null refresh tokens on pinned OAuth credentials by @J4ck1e2000 in https://github.com/can1357/oh-my-pi/pull/23275
+  - fix(ai): honor LiteLLM reported costs for streaming chat completions by @callmejie6 in https://github.com/can1357/oh-my-pi/pull/23279
+  - fix(coding-agent): block underlying focus under command report sheets by @koeria in https://github.com/can1357/oh-my-pi/pull/23280
+  - fix(coding-agent): align MCP server name schema with the config writer by @callmejie6 in https://github.com/can1357/oh-my-pi/pull/23284
+  - fix(extensions): report widget render errors instead of crashing by @azharpratama in https://github.com/can1357/oh-my-pi/pull/23296
+  - fix(utils): reject immediately in readBoundedBody when signal is already aborted by @brixtonpham in https://github.com/can1357/oh-my-pi/pull/23297
+  - fix(coding-agent): preserve selected composer text when pressing Tab by @wolfiesch in https://github.com/can1357/oh-my-pi/pull/23301
+  - fix(ai): quarantine object-branch root unions on xAI by @azharpratama in https://github.com/can1357/oh-my-pi/pull/23308
+  New Contributors
+  - @stevenwhitlow made their first contribution in https://github.com/can1357/oh-my-pi/pull/23220
+  - @nikimagic made their first contribution in https://github.com/can1357/oh-my-pi/pull/23225
+  - @connect-kai made their first contribution in https://github.com/can1357/oh-my-pi/pull/23272
+  - @callmejie6 made their first contribution in https://github.com/can1357/oh-my-pi/pull/23279
+  - @azharpratama made their first contribution in https://github.com/can1357/oh-my-pi/pull/23296
+  - @brixtonpham made their first contribution in https://github.com/can1357/oh-my-pi/pull/23297
+  Full Changelog: https://github.com/can1357/oh-my-pi/compare/v19.8.0...v19.8.1
+ReleaseNotesUrl: https://github.com/can1357/oh-my-pi/releases/tag/v19.8.1
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omp.sh/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,135 @@
+# Created by Anthelion using komac v0.0.91
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: BiomeJS.Biome
+PackageVersion: 2.6.11
+PackageLocale: en-US
+Publisher: BiomeJS
+PublisherUrl: https://biomejs.dev/
+PublisherSupportUrl: https://github.com/biomejs/biome/issues
+Author: Biome Developers and Contributors
+PackageName: Biome
+PackageUrl: https://biomejs.dev/
+License: Apache-2.0
+Copyright: Copyright (c) 2023-present Biome Developers and Contributors
+ShortDescription: Biome is a toolchain for web projects, aimed at providing functionalities to maintain them. It offers a formatter and linter, usable via CLI and LSP.
+Moniker: biome
+Tags:
+- css
+- formatter
+- javascript
+- json
+- jsx
+- linter
+- static-code-analysis
+- typescript
+- web
+ReleaseNotes: |-
+  2.6.11
+
+  Patch Changes
+  - #13537 751a127 Thanks @dyc3! - Added the nursery rule noUnsafeMemberAccess, which reports property accesses on values typed as any, and computed accesses whose key is typed as any.
+    declare const value: any;
+    value.name;
+  - #13532 f626d12 Thanks @dyc3! - Added the nursery rule useAwaitInsteadOfThen, which reports .then(), .catch(), and .finally() calls inside functions and suggests using await instead.
+    function example() {
+        return myPromise.then(doSomethingSync);
+    }
+  - #13604 b0cba6c Thanks @dyc3! - Added the nursery rule useConsistentGenericConstructors, which requires the type arguments of a constructor call to be written in one place: on the constructor call (default) or on the type annotation.
+    const map: Map<string, number> = new Map();
+  - #13529 ec307b1 Thanks @dyc3! - Added the new nursery rule usePackageJsonValidOs, which reports an os field in package.json that isn't an array of known operating systems. The os field lists the operating systems that the package supports.
+    For example, the rule reports the following package.json file because windows isn't an operating system that package managers recognize. Package managers use win32 instead:
+    {
+      "name": "my-package",
+      "os": ["windows"]
+    }
+  - #13531 1a97493 Thanks @dyc3! - Added the new nursery rule usePromiseParamNames. It requires the parameters of the function passed to new Promise() to be named resolve and reject, in this order. A leading underscore, such as _reject, is allowed. The resolveNames and rejectNames options set other allowed names.
+    new Promise((reject, resolve) => {});
+  - #13605 e4f87bc Thanks @dyc3! - Added the nursery rule useSetHas, which reports arrays that can become a Set when includes() is called on them repeatedly.
+    const allowed = ["read", "write"];
+    const isAllowed = (permission) => allowed.includes(permission);
+  - #13596 5e259f8 Thanks @dyc3! - Fixed #4802: biome migrate now loads JavaScript configurations that export a promise, such as those created with @antfu/eslint-config. It also loads configurations with cyclic references in read-only properties, which previously failed with the error Converting circular structure to JSON.
+  - #13678 6da52a9 Thanks @dyc3! - Improved the performance of noImportCycles in projects that have import cycles. When the rule searches for a cycle, it now skips the modules that cannot lead back to the file being checked.
+  - #13726 3cfa6a4 Thanks @dyc3! - Fixed a rare panic in biome rage --linter when the configuration enabled a linter domain that has no rules.
+  - #13602 0ccda56 Thanks @jaeminbird! - Fixed the formatting of a type aliases. Now the alias is formatted on multiple lines only if it doesn't fit the lineWidth.
+      type Browser =
+    -   | "chromium"
+    -   | "webkit"
+    -   | "firefox"
+    -   | "chromium-msedge"
+    -   | "chromium-chrome";
+    +   "chromium" | "webkit" | "firefox" | "chromium-msedge" | "chromium-chrome";
+  - #13614 e62fec5 Thanks @dyc3! - Fixed #13376: the fix of useExponentiationOperator no longer merges the result into the previous statement when that statement doesn't end with a semicolon. The fix now inserts a ; before a result that starts with a token such as (.
+      const r = f
+    - Math.pow(1 + 2, 3);
+    + ;(1 + 2) ** 3;
+  - #13725 ea4a8a5 Thanks @dyc3! - Fixed #13382: the fix of useObjectSpread no longer turns the end of the previous statement into a function call. The fix now adds a ; when the previous statement doesn't end with one.
+      const result = f
+    - Object.assign({}, { a: 1 })
+    + ;({ a: 1 })
+  - #13689 e53aedc Thanks @ematipico! - Fixed #13667, where format on type and format range wasn't properly wired for Markdown and YAML languages. Now the Biome Language Server doesn't throw an error anymore, and it correctly formats the files.
+  - #13692 00286fc Thanks @ematipico! - Fixed an issue where an editor that reloaded its configuration could stop the Biome daemon from indexing new files that another editor still needed for the same project, for example for project rules such as noImportCycles. A project indexed for project rules now stays indexed for them until it is closed.
+  - #13656 1e26add Thanks @github-actions! - The noRestrictedDependencies rule has been updated with new module replacement data, it should now detect for more relevant replacements.
+  - #13068 6b67f60 Thanks @bonchevskyi! - Added the nursery rule noUnknownAtRuleDescriptor, which disallows unknown descriptors in CSS at-rules such as @font-face, @property, and @counter-style.
+    @font-face {
+      font-famliy: "Example";
+    }
+  - #13652 0d6408f Thanks @MuhammadFaizan-prog! - Fixed #13645: useDomNodeTextContent no longer reports calls to an innerText method, such as Playwright's locator.innerText().
+  - #13668 f294c1c Thanks @ematipico! - Fixed biome check reporting formatting diagnostics for files inside a folder excluded by formatter.includes, such as "!**/folder". Biome now matches the folders of a file against the includes of the formatter, linter, and assist, so these files are no longer formatted when other features still process them.
+  - #13568 d4e1b82 Thanks @dyc3! - Fixed #13545: noMisleadingCharacterClass no longer adds the u flag to regular expressions that are invalid with it. The rule still reports them, for example /[👍]{$/.
+  - #13610 d22cf33 Thanks @dyc3! - Fixed #10662: noStaticElementInteractions no longer reports event handlers on elements that Vue renders as components, such as the built-in <component> element and elements with an is="vue:..." attribute.
+  - #13598 54a5b15 Thanks @dyc3! - Fixed #8285: useRegexpExec now reports String#match() calls that receive a regular expression created with RegExp() or new RegExp(), when it is known to have no g flag.
+    "something".match(new RegExp("thing"));
+  - #13600 4eee35d Thanks @dyc3! - Fixed biome migrate eslint ignoring the rules of plugins that a flat configuration registers under a custom name. For example, ts/no-explicit-any now migrates to noExplicitAny when ts refers to @typescript-eslint/eslint-plugin.
+  - #13569 3ca94af Thanks @dyc3! - Fixed #11947: noDuplicateObjectKeys and noDuplicateClassMembers now compare numeric names by the property they define. For example, { 0x1: "a", 1: "b" } and { 1n: "a", 1: "b" } are now reported, and { "0x1": "a", 0x1: "b" } is no longer reported.
+  - #13568 d4e1b82 Thanks @dyc3! - Fixed #13544: the fix of useUnicodeRegex no longer adds the u flag when it can change what the regular expression matches. The rule still reports these regular expressions, for example /k/i, /^.$/, and /a*/.
+  - #13576 837bf48 Thanks @diluuuu10! - Fixed #13518: the useRegexpExec rule now reports optional chaining calls to match() on nullable strings.
+  - #13657 2782fe1 Thanks @github-actions! - Updated the Baseline data of the useBaseline rule. The rule now reports CSS features according to their latest Baseline status.
+  - #13606 56facc8 Thanks @dyc3! - Added the nursery rule useRegexIgnoreCase, which reports regular expressions that the i flag can simplify without changing the text they match. The rule is recommended.
+    const letters = /[a-zA-Z]/; // use `/[a-z]/i` instead
+
+  What's Changed
+  - ci: change target by @ematipico in #13629
+  - refactor: shared semantic infrastructure by @ematipico in #13628
+  - fix(lint): report optional chaining in useRegexpExec by @diluuuu10 in #13576
+  - fix(js_formatter): keep a type alias union on one line when it fits after = by @jaeminbird in #13602
+  - chore: update useBaseline data by @github-actions[bot] in #13657
+  - chore: update e18e module replacements data to 3.5.0 by @github-actions[bot] in #13656
+  - fix(core): ignore matching against folders by @ematipico in #13668
+  - chore(deps): fix advisories by @dyc3 in #13670
+  - chore(deps): update github-actions by @renovate[bot] in #13665
+  - fix(core): range and type formatting by @ematipico in #13689
+  - fix(core): keep the widest scan kind of a project until it closes by @ematipico in #13692
+  - ci: fix WASM artifact name in jobs without a matrix by @garysassano in #13684
+  - chore(html): add real-world Vue and Svelte files to HTML benchmarks by @dyc3 in #13693
+  - fix(useRegexpExec): report regexes created with RegExp() by @dyc3 in #13598
+  - fix(lint): skip innerText method calls by @MuhammadFaizan-prog in #13652
+  - chore: remove old test references by @ematipico in #13698
+  - chore: remove fuzz by @ematipico in #13699
+  - fix: js ci formatting by @Netail in #13703
+  - feat: github actions workflow deserializer & utils by @Netail in #13254
+  - fix(migrate): load configurations that export a promise by @dyc3 in #13596
+  - fix(migrate): recognize ESLint plugins registered under a custom name by @dyc3 in #13600
+  - fix(lint): compare numeric member names by property key by @dyc3 in #13569
+  - fix(lint/noMisleadingCharacterClass): don't add the u flag to patterns invalid in unicode mode by @dyc3 in #13568
+  - feat(lint/css): add noUnknownAtRuleDescriptor by @bonchevskyi in #13068
+  - perf: use case insensitive binary searches instead of lowercase-then-binary search by @dyc3 in #13716
+  - feat(noUnknownAtRuleDescriptor): add allow option as an escape hatch by @dyc3 in #13719
+  - fix(rage): fix rare panic when config enables a domain with no rules yet by @dyc3 in #13726
+  - fix(lint/useExponentiationOperator): insert a semicolon to avoid ASI hazards (#13376) by @dyc3 in #13614
+  - fix(lint/a11y/noStaticElementInteractions): skip Vue components such as <component> by @dyc3 in #13610
+  - fix(lint/useObjectSpread): insert a semicolon to prevent ASI hazards in the fix by @dyc3 in #13725
+  - feat(lint): add useConsistentGenericConstructors by @dyc3 in #13604
+  - feat(lint): add useSetHas by @dyc3 in #13605
+  - feat(lint): add usePromiseParamNames by @dyc3 in #13531
+  - feat(lint): add useRegexIgnoreCase by @dyc3 in #13606
+  - feat(lint): add usePackageJsonValidOs by @dyc3 in #13529
+  - feat(lint): add useAwaitInsteadOfThen by @dyc3 in #13532
+  - feat(lint): add noUnsafeMemberAccess by @dyc3 in #13537
+  - perf(noImportCycles): skip modules outside the file's strongly connected component by @dyc3 in #13678
+ReleaseNotesUrl: https://github.com/biomejs/biome/releases/tag/@biomejs/biome@2.6.11
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://biomejs.dev/guides/getting-started/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

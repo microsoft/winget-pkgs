@@ -1,0 +1,56 @@
+# Created with komac v2.9.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: Databricks.DatabricksCLI
+PackageVersion: 1.29.0
+PackageLocale: en-US
+Publisher: Databricks
+PublisherUrl: https://databricks.com/
+PublisherSupportUrl: https://github.com/databricks/cli/issues
+PackageName: DatabricksCLI
+PackageUrl: https://github.com/databricks/cli
+License: DB license
+LicenseUrl: https://github.com/databricks/cli/blob/HEAD/LICENSE
+ShortDescription: Databricks Command Line Interface
+Tags:
+- command-line-interface
+- databricks
+ReleaseNotes: |-
+  Notable Changes
+  - Introduce device code login: databricks auth login --use-device-code logs in from a machine that cannot open a browser, such as a headless server or an SSH session, by approving the login in a browser on another device. See docs/device-code-login.md. (#8069)
+  CLI
+  - Automatic installation of Databricks AI tools no longer moves a Databricks skill that you put into a coding agent's skills directory (for example ~/.cursor/skills/databricks-sql) to a temporary directory when no databricks aitools install has run yet. While that skill is there it installs no skills, though agents that use the Databricks plugin still get it; if you answered yes to the install question, it prints which skill it kept and the command that replaces it. A later CLI version finishes the install once you move the skill out. (#8071)
+  - Automatic installation of Databricks AI tools no longer runs a coding agent's CLI after a command you ran for something else, so a Databricks plugin install no longer runs out of time there: an agent without the Databricks plugin gets skill files, an agent that has the plugin keeps it and gets no skill files next to it, and databricks aitools update still updates the plugin. Only the install that follows a yes to the question of databricks auth login installs the plugins, as databricks aitools install --scope=global does. When that install is stopped, a later run gives the skill files to the agents that did not get them, keeping the skill files you edited since, and runs no agent's CLI: an agent that was to get the plugin is left for databricks aitools install. On Windows, where stopping an agent's CLI does not stop the processes it started, no automatic installation runs an agent's CLI. databricks aitools update no longer gives skill files to an agent that has the Databricks plugin and none of the CLI's skill files. (#8224)
+  - databricks aitools install --skills-only --scope project now installs Codex skills into <project>/.agents/skills instead of skipping Codex. databricks aitools update --scope project refreshes those skills, and adds none for Codex to a project that does not have them. (#7990)
+  - databricks aitools auto-install enable and disable now send usage telemetry when they change the setting, and the other places that ask for or change the consent to installing Databricks AI tools automatically record that too. databricks auth login sends that record, and the events of the automatic installation that runs after the answer, with the profile it saved, but only when it asked about installing the tools. When the configured workspace is slow or unreachable, enable and disable can take up to about 6 seconds longer. Such a login prepares the upload while it waits for the answer, so it takes up to about 3 seconds longer, or up to about 6 when the answer comes within 3 seconds. Set DATABRICKS_CLI_DISABLE_TELEMETRY=1 to opt out. (#8194)
+  - When the automatic installation of Databricks AI tools is turned off (for example by databricks aitools auto-install disable or DATABRICKS_AITOOLS_AUTO_INSTALL=false), the CLI no longer prints its install hint for coding agents or Claude Code's plugin install line. (#8194, #8211)
+  - databricks aitools install now reports a coding agent as failed, with a step to recover, when it cannot write the skill files into that agent's skills directory (for example one left owned by root by an earlier run with sudo). It used to report the agent as installed and exit with code 0; it now exits with code 1 when that agent was named with --agents or no other agent was set up. databricks apps init names such an agent with the same kind of step, and the automatic install retries when no agent got the skills. (#7962)
+  - databricks aitools install, databricks aitools update and the automatic install now see a Databricks plugin for Codex or GitHub Copilot installed with the agent's own CLI. When the agent's CLI is not on PATH they keep the plugin and add or update no skill files next to it, and install and update remove the skill files an earlier run added, so the agent no longer loads every Databricks skill twice. install --skills-only skips such an agent and names the agent's own command that removes the plugin. (#7917)
+  - databricks auth login now asks about installing Databricks AI tools with a short card that names the coding agents that get them and says how to turn automatic installs off. An empty reply asks only the card's last line again. (#8242)
+  - databricks aitools commands no longer fail when the latest skills release cannot be looked up: they warn and use the newest release they know, and never downgrade installed skills unless the compatibility manifest entry sets "allow_downgrade": true to roll back a bad release. The lookup now reads the version file the skills repository publishes on the host that serves the skill files, instead of the rate-limited GitHub API, so DATABRICKS_CLI_GITHUB_API_URL no longer affects it and a DATABRICKS_SKILLS_BASE_URL mirror must serve main/metaplugin/version.meta.json, and answer HEAD for each release's manifest.json, for the lookup to succeed. A compatibility manifest entry can track the latest release with "use_latest": true, which older CLI versions ignore, and the entry for CLI 1.23.0 and newer now does, so databricks aitools install and update install the latest skills release instead of 0.2.47. (#8202, #8203)
+  - databricks aitools uninstall now removes the skill directories it copied into a single agent's skills directory when they are unmodified; before, it reported them as uninstalled but left them in place. (#7936)
+  - A global databricks aitools uninstall run while the automatic installation of Databricks AI tools is installing now fails before it removes anything and asks to run it again, instead of reporting success and having the installation put the tools back seconds later. An opt-out stored while an automatic installation is deciding whether to install (databricks aitools auto-install disable, say) now stops it. (#7924)
+  - Fix databricks fs rm and fs rm -r on UC Volumes failing with "file does not exist" or "no such directory" after a delete was retried. (#7926)
+  - Use the public Sandbox SDK for databricks sandbox lifecycle commands, including native SDK JSON output that requires scripts using the previous field names to migrate; preserve short IDs, readiness and terminal text, with SSH through port forwarding. --idle-timeout 0 now disables auto-stop; use --no-autostop=false to reset to the 10-minute default. (#8040)
+  - Remove sandbox register and sandbox ssh-key; use OAuth-backed sandbox ssh or sandbox ssh-setup instead, without changing existing SSH keys, configuration, or server registrations. (#8098)
+  - Show migration instructions when retired sandbox register or sandbox ssh-key commands are invoked, including with their legacy flags. (#8180)
+  - databricks ssh connect --accelerator now accepts any serverless GPU type name, such as GPU_1xRTX6000, instead of only GPU_1xA10 and GPU_8xH100; the workspace validates which GPU types and environment versions are available. (#7833, #7957)
+  - databricks ssh connect now reuses an existing secret scope for its SSH keys only if the scope is Databricks-backed and its ACL grants MANAGE to the current user and no access to any other principal, and otherwise fails with an error that explains how to delete the scope and connect again. (#8141)
+  - databricks ssh connect: the SSH server now writes the client public key from the session's secret scope to authorized_keys in canonical form, and fails with an actionable error if the stored key is not a single SSH public key without options. (#7994)
+  AI Runtime
+  - Show workspace-specific supported GPU counts in databricks air run -h config.compute.num_accelerators. (#8215)
+  - databricks air cancel --all now lists the runs it matches even with --yes, and its help says that --all includes runs started from other terminals, scripts and agents, and that runs can be cancelled by ID instead. air get now shows a "Cancel reason" for cancelled runs, such as "Run cancelled by user". (#8233)
+  - Clarify that the air run PyTorch warning checks direct dependencies and may appear when another dependency installs PyTorch. (#8214)
+  - Make databricks air run --dry-run say that only static and workspace validation ran, and that dependencies were not installed and code was not run. (#8219)
+  - Remove outdated Preview labels and the runtime warning from databricks air images push. (#8097)
+  - Print the source image size in databricks air images push, and after the push the compressed size and layer count from the pushed manifest, with a link to the Databricks Artifact Registry image limits. (#7868)
+  - Warn in databricks air images push when the source image sets a WORKDIR other than /, suggest absolute paths in commands and scripts, and link the AI Runtime command docs. (#7867)
+  - Accept experiment_name as an alias for experiment in databricks air list --filter. (#8220)
+  - databricks air logs with no logs to show now reports PENDING for a run that is waiting for compute (matching air get), prints the air logs --follow command to run when not following an active run, and for --retry N on a finished retry reports how that retry ended. (#8232)
+  - databricks air run now warns when code passes a run ID to mlflow.start_run() before training a Hugging Face Trainer that reports to MLflow, which fails the job with "Run ... is already active" when training begins. (#8234)
+  Bundles
+  - Record deployment history by default for bundles deployed to a workspace that Databricks has enrolled. Set experimental.deployment_history: false to opt out. (#7895)
+  - Recover from a create request that failed after the backend applied it for more resources (Unity Catalog catalogs, schemas, volumes, external locations, registered models and secrets; Lakebase endpoints, databases, synced tables and snapshot schedules; secret scope permissions), in the direct deployment engine. (#7910)
+ReleaseNotesUrl: https://github.com/databricks/cli/releases/tag/v1.29.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

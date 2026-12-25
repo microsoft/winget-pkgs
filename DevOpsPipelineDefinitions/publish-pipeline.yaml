@@ -31,6 +31,8 @@ extends:
       os: windows
     customBuildTags:
     - ES365AIMigrationTooling
+    settings:
+      networkIsolationPolicy: DefaultDeny
 
     stages:
     - stage: WinGetSvc_Publish 
@@ -49,39 +51,7 @@ extends:
 
         steps:
 
-        # Allow scripts to access the system token.
-        # Fetch all history
-        # Don't fetch tags.
-        - checkout: self
-          clean: true
-          persistCredentials: true
-          fetchDepth: 0
-          fetchTags: false
-
-        # Downloads dependencies and publishes the pipeline secrets.
-        - template: /DevOpsPipelineDefinitions/templates/winget-setup.yaml@self
-          parameters:
-            type: Publish
-
-        - task: AzureCLI@2
-          displayName: 'Validate Commits'
-          inputs:
-            azureSubscription: '$(WinGetSvc.DataAccess)'
-            scriptType: batch
-            scriptLocation: inlineScript
-            inlineScript: |
-              WinGetSvcWrapper.exe validate-commits --operationId %BUILD_BUILDNUMBER%
-            addSpnToEnvironment: true
-            failOnStandardError: true
-          env:
-            ValidationStorageAccountName: $(ValidationStorageAccountName)
-            CacheStorageAccountName: $(CacheStorageAccountName)
-            WinGet:AppConfig:PrimaryEndpoint: $(AppConfigPrimaryEndpoint)
-            WinGet:AppConfig:SecondaryEndpoint: $(AppConfigSecondaryEndpoint)
-            DIApplicationInsightKey: $(DIApplicationInsightKey)
-            PackagePublisher: $(PackagePublisher)
-            SYSTEM_ACCESSTOKEN: $(System.AccessToken)
-            ExecutionEnvironment: $(WinGetSvc.ExecutionEnvironment)
+        - template: /DevOpsPipelineDefinitions/templates/commit-processing-sparse.yaml@self
 
       # Agentless phase. Depends on previous job. 
       - job: 'SignPackage'
@@ -220,6 +190,41 @@ extends:
               "planId": "$(system.PlanId)", 
               "jobId": "$(system.JobId)", 
               "timelineId": "$(system.TimelineId)", 
+              "taskInstanceId": "$(system.TaskInstanceId)",
+              "repository": "$(build.repository.id)"
+              }
+            waitForCompletion: "true"
+
+      - job: 'CompleteOperation'
+        pool: server
+        timeoutInMinutes: 1500
+        displayName: 'Complete operation'
+        dependsOn:
+          - 'CommitProcessing'
+          - 'SignPackage'
+          - 'Publish'
+          - 'PostPublish'
+        condition: and(always(), eq(dependencies.CommitProcessing.outputs['wingetsetup.wingetsvcSetupComplete'], 'true'))
+        variables:
+          HostKeySecret: $[ dependencies.CommitProcessing.outputs['wingetsetup.hostkey']]
+          CompleteOperationEndpointSecret: $[ dependencies.CommitProcessing.outputs['wingetsetup.completeOperationEndpoint']]
+        steps:
+
+        - task: AzureFunction@1
+          displayName: 'Complete operation'
+          inputs:
+            function: '$(CompleteOperationEndpointSecret)'
+            key: '$(HostKeySecret)'
+            body: |
+              {
+              "operationId": "$(Build.BuildNumber)",
+              "buildId": "$(Build.BuildId)",
+              "pipelineType": "CommitPipeline",
+              "containerName": "$(CacheContainerName)",
+              "projectId": "$(system.TeamProjectId)",
+              "planId": "$(system.PlanId)",
+              "jobId": "$(system.JobId)",
+              "timelineId": "$(system.TimelineId)",
               "taskInstanceId": "$(system.TaskInstanceId)",
               "repository": "$(build.repository.id)"
               }

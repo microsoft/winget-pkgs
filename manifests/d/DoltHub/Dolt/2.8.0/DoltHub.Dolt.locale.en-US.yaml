@@ -1,0 +1,110 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DoltHub.Dolt
+PackageVersion: 2.8.0
+PackageLocale: en-US
+Publisher: DoltHub
+PublisherUrl: https://github.com/dolthub/dolt
+PublisherSupportUrl: https://github.com/dolthub/dolt/issues
+Author: DoltHub
+PackageName: Dolt
+PackageUrl: https://www.dolthub.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/dolthub/dolt/blob/HEAD/LICENSE
+CopyrightUrl: https://raw.githubusercontent.com/dolthub/dolt/master/LICENSE
+ShortDescription: Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+Description: |-
+  Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+  Connect to Dolt just like any MySQL database to run queries or update the data using SQL commands.
+  Use the command line interface to import CSV files, commit your changes, push them to a remote, or merge your teammate's changes.
+Moniker: dolt
+Tags:
+- cli
+- data
+- git-for-data
+- versioning
+ReleaseNotes: |-
+  Minor Version Bump
+  This release of dolt changes the behavior of dolt_merge() when the --squash parameter is present. Previously, --squash committed immediately, whereas git merge --squash leaves the changes staged for a later git commit. This release aligns Dolt with Git. It merits a minor version bump because applications that expect the old behavior will break and need to call dolt_commit() explicitly after dolt_merge('--squash').
+
+  Merged PRs
+
+  dolt
+  - 12788: Restrict the global config to its owner on Windows
+    dolt profile add and remove chmod the global config to 0600 because profiles can store passwords. On Windows chmod only toggles the read-only flag, so the file kept its inherited ACL and stayed readable by anyone who could read the directory. It now gets an ACL that grants read and write to the current user only.
+  - 12787: Make merge --squash never create a commit, matching git
+    Fixes dolthub/doltgresql#3751. dolt_merge('--squash') and dolt_pull('--squash') committed whenever the merge was not a fast-forward, creating a single-parent commit with a "Merge branch" message. The new behavior matches git.
+  - 12782: sql-server: configurable TLS minimum version and cipher suites
+    Closes #12764. Supersedes #12779, keeping its original commit.
+    Adds tls_min_version (1.2 or 1.3) and tls_cipher_suites (Go crypto/tls TLS 1.2 suite names) to the listener, metrics and cluster.remotesapi config sections. The plain remotesapi server shares the listener TLS config, so it picks up the listener settings.
+    listener:
+      tls_key: key.pem
+      tls_cert: cert.pem
+      tls_min_version: "1.2"
+      tls_cipher_suites:
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+    Unknown, insecure or TLS 1.3 suite names are rejected at startup, and so are these settings on a listener with no tls_key/tls_cert. Setting cipher suites together with tls_min_version: 1.3 logs a warning, because they have no effect on TLS 1.3.
+  - 12766: sql: allow LOAD DATA LOCAL from dolt sql with --local-infile
+    Fixes #10636. dolt sql rejected every LOAD DATA LOCAL INFILE, even when connected to a server. It now sends the named file to the server when run with the new --local-infile flag, which is off by default like the mysql client's. Takes over #12287, keeping its commits.
+  - 12761: Flush temporary table to write session after DROP/RENAME INDEX and ADD/DROP CHECK
+    Takes over #12394. Fixes ALTER TABLE ... DROP INDEX, RENAME INDEX, ADD CHECK and DROP CHECK on a temporary table being undone by the next write, because the write session's editor kept the stale schema. Each of these now flushes the updated table to the write session, as CreateIndex already does.
+  - 12759: cli: fix help and error text that names unsupported flags
+    Takes over #12726 from @andretorresdg, adding bats tests on top of their commit.
+    The dolt schema import synopsis listed --force, --lower and --upper, which the command doesn't accept, and left out --update; the missing-operation error also left out --update. dolt sql-server reported a bad --max-connections-timeout value under the nonexistent name --max-wait-connections-timeout.
+  - 12758: go/store/nbs: Write incremental GC table files on SaveHashes's context, not the read callback's, which is canceled when the read returns.
+    go/store/nbs: Write incremental GC table files on SaveHashes's context, not the read callback's, which is canceled when the read returns.
+  - 12757: dump: wrap triggers in a custom delimiter that does not occur in the statement
+    dolt dump wrote each trigger with the default ; delimiter, so a trigger whose body is a BEGIN ... END block with several statements could not be loaded back with dolt sql < doltdump.sql. #12671 wraps triggers in delimiter END_TRIGGER, the same way procedures were already wrapped in END_PROCEDURE.
+    On top of that, this PR:
+    - Picks the delimiter so it never occurs in the statement. The scanner splits on any unquoted occurrence of the delimiter, so a body that mentions e.g. a column named END_TRIGGER broke the load. writeWithDelimiter starts from END_TRIGGER / END_PROCEDURE and appends _1, _2, ... until the delimiter does not appear anywhere in the statement (case-insensitively). Dump output stays deterministic, and is unchanged for every statement that does not contain the base delimiter. This also fixes the same latent issue for procedures.
+    - Moves the test from a new dump_test.go into dump.bats, alongside the existing dump round-trip tests. The new test dumps a compound trigger and a compound procedure whose bodies reference END_TRIGGER, END_TRIGGER_1 and END_PROCEDURE columns, checks the chosen delimiters, reloads the dump into a fresh repo and checks that the trigger and procedure behave.
+      Testing: dump.bats passes (39 tests, 2 skipped as before). As a control, the new test run against #12671's head fails at dolt sql < doltdump.sql.
+  - 12752: Make a branch creator's admin entry in dolt_branch_control match only that branch
+    The entry used the raw database, branch and user names, whose '_' and '%' are wildcards, so creating feat_1 also granted admin over feat-1. Access checks now match names literally, so escaped entries apply.
+    Edits to dolt_branch_control and dolt_branch_namespace_control also match the user name literally when checking who may make them, so a creator can still manage the entries of their branches.
+  - 12750: Add range iteration to prolly.AddressMap and use it in fbTableMap.Iter
+    Adds range iteration to prolly.AddressMap and uses it in fbTableMap.Iter to avoid full-map scans and fix schema prefix matching.
+    Companion PR: dolthub/doltgresql#4026
+    Related to dolthub/doltgresql#3519
+  - 12739: Fail with the appropriate error when dolt admin set-ref is missing input parameters
+    Previously, we would accidentally ignore an error and proceed with the operation even when the input was incorrect.
+  - 12733: Fix Windows bats failures: file path handling and Unix-only assertions
+    - filesys: on Windows a path like \tmp\x was joined onto the working directory, so a file:///tmp/x remote or backup resolved differently depending on where dolt ran. It now resolves on the working directory's drive, as Windows does.
+    - bats: tests embedded Git Bash paths in file:// URLs and SQL strings, which dolt.exe cannot resolve; a fileurl helper converts them on Windows (sql-backup, replication-multidb), and sql-export uses pwd -W.
+    - bats: remotesrv's port check used nc, which Windows lacks; use bash /dev/tcp as other helpers do.
+    - status.bats: accept the file://D:/... form dolt writes for Windows remotes.
+    - ssh-transfer.bats: run the mock ssh scripts through bash on Windows.
+    - log.bats: the --parents regex ended in 
+  , which Windows rejects; match the commit and parent hashes.
+    - sql-load-data.bats: accept Windows' missing-file message and stop skipping the unknown-file test on Windows.
+  - 12731: admin: stop set-ref and show-root after reporting an error
+    dolt admin set-ref and dolt admin show-root now stop with a non-zero exit code after reporting an error. Before, invalid arguments could still write a ref, exit 0, or panic.
+  - 12728: Parse merged CHECK expressions with the engine's parser
+    Fixes dolthub/doltgresql#3979: merging a schema change into a table whose CHECK uses a Postgres-only operator (->>, ->, ?) failed with syntax error at position 18 near 'body'. ColumnsFromCheckDefinition parsed the expression with the MySQL parser; it now uses the parser from the engine overrides.
+    Companion PR: dolthub/doltgresql#4019
+  - 12687: Remove a branch's admin entries in dolt_branch_control when it is deleted and before its name is reused
+    Otherwise the creator of a deleted branch kept admin over any later branch with the same name.
+    Branches are now created, copied, renamed and deleted through dsess.BranchOps, which the provider owns. Before a branch is created under a name that no branch has, it removes the admin entries scoped to exactly that database and name, and it removes them again after the last branch with the name is deleted. Operations on the same database and branch name (ignoring case) are serialized, so one operation cannot remove the entries of another's new branch. branch_control itself only gains AddBranchAdmin and RemoveBranchAdmins, and env/actions no longer touches branch control.
+    Read replicas create and delete pulled branches through BranchOps too, so a replicated branch also clears leftover entries for its name.
+    Entries for other databases or branch patterns, and non-admin entries, are kept, since they may be granted before a branch exists. An exact admin entry granted before its branch is created is now removed on creation, so branch-control.bats grants admin after creating the branch.
+    Since #12752 escapes the names in admin entries, both the escaped entries and the unescaped ones from before are removed.
+  - 12672: filesys: make InMemFS.OpenForWriteAppend append to an existing file
+    InMemFS.OpenForWriteAppend now appends to an existing file, as the local filesystem does. Tests that ran dolt dump against an in-memory environment only kept the last write.
+  - 11152: Preserve table metadata and foreign keys when updating column tags
+    dolt schema update-tag, dolt schema copy-tags, and CALL dolt_update_column_tag() now preserve secondary indexes, CHECK constraints, table comments, primary key ordinals, collations, and target row size when updating a column tag.
+    CREATE TABLE accounts (
+    id INT NOT NULL,
+    region VARCHAR(8) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    PRIMARY KEY (region, id),
+    UNIQUE KEY email_unique (email),
+    CONSTRAINT email_format CHECK (email LIKE '%@%')
+    ) COMMENT='application accounts';
+    CALL dolt_update_column_tag('accounts', 'id', 999);
+    INSERT INTO accounts VALUES (1, 'us', 'invalid');
+    -- Check constraint "email_format" violated
+ReleaseNotesUrl: https://github.com/dolthub/dolt/releases/tag/v2.8.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

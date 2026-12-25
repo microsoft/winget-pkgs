@@ -1,0 +1,61 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: CleverCloud.mdr
+PackageVersion: 0.7.1
+PackageLocale: en-US
+Publisher: CleverCloud
+PublisherUrl: https://www.clever-cloud.com/
+PublisherSupportUrl: https://github.com/CleverCloud/mdr/issues
+Author: Clever Cloud
+PackageName: mdr
+PackageUrl: https://github.com/CleverCloud/mdr
+License: MIT
+LicenseUrl: https://github.com/CleverCloud/mdr/blob/v0.6.0/LICENSE
+Copyright: Copyright (c) 2026 Clever Cloud
+CopyrightUrl: https://github.com/CleverCloud/mdr/blob/v0.6.0/LICENSE
+ShortDescription: A lightweight Markdown viewer with live reload and multiple rendering backends
+Description: 'mdr opens a Markdown file and renders it, without a project, a server or an editor extension. It reloads the document as it changes on disk, renders Mermaid diagrams to SVG natively rather than through a headless browser, and offers three backends: a native window (gui), the system webview (web), and a terminal UI (tui) that works over SSH.'
+Moniker: mdr
+Tags:
+- cli
+- documentation
+- markdown
+- mermaid
+- reader
+- rust
+- terminal
+- tui
+- viewer
+ReleaseNotes: |-
+  Security
+  - A clicked link on Windows no longer travels through cmd.exe. cmd /c start re-parses the command line, and Rust does not quote an argument
+    that has no space: &, | and ^ in the URL start a second command.
+    The URL now goes to rundll32 and the shell association, so it stays
+    one argument. explorer is not used, because it does not open mailto:.
+  - The terminal refuses a remote image over 16 MiB. The graphical
+    backends already stopped there; the terminal read the whole body, so a
+    document could make mdr allocate whatever the server sent. Both readers
+    share the same cap now, and the download stops one byte past it: the
+    refusal says the body is too large rather than failing to decode.
+
+  Fixed
+  - A URL with a space is no longer mangled on Windows. An angle-bracket
+    destination keeps its spaces, and rundll32 hands the rest of the command
+    line to the shell association as it is — while Rust quotes an argument
+    that contains a space. The characters a command line would mangle are
+    percent-encoded before the URL is handed over.
+  - The Windows opener is the system rundll32. Windows looks in the
+    folder of the running executable, then the current directory, then
+    PATH, before System32; mdr is often started from the folder of the
+    document it shows, so a rundll32.exe dropped there would have been run
+    instead of the real one.
+  - A heading cannot put a script in the web table of contents. The
+    heading text is escaped since 0.7.0 (#78); the regression test lands
+    here, so the escape cannot silently go away.
+ReleaseNotesUrl: https://github.com/CleverCloud/mdr/releases/tag/v0.7.1
+Documentations:
+- DocumentLabel: README
+  DocumentUrl: https://github.com/CleverCloud/mdr#readme
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
