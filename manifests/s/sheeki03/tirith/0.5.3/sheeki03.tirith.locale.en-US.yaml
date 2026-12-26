@@ -1,0 +1,198 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: sheeki03.tirith
+PackageVersion: 0.5.3
+PackageLocale: en-US
+Publisher: sheeki03
+PublisherUrl: https://github.com/sheeki03
+PublisherSupportUrl: https://github.com/sheeki03/tirith/issues
+Author: Shivom Sharma
+PackageName: tirith
+PackageUrl: https://tirith.sh
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/sheeki03/tirith/blob/HEAD/LICENSE-AGPL
+Copyright: Copyright 2026 tirith contributors
+ShortDescription: Terminal security for developers and AI agents.
+Description: Tirith intercepts commands, pasted content, and scanned files for homograph URLs, pipe-to-shell attacks, ANSI escape injection, obfuscated payloads, credential exfiltration, malicious AI skills/configs, and known-bad packages, domains, and IPs from a signed threat intelligence database before they execute.
+Tags:
+- agent
+- ai
+- homograph
+- security
+- shell
+- supply-chain-security
+- terminal
+- unicode
+- url-security
+ReleaseNotes: |-
+  Tirith 0.5.3 release notes
+  Tirith 0.5.3 checks agent skills before they are installed, closes more ways to
+  get a dangerous command past the check, and does less work before each command.
+  It also makes Ctrl-V in fish put the pasted text into the command line again.
+  There is no 0.5.2.
+  The 0.5.1 release notes
+  describe the release before this one. The
+  CHANGELOG lists
+  every change in detail.
+  Everyone on 0.5.1 or older should upgrade.
+  Read this before upgrading
+  - Open a new terminal after the upgrade, so that the new shell hook loads.
+    In Bash, load Tirith last in your startup file.
+  - PowerShell: Tirith may never have been active. PowerShell rejects the
+    startup line that 0.5.0 and 0.5.1 saved in your profile or told you to add
+    (Invoke-Expression (& … init …)) with Cannot convert 'System.Object[]'.
+    Then no command was checked. 0.5.3 does not replace that line by itself.
+    Install 0.5.3, start PowerShell with -NoProfile, delete a line that you added
+    yourself, and follow
+    these steps.
+  - Refresh your agent hooks. A binary upgrade does not rewrite them.
+    tirith doctor names the outdated ones. Kiro needs it in any case:
+    tirith setup kiro --scope <user|project> --force. On Windows, Kiro cannot
+    start a hook from a path with a space or a special character, so setup refuses
+    such a folder.
+  - Restart the daemon, if you use it: tirith daemon stop, then
+    tirith daemon start --detach. An old daemon keeps running after the upgrade.
+    0.5.3 ignores its answers and checks without it.
+  - You cannot go back with tirith update --rollback. 0.5.3 stores offline
+    shell receipts in a format that 0.5.1 cannot read, so the updater refuses the
+    older program.
+  - Check internal_package_names in your policy file before the upgrade. Each
+    name must be text and not blank. 0.5.1 ignored a wrong one; its
+    tirith policy validate even calls a number such as 123 valid. 0.5.3 refuses
+    the whole policy and blocks every command until the name is corrected, also
+    with TIRITH=0. If that happens, correct the file in an editor that is not
+    started from the protected terminal.
+  - Installing an agent skill can now ask or be refused. Tirith downloads the
+    skill and reads it first. If it cannot read all of it, it asks you in your
+    terminal. An agent is refused instead, also one that can show questions, such
+    as Claude Code. Run the command yourself if you trust the source.
+  - Some commands block or warn now that 0.5.1 allowed. The ones you are most
+    likely to notice:
+    - saving a download as a shell start-up file, such as curl -o ~/.bashrc,
+      blocks. Copying, moving, linking or editing one in place warns;
+    - a container that can write to the whole disk of the host (-v /:/host)
+      blocks. A read-only mount is allowed;
+    - a command written over several lines is judged like the same command on one
+      line.
+  - Scripts that call tirith audit export or tirith audit report need a full
+    date in --since and --until (2026-01-05), or a time with an offset
+    (2026-01-05T00:00:00Z). 2026-01 now ends with exit code 1.
+  - Rust 1.89 is needed to build from source. The ready-made programs do not
+    need Rust.
+  - Rust programs that use the tirith-core library have to change, although
+    only the patch number moved. Cargo considers 0.5.1 and 0.5.3 interchangeable.
+    Write tirith-core = "=0.5.1" to stay on the old library, or follow the
+    migration steps.
+    Installing an older Tirith from source now needs its lock file:
+    cargo install tirith --version 0.5.1 --locked.
+  Agent skills
+  A campaign reported on 21 December 2026 put about 10,000 malicious skills on a
+  public directory. They look like ordinary skills and ask the agent to run a
+  script that hides a Windows information stealer.
+  - Before npx skills add, gh skill install and similar commands, Tirith
+    downloads the skill as data, never runs it, and reads it.
+  - Blocked: code hidden in a long encoded string, and every site, repository
+    or file on a reviewed list of malicious sources. The list works offline.
+  - Asked: a skill that ships its own node_modules, tells the agent to run a
+    script on installation, or cannot be read in full.
+  - tirith scan reads everything inside a skill folder, and a skill's script is
+    checked before it runs.
+  - tirith policy setting block_skill_installs true refuses every skill install.
+    It is off by default. You can also turn it on in tirith onboard --apply
+    and on the dashboard's Protection page.
+  No finding does not mean that a skill is safe. A script that downloads its
+  payload when it runs contains nothing to recognize. The
+  guide
+  lists the limits and explains each message.
+  Security fixes
+  - Commands over several lines. A line that ends in |, || or &&
+    continues on the next line, in every shell.
+  - Decoded files. Tirith follows a decoded file into more programs that run
+    it, among them make -f, awk -f, crontab -, xargs, find -exec, tmux
+    and systemd-run, and follows decoded text through a variable.
+  - Wrappers and package runners. Commands behind strace, unshare and
+    nsenter, and in npx -c, npm exec -c and pnpm dlx -c, are judged like
+    the same command alone.
+  - Containers. docker container run and docker compose run are checked
+    like docker run.
+  - PowerShell. $x = iex (iwr …) and return iex (…) are found.
+  - Libraries. No known advisory has to be excused any more. That includes the
+    one that could be reached in 0.5.1, where a malicious DNS answer made one of
+    Tirith's own lookups reserve about 18 MB (RUSTSEC-2026-0491).
+  Less work before each command
+  - An allowed command without any message starts Tirith once instead of twice.
+  - The zsh and Bash hooks no longer start most of their helper programs.
+  - The threat database is opened only for a command that names a package, an
+    address or an IP.
+  - On macOS, Tirith no longer waits for the drive before each command. It writes
+    the same entries in the same order, but a power cut can lose the last ones.
+    tirith policy setting audit_flush_to_disk true brings the wait back for the
+    audit log. It is off by default.
+  This release makes no measured speed claim.
+  Other changes
+  - Fish: Ctrl-V inserts the pasted text. Before, it was only shown, and Enter ran
+    an empty line.
+  - tirith setup copilot-cli --scope user protects every folder. Copilot skips a
+    project's hooks until you trust the folder.
+  - tirith agent codex-pre-tool-use checks Codex shell calls, if you
+    register it yourself
+    (#288).
+  - The Kiro hook knows every documented name of the shell tool, also on Windows.
+  - Ctrl-C at the wrong moment no longer leaves a record behind that could stop
+    later commands.
+  - PowerShell setup keeps a manual activation that starts the same program and
+    joins its output with Out-String. At any other manual line it stops until you
+    delete it. The prompt is redrawn correctly after a message
+    (#296,
+    #294).
+  - Packages looked up in one command share their answers, so fewer lookups stay
+    incomplete (#289).
+  - Some false alarms are gone: git clone --depth 1 and wget -t 3
+    (#255), clearing
+    LD_LIBRARY_PATH, and wheels that only contain names that look like native
+    code (#293).
+  Known gaps
+  Tirith reads a command before it runs. It cannot follow everything:
+  - values, file names and code that a command builds while it runs;
+  - a file that is written now and run later by a program that Tirith does not
+    know as a runner;
+  - code with its own decoder, or inside a compiled program;
+  - in PowerShell, some commands that do not stand at the start of a statement;
+  - text that an agent types into a running shell in several pieces. Each piece is
+    checked on its own.
+  Of the known gaps of 0.5.0,
+  this release closes the numbers after git --depth and wget -t, the upload of a
+  file written by env, and the old YAML library. The others still apply. The
+  PowerShell changes were tested on
+  Windows build machines, not on every terminal.
+  Upgrade
+  Use the package manager that owns your installation:
+  npm install -g tirith@0.5.3
+  cargo install tirith --version 0.5.3 --locked   # needs Rust 1.89
+  brew update && brew upgrade tirith
+  scoop update
+  scoop update tirith
+  choco upgrade tirith --version=0.5.3
+  Standalone installations can use tirith update, which verifies the release
+  before replacing the executable. Signed platform archives, the installer,
+  Debian/RPM packages, and verification material are available from
+  GitHub Releases.
+  Homebrew core, Chocolatey community moderation and distribution packages such as
+  nixpkgs may update later; if your package manager does not offer 0.5.3 yet, use
+  the project tap or a signed GitHub release artifact.
+  After updating, open a new terminal (not exec $SHELL), then run:
+  tirith --version
+  tirith doctor                                 # marks outdated hooks STALE
+  tirith setup <host> --scope <scope> --force   # each STALE one
+  tirith threat-db update
+  tirith daemon stop                            # only if you use it; then start it again
+  Run tirith doctor from your home directory, and again inside each project
+  where you ran setup. Restart each agent host after refreshing its hook.
+  Thanks to everyone who reported these problems.
+ReleaseNotesUrl: https://github.com/sheeki03/tirith/releases/tag/v0.5.3
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://tirith.sh/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
