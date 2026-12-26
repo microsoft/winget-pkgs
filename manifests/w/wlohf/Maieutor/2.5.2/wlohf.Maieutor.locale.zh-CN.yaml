@@ -1,0 +1,61 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wlohf.Maieutor
+PackageVersion: 2.5.2
+PackageLocale: zh-CN
+Publisher: wlohf
+PublisherUrl: https://github.com/wlohf
+PublisherSupportUrl: https://github.com/wlohf/Maieutor/issues
+PrivacyUrl: https://maieutor.com/privacy.md
+PackageName: Maieutor
+PackageUrl: https://github.com/wlohf/Maieutor
+License: MIT
+LicenseUrl: https://github.com/wlohf/Maieutor/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 xyleisure and contributors
+ShortDescription: 开源、可自部署的 AI 学习教练，把资料读成可验收的学习闭环。
+Description: |-
+  启问 Maieutor 是一款开源、可自部署的 AI 学习教练：不替你学，教你会学。桌面端内置本地学习引擎，首次运行即可使用本地 SQLite 环境，无需单独安装 Python、Node.js 或 Docker。
+  系统把认知科学里真正有效的机制隐藏在交互背后：苏格拉底追问、费曼复述、主动回忆、FSRS 间隔重复与变式迁移。你只需决定想学什么，拆章、排路线、出题、防误判沉淀、跨窗口接续与 48 小时后换情境复测由系统闭环完成。
+  资料库支持单文件、嵌套文件夹与 .zip 导入，覆盖 PDF / DOCX / PPTX / EPUB / Markdown / HTML / TXT 与常见代码文件，并可剪藏网页；100MB+ 大文件按书签秒级拆章、按需懒提取正文，混合检索由语义分块、pg_trgm 稀疏预过滤、向量召回与 RRF 融合组成。
+  学习路线画布支持大纲与对话导入草案、分阶段验收与延迟独立复测；自研交互式思维导图可缩放、切换布局、导出 SVG 并程序化零幻觉合并全书；知识星图、墨砚番茄钟与动态学习洞察报告记录过程性证据。
+  AI 服务使用你自己配置的 API Key，也支持本地 Ollama / LM Studio 地址；已保存的 Key 与 base_url 强制源站绑定，自定义 Skill 在不可信上下文中隔离运行。
+Tags:
+- 人工智能
+- 复习
+- 大语言模型
+- 学习
+- 学习路线
+- 思维导图
+- 知识库
+- 间隔重复
+ReleaseNotes: |-
+  启问 Maieutor v2.5.2
+  发布时间：2026-12-26 · 官网：https://maieutor.com
+  不替你学，教你会学。 — 开源、可自部署的 AI 学习教练（原名 Mnemox）。
+  本次重点修复与体验升级
+  1. 本地 SQLite + Ollama（Qwen3 / Qwen3.5 思考模型）后台知识蒸馏全面加固
+  - 解锁 SQLite 本地蒸馏队列：将 chapter_distill、exam_distill、learner_dna_distill 与 retry_only 解耦，解决桌面本地 SQLite 模式下蒸馏任务长期停留在「排队中 20%」的阻断问题。
+  - 级联清理幽灵任务与僵尸租约回收：删除资料时同步清理残留 pending 蒸馏任务；遇到 not_found 不消耗单轮批处理名额；为 running 蒸馏任务引入 lease_expires_at 租约与重启/周期自动回收机制，避免进程中断后任务永久卡死。
+  - 区分临时延后与永久跳过：backoff、budget_exhausted、no_provider 改为延后保持 pending 重试，不再被误标 completed 吞掉任务。
+  - 用户优先的输出上限、思考模型识别与本地预算策略：完整识别 qwen3 / qwen3.5 / qwen4 / qwq / deepseek-r1 等思考模型并修复 ModelProfile.thinking 读取偏差；优先尊重用户在「设置 → AI 模型配置」中填写的最大输出上限与上下文大小，不再由静默策略偷偷压低截断；放宽本地 Ollama 蒸馏/交接超时与每日调用预算，并提升原文引用校验对中英文标点与空格的宽容度及后台日志可见性。
+  2. 资料库自然排序 & 按文件夹独立排序持久化
+  - 自然排序默认生效：正确识别前导数字（001/002/003、1./2./10.）、中文章节号（第 2 章/第 10 章）、英文字母（A → Z）与中文拼音。
+  - Obsidian 风格三组六项排序菜单：支持按文件名（A–Z / Z–A）、编辑时间（新→旧 / 旧→新）、创建时间（新→旧 / 旧→新）切换，并可针对单个文件夹独立设置排序规则，写入数据库 material_sort_preferences 实现跨端持久化同步（含文件夹重命名/拖拽重映射）。
+  3. 全自动学习 DNA 提纯、跨章节习惯迁移与思维模型潜移默化升级
+  - 未达门槛零打扰、不空跑 AI：保留 8 轮有效学习对话门槛；未达标前记忆页自动隐藏「我的学习 DNA」卡片与导出按钮，后端同步拦截未达标刷新请求，绝不空烧模型。
+  - 正/负向全链路学习反馈自动汇聚：日常教学轮次、章节测验交卷与错题新增均可自动唤醒后台 DNA 提纯，综合吸收对话纠偏、错题本、历史误区/困惑、章节测验失分与产出评估亮点/缺口。
+  - 思维模型潜移默化升级（mental_model_shifts）：识别反复踩坑背后的易固化思维路径，在后续讲解、自动备课与章节测验中遵循「先顺应熟悉抓手、再借对照/反例自然拓宽边界」的原则（独立复测与章节测验严格保持反剧透边界）。
+  - 跨章节正向习惯快通路：用户明确表达的低风险教学风格偏好（通过极性防翻转、敏感与冲突校验）自动生效并标注「跨章自动沿用」（支持随时一键停用），通过新增全局 habits 记忆槽位实现第 1 章确立的学法偏好在第 2 章自动沿用。
+  4. 资料阅读与导读体验修复
+  - 修复前言或含占位章节的 Markdown 文档出现「暂未定位到可读章节」的问题。
+  - 自动清洗章节标题末尾的 {.unnumbered}、{#...}、{-} 等 Pandoc/Quarto 排版属性标记。
+  - 修复切换「导图与导读」时因相邻组件复用 React key 导致的文档头部重复堆叠问题。
+ReleaseNotesUrl: https://github.com/wlohf/Maieutor/releases/tag/v2.5.2
+Documentations:
+- DocumentLabel: 项目说明
+  DocumentUrl: https://github.com/wlohf/Maieutor/blob/HEAD/README.md
+- DocumentLabel: 发布记录
+  DocumentUrl: https://github.com/wlohf/Maieutor/releases
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
