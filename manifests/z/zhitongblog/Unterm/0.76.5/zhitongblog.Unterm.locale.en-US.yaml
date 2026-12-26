@@ -1,0 +1,51 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zhitongblog.Unterm
+PackageVersion: 0.76.5
+PackageLocale: en-US
+Publisher: Alex
+PublisherUrl: https://github.com/zhitongblog
+PublisherSupportUrl: https://github.com/zhitongblog/unterm/issues
+PrivacyUrl: https://github.com/zhitongblog/unterm/blob/HEAD/PRIVACY.md
+Author: Alex Lee
+PackageName: Unterm
+PackageUrl: https://unterm.app
+License: MIT
+LicenseUrl: https://github.com/zhitongblog/unterm/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026-Present Alex <lixd220@gmail.com>
+ShortDescription: GPU-accelerated cross-platform terminal built to be driven by AI coding agents.
+Description: |-
+  Unterm is a terminal emulator for macOS, Linux, and Windows built on a pure-Rust GPU terminal engine. It targets the workflow of running AI coding CLIs such as Claude Code, Codex CLI, Antigravity (agy), Gemini CLI, OpenCode, Qwen Code, and Aider all day, and addresses the pain points ordinary terminals hit there: typing lag and dropped keys under heavy agent output, full-screen TUI tearing and flicker, stray Windows console window flashes and Ctrl+C crashes, parallel agents overwriting each other in one repository, approval prompts buried across tabs, scattered token and cost tracking, digging through build logs to feed the AI, and uncommitted AI edits.
+
+  Every Unterm window starts a local MCP server and a local HTTP settings server on auto-allocated ports. Both are auth-token gated and loopback-only, with no cloud round trip, so an external agent can spawn shells, run commands, read pane state, capture screenshots, record sessions, and drive the cockpit through the authenticated methods.
+
+  The Agent Cockpit tracks each pane's agent state with tab badges, collects the agents waiting for input into an Inbox, runs fleets of agents on one task in isolated Git worktrees, and offers a Review page that verifies, ranks, diffs, squash-merges, or rolls back what they produced.
+
+  Rendering uses Direct3D 12 on Windows, falling back to OpenGL and then software rendering. Configuration lives in a browser-based Web Settings page, and the interface ships in 16 languages detected from the system locale. The Windows MSI installs unterm.exe, unterm-cli.exe, and unterm-core.exe into Program Files\Unterm and adds a Start Menu shortcut.
+Tags:
+- agent
+- ai
+- claude-code
+- codex
+- developer
+- git
+- mcp
+- shell
+- terminal
+- terminal-multiplexer
+- worktree
+ReleaseNotes: |-
+  Fixed
+  - 1-Click Clear Input Now Clears Full Multi-Line Prompts (unterm-app/src/window.rs).
+    - Upgraded clear_input_box (both the hover-reveal ⌫ 清空输入 pill and the ClearInput command/shortcut) from a single-line Ctrl+U/Ctrl+K to a safe, screen-height-adaptive multi-line sweep (Down → Ctrl+E → Ctrl+K → Ctrl+U + Backspace) that clears every line of multi-line pastes, Shift+Enter prompts, and soft-wrapped CJK paragraphs regardless of cursor row — without sending Ctrl+C (never aborts running commands/generations), Ctrl+D (never exits empty shells), or bare Delete (never prints ~ in default zsh).
+    - Automatically adapts to Kitty keyboard protocol (CSI u, used by agy and modern AI CLIs) and application_cursor_keys (DECCKM), while preserving single-key Esc (RevertLine) for plain Windows PowerShell / cmd.exe and preventing AI CLIs running inside PowerShell from being misclassified as plain shells.
+  - Windows IME Stale GCS_RESULTSTR Replay & Duplicate Commit Fix (unterm-app/src/win_chrome.rs, window.rs).
+    - Eliminated the Windows IMM32 / winit-0.30 bug where cancelling a pinyin composition (Backspace / Esc / Shift / focus change) or ending a partial composition (GCS_RESULTSTR | GCS_COMPSTR in WeType / Sogou) caused WM_IME_ENDCOMPOSITION to re-read IMM32's uncleared GCS_RESULTSTR buffer and re-insert previously processed Chinese text into the input box.
+    - Added a unified ImeDedupState state machine in the Win32 subclass that snapshots GCS_RESULTSTR at WM_IME_STARTCOMPOSITION, tracks active commits, suppresses stale WM_IME_ENDCOMPOSITION replays (while preserving intentional repeat phrases and genuine Hangul end-only commits), and deduplicates trailing WM_IME_CHAR and orphan WM_IME_COMPOSITION messages.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0765--2026-12-26
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://unterm.app/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
