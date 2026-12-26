@@ -1,0 +1,92 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Duplicati.Duplicati.Canary
+PackageVersion: 2.4.2.102
+PackageLocale: en-US
+Publisher: Duplicati Team
+PublisherUrl: https://www.duplicati.com/
+PublisherSupportUrl: https://github.com/duplicati/duplicati/issues
+Author: Kenneth Skovhede
+PackageName: Duplicati 2
+PackageUrl: https://www.duplicati.com/
+License: MIT
+LicenseUrl: https://github.com/duplicati/duplicati/blob/HEAD/LICENSE
+ShortDescription: Duplicati is a free, open source, backup client that securely stores encrypted, incremental, compressed backups on cloud storage services and remote file servers.
+Moniker: duplicati-canary
+Tags:
+- backup
+- crypted
+- data
+- duplicati
+- incremental
+ReleaseNotes: |-
+  This release is a canary release intended to be used for testing.
+  Disk image backups
+  Files can be taken out of a disk image backup without restoring the disk, and a disk can be used while it is restored, thanks @dmitech-zc and @nphungthinh2601.
+  - The files in the NTFS and FAT32 partitions of a disk image backup can be browsed and downloaded one by one, also in the logical partitions of an MBR disk. Only the blocks that hold the file are restored. The new UI has a "Browse files in the disk image" button on the file selection step of a restore. A file compressed by Windows with compact /exe is refused, as its content cannot be read this way.
+  - The new serve-disk-image command serves a disk of a backup version over NBD right away, so a virtual machine in qemu or Proxmox can boot from it while the disk is restored into an image file in the background. It needs the local database, is read-only unless --nbd-allow-write is set, has no TLS, and listens on 127.0.0.1 by default.
+  - A disk can be restored to a VMDK file with --diskimage-restore-image-format=vmdk or a .vmdk file name. The file opens in VMware Workstation, VirtualBox and QEMU, and ESXi imports it with vmkfstools -i.
+  - The new duplicati-disk-recovery.sh script restores a disk image backup from a Linux live system, such as the Ubuntu and Debian live media or SystemRescue. It refuses a target that is mounted or that holds the backup, and with --shrink it restores to a smaller disk by making the largest NTFS partition smaller.
+  - A second script tests if a disk image backup boots: it starts a virtual machine without network from the disk in the backup and reports if the system came far enough to write to its disk.
+  - The restore test restores each disk image of the tested version and checks the partition table and the boot sectors of the file systems. --restore-test-diskimage chooses Structure, which is the default and restores only the first block of each partition, Full or None.
+  - With --diskimage-filesystem-parsed, the free space of ext2, ext3 and ext4 is not read, as for NTFS and FAT32. All blocks are read when the filesystem is mounted, was not unmounted cleanly or has errors.
+  - A backup warns when it contains a partition encrypted with BitLocker, as it can only be opened after a restore with its recovery key. A removable drive with BitLocker looked like FAT32 and lost the data that its FAT showed as free. It is now read completely.
+  - --diskimage-restore-disk-guid sets the GPT disk GUID on a restore. A backup made before the GUID was recorded got a random one, and Windows then failed to boot with 0xc000000e.
+  - A restore to a larger disk wrote the secondary GPT header in the middle of the disk. The headers and the protective MBR now follow the size of the target disk.
+  - The NTFS backup boot sector was restored as zeros when the end of the volume was free, so chkdsk reported it as bad.
+  - An incremental backup of an NTFS partition could miss a change next to a file with a newer time. The times of the clusters also took about 10 GiB of memory for each TiB of data.
+  - A partition with a size that is not a whole number of blocks could not be restored into a larger partition.
+  - A loop in the folders of a FAT32 partition is read once, and the cluster bitmap of a large NTFS volume is read with 64-bit numbers.
+
+  New sources and destinations
+  - An IMAP mailbox can be a source, with a URL such as imap://mail.example.com/. Each mail folder becomes a folder and each message a file named <uid>.eml. The folders are opened read-only, so no message is marked as read, thanks @JamBalaya56562.
+  - A WebDAV folder can be a source, which includes a CalDAV calendar and a CardDAV address book, thanks @JamBalaya56562.
+  - MySQL and MariaDB databases can be a source and a restore destination. The UI has no form for it yet, thanks @JamBalaya56562.
+  - RAID 5: a raid5:// destination spreads each remote file over three to ten other destinations with parity, so everything can be read when one of them is lost. The space of one destination goes to the parity. Writing and deleting need all destinations, and --raid5-rebuild uploads the missing parts after a lost destination was replaced. The UI has no editor for it yet, thanks @JamBalaya56562.
+  - A cmdline:// destination lists, uploads, downloads and deletes the remote files by running a command given in an option for each operation, for a storage that has a command line tool but no backend of its own. The list command writes JSON in the format of rclone lsjson, thanks @JamBalaya56562.
+  - --restore-path=@url restores directly to a storage destination that supports folders, such as WebDAV, SFTP, SMB, S3 and Google Drive. Symbolic links, permissions and alternate data streams cannot be stored there, which is reported once, thanks @JamBalaya56562.
+  - The Docker images have the PostgreSQL client programs for versions 14 to 19, which the PostgreSQL source needs. The 32 bit ARM image has version 17 only, thanks @JamBalaya56562.
+
+  File names that are not valid text
+  - On Linux, a file with a name that is not valid UTF-8 is now backed up and restored with the same bytes. In the previous canary it was left out with a warning, and before that it was left out without a trace, thanks @JamBalaya56562.
+  - On Windows, a name with an unpaired surrogate was stored with a replacement character, so a restore wrote another name, and of two names that differ only there, one was lost, thanks @JamBalaya56562.
+  - The names are stored in one form on all systems. On Linux and macOS, a local database from before this release has the few paths that need it rewritten once when it is opened.
+
+  Versions that lack files
+  A backup that cannot read a file gives a warning and leaves the file out of the new version. The warning was only in the log, so the version looked like any other. Thanks @JamBalaya56562.
+  - Each version records the source paths the backup failed on, with the reason, such as a locked file or a missing permission. They are stored in the dlist file, so they are kept when the local database is recreated.
+  - The new list-failed-paths command lists them, so a restore can take the files a version lacks from an earlier one.
+  - list and list-filesets mark a version from an interrupted backup and a version that lacks files. Both UIs show the number of such files in the version list of a restore.
+
+  Schedules for a group of backups
+  A schedule can run all backups with a tag, one after another in the order they were created, thanks @JamBalaya56562.
+  - The server has an API to list, create, change and delete such schedules.
+  - Both UIs have a field for the tags of a backup, can show the home page grouped by tag, and can run a group now and edit its schedule.
+  - The schedule moves on when all its backups are done, also when several tasks run at the same time.
+
+  Console control levels
+  The server setting console-control-level replaces the on/off switch for what a connected console may do:
+  - Full: everything.
+  - NoProxy: API requests forwarded through the connection are rejected.
+  - NoBackups: also no backup management, update install or restore test on demand. Settings sent from the console are still accepted.
+  - ReportingOnly: only the report and activity URLs, the storage credentials, the license and the reporting settings are accepted.
+  An installation with disable-console-control set reads as NoBackups, which is what it did before. The new UI has the levels on the settings page.
+
+  Security hardening
+  - When the hash in --accept-specified-ssl-hash is the one of an issuing certificate, such as a private certificate authority, the server certificate is accepted only if the missing trust in the root is the only problem with it. Any certificate that named the trusted one as its issuer was accepted before. See "Changes to be aware of".
+  - The passwords in the options of additional destinations are masked and left out of an export without passwords, as for the main destination.
+  - The Telegram API key and the Jabber password are declared as passwords, so they are masked too.
+  - The connection test of Tencent COS wrote the secret id and the secret key to the log in clear text, thanks @JamBalaya56562.
+  - Turning the encryption of the server database on or off left out the stored connection strings, so they stayed in plain text or could not be read after a key change. They are now checked on each start, thanks @nphungthinh2601.
+  - With --backupread-policy, a file with an alternate data stream, such as a downloaded file on Windows, got the data of that stream added at its end, and a sparse file was cut off, both without an error. See "Backup", thanks @JamBalaya56562.
+
+  Changes to be aware of
+  - A backup no longer reads and hashes the metadata of a file when its size and timestamps are unchanged, which is faster with many small files. A change that only touches the permissions or attributes, and leaves the timestamps as they were, is not picked up. --always-check-metadata brings back the previous behavior.
+  - With the hash of an issuing certificate in --accept-specified-ssl-hash, a server certificate is refused if it is not for the requested host, is expired, has a signature that does not match, or if the trusted certificate is not a certificate authority. The log has a warning with the reason. The hash of the server certificate itself is accepted as before.
+  - Files backed up with --backupread-policy on Windows before this release can have extra data at the end, or be cut off if they are sparse. They are stored correctly from the next backup that reads them, which is when they change.
+  - A backup does not start while a recreate of the local database is interrupted. Run the repair again to continue it, or delete the local database to start over.
+  - A backup started by hand from the UI recreates the local database when it is missing or empty, as with --auto-recreate-missing-db, unless the option is set on the backup or in the server settings. Scheduled backups and the command line are unchanged.
+ReleaseNotesUrl: https://github.com/duplicati/duplicati/releases/tag/v2.4.2.102_canary_2026-12-26
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
