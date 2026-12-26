@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: yetone.Magpie.CLI
-PackageVersion: 0.1.7576
+PackageVersion: 0.1.7729
 PackageLocale: en-US
 Publisher: yetone
 PublisherUrl: https://github.com/yetone
@@ -27,10 +27,21 @@ Tags:
 - proxy
 - router
 ReleaseNotes: |-
+  Performance
+  With the Requests tab open while your agents work, Magpie writes 98% less to disk. Magpie keeps an index of every request in one file, 116 MB on the setup measured here, and that file is always written whole. It was meant to be written again after 64 session files had changed, but every single request counted as another file. Ten agents at work reached 64 in about 45 seconds, and the whole file was written again, over and over. Now a session counts once, however many requests it makes.
+  Usage › Requests left open for a minute while ten agents are at work:
+
+  |                          | Before (v0.1.7728) | After (v0.1.7729) | Change |
+  | ------------------------ | ------------------ | ----------------- | ------ |
+  | Written to disk a minute | 156.5 MB           | 2.3 MB            | −98%   |
+  | CPU a minute             | 1,660 ms           | 1,432 ms          | −14%   |
+
+  Memory didn't change (about 140 MB in both).
+  Measured on an Apple M4 Pro with a copy of a real setup: 24,704 session files and 211,000 requests. The file is smaller with fewer sessions, and so is the saving. No cache is rebuilt. Windows and Linux weren't measured.
   Bug Fixes
-  Library
-  - Plugin hook arguments are now preserved instead of being dropped to a bare shell (#6682).
-ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7576
+  Usage
+  - Fixed usage tracking so a work session is counted once when writing the requests file.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7729
 Documentations:
 - DocumentLabel: Docs
   DocumentUrl: https://usemagpie.ai/docs/start

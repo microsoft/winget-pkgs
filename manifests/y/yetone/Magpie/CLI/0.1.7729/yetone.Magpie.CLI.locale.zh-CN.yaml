@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.7729
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  「请求」标签页开着、agent 正在干活时，magpie 的写盘量少了 98%。 magpie 把所有请求的索引存在一个文件里，在这次测的配置上有 116 MB，而且每次都是整个重写。原本的设计是有 64 个会话文件变了才重写一次，但以前每来一个请求就算一个文件，十个 agent 一起干活，大约 45 秒就凑满 64，于是整个文件被反复重写。现在同一个会话不管发多少请求，都只算一次。
+  用量 › 请求 开着一分钟，同时有十个 agent 在干活：
+
+  |            | 之前（v0.1.7728） | 现在（v0.1.7729） | 变化 |
+  | ---------- | ----------------- | ----------------- | ---- |
+  | 每分钟写盘 | 156.5 MB          | 2.3 MB            | −98% |
+  | 每分钟 CPU | 1,660 毫秒        | 1,432 毫秒        | −14% |
+
+  内存没有变化（前后都在 140 MB 左右）。
+  在 Apple M4 Pro 上测得，用的是一份真实配置的副本：24,704 个会话文件，21.1 万条请求。会话越少，这个文件越小，省下的也越少。不会重建任何缓存。Windows 和 Linux 没有测。
+  错误修复
+  用量
+  - 修复了使用情况跟踪，以便在写入请求文件时一个工作会话只计数一次。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
