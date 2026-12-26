@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Swishcore.Swishterm
+PackageVersion: 1.0.2
+MinimumOSVersion: 10.0.19045.0
+InstallerType: inno
+Scope: user
+InstallModes:
+  - silent
+  - silentWithProgress
+  - interactive
+InstallerSwitches:
+  Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+  SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+UpgradeBehavior: install
+# Exit codes (I-DESIGN 1.3, DECISIONS Phase I fix round): 7 = PrepareToInstall refused, which
+# ours does only for a silent downgrade (a newer version is installed); 1 = Setup refused to
+# start (Windows too old, not this setup's architecture, a second setup running). Ours never
+# asks for a restart.
+ExpectedReturnCodes:
+  - InstallerReturnCode: 7
+    ReturnResponse: downgrade
+  - InstallerReturnCode: 1
+    ReturnResponse: custom
+ProductCode: '{DB2FBE5E-DDC9-46A9-8301-6B6A0AB4C922}_is1'
+AppsAndFeaturesEntries:
+  - DisplayName: Swishterm
+    Publisher: Swishcore Inc
+    DisplayVersion: 1.0.2
+    ProductCode: '{DB2FBE5E-DDC9-46A9-8301-6B6A0AB4C922}_is1'
+    InstallerType: inno
+InstallationMetadata:
+  DefaultInstallLocation: '%LOCALAPPDATA%\Programs\Swishterm'
+# One setup per arch (DECISIONS "ARM64 build", D1, D6): the root's MinimumOSVersion is x64's;
+# the ARM64 setup needs Windows 11. dist-meta.py drops the entry of an arch a one-arch test
+# build did not make.
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://swishterm.com/releases/windows/1.0.2/Swishterm-1.0.2-x64-setup.exe
+    InstallerSha256: 8C1EE8CE4E152B1CCC3C7025009FDB09858BFC60778334B614F6ABC10B8EB90A
+  - Architecture: arm64
+    MinimumOSVersion: 10.0.22000.0
+    InstallerUrl: https://swishterm.com/releases/windows/1.0.2/Swishterm-1.0.2-arm64-setup.exe
+    InstallerSha256: EB60A3A47CFAC228E5FF90798BBEFFCD27AA5347A881E59BCB6A99929F332E8E
+ManifestType: installer
+ManifestVersion: 1.28.0
