@@ -1,0 +1,76 @@
+# Created using wingetcreate 1.12.13.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: Xcomart.Rudbgen
+PackageVersion: 0.2.12
+PackageLocale: en-US
+Publisher: Xcomart
+PublisherUrl: https://github.com/xcomart
+PublisherSupportUrl: https://github.com/xcomart/rudbgen/issues
+PrivacyUrl: https://github.com/xcomart/rudbgen/blob/main/PRIVACY.md
+Author: Dennis Soungjin Park
+PackageName: rudbgen
+PackageUrl: https://github.com/xcomart/rudbgen
+License: MIT
+LicenseUrl: https://github.com/xcomart/rudbgen/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Dennis Soungjin Park
+ShortDescription: A desktop source-code generator that reads any JDBC database's metadata and renders it through templates.
+Description: |-
+  rudbgen is a desktop code generator written in Rust and drawn with gpui, the
+  GPU-accelerated UI framework behind the Zed editor. It reads a database through that
+  database's own JDBC driver over an embedded JVM bridge, so any product with a JDBC
+  driver is a supported product: drivers come from Maven Central by coordinate or from
+  disk, the driver class is detected from the JAR, and every connection gets an isolated
+  class loader.
+
+  Tick tables in the schema explorer, tick templates in the Generate tab, and rudbgen
+  renders one file per table per template. The template language is jdbgen's, engine and
+  all — the same placeholders, conditions, loops and decorators — so templates written
+  for jdbgen render unchanged. What is new is everything around them: a single window
+  instead of a stack of modal dialogs, no master password, an in-app template editor
+  with syntax highlighting and a live preview of the file a real table would produce,
+  a cancellable generation run with a per-file result summary, and foreign keys and
+  indexes in the model the templates see.
+
+  Connections can run through an SSH tunnel, and passwords live in the Windows
+  credential store rather than on disk. No JDK is required — the installer carries a
+  Java runtime built with jlink and rudbgen uses the one next to its executable. The
+  interface is available in English, Korean, Japanese, Simplified Chinese, German,
+  Spanish, French and Russian.
+Moniker: rudbgen
+Tags:
+- code-generation
+- codegen
+- database
+- developer-tools
+- gui
+- jdbc
+- mybatis
+- mysql
+- oracle
+- postgresql
+- rust
+- scaffolding
+- sql
+- template
+ReleaseNotes: |-
+  rudbgen 0.2.12 — SQLite and TiDB databases open, a failed custom query no longer blocks later reads, and rudbkit 0.1.10.
+  - SQLite and TiDB databases open. rudbgen opens every connection read-only, which SQLite's driver refuses once connected and TiDB refuses as a statement, so neither could be used. SQLite is now asked before connecting, and for TiDB read-only stays with the driver, which refuses the writes.
+  - A failed custom query no longer blocks the connection. On PostgreSQL every read after it failed until a reconnect, because a connection was one transaction for as long as it lived. Each read now ends its own, which also releases the metadata locks it held on other databases. On PostgreSQL a SET in a custom query therefore no longer carries over to the next read; set a schema with the currentSchema connection property instead.
+  - CockroachDB lists its tables again. The recommended PostgreSQL driver is 42.7.14 for CockroachDB, which answers 42.7.15's metadata queries with a syntax error. If your CockroachDB driver already has the 42.7.15 JAR, remove it in the Drivers dialog and download 42.7.14.
+  - An unreadable drivers.json is kept. The Drivers dialog showed the built-in drivers and wrote them over the file with the next change. It now shows the reason and writes nothing until the file is repaired, and a save applies only what was changed, so another window's definitions survive too.
+  - JVM options the runtime refuses no longer close the application. Two garbage collectors or an initial heap above the maximum in Extra arguments ended rudbgen at the first connection. They are now a connection error with the runtime's reason, and a garbage collector named there replaces the default one.
+  - Shared libraries are updated to rudbkit 0.1.10. UI dependencies, framework patches and the database toolkit are pinned to their published release commits.
+
+  Requirements
+  - Linux: glibc 2.35 or newer: Ubuntu 22.04, Debian 12 and later, or a distribution built on them, MX Linux 23 among them.
+  - Linux AppImage: the same glibc, and FUSE to mount the image (the fuse3 package, which desktop installs of those distributions include). Without FUSE, start it with --appimage-extract-and-run.
+
+  What's Changed
+  - chore: release 0.2.12 by @xcomart in #48
+ReleaseNotesUrl: https://github.com/xcomart/rudbgen/releases/tag/v0.2.12
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/xcomart/rudbgen/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

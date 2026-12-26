@@ -1,0 +1,76 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: nRafinia.CsMesh
+PackageVersion: 0.12.0
+PackageLocale: en-US
+Publisher: nRafinia
+PublisherUrl: https://github.com/nRafinia
+PublisherSupportUrl: https://github.com/nRafinia/CsMesh/issues
+PackageName: CsMesh
+PackageUrl: https://github.com/nRafinia/CsMesh
+License: MIT
+LicenseUrl: https://github.com/nRafinia/CsMesh/blob/HEAD/LICENSE
+ShortDescription: Structural code intelligence & call-graph engine for C# and .NET — built for AI coding agents under hard token budgets
+Tags:
+- ai-agent
+- ai-agents
+- call-graph
+- claude-code
+- cli
+- code-analysis
+- context-engineering
+- csharp
+- cursor
+- developer-tools
+- dotnet
+- native-aot
+- roslyn
+- static-analysis
+ReleaseNotes: |-
+  csmesh 0.12.0
+  Upgrade note
+  The graph format stays at v15, so an index built by 0.11.0 still loads. Run
+  csmesh index --full once after upgrading: the EF Core registrations below appear only
+  in a graph this version built.
+  .NET 11
+  - csmesh now targets .NET 11. The native binaries (Windows, Linux and macOS; x64 and
+    arm64) need no .NET runtime, and neither does the tool package for those platforms.
+    On any other platform the tool falls back to the framework-dependent package, which
+    now needs the .NET 11 runtime.
+  - On x64, .NET 11 needs a processor with x86-64-v2.
+  - Roslyn moves to 5.12, the version the .NET 11 SDK compiles with.
+  context shows who really calls a type
+  - CALLED BY listed only the code that constructs the type. It now lists the direct
+    callers of every member, constructors included, which is what a change to the type
+    breaks. Callers inside the type itself are left out.
+  - The section shows up to 12 callers, production code before tests. When there are more,
+    it says how many and names the command that lists them all. --json carries the count
+    as withheld_callers.
+  EF Core registrations
+  - AddDbContext, AddDbContextPool and AddDbContextFactory are recognised as
+    container registrations, so impl and context can answer for an EF-wired type.
+  - The two-type form binds the service to its implementation. A constant contextLifetime
+    argument is honoured. AddDbContextFactory<T> registers IDbContextFactory<T>, not
+    the context.
+  Fixes
+  - blast-radius, context, path and diff treated the entity of a DbSet<T> as a
+    member of its context, so code that only creates an Order was reported as a caller
+    of the DbContext. It no longer is.
+  Exit codes are unchanged.
+  📦 Installation & Upgrades
+  Global .NET Tool
+  dotnet tool update --global CsMesh
+  Automatic One-Line Install Script
+  Linux & macOS:
+  curl -fsSL https://raw.githubusercontent.com/nRafinia/CsMesh/main/install.sh | sh
+  Windows (PowerShell):
+  irm https://raw.githubusercontent.com/nRafinia/CsMesh/main/install.ps1 | iex
+  winget install nRafinia.CsMesh
+  Quick Setup for AI Assistants
+  # Install skills and register MCP server in one command:
+  csmesh install -g --all
+  csmesh index --full
+ReleaseNotesUrl: https://github.com/nRafinia/CsMesh/releases/tag/v0.12.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,52 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.24
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  输入法首字直达、WebDAV 凭据持久化、三端底层加固与 22-Crate 架构拆分版本：修复被动悬浮模式下中文输入法首字母未进入原生 IME 的问题（#71）；修复 WebDAV 连接测试与手动同步后后台同步缺少凭据的问题（#70）；修复 Linux Wayland EIS 自动粘贴协议握手与端序问题；系统加固 CAS 存储并发安全、三端原生剪贴板/热键/拖拽边界与自更新快照安全性，并完成 22-Crate 模块化拆分与外部契约金样守护。
+  ✨ 问题修复与体验优化
+  - 修复中文输入法首字未进入原生 IME（#71）：
+    - 被动悬浮模式（PassiveOverlay）首次按键切入搜索框时，正确将首键通过系统原生 IME 路径重放，避免拼音首字母直接落入裸英文字符。
+  - 修复 WebDAV 凭据持久化与后台自动同步一致性（#70）：
+    - 连接测试与手动同步成功后将有效 WebDAV 密码与 E2EE 主口令写回系统凭据存储并通知后台 worker 重载；修复 key_check.cxs 缺失修复前缺少仓库口令验证与就地编辑触发 OTP 后的同步撤回逻辑。
+  - 修复 Linux Wayland EIS 自动粘贴与桌面交互细节：
+    - 对齐 libei 协议规范协商 ei_handshake.context_type = sender(2) 与原生端序帧格式，修复纯 Wayland 自动粘贴丢键；
+    - 修复悬停预览移回主面板时误关闭、应用级粘贴格式规则在面板持焦点时未命中原目标窗口、畸形十六进制色值校验、渲染期原生窗口同步重入及开关卡片键盘/无障碍激活问题。
+  🔧 三端底层加固与 22-Crate 架构拆分
+  - 存储、同步与自更新可靠性加固：
+    - 为 CAS Blob 写入与垃圾回收增加跨进程生命周期锁（带重入与有界超时告警）及暂存宽限期标记，避免并发窗口误删；
+    - 为图像优化、缩略图与 Ditto 解码器统一施加尺寸与内存上限；修复 .master.key 并发创建竞争、保险箱初始化失败残留清理及自更新硬链接快照回退复制误删活二进制问题；
+    - 加固 OCR 插件签名 ID 绑定与解压子进程组清理，并提升双进程 IPC 延迟写与背压容错。
+  - 三端平台隔离加固：
+    - Windows：通过原始键盘输入检测低级键盘钩子静默失效、补齐部分 SendInput 修饰键恢复与 OLE 介质释放；
+    - macOS：加固取色器回退截图与主线程粘贴板交接锁释放，避免等待阻塞；
+    - Linux：拒绝截断的 MIME 载荷、限制 GNOME 伴生桥 D-Bus 调用与修复非 ASCII MIME 前缀字节切片；
+    - 跨端共性：自动填充修饰键释放后复核前台窗口目标、按用户隔离拖拽临时目录权限并区分单实例锁 I/O 错误。
+  - 22-Crate 架构演进与外部契约金样测试：
+    - 将原单体应用拆分为 cbx-ipc、cbx-runtime、cbx-daemon、cbx-ui-{core,vault,history,settings,shell} 与极薄双二进制组合根 cbx-app，全仓领域错误收敛为结构化 ErrorDetail + ErrorCode；
+    - 新增旧版配置、历史库 v1–v4、保险箱 v1–v2、存储迁移指针、IPC v2 线帧、WebDAV 缓存与更新清单金样测试，并对未来/损坏 schema 版本执行 Fail-Closed 保护。
+ManifestType: locale
+ManifestVersion: 1.28.0

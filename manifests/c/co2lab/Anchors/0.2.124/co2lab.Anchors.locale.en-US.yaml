@@ -1,0 +1,47 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.124
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.124
+  Four fixes, all reported from a project.
+  A partial lcov ingested by hand counts only for what its tests measured
+  A runner asked for coverage reports every file it collects, and gives 0% to the ones no test loaded. anchors test --changed already took a partial run's lcov only for the files it handed its runner. anchors ingest --partial by hand took the whole report. A run of a few tests then sank the coverage of hundreds of files it never touched.
+  - With --partial and no targets, the lcov is taken only for the files the run measured whole: those whose every holding test ran in the same call's --junit reports. A holding test is one whose evidence closure holds the file. Every other file keeps its measurement. The ingestion says how many files it left and how many test files ran.
+  - With no --junit in the call, no test is known to have run, so every file is left. Ingest the lcov together with the run's --junit.
+  - With several --junit, the lcov is read after all of them.
+  A check with another branch's gates only reports
+  anchors check --as <branch>, with a branch other than the one checked out, wrote that branch's verdicts into the map's stamps. anchors ready uses --as base, so it did the same. These checks now behave as --no-record, and they say so: the map keeps the stamps of the branch's own gates, and no issue or judgment task is written. --as the current branch records as before.
+  tests-pass names the failing layer
+  A test's results are kept per --layer, and an ingestion replaces only its own layer. A failure ingested in one layer stayed after a green run was ingested in another, and the verdict gave only the totals. When a test has more than one layer, tests-pass now:
+  - names each failing layer with its counts;
+  - gives what the other layers hold;
+  - names the --layer to ingest a green run with.
+  Header mistakes the doctor now warns of
+  - spec-ref-not-unit: a spec whose ref: makes another code its unit's, while the spec numbers no rule from that code. Its rules then belong to no unit, and no test proves them. A spec carries no ref:.
+  - header-key-unknown: a key: line in an @anchors block that Anchors does not read, which is ignored in silence. The warning is given once per key, with how many files carry it. The block's keys are the key: and @flag lines right after @anchors, so prose below them is not read. The keys of the project's obligations are known.
+  anchors guide evidence, anchors guide header and the merge guide explain all four.
+  Changelog
+  - 8adb6ef fix(ingest,check,doctor): partial lcov by what ran, --as only reports, layer named
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.124
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

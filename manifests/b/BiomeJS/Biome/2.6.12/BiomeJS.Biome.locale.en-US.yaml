@@ -1,0 +1,148 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: BiomeJS.Biome
+PackageVersion: 2.6.12
+PackageLocale: en-US
+Publisher: BiomeJS
+PublisherUrl: https://biomejs.dev/
+PublisherSupportUrl: https://github.com/biomejs/biome/issues
+Author: Biome Developers and Contributors
+PackageName: Biome
+PackageUrl: https://biomejs.dev/
+License: Apache-2.0
+Copyright: Copyright (c) 2023-present Biome Developers and Contributors
+ShortDescription: Biome is a toolchain for web projects, aimed at providing functionalities to maintain them. It offers a formatter and linter, usable via CLI and LSP.
+Moniker: biome
+Tags:
+- css
+- formatter
+- javascript
+- json
+- jsx
+- linter
+- static-code-analysis
+- typescript
+- web
+ReleaseNotes: |-
+  2.6.12
+
+  Patch Changes
+  - #13713 f6cf45c Thanks @dyc3! - Added the new nursery rule noArrayReverse, which suggests toReversed() instead of reverse() so the original array stays unchanged.
+    const array: number[] = [1, 2, 3];
+    const reversed = array.reverse(); // Also reverses `array`. Use `array.toReversed()` instead.
+  - #13636 47b5d28 Thanks @dyc3! - Added the nursery rule noDeclarationsBeforeEarlyExit, which reports let and const declarations placed before an early return, throw, break, continue, or process.exit() when the variable is only used after it.
+    function greet(name) {
+        const greeting = "Hello";
+        if (!name) {
+            return;
+        }
+        console.log(greeting, name);
+    }
+  - #13714 885d77d Thanks @dyc3! - Added the nursery rule noDuplicateLogicalOperands, which reports an operand of && or || that repeats the operand right before it, such as isReady && isReady.
+  - #13635 4152d29 Thanks @dyc3! - Added the nursery rule noExcessiveNestedCalls, which reports calls nested too deeply inside the arguments of other calls. The max option sets the allowed depth, which defaults to 3.
+    foo(bar(baz(qux()))); // `qux()` is reported
+  - #13612 cc0d7a8 Thanks @dyc3! - Added the nursery rule noMisleadingLineBreaks, which reports line breaks that look like the end of a statement but aren't.
+    const foo = bar
+    (1 || 2).baz(); // calls `bar` as a function
+  - #13715 63b277a Thanks @dyc3! - Added the nursery rule noMismatchedAccessorTypes, which reports a getter whose return type isn't accepted by the setter of the same property. The rule compares built-in types, literal types, and unions of them.
+    For example, the following code is now reported, because the setter doesn't accept undefined:
+    interface Box {
+      get value(): string | undefined;
+      set value(newValue: string);
+    }
+  - #13599 f22bdd2 Thanks @dyc3! - Added the nursery rule useAsyncPromiseFunction, which requires functions that return a Promise to be async. It requires type information.
+    // Reported: returns a Promise, but isn't `async`.
+    const load = () => Promise.resolve("value");
+  - #13277 1db2329 Thanks @Netail! - Added the nursery rule useGithubActionsWorkflowJobName, which requires the jobs of GitHub Actions workflows to have a non-empty name.
+    # The workflow job missing a "name" key.
+    name: CI
+    on: push
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+  - #13255 4f46ea9 Thanks @Netail! - Added the nursery rule useGithubActionsWorkflowName, which requires GitHub Actions workflows to have a non-empty top-level name.
+    # The workflow missing a top-level "name" key.
+    on: push
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+  - #13278 7d3e449 Thanks @Netail! - Added the nursery rule useGithubActionsWorkflowStepName, which requires the steps of GitHub Actions workflows to have a non-empty name.
+    # The workflow step missing a "name" key.
+    name: CI
+    on: push
+    jobs:
+      build:
+        name: Build
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+  - #13729 5a2d371 Thanks @dyc3! - Added the nursery rule noMismatchedArraySpreadFallback. It reports conditional array spreads such as [...(enabled ? [item] : "")] and suggests using [] to match the other branch.
+  - #13637 3834197 Thanks @ematipico! - Fixed noUndeclaredVariables for Svelte store subscriptions. The rule now reports a $store reference in <script module> and in .svelte.js and .svelte.ts files, because Svelte allows store subscriptions only in the instance script and the template of a component:
+    <script module>
+      import { writable } from "svelte/store";
+      export const count = writable(0);
+      export const read = () => $count; // now reported
+    </script>
+  - #13695 e0c454f Thanks @dyc3! - Fixed #13687: emitted diagnostics use less memory.
+  - #13730 2369eb9 Thanks @dyc3! - Added the nursery rule useVueExpose. It requires Vue components to declare which properties parent components can access through template refs.
+    <script>
+    export default {
+      methods: {
+        reset() {},
+      },
+    };
+    </script>
+  - #13639 80b4010 Thanks @ematipico! - When Full Support is enabled, fixed the formatting of Svelte and Astro expressions that start on a new line, such as on:click={⏎ () => count++ }. Biome left their code unformatted the first time and formatted it the second time.
+  - #13805 ea53d8a Thanks @dyc3! - Fixed #13804. The noAutofocus rule now allows autofocus on <dialog> elements and elements with a popover attribute.
+  - #13637 3834197 Thanks @ematipico! - Improved name resolution in Svelte components when Full Support is enabled. Names declared by {#each}, {#snippet}, {#await}, and {@const} are now visible only inside their block, so noUnusedVariables and noUnusedImports now report a script binding that such a name shadows. In components that use legacy syntax, such as $: or export let, these rules and noUndeclaredVariables no longer report anything.
+    The import item is now reported as unused:
+    <script>
+      import item from "./item.js";
+      let items = [];
+    </script>
+    {#each items as item}{item}{/each}
+  - #13731 a416f92 Thanks @dyc3! - Added the nursery rule useSvgViewBox. In HTML and JSX, it reports <svg> elements with a missing or empty viewBox attribute, such as <svg width="24" height="24"></svg>.
+  - #12944 beab831 Thanks @vibbix! - Fixed noInvalidDirectionInLinearGradient reporting directions it can't know, such as linear-gradient(var(--top), red, blue) or linear-gradient($dir-top, red, blue) in SCSS. A direction that contains a function call, a Sass variable, or interpolation is no longer checked.
+  - #13767 a0ddcf2 Thanks @tannn86! - Fixed #8431: noSuspiciousSemicolonInJsx no longer reports semicolons inside <script> and <style> elements, where the content is code and not markup.
+  - #12943 dc81fe0 Thanks @vibbix! - Fixed noUselessEscapeInString reporting \#{ in SCSS strings. The backslash stops Sass from interpolating, so the rule's safe fix changed the compiled CSS: content: "\#{foo}" compiles to "#{foo}", but without the backslash Sass evaluates foo.
+  - #13724 d58b407 Thanks @Athish2002! - Fixed #11940: Changed useShorthandFunctionType from a safe fix to an unsafe fix, because converting an interface with a call signature into a type alias breaks declaration merging and module/global augmentations.
+  - #13638 8eee7af Thanks @ematipico! - Improved the support of Svelte {#await} blocks when Full Support is enabled. Biome now parses and formats destructuring patterns after then and catch, and reports the patterns that Svelte rejects, such as {:then value = fallback}.
+    -{#await promise then {data,items:[first]}}
+    +{#await promise then { data, items: [first] }}
+  - #13639 80b4010 Thanks @ematipico! - Fixed the formatting of Svelte and Astro expressions that end with a // comment when Full Support is enabled. Biome printed the closing } after the comment, which turned the comment into text of the page.
+    -<p>{total // in euros
+    -}</p>
+    +<p>
+    +       {total // in euros
+    +       }
+    +</p>
+  - #13638 8eee7af Thanks @ematipico! - Fixed parse errors on Svelte components that the Svelte compiler accepts, when Full Support is enabled:
+    - Each blocks without an item, such as {#each items}...{/each}, are now valid.
+    - A component is now TypeScript when its first <script> with a lang attribute has lang="ts". Previously, a <script> without lang next to <script module lang="ts"> was parsed as JavaScript.
+    - Directive names can now start with a store subscription, such as $store in use:$store.action.
+  - #13640 8158e22 Thanks @ematipico! - Fixed false positives of useHeadingContent, useAnchorContent, and useControlLabel in HTML-ish files when Full Support is enabled. The rules reported an element as empty when its content is a <slot>. The following code is now valid:
+    <template>
+      <h1><slot /></h1>
+    </template>
+  - #13640 8158e22 Thanks @ematipico! - Fixed false positives of useButtonType, useIframeTitle, useValidAnchor, useMediaCaption, and useIframeSandbox in Vue, Svelte, and Astro files when Full Support is enabled. The rules reported a missing attribute on an element with a spread attribute, which can provide it. The rules now ignore such elements, as they do in JSX. useMediaCaption ignores a video with a spread attribute, which can provide muted, but still reports an audio, because a spread attribute can't provide its caption track:
+    <button {...props}>Save</button>
+  - #13639 80b4010 Thanks @ematipico! - When Full Support is enabled, fixed the formatting of Svelte attributes such as 0={0} and true={true}. Biome wrote them as the shorthands {0} and {true}, which Svelte rejects because a shorthand must be an identifier that isn't a reserved word.
+  - #13783 1309b6f Thanks @JohnAdib! - Added the nursery rule usePlaywrightWebFirstAssertions. It suggests retrying Playwright assertions when a test checks locator state only once.
+    import { expect, test } from "@playwright/test";
+    test("shows the status", async ({ page }) => {
+        expect(await page.getByRole("status").isVisible()).toBe(true);
+    });
+  - #13740 41ae46b Thanks @dyc3! - Fixed #13738: noUselessEscapeInString no longer reports the escaped slash in "<\/script>". Removing it would end an inline <script> element early.
+  - #13640 8158e22 Thanks @ematipico! - Fixed the safe fix of useNamingConvention in Vue, Svelte, and Astro components when Full Support is enabled. The fix renamed a variable in the script but not in the template, which broke the component. Biome still reports the variable, and no longer offers the fix when the template uses it:
+    <script>
+            const user_name = "Ada";
+    </script>
+    <p>{user_name}</p>
+  - #13639 80b4010 Thanks @ematipico! - Fixed range and on-type formatting requests from editors for HTML files, and for Vue, Svelte, and Astro files when Full Support is enabled. Biome formats these files only as a whole, so the language server now answers these requests with no edits instead of reporting an internal error. Formatting the whole document is unchanged.
+ReleaseNotesUrl: https://github.com/biomejs/biome/releases/tag/@biomejs/biome@2.6.12
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://biomejs.dev/guides/getting-started/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

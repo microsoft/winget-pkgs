@@ -1,0 +1,27 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: bingjuu.anonGameTools
+PackageVersion: 1.6.0
+PackageLocale: en-US
+ShortDescription: Translation, plugins and chat-driven tweaks for Unity games.
+Description: |-
+  anonGameTools is a toolbox for Unity games. Drop a game's exe in, tick the components you want, and press Launch game: BepInEx, live LLM translation, demosaic, and cheat tools are installed in one go.
+  The built-in Unity Agent lets you inspect and modify a running game in plain language, such as reading a puzzle answer, adjusting drop rates, or enabling god mode. Every modification asks for confirmation before writing and is read back afterwards to verify the result.
+  Translation and the Unity Agent need a large-model endpoint, either a cloud service or a local model.
+Tags:
+- cheats
+- game
+- modding
+- translation
+- unity
+ReleaseNotes: |-
+  This release delivers Unified Crash-Proof Scanning and the Extensible Multi-Engine SPI Framework:
+  - Crash-Proof SafeNativeMemory & Overflow-Safe Native Collections: Replaced all raw unmanaged pointer dereferences and Marshal.Copy calls across the IL2CPP bridge with kernel-probed ReadProcessMemory / VirtualQuery / WriteProcessMemory against the current-process pseudo-handle (-1), eliminating uncatchable .NET 6 0xC0000005 AccessViolationException crashes during live scans. Hardened native array, list, dictionary, and string traversal with signed-32 overflow-proof long bounds/stride arithmetic and explicit page/range validation before every native read or write.
+  - Load-Time UnsafeInteropGuard, UnsafeInteropIlScanner & Unity 6 IL2CPP URP Demosaic.IL2CPP.dll Containment: Added a read-only load-time System.Reflection.Metadata IL scanner backed by an atomic %LOCALAPPDATA% cache to detect and quarantine broken Il2CppInteropGen methods (such as ldstr -> Il2CppSystem.Object mismatches) before invocation, paired with centralized safe reflection wrappers (SafeInvoke, SafeGetValue, SafeSetValue). Contained Unity 6 IL2CPP URP Demosaic.IL2CPP.dll crashes across both pre-launch deployment and runtime reflection boundaries while preserving the safe SafeRendererDemosaic fallback.
+  - Hardened LogManager: Switched log files to lazy-open (no zero-byte files on idle runs), replaced unbounded queues with an O(1) dual-deque cap (16K entries / 16MB), enforced monotonic forward-only date rollover resilient to system clock/NTP rollbacks, and added partial-write recovery with bounded shutdown flush.
+  - Single-Owner RuntimeIndex, ABA-Proof WeakHandleRegistry & Unified O(pageSize) Cursor Pagination: Consolidated fragmented scene/object enumerations into single-owner RuntimeIndex with epoch-tracked weak references; implemented concurrency-safe, ABA-proof WeakHandleRegistry (token + generation + liveness validation) and amortized O(1) handle pruning in Il2CppObjectAccess to prevent Boehm GC handle leaks and stale-pointer writes; standardized O(pageSize) versioned cursor pagination (cursor / expectedVersionTag) across Unity C#, Web CDP (strict ES5 T1 fields-only, zero getter invocation), and Ren'Py (Python 2.7 + 3.x compatible).
+  - Plug-and-Play Multi-Engine SPI & Lock-Free MemoryOopGameBridge: Elevated EngineDescriptor (26 built-in engines + runtime external registration) and orthogonal BridgeFacet capabilities (AgentRpc, LiveTranslation, SpeedControl, MemoryOop) into the single source of truth across session/, agent/, and app_ui/, removing hard-coded engine switches from core orchestration. Moved Web CDP and Ren'Py protocol dialect adapters into src/bridges/, unified agent dispatch behind SpiGameBackend, isolated Unity-specific post-processing into IBackendAgentHooks / UnityAgentHooks, added lock-free DuplicateHandle MemoryOopGameBridge, and hardened session ownership cleanup across disconnect, profile switch, and synchronous shutdown.
+  - Declarative ToolSpec, Tool Consolidation, Honest T1 -> T0 Fallback & Unified Multi-Runtime Vocab: Replaced name-based if/else dispatch with declarative ToolSpec metadata and O(1) handler-map routing, consolidating overlapping scan tools with zero aliases (41 -> 37); implemented honest 4-precondition T1 -> T0 fallback to memory-oop with explicit uncertain-write cancellation hygiene; added single-source multi-runtime vocabulary codegen across C#, Web JS, and Ren'Py alongside static bridge safety guards.
+ManifestType: locale
+ManifestVersion: 1.28.0

@@ -1,0 +1,82 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: LocktimeSoftware.NetLimiter
+PackageVersion: 5.5.1.0
+PackageLocale: en-US
+Publisher: Locktime Software
+PublisherUrl: https://netlimiter.com/
+PublisherSupportUrl: https://netlimiter.com/support
+PrivacyUrl: https://netlimiter.com/privacy-notice
+Author: Locktime Software s.r.o.
+PackageName: NetLimiter
+PackageUrl: https://netlimiter.com/download
+License: Proprietary
+LicenseUrl: https://netlimiter.com/eula
+ShortDescription: An ultimate internet/network control, security and statistical tool for Windows.
+Description: |-
+  NetLimiter in an ultimate internet/network control, security and statistical tool for Windows.
+  Use it to manage bandwidth of individual applications, monitor data coming to and out of your machine in real-time, block unwanted intruders, analyze network problems and much more...
+Tags:
+- bandwidth
+- control
+- firewall
+- internet
+- monitor
+- network
+- traffic
+ReleaseNotes: |-
+  NetLimiter now runs natively on Windows on ARM. The network driver, the Windows service and the client app are built for ARM64 as well as x64 and x86, and each platform has its own installer:
+  - x64 for most PCs (64-bit Windows on Intel or AMD processors),
+  - ARM64 for Windows on ARM devices,
+  - x86 only for 32-bit Windows.
+  The x64 installer does not run on Windows on ARM, and the x86 installer does not run on 64-bit Windows. On ARM64, NetLimiter needs .NET Framework 4.8.1, which is part of Windows 11 version 22H2 and later.
+  This release also includes everything prepared for version 5.3.29, which was not released on its own. The traffic limiter was reworked for accuracy: limits hold the rate you set much more precisely and steadily, connections share them fairly, and limiting one direction of a connection no longer slows down the other. We also went through NetLimiter's driver and service in an internal security and stability audit, and this release contains the resulting fixes. Stats and the Traffic chart got many fixes and improvements too.
+  - NetLimiter runs natively on Windows on ARM (ARM64): the network driver, the Windows service and the client app. It needs .NET Framework 4.8.1, which is part of Windows 11 version 22H2 and later.
+  - New MSI installers, one for each platform: x64, ARM64 and x86 (for 32-bit Windows). They upgrade an existing NetLimiter installation, and the installer closes a running NetLimiter client by itself.
+  - Limits are much more accurate and smoother. Traffic is now paced on a precise clock instead of the 15.6 ms system tick, so limited traffic no longer goes out in bursts that network buffers along the way partly dropped. Limited connections reach the limit you set, without the slowdowns and stalls caused by resent data.
+  - Connections that share a limit now get fair, even shares. A connection sending large packets no longer takes more than the others.
+  - Short requests (for example loading a web page) are no longer stuck behind large downloads or uploads under the same limit.
+  - Limiting one direction no longer slows down the other. For example, a download limit no longer holds back an unlimited upload on the same connections.
+  - Low limits (tens of KB/s) with many connections are much more reliable: connections no longer stall for many seconds or get reset.
+  - A limit set while traffic is already running takes effect smoothly, without long waits at the start.
+  - Download limits no longer use up the network adapter's receive buffers (seen with Hyper-V network adapters, where it caused short stalls followed by bursts). The same applies to forwarded traffic.
+  - Domains used in filters are now resolved through Windows' own DNS resolver (hosts file, your configured and internal DNS servers), not through fixed public DNS servers. Public DNS servers are used only when the new UsePublicDnsResolvers service setting is turned on (available through the API).
+  - Remote domain names of connections are shown again on recent Windows 11 builds (such as 26300), where the DNS cache API no longer returns any names.
+  - The NetLimiter service now recovers from a crash by itself: Windows restarts it within seconds and limits apply again, with no reboot needed.
+  - Killing a connection now closes it at the remote end too, not only on your computer.
+  - Security hardening after an internal security and stability audit: every service operation checks the caller's permissions, data from clients is validated more strictly, the VirusTotal API key is stored encrypted, the NetLimiter data folder gets protected permissions, only an elevated administrator can change the stats folder, and the driver no longer passes internal kernel addresses to clients.
+  - Traffic chart: time now runs from left to right, with the current time at the right edge.
+  - Stats and Connection History have a Stop button and a progress bar. The window stays usable while a query runs, and stopping keeps what was loaded so far.
+  - Stats manager: changing the database location shows its progress, folders are chosen with the standard Windows folder picker, and the NetLimiter 4 import is faster, shows its progress with a time estimate and skips data that is already there.
+  - Stats are saved faster, the stats database is more robust, and traffic counted since the last save is no longer lost when the service stops (up to 3 minutes before). The bundled SQLite database engine was updated from 3.40.0 to 3.54.1.
+  - Connection Log: new Exclude option shows the connections that do not match the filter.
+  - New Use hardware acceleration when available option in the General options of the client.
+  - Uzbek translation, and more texts translated to all supported languages.
+  - Stats: wrong times in day and month views and wrong first days of weeks and months, quotas initialized from Stats, merging and deleting data in the Stats manager (deleting by time now removes whole days) and many more fixes.
+  - Traffic chart: the marker no longer freezes the chart, Pause stays paused, closing the chart no longer freezes the client, a failed redraw no longer closes the client, zoomed-in time labels no longer repeat, and the applications shown for a point of the chart are those of the clicked point.
+  - Quota totals are saved reliably, including the traffic counted just before the service stops, and show their saved value right after a service restart (they showed 0 until new traffic was counted).
+  - Blocker: an outgoing connection waiting for an answer to an Ask prompt is now blocked when it is denied, also when the service stops or too many requests are waiting. Connections are also blocked, not allowed, if the driver runs out of memory while the Blocker is on.
+  - Rules for domain names could miss some IP addresses of a domain.
+  - Stopping the service could hang in the "Stop pending" state when it met a stats save.
+  - The service could freeze when the Connection Log was closed, and the Connection Log leaked memory while it was open.
+  - The service failed to start when a rule had a time condition with an invalid day of month.
+  - The service could crash when it was stopped while a VirusTotal check was running or while a Microsoft Store app was starting.
+  - A flood of blocked incoming packets could take hundreds of MB of memory and make the connection list slow. Closed connections kept for display are now capped.
+  - Closed connections are again kept in the list for 10 seconds; they often disappeared sooner.
+  - A new application that got the process ID of an application that had just exited could get the old application's rules.
+  - Priorities above about 86 MB/s and limits of 2 GiB/s or more were calculated incorrectly.
+  - Delayed forwarded traffic was counted and limited twice.
+  - Applications that ran while the service was stopped were not all loaded when there were more than about 120 of them.
+  - IPv6 addresses in Stats that were first seen without a domain name never got one.
+  - Changing the stats database location no longer overwrites a database at the new location, and the old one is deleted only after a complete copy.
+  - Many other stability fixes in the driver, the service and the client.
+ReleaseNotesUrl: https://netlimiter.com/releases/5-5-1-0
+PurchaseUrl: https://netlimiter.com/buy
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://netlimiter.com/docs
+- DocumentLabel: FAQ
+  DocumentUrl: https://netlimiter.com/faqs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

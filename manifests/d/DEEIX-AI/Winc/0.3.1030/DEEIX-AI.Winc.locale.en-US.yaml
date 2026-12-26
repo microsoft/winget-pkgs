@@ -1,0 +1,78 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DEEIX-AI.Winc
+PackageVersion: 0.3.1030
+PackageLocale: en-US
+Publisher: DEEIX
+PublisherUrl: https://deeix.com
+PublisherSupportUrl: https://github.com/DEEIX-AI/Winc/issues
+PackageName: Winc
+PackageUrl: https://winc.si/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/DEEIX-AI/Winc/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Chenyme and DEEIX AI
+ShortDescription: A lighter, faster desktop code and text editor built in Rust with its own rendering engine.
+Description: |-
+  A lighter, faster, more comfortable desktop editor.
+  winc is built with Rust and its own rendering engine: it starts in 0.1 seconds and uses just 52 MB of memory with 100,000 lines open. Multiple cursors, find and replace, and side-by-side diffs are all there, and every keystroke and scroll responds instantly. Measured results include 119 ms cold start to first frame and a 1 GB file editable and highlighted in 220 ms.
+  Editing covers multiple cursors, find and replace, native input methods and smooth scrolling in gigabyte-scale files. Highlighting covers common programming, markup, data and configuration formats, with lightweight go-to-definition and find-usages that need no language server. Whole files can be formatted through external tools such as rustfmt, Prettier, Black, Ruff and gofmt. Preview covers Markdown, images, SVG and spreadsheets, with a switch back to source at any time.
+  Git integration provides side-by-side diffs with word-level highlighting, staging by hunk, committing and pushing, a commit graph and line-by-line blame. Projects get a file tree, quick open and .gitignore-aware project search, and a terminal is docked at the bottom of the window. Light and dark themes, complete English and Simplified Chinese interfaces, and signed in-app updates on all three platforms.
+Tags:
+- code-editor
+- diff
+- editor
+- markdown
+- search
+- syntax-highlighting
+- terminal
+- text-editor
+ReleaseNotes: |-
+  ✨ Feature
+  - Open the searchable worktree picker from the status bar by clicking the worktree name, filtering by worktree name or branch, with "New Worktree…" in the footer; Git: Switch Worktree… uses it too when the commit view is not shown, and several repositories keep the grouped menu (#2299)
+  - Offer to generate a debug configuration when starting to debug a C, C++ or Rust file without one: keep existing .winc/run.json content and comments, detect single-file compilers or rustc, Cargo targets including src/bin, examples, [[bin]] entries and workspace members, and add Makefile, CMakeLists or compile_commands entries with the build command and program left to fill in (#2309)
+  - Include a commented example debug entry in newly created .winc/run.json files (#2309)
+  - Add a Debugger settings page where the command of each debug adapter can be set for all local projects (debug.adapters); adapter in .winc/run.json still takes priority, then this setting, then the built-in commands (#2306)
+  - Add a Debug button on the plugin toolbar, shown only for files whose language has a debugger, to open and close the Debug panel; keep the configuration picker width fixed and the debug buttons in place when the configuration changes, pad the debug state pill evenly, and stay on the Debug tab when the program starts in a terminal (#2306)
+  - Add a Problems panel opened from the status bar that lists language server and plugin errors and warnings grouped by file, jumps to a location on click, and can move to the right; enable it with Problems Panel (lsp.problems) under Settings → Language Servers, off by default, and build the list only while visible with a cap of 1000 entries and only the shown entries copied (#2306)
+  - Nest flat document symbol lists from language servers such as bash-language-server under their enclosing symbol by range in the outline (#2306)
+  - Add Show or Hide Problems and Open in Browser commands, share one button pipeline for built-in and plugin buttons in the tab bar, plugin toolbar and status bar, and let plugins add buttons to the file tree header with "where": "sidebar" (#2312)
+  - Add a built-in Angular template language for *.component.html files with compound extension matching that leaves plain HTML files unchanged, plus folding, embedded script/style handling and Prettier/Oxfmt presets (#2375)
+  - Move the Traditional Chinese interface to a plugin language pack: language: "zh-Hant" stays valid, uses an enabled zh-Hant plugin when present and falls back to Simplified Chinese otherwise, while installers and desktop entries keep their Traditional Chinese texts (#2313)
+  ⚡ Optimization
+  - Defer the notice fade clock until a notice expires to avoid querying the monitor refresh rate on every event loop turn (#2336)
+  - Stop scheduling HTTP spinner and result-fade frames while a request tab is hidden; requests keep running and animations resume when the tab returns (#2337)
+  - Retry busy backup locks without dispatching empty jobs or waking the UI, and calculate the size-dependent delay only when setting a deadline (#2370)
+  - Avoid allocating unchanged auto-save revision lists and reuse pending and target buffers across edits (#2371)
+  - Move the Run button for .py files to the official Python plugin; Python scripts with a shebang line and executable bit still run like other scripts (#2304)
+  🐛 Fixed
+  - Fix "Unlimited" overflowing the Tab Limit column at narrow widths; show ∞ instead (#2308)
+  - Fix tab-limit checks requesting full redraws when no tab can close, and ignore empty or stale tab close requests that cleared backup tracking or triggered close-when-empty (#2369)
+  - Fix terminal graphics temporary image files to accept only regular files named with tty-graphics-protocol inside the temporary directory, rejecting .. paths and links and deleting after reading (#2315)
+  - Fix terminal image placements exceeding the panel and only create cached scaled copies when drawn smaller than the bitmap (#2315)
+  - Fix stored ZIP entries whose declared size differs from their data being accepted in plugin installation and EPUB, DOCX and XLSX previews (#2315)
+  - Fix Windows minimized windows drawing frames at a minimized content size and stretching a stale frame on restore (#2317)
+  - Fix Wayland redraws hanging after fast scrolling or opening a combined commit diff because frame callbacks were requested for frames that never committed (#2319, #2322)
+  - Fix text blur and weight regressions on high-DPI displays by restoring sRGB glyph blending and whole-pixel hinting with cpui-render 0.4.3 (#2314)
+  - Fix high memory use caused by D3D11 user-mode drivers with cpui-render 0.4.3 (#2320)
+  - Fix Windows 11 hover jitter from MPO/FXAA with cpui-render 0.4.3 (#2327)
+  - Fix X11 XIM COMPOUND_TEXT decoding panicking on mixed encodings (#2334)
+  - Fix X11 XIM key events timing out with fcitx5 and repeatedly resetting the input method to English; forward keys asynchronously and replay unconsumed keys (#2390)
+  - Fix Windows 11 custom title bar client area offset from the DWM frame extension (#2356)
+  - Fix Windows precision touchpad scrolling with fractional line deltas being treated as notched wheel scrolling, causing stutter and unintended hover cards (#2363)
+  - Fix wide Markdown tables overlapping a pinned heading outline (#2362)
+  - Fix Find and Find in Files from a commit combined diff not prefilled with the selected text (#2323)
+  - Fix renamed files showing their whole content as added instead of comparing against the content before the rename (#2326)
+  - Fix clicking stale sticky rows after switching to a shorter or still-loading document causing a panic (#2331)
+  - Fix run configuration controls overlapping auxiliary tabs when vertical terminal tabs are enabled (#2333)
+  - Fix built-in Python language servers not receiving the selected project Python interpreter, and reconfigure running servers when the interpreter changes (#2335)
+  - Fix files opened by the debugger being recorded in recent files (#2353)
+  - Fix Find in Files scope segment widths overlapping on wide Linux UI fonts by measuring label widths (#2376)
+  - Fix winc plugin check not reporting debugger entries that require the full process permission (#2306)
+  - Fix winc plugin check accepting localization packs with built-in language ids, missing .ftl files or invalid Fluent text, and add contributes.localizations to plugin.schema.json (#2304)
+  - Fix macOS menus, shortcut mouse key labels, Git log date column and generated commit messages not following plugin interface language changes (#2313)
+  - Fix Windows update-restart loops: wait for sibling processes and executable locks, verify winc.exe changed after NSIS/MSI install, clean temporary installers, and surface install-error.log on next start with a working Retry (#2377)
+  - Fix the Windows updater treating an MSI maintenance run that exits 0 without replacing files as an error, while still reporting NSIS updates that leave winc.exe unchanged and 1641/3010 exits that require a restart (#2404)
+ReleaseNotesUrl: https://github.com/DEEIX-AI/Winc/releases/tag/v0.3.1030
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

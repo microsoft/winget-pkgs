@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: CarthageSoftware.Mago
+PackageVersion: 1.67.0
+PackageLocale: en-US
+Publisher: Carthage Software
+PublisherUrl: https://carthage.software/en/
+PublisherSupportUrl: https://github.com/carthage-software/mago/issues
+PackageName: Mago
+PackageUrl: https://mago.carthage.software/
+License: Apache-2.0
+LicenseUrl: https://github.com/carthage-software/mago/blob/main/LICENSE-MIT
+ShortDescription: Mago is a toolchain for PHP that aims to provide a set of tools to help developers write better code.
+Description: Mago is a comprehensive toolchain for PHP that helps developers write better code. Inspired by the Rust ecosystem, Mago brings speed, reliability, and an exceptional developer experience to PHP projects of all sizes.
+Moniker: mago
+Tags:
+- ast
+- dev
+- formatting
+- lint
+- php
+- semantic-checks
+- static-analysis
+ReleaseNotes: |-
+  Mago 1.67.0 makes PHP 8.6 the default target and accepts PHP 8.7, so projects that do not set `php-version` are now checked as PHP 8.6. It adds the `excessive-method-length` lint rule, which is on by default, and reports whole writes of `$GLOBALS` on PHP 8.1+. The analyzer now folds pure string and number functions called with literals, and types `curl_getinfo()`, `filter_var_array()`, `sprintf()` and date formats more closely. This release also fixes 161 bugs, most of them in how the analyzer handles templates, narrowing and control flow.
+
+  ## ✨ Features
+
+  ### PHP Version
+
+  • **PHP 8.6 by default**：targets PHP 8.6 when `php-version` is not set, and accepts `php-version = "8.7"`. (d824ae2)
+
+  ### Linter
+
+  • **`excessive-method-length`**：warns about functions and methods longer than `threshold` lines, 100 by default. (#3012, b1388a7)
+
+  ### Semantics
+
+  • **`$GLOBALS` writes**：on PHP 8.1+, reports assigning, unsetting, appending to or taking a reference to the whole `$GLOBALS`. (e77ec1f)
+
+  ### Analyzer
+
+  • **Constant folding**：folds pure string and number builtins called with literals, so `strrev('abc')` is `'cba'`. (8c7c058)
+  • **`sprintf()`**：folds arguments that are unions of literals into a union of results. (6806e3f)
+  • **Date formats**：characters with a fixed set of values give their literals, so `date('a')` is `'am'|'pm'`. (d4a3253)
+  • **Numeric date formats**：`date_format()` and `DateTimeInterface::format()` give a `numeric-string` for numeric formats. (8d9bf07)
+  • **`curl_getinfo()`**：types the result from its option. (777cefc)
+  • **`filter_var_array()` and `filter_input_array()`**：return the shape of a known definition. (9c49751)
+  • **`FILTER_VALIDATE_INT`**：narrows the result to its `min_range` and `max_range`. (ad5693d)
+  • **`htmlspecialchars()` and `htmlentities()`**：keep a non-empty string non-empty under `ENT_SUBSTITUTE`. (db0c734)
+  • **`str_contains()`**：a non-falsy needle narrows the haystack to `non-falsy-string`. (cbb388b)
+  • **`array_slice()`**：keeps the shape of a list sliced with literal bounds. (14b5b67)
+
+  ## 🐛 Bug Fixes
+
+  ### Analyzer
+
+  #### Control Flow
+
+  • **`match` without `default`**：when no arm matches, PHP throws, so arms that all exit or all assign leave no path past it. (#3159, 24c05e9)
+  • **`switch (get_class($x))`**：is exhaustive once its cases cover every final class `$x` can be. (d8f5b35)
+  • **`catch` blocks**：see the types that a throwing branch gave existing variables. (2cc2a13)
+  • **`try` bodies that assign and unset**：leave the variable possibly set in `catch` and `finally`. (a39d515)
+  • **Narrowings in `try` bodies**：a property narrowed in a `try` body is unknown in its `catch`. (adfed4b)
+  • **Narrowings lost in a `catch`**：a property narrowing that a continuing `catch` loses is unknown after the `try`. (3951be2)
+  • **References in exiting branches**：a reference bound in a branch that returns or throws is not reused after it. (e4d4122)
+  • **`elseif` assignments**：what an `elseif` condition assigns survives the `if`. (0d842ee)
+  • **`elseif` reassignments**：drop the earlier branches' clauses about the reassigned variables. (ce0515a)
+  • **`||` operands that reassign**：a later operand is no longer checked against clauses about the old value. (e9ad855)
+  • **`yield` results**：are `null` in a generator whose send type is `void`. (bf0a81d)
+  • **`global` in generators**：a bound global is forgotten when the function suspends. (7286d62)
+
+  #### Loops
+
+  • **Loops left through `continue`**：a variable set before every `continue` is defined after a loop that only ends that way. (432212c)
+  • **`do`-`while` and `break`**：the loop keeps the values that the `break` left. (60b212a)
+  • **Calls in loops**：a loop drops its clauses about properties that a call in its body may change. (945ab98)
+  • **Narrowed `mixed` in loops**：a variable assigned in a loop keeps its type from before the loop, such as `null`. (fd58f39)
+  • **`foreach` writes below the entry**：keep the rewritten value type. (3f08b40)
+
+  #### Narrowing
+
+  • **Order comparisons with `null`**：`$s > null` narrows like a loose comparison with `null`. (66bb292)
+  • **Loose equality with objects**：a string may equal an object that has, or may have, `__toString()`. (09831c0)
+  • **Comparisons with booleans**：`empty($x?->y()) === false` narrows like `!empty($x?->y())`. (e784613)
+  • **Comparisons with side effects**：a value that the other operand writes keeps no facts from the comparison. (a46d0da)
+  • **Compared coalesces**：`($row['label'] ?? null) === 'x'` narrows `$row`, as the fallback cannot be `'x'`. (8078915)
+  • **`match` on a coalesce**：narrows the subject in each arm. (0097f6e)
+  • **Nested assignments in conditions**：narrow every assigned variable. (8987064)
+  • **Assertions in assignments**：`$x = rejects($x)` no longer applies the call's assertion to the new `$x`. (561c556)
+  • **Arguments that reassign the receiver**：drop the receiver's narrowing. (b860924)
+  • **`yield`**：forgets narrowed properties of `$this`, as `Fiber::suspend()` does. (f5b3faf)
+  • **`non-empty-mixed` conditions**：are decided by the value's truthiness. (454614b)
+  • **`boolval()` conditions**：narrow like a `(bool)` cast. (1f2de72)
+  • **`isset()` chains**：narrow the key of every offset in the chain. (e296e04)
+  • **`isset()` on offsets of callables and `array-key`**：keeps the forms that have offsets. (3219dcf)
+  • **`count()` comparisons**：`count($a) >= $n` with a positive `$n` makes `$a` non-empty. (96ab16d)
+  • **`in_array()`**：finding a value makes the haystack non-empty. (ca7ee8f)
+  • **`is_callable()`**：drops literal strings that name no function. (73f6f9a)
+  • **`class_exists()`**：keeps only literals that name a class. (c8d1e50)
+  • **`is_a()` on enum-strings**：keeps an `enum-string`, which is a `class-string<UnitEnum>`. (a3347ce)
+  • **Negated `is_subclass_of()`**：removes only strict subclasses, keeping the class itself. (ff224b2)
+  • **Uppercase `::CLASS`**：narrows like `::class`. (371a6b0)
+  • **Identical templates**：`$a === $b` on two templates narrows them to where their bounds overlap. (e50033a)
+  • **Nullsafe dynamic names**：the name in `$a?->{$name}` sees a non-null `$a`. (540bd02)
+
+  #### Variables and References
+
+  • **By-reference arguments**：an item that may be missing is passed as `null`. (142c7e1)
+  • **References to undefined variables**：a possibly undefined variable bound to a reference may be `null`. (8977d21)
+  • **References in array literals**：`[&$this->prop]` counts as a write to the property. (6999b86)
+
+  #### Arrays
+
+  • **Shape offsets**：an offset reads only the items it can reach, such as `1|5` on a two-item list. (8963826)
+  • **List counts**：`count($list) !== 1` on `list{0: T, 1?: T}` makes item 1 known. (6ffda0b)
+  • **Items missing from one branch**：stay possibly missing after the `if`. (06aa79f)
+  • **Writes under computed keys**：an item written under `$a[$key]` survives a branch that writes into it. (22eddad)
+  • **Offsets keyed by `(int)` casts**：are tracked, so `isset($a[(int) $x])` narrows `$a[(int) $x]`. (c3de4c0)
+  • **Spreads**：keep the items whose keys PHP accepts, even when some keys are invalid. (00a4e76)
+  • **Unpacked shapes**：pass their int-keyed items as arguments in order. (68ae978)
+  • **Offsets of callables**：`$callable[1]` reads the string and array forms and is only possibly invalid. (5d6401b)
+  • **Offsets of `array-key`, `numeric` and `scalar`**：read their string part and are only possibly invalid. (1aada4a)
+  • **Offsets of unions with a string**：are only possibly invalid. (69b2ee4)
+  • **Offsets of `class-string`**：read a character. (7a77cb1)
+  • **Undefined index codes**：follow what the key can be, such as a `string` key for `K of string`. (d1f37e3)
+
+  #### Array Functions
+
+  • **`array_merge()` of lists**：keeps a list for an empty array or a union of lists. (6da9c3e)
+  • **`array_merge()` and `array_replace()`**：read a template argument's bound. (8615196)
+  • **`array_pad()`**：keeps the exact shape of a list padded to a literal length. (0bb82f0)
+  • **`array_map()`**：resolves a callback return type computed from its template. (06d76d8)
+  • **`array_filter()` modes**：narrows keys with `ARRAY_FILTER_USE_KEY` and `ARRAY_FILTER_USE_BOTH`. (141cda0)
+  • **`array_reduce()`**：over a non-empty array returns the callback's result without the initial value. (4863c68)
+  • **`array_first()`, `array_last()`, `reset()` and `end()`**：of a known list give its item. (4b4d035)
+  • **`max()` and `min()`**：of a templated array return its item type. (5d6d928)
+  • **`implode()` with one argument**：of an array of non-empty pieces is non-empty, as with a separator. (6c803b8)
+  • **`range()`**：of integer ranges or unions bounds its items by both arguments. (66c74d9)
+
+  #### Strings
+
+  • **Literal string offsets**：an offset that may be in range, such as `int<0, 2>` on `'ab'`, is accepted. (4dfe3f1)
+  • **Writes past a literal string's end**：are valid offsets. (48eead3)
+  • **String offset writes**：writing a character updates the string's type. (497b685)
+  • **Interpolation and concatenation**：`"$s"` and `$s . ''` infer the same type. (77954ae)
+  • **Long literal concatenations**：keep the `literal-string` origin past the literal threshold. (d6170ff)
+  • **Literal string comparisons**：compare byte by byte unless both strings are numeric. (2283688)
+  • **Bitwise operators on class-like strings**：work on them as strings. (2ba69ff)
+
+  #### Numbers
+
+  • **`(float)` of unions**：checks every member, so an object in `int|Foo` is an `invalid-type-cast`. (70293d4)
+  • **`(int)` of a curl handle**：gives its id. (55ea925)
+  • **Unary `+` and `-`**：give numbers for bools, scalars and templates. (5cd44da)
+  • **Unary `+` and `-` on numeric strings**：give the string's number. (79c824a)
+  • **`~` operator**：flips int ranges, keeps literal kinds and drops string kinds a flip breaks. (91473df)
+  • **Modulo**：is an `int` even when an operand is invalid. (635f071)
+  • **`array-key` operands**：`1 + $key` is only `possibly-invalid-operand`, as an `array-key` may be an int. (95bcd6e)
+  • **Float properties**：an int assigned to a
+ReleaseNotesUrl: https://github.com/carthage-software/mago/releases/tag/1.67.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mago.carthage.software/
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.7.4
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Security
+  - Hardened cross-token task isolation and concurrent deletion/revocation guards: Replying to, cancelling, or referencing tasks as dependencies now verifies token visibility before checking deletion or worktree-cleanup reservations so out-of-scope callers cannot probe task existence; also eliminated state races between task deletion, requeuing, external merge sync, and token revocation, and routed non-UTF-8 Git filenames into conservative protection.
+  Added
+  - Targeted execution routing, capabilities discovery, and anti-misclaim for collaboration tasks (#70, #71): Muse can now query GET /agent/v1/agent-tasks/capabilities before dispatching to see which tools are allowed for auto-launch and which local MCP clients are connected (returning abstract tool IDs only, with zero local paths or config leaked), and target Claude Code, Codex, Antigravity, or external MCP clients (Cursor, OMP, OpenCode, Windsurf, Cline) via target_worker (with target_agent alias); targeted tasks block accidental claims by other workers, support per-tool auto-launch toggles and independent cooldowns, and expose inline reassignment, restore-original, approval countdowns, and worker-specific pickup prompts in the desktop detail header. Existing users should re-copy the updated setup instructions from Connection to Muse to enable capabilities discovery and targeted dispatch.
+  - Auto-detect bundled Codex Desktop CLI: On Windows and macOS when no standalone codex CLI is installed on PATH, MuseLink now automatically discovers the CLI bundled inside Codex Desktop and labels it Available · Desktop, enabling one-click/auto-launch and model discovery out of the box without setting a custom path.
+  - Added Spanish README documentation (#72 by @iglm): Added a complete Spanish translation (README.es.md) and linked Español in the language switcher bar across all existing READMEs so Spanish-speaking users can evaluate and set up MuseLink easily.
+  Improved
+  - Bounded Git subprocess timeouts with process-tree cleanup and off-lock I/O foundation: All task-related Git commands now run under bounded deadlines and output caps with full process-tree cleanup on timeout or cancellation, while CLI discovery probes and desktop state saves moved off core state locks to prevent UI stalls on large repos or slow disks.
+  - Exact short-prefix promotion in model search and collaboration UI/UX polish: Typing a short prefix or exact model ID in the model search box now promotes exact matches to the top for instant Enter selection; also flattened the model dropdown and effort defaults, unified the task detail route bar and overflow menu hierarchy, expanded task-space sidebar hit targets, and refined the archived collaboration dialog.
+  Fixed
+  - Fixed duplicate handoff auto-launches, subdirectory initial-commit evidence gaps, and clipped archive scrolling: Reopened tasks now wait for manual execution, reassignment, or an external Agent claim, and explicit reassignment triggers at most one automatic launch per routing generation; initial commits created from a subdirectory in an empty Git repository now capture full repository-relative paths and sensitive-file warnings, and long archived task lists scroll cleanly to the last row.
+  - Eliminated post-approval refresh lag, prolonged spinners, and false task is not awaiting approval errors (#73): Split notifications and fast task-list hot paths to eliminate redundant disk walks and slow Git calls, applied authoritative approval responses immediately while blocking stale list rollbacks, and stopped old notifications for archived tasks from triggering refresh loops.
+  - Fixed Trash cleanup choice resets, isolated-worktree patch export gaps, and non-ASCII alias encoding regression (#67): Turning off isolated-copy cleanup when moving a task to Trash/Recycle Bin is no longer overwritten by late detail responses, failed detail loads block destructive confirmation with retry, detached-HEAD worktree cleanup no longer skips unmerged patch exports, and non-ASCII root aliases are covered by raw-read encoding regression tests.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.7.4
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

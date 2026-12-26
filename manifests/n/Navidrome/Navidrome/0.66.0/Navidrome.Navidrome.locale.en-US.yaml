@@ -1,0 +1,74 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Navidrome.Navidrome
+PackageVersion: 0.66.0
+PackageLocale: en-US
+Publisher: Navidrome
+PublisherUrl: https://github.com/navidrome
+PublisherSupportUrl: https://github.com/navidrome/navidrome/issues
+PackageName: Navidrome
+PackageUrl: https://github.com/navidrome/navidrome
+License: GPL-3.0
+LicenseUrl: https://github.com/navidrome/navidrome/blob/HEAD/LICENSE
+ShortDescription: Modern Music Server and Streamer compatible with Subsonic/Airsonic
+Tags:
+- airsonic
+- madsonic
+- media-server
+- music
+- music-server
+- navidrome
+- opensubsonic
+- raspberry-pi
+- self-hosted
+- streamer
+- streaming-api
+- streaming-audio
+- subsonic
+- subsonic-server
+ReleaseNotes: |-
+  User: This release fixes nine security vulnerabilities reported through our GitHub Security Advisory program, two of them rated High, so please upgrade as soon as you can.
+  It also brings single sign-on through plugins: a plugin can now add a "Sign in with X" button to the login page, and the new OIDC Login plugin uses it to connect Navidrome to any OpenID Connect provider (Authelia, Authentik, Keycloak, Nextcloud and others). Two new options go with it: HidePasswordLogin and AutoCreateUsers. Plugins also get their own private SQLite database, and admins can now limit the hosts each plugin can reach. Deezer now supplies album covers, M3U playlist imports are much faster on large libraries, and there is a new FreeBSD binary. There are also many fixes across the scanner, transcoding, the Jellyfin API and the UI, and more progress on the experimental API v1.
+
+  ⚠️ Heads-up: Deezer may close its public API
+  Deezer said that it is reviewing access to its public API, and users report that it may close as soon as January 2027. Navidrome's deezer agent uses this API, and it is first in the default Agents list. If Deezer closes it, Navidrome will no longer get artist images, album covers, artist biographies, similar artists or top songs from Deezer. The rest of Navidrome keeps working.
+  - ListenBrainz (in the default Agents) still gives similar artists and top songs.
+  - Last.fm gives album covers and artist biographies, if your API key still has metadata access. Add lastfm to Agents to use it.
+  - No built-in agent gives artist images without Deezer. Put an artist.* image in each artist folder, or use a metadata plugin.
+  We will follow this and update Navidrome when Deezer shares more details.
+
+  ⚠️ Breaking Changes / Migration Notes
+  - The database stores all dates in a new format. The first start after the upgrade converts every timestamp to UTC, which fixes date filters and sorts that were off by the server's UTC offset. This can take some seconds on a large library. Back up your database first: older versions cannot read the converted database. (#6706)
+  - Run a full scan to get all the fixes in this release. A full scan fixes artist sizes that were counted once per role (#6354), and stores the right codec names for Matroska files and a bit depth of 0 for AAC and WMA files (#6756). Tags that are not valid UTF-8 are now read as Windows-1252, so Beyonc� becomes Beyoncé. After a full scan, artists and albums without MusicBrainz IDs whose names had a � get new IDs, so stars and ratings on those artists are lost (#6701).
+  - Smart playlists may change order. Smart playlists sorted by title, album, artist, album artist or date added now use the same sort as the song list: sort tags, and case-insensitive. A descending album sort (-album) also reverses the disc and track order inside each album. (#6673)
+  - EnableDownloads = false now also blocks downloads in the Jellyfin API. Feishin in Jellyfin mode plays untranscoded songs from the download route, so with downloads off it cannot play them. Turn on transcoding in Feishin, or use its Navidrome mode. (#6643)
+  - Windows: PlaylistsPath patterns now work as on Linux. \ separators now work, but * and Playlists* now match only one folder level. Use ** to include subfolders. In navidrome.ini, put quotes around a PlaylistsPath that has ; or ends with \. (#6281)
+  - Behind a reverse proxy, X-Forwarded-For now wins over X-Real-IP and True-Client-IP, and X-Real-IP wins over True-Client-IP. If your proxy sets only one of these headers, set the new ClientIPHeader option to that header. (#6809, #6811)
+  - Remote artwork and plugins can no longer reach CGNAT addresses (100.64.0.0/10, used by Tailscale) or other addresses that are not routable on the internet. (#6813)
+  - Subsonic getAlbumList, getAlbumList2, getRandomSongs and getSongsByGenre return an empty list for a size of 0 or less. Before, they returned every row. getTopSongs now returns at most 500 songs. (#6810)
+  - Deezer placeholder images. Artists that already have a Deezer silhouette image, and albums with no external cover found, do not look again by themselves. Run navidrome artwork reprocess --all, or refresh each item. (#6691)
+  - navidrome plugin edit --users stored the wrong values in older versions. If you used it to give a plugin access to users, run the command again. (#6793)
+
+  Security
+  This release fixes several reported vulnerabilities. We thank the security researchers who responsibly disclosed them.
+  - Unauthenticated memory exhaustion through the Subsonic login limiter. The limiter kept an entry for every username or API key it saw, valid or not, so a client sending many unique keys could make the server run out of memory. The table is now bounded, and successful logins use no memory. High, CVSS 7.5. (GHSA-v77x-wpcv-x3r2, #6824) Reported by @ItzExotical.
+  - Unauthenticated memory exhaustion through compressed responses. Each gzip response held its own writer of about 1 MB, with no limit on how many ran at once, also on routes that need no login. At most 32 gzip writers now run at once; other responses go out uncompressed. Event streams are no longer compressed, and deflate is no longer offered. High, CVSS 7.5. (GHSA-gh69-92hg-2p5f, #6823) Reported by @ItzExotical.
+  - Login rate limit bypass through a trusted reverse proxy. Some proxies pass the client's own X-Real-IP or True-Client-IP header through unchanged, so a client could pick a new IP for each login attempt. X-Forwarded-For now wins, and the new ClientIPHeader option pins the one header to trust. Medium, CVSS 6.5. (GHSA-rcmw-mcxr-x445, #6809, #6811) Reported by @ItzExotical.
+  - Memory exhaustion through large Jellyfin /Items pages. A signed-in user could ask for a huge page window and make one request read whole tables into memory. A negative StartIndex could also crash the server. Page windows are now capped. Subsonic list endpoints also got the same limits. Medium, CVSS 6.5. (GHSA-7rcv-fh2v-66r5, #6810) Reported by @qrn12580.
+  - Memory exhaustion through large native API request bodies. Any signed-in user could send a very large body to a native REST POST or PUT route, and the server held all of it in memory. These routes are now limited to 1 MiB, and the ListenBrainz link route to 64 KiB. Medium, CVSS 6.5. (GHSA-p6hg-f9j6-2x8x, #6814) Reported by @immanuwell.
+  - Arbitrary file read through a symlinked lyrics file. A lyrics file such as song.lrc that was a link to any file on the server was read and returned by getLyricsBySongId. Lyrics files must now resolve to a file inside the library. Medium, CVSS 5.3. (GHSA-4f2p-2qw9-f6pr, #6812) Reported by @GPLaider.
+  - Arbitrary file read through a symlinked playlist image. An M3U #EXTALBUMARTURL image or a playlist sidecar image that was a link could return any file on the server through getCoverArt. Playlist images must now resolve to a file inside the library. Medium, CVSS 5.3. (GHSA-49hx-2hqj-3r35, #6812) Reported by @IranianGhost.
+  - Plugin host guard bypass with IPv6 zones. An IPv6 address with a zone suffix (for example [::1%25lo]) got past the plugin HTTP and WebSocket address checks, so a plugin could reach the server's loopback. Medium, CVSS 4.4. (GHSA-rp5p-r4m3-67p5, 39962aa14) Reported by @mega-wave-inc.
+  - Outbound address guard allowed non-public ranges. Remote artwork fetches and plugin requests could reach CGNAT addresses, and IPv6 forms such as 6to4 and NAT64 that carry a private IPv4 address. Only globally routable addresses are allowed now. Medium, CVSS 4.2. (GHSA-689c-cmq8-32jv, #6813) Reported by @wyx98765.
+  - Stop plugins with read-only library access from emptying or creating files in the library. (#6601 by @deluan)
+  > Note: The advisories linked above are still in draft on GitHub at the time of writing. Their links will become publicly accessible once the advisories are published. The fixes themselves are already included in this release.
+
+  Configuration Changes
+  Status│Option               │Description                                                                                                                                                                                                  │Default
+  New   │HidePasswordLogin    │Hide the username and password form on the login page, for setups that use only plugin logins. It does not block password logins through the API, and /app/#/login?password still shows the form. (#6766)    │false
+  New   │AutoCreateUsers      │Let plugin logins and ExtAuth create users that do not exist yet. Set to false to allow only existing users. (#6772)                                                                                         │true
+  New   │ClientIPHeader       │The one header to read the client IP from, when the request comes from a proxy in ExtAuth.TrustedSources. Empty uses X-Forwarded-For, then X-Real-IP, then True-Client-IP. (#6811)                           │""
+ReleaseNotesUrl: https://github.com/navidrome/navidrome/releases/tag/v0.66.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

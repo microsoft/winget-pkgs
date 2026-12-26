@@ -1,0 +1,125 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: VirtusLab.ScalaCLI
+PackageVersion: 1.20.0
+PackageLocale: en-US
+Publisher: scala-cli@virtuslab.com
+PublisherUrl: https://virtuslab.com/
+PublisherSupportUrl: https://github.com/VirtusLab/scala-cli/issues
+PackageName: Scala CLI
+PackageUrl: https://github.com/VirtusLab/scala-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/VirtusLab/scala-cli/blob/HEAD/LICENSE
+ShortDescription: Scala CLI is a command-line tool to interact with the Scala language.
+Tags:
+- functional
+- java
+- language
+- programming
+- scala
+ReleaseNotes: |-
+  Support for Scala.js 1.23.0 & Scala Native 0.5.13
+  This Scala CLI version adds support for Scala.js 1.23.0 and Scala Native 0.5.13.
+  scala-cli -e 'println("Hello from Scala.js 1.23.0!")' --js
+  # Compiling project (Scala 3.10.1, Scala.js 1.23.0)
+  # Compiled project (Scala 3.10.1, Scala.js 1.23.0)
+  # Hello from Scala.js 1.23.0!
+  scala-cli -e 'println("Hello from Scala Native 0.5.13!")' --native
+  # Compiling project (Scala 3.10.1, Scala Native 0.5.13)
+  # Compiled project (Scala 3.10.1, Scala Native 0.5.13)
+  # Hello from Scala Native 0.5.13!
+  Scala.js 1.23.0 was added by @Gedochao in #4654
+  Scala Native 0.5.13 was added by @scala-steward in #4658
+  ⚡ publish improvements
+  publish now uses scala-publish 1.1.0 and scala-cli-signing 0.6.1, and a number of things around it were improved:
+  - all the connection settings (timeouts, retries, Sonatype staging repository polling) can now be set with publish.* using directives, or with publish.ci.* ones that only apply on CI;
+  - uploads failing with a transient error (HTTP 5xx) are now retried, which can be tweaked with --upload-retries and --upload-retry-wait-time-millis (or their using directive counterparts);
+  - developers can now include an email (id|name|URL|email), which ends up in the published POM; publish setup now writes developers in that format, rather than putting the email in place of the name;
+  - HTTP requests made when publishing identify Scala CLI in their User-Agent header, which can be overridden with the scala.publish.http.agent Java property;
+  - Sonatype access errors are recognized on any Sonatype server, and the causes of failed uploads are shown.
+  //> using publish.organization org.example
+  //> using publish.name hello-lib
+  //> using publish.version 0.1.0
+  //> using publish.url https://github.com/example/hello-lib
+  //> using publish.license Apache-2.0
+  //> using publish.vcs github:example/hello-lib
+  //> using publish.developer "alexme|Alex Me|https://alex.me|alex@alex.me"
+  //> using publish.uploadRetries 5
+  //> using publish.uploadRetryWaitTimeMillis 2000
+  //> using publish.ci.connectionTimeoutSeconds 60
+  //> using publish.ci.stagingRepoStatusPollAttempts 40
+  package hello
+  object Hello:
+    def message: String = "Hello"
+  scala-cli --power publish publish-demo --publish-repository repo --signer none
+  grep -A4 '<developer>' repo/org/example/hello-lib_3/0.1.0/hello-lib_3-0.1.0.pom
+  # <developer>
+  #   <id>alexme</id>
+  #   <name>Alex Me</name>
+  #   <email>alex@alex.me</email>
+  #   <url>https://alex.me</url>
+  Added by @Gedochao in #4653
+  On top of that, libsodiumjni was bumped to 1.0.2, which statically links libsodium on all platforms. As a result, github secret create (and publish setup) on Windows no longer download and load libsodium.dll at runtime. Secrets larger than GitHub's 48 KB limit are now rejected with a clear error.
+  Added by @Gedochao in #4641
+  Features
+  - Warn when .c and .h files are passed explicitly outside Scala Native by @MusabZafar in #4633
+  - Bump libsodiumjni to 1.0.2 (was 1.0.0) & a number of improvements by @Gedochao in #4641
+  - Bump scala-publish to 1.1.0 & scala-cli-signing to 0.6.1 + a bunch of publish things by @Gedochao in #4653
+  Fixes
+  - Refresh the cache when fetching scala-js-cli fails by @Gedochao in #4656
+  - Backtick script wrapper names containing $ for hyphenated script paths by @Gedochao in #4669
+  Build and internal changes
+  - Run runner unit tests as part of unitTests (and on the CI) by @Gedochao in #4627
+  - Spawn Bloop for unit tests from a suite fixture, outside of munit's per-test timeout by @Gedochao in #4625
+  - Check generating Scaladoc for all cross Scala versions on the CI by @Gedochao in #4629
+  - Track timestamps for individual tests in logs; cancel old CI runs on main by @Gedochao in #4631
+  - Narrow down static-*, mostly-static-* and jvm-bootstrapped-* test jobs to the sanity label by @Gedochao in #4638
+  - Fix CI by @Gedochao in #4647
+  - Send a Scala CLI User-Agent when the Mill scripts download Mill by @Gedochao in #4661
+  - Limit Scala 2.12 & 2.13 integration tests to just a select batch of sanity tests by @Gedochao in #4655
+  - Fix CI by @Gedochao in #4668
+  - More 429-proofing on the CI by @Gedochao in #4671
+  - Add a top-level all-succeeded CI job to be marked as required by @Gedochao in #4670
+  - Make the CI run faster by @Gedochao in #4679
+  - Smarter integration test caching by @Gedochao in #4681
+  Updates
+  - Update bcpkix-jdk18on to 1.87 by @scala-steward in #4626
+  - Update scala-cli.sh launcher for 1.19.0 by @github-actions[bot] in #4628
+  - Update svm to 25.0.5.1 by @scala-steward in #4637
+  - Bump the npm-dependencies group in /website with 3 updates by @dependabot[bot] in #4636
+  - Update scala-cli-signing to 0.6.0 by @scala-steward in #4632
+  - Bump the npm-dependencies group in /website with 6 updates by @dependabot[bot] in #4648
+  - Bump ws from 7.5.10 to 7.5.14 in /website by @dependabot[bot] in #4651
+  - Bump ajv from 6.12.6 to 6.15.0 in /website by @dependabot[bot] in #4650
+  - Bump path-to-regexp from 0.1.12 to 0.1.13 in /website by @dependabot[bot] in #4649
+  - Update sbt to 2.0.12 by @scala-steward in #4644
+  - Bump Scala Next RC to 3.10.2-RC1 by @Gedochao in #4640
+  - Bump Scala.js to 1.23.0 (was 1.22.0) & scalajs-env-nodejs to 1.7.0 (was 1.6.0) by @Gedochao in #4654
+  - Update jupiter-interface to 0.20.0 by @scala-steward in #4642
+  - Update coursier to 2.1.27 by @scala-steward in #4643
+  - Bump libsodiumjni to 1.0.2 (was 1.0.0) & a number of improvements by @Gedochao in #4641
+  - Bump Mill to 1.4.0 (was 1.3.1) by @Gedochao in #4660
+  - Update Scala Native to 0.5.13 by @scala-steward in #4658
+  - Bump the npm-dependencies group in /website with 5 updates by @dependabot[bot] in #4664
+  - Bump scala-publish to 1.1.0 & scala-cli-signing to 0.6.1 + a bunch of publish things by @Gedochao in #4653
+  - Bump webpack-dev-middleware from 7.4.5 to 7.4.6 in /website by @dependabot[bot] in #4665
+  - Bump undici from 8.11.2 to 8.14.0 in /website by @dependabot[bot] in #4667
+  - Bump cross-spawn from 7.0.6 to 7.1.2 in /website by @dependabot[bot] in #4666
+  - Bump Scala 3 Next RC to 3.10.2-RC2 by @Gedochao in #4662
+  - Update bloop-rifle to 2.1.4 by @scala-steward in #4672
+  - Bump http-proxy-middleware from 2.0.10 to 2.0.12 in /website by @dependabot[bot] in #4673
+  - Bump terser from 5.44.1 to 5.51.4 in /website by @dependabot[bot] in #4674
+  - Bump ws from 8.18.3 to 8.23.1 in /website by @dependabot[bot] in #4675
+  - Update jsoniter-scala-core, ... to 2.45.0 by @scala-steward in #4676
+  - Update Mill to 1.4.1 (was 1.4.0) by @scala-steward in #4677
+  - Bump the npm-dependencies group in /website with 3 updates by @dependabot[bot] in #4680
+  - build(deps): bump the npm-dependencies group in /website with 9 updates by @dependabot[bot] in #4688
+  - Pin org.eclipse.jgit to 7.8.1.202611041320-r by @scala-steward in #4683
+  - Bump Scala 3.3.LTS RC to 3.3.10-RC1 & add opt-in 3.3 LTS RC integration test suites by @Gedochao in #4687
+  New Contributors
+  - @MusabZafar made their first contribution in #4633
+  Full Changelog: v1.19.0...v1.20.0
+ReleaseNotesUrl: https://github.com/VirtusLab/scala-cli/releases/tag/v1.20.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

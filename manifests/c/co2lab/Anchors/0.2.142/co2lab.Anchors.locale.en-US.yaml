@@ -1,0 +1,47 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.142
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.142
+  Files read and written with a hash in between
+  When several sessions share a tree, an edit made against content someone changed since lays over that change. The new files MCP group, and the same commands on the CLI, read a file with a hash and write against it.
+  - read gives the file's lines numbered and its hash. With offset/limit it also gives the hash of the lines read (L<from>-<to>:<hex>). Images come whole, notebooks as their cells. (FLPSS-B02, FLPCS-B01)
+  - write creates a file that doesn't exist, or overwrites one with its whole-file hash. (FLPSS-B03)
+  - edit replaces texts against the hash: (FLPSS-B04)
+    - With the whole file's hash, the file must be as read.
+    - With a range's hash, only the lines read must be: changes elsewhere pass, lines added above move them (rebased), and the edit changes only text inside them.
+    - Lines read that changed are a conflict, answered with what the file holds there now. An edit with no hash is refused, pointing to a read.
+  - Several files in one edit (files + hashes) are written all or none. (FLPSS-B05)
+  - Calls run one at a time under a lock, so two edits with the same hash never both pass. Files are written atomically. (FLPSS-B07)
+  - Anchors' own files and the managed: ones are refused. One call writes at most files.max_write bytes (1 MB by default). The header's updated_at is set in the same write. (FLPCS-B04, CNFGO-B103)
+  - Each result is structured (anchors.edit/v1: path, both hashes, applied|rebased|refused|conflict, reason, lines added and removed), with the touched lines and the diff. A refused call keeps its structured result. (FLPCS-B05, MCSPM-B09)
+  - Each call leaves one JSON line per file in .anchors/edits.jsonl, refused ones too. The session comes from ANCHORS_SESSION, or is null. (FLPSS-B09)
+  - CLI: anchors read <file>, anchors write <file>, anchors edit <file> --hash H --old '…' --new '…'. For several files: --file for each, plus --hashes-file/--edits-file or one --request-file. Every file the call may write is named on the command line.
+  The group is opt-in (mcp.toolsets: [find, work, files]). The host's native tools stay allowed.
+  Also
+  - The site's anchors.yaml page now lists managed: and files:.
+  Changelog
+  - cbe0d93 feat(files,mcp): files read and written with a hash in between
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.142
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

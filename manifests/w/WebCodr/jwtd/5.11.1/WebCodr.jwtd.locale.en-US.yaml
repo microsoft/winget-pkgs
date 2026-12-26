@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: WebCodr.jwtd
+PackageVersion: 5.11.1
+PackageLocale: en-US
+Publisher: webcodr
+PublisherUrl: https://github.com/webcodr
+PublisherSupportUrl: https://github.com/webcodr/jwtd/issues
+Author: David Henning
+PackageName: jwtd
+PackageUrl: https://github.com/webcodr/jwtd
+License: MIT
+LicenseUrl: https://github.com/webcodr/jwtd/blob/main/LICENSE
+Copyright: Copyright (c) David Henning
+ShortDescription: Decode and pretty-print JSON Web Tokens with syntax highlighting
+Description: jwtd is a command-line tool that decodes and pretty-prints JSON Web Tokens (JWT) and JSON Web Encryption (JWE) tokens with syntax-highlighted JSON output. It can verify JWS signatures and decrypt JWEs when given a key via the --key flag or the JWTD_KEY environment variable.
+Moniker: jwtd
+Tags:
+- cli
+- command-line
+- command-line-tool
+- jwe
+- jwt
+- jwt-decode
+- jwt-decoder
+- jwt-token
+ReleaseNotes: |-
+  ## Security fixes
+
+  These close cases where a check you asked for did not run, or a difference was not reported, and jwtd still exited `0`.
+
+  • **Empty flag values are rejected.** `--key`, `--aud`, `--iss`, `--sub`, `--alg`, and `--at` now fail when given an empty value, as `--verify-key` already did. Before, `jwtd --key "$KEY" --aud "$AUD" <token>` with unset variables silently skipped both checks. **This can break scripts that relied on an empty `--key` meaning "no key" or falling back to `JWTD_KEY`：leave the flag out instead.**
+  • **Keys passed by process substitution are read once.** With `--key <(curl ...)`, only the first signature of a multi-signature JWS was checked, and an invalid later one was skipped. `jwtd diff` and `--stream` failed on the second token. All of them now share one read.
+  • **One unsupported JWK Set entry no longer disables the whole set.** Entries with an unsupported key type are ignored unless the token's `kid` names one. jwtd also no longer suggests passing JSON as an `hmac:` secret, which for a published key set would have let anyone forge tokens.
+  • **`jwtd diff` reports a header parameter that moved out of the signed header.** Moving `kid` from the protected to the unprotected header of a JWS JSON token was reported as "No differences." For a single-signature token with an unprotected header, header differences are now listed under `signatures[0]`, split into `protected` and `header`, in `--json` output too.
+
+  ## Fixes
+
+  • A JWK Set that mixes key types no longer reports a valid signature as `INVALID`：keys whose type or curve cannot carry the token's `alg` are passed over.
+  • EC keys written by `openssl ecparam -genkey` load. jwtd no longer suggests passing an unreadable PEM file as an `hmac:` secret.
+  • `--json` emits payloads and AAD that are not valid UTF-8 as base64url, marked by `payloadEncoding`, `decryptedPayloadEncoding`, or `aadEncoding` (`encoding` in `jwtd diff --json`). Before, every invalid byte was replaced. Text payloads are unchanged.
+  • The interactive prompt is written to stderr, so `$(jwtd --claim sub)` captures only the claim.
+  • `--stream` reports a line over the 16 MiB limit and continues with the next one instead of dropping every token after it.
+  • Keys in padded base64url or unpadded standard base64 are accepted, and tokens and key files may start with a UTF-8 byte order mark.
+  • `install.sh` works with BusyBox `wget` (Alpine without curl).
+  • `install.ps1` works in Windows PowerShell 5.1 with cosign installed, and a failed upgrade restores the previous version.
+
+
+  ## What's Changed
+  • docs：clear release notes after 5.11.0 by @bsg62 in https://github.com/webcodr/jwtd/pull/55
+  • fix：fail closed when a requested check cannot run by @bsg62 in https://github.com/webcodr/jwtd/pull/56
+  • fix：handle valid keys, tokens, and installs that were rejected or garbled by @bsg62 in https://github.com/webcodr/jwtd/pull/57
+
+
+  **Full Changelog**：https://github.com/webcodr/jwtd/compare/v5.11.0...v5.11.1
+ReleaseNotesUrl: https://github.com/webcodr/jwtd/releases/tag/v5.11.1
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

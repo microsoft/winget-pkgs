@@ -1,0 +1,36 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.22.3.20261224.0301
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.22.3 是 macOS、Windows 和 Linux 上基于 0.22.2 的功能版本。
+  新功能
+  - Windows 支持在 WSL2 中运行智能体。 在 Settings → Agents 中可按智能体选择在 Windows 或 WSL2 中运行（支持 Codex、Claude Code、Antigravity CLI 和 pi，CLI 亦可通过 --target native|wsl 覆盖）。会话会固定在其启动环境并在标题 Info 中展示环境与路径信息，支持复制/粘贴与任务附件的 Windows/UNC ↔ Linux 自动路径转换、按环境隔离的用量轮询、WSL2 仓库的 Files/Changes（含 Linux 符号链接）和 Git worktree，以及不主动唤醒已停止发行版的保护机制与显式 唤醒并刷新（Wake & refresh）/ 唤醒 WSL2（Wake WSL2）入口。(#988)
+  - 统一终端控制权交接与自动回收。 用统一的内联 ControlBar 取代了主机端模态遮罩、远程端变暗横幅和本地多窗口重复遮罩。只读镜像终端保持 100% 不透明度，提供网格尺寸差异视觉提示（更小时显示斜线阴影，更大时显示边缘渐变与 (+N 列) / (+N 行) 标记），并支持窗口独立的文本选中、复制、查找、链接点击和历史滚动。获取控制权会以整个标签页或整个任务为单位转移（主窗口的 Mission Feed 保持可输入），远程客户端离开后主机端可自动回收或一键适应当前尺寸。(#1563, #1053)
+  - CLI 支持节点发现与远程任务操作（--node）。 新增 runner node list（别名 runner nodes），首位显示当前电脑并按在线优先列出已配对远程电脑；新增 runner node show <node> 查看目标主机的项目、Crew、Role 与运行时；新增全局 --node <node> 参数，在远程主机上启动（含无 Crew 任务与 --worktree/--base）、列出、查看、增删角色、停止、恢复和归档任务（在运行中的任务内自动拒绝调用）。(#1537)
+  - 合并 runner chat 到统一的 runner session CLI。 移除 runner chat，将直接聊天和独立终端标签页启动统一到 runner session start（支持角色、--runtime、--shell、--prompt 与 --prompt-file）；统一 runner session list 与 runner session show 覆盖聊天、任务成员和终端；新增 unarchive、rename、pin、unpin 与 fork，并在守护进程侧统一调用者作用域与任务隔离校验。(#1797)
+  - 任务提问支持忽略、重新打开、撤回与替换。 点击 Dismiss（或通过键盘焦点触发）即可清除已过时的待回复提问而不发送回复，需要时可点击 Reopen 重新打开；提问方亦可撤回自己的提问或以新问题原子替换，并通过 View new question 跳转。已处理的提问会在桌面、远程和 CLI 视图中原地折叠。(#1273)
+  - Files 的 Markdown 预览支持渲染 YAML Front Matter。 将文档开头的 --- YAML Front Matter 渲染为紧凑的键值表（嵌套结构自动回退为缩进 YAML 代码块），支持跨 Front Matter 与正文连续拖选复制、编辑后实时刷新，并在 Source 视图中完整保留原始 YAML。(#1687)
+  - Code 与 Diff 查看器新增固定右侧留白与常驻滚动条。 为 Code 和 Diff 视图预留固定右侧留白避免长行被滚动条遮挡，新增常驻可见的查看器滚动条（悬停或拖动轨道时加宽提亮），并扩大底部横向滚动条点击热区，同时保持底部圆角显示清晰。(#1801)
+  问题修复
+  - 终端输入不再阻塞等待守护进程回复，元数据改为按变更推送。 常规桌面打字和粘贴现在入队后立即返回，不再逐次阻塞等待守护进程回复，跳过空闲时的输入法组合清理，并将输入观测与 PTY 字节合并为单帧发送；Shell 当前目录和标题也改为在变更时主动推送，不再在输出和缩放时轮询。(#818)
+  - 本地启动移出前台线程并缩小界面重绘范围。 本地聊天与终端启动及布局写入现移至 GPUI 后台线程执行，避免慢速启动卡住其他窗格输入；AppStore 现仅在视图依赖的输入真正变化时触发更新。(#1770, #1771, #1773)
+  - 修复其他客户端断开后远程桌面终端控制权与尺寸无法恢复的问题。 修复了桌面端与守护进程中的重同步和抢占竞态，解决其他客户端（如 iPhone）离开会话后远程桌面窗口无法收回控制权或停留在旧尺寸的问题。(#1679)
+  - 收紧任务信号校验并统一 Feed 回答展示。 runner ask 现生成单一 ask 事件，其事件 ID 可直接用于 runner mission answer；移除旧版 runner signal 子命令；在守护进程和 CLI 中统一校验成员名册与发送者权限，并在桌面、远程与 CLI 动态流中同时展示选项与附言。(#1789)
+  - 空闲任务 5 秒快速结算且不打断消息投递。 将空闲任务结算等待从 30 秒缩短至连续静默 5 秒，同时在收件箱投递进行期间保持任务为 Working 状态，避免在交接中途提前结算。(#1715)
+  - Antigravity 标题改用原生 hook，最低版本要求提升至 agy >= 1.5.28。 通过窗口 title hook 获取 Antigravity 自动生成的聊天标题，不再轮询 conversation_summaries.db（消除持续的后台 WAL 磁盘写入），并将 Antigravity CLI 最低支持版本从 1.5.8 提升至 1.5.28。(#1373)
+  Nightly 渠道
+  - 当 GitHub 托管 runner 分配失败时，main 分支 Nightly 现会自动重试对应的平台构建任务（最多 3 次），不会重试真实构建失败。
+ManifestType: locale
+ManifestVersion: 1.28.0

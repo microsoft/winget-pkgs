@@ -1,0 +1,57 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aube.aube
+PackageVersion: 2.13.0
+PackageLocale: en-US
+Publisher: en.dev
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/endevco/aube/discussions/categories/troubleshooting-and-bugs
+Author: en.dev
+PackageName: aube
+PackageUrl: https://aube.en.dev/
+License: MIT
+LicenseUrl: https://github.com/endevco/aube/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 en.dev inc
+CopyrightUrl: https://github.com/endevco/aube/blob/HEAD/LICENSE
+ShortDescription: A fast Node.js package manager
+Description: |-
+  aube is a package manager for Node.js projects. It uses pnpm-style isolated node_modules for fast, disk-efficient installs.
+
+  Existing projects keep their lockfile format. aube reads and writes pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, yarn.lock, and bun.lock in place. New projects without a supported lockfile get aube-lock.yaml.
+
+  Why Try It
+  - Fast installs. Warm installs are about 8x faster than pnpm and about 5x faster than Bun in the current benchmarks. Repeat test commands run up to 35x faster than pnpm and up to 5x faster than Bun.
+  - Existing lockfiles. Reads and writes pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, yarn.lock, and bun.lock in place.
+  - Cheap repeat commands. aubr test, aube test, and aube exec vitest auto-install when dependencies are stale, then skip that work when nothing changed. aubx uses a local binary when one is installed, or a throwaway environment for one-off tools.
+  - Less disk use. A global content-addressable store lets projects share package files instead of keeping a full copy of the same dependencies in every checkout.
+  - Secure defaults. Out of the box, exotic transitive deps are blocked, lifecycle scripts wait for approval, trust downgrades fail at resolve, and brand-new releases sit in a 24h cooling window. One paranoid: true line adds the build jail and turns the soft gates into hard fails.
+Moniker: aube
+ReleaseNotes: |-
+  Added
+  - aube verify and file fingerprints in aube-lock.yaml (#2100): CI often restores node_modules from a cache. integrity only covers the tarball, so anyone who can write to that cache could change the code a build runs without touching the lockfile. aube can now record a BLAKE3 fingerprint of each registry package's extracted files (filesFingerprint, plus executableFiles where needed) in aube-lock.yaml. aube verify then checks the installed tree against those fingerprints.
+    # .npmrc
+    lockfile-file-fingerprints=true
+    aube verify --record   # run once; installs keep fingerprints up to date while the setting is on
+    aube verify            # in CI, after restoring the cache
+    aube verify fails with ERR_AUBE_VERIFY_FAILED in these cases:
+    - a file inside a package was changed, added or removed
+    - a dependency link points somewhere other than the virtual store entry the lockfile names
+    - a node_modules directory contains a package the lockfile doesn't put there
+    - a package contains a symlink that isn't a dependency link
+    - a .bin entry isn't a declared command, or a generated command shim was edited
+    It works with isolated, global virtual store and hoisted layouts, and accepts --prod and --no-optional. Some packages are reported as not verified instead of failing: packages with no fingerprint, packages allowed to run install scripts, patched packages, and non-registry sources. If a downloaded tarball matches integrity but not the recorded fingerprint, the install fails with ERR_AUBE_FILES_FINGERPRINT_MISMATCH.
+    The setting (lockfileFileFingerprints) is off by default, so existing lockfiles don't change. When it's on, a non-frozen install downloads the tarball of every registry package that has no fingerprint yet, including optional packages for other platforms, so the first run on a large project uses a lot of bandwidth. Only aube-lock.yaml gets the new fields. pnpm, npm, Yarn and Bun lockfiles stay the same.
+    Known limits:
+    - A package the build policy allows to run scripts can be changed without aube verify noticing.
+    - Downloaded Node.js runtimes aren't covered.
+    - Nothing is recorded while AUBE_COMPRESS_STORE is on.
+    - With sharedWorkspaceLockfile=false, installs record fingerprints only into the root lockfile.
+    - On Windows, a node_modules restored by a tool that drops directory junctions fails verification.
+    Embedders can use aube::embed::{verify, record_file_fingerprints, VerifyOptions, VerifyReport}. LockedPackage gains a public files field, which breaks struct literals in downstream crates.
+
+  Fixed
+  - aube update no longer downgrades locked packages under minimumReleaseAge (#2103): aube update used to re-resolve a package locked at a release younger than the cutoff and pick an older release. For example, markdown-it@15.1.0 moved back to 15.0.3. Releases already in the lockfile are now exempt from the cutoff during update, and anything newer than the locked release still has to pass it. Only exact registry releases count. Git, tarball and directory dependencies are never exempt, including those recorded in yarn v1 lockfiles.
+ReleaseNotesUrl: https://github.com/aubepkg/aube/releases/tag/v2.13.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

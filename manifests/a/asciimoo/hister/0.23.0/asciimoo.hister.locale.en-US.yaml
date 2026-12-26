@@ -1,0 +1,156 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: asciimoo.hister
+PackageVersion: 0.23.0
+PackageLocale: en-US
+Publisher: asciimoo
+PublisherUrl: https://github.com/asciimoo
+PublisherSupportUrl: https://github.com/asciimoo/hister/issues
+Author: Adam Tauber
+PackageName: Hister
+PackageUrl: https://github.com/asciimoo/hister
+License: AGPL-3.0
+LicenseUrl: https://github.com/asciimoo/hister/blob/HEAD/LICENSE
+ShortDescription: Your own search engine – Full-text search across your files, visited sites and beyond.
+Description: Hister is a versatile, privacy-focused web search engine designed to index the full content of visited web pages locally. Unlike traditional search engines, it allows you to find specific information within your own browsing history using full-text indexing.
+Tags:
+- browser-history
+- go
+- golang
+- history
+- index
+- mcp
+- mcp-server
+- personal-search
+- personal-search-engine
+- privacy
+- search
+- search-engine
+- semantic-search
+- web
+ReleaseNotes: |-
+  New Features
+  Personal Preferences
+  Open My preferences to choose a theme, set how results and previews open,
+  adjust semantic search, and filter History to show only results you opened.
+  Each control shows the instance default. Choose Use default to follow
+  future changes to that setting.
+  Personal accounts sync preferences across browsers. Visitors and people using
+  a shared token keep their choices in the browser. After signing in, use
+  Copy preferences from this browser to review and copy existing choices
+  to your account. Transfer preferences also lets you export and import
+  choices as JSON.
+  Calendar Searches and Nested Aliases
+  Search by year, month, day, today, or yesterday with added: and updated:.
+  For example, added:2026-04 finds documents first indexed in April, and
+  updated:2026-04-10..2026-04-12 includes all three days. Calendar dates use
+  UTC. Use updated:<24h for the last 24 hours.
+  Aliases can include other aliases and keep Boolean expressions grouped.
+  If work expands to site:example.com OR site:example.org, then work guide
+  requires guide on either site. Use -work to exclude both sites or
+  "work" to search for the word itself.
+  Pinned Searches and Result Exports
+  Choose Actions → Pin search to save a query with its filters and sort
+  order on the home page. Pins stay in this browser for the current instance
+  and account. Choose Edit beside Recent searches to pin a query or
+  hide it from the home page without deleting its history.
+  When exporting results as JSON, CSV, or RSS, choose between the results
+  already loaded and all matches, including those on later pages.
+  Search Without JavaScript
+  The home page offers a basic search form when JavaScript is unavailable.
+  Open /basic directly to use it at any time. You can sign in, page through
+  results, and open web links. File results show paths and excerpts only.
+  Signing in requires cookies.
+  Background Services
+  nogon service install starts Nogon and sets it to run at login on Linux
+  with systemd and on macOS, or at boot on Windows. Put the executable in a
+  permanent location and stop any foreground server first. Windows service
+  installation normally requires administrator rights.
+  Use nogon service status to check the server and nogon service restart
+  to restart it. nogon service uninstall stops and removes the service
+  and keeps your configuration and indexed data.
+  Add Documents from Supplied Text
+  nogon add document https://example.com/notes --text-file notes.txt indexes
+  your text without fetching the page. Use --text for literal text or
+  --text-file - to read standard input. Adding the same URL again replaces
+  your document's title and text and keeps its label unless you supply --label.
+  Enhancements
+  1. The Settings page is now Instance settings. Search across
+     categories, find out how to enable hidden options, and follow validation
+     errors to their fields. Review pending changes before saving. Appearance,
+     search redirects, hotkeys, upload limits, and crawler defaults can change
+     without interrupting searches.
+  2. Choose a PDF reader and timeout in Instance settings → Indexer.
+     Define external readers under indexer.pdf_parser.profiles in the main
+     configuration. An existing parser command stays selected until you
+     choose another reader.
+  3. Search suggestions complete fields and values at the cursor and offer
+     corrections for misspelled field names. Select a label on a result to
+     add or remove that filter. Use id: to match an exact document ID.
+  4. Previews block remote images by default. Choose Load image for
+     one image or Load remote images for the current preview. To load them
+     automatically, clear Block remote preview images in My preferences.
+  5. API clients such as curl can submit documents using an access token
+     without sending cookies, an Origin header, or a CSRF token. Browser
+     sessions retain their usual CSRF checks.
+  6. MCP supports protocol version 2025-11-25 alongside 2025-06-18.
+     Tools have clearer labels and indicate which calls may contact external
+     services. Nogon strips invisible control characters from tool errors.
+  7. Dependencies include updates to Go modules, npm packages, container
+     images, Nix inputs, and GitHub Actions.
+  Bug Fixes
+  1. Semantic results respect document ownership, field filters, exclusions,
+     quoted phrases, and wildcard patterns. Only unquoted search words go to
+     the embedding service.
+  2. Keyword searches check common words omitted from the index. For example,
+     "slay the spire" requires the in the phrase. Escaped \* and \?
+     match literal characters in searches and bulk operations.
+  3. Deleting a single result in the web interface targets the selected
+     document even when several documents share a URL. Remove from history
+     leaves the indexed document intact.
+  4. Switching accounts clears the previous account's views and reconnects
+     search. Keyboard focus stays inside the result actions dialog on mobile.
+  5. Rule and alias edits take effect only after a successful save. Instance
+     settings wait for server confirmation before reporting success and show
+     changes to credentials without revealing their values.
+  6. Command line indexing preserves individual posts extracted from a page.
+     Nogon saves these documents in batches to reduce indexing overhead.
+  7. The browser extension remembers public submission settings during outages
+     and checks the account before submitting a public page or PDF. Changing
+     the popup theme no longer submits connection settings.
+  Backward Compatibility Notes
+  Review these changes when upgrading from v0.22.0.
+  1. The supplied Docker Compose file now publishes port 4433 on
+     127.0.0.1 by default. Pulling a new image leaves existing port mappings
+     unchanged. To use the new default, replace 4433:4433 with
+     127.0.0.1:4433:4433 and run docker compose up -d. See the
+     Docker guide for access from other devices.
+  2. Reverse proxies should preserve the original Host and Origin
+     headers. Set server.base_url to the URL people use in their browsers,
+     including the correct scheme and port. Mismatches can block searches.
+  3. Bulk deletion in the web interface now removes only your own matching
+     documents on a shared server, even as an administrator. An administrator
+     running nogon delete can still affect all owners. Check the count with
+     --dry first.
+  4. Saved queries and scripts may need updates. Search, update, and delete
+     reject invalid filter values such as type:pdf and circular references
+     between aliases. Quote "type:pdf" to search for the literal text.
+  5. URL logs omit query strings and fragments by default because they can
+     contain tokens or private searches. Set app.log_full_urls to true to
+     include them. URL usernames and passwords remain hidden.
+  6. Mastodon extraction now stops after 40 posts per page. Set
+     extractors.mastodon.options.max_toots to a value from 1 to 40 to
+     control the limit.
+  7. MCP clients must send only documented tool arguments. Check
+     result.isError before reading structured results. Failed tool calls
+     return a text diagnostic without structuredContent.
+  8. NixOS users with custom systemd.services.hister overrides should
+     move them to systemd.services.nogon when their nixpkgs switches to
+     nogon.service. Existing services.hister settings remain supported.
+ReleaseNotesUrl: https://github.com/asciimoo/nogon/releases/tag/v0.23.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://hister.org/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
