@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.7755
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  The model catalog takes less than half the memory. Magpie keeps a list of about 10,600 models with their names, prices, context windows and thinking levels. Most of them are the same few thousand models, listed again by another provider. What they have in common is now kept once.
+  Long conversations with masked secrets are read once less. When Magpie masks something in a conversation, it adds a short note that tells the model what the masks are. After that it used to read the whole conversation again to find its way around. Now it remembers where the note went. Plugins that look at each request, such as Agent Office, no longer cause an extra read either.
+
+  |                                                 | Before (v0.1.7750)  | After (v0.1.7755)   | Change              |
+  | ----------------------------------------------- | ------------------- | ------------------- | ------------------- |
+  | Magpie's memory after 40 s of short requests    | 71 and 71 MB        | 67 and 68 MB        | about −3.5 MB (−5%) |
+  | CPU per short request                           | 2.38 and 2.34 ms    | 2.29 and 2.20 ms    | −5%                 |
+  | CPU per request of a long conversation (0.8 MB) | 17.6 and 17.4 ms    | 16.5 and 16.5 ms    | −6%                 |
+  | Processor instructions for the same             | 191 and 189 million | 164 and 164 million | −14%                |
+  | The catalog alone, in memory                    | 5.1 MB              | 2.3 MB              | −56%                |
+  | Reading the catalog                             | 40–41 ms            | 33–36 ms            | about −15%          |
+
+  Nothing changes in what you see or in what is sent. The old and the new version wrote out the names, prices, windows and levels of all 10,593 entries, 34,868 lines, without one difference.
+  The first four rows were measured on an Apple M4 Pro with local test providers, two runs of each version; the long conversations had masking and Agent Office on. The last two are from tests on an Apple M5 Pro. Windows and Linux weren't measured.
+  Performance Improvements
+  Routing
+  - The gateway avoids re-reading a request body after a note is added, reducing latency.
+  Providers
+  - The model catalog now uses less memory per model, from 519 bytes down to 230 bytes.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.7755
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
