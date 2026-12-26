@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: zhitongblog.Unterm
-PackageVersion: 0.76.5
+PackageVersion: 0.76.6
 PackageLocale: en-US
 Publisher: Alex
 PublisherUrl: https://github.com/zhitongblog
@@ -37,13 +37,9 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Fixed
-  - 1-Click Clear Input Now Clears Full Multi-Line Prompts (unterm-app/src/window.rs).
-    - Upgraded clear_input_box (both the hover-reveal ⌫ 清空输入 pill and the ClearInput command/shortcut) from a single-line Ctrl+U/Ctrl+K to a safe, screen-height-adaptive multi-line sweep (Down → Ctrl+E → Ctrl+K → Ctrl+U + Backspace) that clears every line of multi-line pastes, Shift+Enter prompts, and soft-wrapped CJK paragraphs regardless of cursor row — without sending Ctrl+C (never aborts running commands/generations), Ctrl+D (never exits empty shells), or bare Delete (never prints ~ in default zsh).
-    - Automatically adapts to Kitty keyboard protocol (CSI u, used by agy and modern AI CLIs) and application_cursor_keys (DECCKM), while preserving single-key Esc (RevertLine) for plain Windows PowerShell / cmd.exe and preventing AI CLIs running inside PowerShell from being misclassified as plain shells.
-  - Windows IME Stale GCS_RESULTSTR Replay & Duplicate Commit Fix (unterm-app/src/win_chrome.rs, window.rs).
-    - Eliminated the Windows IMM32 / winit-0.30 bug where cancelling a pinyin composition (Backspace / Esc / Shift / focus change) or ending a partial composition (GCS_RESULTSTR | GCS_COMPSTR in WeType / Sogou) caused WM_IME_ENDCOMPOSITION to re-read IMM32's uncleared GCS_RESULTSTR buffer and re-insert previously processed Chinese text into the input box.
-    - Added a unified ImeDedupState state machine in the Win32 subclass that snapshots GCS_RESULTSTR at WM_IME_STARTCOMPOSITION, tracks active commits, suppresses stale WM_IME_ENDCOMPOSITION replays (while preserving intentional repeat phrases and genuine Hangul end-only commits), and deduplicates trailing WM_IME_CHAR and orphan WM_IME_COMPOSITION messages.
-ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0765--2026-12-26
+  - Eliminate Repeated High-Risk Approval Prompts From External agent.trust / agent.untrust Calls (unterm-mcp/src/handler.rs).
+    - Refuses agent.trust and agent.untrust from self-identified external MCP clients before entering gate_risky, logging the refusal to the audit trail instead of popping up a pointless Risk::Destructive confirmation card that would still be rejected even after the user clicked Allow (preventing background polling clients from triggering minute-by-minute approval storms).
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0766--2026-12-26
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://unterm.app/docs/
