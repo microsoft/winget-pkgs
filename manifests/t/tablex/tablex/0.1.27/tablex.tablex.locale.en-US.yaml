@@ -1,0 +1,92 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: tablex.tablex
+PackageVersion: 0.1.27
+PackageLocale: en-US
+Publisher: tablex
+PublisherUrl: https://tablex-org.github.io/
+PublisherSupportUrl: https://github.com/tablex-org/tablex/issues
+Author: huydangg
+PackageName: tablex
+PackageUrl: https://github.com/tablex-org/tablex
+License: Apache-2.0
+LicenseUrl: https://github.com/tablex-org/tablex/blob/HEAD/LICENSE
+Copyright: © 2026 huydangg
+ShortDescription: Native cross-platform database client for PostgreSQL, MySQL, SQLite, MongoDB, Redis and more.
+Description: |-
+  tablex is a fast, native, cross-platform database client written in Rust with GPUI, available for macOS, Linux and Windows. Database support comes from driver plugins that the app downloads, verifies and loads at run time, and results travel as Apache Arrow from the driver to a virtualized grid.
+  Databases
+  Each database has its own driver, installed from Driver Manager inside the app. The supported list includes PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, IBM Db2, Firebird, SQLite, DuckDB, ClickHouse, MongoDB, Redis, Valkey, CockroachDB, TiDB, Supabase and Amazon Redshift, together with the servers and cloud services that speak one of these protocols.
+  Features
+  - Connection tree with folders, search, SSH tunnels and import from other clients.
+  - Data grid with in-place editing, staged changes, filters, cell and row detail panes, copy and export.
+  - SQL and MongoDB editors with completion, query history and saved scripts.
+  - Tabs, split panes with drag and drop, a command palette, table and database diagrams.
+  - Languages: English, Vietnamese and Simplified Chinese.
+  - An AI assistant (Anthropic, OpenAI, OpenAI-compatible servers, Ollama) that reads the schema and runs queries with the access you give each connection; every statement that changes data asks first.
+  - tablex-mcp, a standalone MCP server over your saved connections, installed from Driver Manager to Tools. It speaks stdio, or Streamable HTTP with --http.
+Tags:
+- ai
+- clickhouse
+- database
+- database-client
+- duckdb
+- mcp
+- mongodb
+- mysql
+- postgresql
+- redis
+- sql
+- sql-server
+- sqlite
+ReleaseNotes: |-
+  Changes since 0.1.26:
+  - New drivers:
+      - Added the Google Cloud Spanner driver, for GoogleSQL and PostgreSQL databases: browse tables and interleaved keys, edit rows, run queries and SQL files, and transfer data
+      - Spanner is tested with Google's emulator so far, not yet with a real instance: please report what does not work
+  - Connectivity:
+      - Added Google Cloud Spanner to New Connection, with a gcloud login, a service account key file, or an emulator host
+  - MongoDB Aggregate:
+      - Changed the preview and the results of a pipeline to one pane, with a Preview | Results switch
+      - Added a preview input limit in Options, 100,000 documents by default, so $group and $bucket previews stay fast on large collections
+      - Fixed scrolling the stage list: it goes on over editors and samples, and a click works right after it
+      - Fixed editors that stopped scrolling after a gesture crossed a sample table
+      - Fixed restored tabs saying the session is not connected at launch, and previews not loading again after a lost connection
+      - Improved adding a stage: its longest frame takes less than half the time
+  - Query:
+      - Changed a write whose answer never came: it reads "not confirmed" instead of failed, and nothing runs it again by itself
+      - Added a "Not confirmed" filter to Query History
+  - Results Grid:
+      - Fixed computed columns being editable: they are read-only
+      - Changed Set NULL, Bulk Edit and Generate Value on selected rows: on whole rows they act on the clicked column only, and name it
+      - Changed Clone as New Row on several selected rows: it copies every one of them, not only the clicked row; rows whose keys are typed by hand are cloned one at a time
+      - Changed the cell menu for several rows: the actions come first, and sorting is a submenu
+      - Fixed Cell, Column and Row Details dropping the selection
+      - Changed the cell menu to hide edits on results that are never edited, and to disable them on columns and connections that cannot take them
+      - Fixed Cassandra and ScyllaDB table rows that could not be deleted, cloned, added or copied as SQL; Copy As offers only the SQL that CQL runs (INSERT only with every key column), and keys of several rows copy as IN
+      - Fixed Clone as New Row being refused as an out-of-date driver on ClickHouse, DuckDB, Elasticsearch, Cassandra and ScyllaDB tables; an Elasticsearch copy sends only the fields the document holds, and is refused when one is outside the mapping
+      - Fixed a MongoDB insert that could be sent twice when a change was staged while a Commit ran
+      - Changed Clone on MongoDB documents read through a projection: several are refused, and one says it would lack the hidden fields
+      - Fixed Duplicate Selected under the grid copying only the first selected document
+      - Fixed Delete taking another row when part of an Apply landed while the menu or its confirmation was open
+      - Added Cancel for a running MongoDB Commit, in place of Rollback, and said when the insert it cut off may have been saved
+      - Changed auto-refresh to wait while a grid menu or a dialog is open
+      - Changed the menu of Kafka messages: it no longer offers edits, Clone or Delete
+      - Changed the cell menu: Transpose Row was removed, as Open Row Details did the same
+  - AI Assistant / MCP:
+      - Added Spanner connections to the assistant and to tablex-mcp 0.1.22
+      - Fixed a security gap: a DROP or TRUNCATE behind an invisible space could pass as an ordinary change on several SQL databases, for an agent with write access
+      - Added a question before an UPDATE or DELETE on Spanner whose WHERE names no column, such as WHERE true
+      - Added "unconfirmed" to the status filter of query_history
+  - Databases:
+      - Elasticsearch, MongoDB: Fixed the last digit of some decimal numbers
+  - Going back to 0.1.26:
+      - Changed the saved data: 0.1.26 does not open Spanner connections, and shows runs that were not confirmed as done
+      - Changed the saved data: 0.1.26 drops a preview input limit you changed when it saves that tab or pipeline again
+ReleaseNotesUrl: https://github.com/tablex-org/tablex/releases/tag/v0.1.27
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://tablex-org.github.io/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
