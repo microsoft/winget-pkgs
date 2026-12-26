@@ -1,0 +1,72 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aMule.aMule.Portable
+PackageVersion: 3.2.0
+PackageLocale: en-US
+Publisher: aMule team
+PublisherUrl: https://github.com/amule-project
+PublisherSupportUrl: https://github.com/amule-project/amule/issues
+Author: aMule team
+PackageName: aMule Portable
+PackageUrl: https://github.com/amule-project/amule
+License: GPL-2.0
+LicenseUrl: https://github.com/amule-project/amule/blob/HEAD/LICENSE.md
+Copyright: GPL-2.0
+CopyrightUrl: https://github.com/amule-project/amule/blob/HEAD/LICENSE.md
+ShortDescription: "'All-platform' P2P client based on eMule"
+Tags:
+- amule
+- emule
+- file-sharing
+- p2p
+- p2p-network
+ReleaseNotes: |-
+  Version 3.2.0 - "The secure until proven otherwise edition"
+  2026-10-28
+  A security release first: it fixes 15 vulnerabilities reported through GitHub Security Advisories, and 11 of them are also present in aMule 2.3.3. If you still run 2.3.x or any 3.x release, please upgrade. The release is 455 merged PRs on top of 3.1.0, including the 12 advisory fixes merged at release time. Around those fixes: uploads that no longer stall behind a slow disk, new downloads that find sources sooner, an "All" search across eD2k and Kad, chat spam protection everywhere, an appearance setting, connection-state tray icons on Linux, and the Web UI in seven languages.
+  Upgrading is a drop-in, but a few defaults changed for safety. Read Before you upgrade if you drive aMule from a remote GUI, amuleapi, amuleweb or scripts.
+
+  Highlights
+  - Safer against other users and your network. 15 security problems are fixed. Other eD2k and Kad users, devices on your local network and remote-control users can no longer crash aMule, read parts of its memory, or reach files and programs outside it. The table below shows each one and whether 2.3.3 has it too.
+  - No more freezes from a slow disk. A slow, busy or sleeping disk used to freeze the GUI and every remote control for seconds, sometimes over 20. Now replies take milliseconds, and uploads from your other disks keep going at full speed: 93 MiB/s instead of 10 MiB/s in our test (#2067, #2073, #1775, #1779, #1889, #1942). See the numbers.
+  - Faster uploads that use less CPU. Up to 16% more upload speed and about half the CPU per MiB at low speeds (#2088, #1879). No CPU is wasted compressing videos and other files that are already compressed (#1816, #1932). Your upload slots are shared fairly, because one machine can no longer take most of them by posing as many users (#2043, #2092). See the numbers.
+  - New downloads start sooner. aMule asks the servers for sources as soon as you add or resume a download, within seconds, instead of waiting up to 22 minutes for the next round of server requests (#2064, #2110, #2079). With a download limit set, aMule now answers new peers at once instead of letting some time out, so you lose fewer sources (#2065). See the numbers.
+  - Search both networks at once. One "All" search covers eD2k and Kad (#1670). The Web UI can refill a past search's form with one click, ready to run again (#2062).
+  - Less chat spam, whatever you use. The spam filter and chat CAPTCHA now protect amuled and every client connected to it, not only the desktop app, and they're on by default (#2089). amulegui, amuleapi and the Web UI can also answer the CAPTCHAs other peers send (#1829).
+  - You decide which folders remote clients can use. A remote GUI, amuleapi or script can only set download and shared folders inside a list you keep on the aMule machine, so a leaked password no longer exposes the whole disk. Folders you already use keep working.
+  - A nicer desktop app. Pick Light, Dark or follow the system on Windows and macOS (#1922); set bandwidth with sliders and an Mbit/s calculator (#1920, #2004); find preferences in eMule's familiar order (#1919); see progress while aMule shuts down (#1924); use the Linux tray icon in builds without libayatana-appindicator and turn it back on without a restart, now with connection-state icons (#2036, #2045); and get tray icons and speed bars drawn sharp at any screen scale on Windows and macOS (#2026).
+  - Damaged files are caught and not spread. Verify Local Data remembers its result and shows it in amulegui and File Details (#1638, #1691). aMule stops offering parts it found damaged, so peers no longer download bad data from you (#1721). It can also recheck shared files every few days, if you turn it on (#1948).
+  - The Web UI speaks seven languages. Catalan, Italian, Dutch, Portuguese (Brazil) and Russian join English and Spanish (#1755, #1773, #2131), and its catalogues are now translated on Weblate with the rest of aMule (#1737).
+  - A better server list. aMule combines server lists from several sources you choose, and ignores a broken download instead of importing it (#1923).
+
+  Before you upgrade
+  - Remote folder changes are refused until you allow them. amulegui, amuleapi and EC clients can only set the incoming, temporary, shared and category folders to a folder under the list in allowed-remote-dirs.dat (one absolute path per line, in the config folder). The list is empty by default. In the monolithic aMule, edit it under Preferences → Remote Controls; on a daemon-only install, edit the file and restart amuled. Folders already configured keep working, and removing a folder is always allowed. amuleapi answers 403 path_not_allowed for a refused folder.
+  - Some settings are local only. The ffprobe path, the online-signature folder and "Follow symbolic links in shared folders" can no longer be changed over EC or amuleapi, and the web server template can only be set to a template name, not a path. Set them in the local GUI or in amule.conf.
+  - amuleweb guests need guest access turned on, and are read-only. A guest password alone no longer lets a guest log in: turn on "Enable Low rights User" in Preferences → Remote Controls, or start amuleweb with --allow-guest. A guest can no longer add downloads or make the core fetch URLs.
+  - Downloads use http and https only. Server lists, the IP filter, nodes.dat and GeoIP updates from any other kind of address are refused.
+  - amuled now applies chat spam protection and CAPTCHA. The monolithic aMule already did; amuled ignored both settings, although they defaulted to on. A saved setting, including an explicit opt-out, is kept, so a daemon whose amule.conf already says on now enforces it. Both can be switched off under Preferences → Filters (#2089).
+  - Office documents are not shared by default (#2098). This applies to new profiles and to profiles from 3.0.x or older; a profile whose preferences were saved by 3.1.0 keeps its saved list, even an empty one. To get the same on such a profile, append this to "Exclude files and folders matching" under Preferences → Directories (wildcard mode, not regex; add a | first if the list is not empty):
+    *.doc|*.docx|*.docm|*.dot|*.dotx|*.dotm|*.xls|*.xlsx|*.xlsm|*.xlsb|*.xlt|*.xltx|*.xltm|*.xlam|*.ppt|*.pptx|*.pptm|*.pot|*.potx|*.potm|*.pps|*.ppsx|*.ppsm|*.odt|*.ott|*.ods|*.ots|*.odp|*.otp|*.odg|*.otg|*.odf|*.odb|*.rtf|*.csv|*.tsv
+    Downloads stay shared while they are incomplete.
+  - Share exclusion patterns now match folder names too (#1571). A subfolder whose name matches a pattern, inside a share that includes its subfolders, is now left out with everything in it; a folder you share yourself is still shared.
+  - A server on this machine or your LAN needs "Filter LAN IPs" off (#1864), and a server can only update your server list while "Update server list when connecting to a server" is on.
+  - amuleapi refuses cookie-authenticated writes from other origins. Behind a reverse proxy that rewrites Host, set X-Forwarded-Host (see QUICKSTART-AMULEAPI.md), or older browsers get 403 on their own changes.
+  - Event commands that put an event value inside interpreter code are refused, for example sh -c "… %NAME". Values are now passed as literal arguments; the refusal is logged (#1774).
+
+  Security
+  All 15 problems below are fixed in 3.2.0. "Also in 2.3.3" tells you whether the old 2.3.3 release has the same problem. Every problem is also in 3.0.0, 3.0.1 and 3.1.0, except where the last column says otherwise.
+  "Remote control" below means the connection that amulegui, amulecmd, amuleweb and amuleapi use to control aMule (External Connections, port 4712 by default).
+  ──────────────┬────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────┬────────────────
+  Advisory      │Severity│What could happen                                                                                                            │Who could do it                                            │Also in 2.3.3
+  ──────────────┼────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────┼────────────────
+  GHSA-cp82     │High    │aMule could crash, and possibly be taken over                                                                                │A device on your local network, if UPnP is on              │Yes
+  ──────────────┼────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────┼────────────────
+  GHSA-2crf     │High    │aMule or amuled could crash, without a password                                                                              │Anyone who can reach the remote-control port               │Yes
+  ──────────────┼────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────┼────────────────
+  GHSA-52mv     │High    │aMule could freeze for tens of seconds, again and again                                                                      │Any Kad user                                               │Yes
+  ──────────────┼────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────┼────────────────
+  GHSA-q2jr     │High    │Files could be moved anywhere on the computer that runs aMule                                                                │A remote-control user                                      │Yes
+ReleaseNotesUrl: https://github.com/amule-org/amule/releases/tag/3.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
