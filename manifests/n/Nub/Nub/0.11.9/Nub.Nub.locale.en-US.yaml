@@ -1,0 +1,88 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nub.Nub
+PackageVersion: 0.11.9
+PackageLocale: en-US
+Publisher: nub contributors
+PublisherUrl: https://nubjs.com/
+PublisherSupportUrl: https://github.com/nubjs/nub/issues
+Author: nub contributors
+PackageName: Nub
+PackageUrl: https://nubjs.com/
+License: MIT
+LicenseUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 nub contributors
+CopyrightUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+ShortDescription: The all-in-one JavaScript toolkit that augments Node.js instead of trying to replace it.
+Description: "An all-in-one toolkit for Node.js. One Rust binary to run your files and scripts, install dependencies, and manage Node itself — a Bun-like modern DX on top of the node you already have. There's no new runtime to adopt and no lock-in: every augmentation rides on Node's own public extension surfaces."
+Moniker: nub
+Tags:
+- javascript-runtime
+- node-version-manager
+- nodejs
+- package-manager
+- script-runner
+ReleaseNotes: |-
+  Nub v0.11.9 is a fix release, mostly for installs, lockfiles, and publishing. There are two additions: nub add takes the URL of a tarball (#1360), and commands that change dependencies take --offline and --prefer-offline (#1434).
+  nub add https://example.com/tool-1.2.0.tgz
+  nub add zod --offline
+  The docs have a CLI reference now, with the arguments and options of every command (#1263).
+  Upgrading from v0.11.8
+
+  Every project
+  - In npm, Bun, and Nub workspaces, some commands could replace one of your own packages with npm's copy, above all nub update --latest. To get your package back, run nub update -r <package> in the workspace root. If an update also changed the range in package.json, put the old one back first (#1497, #1496, #1498).
+  - In those workspaces, nub update --latest now leaves your own packages alone. To switch to npm's copy, run nub update -r <package>@latest (#1497).
+  - If other programs share your NUB_INSTALL_DIR, such as ~/.local, run the install script again for this release too. The version you have runs the upgrade, and on macOS and Linux it deletes them. After that, nub upgrade leaves them alone (#1370).
+  - Passing --env-file a file that doesn't exist now stops Nub with exit code 9, as in Node. Before, you got a warning and your code ran without the values. For a file that isn't always there, use --env-file-if-exists (#1422).
+  - An install with --force or --no-frozen-lockfile now keeps the locked versions. Before, it moved everything to the newest version in range. That's what nub update is for (#1341).
+  - Updates now reach indirect dependencies too, and nub update <name> finds a package wherever it is. With --depth 0, only the dependencies in package.json move, as before. If an update moves a package you've patched, Nub stops with ERR_NUB_UNUSED_PATCH. Make the patch again for the new version (#1342).
+  - Adding a package that the project already has now keeps its section, and in pnpm and Nub projects its range. Before, nub add <name> moved it to dependencies at the latest version. To update it, run nub add <name>@latest (#1358).
+  - With an npm alias such as "lodash": "npm:lodash-es@4.17.21", a dependency that needs the real lodash now gets it in pnpm and Nub projects. Before, it got lodash-es. If your lockfile already has the wrong one, run nub update with the name of that dependency (#1448).
+  - A git dependency on a branch or tag now stays at its locked commit until you run nub update. Before, adding another package could move it (#1393).
+  - In a folder below a workspace that doesn't list it, nub install now installs that project alone, with a lockfile of its own, and nub ci needs one there. To keep the old behavior, list the folder in the workspace. In a Yarn project, Nub stops there with an error. In a pnpm project, this needs pnpm 11.27.1 or 12.6 or later (#1386).
+  - Switching with nub pm use now stops with a message if the new package manager can't install the result, for example with workspace: ranges in npm, or with a named registry anywhere but pnpm and Nub. Before, it exited with 0 and the next npm ci failed (#1384, #1430, #1443).
+  - Setting CI=false or an empty CI now turns off what Nub does in CI. Before, any value turned it on (#1438).
+  - Some package manager errors came out as plain text with exit code 1. They now have their own code and exit status, so a script that checks for exactly 1 needs a change (#1452).
+  - If you've turned install scripts off, they now stay off when a project pins an older Nub in packageManager. Versions below v0.11.6 ran them anyway. Some commands of those versions can't do without scripts, even with --ignore-scripts, and now stop with an error: nub add and nub update below v0.9.0, and nub add -g and nub dedupe below v0.11.6. To run one, raise the pin (#1473).
+  - On macOS and Linux, Ctrl+C or docker stop between two scripts now ends the whole run. Before, Nub went on with the next script. Ctrl+Z works now too, where the terminal froze before (#1265).
+  - Files from nub patch --edit-dir now go into the folder you name, not into user below it. A folder that has files in it is refused (#1420).
+  - The first install in an existing project links node_modules again. Optional peer dependencies that Nub adds for some packages are now linked there, and no longer written to pnpm-lock.yaml (#1462).
+
+  pnpm projects
+  - With pnpm 11 or 12, overrides, patches, and peer rules in package.json no longer apply, as in pnpm itself. If you have resolutions or a pnpm field with some, move them to pnpm-workspace.yaml, run nub install, and commit the lockfile. Until you do, you get the packages without them, and nub ci refuses a lockfile from an older Nub (#1333).
+  - On Azure Pipelines, Jenkins, TeamCity, and the other services that pnpm treats as CI, nub install now refuses an outdated pnpm-lock.yaml. Commit the lockfile, set CI=false, or pass --no-frozen-lockfile. In CI, --force no longer does that (#1441).
+  - With pnpm 11 or 12, a project that sets minimumReleaseAge or trustPolicy now has the versions in its lockfile checked too, and the install stops at one that fails. To skip that, set trustLockfile: true (#1377, #1378).
+  - With pnpm 10.21 or later and trustPolicy: no-downgrade, nub install and nub update now stop at a new version that fails the check. Before, you got an older version and a warning. To allow a package anyway, add it to trustPolicyExclude (#1378).
+  - If nub install stops with ERR_NUB_UNKNOWN_CATALOG_ENTRY, an older Nub has deleted a catalog entry that only your overrides use. Put it back in pnpm-workspace.yaml (#1334).
+  - With pnpm 9 or later, a plain range such as ^1.0.0 now installs the package from the registry even if a project in the workspace has that name. To link the project, write workspace:^1.0.0 (#1340).
+  - With pnpm 11 or 12, script-shell and node-options in .npmrc no longer apply to nub run. Set them in pnpm-workspace.yaml, which now counts with pnpm 10 too (#1333).
+  - The packages in ignoredBuiltDependencies are no longer built. Before, Nub still built those it trusts by default, such as esbuild (#1333).
+  - With pnpm 10, a setting in package.json now replaces the same one in pnpm-workspace.yaml as a whole (#1338).
+  - Some entries in pnpm-lock.yaml change once, the next time the file is written, to match what pnpm writes: patches, cloned git packages, peer dependencies, and projects with publishConfig.directory (#1375, #1361, #1398, #1383).
+  - With sharedWorkspaceLockfile: false, each project now gets the versions in its own lockfile. Before, the first project's versions won (#1362).
+  - With namedRegistries and pnpm 11.20 or later, Nub now writes pnpm's new lockfile format. Older versions of Nub can't read it, so upgrade everyone at once (#1443).
+  - With pnpm 12.16 or later, approve a build from a named registry by its new key in allowBuilds, such as '@acme/ui@work:1.0.0': true. The name alone no longer counts, as in pnpm (#1444).
+  - When the default catalog lists a package, nub add <name> now saves catalog: instead of a range, in Nub projects too (#1410).
+  - Publish scripts such as prepare, packageManager, and the pnpm field are now left out of the package.json you publish. To keep all but pnpm, set skipManifestObfuscation: true (#1405).
+
+  npm, Yarn, and Bun projects
+  - With engine-strict=true in an npm or Yarn 1 project, an install now always checks engines.node against the Node that your project pins, for example in .nvmrc. Before, the first install on a machine used the Node on your PATH, so CI could pass with a pin that's too old. If it stops with ERR_NUB_UNSUPPORTED_ENGINE, raise the pin. This goes for Nub and pnpm projects too. With pnpm 11 and 12 the setting is engineStrict: true in pnpm-workspace.yaml, which Nub didn't read before (#1273).
+  - A lockfile that has npm's copy of one of your workspace packages now stops nub ci and nub import. Run nub install and commit the lockfile, also before you switch to another package manager. In a Bun project, you can also see this after a release, when your package moves into a range that had npm's copy (#1499).
+  - In npm projects, your root can have a package from a folder, a tarball, a URL, or git. Other packages that depend on it now get that one if the version fits, as with npm, and so do plugins that depend on one of your workspace packages. Before, they got the registry's package of that name. If your lockfile has that, run nub update -r <package> in the root and commit the lockfile (#1501).
+  - In Yarn 2+ projects, a package that you patched now comes from its own source if that's an archive, a folder, git, or a URL, or if it's an alias. Before, Nub patched the registry's package of that name. Run nub install once to fix your node_modules (#1500).
+  - In npm projects, packages now come from the registry you've configured even where package-lock.json names registry.npmjs.org. If your mirror lacks one of them, the install fails, as it does with npm ci. To keep the old behavior, set replace-registry-host=never in .npmrc (#1409).
+  - In npm projects, min-release-age, min-release-age-exclude, and before now apply. A value that npm can't read stops the install (#1419).
+  - In a Nub project that came from Yarn 2+, resolutions such as "js-yaml@npm:^4": "4.2.0" now apply. Before, Nub ignored them. Run nub install and commit the lockfile, or nub ci stops. If the value is a patch:, put the version there, and move the patch to patchedDependencies (#1416).
+  - In Bun projects with both overrides and resolutions, only overrides count, and you get a warning (#1354).
+  - In Bun and Yarn 2+ projects, a package that can't run on your system is now left out even if it isn't optional (#1464).
+  - Adding a folder with nub add ./lib now saves a file: dependency instead of a link: one (#1337).
+  - Yarn's #workspace=<name> in a git dependency is now refused, and the message names the directory to write instead. Before, you got the root of the repository (#1295).
+
+  Publishing
+ReleaseNotesUrl: https://github.com/nubjs/nub/releases/tag/v0.11.9
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://nubjs.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
