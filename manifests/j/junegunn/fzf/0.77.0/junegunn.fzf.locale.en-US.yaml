@@ -1,0 +1,91 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: junegunn.fzf
+PackageVersion: 0.77.0
+PackageLocale: en-US
+Publisher: Junegunn Choi
+PublisherUrl: https://github.com/junegunn
+PublisherSupportUrl: https://github.com/junegunn/fzf/issues
+Author: Junegunn Choi
+PackageName: fzf
+PackageUrl: https://github.com/junegunn/fzf
+License: MIT
+LicenseUrl: https://github.com/junegunn/fzf/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2013-2026 Junegunn Choi
+CopyrightUrl: https://github.com/junegunn/fzf/blob/master/LICENSE
+ShortDescription: A general-purpose command-line fuzzy finder
+Tags:
+- cli
+- go
+ReleaseNotes: |-
+  - Added --preview2 to run a second preview command alongside --preview
+    - The two windows share the preview area equally by default. Use --preview2-window to adjust the split.
+      git ls-files | fzf --preview 'cat {}' --preview2 'git log --oneline -- {}' --preview2-window 30%
+    - The secondary window sits below the primary one for left and right previews, and to its right for up, down, and next.
+    - Preview actions have secondary counterparts, such as toggle-preview2, refresh-preview2, and preview2-down.
+    - --scrollbar accepts an optional third character for the secondary preview.
+  - Added restore-excluded to restore all items excluded by exclude or exclude-multi
+    - In Bash 4+ and Fish, press CTRL-Z during CTRL-R to undo all pending SHIFT-DELETE deletions
+  - Added hl-bg, current-hl-bg (hl-bg+), and selected-hl-bg to set the background color of highlighted substrings (#3031) (#4353) (#4999)
+    fzf --color hl:black,hl-bg:yellow,hl+:black,hl-bg+:bright-yellow
+    - On highlighted characters, they replace the line background, including alt-bg and ANSI background colors.
+  - [bash] Disabled history deletion on Bash 3, where SHIFT-DELETE could remove the wrong command from the history file
+  - [bash] Fixed SHIFT-DELETE deleting the wrong history entry when a multiline command contained a tab-indented line
+  - Fixed rapid key presses sometimes dropping reload, reload-sync, change-with-nth, change-nth, or change-header-lines before the next search
+    - change-with-nth now removes selections that no longer match even when a previous search finishes late
+  - Fixed missing matches when using change-nth during a search or reload-sync
+  - Fixed change-with-nth updating only part of the displayed list during reload-sync
+  - Fixed reload sometimes showing an incomplete list while new input was still arriving
+  - Fixed reload-sync sometimes keeping the previous header lines after the list changed
+  - Fixed ANSI colors carrying over from the previous input after a reload
+  - Fixed become leaving a running reload command behind
+  - Fixed --tail counting sticky header lines against the limit and --no-sort --filter ignoring the limit
+    - --sync, reload-sync, and --filter now discard old rows while reading the input
+  - Fixed two issues in the tcell renderer used in fullscreen mode on Windows
+    - Closing fzf from a background action could race with reading keyboard input
+    - Actions bound to resize received the previous window dimensions
+  - Exported the current footer label to child processes as FZF_FOOTER_LABEL (#4787)
+  - Fixed a nested fzf reporting its parent's FZF_CURRENT_ITEM when it had no matches
+  - Fixed spaces before an image in the preview window being ignored, e.g. with chafa --align hcenter (#4984)
+    - The image is moved left if needed, so that it stays inside the preview window
+    - To center an image with chafa in a preview window narrower than the terminal, set --view-size to the size of the preview window
+      fzf --preview 'chafa --view-size ${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES} --align hcenter {}'
+  - Fixed the preview window showing a scroll indicator after a full-height image when only blank lines or escape sequences follow it (e.g. chafa -f iterm)
+  - Preview window fixes
+    - Dragging the preview border no longer triggers an alternative --preview-window layout
+    - Large previews above or below the list no longer overlap inline headers and footers
+    - change-preview-window now shows the current item when revealing a hidden preview and honors the initial scroll offset when opening a zero-sized preview
+    - --preview-window follow and preview-bottom now show the last line even when preview text or fixed headers wrap
+    - Fixed a crash with --preview-window cycle when the fixed header and preview output had the same number of lines
+  - wait now groups list and preview updates for actions before and after it (#4989)
+    - e.g. seq 100 | fzf --bind 'space:reload-sync(seq 10000)+change-query(99)+wait+first' shows the output of seq 10000 filtered by 99, with the cursor on the first match, in a single update
+    - Previously, the current list filtered by 99 was shown while the command was running, and the preview command was triggered for it
+    - The info line is still updated, and items from a streamed input (the initial input or reload) are still shown as they arrive
+    - Resizing the terminal or changing the layout while waiting for reload-sync preserves the displayed list and cursor position
+    - With --track and --id-nth, fzf keeps looking for the tracked item if you cancel wait
+  - Fixed actions that use {} being skipped when the cursor was past the end of a shorter result list
+    - This affected actions run when wait completed or was cancelled, and bindings for result, result-final, load, and one
+    - Pressing Space in seq 20 | fzf --bind 'space:last+reload-sync(seq 10)+wait+preview(echo {})' now previews 10
+  - Fixed a crash in wait+page-up with --track --wrap when the result event was bound
+  - Fixed --walker-skip ignoring multi-component patterns such as target/build on MSYS2 and Git Bash (#4995) (@PohpeDJH)
+  - Fixed {f}, {+f}, and other file placeholders failing when the temporary file path contains spaces or shell metacharacters (#4980)
+    - fzf now quotes the path automatically. If you already quote the placeholder, remove the surrounding quotes or use the r flag (e.g. {+rf}) to get the unquoted path.
+  - [vim] Fixed fzf#run with a list source failing on Windows with Neovim 0.13 (#4988) (@DanSM-5)
+  - [vim] Fixed two issues on Windows with Neovim 0.13
+    - Selecting the file open in the current window ran :edit on it, which fails with E37 when the buffer has unsaved changes
+    - The :FZF prompt showed mixed path separators, e.g. ~/g/fzf\
+  - [fish] Added custom time format support for command prefix in CTRL-R, and fixed some issues (#4993) (#4996) (@bitraid)
+    - Added the variable FZF_CTRL_R_TIMEFORMAT that accepts a user defined time format for the command prefix (#4990)
+    - Added support for user defined --tabstop values, allowing to increase or decrease the distance between commands and their prefixes
+    - Added automatic alignment of wrapped text in list, for the user defined --with-nth values 1,3.., 2.., 3..
+    - Fixed the automatic prefix selection not working correctly with --popup
+    - Fixed a regression where --nth had the wrong value (#4992)
+    - Fixed the preview visibility of highlighted commands that no longer fit or are no longer truncated, right after ALT-T is pressed
+  - Security fixes
+    - fzf-tmux now quotes temporary paths when TMPDIR contains spaces or shell metacharacters
+    - fzf-preview.sh now checks that preview dimensions and offsets are numeric before using them in shell arithmetic
+    - Reported by @manus-pi
+ReleaseNotesUrl: https://github.com/junegunn/fzf/releases/tag/v0.77.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
