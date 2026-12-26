@@ -1,0 +1,44 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.153
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.153
+  The machine spaces out the heavy commands of every project
+  - anchors machine queue sets, per class of command, how this machine queues it, whatever project runs it. Many agents and sessions running heavy commands at once took one machine's load to 472 (requested from a project). The rules live in ~/.anchors/machine.yaml, not in a project's anchors.yaml. (MCQUM-B01, MCQUM-B02, LDQUS-B07)
+    - The classes are check, map-build, test, mutation, verify, board (anchors board, and anchors panel with one slot for its whole run) and tool (a gate's external tool, inside a check). (CLRTC-B10)
+    - always: the command takes one of its class's slots before it starts. While they are all held it waits, saying every 30 seconds the class, the project and command holding it, since when, its pid and how many more wait. (LDQUS-B08)
+    - auto: the command starts at once and takes the slot once it turns heavy, that is past --after, or with its process tree above --cpu (percent of one core) or --memory. The next commands of the class then wait behind it. (LDQUS-B09)
+    - never, the default, does not queue. With no machine file, nothing changes.
+  - --queue wait|try|off (or $ANCHORS_LOAD) says how a command meets a full class. (LDQUS-B10)
+    - try leaves at once with exit 75 and one JSON line on stderr: {"anchors:queue":"full","class","holder":{project,command,pid,since},"waiting"}. A loop with a deadline can then try again later instead of blocking (requested from a project).
+    - off runs at once, holding its slot all the same. The commit hook's commands run this way, so a commit never waits and the others wait for it.
+    - A command whose parent already holds the class (close running test) does not wait for it.
+    - anchors machine queue --json writes anchors.queue/v1: each class, its rule, the runs holding it and the runs waiting.
+  - anchors doctor warns of a machine file that does not read (machine-queue-invalid). (DCTRO-B60)
+  anchors close does not run again tests already proven elsewhere
+  - close skips its tests when every test the staged files can break already holds passing evidence at the staged tree. That evidence is a suite run on another machine and ingested. close says so and names the suites the evidence came from. It runs the tests when the map is not at the staged tree, when a code file on the impact path has no test evidence, or when a test failed or its evidence is stale. The evidence gates of the commit still guard it (requested from a project). anchors test --changed --skip-fresh does the same on its own. (STPRS-B26, CLSPC-B02)
+  Changelog
+  - c6e8ce6 feat(load,machine,close): the machine queues every project's heavy commands by class
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.153
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
