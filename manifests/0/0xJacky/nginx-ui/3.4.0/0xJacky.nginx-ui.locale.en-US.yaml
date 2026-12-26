@@ -1,0 +1,99 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 0xJacky.nginx-ui
+PackageVersion: 3.4.0
+PackageLocale: en-US
+Publisher: 0xJacky
+PublisherUrl: https://github.com/0xJacky
+PublisherSupportUrl: https://nginxui.com/
+Author: 0xJacky
+PackageName: Nginx UI
+PackageUrl: https://github.com/0xJacky/nginx-ui
+License: AGPL-3.0
+LicenseUrl: https://github.com/0xJacky/nginx-ui/blob/HEAD/LICENSE
+Copyright: Copyright (c) Nginx UI Team
+ShortDescription: Yet another Web UI for Nginx
+Description: Yet another WebUI for Nginx
+Tags:
+- chatgpt-app
+- code-completion
+- copilot
+- cron
+- deepseek-r1
+- docker
+- go
+- letsencrypt
+- linux
+- macos
+- mcp
+- nginx
+- self-hosted
+- vue
+- webui
+- windows
+ReleaseNotes: |-
+  Important
+  After the update:
+  1. Reload every page of Nginx UI that was open during the update. Its live data and terminal cannot reconnect before that. Then sign out once and sign in again.
+  2. Upgrade all nodes, the controllers as well as the child nodes. Some of the changes below only take effect on a node that runs this version itself.
+  3. Give automation that reads GET /api/nginx_log/entries an access token with the api:write scope. api:read is no longer enough.
+  4. If Nginx UI is behind your own Nginx, use the log format of the proxy example, which keeps query strings out of the access log. The Docker image updates its own site file at the next start, unless you changed that file.
+  5. Treat existing access logs that contain query strings as confidential, also in backups and in other systems they were sent to.
+  6. Only if you set [log_intake] in app.ini without [sls]: v3.1.0 to v3.3.0 sent audit records to that receiver without the redaction of Nginx UI. Delete the old records there, sign out all sessions and rotate the secrets stored in Nginx UI.
+  Features
+  - Upstream groups offer cookie-based session persistence (sticky cookie) and a drain server state on nginx 1.29.6 or later, so bound clients stay on a server while new clients move elsewhere (#1708) by @0xJacky (501eaa9a, dfb63bd1)
+  - A new built-in Rate Limiting site template limits request rate and concurrent connections per visitor IP (returning 429), paired with a new guide on protecting sites (#1411) by @0xJacky (d8113412)
+  - A new upstream_status MCP tool (mcp:read) reports the configured state (on, drain, down) and reachability (online, offline, check_failed, unknown) of every configured upstream server and direct proxy target (#2281) by @0xJacky (a3ae675d)
+  - IPWhiteList accepts networks in CIDR notation next to single addresses, and an IPv6 address matches in every way it can be written. The proxy guide explains how to limit who can reach the sign in page (#1583) by @0xJacky (cffc068f)
+  - A new guide explains how two Nginx UI nodes share a virtual IP address with Keepalived, so that the second server takes over when Nginx or the first server fails (#928) by @0xJacky (84a49ead)
+  Bug Fixes
+  - The live log view replaces the values of credential query parameters, such as token, for access tokens, read-only users and requests relayed by another node. GET /api/nginx_log/entries needs the api:write scope, is not available to read-only users and answers only for the requested log, and log files below the configuration directory of Nginx are refused to read-only users and tokens by @0xJacky (8f052c20)
+  - A WebSocket token only works in the browser it was issued to, and the two-factor session is no longer part of a WebSocket URL. A WebSocket opened with an access token is closed when the token is revoked, rotated or expires, and when its creator is disabled, deleted or gets another role by @0xJacky (5b556164)
+  - Answers relayed from a node can no longer set or clear cookies in the browser. Plugins may still set cookies of their own, but not those of Nginx UI by @0xJacky (5b4f2a37)
+  - Query strings stay out of the access log of Nginx UI. The Docker image, the built-in "Nginx UI" site template and the proxy examples log the path only. An unchanged conf.d/nginx-ui.conf of v1.4.2 or later is replaced when the container starts, and the old file is kept next to it. Templates can use the new values ACCESSLOG and UNIQUEID by @0xJacky (8bac3574, 46f60424)
+  - Site alerts leave out the query values and user information of URLs, also in messages to external notifiers. In check results and alerts that are already stored, they are hidden from read-only users and tokens by @0xJacky (a712230d)
+  - Read-only users and tokens see only the credential id and the on/off values of the challenge options of a certificate. A hidden value is never saved over the stored one by @0xJacky (5efa8fe0)
+  - Audit records are redacted for every configured destination, [log_intake] included. They also leave out snippets that hold secrets, configuration files whose path cannot be resolved, the options of the certificate setup, and notification details by @0xJacky (c960bb71, 930354d8, 4bed95f8)
+  - A user created by OIDC can no longer be signed in through Casdoor with the same username. The guides now explain how to regain access when the only administrator was created by OIDC and has left all of its groups by @0xJacky (60461b40, 7e50fd59)
+  - When a changed password file for basic authentication does not reach a node, you get a notification and Nginx UI tries again, also when the node comes back online. Until then, removed users and old passwords may still work on that node by @0xJacky (6acabf63)
+  - A password file can be deleted only when nothing uses it, and uses in snippets, conf.d, nginx.conf and other included files are now found as well. The automatic hash format follows the system Nginx runs on, also when that is another container or an SSH host by @0xJacky (6acabf63)
+  - When an internal error stops the issuance or renewal of a certificate, it is reported as failed instead of successful. If the new files were already saved, automatic renewal finishes the remaining steps later without a new order, and the missing certificate error translations are completed across all 15 languages by @0xJacky (dde92418, 4cf670f6)
+  - Issuing a certificate over MCP is refused when a certificate with another name already covers the same domains with the same key type, or uses the same files, unless replace_existing is set, and when the given ACME account does not exist by @0xJacky (954e314b)
+  - The log list can be filtered by every index status, and sorting by path or by status works by @0xJacky (fe370925)
+  - A log that was indexed before shows as queued, indexing or failed while that is the case, instead of always as indexed. Runs interrupted by a restart are queued again by @0xJacky (07eabf22)
+  中文更新日志
+  Important
+  升级后请注意：
+  1. 重新加载升级期间打开的所有 Nginx UI 页面，否则页面上的实时数据和终端无法重新连接。随后请退出登录一次，再重新登录。
+  2. 升级所有节点，包括控制端和子节点。以下部分改动只有在节点自身运行此版本时才会生效。
+  3. 读取 GET /api/nginx_log/entries 的自动化任务需要改用具有 api:write 权限的访问令牌，仅有 api:read 已不够。
+  4. 如果 Nginx UI 位于您自己的 Nginx 之后，请使用代理示例中的日志格式，它不会把查询字符串写入访问日志。Docker 镜像会在下次启动时更新自带的站点文件，您修改过该文件时除外。
+  5. 已有的访问日志如果包含查询字符串，请按机密数据处理，包括其备份以及发送到其他系统的副本。
+  6. 仅当您在 app.ini 中设置了 [log_intake] 而没有设置 [sls] 时：v3.1.0 至 v3.3.0 发送到该接收端的审计记录未经 Nginx UI 脱敏。请删除接收端中的旧记录，退出所有会话，并轮换 Nginx UI 中保存的密钥。
+  新功能
+  - 上游分组在 nginx 1.29.6 及更高版本上支持基于 Cookie 的会话保持（sticky cookie）与排空模式（drain），排空期间已有会话保持原后端、新请求切往其他服务器（#1708） by @0xJacky (501eaa9a, dfb63bd1)
+  - 新增内置「限流」站点模板（按访客 IP 限制请求速率与并发连接数，超出返回 429）以及配套的站点防护指南（#1411） by @0xJacky (d8113412)
+  - MCP 新增 upstream_status 工具（mcp:read 权限），列出所有 upstream 服务器及站点 / 四层转发直连目标的配置状态与连通性探测结果（#2281） by @0xJacky (a3ae675d)
+  - IPWhiteList 除单个地址外，还支持 CIDR 格式的网段，IPv6 地址无论采用哪种写法都能匹配。代理指南新增说明，介绍如何限制可以访问登录页面的来源（#1583） by @0xJacky (cffc068f)
+  - 新增指南，说明如何用 Keepalived 让两个 Nginx UI 节点共用一个虚拟 IP 地址，在 Nginx 或第一台服务器故障时由第二台接管（#928） by @0xJacky (84a49ead)
+  问题修复
+  - 对于访问令牌、只读用户以及由其他节点转发的请求，实时日志会替换 token 等凭据查询参数的值。GET /api/nginx_log/entries 需要 api:write 权限，不对只读用户开放，并且只返回所请求日志的内容；只读用户和只读令牌不能读取 Nginx 配置目录下的日志文件 by @0xJacky (8f052c20)
+  - WebSocket 令牌只能在签发时所用的浏览器中使用，WebSocket URL 中不再包含二次验证会话。使用访问令牌打开的 WebSocket 会在令牌被撤销、轮换或过期时关闭，令牌创建者被禁用、删除或变更角色时也会关闭 by @0xJacky (5b556164)
+  - 从节点转发的响应不能再在浏览器中设置或清除 Cookie。插件仍可设置自己的 Cookie，但不能设置 Nginx UI 的 Cookie by @0xJacky (5b4f2a37)
+  - Nginx UI 的访问日志不再记录查询字符串。Docker 镜像、内置的“Nginx UI”站点模板和代理示例都只记录路径。v1.4.2 或更高版本自带且未修改过的 conf.d/nginx-ui.conf 会在容器启动时被替换，旧文件保留在同一目录。模板可以使用新增的 ACCESSLOG 和 UNIQUEID by @0xJacky (8bac3574, 46f60424)
+  - 站点告警不再包含 URL 中的查询参数值和用户信息，发送到外部通知渠道的消息也是如此。对于检查结果和已保存的告警，这些内容会对只读用户和只读令牌隐藏 by @0xJacky (a712230d)
+  - 对于证书的验证选项，只读用户和只读令牌只能看到凭据 ID 和开关值。隐藏的值不会覆盖已保存的值 by @0xJacky (5efa8fe0)
+  - 审计记录会针对每个已配置的目的地进行脱敏，包括 [log_intake]。包含密钥的代码片段、无法解析路径的配置文件、证书设置选项和通知详情也不再写入审计记录 by @0xJacky (c960bb71, 930354d8, 4bed95f8)
+  - 由 OIDC 创建的用户不能再通过同名的 Casdoor 账户登录。指南新增说明：当唯一的管理员由 OIDC 创建且已退出所有用户组时，如何恢复访问 by @0xJacky (60461b40, 7e50fd59)
+  - 基本认证的密码文件更改后如果未能送达某个节点，您会收到通知，Nginx UI 会自动重试，节点重新上线时也会再次尝试。在此之前，已删除的用户和旧密码在该节点上可能仍然有效 by @0xJacky (6acabf63)
+  - 密码文件只有在没有任何地方使用时才能删除，现在也能找到代码片段、conf.d、nginx.conf 和其他被引用文件中的使用。自动选择的哈希格式以 Nginx 所在的系统为准，Nginx 位于其他容器或 SSH 主机上时也是如此 by @0xJacky (6acabf63)
+  - 证书签发或续签因内部错误中断时，会报告为失败，而不再显示成功。如果新文件已经保存，自动续签会在之后完成剩余步骤，不会重新申请证书，同时补齐了全部 15 种语言中缺失的证书错误译文 by @0xJacky (dde92418, 4cf670f6)
+  - 通过 MCP 签发证书时，如果已有其他名称的证书以相同密钥类型覆盖相同域名，或使用相同文件，除非设置 replace_existing，否则会被拒绝；指定的 ACME 账户不存在时也会被拒绝 by @0xJacky (954e314b)
+  - 日志列表可以按每种索引状态筛选，按路径或状态排序也恢复正常 by @0xJacky (fe370925)
+  - 曾经索引过的日志在排队、索引中或索引失败时会显示相应状态，不再始终显示为已索引。因重启而中断的索引会重新排队 by @0xJacky (07eabf22)
+  Contributors
+  @0xJacky
+ReleaseNotesUrl: https://github.com/0xJacky/nginx-ui/releases/tag/v3.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
