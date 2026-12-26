@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wesmar.WSA-Next
+PackageVersion: 0.6.0
+PackageLocale: en-US
+Publisher: Marek Wesolowski - wesmar
+PublisherUrl: https://kvc.pl/
+PublisherSupportUrl: https://github.com/wesmar/wsa-next/issues
+Author: Marek Wesołowski
+PackageName: WSA-Next
+PackageUrl: https://kvc.pl/wsa-next
+License: MIT
+LicenseUrl: https://github.com/wesmar/wsa-next/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026 Marek Wesołowski (wesmar)
+ShortDescription: Android 15 for the Windows Subsystem for Android on Windows 11, built from AOSP with Google Play.
+Description: |-
+  Android 15 for the Windows Subsystem for Android 2407 host, built from AOSP source (android-15.0.0_r36, build BP1A.250505.005.D1).
+
+  Microsoft ended WSA with Android 13 (2407.40000.4.0). The Windows side of WSA (WsaClient, WsaService, the Hyper-V VM, the kernel and the vendor partition with the Windows HALs) still works on current Windows 11, so the Android side can move on by itself. WSA-Next replaces only the Android system, system_ext and product images and keeps everything else from Microsoft.
+
+  What works, tested on a clean install with the stock WSA 2407 kernel, the stock vendor partition and SELinux enforcing:
+  - Android apps as Windows windows (open, move, resize, close)
+  - Launching apps from Windows, Start menu shortcuts after install
+  - APK install with Windows package verification
+  - ARM apps: 32-bit through Intel Houdini, 64-bit through Houdini or Google's ndk_translation in the Google Play variant
+  - Google Play variant: Play services, Play Store, Chrome and Google WebView, kept current by Google Play
+  - App data backup to the Google account
+  - Notifications as Windows toasts, clipboard from Windows to Android
+  - Windows user folder in Android (/sdcard/Windows, virtiofs)
+  - Network: Ethernet with the host's Wi-Fi, metered and roaming state
+  - GPU: OpenGL ES 3.0, Vulkan 1.1, hardware video decoding for H.264, HEVC, VP9 and AV1
+  - Audio output and input, crash reports and ANR traces in WSA's Windows diagnostics folder
+  - Bluetooth (in progress): the PC's adapter with LE scanning, GATT and pairing through Windows
+  - Fingerprint: Windows Hello (fingerprint, face or PIN) as Android's fingerprint sensor
+  - SIM, SMS and MMS (in testing): a PC with a mobile broadband modem gives Android its SIM, network, SMS and MMS
+  - Root for apps: uid 0 confirmed on Windows with Windows Hello for every request, without Magisk
+Tags:
+- android
+- android-apps
+- google-play
+- play-store
+- windows-subsystem-for-android
+- wsa
+ReleaseNotes: |-
+  - A refused Virtual Machine Platform comes with the way out: issue #285 by @yosakornw. When Windows would not turn the Virtual Machine Platform on, setup ended with DISM's bare error code. It now also says how to turn it on by hand in Windows Features, that a restart comes after it, and which log has Windows' own reason.
+  - Live TV no longer stops Android: issue #287 by @0o-Sam-o0, whose traces showed where everything waited. A lot of live TV is interlaced H.264, and Android stopped at the third picture of it: Windows makes two pictures out of each interlaced one, Microsoft's WSACodecs.dll took only one of them, and the decoder then waited forever while every app waited for the decoder. IPTV apps such as TiviMate froze together with the rest of Android until WSA was restarted. Now both pictures are taken. Streams that switch between 720p, 1080i and 576i play through, also with fast channel changes. x64 (Windows part, WSACodecs.dll); ARM64 decodes video another way.
+  - Graphics memory of closed windows and videos comes back: issue #217 by @relvinarsenio. Every closed Android window left about 40 MB of graphics memory behind and every video or TV channel 75 to 105 MB, until WSA stopped. Microsoft's graphics host kept a reference to each texture it had shown and never let go of it. 24 windows opened and closed took WSA from 307 to 1255 MB on Intel graphics and from 317 to 1221 MB on an NVIDIA card with the old file. With the new one it stays level on both. x64 and ARM64 (Windows part, gfxstream_backend.dll), checked on x64.
+  - A touchpad scrolls as far as your fingers move: issue #283 by @arasif10. Android apps get the Windows wheel as a finger that swipes, and WSA always moved it as far as one notch of a mouse wheel. A touchpad sends many small steps, so the smallest move threw the list by a whole screen. Now the finger goes as far as the touchpad says, and moving a little to the side no longer cuts a scroll short. A notch of a mouse wheel goes as far as before. x64 and ARM64 (Windows part, WsaClient.exe), checked on x64.
+  - Google Play refreshes itself after an update of Android: issue #284 by @ABDO-TECK, who found the order of events in the log. After an update Play services see a new build and ask Google about the device before they have told Google about that build. Google refuses, and on some PCs Play Store kept showing that until you ran Refresh Google Play check. Now the refresh follows an update by itself, once, as soon as Android is online. If Play Store is open right then, it closes once.
+  Needs WSA-Next 0.4.1 or newer for the image; the clearer setup message needs WSA-Next 0.6.0.
+ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
