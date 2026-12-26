@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: RFile.RFile
-PackageVersion: 0.3.113
+PackageVersion: 0.3.114
 PackageLocale: en-US
 Publisher: rfile
 PublisherUrl: https://rfile.app/
@@ -38,15 +38,19 @@ Tags:
 - split-view
 - tabs
 ReleaseNotes: |-
-  Send folders between nearby or paired PCs more reliably with clear error recovery and Restart folder, and browse or extract multi-gigabyte ZIP, 7z and RAR archives faster with parallel pure-Rust extraction.
+  Move large folders across drives right away with direct multi-folder Robocopy /MOVE, instant live scanning feedback and a non-blocking transfer journal—alongside PC-to-PC folder sharing and built-in media, PDF and CAD previews.
+  Added
+  - Local copies and moves now show an immediate Scanning card with live folder, file and byte counts, an elapsed timer, a Cancel button and a Status Bar Scanning indicator.
+  - Failed or cancelled local moves now offer Retry move and clear plain-language engine fallback explanations in Transfer Center.
   Changed
-  - ZIP, 7z and RAR browsing, testing and extraction now use a pure-Rust parallel archive reader with multi-threaded extraction across CPU cores and support for ZIP64 and split archives (.zip.001, .z01, .7z.001, .r00).
-  - Default archive extraction safety bounds now scale to multi-gigabyte archives (up to 2 TiB archive and total expanded size, 1 TiB per entry and 250,000 entries) while keeping traversal, link, rollback and 200:1 compression-ratio protections active.
+  - Multi-folder cross-volume moves and copies now run directly through Robocopy (/MOVE and /E with NVMe-tuned multi-threading) and Windows Native (IFileOperation) with parallel background scanning instead of blocking upfront inventory or staging.
+  - The SQLite transfer journal now uses WAL with synchronous=NORMAL, 64 MiB cache and WAL size caps, additive v35 covering indexes, O(roots) multi-root tracking, a dual-lane priority actor with group commit and a dedicated read-only history connection while preserving existing transfer history.
+  - Velocity Rust now skips redundant BLAKE3 re-reads and per-file fsyncs when verification and durable checkpoints are off, fixes Zone.Identifier stream buffer sizing and batches ADS writes, move publications and source deletions.
   Fixed
-  - Streamed folder transfers now skip nested Windows symlinks, junctions and cloud placeholders safely and retry reading files held open for writing instead of failing the entire folder at 0 bytes.
-  - Interrupted multi-lane V2 folder streams now propagate real cancel and read errors instead of reporting Connection lost, keep Restart folder available after a drop, handle many small files reliably and exit cleanly on disconnect.
-  - Opening ZIP64 archives larger than 4 GiB no longer fails preflight or Inspector previews.
-ReleaseNotesUrl: https://github.com/haskbasirat/RFile-Releases/releases/tag/v0.3.113
+  - Unstarted resumed transfers no longer silently downgrade Requested Robocopy to Velocity Rust with Recovered partial stage.
+  - Large multi-hundred-thousand-file moves no longer time out updating job phase, scheduling retries or refreshing recovery records in the transfer journal.
+  - Conflict preview no longer walks and hashes entire destination subtrees three times synchronously before a transfer can begin.
+ReleaseNotesUrl: https://github.com/haskbasirat/RFile-Releases/releases/tag/v0.3.114
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://rfile.app/docs
