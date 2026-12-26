@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Byron.dua-cli
+PackageVersion: 3.2.0
+PackageLocale: en-US
+Publisher: Sebastian Thiel
+PublisherUrl: https://github.com/Byron
+PublisherSupportUrl: https://github.com/Byron/dua-cli/issues
+Author: Sebastian Thiel
+PackageName: Disk Usage Analyzer
+PackageUrl: https://github.com/Byron/dua-cli
+License: MIT
+LicenseUrl: https://github.com/Byron/dua-cli/blob/HEAD/LICENSE
+Copyright: © Sebastian Thiel
+CopyrightUrl: https://github.com/Byron/dua-cli/raw/main/LICENSE
+ShortDescription: View disk space usage and delete unwanted data, fast.
+Description: dua (→ Disk Usage Analyzer) is a tool to conveniently learn about the usage of disk space of a given directory. It's parallel by default and will max out your SSD, providing relevant information as fast as possible. Optionally delete superfluous data, and do so more quickly than rm.
+Moniker: dua
+Tags:
+- cleaner
+- disk-usage-analyser
+- disk-usage-analyzer
+- diskusageanalyser
+- diskusageanalyzer
+- duacli
+- harddisk
+- harddrive
+- requirescmd
+- space-use
+- ssd
+ReleaseNotes: |-
+  The purpose of this release is to replace `trash-rs` with `dua-trash`, a purpose-written minimal
+  crate to trash items (instead of deleting them) on supported platforms. This will hopefully
+  be less time consuming than trying to maintain `trash-rs`.
+
+  ### Documentation
+
+  - explain positional snapshot root matching
+    Document in CLI help and the library docs that roots match by stored position
+    and path. Adding, removing, or reordering roots can make unchanged
+    entries appear as additions and removals. Test that positional matching
+    also applies to sorted root lists.
+
+    A separate replay to establish root order delays the streaming merge even
+    for single-root snapshots. In a release benchmark with two compressed
+    snapshots of 750,000 files each, that replay raised median time to first
+    output from 19.8 ms to 121.9 ms and total runtime from 163.0 ms to 266.3 ms.
+    Both versions produced identical output on that fixture.
+
+  ### New Features
+
+  - add a native macOS Trash crate
+    Dua needs the system-assigned Trash location to restore an item after
+    the process exits, including when the platform renames it on collision.
+    Expose both absolute paths and a platform support check through a
+    standalone workspace crate.
+
+    Use Foundation's NSFileManager on macOS. Resolve the original entry
+    through a native file reference to preserve its identity across
+    firmlinks and its exact name across case-insensitive lookups. Keep the
+    directory requirement of trailing slashes and dot components. Check
+    paths before URL construction so reserved invalid paths produce an I/O
+    error. Return Unsupported on builds without a backend.
+
+    The initial tests failed to compile without the new API. Regression
+    tests cover files, directories, symlinks, hard links, name collisions,
+    aliases, and invalid traversal. Run round trips through the account's
+    Trash in the dedicated macOS CI job and allow local opt-in.
+
+    Validated with make tests, workspace Clippy and formatting, native and
+    Intel-target macOS round trips, and a Linux-target check of the fallback.
+
+  ### Bug Fixes
+
+  - only clean `node_modules` that belong to a project
+    `dua clean` accepted every `node_modules` outside Git repositories. That
+    includes a Node installation's own `lib/node_modules`, which holds `npm`
+    and global packages: with mise, nvm or Homebrew's Node in the searched
+    tree, marking everything and deleting removed `npm` from every version.
+
+    Require a `package.json` beside `node_modules`, as `target` already
+    requires a `Cargo.toml`. A parent's listing records both manifests, so
+    discovery reads no extra directories; explicit inputs read their parent.
+
+    Also reject a `node_modules` inside another one. Once the installation's
+    folder is no longer a candidate, discovery reaches `npm/node_modules`,
+    which sits beside npm's own `package.json` but holds npm's bundled
+    dependencies.
+
+    Test fixtures that meant project dependencies now include the manifest.
+    Two traversal tests that expect rejection would otherwise pass without
+    finding a candidate at all.
+  - keep the starting directory as one snapshot root
+    Also changed `dua i ` (explicit root) to be deletable, as it now also
+    is selectable.
+
+    Expanding a directory into separate snapshot roots made a top-level
+    addition or removal shift the other roots. Positional diff matching then
+    reported unchanged siblings as removed and added.
+
+    Scan and export the directory as one root for implicit and single-directory
+    inputs. Open its contents by default in the TUI and expose the directory
+    in the root list when going up. Open a single-directory snapshot the same
+    way on import.
+
+    Preserve top-level exclusions during scanning and direct refresh. Keep the
+    starting directory available for navigation and protect it from marking and
+    deletion until its parent is scanned. Use working-directory-relative paths
+    for filesystem access so long descendants can be scanned and refreshed
+    while the snapshot records the absolute root path.
+
+    Regression coverage includes startup and refresh, snapshot import and
+    export, deletion protection, and long paths on macOS.
+  - flush aggregate tree output at the CLI boundary
+    Let library callers control when their writers flush. Buffer both live and imported CLI trees and report stdout flush errors before exiting.
+
+  ### Performance
+
+  - batch `aggregate --depth` output into few writes
+    The indented tree is written only after the traversal finished, but stdout
+    is line-buffered, so every entry cost its own `write` syscall. Buffer the
+    tree and flush once at the end.
+
+    On a tree of 200k files, `dua aggregate -d 5` into a pipe or file goes from
+    0.34s to 0.24s; the output is byte-identical.
+
+  ### Refactor
+
+  - use dua-trash for interactive Trash moves
+    Wire the optional trash-move feature to the workspace backend and
+    remove the old trash dependency. Use backend availability for the
+    shortcut, marked-items hint, and help.
+
+    Validate workspace tests, the TUI with trash-move disabled, Clippy,
+    workspace packaging, and Linux, Windows and FreeBSD compile checks.
+    Verify the macOS Ctrl+T path by moving and restoring a temporary file.
+
+  ### Test
+
+  - satisfy Clippy's empty-assertion lint
+
+    Compare cleanup scan results to an empty vector so Clippy passes and
+    failed tests show any unexpected paths.
+  - pin that `aggregate --depth` batches its output writes
+    Count the `write` calls reaching the underlying writer, which would be one
+    per line without buffering.
+
+  ### Commit Statistics
+
+  - 14 commits contributed to the release.
+  - 9 days passed between releases.
+  - 9 commits were understood as [conventional](https://www.conventionalcommits.org).
+  - 1 unique issue was worked on: #450
+
+  ### Commit Details
+
+  view details
+
+  - **#450**
+    - Keep the starting directory as one snapshot root (d5e8866)
+  - **Uncategorized**
+    - Merge pull request #460 from Byron/dua-trash (82914fe)
+    - Use dua-trash for interactive Trash moves (a34d7a8)
+    - Add a native macOS Trash crate (21c478b)
+    - Satisfy Clippy's empty-assertion lint (9168551)
+    - Merge pull request #453 from robinstark/node-modules-needs-package-json (83c3c7f)
+    - Review (1bdb513)
+    - Only clean `node_modules` that belong to a project (39b5bff)
+    - Merge pull request #452 from Byron/diff-fix (f77e1f4)
+    - Explain positional snapshot root matching (6192625)
+    - Merge pull request #446 from kolinabir/perf/tree-bufwriter (5cca47a)
+    - Flush aggregate tree output at the CLI boundary (34f11eb)
+    - Pin that `aggregate --depth` batches its output writes (fb43412)
+    - Batch `aggregate --depth` output into few writes (53c24a8)
+ReleaseNotesUrl: https://github.com/Byron/dua-cli/releases/tag/v3.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
