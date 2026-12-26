@@ -1,0 +1,68 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gfire-sigs.GVX
+PackageVersion: 0.44.10002026122500
+PackageLocale: en-US
+Publisher: gFire Special Interest Group
+PublisherUrl: https://github.com/gfire-sigs
+PublisherSupportUrl: https://github.com/gfire-sigs/gvx/issues
+Author: gFire Special Interest Group
+PackageName: gvx
+PackageUrl: https://gvx.gfire.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/LICENSE
+ShortDescription: Run unmodified Linux containers and ELF64 binaries in one unprivileged process with a gVisor-based runtime.
+Description: |-
+  GVX (gvx) executes guest code directly on the host CPU while a memory-safe Go kernel derived from gVisor serves Linux system calls. Unlike Docker Desktop, Lima or WSL2, it boots no persistent Linux virtual machine, installs no kernel driver and runs no background daemon.
+
+  The rungvx command-line tool runs OCI containers, unmodified docker:dind and local k3s clusters with Docker-compatible flags. The embeddable Go SDK (pkg/gvx) executes untrusted Linux code in process with pure Go (CGO_ENABLED=0) and zero C dependencies in the root module. Each sandbox is confined before guest entry with macOS Seatbelt, Windows Restricted Tokens and Job Objects, or Linux Landlock and seccomp, and guest instructions run through Hypervisor.framework, WinHvPlatform or the systrap backend.
+
+  GVX compiles OCI image layers into cached read-only EROFS files, backs persistent volumes with single-file ext4 images, and syncs with weekly upstream gVisor releases under an audited diff budget so Linux compatibility and security fixes stay current. Hosts include macOS on Apple Silicon, Windows amd64 and arm64, Linux amd64 and arm64, and Android arm64.
+Tags:
+- containers
+- gvisor
+- oci
+- sandbox
+ReleaseNotes: |-
+  An unmodified Android 16 image (redroid/redroid:16.0.0_64only-latest) boots to sys.boot_completed=1 with -android-devices on Windows whpx. Windows also gets a Direct3D 11 virgl GPU worker, and opt-in io_uring covers the remaining planned opcodes.
+  Checkpoints from earlier builds won't load on this release because io_uring ring and request state changed.
+  Features
+  -  -android-devices (and Config.AndroidDevices) registers the built-in android extension so Android 16 guests can boot on whpx. That brings in binderfs (binder, hwbinder, vndbinder), /dev/ashmem, /dev/loop-control with /dev/loop0 through /dev/loop7 on a read-only ext4ro reader, /dev/dma_heap/system, /dev/hw_random, /dev/uinput, and /dev/input/eventN with Protocol B multi-touch and the input.touch control-protocol capability. It also exposes /proc/pressure/{cpu,io,memory} (up to 64 PSI triggers, skipping memory scans while committed memory stays at or below 80%), /proc/vmstat, /proc/zoneinfo, Android bpf(2) map and inert program commands with bpffs pins, and the route/uevent netlink and IPv6 sysctl knobs Android expects. Boot timings, opt-in E2E gates (GVX_E2E_ANDROID=1), and Linux differences are in docs/android-guest.md.
+  -  -gpu virgl works on windows/amd64 and windows/arm64 under whpx using gvx-gpu-renderer.exe, spawned in a low-integrity Job Object with explicit handle inheritance (GVX_HELPER_HANDLES). The worker runs ggfx's virgl decoder on Direct3D 11 with a WARP fallback, handles PRIME dma-buf export and import, and compiles shaders in an untrusted --compiler child process (1 GiB limit, 5s per try, 15s per submit). If the host GPU resets or drops out, the worker exits with code 8 (gpuproto.ExitDeviceLost) instead of reopening a device. Until the virgl decoder lands upstream, ext/workers/gpu-renderer-windows uses a replace fork of ggfx and builds with GOWORK=off.
+  - Opt-in io_uring (-io-uring / gvx.Config.IOUring) registers opcodes 0 through 62 except URING_CMD and RECV_ZC, which return EINVAL. This completes the read/write, fixed-buffer, provided-buffer, path, xattr, descriptor, file, epoll, futex, WAITID, MSG_RING, and socket opcode groups. See docs/components/io-uring.md for the full opcode table and documented divergences.
+  - ext4lite volumes support POSIX ACLs (system.posix_acl_access and system.posix_acl_default), including permission checks, directory inheritance, and chmod mask updates.
+  - Lower idle CPU overhead under Windows host lockdown: the thread sweeper checks new threads every 2ms and scans all threads every 20ms instead of snapshotting every host thread every 2ms. Idle guest usage drops from roughly 0.6 of a core to about 0.04, and threads spawned while lockdown is being applied also receive the restricted token.
+  Behavior Changes
+  - In-memory tmpfs mounts (imageless roots, overlay upper layers, and image volumes) size themselves to the larger of host RAM or -memory and return ENOSPC past that limit. Previously statfs reported 8.0 EiB, which broke Android dumpsys diskstats and android.ext.services.
+  - Sandboxes using Config.AndroidDevices refuse checkpoint and restore with ErrCheckpointExtensionUnsupported. They also reserve the extension name android and skip creating /dev/console when no terminal is attached.
+  - GVX_STRACE accepts a comma-separated list of syscall names to trace selectively. Values that aren't syscall names (like 1 or true) still trace every syscall.
+  - Debug logs emit a memory usage line every 30s, including Windows memory-file commit and host process working-set numbers.
+  - Extension sysfs topologies show up in every sysfs mount inside a sandbox rather than only the initial /sys mount. sys.ValidateTopologyAdditions rejects topologies that overlap /sys/devices/system or /sys/devices/virtual/{block,input,dmi}.
+  - Render-node sync files handle SYNC_IOC_FILE_INFO, SYNC_IOC_MERGE (up to 4096 fences, close-on-exec), and VIRTGPU_EXECBUF_FENCE_FD_IN on EXECBUFFER in both -gpu modes.
+  - amd64 vsyscalls keep the vsyscall number in orig_rax and -ENOSYS in rax at PTRACE_EVENT_SECCOMP stops, re-run seccomp filters on tracer-modified arguments, and return directly to the caller when denied or skipped instead of re-faulting.
+  - Reaping the last non-leader thread of a ptraced thread group leader repeats exit notifications and stops leaving a zombie when the parent ignores SIGCHLD or sets SA_NOCLDWAIT.
+  - PtraceSetRegs ignores synthetic TLS selectors (0x6b and 0x63) even when the real selector is 0. 64-bit signal delivery preserves ds and es when they are 0 or 0x2b and clears other values.
+  - unlink, rmdir, and rename on overlay, hostfs, and ext4lite return ENOENT for missing names before write-permission checks, while EROFS still takes precedence on read-only mounts. overlay checks . and .. before read-only checks. On ext4lite, unlink checks trailing slashes before write permissions, listxattr skips empty xattr names, umask applies before VFS ACL inheritance, and file owners skip ACL reads.
+  - Connected SOCK_SEQPACKET Unix sockets populate SO_PEERCRED. Field 28 (startstack) of /proc/[pid]/stat reports a main-stack address when the reader can trace the task, and file owners may set security.selinux.
+  - sched_get_priority_min and sched_get_priority_max return 1 and 99 for SCHED_FIFO and SCHED_RR (0 for other policies). timerfd_create accepts CLOCK_REALTIME_ALARM and CLOCK_BOOTTIME_ALARM when the caller holds CAP_WAKE_ALARM.
+  - Route netlink RTM_NEWADDR and RTM_DELADDR messages include IFA_F_PERMANENT, IFA_FLAGS, and IFA_CACHEINFO, and RTM_NEWRULE reads attributes in ascending type order.
+  Fixes and Tooling
+  - Per-link /proc/sys/net/{ipv4,ipv6}/conf/<link> sysctls resolve in the opener's network namespace and keep that namespace and link binding on open files, closing the per-link gap noted in v0.43.10032026122400.
+  - hostfs distinguishes files that reuse a host inode number after rapid host replacements (such as git checkout) instead of returning stale attributes from the earlier file.
+  - io_uring IORING_REGISTER_SYNC_CANCEL matches Linux argument checks and result counts. Both file registration and normal SQEs reject O_PATH descriptors with EBADF, and waking an exited submitter no longer locks the kernel task set.
+  - tools/licenses scans ext/cmd/rungvx alongside ./cmd/rungvx, and golang.org/x/sys is aligned to v0.51.0 across the root, ext, and Windows GPU worker modules.
+  - tools/upstream adds seam-reachability and triage checks for upstream gVisor tracking.
+  Known Limitations
+  - On the Windows GPU path, allocator@2.0-service in the redroid image hits a one-time SIGFPE in gralloc.gbm.so during boot and recovers on restart. Boot, rendering, and touch input continue normally, and the GPU worker does not restart automatically after a host device loss.
+  - Without -gpu, the image's VNC server outputs 2-color frames and logs EGLImage errors (0x300c), though input still works. The Windows GPU path renders normally without those errors.
+ReleaseNotesUrl: https://github.com/gfire-sigs/gvx/releases/tag/v0.44.10002026122500
+Documentations:
+- DocumentLabel: CLI Guide
+  DocumentUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/docs/cli.md
+- DocumentLabel: Architecture
+  DocumentUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/docs/architecture.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/docs/troubleshooting.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
