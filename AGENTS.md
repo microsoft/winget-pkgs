@@ -1,23 +1,26 @@
-# Agent instructions
+# winget-pkgs
 
-Follow `.github/copilot-instructions.md` for repository-specific development guidance.
+Level: Installed by others
 
-## Issues
+Read [AGENTS.project.md](AGENTS.project.md) before starting. The project rules there apply to every agent.
 
-Before filing a GitHub issue in this repository:
+Use `KofTwentyTwo/standards` on `main` at `~/.local/share/standards`. For a fresh copy, run `git clone --depth 1 --branch main git@git.kof22.com:KofTwentyTwo/standards.git ../kof-standards` in bash.
+Read `CORE.md`, `practice/agents.md`, `code/README.md` and `practice/changes.md`. For the files you change, see `code/csharp.md`, `code/shell.md`.
 
-1. Search existing open and closed issues for duplicates.
-2. Use the GitHub issue forms in `.github/ISSUE_TEMPLATE/`; do not file a blank issue unless a maintainer explicitly asks for one.
-3. Use `package_issue.yml` for package behavior problems, `package_request.yml` for new package requests, `update_request.yml` for version update requests, and `feature_request.yml` for repository or process improvements.
-4. Do not file WinGet client issues here; use `microsoft/winget-cli` for client behavior.
-5. Keep issue bodies concise and evidence-based. Do not paste large speculative patches into issue bodies; open a pull request or link a branch when manifest changes are available.
+## Commands
 
-## Pull requests
+```bash
+git diff --check HEAD
+```
 
-Before opening a pull request:
+## Map
 
-1. Review `CONTRIBUTING.md` and follow the repository PR template.
-2. Modify exactly one package per PR.
-3. Validate manifests locally when practical with `winget validate --manifest <path-to-version-folder>`.
-4. Do not recursively scan or search the entire `manifests/` directory; work only in the specific package folder being modified.
-5. Summarize validation performed, or explain why validation was not run.
+`manifests/` groups package versions. `schemas/` defines their structure. Follow `CONTRIBUTING.md` for submission rules.
+
+## Traps
+
+Work in one package folder. Avoid recursive scans of the manifest tree. Run `winget validate --manifest "$version_folder"` on the selected version on Windows.
+
+## Differences
+
+The forge names `master` as the default branch. Use it as the base for new work unless the project specifies a different target.
