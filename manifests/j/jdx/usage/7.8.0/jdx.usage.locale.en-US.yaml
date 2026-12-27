@@ -1,0 +1,52 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.usage
+PackageVersion: 7.8.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://jdx.dev/
+PublisherSupportUrl: https://github.com/jdx/usage/issues
+Author: Jeff Dickey
+PackageName: usage
+PackageUrl: https://usage.jdx.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+ShortDescription: A specification for CLIs
+Description: |-
+  Usage is a spec and CLI for defining CLI tools. Arguments, flags, environment variables, and config files can all be defined in a Usage spec. It can be thought of like OpenAPI (swagger) for CLIs. Here are some potential reasons for defining your CLI with a Usage spec:
+
+  - Generate autocompletion scripts
+  - Generate markdown documentation
+  - Generate man pages
+  - Generate type-safe SDK client libraries for TypeScript, Python, and Rust
+  - Use an advanced arg parser in any language
+  - Scaffold one spec into different CLI frameworks-even different languages
+  - [coming soon] Host your CLI documentation on usage.sh
+Moniker: usage
+Tags:
+- cli
+- spec
+ReleaseNotes: |-
+  User: usage lint can now check the CLI commands shown in your Markdown docs against the spec. This release also fixes two ways generated Python and TypeScript SDKs built the wrong arguments.
+
+  Added
+  - (lint) usage lint --docs <PATH> checks the commands in Markdown files (.md, .mdx, .markdown) against the spec, so a renamed or removed flag doesn't linger in a guide unnoticed. --docs takes a file or a directory and can be repeated. Without it, usage lint reports the same things it did before. (#1747)
+    usage lint mycli.usage.kdl --docs docs --docs README.md
+    error [unknown-doc-flag] at docs/deploy.md:12: `mycli deploy` has no flag --quick, shown as `mycli deploy --quick`
+    Commands are read from shell code blocks, code blocks with no language, and inline code. There are four new error codes: unknown-doc-command, unknown-doc-flag, unexpected-doc-arg, and no-doc-commands. The last one fires when the docs show none of the CLI's commands, so a wrong path or spec can't pass without anyone noticing. Values, missing arguments and placeholders like <file> are not checked.
+    The check reports undeclared flags even if the spec doesn't set unknown_flags. If a command forwards unknown flags on purpose, declare unknown_flags "value". Commands found at run time through a mount or external_subcommand are accepted without checking.
+    To skip an example that is wrong on purpose, or a line of program output, add <!-- cli: skip -->. Put it on its own line above a block or heading, or right after a piece of inline code. See Linting specs and docs.
+
+  Fixed
+  These fixes apply to the generated Python and TypeScript SDKs. Regenerate your client to get them.
+  - (sdk) Flags with require_equals now get their value in the same word, so mode="fast" is passed as --mode=fast instead of --mode fast, which the CLI rejected. This also covers repeatable flags, short-only flags (-t=value), and the format argument that methods like exec_json / execJson add (--format=json). If the spec names that format flag without dashes (select "format"), these methods now pass --format json instead of format json. Reported by @J3m5 in #1731.
+  - (sdk) Negation-only boolean flags (for example flag "color:" negate="--color") were inverted: setting color=True passed --color, which the CLI reads as false. Now the flag is passed only when its value is false, and a value of true leaves it off. A repeatable flag of this kind passes the negation once for each false value. The Python client also no longer raises TypeError when you call a command without a repeatable boolean flag that has a default. (#1732)
+ReleaseNotesUrl: https://github.com/jdx/usage/releases/tag/v7.8.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usage.jdx.dev/cli/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
