@@ -1,0 +1,95 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: benbjohnson.Litestream
+PackageVersion: 0.5.21
+PackageLocale: en-US
+Publisher: Ben Johnson
+PublisherUrl: https://github.com/benbjohnson
+PublisherSupportUrl: https://github.com/benbjohnson/litestream/issues
+PackageName: Litestream
+PackageUrl: https://litestream.io
+License: Apache-2.0
+LicenseUrl: https://github.com/benbjohnson/litestream/blob/HEAD/LICENSE
+ShortDescription: Streaming replication tool for SQLite databases.
+Description: Litestream is a standalone disaster recovery tool for SQLite that runs in the background, tracks changes in the SQLite write-ahead log, and replicates them incrementally to a local file or remote storage backend.
+Tags:
+- backup
+- disaster-recovery
+- replication
+- s3
+- sqlite
+ReleaseNotes: |-
+  ⚠️ Upgrade Note: S3 Region Precedence (#1708)
+  Litestream now follows standard AWS SDK v2 region precedence instead of always calling GetBucketLocation on startup:
+  1. Explicit Litestream replica region: or URL ?region=
+  2. AWS_REGION
+  3. AWS_DEFAULT_REGION
+  4. Selected AWS profile (including [default])
+  5. GetBucketLocation fallback (only when no region is configured)
+  Action required if your S3 bucket is in a different region than your ambient AWS environment or profile: Litestream will now use the configured AWS SDK region instead of discovering the bucket's region, which can fail with IncorrectEndpoint if they do not match. Pin the bucket's region explicitly on your replica (region: in YAML or ?region= in the URL). Custom S3-compatible endpoints (endpoint: set, such as R2, MinIO, or Tigris) are unaffected.
+  You can check and automatically pin your config before upgrading using the new litestream doctor command:
+  litestream doctor -config /etc/litestream.yml -check-s3
+  litestream doctor -config /etc/litestream.yml -fix
+
+  Platform Support
+  ⚠️ Windows Notice: Windows binaries are provided for convenience but Windows is NOT an officially supported platform. Use at your own risk. Community contributions for Windows improvements are welcome.
+  ✅ Supported Platforms: Linux (amd64, arm64, armv6, armv7), macOS (amd64, arm64)
+  Installation
+  Homebrew (macOS and Linux)
+  brew tap benbjohnson/litestream
+  brew install litestream
+  Debian/Ubuntu
+  Download the .deb file for your architecture and install:
+  sudo dpkg -i litestream-*.deb
+  RPM-based systems
+  Download the .rpm file for your architecture and install:
+  sudo rpm -i litestream-*.rpm
+  Binary installation
+  Download the appropriate archive for your platform, extract, and move to your PATH.
+  VFS Extension (Experimental)
+  SQLite loadable extensions for read-only access to Litestream replicas are available for supported platforms:
+
+  | Platform            | File                                       |
+  | ------------------- | ------------------------------------------ |
+  | Linux x86_64        | litestream-vfs-v0.5.21-linux-amd64.tar.gz  |
+  | Linux ARM64         | litestream-vfs-v0.5.21-linux-arm64.tar.gz  |
+  | macOS Intel         | litestream-vfs-v0.5.21-darwin-amd64.tar.gz |
+  | macOS Apple Silicon | litestream-vfs-v0.5.21-darwin-arm64.tar.gz |
+
+  Install via package managers:
+  pip install litestream-vfs    # Python
+  npm install litestream-vfs    # Node.js
+  gem install litestream-vfs    # Ruby
+  Changelog
+  - da18269a6ef1a584a5229f4b7160f1eb6f846a7f chore(deps): bump pkg/sftp and x/net to clear govulncheck findings (#1701)
+  - 5efde65b480beea2450ed8b21932ce4cb4861cd8 feat(cli): add litestream doctor command for S3 region diagnosis and fix (#1712)
+  - 3102ca2c24c01cd9586dc4cf14889c0a755362d6 feat(cli): surface unrecognized and duplicate YAML keys in doctor (#1719)
+  - e641bf355a6d0242970f55a5cb60677f890e85a1 feat(doctor): verify live S3 bucket access with ListObjectsV2 under -check-s3 (#1721)
+  - 65e55eb44fae33e45fbb593476109fe379ec55d3 feat(doctor): warn on legacy LITESTREAM_* credential env vars (#1720)
+  - 4e1a3783c549ae5bfdbc7b4df37b337f6114f6d6 feat(mcp): add daemon control tools over Unix control socket (#1695)
+  - abde0912ed576d4a5e1e5e4e54e5d971f0cbd4b0 feat(mcp): add restore preview tool and integrity check option (#1694)
+  - c04e6b9135009803157dbf460cab310d2a83c976 feat(mcp): add standalone litestream mcp subcommand (#1693)
+  - c7b7954050adbf5a7b2b3b2ef8c392ffe17b01f0 feat(metrics): add metrics for local and replica LTX files (#1011)
+  - 33a876bf6512b1f2eba5762e228f24b237b6db5d feat(monitor): add replication monitoring endpoint to unix socket (#1299)
+  - 9f1c8712a86c45cfd79f06d91860ce9d7e24e531 feat(replicate): upload snapshots directly to L9, reduce compaction overhead (#1514)
+  - 5470d31a9aa9e4c5c548f3ecc2618142c467d57b feat(restore): add -exec support for restore follow mode (#1168)
+  - 36d460180c4e5a31d3645475ecc1d195c12b330b fix(compactor): limit the source files merged into one compaction file (#1699)
+  - 54d46d8e728a478f863e0fde0ddb855c464576d5 fix(db): retry transient WAL contention and skip checkpoints on shutdown (#1703)
+  - b0461bc633b0fd68d8df43050adb20f4f320bf46 fix(restore): honor if-replica-exists with timestamp (#1700)
+  - 64a430ee4d3d686ea586fa44c4082f3b83144cda fix(s3): honor configured AWS region before bucket discovery (#1708)
+  - 619da71e4bd82a7fb7a28ca7d37c3129aa118600 fix(s3/leaser,s3lease): prevent expired holder from clobbering new owner's lock.json (#1698)
+  - b34ed57666b05a7c09a5c3c7557cc2452c27c50c fix(vfs): prune stale tail pages on database shrink (#1707)
+  - 9956d27de66ca162694b9e0d416f679ac34b1954 fix(webdav): honor replica timeout setting (#1710)
+  - 8d4bccda0a342f8f227cd0ecb26a961bbc94246b fix: verify WAL continuity after restart (#1550)
+  - 7f300342ec63ac575a3daa548b2505daf40fe2de perf(vfs): batch hydration page fetches (#1395)
+  - d348932bfb3fd5888ed37af25cf82d46b512adb9 perf: spill large page indexes into the db meta directory (#1483)
+  - 7d121697c29608e44b33ef2c3a78ac75e6651fc8 refactor(mcp): execute tools in-process with structured output and client cleanup (#1692)
+  - ab613c64af783e578791a4ec48ab45bca33bb89f refactor(mcp): migrate to official go-sdk, fix optional args, and harden HTTP (#1691)
+  - 1356ebe08230b5893fd3404d1ef7428d106c94ee test(mcp): create L0 increment after initial L9 snapshot in fixture (#1704)
+ReleaseNotesUrl: https://github.com/benbjohnson/litestream/releases/tag/v0.5.21
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://litestream.io/reference/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
