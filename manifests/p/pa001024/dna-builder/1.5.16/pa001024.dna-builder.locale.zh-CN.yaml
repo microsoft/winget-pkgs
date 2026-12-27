@@ -1,0 +1,63 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: pa001024.dna-builder
+PackageVersion: 1.5.16
+PackageLocale: zh-CN
+Publisher: pa001024
+PublisherUrl: https://github.com/pa001024
+PublisherSupportUrl: https://github.com/pa001024/dna-builder/issues
+Author: pa001024
+PackageName: Duet Night Abyss Builder
+PackageUrl: https://github.com/pa001024/dna-builder
+License: MIT
+LicenseUrl: https://github.com/pa001024/dna-builder/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025-2026 pa001024
+CopyrightUrl: https://github.com/pa001024/dna-builder/blob/master/LICENSE
+ShortDescription: 二重螺旋构筑模拟器 Duet Night Abyss Builder
+Description: |
+  DNA Builder （二重螺旋构筑模拟器）简称 DOB ，是一个用于游戏《Duet Night Abyss》的角色构建和伤害计算工具，帮助玩家优化角色配置和计算战斗输出。
+Tags:
+- desktop-app
+- rust
+- web-frontend
+ReleaseNotes: |-
+  这次更新的重点：计算变快，数值不变
+  v1.5.16 对底层求值流程做了一次整体重写。以前每算一次构筑，公式都要被逐节点解释、反复重算；现在公式只需要解析一次，之后反复复用，迭代收敛也从「每轮全量重算」改成了三层递进的收敛方式。手感上的变化非常直接：
+  - 自动构筑：一次完整构筑 4067ms → 891ms（约 4.57 倍）
+  - 一键做装：4294ms → 1263ms（约 3.40 倍）
+  - 重复构筑：解析缓存命中率 99.6%，改一处条件重算几乎瞬间出结果
+  - 浏览器端跑满后与桌面端速度一致，不会再出现「网页版更慢」的情况
+  快了，但结果一个字都没变
+  性能重写最怕数值漂移，所以本次做了双轨对照：新旧两套算法对同一批构筑全程逐位比对，零失配；真实构筑的一键做装结果与上一版逐字节一致（185/185）。你可以放心沿用之前的结论与分享链接。
+  同时修正了一处一致性问题：当构筑走的是回退计算路径时，此前不会重新跑一遍 MOD 搜索，得到的结果可能与主路径不一致；现在两条路径都会生成装备并重跑搜索，结论统一。
+  装备面板：Shift 分成了两种手势
+  - 长按 Shift（≥0.3 秒）：按住期间展开词条详情，松开即收起
+  - 短按 Shift（<0.3 秒）：切换「常驻详情」，松手后详情仍然保持，方便反复对比装备
+  - 切换到其他窗口或页面时自动复位按住状态，但常驻开关保留，不会卡在展开态
+  - 面板角上的提示文案同步更新为「按住 Shift 查看详情，短按切换」
+  自定义变量：引用关系一眼看清
+  在目标函数面板里点进某个自定义变量的名字，所有引用了它的表达式输入框会一并高亮（包括目标函数本身）。复杂公式里改一个变量时，不用再逐行找哪里用到它。
+  数值与文案校准
+  - 属性名称统一：原来显示为「造成武器伤害」的两处，现已统一为「武器伤害」，与其他位置叫法一致
+  - 技能等级标注：BUFF 卡片会直接标出实际生效的技能等级与来源，如「Lv.12（Q）」，等级来自队友或武器时不再需要自己推
+  - 神智回复：取整方式统一，显示值与实际计算值一致
+  - 收益统计：背包特效使用「全局/实际生效等级」时，按真正生效的等级参与收益计算，而不是配置里的上限
+  - 滚动抖动：BUFF 卡片列表在滚动时不再出现位置跳动
+  > 直接下载：v1.5.16
+  >
+  > 差量更新包（仅 exe）: dna-builder-x64.exe.zip
+  Tip
+  Github 请在下方下载
+  夸克网盘链接：https://pan.quark.cn/s/1419bbc8aa2d
+  原始提交记录（6 条）
+  - build: 发版 v1.5.16
+  - build: 同步 wasm 产物与 sdk 子模块（技能等级缩放统一口径 2928f8dc）
+  - refactor(收益计算): 重构技能等级缩放逻辑并拆分TS oracle测试用代码
+  - refactor(data): 统一属性名称为“武器伤害”
+  - feat(装备面板): 优化Shift键交互逻辑并添加变量引用高亮功能
+  - perf(calc-core): 表达式编译引擎与收敛层重写 (#41)
+  Full Changelog: v1.5.15...v1.5.16
+ReleaseNotesUrl: https://github.com/pa001024/dna-builder/releases/tag/v1.5.16
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
