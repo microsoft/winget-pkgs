@@ -1,0 +1,75 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: liukaizheng.Zevria
+PackageVersion: 0.10.0
+PackageLocale: en-US
+Publisher: liukaizheng
+PublisherUrl: https://github.com/liukaizheng
+PublisherSupportUrl: https://github.com/liukaizheng/zevria/issues
+PrivacyUrl: https://github.com/liukaizheng/zevria/blob/HEAD/PRIVACY.md
+PackageName: Zevria
+PackageUrl: https://github.com/liukaizheng/zevria
+License: Freeware
+ShortDescription: A terminal coding agent, written in Rust.
+Description: |-
+  Zevria is a terminal coding agent written in Rust. It can investigate a codebase, prepare a plan for approval, edit files, run commands, and delegate independent work—all from an interactive terminal UI. It also runs as a headless Agent Client Protocol (ACP) agent for editors and other clients.
+  Highlights
+  - Collaborative Plan writing: /ensemble-plan <prompt> gathers independent proposals from configured ACP agents—including Claude Code and Codex in the default setup—and synthesizes a Plan after you review and confirm the proposals. Workers must be installed and authenticated.
+  - Vim-style transcript navigation: switch between Normal and Insert modes, move quickly through messages, copy message or tool content, and fold or unfold transcript items and turns with familiar Vim-inspired controls.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  Zevria v0.10.0
+  This release adds project-level MCP configuration, restores recent background command history on resume, and makes interrupted Responses streams more resilient. Desktop gains a file explorer, clickable source references, and follow-up queues.
+  Breaking Changes
+  - Move [mcp.servers.<name>] from config.toml to top-level [<name>] tables in the sibling mcp.toml; keep global [mcp] settings in config.toml. There is no automatic migration.
+  - Remove compatibility.prompt_caching from Anthropic profiles in models.jsonc; the key is rejected and there is no replacement for disabling explicit cache markers.
+  - Update MCP automation to accept origin: "project" and expect zevria mcp enable and disable to edit the effective server's mcp.toml.
+  - On Windows Desktop, use Ctrl+Shift+X to expand thinking; Ctrl+Shift+E now opens Files.
+  - Desktop replaces Collapse details and Expand details with turn-based folding and Unfold all, which restores default disclosures rather than expanding every item.
+  - Rust MCP callers should replace the single-file loader with LocalMcpConfigStore::new(config_path, workspace)? and load().
+  - Rust Anthropic callers now pass PromptCacheTtl instead of a Boolean to place_cache_breakpoints.
+  - Rust Responses callers should replace ResponseProgress::new and exclude_response with default and observe_excluding.
+  - Rust job and TUI integrations should use CommandJobs::restore_history to reserve IDs and pass the RestoredChild batch to SessionViews::new_restored.
+  Features
+  - Define servers in .zevria/mcp.toml; project entries override same-name global servers even when disabled, and zevria mcp list shows effective sources offline.
+  - Reopen a session to inspect up to eight recent background command records in /jobs or command_status, without restarting processes.
+  - Queue follow-ups from the Desktop main chat or a Side Chat and recall the newest queued draft with ↑ in an empty composer.
+  - Browse and filter the Desktop Files sidebar with Git status badges and an option to hide ignored items.
+  - Open workspace links and line ranges from Desktop answers or Markdown previews while keeping the originating chat visible.
+  - Set Anthropic prompt_cache_ttl to "5m" or "1h"; opt-in prompt_cache_keepalive resends the original prompt without generating output and may incur charges.
+  Bug Fixes
+  - Retry reported Responses stream interruptions on WebSocket and SSE, including upstream_websocket_lost, by replaying the prepared input without repeating completed local tools.
+  - Ignore late frames from finished Responses on reused WebSockets so an earlier answer cannot overwrite a new one or repeat a completed tool call.
+  - Keep WebSocket Pings active during continuous incoming output by timing them from the last client write.
+  - Keep job continuations eligible when read-only job, skill, or MCP queries are buffered; new user work still takes precedence.
+  - Stop counting completed or interrupted subtasks as running in the terminal and Desktop, including after resume.
+  - Improve Desktop action-button contrast in light and dark themes and fix stalled spinner animations.
+  Improvements
+  - Collapse terminal file-tool diffs and long commands by default; press Enter on a row to reveal the syntax-highlighted preview.
+  - Shorten the terminal title to Z:<workspace> and refresh composer hints and status indicators.
+  - Mark successful checkpoints in both timelines and base automatic compaction eligibility on committed work rather than visible inputs.
+  - Keep new output and the active answer, Sources, or submitted Plan readable as Desktop folds earlier turns.
+  Performance
+  - Refresh Desktop Git Changes and Graph automatically on open or window reactivation, and load diffs in parallel while preserving the active file's scroll position.
+  Security
+  - Review .zevria/mcp.toml and referenced programs before using a new checkout: enabled project MCP servers can run with your OS permissions without an approval prompt.
+  Documentation
+  - Document the maintainer recovery procedure for a failed tag build that never created a draft.
+  Build and Dependencies
+  - Upgrade Desktop to GPUI Kit 1.1.0 with the gpui-fast backend.
+  - GitHub packages cover the CLI on Windows x64 MSVC, Linux x64 GNU, and Apple Silicon macOS; they are unsigned, unnotarized, and do not include Desktop.
+  Full changelog
+  Source commit: 37e3a2c92dd9de0bf1160f16a556ba94424efefa
+ReleaseNotesUrl: https://github.com/liukaizheng/zevria/releases/tag/v0.10.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,68 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: bodaay.hfdownloader
+PackageVersion: 3.5.0
+PackageLocale: en-US
+Publisher: bodaay
+PublisherUrl: https://github.com/bodaay
+PublisherSupportUrl: https://github.com/bodaay/HuggingFaceModelDownloader/issues
+PackageName: HuggingFace Model Downloader
+PackageUrl: https://github.com/bodaay/HuggingFaceModelDownloader
+License: Apache-2.0
+LicenseUrl: https://github.com/bodaay/HuggingFaceModelDownloader/blob/HEAD/LICENSE
+ShortDescription: Simple go utility to download HuggingFace Models and Datasets
+Description: The HuggingFace Model Downloader is a utility tool for downloading models and datasets from the HuggingFace website. It offers multithreaded downloading for LFS files and ensures the integrity of downloaded models with SHA256 checksum verification.
+Moniker: hfdownloader
+Tags:
+- huggingface
+ReleaseNotes: |-
+  Faster Downloads, a Steady Progress View & a Web UI for Phones
+  Highlights
+  Large downloads no longer stop at about 50 MB/s, the progress view updates in
+  place instead of flickering, the web UI works on a phone, and --config works
+  in every command.
+  Faster Downloads (#98, #102)
+  - Every range request now gets its own connection. The Hub's CDN limits
+    speed per connection, and all requests used to share a single HTTP/2 one, so
+    raising -c didn't help. In our test a 1.1 GB model took 15 seconds instead
+    of 36.
+  - download --http2 (config key http2) goes back to one shared connection.
+  - Large files no longer fail when the first request to the CDN times out; the
+    requests that matter are retried as usual.
+  Progress View (#102)
+  - No more flicker: only the rows that changed are redrawn, and your
+    terminal's earlier output is still there when the download ends.
+  - On Windows, the console is switched to the mode the progress view needs, so
+    control codes don't show up as text.
+  - Shows when files are being checked, joined and verified, with speed and time
+    left; speeds are averaged over a few seconds; rows keep their order.
+  - Ctrl+C also stops promptly while existing files are being checked. A second
+    Ctrl+C quits at once.
+  Web UI on Phones (#103)
+  - Below 768 px the sidebar becomes a slide-out menu with a bar of buttons at
+    the bottom, and every page fits the screen. The desktop layout is unchanged.
+  Configuration (#101)
+  -  --config works in every command. serve used to ignore it; now the web
+    UI also saves its settings to that file, so they can live on an external
+    drive: hfdownloader serve --config /mnt/usb/hfdownloader.json.
+  - config init, config show and config path follow --config, and the last
+    two also find YAML config files.
+  Behavior Changes
+  - Downloads open more connections: up to --connections x --max-active (24
+    by default).
+  - The progress view uses the whole terminal window while it runs; when it ends,
+    a one-line summary is printed instead of the list of files.
+  - Piped or redirected output is one line per step instead of the whole table
+    again and again.
+  - A --config file that doesn't exist is an error, except for serve and
+    config init, which create it.
+  -  --json: each failed file reports its own error event with its path,
+    instead of one combined error at the end; new file_check event.
+  Thanks
+  @mufeng05 (progress view and connections), @n3fariox (web UI on phones),
+  @MwC-Trexx (finding and measuring the speed limit) and @sekazi (--config).
+  Full Changelog: https://github.com/bodaay/HuggingFaceModelDownloader/compare/v3.4.0...v3.5.0
+ReleaseNotesUrl: https://github.com/bodaay/HuggingFaceModelDownloader/releases/tag/v3.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
