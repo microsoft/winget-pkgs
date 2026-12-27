@@ -1,0 +1,109 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Perplexity.Numbat
+PackageVersion: 0.3.0
+PackageLocale: en-US
+Publisher: Perplexity AI, Inc.
+PublisherUrl: https://github.com/perplexityai
+PublisherSupportUrl: https://github.com/perplexityai/numbat/issues
+PackageName: numbat
+PackageUrl: https://github.com/perplexityai/numbat
+License: Apache-2.0
+LicenseUrl: https://github.com/perplexityai/numbat/blob/HEAD/LICENSE
+ShortDescription: Endpoint visibility into AI agent activity, with on-device detection, optional pre-action blocking, and forensic reconstruction.
+Description: |-
+  numbat provides endpoint visibility into AI agent activity, with local detection, optional pre-action blocking, and forensic reconstruction.
+  numbat observes supported desktop, CLI, IDE, and gateway agents through local hooks and plugins, OTLP/HTTP logs, and on-disk session artifacts. Live and at-rest activity is normalized into one event model and evaluated by the same CEL rule engine. Detection runs locally; records can be written to stdout or a local file and optionally delivered over HTTP.
+  Features:
+  - Live monitoring through hooks, plugins, and OTLP/HTTP log exporters.
+  - Endpoint-local detection with built-in CEL rules, multi-step sequence rules, and custom YAML rules.
+  - Opt-in blocking through supported pre-action hooks. Enforce mode is disabled by default and applies only to rules marked enforce: true.
+  - Forensic reconstruction from supported on-disk session artifacts, without prior numbat instrumentation.
+  - Versioned NDJSON records for events, findings, enforcement decisions, indicators, and scan summaries.
+  - Read-only artifact scanning with secret redaction.
+  - Inventory and investigation tools for read-only agent discovery, per-session timelines, and portable case bundles with SHA-256 manifests.
+Tags:
+- agent
+- ai
+- audit
+- detection
+- endpoint
+- forensics
+- monitoring
+- security
+ReleaseNotes: |-
+  Highlights
+  - Muse Code support: Live monitoring, opt-in enforcement, and forensic scanning of saved sessions (#59).
+  - Richer tool visibility: Retained tool inputs and results for rules and optional content export, plus improved MCP/browser context and subagent attribution (#64, #58, #48).
+  - More accurate command analysis: Improved POSIX and PowerShell parsing, with opt-in enforcement for supported static compound commands (#81, #82, #70).
+  - Machine-readable rule tests: New rules test --json output for automation (#67).
+  - Reliability fixes: Improved secret redaction, handling of oversized delivery batches, and recovery from incomplete record writes (#80, #56, #75).
+  Upgrading
+  - Record schema: Output now uses schema 0.5.0. Update downstream validators that enforce an exact version or closed schema (migration guide).
+  - Full-content exports: --content full now includes redacted tool arguments and results, which can contain source code, file contents, and patches. Use --content full --content-scope messages to keep message-only body exports (content capture).
+  - Installed integrations: Rerun numbat hook install for each installed agent with the same options to update generated hooks and plugins. Review host trust again if their definitions change (upgrade instructions).
+  Changelog
+  - 7d4c5ec93fcb1435871632a02c8abb0efcd42cca Merge pull request #82 from perplexityai/fix/powershell-option-prefixes
+  - e8563effcd799bcd7a4af4525eb801bdeab17e26 Merge branch 'main' into fix/powershell-option-prefixes
+  - 24e06ead142fd4fc325274c99351859cbb79fa17 Merge pull request #80 from perplexityai/fix/redaction-url-boundaries
+  - db5afad5b83b28e54d68fca93cc592fc20bd54e0 Merge pull request #81 from perplexityai/fix/posix-dialect-inference
+  - 374b874d392619bf9a174d96c5eb6239c28983ec Merge pull request #79 from perplexityai/docs/readme-usage-notes
+  - 02b996417765bfb17467dfdfa90cf022087e8a9d fix(rule): recognize PowerShell option prefixes
+  - 23792936898a1b0e821e49503eb05a95b6392b83 fix(rule): prefer valid POSIX control-flow syntax
+  - 7ae35a2678a6218d6f4df129e6abc22a613d2d5b fix(redact): bound URL queries at whitespace
+  - 3977fc97eaeceb63e1a6ddbd01809495be3a18c0 docs: clarify README output and upgrade notes
+  - c99fb3e3222373bdd28a83ad2d0a4d781ad16556 Merge pull request #59 from venkyg-sec/feat/muse-code-hooks
+  - a1ab6ed6c9cfb715a94f9eb4dbc3e6182125ae09 Merge pull request #78 from perplexityai/fix/timeline-subagent-label
+  - 0117ee5ad43cdd61835d1a884a403e71d76f7a58 fix(timeline): omit mixed subagent labels
+  - 1e2c58255c18e8db9c36b92e777fe9cbca61a666 rules: defer memory detection from Muse integration
+  - 75aad572af8fbb88104df0e02da2178cf7782b09 Merge pull request #77 from perplexityai/fix/shell-managed-executables
+  - d728ad83f3212a8234cf0b6faacfce1671393e06 Merge pull request #76 from perplexityai/fix/canonical-path-copying
+  - 443142f41e741c21c7d348142d40ecede8753abf rule: avoid repeated proc-root suffix copies
+  - cc41a21be26574b7f11715e3f9d13d577135119b rule: leave additional shell-managed names unresolved
+  - 5d402d64e81b44dab4def3e5d2f6141048e21f6d fix(hook): map Muse file tools to native targets
+  - 5c71260ba49480b253c33b0c35d535fdd3b0f3ce feat(hook): support explicit Muse managed hook files
+  - bded7cd247b8503267c0c440f3bfe2689b4cff65 fix(muse): qualify memory write targets and document hook contracts
+  - eebbe473a91b717bb181a9eab8f4e0f06c6aa5a5 Merge remote-tracking branch 'origin/main' into fix/muse-retained-frame-provenance
+  - 724970d968ed3169f20f6dac8d8b47be0e87106f fix(muse): preserve retained-frame identity and evidence
+  - 6942f99a324a90f7c7de1a39120ebb529278d215 build(deps): update Go dependencies (#54)
+  - ac6d0c5b3457459bfa33f05763226eee34c77eac Merge remote-tracking branch 'origin/main' into fix/muse-retained-frame-provenance
+  - 0084e58e45e1a1dc6ea95878a7072b65bca7baf5 feat(rules): add rules test --json machine-readable result contract (#67)
+  - 5111e6f07b05a4dbbc1adf6ed607591faaac71df fix(deps): reconcile parser and shell-guard projections
+  - 14f9e8aebf0c7bbb2bf7e13550f000e5bb505598 rule: keep shell-managed names and tilde patterns out of enforcement (#74)
+  - 6fe2e332778b9153c05a172a3f201ff8f88182d5 build(deps): bump actions/upload-artifact (#71)
+  - d08c72418271d8d151ddf014a9917e2aeb8a12be fix(muse): satisfy lint and clarify hook environment
+  - b72df30935dcaeaec6afcab953fa52fbf3e1b98c test(sequence): assert obsolete parser revisions stay invalid
+  - 509cffae9ce0fa0bc54ff34cf4a12a3c57657b50 fix(muse): validate public status and limit default previews
+  - 0227a19f03e93ddc90e1a098ee9ca1651a324d1a fix(muse): preserve configuration and captured tool content
+  - b8e99f110af94f83469686d08a19b8009853c67b fix(deps): preserve conservative parser projection
+  - f76bab61c6250a95634760c120cc8e6ab7084c7b merge: update Muse support against main
+  - 618dbdd77b84ee4619a4a916c0f0e7e3a207fe2d merge: update dependency change against main
+  - f15eb18b15057ce0f8d67818fb7b074ed4a110ce Fix records lost after a short write to the records file (#75)
+  - 20a5a52bab41c9bf6ee857efd43c7b198b055de5 rule: compare protected paths by canonical spelling (#69)
+  - 149e5434075b6d60ae1881e2dbdca31081666352 rule: resolve statically assigned command names (#66)
+  - d12ef10bb6a44212c7d641050d359fdb3613d744 rule: enforce static compound POSIX commands (#70)
+  - cea76869b6cc55c2f05ba8f267db9653b9aa7972 Retain tool inputs and results for rules and content output (#64)
+  - 590d2ffa4cc1a7e8c33c047d403bd128f3d98ea9 build(deps): bump the go-modules group across 1 directory with 3 updates
+  - 1cedd557b76bbd8eb1d653cdf2e4960332cda75d build: update Go toolchain to 1.26.9 (#63)
+  - a2fc68dafa5c9936b738a0191527f835747edd6f chore: add Meta copyright header to new Muse Code files
+  - 0909b2499ce6d06a7583dbdcdfccd3b509b74564 Merge origin/main into feat/muse-code-hooks
+  - 77ece3a76dce24f44a00128d7a3c9c743c0e64fa fix(codex): preserve subagent identity and correlation (#48)
+  - 3cf312fac7ff25f990240b96c37210daa34d61ce Preserve MCP inputs and browser context across capture paths (#58)
+  - 9df6ac45383a4f3b96dbae41ce666c2b29ec4f84 fix(hook): resolve Junie project from project_path (#62)
+  - 339dba2af644ef182b5f0933e1e2f3de1b7dc763 fix(hook): record Kiro SessionEnd (#61)
+  - 97e639ca7ba4339556fa34b480287f37dc2ea6e8 fix(extract,docs): stamp Muse at-rest events with recorded_at; list muse in cli.md
+  - db7e6bcdbdb49da0b2cbe23c2051685140c5adfc Merge pull request #56 from ronheichman/psi/adapt-ship-batches-on-413
+  - a4a6f8713e28a7398e0fda907e3b120d8c6ef0b9 fix(extract): split MCP tool names in Muse at-rest parser
+  - bdd285c867644ffed5096df005e7af3973a1da54 fix(ship): skip rejected records and bound configurable batches
+  - 5997c836292a39d09275757f39a268120d5c4369 fix(ship): stop split delivery after cancellation
+  - 54af37bd810581d4634dc6058c96de5d2d8f66db test(hook): verify Muse MCP tool calls need no new classifier code
+  - f72767c450c355918b853fc3c44b6f74b1b416b8 feat(extract): add Muse Code at-rest session parser
+  - 5c8091449e9350ba29502a2ba5fc03eabce1e174 rules(persistence,tamper): add Muse Code monitor-only detections
+  - a5eb5db578ed0706ba363a8f5bcbf17e4d6037e9 docs: document Muse Code coverage, trust, and reload behavior
+  - 23cc0447ffda2840f289448cdc6b3247b6cadce2 feat(hook): add Muse Code live-hook support
+  - 70074dd34ead15466ed6974fc475d67b01bae068 fix(ship): clarify rejected record diagnostic
+  - 52316163c6cb12f72424af426ed1ab2c544516b1 fix(ship): adapt batches after HTTP 413
+ReleaseNotesUrl: https://github.com/perplexityai/numbat/releases/tag/v0.3.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
