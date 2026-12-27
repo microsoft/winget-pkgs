@@ -1,0 +1,126 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Rayforge.Rayforge
+PackageVersion: 1.14.0
+PackageLocale: en-US
+Publisher: Samuel Abels
+PublisherUrl: https://rayforge.org/
+PublisherSupportUrl: https://github.com/barebaric/rayforge/issues
+Author: Samuel Abels
+PackageName: Rayforge
+PackageUrl: https://rayforge.org/
+License: MIT
+LicenseUrl: https://github.com/barebaric/rayforge/blob/main/LICENSE
+Copyright: Copyright (c) Samuel Abels
+ShortDescription: A desktop application for laser cutting and engraving
+Moniker: rayforge
+Tags:
+- cnc
+- engraving
+- gcode
+- laser
+- laser-cutter
+- laser-engraving
+ReleaseNotes: |-
+  Added
+  - Machine: remote machines. Rayforge can now drive a machine that is
+    attached to another computer on the network: a raydriver daemon
+    running next to the hardware hosts the connection, and the new
+    "Remote machine (raydriver)" driver connects to a device on that
+    daemon. The daemon resolves the device's protocol and capabilities,
+    so one driver covers GRBL, Smoothie and Marlin devices alike. The
+    machine wizard discovers daemons and their devices on the network;
+    alternatively the daemon is entered manually with hostname, port
+    and token, and the device list is read live from the daemon.
+    Probing works over the remote connection. Jobs run on the device
+    host and keep going if Rayforge disconnects; reconnecting resyncs
+    progress exactly (raydriver 1.3.2)
+  - Import: the import dialog's Layer Source combo starts from the
+    choice made in the previous import. The auto-switch to color
+    grouping only applies until a source has been picked manually; a
+    remembered choice always wins
+  Changed
+  - Optimize: raster scan lines stay in emission order by default.
+    Reordering them makes the machine reverse and hop its Y axis
+    between rows, and the mechanical play taken up on every reversal
+    displaces the rows enough to show up as irregular horizontal
+    banding. A new Reorder Scan Lines toggle (off by default) restores
+    the old travel-optimizing behavior for machines with calibrated
+    axes (raygeo 1.76.0, discussion #686)
+  - Engrave: the Sample Interval row is shown in every raster mode,
+    and its auto value is mode-aware. In dithering the sample pitch is
+    the length of each dot, not just a power-sampling distance; dither
+    and constant-power modes now default it to the line spacing for
+    square cells, while power-modulated modes keep half the spot
+    width, where finer sampling smooths the power ramp (discussion
+    #686)
+  - Dependencies: raygeo upgraded to 1.76.0, raydriver to 1.3.2
+  Fixed
+  - Windows: the app launches again on machines with Windows Security.
+    The installer shipped MSYS2's python-opencv, whose unsigned
+    face-recognition DLL (libopencv_face-500.dll) Windows Security
+    blocks; since the app imports cv2 at startup, the main window never
+    appeared. The build now uses the same pinned contrib-free
+    opencv-python wheel as macOS, provides python3.dll so the
+    MSVC-built wheel loads under MSYS2's mingw Python, and a build-time
+    guard fails the build if an OpenCV contrib DLL ever re-enters the
+    bundle (#697)
+  - Machine: remote machines keep the generic remote driver when a
+    probe matches a curated device profile; previously the machine was
+    adopted as that local profile (e.g. GRBL serial) and appeared as a
+    standard local device in machine settings. The wizard also skips
+    profile selection for remote devices, which are identified by
+    daemon and device instead of a local hardware profile
+  - Machine: the remote device picker reports problems inline instead
+    of as a traceback: a failed device list (e.g. a wrong token) shows
+    a "check the hostname and token" hint, and the picker shows its
+    status (searching, no devices) instead of a silent empty dropdown.
+    The token field explains how to get it ("raydriver daemon status"
+    on the device host), and TLS fields are hidden for loopback
+    daemons, which need no certificate
+  Documentation
+  - A new Remote Devices page describes setting up a raydriver daemon
+    on the device host, getting the token, and connecting from
+    Rayforge, with screenshots of the wizard and machine settings, in
+    all languages
+  - The engrave docs describe the Sample Interval setting and its
+    mode-aware defaults, and the optimize docs describe the Reorder
+    Scan Lines toggle, in all languages
+  What's Changed
+  - deps: bump ruida-pa to 0.24.0 by @knipknap in #656
+  - Make automatic addon update checks configurable by @heiserhorn in #654
+  - website: show live 30-day download stats on the sponsor page by @knipknap in #660
+  - feat(machine): smoothie, marlin and simple grbl drivers on rust sessions by @knipknap in #658
+  - fix: don't crash when UI touches a just-removed machine by @knipknap in #663
+  - fix(import): keep project paths that share data or nearly close by @medoix in #664
+  - fix(import): give new layers without a source colour distinct colours by @medoix in #665
+  - Make external addon services configurable by @heiserhorn in #655
+  - deps: update pixi dependencies by @knipknap in #669
+  - fix(camera): calibration save trap and reference point clarity by @knipknap in #670
+  - fix(import): keep group children on their own project layers by @medoix in #666
+  - build(macos): fix launch failure on macOS 14 and gate bundled binaries by @knipknap in #661
+  - fix: correct angle constraint gradient for sketch solver convergence by @knipknap in #673
+  - deps: bump raydriver to 1.0.0 by @knipknap in #675
+  - release: prepare 1.13.3 by @knipknap in #676
+  - test(smoothie): wait for the connection before using the session by @knipknap in #677
+  - fix(tabs): forward the step's power settings to the tab generator by @knipknap in #680
+  - deps: bump raygeo to 1.73.0 by @knipknap in #679
+  - fix(addons): surface install and load errors in the addons list by @knipknap in #681
+  - release: prepare 1.14.0-beta1 by @knipknap in #682
+  - build(deps): bump prefix-dev/setup-pixi from 0.11.2 to 0.11.3 by @dependabot[bot] in #687
+  - build(deps): bump @mermaid-js/layout-elk from 0.1.9 to 1.0.2 in /website by @dependabot[bot] in #688
+  - Expose the raygeo sRGB dithering options in the raster step by @knipknap in #689
+  - deps: update pixi dependencies by @knipknap in #691
+  - Prepare release 1.14.0-beta2 by @knipknap in #690
+  - deps: upgrade raygeo to 1.75.0 by @knipknap in #692
+  - Expose the raygeo scan-line reorder flag in the Optimize step by @knipknap in #693
+  - Remember the last-used import layer source by @knipknap in #694
+  - Show the Sample Interval row in every raster mode by @knipknap in #695
+  - fix: bundle contrib-free OpenCV on Windows by @knipknap in #698
+  - feat(machine): generic remote machines via raydriver daemons by @knipknap in #703
+  - fix(screenshot): name remote targets by UI category convention by @knipknap in #705
+  Full Changelog: 1.13.2...1.14.0
+ReleaseNotesUrl: https://github.com/rayforge-org/rayforge/releases/tag/1.14.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
