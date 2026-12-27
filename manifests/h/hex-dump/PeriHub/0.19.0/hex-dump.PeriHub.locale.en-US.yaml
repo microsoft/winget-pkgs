@@ -1,0 +1,72 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hex-dump.PeriHub
+PackageVersion: 0.19.0
+PackageLocale: en-US
+Publisher: hex-dump
+PublisherUrl: https://github.com/hex-dump
+PublisherSupportUrl: https://github.com/hex-dump/perihub/issues
+PrivacyUrl: https://hex-dump.github.io/perihub/privacy.html
+Author: hex-dump
+PackageName: PeriHub
+PackageUrl: https://github.com/hex-dump/perihub
+License: MIT
+LicenseUrl: https://github.com/hex-dump/perihub/blob/main/LICENSE
+ShortDescription: One app for gaming mice and keyboards across brands, instead of G HUB, SteelSeries GG, iCUE and Razer Synapse
+Description: Open-source app to configure gaming mice and keyboards from Logitech, SteelSeries, Razer, Corsair and other brands. Lighting, key remapping, DPI, buttons, onboard profiles and macros, with per-app profiles. No account, no telemetry.
+Moniker: perihub
+Tags:
+- corsair
+- dpi
+- gaming-keyboard
+- gaming-mouse
+- keyboard
+- logitech
+- macros
+- mouse
+- razer
+- rgb
+- steelseries
+ReleaseNotes: |-
+  PeriHub 0.19.0 adds direct test-build downloads, comments on existing GitHub issues, dynamic read-only discovery for unlisted Logitech HID++ 2.0 mice and keyboards, 96% keyboard drawings, mouse/keyboard filters in Settings and automatic game and program discovery for app profiles. On the Logitech G502 X PLUS with newer firmware (profile format 10), an owner confirmed saving DPI levels, polling rate, buttons, G-Shift, single-sector macros and seven lighting effects over USB; all safeguards stay enabled, other format-10 models remain experimental, and this format remains read-only through the receiver. The Razer Basilisk V3, EVision RGB 320f:5000 keyboard and Razer BlackWidow V4 X are now supported after real-hardware reports. Key fixes cover Test my device (unconfirmed Logitech DPI restoration, off-step DPI values, polling-rate fallback, cable-only Logitech mice returning through a receiver and Corsair save-test and handback handling), Keychron K1 size detection, the 1-DPI step on Razer Focus Pro 35K Gen-2/45K mice, wireless ASUS firmware parsing and Corsair K55 RGB key input handling. New and experimental Logitech, Corsair, ASUS and SinoWealth paths remain subject to the limitations listed below.
+  🖱️ New devices
+  - SinoWealth keyboards (258a:010c), read-only, on Windows only (#558)
+    Details
+    Several brands and models share this USB id (Kreo Swarm, AULA F75, AULA F99, AULA F87 Pro, LEOBOG Hi75C Pro, Redragon K686 Eisa Pro and the BY Tech Gaming Keyboard of issue #558), so PeriHub names the keyboard by its id. It selects the 0xFF00/0x0001 collection declaring the 520-byte feature report 0x06, sends only the read-only identification command (06 82 01 00 01 00 06, listed as Effect::Read), and displays the model id byte at offset 13 (with the matching name when known, or its hex value otherwise). The streaming direct lighting write documented by OpenRGB has no read-back and is not implemented. Added from facts in OpenRGB (GPL-2.0-or-later, commit be4e3c0, no code copied) and the descriptors in issue #558. Nobody has tried it with PeriHub yet. Not opened on Linux, where interface 1 also carries what is typed. See docs/protocols/sinowealth-keyboard-10c.md.
+  - Logitech G910 Orion Spectrum (046d:c335), experimental, on Windows (#374)
+    Details
+    Moves from read-only to the PRO K/DA driver (Board). Reads its name, firmware, feature table, polling rate, layout code, 0x8070 v3 zones (keys and logo) and 0x8080 v0 keys and G keys, and offers zone effects, per-key colours, polling rate and game mode keys with a 2 ms pause after each write. Index 0x0c (0x00c1 DFU control on this model) and the media, logo/badge and indicator key types are never touched. Saves zone effects when the keyboard reads them back (or the startup effect alone otherwise), and falls back to write-only RAM zone effects if active effects cannot be read. From the report in #374, Logitech's HID++ specs and facts from g810-led, OpenRGB and keyleds (no code copied). Nobody has tried a change on a real G910 yet; the G910 Orion Spark (046d:c32b) stays read-only, and Linux stays closed. See docs/protocols/logitech-g910.md.
+  - Logitech G515 LS TKL over Bluetooth (046d:b390), experimental RAM-only lighting, on Windows (#496, #504)
+    Details
+    The clean report in #504 confirms the same lighting features, zone, effects and 95 keys as behind the receiver (#253) and settles the b390 id. Host mode now drives its lighting in RAM over 20-byte (0x11) reports behind the No warranty box and gives the lights back when PeriHub stops; startup/shutdown effects and light timers are not saved over Bluetooth. Layout code 0x41 remains unnamed until confirmed by the owner. Nobody has tried a change over Bluetooth yet; Linux stays closed. See docs/protocols/logitech-usb-hidpp.md and docs/protocols/logitech-keyboard-lighting.md.
+  - Logitech G502 X PLUS with newer firmware (profile format 10): saving DPI levels, the polling rate, buttons, G-Shift, single-sector macros and lighting with the USB cable confirmed on real hardware by a tester (#490)
+    Details
+    The No warranty box, the backup, the read-back and the 15-second undo stay, because multi-sector macros, the profile list and other models have no report yet. Through the receiver this format is still read-only, and on other models, such as the G502 X Wireless, it is experimental.
+  - Razer Basilisk V3 confirmed on real hardware by a tester (#505): now supported.
+  - EVision RGB keyboard 320f 5000 confirmed on real hardware by a tester (#520): now supported.
+  - Razer BlackWidow V4 X confirmed on real hardware by a tester (#528): now supported.
+  ✨ New features
+  - Lighting of the Logitech G502 X PLUS with newer firmware (profile format 10), experimental, with the USB cable only (#490)
+    Details
+    The Lighting page now offers off, fixed, breathing, colour cycle, colour wave, Pulsar Point and Neutron Null, and saves them byte for byte as Logitech's Onboard Memory Manager does, including the same effect at half brightness for a mouse that is not in use. There is no preview: the mouse shows a change once it is saved. The bytes come from an owner's mouse, read back after each effect was saved with Logitech's tool. The same owner then saved all seven with PeriHub, and other speeds and brightnesses of breathing and colour cycle: the mouse showed each one. See docs/protocols/logitech-onboard-profiles.md.
+  - Send to GitHub can now comment on an existing issue and include an optional comment
+    Details
+    PeriHub remembers the last issue opened or commented on for each device and offers a clear radio choice between Send a new report in issue #N and Open a new issue (plus a discrete link to enter another issue number), with a single primary send button. You can also click Add a comment with the report to attach an optional note placed before the machine-readable block without disturbing report parsing.
+  - Generic USB names now ask for the exact model and official software
+    Details
+    When preparing a device request for an unknown device whose USB name is generic (such as a chip maker or Windows class prefix), PeriHub shows two optional fields for the exact brand/model and official software. The model is used in the issue title and Device model field (while What PeriHub saw keeps the original USB name), and the software is added to the request and its machine-readable block with the same privacy redaction.
+  - Dynamic read-only discovery for unlisted Logitech HID++ 2.0 mice and keyboards on USB and Bluetooth
+    Details
+    PeriHub now automatically detects unlisted Logitech (046d:*) mice and keyboards exposing HID++ collections on USB (0xFF00 usages 0x0001/0x0002 or 0xFF43) or Bluetooth Low Energy (0xFF43/0x0202) and reads their name, firmware, feature table, DPI, battery, polling rates and onboard info strictly in read-only mode (READ_ONLY_CALLS only, never writing or enabling lights/DPI changes). Already known Logitech models, receivers and drivers keep their existing paths unchanged; standard mice/keyboards without HID++, headsets, webcams and unknown receivers are ignored; and on Linux, PeriHub checks the sysfs report descriptor without opening the node and never opens any node that carries keyboard/keypad typing or has an unreadable descriptor (transparently reporting shared typing nodes as closed for typing). Dynamically shown devices are excluded from the unknown-device list so Test my device submits a single complete report with the real product id and connection (USB cable or Bluetooth connection). Verified with unit tests; not yet tried on unlisted real hardware. See docs/protocols/logitech-usb-hidpp.md.
+  - Try a test build in PeriHub, with direct downloads without a GitHub sign-in
+    Details
+    Test builds now publish renamed Windows and Linux files plus test-builds-manifest.json to the rolling test-builds prerelease (never marked as latest). From Settings -> Try a test build or the first step of Test my device, testers can search by issue number (#N), branch or USB ID, see builds matching a connected device, download them with SHA-256 verification and atomic replacement, open the download folder, or start the Windows installer on click.
+  - Corsair Bragi mice: experimental DPI and USB-cable polling rate settings
+    Details
+    Bragi mice whose initial reads succeed now offer experimental DPI (0x21/0x22, or 0x20 when 0x21 is unsupported) and USB-cable polling rate (0x01) controls behind the No warranty box, with disk backup, immediate read-back verification (undoing on mismatch), a 15-second confirmation (20-second core fallback and undo on shutdown/reopen if unconfirmed), and strict refusal while iCUE, OpenRGB, ckb-next or OpenLinkHub runs. DPI writes stay in the mouse's current mode without entering software mode and refuse separate X/Y DPI so asymmetric axes are never overwritten; KATAR PRO (1b93), M55 RGB PRO (1b70) and HARPOON RGB WIRELESS (1b5e) keep DPI read-only because OpenLinkHub (0x20) and ckb-next (0x21/0x22) disagree on their DPI property until real hardware reports confirm it. Polling rate writes are USB-cable only (never over wireless receivers, and left read-only on the M75 AIR WIRELESS), capped at 1000 Hz except on the four wired 8000 Hz AXON models (M65 RGB ULTRA, M75, SABRE RGB PRO, SABRE PRO CS), and resume the 15-second confirmation if the mouse disconnects and re-enumerates on USB. Keyboards and the non-Bragi SABRE V2 PRO family never receive DPI or polling writes. From facts in OpenLinkHub and ckb-next (no code copied); not yet verified on real hardware with PeriHub. See docs/protocols/corsair-bragi.md.
+  - ASUS wireless mice: battery level and charging state (12 07) (#509)
+    Details
+ReleaseNotesUrl: https://github.com/hex-dump/perihub/releases/tag/v0.19.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
