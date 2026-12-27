@@ -12,5 +12,48 @@ Tags:
 - 多智能体
 - 工作空间
 - 自托管
+ReleaseNotes: |-
+  组件版本清单
+
+  | 平台 / 组件                               | 版本                                                     |
+  | ----------------------------------------- | -------------------------------------------------------- |
+  | Host 服务端                               | v0.2.1                                                   |
+  | Cloud Box（GHCR 多架构镜像）              | v0.2.1（linux/amd64 + linux/arm64）                      |
+  | Desktop 桌面端（macOS / Windows / Linux） | v0.2.1                                                   |
+  | Web UI                                    | v0.2.1                                                   |
+  | Android 原生端                            | v0.2.1（versionCode 69）                                 |
+  | iOS 原生端                                | v0.2.0（build 57，遵循 TestFlight 策略保持营销版本不变） |
+
+  桌面端与 Web 端（v0.2.1）
+  新增与优化
+  - CUA 指示器按 Bot 长任务门控与独立「原生电脑控制」设置：仅在长耗时且归属特定 Bot 的自动化任务中显示 CUA 指示器（移除干扰性短时浮层与冗余的 CuaLiveStopCard），并将「原生电脑控制」提升为独立设置面板，补齐设置模糊搜索覆盖。
+  - RokBot 2.0 互动官网与宣传片上线：在线演示升级为 RokBot 2.0 交互展示，官网与 README 同步上线 2.0 / 1.0 双版本宣传片，并更新官网与 llms.txt 中的 iOS TestFlight 公测开放状态。
+  问题修复
+  - VNC 桥接浮层与跨模式共享浏览器同步（#400）：修复 VNC 顶层来源桥接浮层注入以及桌面端、Web UI、Host 与 Cloud Box 之间的共享浏览器登录态/状态同步问题。
+  - Windows 悬浮按钮任务栏隔离：修复 Windows 桌面悬浮 Bot 按钮在任务栏显示为独立窗口的问题（window-state.ts）。
+  - Linux 旧版客户端手动升级引导（#396）：为 v0.2.0 之前的 Linux 桌面客户端展示多语言手动升级提示，同时保留已升级至 v0.2.0+ Linux 客户端的应用内无感更新能力。
+  - Host 无感重启恢复轮询加固（#395）：完善 Web UI 重启轮询逻辑，确保目标版本 Host 在清理长连接后稳定恢复在线。
+  Host 与 Cloud Box（v0.2.1）
+  新增与优化
+  - 智能旋转桌面小组件数据接口（#401）：新增 GET /local/widget/deck，提供零 token 消耗的四级智能排序（P0 待关注 > P1 运行中/未读 > P2 时段习惯/桌面/例行任务/音频场景 > P3 常用）。
+  - 灵动岛与 Android 实时更新推送协议：新增 live-activity.ts 协议 Schema 与 Host 推送支持，覆盖语音通话、长任务进度与待审批灵动胶囊。
+  - 多厂商 Decisions API 适配（#393）：对齐 Google /v1beta/decisions 线协议格式，并新增 OpenAI 与 System-One 决策模型适配器及路由/后台 UI 支持。
+  问题修复
+  - Host 无感重启长连接死锁（#395）：在 HostServer.stop() 时强制断开阻塞中的活跃 HTTP Socket，彻底避免无缝重启死锁。
+  - Box 镜像摘要一致时的重复更新循环（#397）：当运行中镜像摘要已与上游一致时停止重复更新循环，并在后台界面展示明确的更新结果反馈。
+  - VNC 与共享浏览器跨模式同步（#400）：新增 shared-browser-sync.ts 与 VNC 桥接来源校验测试，稳定跨模式浏览器状态与浮层坐标。
+  Android（v0.2.1 · build 69）
+  新增与优化
+  - 极简智能旋转主屏小组件（#401）：新增 Jetpack Glance RokBotSmartWidget（支持 4×2 主卡 + 3 快捷跳转、4×1 紧凑条、2×2 四宫格与 2×1 兜底），支持有线/蓝牙/USB/BLE 音频及工作日勿扰专注场景检测，以及 WorkManager 15 分钟定期与推送/开机后台刷新。
+  - Android 灵动胶囊（Live Updates）：新增状态栏实时胶囊（LiveActivityManager、POST_PROMOTED_NOTIFICATIONS），覆盖进行中语音通话、长任务进度与待审批提醒，并在推送设置中提供独立开关。
+  - 四维网络诊断、测速与手动重连反馈：新增独立诊断页（覆盖 API、SSE、语音、Tailcat 与延迟/带宽测速，支持一键复制脱敏报告）、深链与设置搜索入口，并在首页和聊天页横幅补齐人性化重连失败提示与重试进度态。
+  问题修复
+  - Markdown 表格列宽对齐（#398）：修复 Android 端 Markdown 表格因各行列宽不一致导致的竖线错位问题。
+  iOS（v0.2.0 · build 57）
+  新增与优化
+  - 智能旋转主屏小组件（#401）：新增 RokBotWidgetExtension（WidgetKit 4×2 主卡 + 3 快捷跳转与 2×2 四宫格墙，内置有机 SVG 头像、App Group 同步、?voice=1 深链、只读 AVAudioSession 音频路由检测、BGAppRefreshTask 与静默远程推送唤醒）。
+  - 灵动岛与实时活动：将 RokBotLiveActivityWidget 统一整合进 RokBotWidgetExtension（基于 ActivityKit 交互式 Intent 与 LiveActivityController），设置页新增控制开关；同步更新 upload-testflight.sh 以支持 Widget Extension 签名及 bash 3.2 兼容性。
+  - 四维网络诊断、测速与手动重连反馈：新增 RokBotNetworkDiagnostics 与 DiagnosticsSettingsView（API、SSE、语音、延迟/带宽测速与脱敏报告复制），接入设置搜索与连接信息页入口，并在首页/聊天页横幅补齐人性化手动重连错误提示与重试态。
+  - 聊天滚动、动画与媒体流缓存优化：优化 ChatView 与 ChatGestureBridge 滚动/拖拽追踪、LivingBrandViews 30fps 前台活跃限流、MessageReactionOverlay 布局防溢出、MarkdownRenderer Favicon 预取、ThemeComponents 256 KB 流式分块及 MediaDiskCache mtime 写入节流。
 ManifestType: locale
 ManifestVersion: 1.28.0
