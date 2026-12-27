@@ -1,0 +1,78 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Weavon.Weavon
+PackageVersion: 0.3.3
+PackageLocale: en-US
+Publisher: Weavon
+PublisherUrl: https://weavon.org/
+PublisherSupportUrl: https://github.com/weavon/weavon/issues
+Author: The Weavon contributors
+PackageName: Weavon
+PackageUrl: https://github.com/weavon/weavon
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/weavon/weavon#license
+Copyright: Copyright (c) 2026 The Weavon contributors
+ShortDescription: Fast, single-binary document converter and publishing tool with 56 input and 83 output formats.
+Description: |-
+  Weavon is a fast, single-binary document converter and publishing tool written in Rust. It turns Markdown, Word, HTML, LaTeX, PDF, and dozens of other formats into each other, and it works as a drop-in replacement for Pandoc. In native mode it reads 56 formats and writes 83.
+
+  The built-in PDF engine needs no TeX installation and supports CSS Paged Media, Knuth-Plass optimal line breaking, hyphenation, microtypography, and colored syntax highlighting inside code blocks.
+
+  Citations and bibliographies are handled by citeproc, with CSL support and LaTeX, Word, HTML, and PDF references. Lua filters, a JSON filter interface, and Mermaid diagrams extend the conversion pipeline, and the LSP and MCP integrations bring Weavon into editors and agent tooling.
+Tags:
+- citeproc
+- document-converter
+- docx
+- epub
+- html
+- latex
+- markdown
+- pandoc
+- pdf
+- pptx
+ReleaseNotes: |-
+  Weavon v0.3.3 updates compatibility to Pandoc 3.15, adds PDF signing, citation checks, and Word merges in Git, and improves redaction across text, DOCX, and PDF.
+  The stripped release binary measures 11.33 MB on Apple silicon (down from 11.36 MB in v0.3.2) and 14.81 MB on Linux x86-64 with glibc (up from 14.36 MB). Weavon targets a sub-10 MB binary on Apple silicon by v0.4.0.
+  Updating Rust code
+  - weavon_ast::Meta, weavon_ast::MetaValue::MetaMap, and weavon_templates::Context now store OrderedMap to keep metadata key order as Pandoc 3.15 does. Existing Rust callers passing a BTreeMap can convert it with .into().
+  - Use weavon_ast::PANDOC_API_VERSION for [1, 24]. The deprecated API_VERSION constant keeps [1, 23, 1, 2].
+  Pandoc 3.15 and formats
+  -  --compat=pandoc now targets Pandoc 3.15 output, diagnostics, and exit codes. --compat=pandoc-3.14 remains as an alias for the same mode.
+  - JSON output and filters use API version [1, 24], and metadata preserves source key order.
+  - Native mode reads 67 format names and writes 86 (up from 56 and 83), including aliases. Compatibility mode matches Pandoc 3.15 at 52 input and 77 output format names.
+  - Added input support for iCalendar, vCard, WebVTT, SubRip, and OpenDocument spreadsheets and presentations (ods, fods, odp, fodp), plus WebVTT and SubRip output.
+  - Fixed LaTeX siunitx abbreviated and compound units, non-English BibTeX title casing, Chinese dates that have no month or day, LaTeX \strut line breaks after data: URI images (#603), and zsh syntax highlighting after X= (#605).
+  - Recorded comparisons against Pandoc 3.15 pass 67,395 of 67,395 conformance units (67,262 byte-identical, 0 regressions), 2,387 of 2,419 Pandoc 3.15 test-suite checks, 652 of 652 CommonMark examples, 678 of 690 real-document conversions, 68,137 of 68,150 HTTP and CGI matrix comparisons, and 468 of 468 Pandoc Lua 5.4 API names.
+  Documents, diagrams, and checks
+  - weavon build a.md b.docx -o book.html joins inputs of different formats into one document.
+  - weavon diff --matrix compares clauses across two or more documents side by side.
+  - weavon setup git lets Git merge text changes in Word files.
+  - weavon check FILE --citations reports missing references, and --source KEY=FILE checks quoted passages against source files.
+  - Added Pikchr diagrams (x_diagrams), more Mermaid diagram types (pie, mindmap, timeline), and more chart types (x_charts).
+  PDF and book layout
+  - weavon pdf sign creates PAdES B-B signatures with ECDSA P-384 or Ed25519 keys, and weavon check FILE --signatures verifies PDF signatures (--trust FILE supplies trusted certificates).
+  - weavon check adds PDF/X and Factur-X checks.
+  - The built-in PDF engine improves Arabic shaping, vertical Chinese and Japanese text with ruby annotations, and color emoji rendering.
+  - Word-to-PDF conversion preserves per-section page sizes, paragraph borders, and picture alignment; PDF links reach code blocks and anchors inside table cells; HTML books render small capitals and section-number spacing.
+  Redaction
+  - weavon redact and --verify match values across non-breaking spaces, Unicode hyphens, soft hyphens, and invisible characters around line breaks, and PDF redaction catches uppercase terms and personal data wrapped at line-end hyphens.
+  - Redaction uses less memory on long lines containing Unicode spaces or percent escapes.
+  - An empty or invisible --term, or a --terms-file with no usable terms, exits with code 6 without writing output.
+  -  --verify checks extracted text rather than image pixels, so scanned image-only pages can still emit W_PDF_SCANNED_PAGE_NEEDS_OCR while verification passes.
+  Servers, preview, plugins, and libraries
+  - weavon mcp --http answers GET and HEAD on /healthz without a bearer token, stays responsive while other clients send slow headers, and drains unread bodies on rejected health requests.
+  - weavon preview updates changed parts in place while preserving scroll position, releases /events streams when clients disconnect, and refuses requests from pages on other local ports.
+  - weavon build acquires its output lock before planning target files so concurrent runs in the same output folder wait cleanly.
+  - Added the source of six WebAssembly plugins (apiref, legacy-office, provenance, regional, study, xliff) in plugins/packs. Outside --sandbox, a higher fuel limit lets plugins read larger files.
+  - Added the weavon-typeset crate and the separate weavon-tex library (with format save/load and PGF/TikZ drawing support), optional shaper-harfrust (harfrust 0.16.2) in weavon-pdf for Rust callers, and conversion diagnostics and progress callbacks in the C and Python bindings.
+  - The Windows CLI links the Visual C++ runtime statically and no longer needs an external VCRUNTIME140.dll.
+  Thanks
+  Thank you to @shivangp76 for reporting #603 and #605, to @ducnt3 for proposing #614, and to everyone who tested Weavon and reported edge cases.
+  Full details are in CHANGELOG.md.
+ReleaseNotesUrl: https://github.com/weavon/weavon/releases/tag/v0.3.3
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/weavon/weavon/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
