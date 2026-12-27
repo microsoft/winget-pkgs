@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: huonwe.Scrmux
-PackageVersion: 2.7.2
+PackageVersion: 2.7.3
 PackageLocale: en-US
 Publisher: huonwe
 PublisherUrl: https://github.com/huonwe
@@ -33,14 +33,23 @@ Tags:
 - streaming
 - super-resolution
 ReleaseNotes: |-
-  Security Fixes
-  - Fixed path traversal in User Storage (/api/account/storage): SaveUserStorage and LoadUserStorage previously passed the caller-supplied key_name / key parameter directly into filepath.Join without validation. This allowed any authenticated session (both admin and PIN-only sessions) to read or overwrite arbitrary files accessible to the server process outside the user's storage directory.
-    - Enforced strict allowlist validation on userID and keyName to reject empty values, . / .., path separators, and NUL bytes.
-    - Confined all user storage reads and writes to <DATA_DIR>/users/<userID> using os.OpenRoot.
-    - Updated /api/account/storage to return 400 Bad Request for invalid keys and 404 Not Found for missing entries.
-    - Added path traversal regression tests.
-  Acknowledgements
-  Thanks to Ugur Celik (ucsurf) for responsibly reporting this issue.
-ReleaseNotesUrl: https://github.com/scrmux/scrmux/releases/tag/v2.7.2
+  What's New
+  This release focuses on RK3588 HDMI-IN performance, single-cable USB OTG emulation (Switch 2 Pro Controller, Keyboard & Mouse, and low-latency USB Audio), and built-in environment diagnostics on the About page.
+  See demo video here Streaming Switch 2 just in the browser!
+  🚀 RK3588 HDMI-IN & Low-Latency USB Audio
+  - RK3588 HDMI-IN Performance Optimizations: Improved video capture stability and pipeline efficiency for smoother, lower-latency streaming.
+  - USB Audio (UAC1) Capture: Added USB Audio Class 1.0 capture over OTG (48 kHz 16-bit stereo PCM to low-delay Opus) with a direct libopus encoding path for steady ~20 ms frame pacing without pipeline buffering stutter. Supported standalone in View Only mode or as a composite device alongside input emulation.
+  🎮 USB OTG Input Emulation (raw-gadget)
+  - Switch 2 Pro Controller (Pro 2) Emulation: Emulates a Switch 2 Pro Controller over a single USB OTG connection, with built-in USB Audio routing (including 3.5 mm headphone presence signaling) and Remote Wake support to wake the console directly from Scrmux.
+  - Keyboard & Mouse Emulation: Added USB HID keyboard and mouse emulation over OTG for controlling PCs from the browser, with optional composite USB Audio on the same cable.
+  🔍 About Page Environment Diagnostics
+  - System & Runtime Checks: Added an environment inspection section to the About page to verify deployment readiness at a glance, including media dependencies (ffmpeg, libopus), RK3588 hardware interfaces (/dev/mpp_service, /dev/video0), USB OTG availability (/dev/raw-gadget and UDC status), Bluetooth readiness for remote wake, and platform tooling (adb).
+  - Permission & Setup Hints: Surfaces actionable notices when elevated privileges, device permissions, or missing components are required.
+
+  ⚙️ Upgrade & Setup Notes
+  - For drop-free USB Audio over raw-gadget on RK3588, ensure the ISO multi-URB raw_gadget kernel module is loaded and /dev/raw-gadget is accessible by the Scrmux process/container.
+  - Check the About page after upgrading to confirm all RK3588 hardware, OTG, audio, and Bluetooth prerequisites are green.
+  - You can also check sdriver/rockchip-hdmirx for more documents.
+ReleaseNotesUrl: https://github.com/scrmux/scrmux/releases/tag/v2.7.3
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
