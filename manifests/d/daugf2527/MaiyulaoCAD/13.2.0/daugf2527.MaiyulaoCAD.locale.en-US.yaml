@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: daugf2527.MaiyulaoCAD
+PackageVersion: 13.2.0
+PackageLocale: en-US
+Publisher: daugf2527
+PublisherUrl: https://github.com/daugf2527
+PublisherSupportUrl: https://github.com/daugf2527/maiyulao-cad/issues
+PackageName: Maiyulao CAD
+PackageUrl: https://github.com/daugf2527/maiyulao-cad
+License: MIT
+LicenseUrl: https://github.com/daugf2527/maiyulao-cad/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Maiyulao CAD (卖鱼佬看图王) Contributors
+ShortDescription: Standalone tool and MCP server to draw, edit, measure, render, audit, and diff DWG and DXF files.
+Description: Maiyulao CAD reads and edits DWG and DXF drawings locally without AutoCAD or ODA. Its command-line tools can measure areas, extract quantities, compare revisions, and export drawings to PDF or SVG. It also includes a built-in MCP server.
+Tags:
+- agent
+- ai
+- bom
+- cad
+- diff
+- drafting
+- drawing
+- dwg
+- dxf
+- engineering
+- mcp
+- pdf
+- svg
+ReleaseNotes: |-
+  本版汇总 v13.1.0 之后的全部 25 项合入更新（23 个功能/修复 PR + 2 项 Web UI 增强）：完成 acadrust 上游同步与全量 Rust 依赖升级、打通 stretch/explode/offset 尖角/多段线倒角/独立闭合环关联填充重算/块边界只读修剪延伸、DIMLUNIT 标注格式与 MTEXT 统一排版、严格遵守 DXF 453=2 双色渐变与真彩色/透明度、径向与 SVG 渐变保真导出、JS 严格参数校验与双重载提示、反编译样式与线宽线型保真、以及 Trace 配额与审图/面积说明增强。
+  底层依赖与 acadrust 同步
+  - acadrust 同步上游与全量依赖升级 (#731, #732, #738): 将 acadrust 同步至上游 78b031be（保留 3 项保真补丁），并进一步升至 e5a1b7c8 支持 DIMLUNIT/DIMFRAC/DIMZIN 标注格式；升级工作区全部 Rust 依赖至最新版本并移除过渡包 geo-compat-033（继续通过 Release <= 50 MiB 体积门禁、cargo-machete/cargo-shear/cargo-audit 校验）。
+  关联编辑、绘图操作与对象修改
+  - 通用拉伸 stretch 与一级炸开 explode (#746, #747): 新增 stretch（支持 LINE、LWPOLYLINE、ARC 局部顶点拉伸及整圆等整体移动，#495）；新增 explode（支持 INSERT 与 LWPOLYLINE 单层炸开并维持句柄与属性映射，#496）。
+  - 多段线圆角/倒角、尖角偏移与块边界只读修剪延伸 (#735, #736, #745): fillet/chamfer 支持 LWPOLYLINE 顶点处理（all）及跨图层 layer 选项（#488）；offset 新增 corners: "sharp" | "round" 尖角模式并保留源圆弧（#489）；trim/extend 支持将 INSERT 与嵌套图块作为只读剪切/延伸边界（#490）。
+  - 关联填充闭合环重算、全量阻断汇报与句柄解析修复 (#737, #744, #749): 移动独立闭合环关联填充的部分边界时重建环并保留图案、比例与关联性（#542）；annotate --edit 拒写时一次性汇报全部被保护/阻断对象（#441）；修复既有图纸上 trim/extend/offset 通过 ref 解析十六进制句柄（#742）。
+  - 标注样式继承与 DIMLUNIT 格式化 (#730, #738): dimension_styles 支持 based_on 继承已有样式及可选 scale（#704）；标注文字按 DIMLUNIT/DIMFRAC/DIMZIN 格式化（#703）。
+  渐变、真彩色、透明度与渲染导出
+  - 强制双色渐变（DXF 453=2）与真彩色/透明度 (#752): 对齐 Autodesk HATCH 规范，创建渐变强制 453 = 2（防止商业 CAD 丢弃 3/4 色渐变填充），读取遗留 453 > 2 图纸时发出 hatch_gradient_exceeds_2_colors(N) 告警；新增实体与图层级 TrueColor { rgb: [r, g, b] }（组码 420）与 transparency（组码 440 / AcCmTransparency）及可执行 Fix: 错误提示。
+  - 径向/多色标渐变渲染与 SVG 渐变导出 (#753): 补齐 tiny-skia / vello / krilla PDF / SVG 的径向与线性渐变及 stop-opacity 导出，修正 SPHERICAL/HEMISPHERICAL 渐变方向与 CYLINDER 偏移以对齐 BricsCAD V27 与 Autodesk 规范。
+  - MTEXT 排版统一与原始格式保留 (#729, #734): 统一渲染与包围盒的 5/3 行距、空行高度及按单词/CJK 断行规则（#698, #695）；新增 set.raw_value 与 query --include-raw-text 无损保留 MTEXT 格式代码（#493）。
+  编译器契约、反编译、审图与可观测性
+  - JS 选项严格校验、ellipse 双重载与 SHX 兜底提示 (#748, #758): 严格拒绝未知选项键并返回可执行 how_to_fix，支持 ByLayer/ByBlock 颜色及类型化线宽，补齐 dimStyle.based_on/rgb/transparency；将 ellipse 拆为数值半径 (rx, ry) 与向量+比例 (majorAxis, ratio) 两个 TS 重载并校验 0 < ratio <= 1；清晰说明 missing_shx_fonts 系统 CJK 字体回退机制（--shx-dir / CADPEEK_SHX_DIR）；补充 save() 拒覆盖抛错、decimals: 3 默认值与 audit 字段说明并清理 docs/distribution_channels_status.md 过期版本提示。
+  - 反编译文字样式、镜像椭圆弧与线宽线型保真 (#733, #756, #757): 反编译保留 SHX 文字样式并在实体前注册（#709）；修正 -Z 法向镜像椭圆弧起止角方向（#754）；保留椭圆、样条与引线的实体级线宽与线型（#755）。
+  - 审图面积范围、零面积填充告警与 Trace 配额 (#750, #751): audit area_checks 跳过明细表单元格、measure 输出 area_scope 说明、对零/无效填充面积给出 hatch_area_zero_or_invalid(N) 告警，并明确 render --help 中 recover 与 visual 区别；trace.entity 按阶段限制最多 256 条并新增 draw.summary / render.summary。
+  本地 Web UI
+  - 大图加载加速与 AI 问答确认 (#726, #727): 优化大型图纸首开速度；支持 AI 在侧栏向用户发起澄清提问，并在每次联网搜索前征求确认。
+  Platform Availability Note
+  macOS binaries (darwin-arm64, darwin-x86_64) and macOS Python wheels were temporarily skipped for this publish due to GitHub Actions hosted macOS runner capacity constraints. Existing Tier-B installer checksums (Formula/maiyulao-cad.rb, install.sh, install.ps1, npm/scripts/postinstall.js) were left untouched.
+ReleaseNotesUrl: https://github.com/daugf2527/maiyulao-cad/releases/tag/v13.2.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
