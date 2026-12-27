@@ -1,0 +1,180 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: sheeki03.tirith
+PackageVersion: 0.5.4
+PackageLocale: en-US
+Publisher: sheeki03
+PublisherUrl: https://github.com/sheeki03
+PublisherSupportUrl: https://github.com/sheeki03/tirith/issues
+Author: Shivom Sharma
+PackageName: tirith
+PackageUrl: https://tirith.sh
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/sheeki03/tirith/blob/HEAD/LICENSE-AGPL
+Copyright: Copyright 2026 tirith contributors
+ShortDescription: Terminal security for developers and AI agents.
+Description: Tirith intercepts commands, pasted content, and scanned files for homograph URLs, pipe-to-shell attacks, ANSI escape injection, obfuscated payloads, credential exfiltration, malicious AI skills/configs, and known-bad packages, domains, and IPs from a signed threat intelligence database before they execute.
+Tags:
+- agent
+- ai
+- homograph
+- security
+- shell
+- supply-chain-security
+- terminal
+- unicode
+- url-security
+ReleaseNotes: |-
+  Tirith 0.5.4 release notes
+  Tirith 0.5.4 finds packages with known vulnerabilities, knows more malicious
+  packages and sites, lets more everyday commands through, and takes you from the
+  installation to a working setup in a few questions.
+  The 0.5.3 release notes
+  describe the release before this one. The
+  CHANGELOG lists
+  every change in detail.
+  Everyone on 0.5.3 should upgrade. 0.5.3 never told you that a package
+  version has known vulnerabilities, because it dropped the answer.
+  Read this before upgrading
+  - Open a new terminal after the upgrade, so that the new shell hook loads.
+  - Run tirith doctor. It names each coding agent whose hook needs an
+    update, with the command. An upgrade does not rewrite those hooks.
+  - Cursor with a project setup: run
+    tirith setup cursor --scope project --force in each project where you ran
+    tirith setup cursor. The older setup registered a path that Cursor does not
+    find, so it ran commands without asking Tirith. A setup with --scope user
+    was not affected.
+  - PowerShell refuses the new program until you approve it. That is on
+    purpose: another program could have taken its place. New PowerShell windows show
+    tirith: activation refused and are not checked until then. Follow
+    these steps.
+  - Restart the daemon, if you use it: tirith daemon stop, then
+    tirith daemon start --detach.
+  - You can go back to 0.5.3. If you upgraded with tirith update, run
+    tirith update --rollback. Otherwise install 0.5.3 with your package manager,
+    for example npm install -g tirith@0.5.3. Versions before 0.5.3 cannot read
+    what 0.5.3 and 0.5.4 store.
+  - Coming from 0.5.1 or older? Read
+    these points
+    too. They still apply, above all the one about PowerShell.
+  - Some commands block or warn now that 0.5.3 allowed. The ones you are most
+    likely to notice:
+    - installing an exact package version with a known vulnerability. Tirith warns
+      if it has no answer yet, and blocks once it has one. The guide says
+      how to get a warning instead;
+    - a known malicious package in python -m pip install, uv add, pipx,
+      poetry add, bundle add, go run and other commands that Tirith did not
+      read before;
+    - deleting a whole folder such as ~/Documents, ~/projects or ~/.ssh;
+    - terraform destroy, pulumi destroy and terraform apply -auto-approve, if
+      you labeled a production account and Tirith cannot read which account is
+      active, for example because gcloud fails. Sign in to that provider again;
+      tirith context status shows what Tirith can read.
+  - tirith install --online and tirith ecosystem scan --online can end with
+    a warning or a block where 0.5.3 reported success. They never asked for known
+    vulnerabilities before. Check the scripts and CI jobs that use them.
+  - tirith setup recommended --dry-run prints a short summary. Scripts that
+    read its JSON need --json now.
+  - Rust programs that use the tirith-core library need new match arms and
+    fields, and one function was replaced. Write tirith-core = "=0.5.3" to stay
+    on the old library, or see the
+    CHANGELOG.
+  From installation to a working setup
+  - tirith onboard shows what is set up on this computer: your terminal, your
+    settings, the threat database and each coding agent. It names one command for
+    every missing step. tirith onboard --apply does the steps, with one question
+    each.
+  - Bash can block right after the setup. Tirith blocks in Bash only after a
+    self-test, and the setup did not run it. New Bash terminals only warned until
+    somebody ran tirith doctor. The test takes about 10 seconds. Over SSH Tirith
+    still only warns, and the setup names the line that changes this.
+  - PowerShell: tirith doctor and tirith status say when PowerShell refuses
+    to start Tirith, after an upgrade or because of the start-up line from 0.5.0 or
+    0.5.1, and name the command. Before, they called both configured. If you added
+    that line yourself, delete it first.
+  - A start-up file that names Tirith only in a comment, or a program that is no
+    longer there, does not count as set up any more.
+  - tirith doctor --fix makes the changes itself instead of printing lines to
+    paste. It asks before each one.
+  - The installers and packages name the next step after an installation and after
+    an upgrade.
+  Dashboard
+  Open it with tirith dashboard.
+  - Overview says whether Tirith is set up, whether your open terminals have
+    loaded it, and what is left to do.
+  - Integrations lists every terminal and coding agent on this computer, with
+    its state and the command that sets it up or updates it.
+  - Protection has the new settings for package lookups and for Terraform and
+    Pulumi, and explains what is sent when Tirith looks up a package.
+  - Activity explains each finding in words and says what to do instead.
+  Packages
+  - Known vulnerabilities are found. The services that Tirith asks often need
+    longer than the half second that a check may wait. A background process now
+    finishes the lookup, and the next check uses the answer
+    (#289).
+  - More malicious packages and sites. Tirith also reads GitHub's reviewed
+    advisories, RustSec and Emerging Threats, and reviewed lists from Cisco Talos,
+    Huntress and Datadog incident reports.
+  - 43 npm packages are no longer blocked in every version, among them
+    @salesforce/cli. Releases that a source names as malicious stay blocked.
+  - With --online, Tirith also reports a public package that uses one of your
+    internal names, and a package whose maintainers all changed in the last 30
+    days.
+  - You can turn the lookups off:
+    tirith policy setting osv_enabled false and
+    tirith policy setting deps_dev_enabled false. Tirith sends the name and the
+    version of a package, never your files.
+  Commands
+  - Fewer false alarms. rm -r node_modules, rm -rf ~/project/build/*,
+    a command continued with \, NODE_OPTIONS=--max-old-space-size=4096,
+    cargo add serde@1.0.200 and a token in a login header run without a block.
+  - More dangerous commands are found, among them a download piped into
+    crontab -, at or uv run -, commands started by trap, watch or su -c,
+    secrets that leave through /dev/tcp, and mshta or regsvr32 with a web
+    address.
+  - terraform destroy and pulumi destroy are blocked when your policy labels
+    production accounts and Tirith cannot read which one is active.
+  - A policy server that does not answer delays one check, not every command.
+  Known gaps
+  Tirith reads a command before it runs. It cannot follow everything:
+  - the first installation of a vulnerable version, when the lookup takes longer
+    than half a second. Tirith warns, and blocks the next time;
+  - values, file names and code that a command builds while it runs;
+  - a file that is written now and run later by a program that Tirith does not
+    know as a runner;
+  - code with its own decoder, or inside a compiled program;
+  - in PowerShell, some commands that do not stand at the start of a statement;
+  - text that an agent types into a running shell in several pieces. Each piece is
+    checked on its own.
+  A loaded hook is not proof that Tirith can block.
+  tirith doctor --verify-shell tests it in Bash, Zsh and fish.
+  Upgrade
+  Use the package manager that owns your installation:
+  npm install -g tirith@0.5.4
+  cargo install tirith --version 0.5.4 --locked   # needs Rust 1.89
+  brew update && brew upgrade tirith
+  scoop update
+  scoop update tirith
+  choco upgrade tirith --version=0.5.4
+  Standalone installations can use tirith update, which verifies the release
+  before replacing the executable. Signed platform archives, the installer,
+  Debian/RPM packages, and verification material are available from
+  GitHub Releases.
+  Homebrew core, Chocolatey community moderation and distribution packages such as
+  nixpkgs may update later; if your package manager does not offer 0.5.4 yet, use
+  the project tap or a signed GitHub release artifact.
+  After updating, open a new terminal (not exec $SHELL), then run:
+  tirith --version
+  tirith doctor                                 # names what needs an update
+  tirith threat-db update
+  tirith daemon stop                            # only if you use it; then start it again
+  Run tirith doctor from your home directory, and again inside each project
+  where you ran setup. Restart each agent host after refreshing its hook.
+  Thanks to everyone who reported these problems.
+ReleaseNotesUrl: https://github.com/sheeki03/tirith/releases/tag/v0.5.4
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://tirith.sh/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
