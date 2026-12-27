@@ -1,0 +1,77 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: iwe-org.IWE
+PackageVersion: 0.41.0
+PackageLocale: en-US
+Publisher: IWE
+PublisherUrl: https://iwe.md/
+PublisherSupportUrl: https://github.com/iwe-org/iwe/issues
+Author: Dmytro Halichenko
+PackageName: IWE
+PackageUrl: https://github.com/iwe-org/iwe
+License: Apache-2.0
+LicenseUrl: https://github.com/iwe-org/iwe/blob/HEAD/LICENSE-APACHE
+Copyright: Copyright 2025 Dmytro Halichenko
+ShortDescription: Markdown knowledge graph — persistent memory for you and your AI agents
+Description: IWE turns a folder of Markdown files into a knowledge graph you and your AI agents can search and maintain together. Your notes stay ordinary Markdown files you can keep in Git and edit with any tool. IWE is written in Rust, runs locally without a database, and includes the iwe CLI, the iwec MCP server, and the iwes Markdown language server.
+Tags:
+- knowledge-graph
+- lsp
+- markdown
+- mcp
+- notes
+- pkm
+- rust
+- zettelkasten
+ReleaseNotes: |-
+  Filters that follow links between notes now find every matching note: $includedBy: { match: {} } returns every note that has a parent, where it used to return nothing. In the editor, the document outline shows all headers in order as a nested tree, and update -c refuses --filter instead of ignoring it and overwriting the note.
+  Two behaviors to check when upgrading: link filters can return notes they used to leave out, and the link action now creates new notes next to the source note instead of in the workspace root.
+  iwe
+  Changed
+  - $includedBy, $includes, $references and $referencedBy filters skip only the document itself, so a document that matches match is still found when another matching document reaches it, and $includedBy: { match: {} } selects every document with a parent (previously every document matching match was dropped from the result)
+  Fixed
+  - iwe init in an empty folder says no notes were found and suggests iwe new (previously it printed "0 files here" and hints for commands with nothing to work on)
+  - iwe init no longer suggests iwe normalize --dry-run, which does not exist
+  - update and normalize help no longer claim that _ and @ fields are protected or that link titles are updated by default
+  - update -c with --filter fails with an error (previously the filter was ignored and the document was overwritten)
+  - delete --filter that matches nothing prints No documents matched and honors --expect 0 (previously it failed with "provide a KEY or --filter")
+  - extract without --action uses the extract action whose name sorts first (previously the choice was random when several were configured)
+  - create --set rejects field names starting with $, as update --set does (previously they were written to the frontmatter)
+  - attach formats {{today}} and {{now}} with the configured date format, time format and locale (previously keys always used %Y-%m-%d and {{now}} matched {{today}})
+  - attach --list prints actions sorted by name (previously in random order)
+  Deprecated
+  -  --roots — use --filter '$includedBy: { $size: 0 }'; it still works and prints a warning
+  iwes
+  Changed
+  - The link action creates the new note in the source document's folder, like extract (previously at the workspace root)
+  - Document symbols are returned as a nested tree to clients that support it (previously always a flat list)
+  Fixed
+  - The link action's key template supports {{parent.title}}, {{parent.slug}}, {{parent.key}} and the {{source.*}} variables, like extract (previously these variables were not available)
+  - The document outline lists every header in document order, nested at any depth, including the title, a second top-level section and headers after leading text (previously several were missing and the order was reversed)
+  - Code actions from the config appear sorted by name (previously in random order)
+  iwec
+  Changed
+  - Relational filters in iwe_find, iwe_query and the other tools that take a filter skip only the document itself, not every document matching match (previously every matching document was dropped from the result)
+  Fixed
+  - iwe_attach formats {{today}} and {{now}} with the configured date format, time format and locale (previously keys always used %Y-%m-%d and {{now}} matched {{today}})
+  - iwe_attach list mode and the config resource list actions and templates sorted by name (previously in random order)
+  Library crates (liwe, diwe)
+  liwe
+  Added
+  - render_key_template and ensure_unique_key in liwe::operations, and Tree::enclosing_section_id
+  Changed
+  - Relational filters without $size skip only the anchor a walk started from, giving the same documents as $size: { $gte: 1 } (previously the whole anchor set was dropped)
+  Fixed
+  - EvalError messages for a failed expect with zero matched documents no longer contain a blank line before the hint
+  diwe
+  Added
+  - Configuration::template_dates formats today and now for keys and content with the configured formats and locales
+  Changed
+  - Configuration commands, actions, templates and schemas are BTreeMap (were HashMap), and SchemaBindings::compile takes &BTreeMap
+ReleaseNotesUrl: https://github.com/iwe-org/iwe/releases/tag/iwe-v0.41.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://iwe.md/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
