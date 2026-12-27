@@ -1,0 +1,82 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hex-dump.PeriHub
+PackageVersion: 0.18.1
+PackageLocale: en-US
+Publisher: hex-dump
+PublisherUrl: https://github.com/hex-dump
+PublisherSupportUrl: https://github.com/hex-dump/perihub/issues
+PrivacyUrl: https://hex-dump.github.io/perihub/privacy.html
+Author: hex-dump
+PackageName: PeriHub
+PackageUrl: https://github.com/hex-dump/perihub
+License: MIT
+LicenseUrl: https://github.com/hex-dump/perihub/blob/main/LICENSE
+ShortDescription: One app for gaming mice and keyboards across brands, instead of G HUB, SteelSeries GG, iCUE and Razer Synapse
+Description: Open-source app to configure gaming mice and keyboards from Logitech, SteelSeries, Razer, Corsair and other brands. Lighting, key remapping, DPI, buttons, onboard profiles and macros, with per-app profiles. No account, no telemetry.
+Moniker: perihub
+Tags:
+- corsair
+- dpi
+- gaming-keyboard
+- gaming-mouse
+- keyboard
+- logitech
+- macros
+- mouse
+- razer
+- rgb
+- steelseries
+ReleaseNotes: |-
+  PeriHub 0.18.1 fixes the save test of Test my device, which could leave its test value in a Logitech mouse when the mouse came back through its receiver during the test. It adds the Corsair K70 RGB MK.2 and the Logitech G515 LS TKL over Bluetooth, both read-only, gives the Redragon K708 Pro its own name, modes, brightness steps and speed, and no longer reports unreadable lighting on a G Pro X Superlight with older firmware. The Corsair K55 RGB is now looked for on the right interface.
+  🖱️ New devices
+  - Corsair K70 RGB MK.2 (1b1c:1b49), read-only (#491)
+    Details
+    PeriHub shows its firmware, polling rate and physical layout. It speaks Corsair's older protocol, like the K55 RGB, and gets one command only, the identification: no lighting, polling rate or key changes until an owner has tested the reading. Written from facts in ckb-next, its protocol notes and OpenRGB (no code copied) and from the HID descriptor of the request. Nobody has tried it with PeriHub yet. See docs/protocols/corsair-legacy.md.
+  - Logitech G515 LS TKL over Bluetooth (046d:b390), read-only, on Windows (#496)
+    Details
+    PeriHub reads its name, firmware, features, battery, layout and lighting, and changes nothing on this connection; on the cable and through the LIGHTSPEED receiver its lights can still be driven, as an experimental feature. Added from the collections in the request; nobody has tried it with PeriHub yet. Not opened on Linux, where the same device node carries what is typed. See docs/protocols/logitech-usb-hidpp.md.
+  🐛 Bug fixes
+  - Website: the page of a Logitech device read directly (G815, MX Keys Mini and the others of that family) described another model
+    Details
+    (the Signature M650 L): each page now takes the row of its own model.
+  - The save test of Test my device could leave its test value in a Logitech mouse (#379)
+    Details
+    When the test started on the cable and the mouse came back through its receiver after the unplugging, PeriHub put the old DPI back and read it back, but did not keep that save, so its own undo of saves through a receiver brought the test's value back about 20 seconds later. The old value is now kept on any connection, and if that fails PeriHub remembers to put it back.
+  - Corsair K55 RGB (#255)
+    Details
+    PeriHub could take the wrong collection for its control interface, because the keyboard lists the same usage page on the interface it types on, and then not open it or get no answer. It now also looks at the interface number. Found while adding the K70 RGB MK.2; not tried on a keyboard.
+  - A Logitech G Pro X Superlight with firmware BL1 25.01.0018 no longer says that its lighting zones could not be read (#379). That firmware lists the colour LED feature (HID++ 0x8070) as hidden on a mouse without lights and answers it with an error. PeriHub now ignores that error when the feature is hidden.
+  - Redragon K708 Pro
+    Details
+    (320f:511b and 320f:511c, #456): it is shown as Redragon K708 Pro, on its cable or through its receiver, not as an EVision keyboard named by its id. Its lighting modes have the names of its own app (mode 10 is Corrugated, not Starlight), for the six numbers seen in USB captures; any other mode is shown as a number. Its brightness goes in steps of 20 % (it showed 2 of 5 as 50 %, not 40 %, and 4 as 100 %). The dongle of a keyboard on its cable now says that the receiver answered and the keyboard did not, instead of "no answer yet". The keyboard is still only read.
+  - YJX mice with report number f0 show the name they report (#493)
+    Details
+    The first such mouse to answer ends the name with a byte other than zero, so PeriHub showed none.
+  - EVision keyboards that PeriHub only reads, the K708 Pro among them, now show the speed they report: it was read but shown nowhere (#456).
+  📥 Which file to download
+  ────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────
+  System                                          │File
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Windows 10/11                                   │PeriHub_0.18.1_x64-setup.exe (recommended) or
+                                                  │PeriHub_0.18.1_x64_en-US.msi
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Debian/Ubuntu                                   │PeriHub_0.18.1_amd64.deb
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Fedora/openSUSE                                 │PeriHub-0.18.1-1.x86_64.rpm
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution with Flatpak            │PeriHub_0.18.1_x86_64.flatpak
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution (including Arch/CachyOS)│PeriHub_0.18.1_amd64.AppImage
+  ────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────
+  SHA256SUMS.txt has the checksum of every file. The Windows installer is not code-signed yet: if SmartScreen blocks it, click More info → Run anyway. Quit the maker's app (G HUB, GG, iCUE, Synapse…) before using PeriHub with its devices: two programs talking to the same device get in each other's way.
+  🔄 Updating
+  - Windows: PeriHub offers the update in the tray menu and in Settings → Updates.
+  - Linux: install the new file as before. The udev rules have changed: the .deb and .rpm install them; with the AppImage or the Flatpak, install them again as the README says.
+  🧪 Help test your device
+  On a device's page, Open test form fills in a test report. Sending one only reads the device, and one report moves the device up for everyone who has it.
+  Full changelog: CHANGELOG.md · all changes since 0.18.0
+ReleaseNotesUrl: https://github.com/hex-dump/perihub/releases/tag/v0.18.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

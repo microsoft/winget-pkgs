@@ -1,0 +1,63 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: PearTreeForge.SparkDown
+PackageVersion: 0.4.9
+PackageLocale: en-US
+Publisher: PearTree Forge LLC
+PublisherUrl: https://sparkdown.dev/
+PublisherSupportUrl: https://github.com/sparkdown/sparkdown/issues
+Author: PearTree Forge LLC
+PackageName: SparkDown
+PackageUrl: https://sparkdown.dev/
+License: MIT
+LicenseUrl: https://github.com/sparkdown/sparkdown/blob/v0.4.3/LICENSE
+Copyright: Copyright (c) 2026 PearTree Forge LLC
+ShortDescription: A small markdown editor for you and your coding agents
+Description: SparkDown is a small, local markdown editor for the files you and your AI agents write. Run the agent in split terminals, watch its files change, and review each changed file in one queue with a diff that hides the noise.
+Moniker: sparkdown
+Tags:
+- editor
+- markdown
+- tauri
+ReleaseNotes: |-
+  Highlights
+  - Update prompt: when an update is ready, What's new shows its highlights and a link to the full release notes, so you can decide before you install it. Check for Updates… always asks again, so a newer version or new notes show without a restart.
+  - Agents on remote hosts: once you install SparkDown's tools for an agent on a host, its chip starts the agent without asking again, also after you reopen the window or restart SparkDown. When the install fails, SparkDown says why.
+  - Local and remote folders in one window: when a window switches from a local folder to a remote one, or back, its old terminals close instead of staying behind. A remote window you had open reconnects to its folder when you start SparkDown again, and a local folder you pick from Open recent in a remote window opens on this computer.
+  - Files in new nested folders show up in the explorer, for example after mkdir -p notes/2026/december in a terminal, both when you open the folder and while it's open.
+  - Up-to-date parts: newer versions of the editor, the Markdown, Mermaid and HTML libraries behind the preview, and the file-watching library.
+  All changes
+  Added
+  - Update prompt: the update chip in the status bar has a What's new button. It opens a short, scrollable list of the new version's highlights, a Full release notes link that opens that version's GitHub release in your browser, and the same choices as the chip (Install & Restart, or Download, and Later). Check for Updates… opens it right away when it finds an update. The notes are shown as plain text. The link opens the page in your browser, also from the keyboard (Enter or Space).
+  - Release notes: every version in this changelog opens with Highlights, and the GitHub release, the update prompt and the What's new page on sparkdown.dev are made from them.
+  Fixed
+  - Agents on remote hosts: Install in the "Give … SparkDown's tools?" prompt, and in Settings → Agents, ran on this computer instead of the host when the remote folder was open in any window but the first one. The prompt then came back on every chip click. It now installs on the host. When the agent reports success but its config file on the host still doesn't list SparkDown, the prompt shows a message that names the file and the host.
+  - Explorer: files inside a folder created together with its parent (mkdir -p docs/new) could stay hidden, and later changes in that folder were missed. They now show up, both when a folder is first opened and while it's open.
+  - Settings → Agents: Remove for an agent also runs on the host when the remote folder is open in another window.
+  - Terminals: when a window opened a remote folder after a local one, or a local folder after a remote one, the old folder's terminals stayed open next to the new ones. They now close, together with this window's tmux sessions (other windows' sessions and your own tmux server are left alone). When one is still running, SparkDown asks first, and Cancel keeps the folder and its terminals.
+  - Open recent in a remote window: picking a folder on this computer from Open recent (in the command palette or on the welcome screen), or with Open Folder…, opened that path on the host and listed it as a remote folder in the recent list. It now opens on this computer: in a new window, or in this window after it disconnects. Remote folders in the list still reconnect to their host.
+  - Disconnect: when a program was running in the window's terminals, the prompt said that opening the other folder would stop it. It now says that disconnecting does, and the terminal panel that was open comes back right away, on this computer, instead of staying hidden until you open a folder.
+  - Terminals in windows with no folder: two windows with no folder open showed the same terminals, and typing in one showed in the other. Each window now has its own. When you close one, its terminals keep running, and the window with no folder you used last takes them over right away (or the next one you open, when none is open).
+  - Remote windows after a restart: a window that had a remote folder open came back on the welcome screen, and after you reconnected a terminal from this computer (bash ~) could stay in it. The window now reconnects to its folder at launch, and its terminals open on the host. The connect also waits for you while the key passphrase dialog is open; it used to give up after 30 seconds ("timed out after 30s"). If the reconnect fails, the window stays on the welcome screen without opening a terminal on this computer.
+  - Agent chips that did nothing on the first click: in a window that had just reopened a folder with terminals still running on the host, the first click on an agent chip could be lost, with no question and no new pane. The chips sit in the header of the focused terminal, and the reopened window focused its first terminal instead of the one that had focus when it closed (often the agent's), so the chips had moved, and a click where they used to be only moved them back. The window now focuses the same terminal as before, so the chips are where you left them. The chip is also kept when the headers redraw, a click that started on a chip counts even if the button was replaced before it came up, and a start that kept seeing the machine change now goes ahead on its last round instead of ending with nothing.
+  - Quit that did nothing: after Quit on the "Couldn't check these terminals for running programs" question, a step of the exit that failed or never finished (saving the settings, clearing the editor context for the agents) cancelled the quit without a word, and the window stayed open. Those steps are now skipped after a few seconds or on an error, and the app quits.
+  - Terminals when a window with no folder opens a folder: the window's own terminal stayed open next to the folder's terminals. It now closes, after asking when a program is running in it, and the folder's terminal opens in its place. Cancel leaves the window as it was and the folder does not open.
+  - Agent chips right after a switch or reopen: the first click could start the agent without the "install SparkDown's tools" question, or do nothing, when the window had just moved between this computer and a host. The click now waits for the window's state and starts over if the machine changed while it checked, and a slow scan for installed agents of the machine the window left no longer replaces the new list.
+  - Key passphrase answered late: if the passphrase dialog stayed open for a couple of minutes, the host closed the waiting connection and the connect ended with "Host … is unreachable. Connection closed by …". SparkDown now connects once more with the passphrase you typed, without asking again.
+  - Open Remote Folder: from a window that already shows a folder, a path starting with / opened a new window even though Open in new window was off, and the window's terminals stayed where they were. The window now switches to the host itself, asking first about its terminals and unsaved tabs, like a path starting with ~. Tick Open in new window to get a new window. A folder that another window already has open still brings that window forward.
+  - Terminals after a switch: a terminal that reattached to its tmux session, for example after a connect that did not work out, or when another window's terminals joined this one, could stay blank until you restarted SparkDown. Each reattached terminal now draws its session again once it is in place.
+  - Update chip: the chip's text ("update via your package manager") was cut off in narrower windows, and in a narrow window its buttons could run over the word count. It now reads "Update … available", with the full text in its tooltip. In a narrow window only that text shortens and its buttons keep their size.
+  - Run command and On-save hook: a script you had just saved could fail to start with "Text file busy" when SparkDown was starting another program at that moment. The run now waits a moment for the file and starts.
+  - Status bar in a narrow window: Ln/Col and Wrap could be cut off at the window edge. They now stay visible down to the smallest window size; the file path shortens first, then the word, reading time, character and line counts drop off one at a time, and then the update chip's text shortens down to "Update…".
+  - Check for Updates… showed the update it had found earlier, with its old notes, until you restarted SparkDown. Each check now asks the server again.
+  - Closing windows (Windows and Linux): closing every window at once, for example with the taskbar's "Close all windows", left SparkDown running in the background with no window. It now quits. Each window still asks about its unsaved changes and running terminals first. On macOS SparkDown stays in the Dock as before.
+  - Preview: a Mermaid diagram label with an HTML id that SparkDown also uses, such as <span id='status-bar'>, was cut off. It now shows in full.
+  Changed
+  - Old terminal sessions: the tmux sessions of folders you closed stay until you open the folder again, as before. When SparkDown starts, it now also stops the ones that only sit at a shell prompt, that no window shows and that nothing has touched for 14 days, and, beyond 40 of those, the ones used longest ago. A session that runs a program in any of its windows or panes is never stopped.
+  - File watching uses notify 9.
+  - Libraries: CodeMirror 6.44 (editor), marked 18.4, Mermaid 12.4.1, DOMPurify 3.5.1 and Vite 8.4.1. In the app's Rust side, interprocess 2.4.11 and sha2 0.11.3. The test suite uses serial_test 4, the release workflows use newer GitHub Actions, and the update server's tooling uses wrangler 4.171.1.
+ReleaseNotesUrl: https://github.com/sparkdown/sparkdown/releases/tag/v0.4.9
+InstallationNotes: This Windows build only notifies you about updates. Install later versions with winget upgrade.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

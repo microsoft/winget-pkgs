@@ -1,0 +1,67 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yhirose.culebra
+PackageVersion: 0.13.0
+PackageLocale: en-US
+Publisher: Yuji Hirose
+PublisherUrl: https://github.com/yhirose
+PublisherSupportUrl: https://github.com/yhirose/culebra/issues
+PackageName: culebra
+PackageUrl: https://github.com/yhirose/culebra
+License: MIT
+LicenseUrl: https://github.com/yhirose/culebra/blob/master/LICENSE
+ShortDescription: Programming language with a bytecode VM, JIT, and AOT compiler
+Moniker: culebra
+Tags:
+- bytecode-vm
+- jit-compilation
+- language
+- llvm
+- programming-languages
+ReleaseNotes: |-
+  Highlights
+  - Errors that show the line: the report of an error is its message, then where, with the line of code it happened on. A syntax error, an undefined name and a failed test read the same way.
+    TypeError: cannot apply '+' to Long and String
+      at lib/parse.cul:3:11 in number
+          3 |   n * 2 + 'a'
+            |           ^
+      at main.cul:7:1
+  - --jit starts fast the second time: the compiled code is kept, by default, in culebra/jit under your cache directory. A 1,000-function program starts in 0.5 s instead of 5.
+  - Sys.on_uncaught, Sys.os and view.gpu: a program opened by a double click can write down why it ended, and what it ran on.
+  - Scene shadows for large still scenes: view.sun_shadows with mat.baked_sun keeps the shadows while they hold, so a still view costs next to nothing.
+  Behaviour changes
+  - e.message no longer opens with the error's kind: type error: cannot apply ... is now cannot apply .... The same goes for arguments error: , and for Http: , Regex: , FST: , PEG: , SQLite: , Llama: and Search: in an error of that kind, and in the error of an Http response. A program that compares or searches messages for one of these has to drop it, or look at e.kind. e.kind, e.line, e.col and e.trace are as they were.
+  - A message that said only type error says what was expected and what was given: expected Long or Float, got String.
+  - The first line of an uncaught error's report no longer ends in at LINE:COL.. The position is on the next line: at FILE:LINE:COL, or at LINE:COL from a binary built without --error-trace. A tool that reads the first line for the position has to read the next.
+  - Assigning to a getter's name is an ImmutableError, with =, += and ??= alike. = made a field that hid the getter from every later read, and ??= did nothing without saying so.
+  - --jit writes to your cache directory unless CULEBRA_JIT_CACHE=off. An entry unread for five days is removed. A program that embeds Culebra keeps nothing unless told to.
+  - SharedBuffer.file refuses at once a file that no SharedBuffer made. It waited a minute and then reported a lock.
+  - A method that a File, an iterator or another native handle does not have is reported as missing from that type, not from Object.
+  - A wrong type given to a declared field through @x is reported at the new, also in a class whose fields start as literals.
+  Changes
+  Language / interpreter
+  - A Tuple literal takes a ... spread: (...xs, y).
+  - Calls to methods, and to functions held in a variable, are faster, and can go much deeper than the 3,300 or so frames they stopped at.
+  - Strings a program has dropped are collected by their size, so a program that makes many of them peaks at less memory. A program with a large Array alive is no longer collected every 16 MB.
+  - A collection that shrank the heap's table could leave a program many times slower, depending on how many objects were alive. It no longer does.
+  - chunk_by keeps a nil that starts a run.
+  - perform and handle report the place they are written at.
+  JIT / AOT
+  - macOS on Apple silicon: compiled code is placed beside the program again. In 0.12 it usually was not, and calls into the runtime were slow for it (fib(32) took 2.5 times the cycles).
+  - A large program compiled in parts gives the memory it used back to the system as it goes.
+  Standard library
+  - Sys.on_uncaught(f) gives f the text of the error a program ends on. Sys.os() is the system's name, version and architecture.
+  - f.truncate(size) on a File.
+  - Sorting by a Tuple with desc(...) in it takes 0.4 of the time (100,000 rows by (desc(r[0]), r[1])).
+  - Scene: view.sun_shadows and mat.baked_sun; mat.shade and mat.smooth, which light an unlit surface by how it faces a light; lines.segments, which adds many segments in one call; and view.gpu().
+  - Scene: a lines node takes about a sixth of the GPU memory; the edges of 2D shapes are smooth in the window; a mesh far from its node's origin keeps its depth.
+  Tooling
+  - culebra test names the file an error happened in, also when that is a module the test imports.
+  - culebra test --slow <s> says how long the run took, and lists the files that took longer than that.
+  - culebra fmt formats a spread in an Array or a Tuple like one in an Object, and keeps the parentheses of a conditional that is spread.
+  - culebra lint knows a File's methods.
+  Full diff: v0.12.1...v0.13.0
+ReleaseNotesUrl: https://github.com/yhirose/culebra/releases/tag/v0.13.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

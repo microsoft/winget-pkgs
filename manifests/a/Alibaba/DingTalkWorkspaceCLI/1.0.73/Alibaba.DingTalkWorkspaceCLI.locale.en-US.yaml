@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Alibaba.DingTalkWorkspaceCLI
+PackageVersion: 1.0.73
+PackageLocale: en-US
+Publisher: DingTalk (Singapore) Private Limited
+PublisherUrl: https://www.dingtalk.io/
+PublisherSupportUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/issues
+PrivacyUrl: https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202102181006_34132.html
+Author: DingTalk (Singapore) Private Limited
+PackageName: DingTalk Workspace CLI
+PackageUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Alibaba Group
+CopyrightUrl: https://terms.alicdn.com/legal-agreement/terms/suit_bu1_dingtalk/suit_bu1_dingtalk202010161503_40649.html
+ShortDescription: dws — DingTalk Workspace on the command line, built for humans and AI agents.
+Description: |-
+  dws — DingTalk Workspace on the command line, built for humans and AI agents.
+  Why dws?
+  - For humans — --help for usage, --dry-run to preview requests, -f table/json/raw for output formats.
+  - For AI agents — structured JSON responses + built-in Agent Skills, ready out of the box.
+  - For enterprise admins — zero-trust architecture: OAuth device-flow auth + domain allowlisting + least-privilege scoping. Not a single byte can bypass authentication and audit.
+Moniker: dws
+Tags:
+- dingding
+- dingtalk
+ReleaseNotes: |-
+  本版本将已交付的 v1.0.73-beta.3 晋级正式版（包含 v1.0.73-beta.1、v1.0.73-beta.2 与 v1.0.73-beta.3 的全部变更），并纳入 beta 后合入的变更。
+  Changed
+  - 小钉本地 Runner（#1720）— 符合条件的用户可通过 dws dev runner connect 将本机 Agent 接入小钉；dws dev runner detect 可发现可用的 DWS Agent（含 Codex 与 Claude Code）。
+  - Runner 事件总线（#1739）— 个人事件总线重连后仍在等待新事件时，本地 Runner 可正常启动；停止某个 Runner 时保留与其他 Runner 共享的唤醒订阅。
+  - 内置 Agent Skills（#1725）— 统一按产品安装、升级和发布，全量安装或升级会先备份旧版 dws/ 再清理原目录；dws skill setup 的 --mode multi 可省略，旧的 mono 配置返回退役提示。dws upgrade --rollback 只换回二进制，旧 dws/ 备份位于 ~/.dws/skill-backups/。
+  - OpenCode v2（#1743）— 机器人连接、数字员工和本地 Runner 可使用 --channel opencode2，支持流式回复与可恢复会话；原 opencode 渠道继续对应 v1。
+  - 数字员工 Orca 渠道（#1727）— dingtalk-tag connect --channel orca 与 dev connect --channel orca 通过 Orca CLI 将消息交给本地 Orca 中的 chat Agent，按会话保存 Orca 会话 ID；支持 DWS_ORCA_AGENT 选择 Agent、DWS_ORCA_BOT 选择 Bot（自动创建并复用收件终端）或 DWS_ORCA_TERMINAL 指定专用 shell，结果未确认时不自动重发。
+  - 小钉本地 Runner 接入 Orca Chat（#1727）— dws dev runner connect --channel orca --orca-agent <ID> 接入本机 Orca Chat，按账号、工作目录和 Agent 区分会话，续聊时尝试恢复原 Chat。
+  Changes since v1.0.73-beta.3
+  Added
+  - 小钉本地 Runner Orca Bots (#1749) — 为 dws dev runner connect --channel orca 新增原生 Orca Bots 自动发现（支持本地 Bot 变更监听与上报）、多 Bot 派活与续聊，保留普通 Orca Chat 默认行为，显式指定 --orca-bot 或 DWS_ORCA_BOT 时复用主 Bot Home，并支持在 --agent-workdir 目录未于 Orca 打开时将收件终端自动回退至已打开的本机工作区。
+  - dws aitable +record-query --page-limit N caps record page requests for a resumable scan, including small-page fallback. The response reports how many requests were used, why the scan stopped, and its continuation cursor when one is available.
+  - 新邮件事件订阅 — dws event consume user_mail_message_created 支持 --email（指定收件地址）与 --email-uid（邮箱账号主地址及全部别名），事件目录新增 mail 分类。需服务端已注册对应邮件事件。
+  - 引用回复 @群身份 — chat +messages-reply 支持 --at-open-group-role-ids，正文写对应 <@openGroupRoleId> 占位符；会话业务对象为空时拒绝写入。
+  - 消息 @ 对象与表情回应人 — 拉消息 Shortcut 返回 atOpenDingTalkIds、atAll，表情回应补充 replyUserDetails（openDingTalkId 与可用的 name）。
+  - 聊天记录输出 — --format markdown 展开正文和嵌套消息。 --format ndjson-page 逐行输出消息，并在最后一行提供分页、续页和失败状态。原 ndjson 裸消息格式继续可用。
+  - dws chat +chat-messages --days N 支持按最近 N 个日历日查询。使用 --page-token 重复原筛选时沿用首次查询的时间窗。
+  - 全量历史读取按请求截止时间预留结果输出时间。页间等待或后续页读取用尽预算时返回已读结果及安全的续页信息。
+  - 聊天 Skill 补充限页、单聊姓名和群内发送者的查询示例。
+  - 拉消息 Shortcut 透传消息层的 isEmotion、emotionType，覆盖引用、合并转发及 +at-me、+messages-list-pin；缺省省略并保留旧契约的 false。
+  dws dev app permission data-scope get
+  - 新增只读命令，查询企业内部应用权限点的授权状态、已保存数据范围与待生效数据范围；调用网关工具 list_dev_app_data_scopes。可选 --scope-value 精确查一个权限点，不传查全部。
+  - dim=user 的条件原样保留策略 ids[]（内部 UID）；users[] 只返回查到的 userId，值是字符串工号，与 scope get 一致。两数组不按下标对应。
+  Fixed
+  - 待办 +overdue (#1746) — 现在仅向服务端请求未完成的待办，避免将已完成的 OA 审批待办误报为逾期，同时保留本地完成状态兜底检查。
+  - 审批查询：oa +list-executed 支持创建日期的 --start/--end 兼容拼写；明确创建与审批完成日期的区别，并在日期错误中提供合法样例。待审批快捷入口保留必填毫秒范围，查询说明给出原生日期入口；我发起的审批不新增默认月份窗口。
+  - Attendance queries accept command-specific user flag spellings while preserving
+    batch and single-user cardinalities. Check-in queries accept whole dates, and
+    day-based attendance approval queries normalize timestamps to local dates.
+    Check-in guidance identifies the operator fields from the selected profile.
+  - 只问日程或待办数量时，办公 Skill 仅回答数量和必要口径，独立标记无法核实的数量，并保留用户明确要求的明细。
+  - 拉消息 Shortcut 补齐 senderId、senderType、contact、flowStatus 等消息字段（含引用与转发消息）。
+  - 话题回复读取保留回复归属并按消息去重。
+  - AI 表格修复错误回执、字段可读性提示与创建后的等待行为。
+  - 聊天发送本地附件缺失时在调用前返回校验错误（退出码 3，原为普通错误），并修正本地文件相关 Skill 配方。
+  - chat +chat-messages --page-all 可沿服务端毫秒游标继续读取过滤后的空页，直到获得明确的分页终态或达到分页上限。
+  - dws chat +chat-members-list 支持显式传入 --page-all，沿目标群游标读取用户成员并遵守原有页数上限。
+  - drive +info、doc read 支持通过 --node、--node-id 或 --url 定位同一文档节点。缺少节点或别名值冲突时，在读取前返回 validation（退出码 3）。
+ReleaseNotesUrl: https://github.com/DingTalk-Real-AI/dingtalk-workspace-cli/releases/tag/v1.0.73
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

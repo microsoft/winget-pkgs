@@ -1,0 +1,68 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.26
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Fixed
+  - ctx_search names the large files it skipped also when the search index
+    is warm (#2347, reported by @tr3lane). With a warm trigram index the file
+    list came from the index, whose walk dropped files over 512 KB before they
+    were seen, so a search that could only have matched in such a file answered
+    "0 matches" without the "large files skipped" note the cold walk gives. The
+    index now remembers oversized files (stat only, never read) and hands those
+    the include filter admits to the same read loop, which skips and names
+    them like the walk path; the narrowed scope counts them. An oversized file
+    enters the index signature by path only, so adding or removing one, or one
+    shrinking below the cap, invalidates the index, while a large log that keeps
+    growing does not force a rebuild on every write.
+  - pi-lean-ctx gives a resumed Pi session back its lean-ctx tools (#2348,
+    reported by @raphaelbahat). Pi restores a resumed session's tools from
+    the loadout recorded in its transcript. A transcript that had lost every
+    lean-ctx tool (for example across a Pi upgrade) resumed without any ctx_*
+    tool and, with routeShell, without a shell; /reload did not help. When
+    a session with a recorded loadout starts and none of the extension's own
+    tools (local and bridged) is active, they are re-activated before the
+    builtin suppression decides, and the number Pi actually re-activated is
+    reported in Pi's UI. Fresh sessions, such as subagents with their own
+    allowlist (#2327), and loadouts that keep some lean-ctx tools are unchanged.
+    Turning off every lean-ctx tool in Pi's tool selector now lasts until the
+    next resume or /reload; use disableTools (or
+    LEAN_CTX_PI_DISABLE_TOOLS) to drop tools for good.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.25...v3.12.26
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.26
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

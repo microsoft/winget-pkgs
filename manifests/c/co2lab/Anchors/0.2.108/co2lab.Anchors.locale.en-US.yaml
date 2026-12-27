@@ -1,0 +1,49 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.108
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.108
+  A ledger: the CI's results in a repository apart
+  The CI's notes (v0.2.106) grow with every commit checked, and git keeps a removed note in the notes' history. In the project's own repository, every clone that fetches them pays for that.
+  ledger: names a repository apart where the notes live. The notes name commits by hash, so the ledger holds no code, and the project's repository stops growing with them:
+  ledger:
+    remote: https://github.com/acme/app-ledger.git   # a git URL or a path
+    token_env: ANCHORS_LEDGER_TOKEN                  # a token that can push there, over https
+    keep: 90d                                        # days a note is kept; absent, forever
+  - check --publish pushes the note to the ledger, and check --last --ci reads it from there. With no ledger:, nothing changes: the notes stay in origin.
+  - The CI's own token reaches only the project's repository. Give the job a token that can push to the ledger (a GitHub App's or a personal one). The seeded gates pipeline (anchors-gates.yml) passes the secret ANCHORS_LEDGER_TOKEN; if your pipeline was seeded earlier, add ANCHORS_LEDGER_TOKEN: ${{ secrets.ANCHORS_LEDGER_TOKEN }} to the env of the step that runs anchors check --publish. The token goes to git by the environment, never in a process's arguments, and no error shows it.
+  - With keep, once the notes' history holds 50 writes, the CI drops the notes of commits older than the keep, or that the repository no longer has, and rewrites the notes' history so they are gone for good. The rewrite is pushed with a lease, so a note another job pushed meanwhile is never lost.
+  - The doctor suggests a ledger when the CI's notes live in the project's repository (ledger-undeclared), and a keep when the ledger keeps every note (ledger-keeps-forever).
+  anchors history: the CI's results commit by commit
+  anchors history reads the notes along a branch's first-parent history, newest first:
+  anchors history                         every commit: passed or not, failures, divergences, pendings
+  anchors history --gate unit-complete    one gate's counts commit by commit
+  anchors history --gate X --findings     and its findings at each commit
+  anchors history --json                  the contract anchors.history/v1
+  The history needs no file in the project and no merge: a merge brings the other branch's commits, and their notes with them. A commit the CI did not check is left out.
+  Changelog
+  - 847acc6 docs(release): v0.2.108 notes
+  - 95a16c5 feat(ledger): the CI's notes in a repository apart, read commit by commit by anchors history
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.108
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

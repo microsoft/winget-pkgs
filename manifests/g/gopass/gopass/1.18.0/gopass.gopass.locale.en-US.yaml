@@ -1,0 +1,87 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gopass.gopass
+PackageVersion: 1.18.0
+PackageLocale: en-US
+Publisher: gopass Authors
+PublisherUrl: https://www.gopass.pw/
+PublisherSupportUrl: https://github.com/gopasspw/gopass/issues
+PackageName: Gopass CLI
+PackageUrl: https://www.gopass.pw/
+License: MIT
+LicenseUrl: https://github.com/gopasspw/gopass/blob/HEAD/LICENSE
+Copyright: (c) 2017 JustWatch GmbH
+ShortDescription: gopass is a simple but powerful password manager for your terminal
+Description: |-
+  The slightly more awesome standard unix password manager for teams.
+  Manage your credentials with ease.
+  In a globally distributed team, on multiple devices or fully offline on an air gapped machine.
+  - Works everywhere - The same user experience on Linux, MacOS, *BSD or Windows
+  - Built for teams - Built from our experience working in distributed development teams
+  - Full autonomy - No network connectivity required, unless you want it
+Moniker: gopass
+Tags:
+- age
+- gopass
+- gpg
+- manager
+- pass
+- password
+ReleaseNotes: |-
+  [1.18.0] - 2026-12-18
+  Added
+  - age: expose pkg/ageagent so embedders can self-host the age agent
+  - age: expose the age agent launcher as pkg/ageagent (#3817) (#3510)
+  - age: read the identity for 'age identities add' from a file (#3801) (#3790)
+  Fixed
+  - age: do not generate an identity when the keyring fails to unlock (#3796)
+  - age: generate post-quantum hybrid identities by default (#3815)
+  - age: remove hybrid identities and match on the identity string (#3803) (#3802)
+  - cli: report git-commit of gopass version like other tools (#3828)
+  - convert: keep the current value as head, skip unreadable history (#3795)
+  - convert: leave the store in place unless --move is given (#3800)
+  - otp: ignore spaces in bare totp and hotp secrets (#3816) (#1218)
+  - pwgen: clean up validators and fix max-consecutive check (#3799)
+  - pwgen: require every character class in strict passwords (#3789)
+  - secretservice: explain a refused --replace (#3805) (#3804)
+  - store/leaf: keep a secret's bytes when re-encrypting it (#3798)
+  - stricter handling of store content, config scopes and backend input (#3808)
+  Changed
+  - BREAKING config: enforce default-deny on repository-tracked <store>/config and config.worktree files and ignore local [include]/[includeIf] directives; store configs may only supply create.default-username or monotonically tighten safe protective settings (core.readonly, show.safecontent, recipients.check, generate.strict, generate.symbols, higher generate.length/pwgen.xkcd-len, additive show.hidden-keys), while all other security, crypto, mount, backend, editor, hook, clipboard, and display settings are read exclusively from user, system, and environment configuration (use store.<mount>.<key> in ~/.config/gopass/config for per-mount overrides)
+  - BREAKING convert: require explicit confirmation (or --yes) before converting a store between backends even in non-interactive mode
+  - BREAKING debug: require explicit GOPASS_DEBUG_LOG_SECRETS=1 or true (case-insensitive) to enable secret logging; values such as 0, false, no, or off no longer enable it
+  - BREAKING env: block overwriting security-sensitive environment variables (PATH, LD_*, DYLD_*, GOPASS_*, GNUPGHOME, HOME, SHELL, IFS, and related loader/runtime variables) from secret keys unless --allow-reserved is passed, enforce POSIX identifier syntax, and fold case consistently on Unix
+  - BREAKING insert: require confirmation (or --force) before overwriting an existing key with gopass insert <secret> <key>
+  - BREAKING passkey: default passkey.discover-all-mounts to false (scoping discovery to passkey.prefix unless opted in), and require confirmation (or --force/--yes) before exporting unencrypted passkeys via gopass passkey export
+  - BREAKING plain: require GOPASS_DISABLE_ENCRYPTION=true to use the unencrypted plain crypto backend
+  - BREAKING process: require --allow-path (or explicit --allow-all) so templates fail closed unless a secret prefix scope is granted
+  - BREAKING recipients: enable recipients.check by default with Trust-On-First-Use (TOFU) versioned hash pinning across root and subdirectory recipient files, and make gopass recipients ack display recipient diffs and prompt interactively (iterating all stores when --store is omitted) before updating pins
+  - BREAKING require an interactive TTY for REPL mode rather than executing commands from piped stdin
+  - BREAKING storage: disable filesystem auto-detection for experimental storage backends (cryptfs, fossilfs, jjfs); select them explicitly via user-local storage.backend or --storage
+  - BREAKING templates: disable cross-secret lookup functions (get, getpw, getval, getvals) by default in repository-tracked store templates (.pass-template and .gopass/create/*.yml); users can opt in via user-only templates.read-secrets (recipient-scoped) or templates.read-all-secrets
+  - [PKG-BREAK] pkg/gopass/secrets/secparse: change MustParse parameter type from testing.TB to secparse.TestingTB so production binaries importing secparse do not link the testing package (*testing.T, *testing.B, and testing.TB still satisfy TestingTB)
+  - [PKG-BREAK] pkg/gopass/secrets: YAML.SetPassword rejects values containing newlines, YAML.Bytes preserves YAML v3 scalar strings and key order instead of coercing YAML 1.1 octals, and YAML.Get uses bounded nested path lookup (a.b, a/b, a[0].b) in place of yamlpath
+  - [PKG-BREAK] pkg/passkey: Store.Put refuses silent credential overwrites and sign-count downgrades (use Store.PutOverwrite when overwriting), and cross-mount discovery is disabled by default unless passkey.discover-all-mounts is enabled
+  - generate: emit a warning when generating passwords shorter than 12 characters (ADR A-06)
+  Security
+  - BREAKING harden store trust boundaries, completions, templates, and daemons (#3812) (#3808)
+  - action: harden gopass env against overwriting security-sensitive environment variables, require an interactive TTY for REPL mode, prevent silent data loss and unconfirmed conversions in store maintenance (fsck, convert, edit, merge, move, binary), and sanitize untrusted terminal control/Bidi sequences in CLI output
+  - age: harden agent Unix-socket creation, ownership/symlink checks, peer-credential verification (SO_PEERCRED/LOCAL_PEERCRED), Windows per-user DACLs, connection bounds/timeouts, launcher environment hygiene, disk cache permissions, GitHub SSH key fetching, and post-quantum/keyring lifecycle checks
+  - audit: render HTML audit reports with html/template, neutralize spreadsheet formula prefixes in CSV exports, fix HIBP offline dump binary-search boundaries, bound HIBP API worker concurrency and gzip decompression sizes, and scrub full SHA-1 hashes from debug logs
+  - build: enable -buildmode=pie on supported GoReleaser targets, harden CI workflows and container image builds, and enforce -race, gosec, and govulncheck gates
+  - clipboard: upgrade gopasspw/clipboard to v0.0.6 for native macOS concealed pasteboard writes and Windows clipboard-history exclusion hints, fix gopass unclip --force, detach unclip properly on Windows, track predecessor daemons via PID files, strip sensitive env vars, and harden pager execution
+  - completion: treat dynamic completion candidates as literal strings in Bash, Zsh, Fish, and OpenBSD ksh without shell evaluation and strip control characters
+  - debug: require explicit GOPASS_DEBUG_LOG_SECRETS=1 or true, create debug logs with 0o600 symlink-safe opens, and scrub secrets, CLI arguments, URL credentials, OTP seeds, and clipboard hashes from debug logs and errors
+  - deps: upgrade golang.org/x/net and bound IDNA hostname length in passkey origin normalization; replace yamlpath with bounded go.yaml.in/yaml/v3 parsing
+  - gogit: harden git credential fill input validation, avoid persisting credentials into .git/config, block plaintext http:// credentials unless gogit.allow-insecure-http is explicitly enabled, redact URL credentials from logs, guard clone/pull against symlink overwrites, and suppress Git hooks during CLI commit signing
+  - gpg: enforce mandatory key expiration, revocation, validity, and encryption-capability checks even under gpg.always-trust=true (now user-configurable via gpg.always-trust), fail closed on key-listing errors, verify .public-keys/ fingerprints before import, and harden decrypt invariants, parser bounds, and Argon2 parameter concurrency
+  - notify: scope Windows desktop notifications to the current user session, sanitize D-Bus Pango markup and notification arguments, and harden icon cache writes against symlinks
+  - passkey: harden WebAuthn key validation, CXF import/export bounds and symlink checks, consent prompts, sign-count concurrency, and mount isolation
+  - secret-service: enforce D-Bus prefix isolation, prevent aliasing the volatile session collection onto persistent storage, isolate _ss_* metadata keys, enforce Locked state on reads and mutations, use constant-time PKCS#7 validation with explicit DH/AES key zeroization and post-Close rejection, and fix daemon concurrency races
+  - store: enforce strict store-root path containment, symlink boundary checks, 0o600 secret file permissions, -- option separators across VCS/RCS commands, symlink-safe Shred(), and cryptfs locking/integrity fixes; synchronize pkg/gopass/api for concurrent daemon callers and remove testing from production binary dependencies
+  - tempfile: verify TMPFS_MAGIC on Linux /dev/shm (warning on persistent fallback), unmount macOS ramdisks reliably under context cancellation, trap SIGINT/SIGTERM/SIGHUP, enforce exec.LookPath and Vim leak-prevention flags (nomodeline) on all platforms including Windows, and fix terminal progress-bar races and console echo restoration
+  - updater: bind expected release version and exact asset filename into GPG-signed checksum verification and restrict HTTP redirects, allowed hosts, and response sizes
+ReleaseNotesUrl: https://github.com/gopasspw/gopass/releases/tag/v1.18.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

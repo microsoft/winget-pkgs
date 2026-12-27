@@ -29,6 +29,23 @@ configuration:
                     user: wingetvalidator-prod[bot]
                 - isActivitySender:
                     user: azure-pipelines[bot]
+                # Exempt the command regardless of sender to avoid duplicating the moderator list.
+                - and:
+                    - or:
+                        - payloadType: Issue_Comment
+                        - payloadType: Pull_Request_Review_Comment
+                    - commentContains:
+                        pattern: '(?in)\[Policy\]\s+No[\s-]Recent[\s-]Activity'
+                        isRegex: True
+                - and:
+                    - isActivitySender:
+                        user: github-actions[bot]
+                    - or:
+                        - labelAdded:
+                            label: No-Recent-Activity
+                        - commentContains:
+                            pattern: '<!-- winget-stale-pr-warning -->'
+                            isRegex: False
         then:
           - removeLabel:
               label: No-Recent-Activity

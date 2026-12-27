@@ -1,0 +1,36 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: bingjuu.anonGameTools
+PackageVersion: 1.6.0
+PackageLocale: zh-CN
+Publisher: bingjuu
+PublisherUrl: https://github.com/bingjuu
+PublisherSupportUrl: https://github.com/bingjuu/anonGameTools/issues
+PackageName: anonGameTools
+PackageUrl: https://github.com/bingjuu/anonGameTools
+License: Apache-2.0
+LicenseUrl: https://github.com/bingjuu/anonGameTools/blob/HEAD/LICENSE
+Copyright: Copyright 2026 the anonGameTools authors
+ShortDescription: Unity 游戏的翻译、插件与对话式修改工具。
+Description: |-
+  anonGameTools 是一款 Unity 游戏工具箱。把游戏 exe 拖进来，勾选需要的组件，即可一键部署 BepInEx、大模型实时翻译、去马赛克和作弊工具。
+  内置的 Unity Agent 支持用自然语言查看和修改正在运行的游戏，例如读取谜题答案、调整掉落率、开启无敌；所有修改在写入前都会弹出确认卡片，并在写入后读回核对。
+  翻译和 Unity Agent 需要配置一个大模型接口，云端服务或本地模型均可。
+Tags:
+- mod
+- unity
+- 游戏
+- 游戏修改
+- 翻译
+ReleaseNotes: |-
+  本次发布完成了 统一防崩溃扫描 与 可扩展多引擎 SPI 框架 两大核心架构升级：
+  - 防崩溃 SafeNativeMemory 与防溢出原生集合遍历：将 IL2CPP 桥接中全部非托管原始指针解引用与 Marshal.Copy 统一替换为基于当前进程伪句柄（-1）的内核安全探测（ReadProcessMemory / VirtualQuery / WriteProcessMemory），彻底消除实时扫描中不可捕获的 .NET 6 0xC0000005 AccessViolationException 崩溃；原生数组、列表、字典与字符串遍历全面采用 long 防溢出边界与步长计算，并在每次原生读写前显式校验内存页与范围。
+  - 加载期 UnsafeInteropGuard / UnsafeInteropIlScanner 与 Unity 6 IL2CPP URP Demosaic.IL2CPP.dll 崩溃隔离：新增只读加载期 System.Reflection.Metadata IL 字节码扫描器与 %LOCALAPPDATA% 原子缓存，在破损的 Il2CppInteropGen 方法（如 ldstr -> Il2CppSystem.Object 类型失配）被调用前即完成拦截隔离，配合集中化安全反射封装（SafeInvoke / SafeGetValue / SafeSetValue）；同时在启动前部署与运行期反射双边界隔离 Unity 6 IL2CPP URP 下的 Demosaic.IL2CPP.dll 崩溃，并保留安全的 SafeRendererDemosaic 回退路径。
+  - 全面加固的 LogManager：日志改为懒打开（空闲运行不再产生零字节空文件）；将无界队列替换为 O(1) 双端队列有界缓冲（16K 条目 / 16MB 上限）；强化单调向前的跨日滚动机制以抵御系统时钟/NTP 回拨；补充部分写入恢复与有界关机刷盘。
+  - 单一真值 RuntimeIndex、防 ABA WeakHandleRegistry 与统一 O(pageSize) 游标分页：将分散的场景与对象枚举统一收口到带版本 epoch 的 RuntimeIndex；实现并发安全、防 ABA 复用的 WeakHandleRegistry（token + generation + 存活校验）与 Il2CppObjectAccess 均摊 O(1) 句柄回收，杜绝 Boehm GC 句柄泄漏与悬空指针写入；在 Unity C#、Web CDP（严格 ES5 仅读 T1 字段、零 getter 触发）与 Ren'Py（兼容 Python 2.7 + 3.x）三端统一 O(pageSize) 版本化游标分页（cursor / expectedVersionTag）。
+  - 即插即用多引擎 SPI 架构与无锁 MemoryOopGameBridge：将 EngineDescriptor（26 个内置引擎 + 运行时外部注册）与正交 BridgeFacet 能力（AgentRpc、LiveTranslation、SpeedControl、MemoryOop）提升为 session/、agent/ 与 app_ui/ 的单一真值，移除核心编排中的硬编码引擎分支；将 Web CDP 与 Ren'Py 协议方言适配器下沉至 src/bridges/，经 SpiGameBackend 统一调度并将 Unity 专属后处理隔离至 IBackendAgentHooks / UnityAgentHooks；新增基于无锁 DuplicateHandle 读取的 MemoryOopGameBridge，并加固断连、切换配置与同步关机时的会话生命周期与所有权清理。
+  - 声明式 ToolSpec、工具精简、诚实 T1 → T0 回退与多运行时词表统一：以声明式 ToolSpec 元数据与 O(1) 处理器映射表替代基于名称的 if/else 分发，零别名精简重叠扫描工具（41 → 37）；实现满足 4 项严格前提的诚实 T1 → T0 memory-oop 回退及不确定写入取消清理；为 C#、Web JS 与 Ren'Py 引入单一真值多运行时词表代码生成与桥接静态安全守卫。
+ReleaseNotesUrl: https://github.com/bingjuu/anonGameTools/releases/tag/v1.6.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

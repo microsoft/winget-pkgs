@@ -1,0 +1,81 @@
+# Created with komac v2.15.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: kunobi-ninja.kache
+PackageVersion: 2.6.0
+PackageLocale: en-US
+Publisher: Kunobi Ninja
+PublisherUrl: https://kunobi.com/
+PublisherSupportUrl: https://kunobi.com/contact
+Author: Zondax AG
+PackageName: kache
+PackageUrl: https://github.com/kunobi-ninja/kache
+License: Apache-2.0
+LicenseUrl: https://github.com/kunobi-ninja/kache/blob/HEAD/LICENSE
+Copyright: 2026 Zondax AG
+ShortDescription: Content-addressed zero-copy build cache for Rust, C/C++ and more
+Description: kache is a content-addressed, zero-copy build cache for Rust, C/C++ and more. It avoids file copies and wasted disk by hardlinking artifacts locally and sharing them via S3-compatible object storage.
+Moniker: kache
+Tags:
+- build
+- build-cache
+- cache
+- ci
+- compiler
+- developer-tools
+- rust
+- rustc
+ReleaseNotes: |-
+  Kache v2.6.0 fixes several ways a build could restore an artifact made from other inputs, and keeps env! values out of new cache records. Fresh CI runners, new worktrees and Firefox-sized C++ builds reuse more. Cleanup no longer makes other builds wait, and eviction keeps entries that were slow to compile.
+  cargo install kache --locked
+  Before you upgrade
+  Replace secrets that a shared cache may hold. rustc writes the value of a variable read with env! or option_env! into its dependency file, and Kache stored that file as it was. A job that compiled env!("API_TOKEN") could upload the token even if the program did not contain it. New entries leave the value out. Entries from earlier releases keep it until they are evicted, so replace any secret that went through env! with a shared cache. This does not make it safe to compile with secrets: if the code uses the value, the artifact contains it. Details · #2321
+  Expect more compiles in the first build. Some old entries could be wrong or lack information, so Kache does not reuse them:
+  - every workspace and path package compiles once more #2255
+  - every build script runs once more #2319
+  - crates that read a variable Cargo does not set through env! compile once more #2321
+  - C and C++ units rebuild their local record of the files they read. Without a remote or a fallback wrapper, many of them compile once more #2198
+  - some C and C++ units on macOS compile once more, and so do units whose key no longer depends on the order of -I directories #2345
+  - Rust libraries with a native library search directory (-L native=) compile once more #2345
+  Five builds behave differently:
+  - target-cpu=native. The key now includes the host CPU, so machines with different CPUs no longer share these entries. Before, one could restore code with instructions it does not support. On hosts Kache cannot identify, such as RISC-V, Windows on Arm or an x86 Kache under Rosetta, these units compile without the cache. #2263
+  - .kache.toml owned by someone else. On Linux and macOS, Kache skips a discovered .kache.toml that everyone can write, or that does not belong to you, to root or to the owner of the build directory. It prints a warning. This can affect CI images and shared checkouts. Set KACHE_CONFIG to use the file anyway. #2264
+  - sqlx with a live database. Crates that depend on sqlx compile uncached when DATABASE_URL is set, because Kache cannot see schema changes. Set SQLX_OFFLINE=true in the environment to keep caching them. Setting it only in .env does not count. Crates that reach the sqlx macros through another crate's re-export are not detected, so list those in cache.bypass_crates. #2275
+  - Build scripts that read directory times. Kache now ignores the times of directories in Cargo's registry and Git caches, because every fresh unpack changes them. If a script embeds one, set cache.build_script_omit_cargo_source_dir_mtime = false. #2198
+  - Builds that set KACHE_MANIFEST_KEY. An installed daemon now receives the value from the build; before, it ignored it. The build then looks up only that manifest. If none exists yet, its first build can start colder than before. #2344
+  Wrong results fixed
+  - Libraries found by name. Replacing a library that rustc finds through an -L directory, without --extern name=path, now changes the key. A crate that only a macro expansion names is still not tracked. #2255
+  - Manifest fields. Editing fields such as description or repository in a workspace or path package now changes the key, because a proc macro can read them. #2255
+  - Build scripts that name their checkout. A cached run could be restored in another checkout and point to the first one's files. Kache now also recognizes escaped Windows separators, paths beside the package and paths in cargo: directives. A path written in different case or as UTF-16 is still missed. #2319
+  - Hermetic build scripts. When a script falls back to a normal run, its result is reused only under the same paths. A crate no longer fails on a sealed OUT_DIR because one of its dependencies compiled again. #2245 · #2199
+  - Coverage reports. After an edit, coverage builds could name sources under /src instead of your checkout. They now keep real paths, as do trybuild crates and builds with KACHE_RUSTC_PATH_NORMALIZE=0. These builds no longer import incremental state from another worktree. #2301
+  - Diagnostics. Most warnings that pointed to /src/... now show the real path. A package outside the workspace root can still show the old form. #2255
+  - Nix links. Native Linux links include NIX_LDFLAGS in their key. #2239
+  - Target cleanup. Cleanup could follow a symlinked build, deps, examples or .fingerprint directory and remove another project's build units. It now skips targets with such a link. #2330
+  - Switching Xcode. After xcode-select or an in-place Xcode update, Kache could keep the old compiler's identity for /usr/bin/cc and store or find entries under it. It now follows the clang that /usr/bin/cc launches. #2345
+  - Native archives in Rust libraries. Before storing an rlib, Kache now looks in more directories for a bundled archive that the key does not cover. An rlib that contains one stays uncached. #2345
+  Fresh runners and new worktrees
+  - Build scripts. Scripts that watch directories in the Cargo registry, such as those of aws-lc-sys and libgit2-sys, can now hit with a fresh Cargo home. In one hk test, the second build went from 1,007 compiler calls to 407. If your workspace scripts do not read file times, cache.build_script_omit_checkout_mtime = true also lets them hit in a fresh clone. It is off by default. Setup · #2198
+  - Configure leftovers. Files such as jemalloc's Makefile no longer tie a build-script run to one checkout. #2199
+  - Seeding several worktrees at once. Worktrees can seed from the same donor at the same time. In a local macOS test with five worktrees, all builds and first edits finished in 11 to 12 seconds instead of 20 to 25. #2261 · #2316
+  - First edits in containers and sandboxes. Kache keeps recent incremental state in the cache directory, so a checkout that cannot see a donor can still import it. It uses at most 8 GiB, separate from local_max_size; kache stats shows the size and kache clean --cache removes it. The contributor's 47-crate workspace went from 408 to 186 seconds on its first edit. #2254 · #2262
+  - More places to look for a seed. Kache searches up to 128 recent targets and supports a separate build directory per checkout. cache.incremental_seed_max_size raises the 1 GiB import limit. #2249 · #2235
+  - Build directories. New checkouts are seeded when build.build-dir uses {workspace-path-hash} (Cargo 1.91 or newer), or / on Windows. #2332
+  - cargo check. The first incremental check of a crate in its own target can now store its metadata for other checkouts. This was experimental and is now on by default. We have not measured its effect on build times. No feature needs KACHE_UNSTABLE anymore. #2252 · #2250
+  - Clippy in a new checkout. cargo clippy can start from another checkout's incremental state. Both need the same Clippy version, configuration, lint arguments and package manifest. We have not measured the gain. #2344
+  - Smaller pulls. kache sync --pull --prefer-manifest downloads what an earlier build used instead of listing every variant. It falls back to the usual listing when no manifest matches. Details · #2317
+  - Shorter pushes. Inside a Cargo project, kache sync --push lists only the crates it may upload, and sends no listing when there are none. In a local test with 21,000 keys and a simulated slow S3 server, a push went from about 14 seconds to 1. It takes as long as before if your workspace's crates own all the keys. OCI registries still get a full listing. With nothing to push, the command now succeeds even if the credentials are wrong; run kache doctor to check them. An S3 policy that allows listing only the exact manifests prefix refuses the new listings. #2347
+  - Large crates. Kache now shares the source list it uses to look up a crate when that list is up to 1 MiB; before, lists over 256 KiB stayed local without a message. A fresh machine can then find such a crate without running rustc's dependency pass, which took over 40 seconds each for two crates in the report. The entry has to be uploaded once by v2.6.0. #2339
+  C and C++
+  - clang-cl with /winsysroot. These compiles are now cached. Firefox on Windows passes the flag on every C and C++ compile, so it got no C/C++ caching before. /vctoolsdir, /winsdkdir and related flags still pass through. We have not tested it yet in a real Firefox build on Windows. #2280
+  - Units that were refused. Headers that compare INT64_MAX or similar macros in a condition no longer block caching. In Firefox on Linux that covers 323 units. Named preprocessor output ending in .pp or .d is cached too. #2267 · #2293
+  - Xcode and Command Line Tools. On macOS, a plain cc -c without -isysroot can share entries between machines that use one or the other, if the compiler version and headers match. This applies to Apple clang only. #2345
+  - #include_next. Reordering unrelated -I directories no longer causes a miss because a header uses #include_next. Reported in #2147. #2345
+  - Faster hits. Kache reads fewer headers, reuses directory listings and starts the compiler less often. On Linux, one change cut the total key time of warm Firefox .cpp files from 481 to 383 seconds, with one run per version. #2279 · #2257 · #2277 · #2278 · #2282 · #2284 · #2285 · #2297
+  - Faster misses. More units compile right away instead of running the preprocessor first, including build directories beside the sources and headers under a sysroot. #2287 · #2288 · #2286 · #2291
+  This is progress on Firefox, but #1825 stays open.
+  Rust cache reuse
+  - Cargo 1.100. Building with another message format, such as --message-format short, no longer compiles the same dependencies again. These dependencies compile once more after the upgrade. #2340
+ReleaseNotesUrl: https://github.com/kunobi-ninja/kache/releases/tag/v2.6.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
