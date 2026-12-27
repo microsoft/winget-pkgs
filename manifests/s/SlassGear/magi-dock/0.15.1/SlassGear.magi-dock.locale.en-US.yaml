@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: SlassGear.magi-dock
-PackageVersion: 0.15.0
+PackageVersion: 0.15.1
 PackageLocale: en-US
 Publisher: SlassGear
 PublisherUrl: https://slassgear.com/
@@ -31,14 +31,16 @@ Tags:
 - web-ui
 ReleaseNotes: |-
   Highlights
-  - Switching to a session shows its history at once. A pinned or active session you opened since Magi Dock started appears as you last saw it, and catches up behind. The last page is kept compressed in the server's memory (16 MB at most), never written to disk, and without images, which still load only when they come into view. No agent is started for it, so sessions sleep as before.
-  - Long Codex conversations open fast. A page of history now holds about 200 records even inside one very long turn. It used to hold at least ten whole turns: one session sent 20,333 records (63 MB) and took 8 seconds, now about 0.2.
-  - The memory limit follows your sessions. The server's limit is 48 to 128 MB, depending on how many sessions are pinned and active, instead of a fixed 32 MB that could keep the garbage collector busy.
+  - Idle sessions go to sleep again. MCP servers that started after an agent was ready (or for a Codex subagent) were taken for work left running, so the agent never slept. Claude and Codex sessions now stay awake only for commands and subagents still at work, or processes that outlived their command. On Windows the old rule still applies.
+  - Other things that kept an agent running for good are fixed: an agent that failed to start, a preview whose dev server is gone (after 5 minutes), and log lines from MCP servers.
+  - A message Codex refuses no longer leaves the queue stuck. The queue pauses, as after a failed turn, and you can resume it.
+  - A Codex subagent's background commands now show in the background tray and can be stopped there.
   Changelog
-  - 17c6dfd85fb0d1ff712bc526ad700f1bc4a8cddf feat: show a conversation's last page at once
-  - 1a8a644140f7f1305b7880c89555c12c834ea6fe fix(codex): page history by items, not whole turns
-  - 0612bfe81d9191fbee9005bad0c67eb6ff01852a perf(server): size the memory limit by the sessions in use
-ReleaseNotesUrl: https://github.com/SlassGear/magi-dock/releases/tag/v0.15.0
+  - 8c8a68835909b77919fb03e39978d95035a6ee11 fix(codex): let an engine sleep whose MCP servers started late
+  - 422f43e97208101e69d388e6e1001daf12ded9b7 fix: put engines to sleep that failed to start or only look busy
+  - 80fead7460222434b1572894270fcf223bf19fd6 test: give each manager its own terminal retry wait
+  - aeb013647efc510f9ae8f2f964de0c0126d0d825 test: keep tests away from the developer's Claude and Codex sessions
+ReleaseNotesUrl: https://github.com/SlassGear/magi-dock/releases/tag/v0.15.1
 Documentations:
 - DocumentLabel: Installation Guide
   DocumentUrl: https://github.com/SlassGear/magi-dock/blob/HEAD/docs/install.md
