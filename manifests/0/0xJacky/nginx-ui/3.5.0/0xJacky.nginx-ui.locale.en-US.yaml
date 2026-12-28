@@ -1,0 +1,110 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 0xJacky.nginx-ui
+PackageVersion: 3.5.0
+PackageLocale: en-US
+Publisher: 0xJacky
+PublisherUrl: https://github.com/0xJacky
+PublisherSupportUrl: https://nginxui.com/
+Author: 0xJacky
+PackageName: Nginx UI
+PackageUrl: https://github.com/0xJacky/nginx-ui
+License: AGPL-3.0
+LicenseUrl: https://github.com/0xJacky/nginx-ui/blob/HEAD/LICENSE
+Copyright: Copyright (c) Nginx UI Team
+ShortDescription: Yet another Web UI for Nginx
+Description: Yet another WebUI for Nginx
+Tags:
+- chatgpt-app
+- code-completion
+- copilot
+- cron
+- deepseek-r1
+- docker
+- go
+- letsencrypt
+- linux
+- macos
+- mcp
+- nginx
+- self-hosted
+- vue
+- webui
+- windows
+ReleaseNotes: |-
+  Important
+  After the update:
+  1. Upgrade all nodes, the controllers as well as the child nodes. Some of the changes below only take effect on a node that runs this version itself.
+  2. Check your automation. Tokens with the api:read scope can no longer issue a certificate for another node, enable HTTPS for a site or read GET /api/llm_messages; use api:write. Requests to the HTTP endpoints of a plugin on another node have to go to that node directly, with one of its own tokens.
+  3. If the URL of a node redirects to another address, set it to the final address. Otherwise syncs to that node fail with a notification.
+  4. Disabled nodes no longer receive changes, and changes are not sent later. After you enable a node again, save the sites, streams, configuration files and certificates that changed in the meantime once more.
+  5. If you switched a DNS credential to another provider before this version, it still holds the values of the old provider. Delete the credential and create it again to remove them.
+  6. If you start Nginx UI with --pidfile, make sure that the path is writable.
+  7. A single sign-on login that was in progress during the update is refused once. Start it again from the login page.
+  Features
+  - Replace a certificate on several sites and streams at once: choose them from the certificate list, review the exact lines and apply the change in one batch. If a write, the configuration test or the reload fails, every file gets its previous content back (#2321) by @0xJacky (514993c3)
+  - A new optional setting, RenewAfterIssuanceDays, also renews certificates a set number of days after they were issued. It is off by default. Turning it on renews every certificate that is already older than that within 30 minutes (#2322) by @0xJacky (64905d19)
+  - Plugins can manage the DNS records of a domain with the new dns.records capability, next to the built-in providers. A plugin only receives a credential that was confirmed for it by @EFX1SZH (de9581c2)
+  - Traffic inspection checks the requests of chosen sites and the sessions of chosen streams for attacks, without reading or writing access log files. It is off by default. The blocking mode is experimental and can block ordinary visitors by mistake. Single requests, findings, exports, and everything about paths and user agents are only available to administrators. Turn inspection off before you go back to an older version or uninstall Nginx UI (#2333) by @freedbygrace (fb6702c1)
+  - The README is available in Arabic by @moamen-ui (2a31298c)
+  Bug Fixes
+  - A single sign-on login with OIDC or Casdoor is completed only in the browser that started it, within five minutes. OIDC providers must return the nonce, as the standard requires, and PKCE is used when the provider announces it by @0xJacky (f2c9d9da)
+  - The code and state of a single sign-on login are hidden in the audit log, and in the live log view for access tokens and read-only users, whatever path the provider returns to by @0xJacky (976176a2)
+  - A refused single sign-on login can be tried again without reloading the page by @0xJacky (9c331447)
+  - Issuing a certificate for another node, enabling HTTPS for a site and opening the assistant conversation of a file (GET /api/llm_messages) need an access token with the api:write scope by @0xJacky (97dcda10)
+  - Requests to another node are refused with error 40003 when a name, an ID or a settings section in the path contains characters that cannot be relayed unambiguously. The check of names applies to api:read tokens and read-only users, the check of IDs and settings sections to all access tokens. Signed-in administrators are not affected by @0xJacky (64f4b057, 8ac44d6b)
+  - Access tokens are no longer relayed to the HTTP endpoints of plugins on other nodes and get error 40306. Call that node directly with one of its own tokens. Signed-in users are not affected by @0xJacky (41dbc5f5)
+  - Read-only users and api:read tokens see a stored proxy, mirror, endpoint or plugin catalog address that contains credentials only as scheme, host and port by @0xJacky (6aa13e31)
+  - Nginx UI follows a redirect from a node only to https on the same host and path. For any other redirect, the error asks you to correct the URL of the node, also when a legacy node is upgraded to paired signatures by @0xJacky (63f822c5, 103d1fe9)
+  - A configuration file or certificate sync that gets no answer from a node now raises a notification by @0xJacky (103d1fe9)
+  - Sites and streams with ?, # or % in their name are synced to other nodes under the right name. A name that a node would read differently, such as a%20b.conf, is not sent and raises a notification by @0xJacky (34af90b2)
+  - Syncs of sites, streams and certificates, and renaming or deleting a configuration file, skip disabled nodes. Changes made while a node is disabled are not sent later by @0xJacky (34af90b2, 7cf822fb)
+  - A disabled node stays selected as a sync target when you edit the selection. Syncing a plugin tells you when no node was reached because all selected nodes are disabled by @0xJacky (14a7bdc9, 5cc29a40)
+  - WebSockets of a plugin on another node can be opened through the controlling node. The node that runs the plugin needs this version by @0xJacky (c062ae88)
+  - When a DNS credential is switched to another provider, only the values of the new provider are kept. A credential that was created without a DNS plugin must be confirmed once before a plugin can use it. Existing credentials keep renewing certificates by @0xJacky (0d2cd935)
+  - Linking a DNS record to a site keeps the names that are already in server_name and only adds missing ones. The field is no longer locked while a record is linked by @0xJacky (090c5c26)
+  - A certificate keeps renewing automatically after a manual re-issue failed, unless it has been expired for more than 30 days by @0xJacky (e4d7c5c7)
+  - An internal error in the renewal of one certificate no longer stops the others. A new certificate counts as issued when only the revocation of the old one fails, and a certificate that was renewed in the meantime is not revoked or deleted. A revocation that stops with an internal error is reported as failed, and the certificate is kept by @0xJacky (98c1a0c5, 78c256d8)
+  - Issuing or renewing a certificate no longer ends the Nginx UI process when a log line arrives late, and no longer hangs with a slow browser connection by @0xJacky (3d9cb18f)
+  - On Windows, certificate and other file paths are written to site files with forward slashes, and with quotes when needed, so Nginx can read them by @freedbygrace (1f928a1b)
+  - Fixed HTTPS for an Ingress on Windows nodes, where certificate paths with backslashes or spaces were rejected (#2346) by @0xJacky (cf4f2b71)
+  - WebSocket routes of an Ingress to a backend with keepalive now reuse connections for plain requests too, instead of opening a new one for each request. After the upgrade, Nginx UI rewrites the site files of those ingresses and reloads Nginx (#2348, #2349) by @0xJacky (7051ec39, c72d40ad)
+  - The MCP tool nginx_config_list lists files that are relative symbolic links, such as those in sites-enabled (#2331) by @Arrkkkk (0c318fcc)
+  - --pidfile now writes the PID file and leaves the file of a supervisor such as OpenRC alone. Nginx UI does not start when the file cannot be written (#2330) by @ump45nose (ead325c2)
+  - Notifications are no longer lost when the database stays locked for more than a few seconds by @0xJacky (6079a595)
+  - nginx-ui ctl prints the message of an API error instead of its JSON body by @0xJacky (89466f96)
+  - Some labels of the AI model details in the settings and the question before unsaved settings are discarded are translated. They always showed in English before (#2347) by @0xJacky (5437eb38)
+  - Dependencies are updated, among them antdv-next 1.8.7, axios 1.23.0 and Vite 8.4.5 by @renovate[bot] (9fcfb4b0)
+  中文更新日志
+  Important
+  升级后请注意：
+  1. 升级所有节点，包括控制端和子节点。以下部分改动只有在节点自身运行此版本时才会生效。
+  2. 检查您的自动化任务。具有 api:read 权限的令牌不能再为其他节点签发证书、为站点启用 HTTPS 或读取 GET /api/llm_messages，请改用 api:write。调用其他节点上插件的 HTTP 接口时，需要使用该节点自己的令牌直接请求该节点。
+  3. 如果节点的 URL 会重定向到其他地址，请将其改为最终地址，否则同步到该节点会失败并发送通知。
+  4. 已禁用的节点不再接收改动，之后也不会补发。重新启用节点后，请重新保存在此期间改动过的站点、流、配置文件和证书。
+  5. 如果您在此版本之前将某个 DNS 凭证更换为其他提供商，其中仍保留旧提供商的值。请删除该凭证并重新创建，以清除这些值。
+  6. 如果您使用 --pidfile 启动 Nginx UI，请确认该路径可写。
+  7. 升级期间正在进行的单点登录会被拒绝一次，请从登录页面重新开始。
+  新功能
+  - 可以一次在多个站点和流上替换证书：从证书列表中选择它们，检查具体改动的行，然后批量应用。写入、配置测试或重载失败时，所有文件都会恢复为之前的内容（#2321） by @0xJacky (514993c3)
+  - 新增可选设置 RenewAfterIssuanceDays，让证书在签发后的指定天数也会续签，默认关闭。开启后，签发时间已超过该天数的证书会在 30 分钟内全部续签（#2322） by @0xJacky (64905d19)
+  - 插件可以通过新增的 dns.records 能力管理域名的 DNS 记录，与内置提供商并列使用。插件只能收到已确认由它使用的凭证 by @EFX1SZH (de9581c2)
+  - 新增流量检测，检查所选站点的请求和所选流的会话中是否存在攻击，不读取也不写入访问日志文件。此功能默认关闭，封锁模式为实验功能，可能误封普通访客。单条请求、检测结果、导出，以及与路径和 User-Agent 有关的所有内容仅对管理员开放。回退到旧版本或卸载 Nginx UI 之前，请先关闭检测（#2333） by @freedbygrace (fb6702c1)
+  - README 新增阿拉伯语版本 by @moamen-ui (2a31298c)
+  问题修复
+  - 通过 OIDC 或 Casdoor 进行的单点登录只能在发起登录的浏览器中完成，并且需要在五分钟内完成。OIDC 提供商必须按标准返回 nonce；提供商声明支持 PKCE 时会使用 PKCE by @0xJacky (f2c9d9da)
+  - 单点登录的 code 和 state 会在审计日志中隐藏，对访问令牌和只读用户也会在实时日志中隐藏，与提供商返回的路径无关 by @0xJacky (976176a2)
+  - 单点登录被拒绝后，无需重新加载页面即可再次尝试 by @0xJacky (9c331447)
+  - 为其他节点签发证书、为站点启用 HTTPS，以及打开文件的助手对话（GET /api/llm_messages），都需要具有 api:write 权限的访问令牌 by @0xJacky (97dcda10)
+  - 发往其他节点的请求，如果路径中的名称、ID 或设置分区包含无法明确转发的字符，会以错误 40003 拒绝。对名称的检查适用于 api:read 令牌和只读用户，对 ID 和设置分区的检查适用于所有访问令牌。已登录的管理员不受影响 by @0xJacky (64f4b057, 8ac44d6b)
+  - 访问令牌的请求不再转发到其他节点上插件的 HTTP 接口，会返回错误 40306。请使用该节点自己的令牌直接调用该节点。已登录的用户不受影响 by @0xJacky (41dbc5f5)
+  - 已保存的代理、镜像、接口或插件市场源地址如果包含凭证，只读用户和 api:read 令牌只能看到协议、主机和端口 by @0xJacky (6aa13e31)
+  - Nginx UI 只会跟随节点指向相同主机和路径的 https 重定向。遇到其他重定向时，错误信息会提示您修正节点的 URL，将旧版节点升级为配对签名时也是如此 by @0xJacky (63f822c5, 103d1fe9)
+  - 同步配置文件或证书时，如果节点没有响应，现在会发送通知 by @0xJacky (103d1fe9)
+  - 名称中含有 ?、# 或 % 的站点和流会以正确的名称同步到其他节点。节点会读成其他内容的名称（例如 a%20b.conf）不会发送，并会发出通知 by @0xJacky (34af90b2)
+  - 同步站点、流和证书，以及重命名或删除配置文件时，会跳过已禁用的节点。节点禁用期间的改动之后不会补发 by @0xJacky (34af90b2, 7cf822fb)
+  - 编辑同步目标时，已禁用的节点会保持选中。同步插件时，如果所选节点全部禁用而没有同步到任何节点，会给出提示 by @0xJacky (14a7bdc9, 5cc29a40)
+ReleaseNotesUrl: https://github.com/0xJacky/nginx-ui/releases/tag/v3.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
