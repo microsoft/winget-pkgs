@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.25
+PackageVersion: 0.34.29
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -43,19 +43,17 @@ Tags:
 - tree-sitter
 - worktree
 ReleaseNotes: |-
-  Added
-  - Live Merge-Gate Capsule Transparency & Long-Wait Warnings (hadron-chamber):
-    - Surfaced the gated quark name directly on Doing::Gating live capsules in Chamber's chat live strip and appended non-blocking long-wait indicators when a gate remains "queued for merge gate" past 180s or actively running past 900s (pure display helper with zero render-thread disk I/O).
-  - Promoted Bounded Http Client Guard & Per-Call Timeout Subprocess Check (hadron-gatekeeper):
-    - Promoted Bounded Http Client Guard in InvariantLinter blocking unbounded reqwest clients/helpers (Client::new, Client::default, get) in added production Rust code (requiring builder timeouts), and tightened Backend Unbounded Subprocess Guard to allow per-call direct tokio::time::timeout(..., <expr>.wait()).await while still blocking sibling .wait() calls and unawaited async blocks.
   Fixed
-  - Superseded-Branch Merge-Gate Self-Deadlock & Non-Blocking Gate Dispatch (hadron-gluon):
-    - Eliminated a permanent self-deadlock on 1-permit gate_semaphore repositories where inline superseded-branch merge_gate calls inside run_until_quiesce waited for a permit held by a completed sibling gate waiting unread in gates: JoinSet. All superseded-branch gates now execute asynchronously on gates (GateTaskKind::Superseded), with parked continuations flowing back through every standard dispatch guard (max_concurrent_turns, session cost budget, exchange backstop, enabled/depleted/skill/ledger gates, and orchestrator deferral).
-    - Offloaded synchronous git/AST gate operations (runner.sync, audit_branch_diff, forge_block_conflicts, runner.land_with_strategy) onto tokio::task::spawn_blocking, bounded detect_cross_worktree_conflicts to 15s, and emitted terminal QuarkState::Error + Severity::Error + live::clear on prepare_async_gate, StepEvent::Gate, finish_turn_with_gate, and superseded gate errors so quarks never stay stranded as Excited.
-  - Progress-Tied CLI/ACP Heartbeats, Error-State Watchdog & Bounded Local/Runner Timeouts (hadron-gluon):
-    - Bounded CLI background heartbeats (CLI_SILENT_HEARTBEAT_GRACE_SECS = 180s since last real stdout) and removed unconditional _/unchanged-UsageUpdate ACP heartbeats so silent hung subprocesses trip the 15m silence watchdog instead of running to the 4h wall-clock ceiling.
-    - Fixed until_silent_with_error_grace so repeating error-state live updates pin error_started without resetting last_sign (and ignore stale non-error timestamps), replaced bare reqwest::Client::new() in adapter/local.rs with bounded 30s connect / 300s read timeouts, and bounded post-select ProcessRunner child waits to 10s (wait_child_bounded) with forced process-group teardown on expiry.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.25
+  - Bounded Local HTTP Streams/Errors, Atomic Sweep Logs & Stream Guard Tightening (hadron-gluon, hadron-gatekeeper):
+    - Bounded adapter/local.rs for_each_line with explicit per-line (MAX_HTTP_STREAM_LINE_BYTES = 16 MiB) and total-body (MAX_HTTP_STREAM_TOTAL_BYTES = 64 MiB) caps checked via checked_add before buffering, and replaced unbounded resp.text().await in ensure_chat_ok with chunked read_bounded_error_body capped to MAX_HTTP_ERROR_BODY_BYTES = 64 KiB (bytes_stream()).
+    - Replaced unbuffered writeln! in worktree.rs record_artifact_sweep with a single newline-terminated write_all call (verified under 16-thread concurrent appends).
+    - Cleared UnboundedStreamReadTracker::in_wait_with_output_chain whenever .await is consumed on comma-ended/multi-line expressions (match arms/tuples) and added bounded_var exemption to READ_TO_STRING_CALL in crates/hadron-gatekeeper/src/invariant_linter/guards.rs.
+  - UTF-8 Slice Panic, SVG XML Escaping, Git Porcelain Parsing & Mock/VCR/Lock Hardening (hadron-forge, hadron-chamber, hadron-lattice):
+    - Fixed git status --porcelain parsing in hadron-forge/src/blast_radius.rs and hadron-chamber/src/vcs/mod.rs to preserve leading status spaces (" M foo.rs"), validate the ASCII separator at byte 2, handle R/C renames, and slice exclusively via UTF-8-safe .get().
+    - Fixed UTF-8 label truncation (chars().take(...)) and added XML escaping (& < > " ') for SVG title, <title>, and <text> in hadron-forge/src/flamegraph.rs, plus char-safe 7-char hash truncation in hadron-forge/src/release_sync.rs.
+    - Added a 10s read timeout (MOCK_CLIENT_READ_TIMEOUT) and 1000-entry FIFO cap (MAX_RECORDED_REQUESTS) to hadron-forge/src/mock.rs, bounded per-read slices in hadron-forge/src/vcr.rs (read_http_request_bounded) to prevent MAX_HTTP_MESSAGE overshoot, and switched hadron-lattice/src/locks.rs PID writes to a single write_all call.
+    - Eliminated UTF-8 slice panics across hadron-chamber in config.rs::parse_hex_color (rejecting non-ASCII hex strings), app/input.rs::splice_completion_utf8_safe (clamping both start and cursor to char boundaries), and mermaid/parser.rs (ASCII case-insensitive prefix/find helpers avoiding Unicode case-folding length mismatches and overlapping bracket bounds).
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.29
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
