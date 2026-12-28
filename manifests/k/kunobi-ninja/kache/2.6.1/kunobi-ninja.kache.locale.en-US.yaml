@@ -1,0 +1,73 @@
+# Created with komac v2.15.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: kunobi-ninja.kache
+PackageVersion: 2.6.1
+PackageLocale: en-US
+Publisher: Kunobi Ninja
+PublisherUrl: https://kunobi.com/
+PublisherSupportUrl: https://kunobi.com/contact
+Author: Zondax AG
+PackageName: kache
+PackageUrl: https://github.com/kunobi-ninja/kache
+License: Apache-2.0
+LicenseUrl: https://github.com/kunobi-ninja/kache/blob/HEAD/LICENSE
+Copyright: 2026 Zondax AG
+ShortDescription: Content-addressed zero-copy build cache for Rust, C/C++ and more
+Description: kache is a content-addressed, zero-copy build cache for Rust, C/C++ and more. It avoids file copies and wasted disk by hardlinking artifacts locally and sharing them via S3-compatible object storage.
+Moniker: kache
+Tags:
+- build
+- build-cache
+- cache
+- ci
+- compiler
+- developer-tools
+- rust
+- rustc
+ReleaseNotes: |-
+  Kache v2.6.1 fixes builds that got an old or wrong object from the cache. Upgrade if you compile C or C++ through Kache, above all with GCC. Upgrade too if you cross-link with cargo-zigbuild, if your integration tests use proc macros that read Cargo's test paths, or if new checkouts crash or fail to link on their first incremental build.
+  cargo install kache --locked
+  After you upgrade
+  Clear the cache once if a build script may have compiled a wrong object. Kache saves the output of a build script as a whole. If v2.6.0 or an earlier release put a wrong C or C++ object in it, v2.6.1 still restores that output. This applies if you changed an absolute path in a define or prefix map, such as -DP=/opt/one to -DP=/opt/two, or hit one of the C/C++ problems below inside a build script. Run this in the affected project:
+  cargo clean
+  kache clean --cache
+  The second command asks first, then empties the main local store, including the saved build-script runs and incremental state. It leaves target directories, remote entries and volume shards alone. If you share build-script runs through a remote, remove the affected runs there too. What it removes
+  Expect some one-time work in the first build:
+  - Integration tests and benchmarks compile once more. #2357
+  - C and C++ units compile once more if an unquoted define holds an absolute path, a define names the checkout, or a prefix map has an absolute target. #2357
+  - clang-cl units that ask for a dependency file through /clang:-MF or -Xclang -dependency-file compile once more. Firefox passes the second form, so expect one cold C/C++ build of Firefox on Windows. #2357
+  - Other C and C++ units run the preprocessor once and keep their entries. With native MSVC they compile once. #2353
+  - Links for another target through a named linker driver run once more. #2351
+  - Incremental state kept in the cache directory by an older version is not imported. The next successful compile replaces it. #2357
+  C and C++
+  - Links to headers, with GCC. If a link below a system search directory (-isystem) was changed to point to another header, v2.6.0 could keep returning the old object, even for an ordinary #include <lib/x.h>. We reproduced this with GCC 16 on macOS. Clang gave the right result in the same test. #2353 · #2357
+  - New headers. A header added beside the including file, or in an earlier search directory, can replace the one a unit used before. Kache now notices and no longer returns the object built with the old header. #2353
+  - Headers from another checkout. When GCC reported a system header by its real path, a second checkout could get the object built with the first one's header. #2353
+  - Macro includes. Units with #include CONFIG could keep their old object after a linked search directory moved between the build directory and the checkout. #2357
+  - Paths in defines and prefix maps. -DP=/opt/one and -DP=/opt/two could share one cache entry, and so could two -ffile-prefix-map values. #2357
+  - Dependency files with clang-cl. A hit now restores the dependency file along with the object. Without it, the build tool could miss the next header edit and keep a stale object. #2357
+  The include check adds about 1 to 2 ms to a warm hit on the aws-lc and abseil units we measured on an Apple silicon Mac. #2353
+  Rust
+  - Integration tests. A test whose proc macro read CARGO_BIN_EXE_* or CARGO_TARGET_TMPDIR could be restored with a path into another target directory. Optimized tests and benchmarks are now reused only where those paths are the same. #2357
+  - Cross-compiled programs. After cargo zigbuild for glibc 2.28, a build for 2.17 could get the program linked for 2.28, and the other way round. Kache now keys the linker script by its content. That script holds absolute paths, so machines with different home directories no longer share these links. The fix was tested with a stand-in for zig. Two cargo-ndk API levels can still share an entry. #2351
+  - Damaged incremental state. State kept in the cache directory is now checked before a new checkout imports it. If imported state crashes rustc or its objects fail to link in the first build, Kache drops it at the source, so the next checkout does not import it again. #2357
+  - New targets on Windows. Kache no longer copies build-script output that names the other checkout by its short 8.3 path, such as CHECKO~1. #2357
+  Disk cleanup
+  - Builds in progress. Cleanup could remove <profile>/incremental while a build that does not go through Kache was writing to it. It now waits for a later pass. #2365
+  - A target directory inside another. With CARGO_TARGET_DIR=target/wasm, for example, cleanup could remove units that builds still used. #2365
+  - Unused units. With outdated-unit cleanup on, every unit looked recently used and none was removed for being unused. They are removed again. #2365
+  - Removed worktrees. Kache now drops the file hashes it saved for directories that no longer exist. #2359
+  While a build is running in a target, kache targets and kache clean --units --dry-run list no outdated units for it.
+  Windows
+  - kache doctor now tests block cloning with a file that ReFS can clone, so it no longer reports that cloning is missing on a volume that has it. #2359
+  Limits that remain
+  - One header by two paths, with GCC. If a macro include reads a header through a link and the unit also names that header by its real path, Kache can still miss a change of the link. The same happens when the real directory is below another search directory or belongs to the system. All cases
+  - OUT_DIR in proc macros. Kache does not notice when a macro copies OUT_DIR into its output without rustc reporting it. Set cache.key_env_vars = ["OUT_DIR"] if a macro you use does that. Crates with a build script are then no longer shared between target directories. Details
+  - Values derived from a test path. A macro that keeps only the parent directory, length or hash of such a path is not detected. Set cache.key_env_vars = ["CARGO_TARGET_TMPDIR", "CARGO_BIN_EXE_*"] for those tests.
+  - Incremental state from another checkout. State imported directly from a checkout, instead of the cache directory, is not checked. If it is damaged, results can still be wrong.
+  Thanks to @ainhoa-a for the cross-linking fix, @rickeyski and @iliaal for the cleanup work, @Veykril for the ReFS fix, and @fdietze for two cleanup reports with the cause already traced.
+  Full changelog: v2.6.0...v2.6.1
+ReleaseNotesUrl: https://github.com/kunobi-ninja/kache/releases/tag/v2.6.1
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
