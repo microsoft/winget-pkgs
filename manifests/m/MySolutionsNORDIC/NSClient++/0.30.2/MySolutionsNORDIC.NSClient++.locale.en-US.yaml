@@ -1,0 +1,93 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MySolutionsNORDIC.NSClient++
+PackageVersion: 0.30.2
+PackageLocale: en-US
+Publisher: MySolutions NORDIC
+PublisherUrl: https://medin.name/
+PublisherSupportUrl: https://github.com/mickem/nscp/issues
+Author: My Computer Solutions NORDIC KB
+PackageName: NSClient++
+PackageUrl: https://nsclient.org/
+License: GPL-2.0
+LicenseUrl: https://github.com/mickem/nscp/blob/HEAD/COPYING
+Copyright: Copyright (C) 2026 - Michael Medin
+ShortDescription: A fully fledged monitoring agent which can be used with many monitoring tools.
+Description: |-
+  NSClient++ (nscp) aims to be a simple yet powerful and secure monitoring daemon. It was built for Nagios/Icinga, but nothing in the daemon is Nagios/Icinga specific and it can be used in many other scenarios where you want to receive/distribute check metrics.
+  The daemon has 3 main functions:
+  - Allow a remote machine (monitoring server) to request commands to be run on this machine (the monitored machine) which return the status of the machine.
+  - Submit the same results to a remote (monitoring server).
+  - Take action and perform tasks.
+Moniker: nscp
+Tags:
+- icinga
+- naemon
+- nagios
+ReleaseNotes: |-
+  Stand-alone e-mail alerts, a drop-in for the NCPA agent, and stored state in SQLite
+  0.30.2 turns SMTPClient into a stand-alone alerting channel: a readable HTML mail, mail on changes only with reminders and recoveries, a heartbeat, and the machine's diagnostics in the alert. The experimental NCPAServer now answers NCPA's own nodes, so the Nagios XI NCPA wizard and existing check_ncpa.py service definitions work against NSClient++. The agent's stored state moves to an SQLite database with a new nscp storage command, scripts can keep state there, and every module can publish its metrics in full, as a summary or not at all. There are four new checks, CheckDisk is built on macOS, and the generated TLS certificate is valid for ten years. The Windows installer's wizard shows its settings page again.
+  0.30.0 was only published as a pre-release, and 0.30.1 fixed the installer fault found while it was being cut. 0.30.2 fixes two of the new checks, check_sensors and check_rds_experience, which testing the release showed to be wrong on current systems. These notes cover all three.
+  ✨ Highlights
+  - ✉️ E-mail alerts that stand on their own. A target sends a built-in HTML mail with the check's output and a table of its performance data, to several recipients. With notify = changes it mails a problem once it is confirmed, reminders while it lasts, a change of severity and the recovery, as one thread, and heartbeat tells a healthy host from a dead agent. include context = diagnostics adds the top processes and services in trouble to the alert (#1893, #1911, #1914, #1926).
+  - 🔁 The Nagios XI NCPA wizard works against NSClient++. NCPAServer serves NCPA's cpu, memory, disk, interface, services, processes, system and user nodes and /testconnect/, answered by the agent's own checks, and nscp ncpa install sets it up in one step (#1922, #1923, #1928).
+  - 🗄️ Stored state in SQLite, and a command line for it. Bookmarks, disk trends, web sessions and script state are committed to nsclient.sqlite3 as they are written, so they survive a crash. nscp storage lists, exports, imports, renames, deletes and prunes them, entries can expire, and Lua and Python scripts get a Storage API (#1916, #1925, #1917, #1892).
+  - 📊 Metrics publishing levels. Every module that publishes metrics can publish them full, as a summary (the total row of each per-instance section) or off, per module and per section. New total rows add up the network interfaces, the filesystems and the Proxmox nodes and guests (#1884, #1885).
+  - 🌀 Four new checks. check_sensors for fans, voltages and clocks, check_vmware_guest for host contention seen from inside a VMware guest, check_fsrm_quota for File Server Resource Manager quotas and check_rds_experience for how an RDP session feels. All four are experimental (#1900, #1905, #1901, #1899).
+  - 🍎 CheckDisk on macOS. The macOS package gains check_drivesize, check_mount, the file checks, check_disk_io and check_disk_health, with the storage facts (#1939, #1943).
+  - 🔐 The generated certificate is valid for ten years and can be renewed. Listeners warn 30 days before it expires, nscp nrpe make-cert --renew-within replaces only a certificate NSClient++ generated, and the Linux packages ship an opt-in renewal timer (#1645, #1883).
+  - 🔎 Checks proposed for what is on the host. nscp discovery --suggest-checks names a check for each service of software it recognises, each fixed volume and each scheduled task, and says what it found that the check is for (#1838).
+  - 🪟 The Windows installer shows its settings page again. The wizard skipped the page with allowed hosts, password and modules, and an upgrade through Custom or Complete wrote the defaults over the settings the host had. Both are fixed (#1956).
+  - 🩹 Two of the new checks work on current systems. check_sensors reads current LibreHardwareMonitor releases, which no longer have the WMI provider, through their web server. check_rds_experience reports one record per session on Windows Server 2025, where it reported two (#1965, #1964).
+  - 🛡️ Security. SMTP target settings such as password and security were never read and now take effect, clearing the web log needs logs.delete, and on Windows the stored state is restricted to SYSTEM and Administrators (#1887, #1932, #1929).
+  🔍 Detailed changes
+  ✉️ SMTPClient — stand-alone e-mail alerts
+  A target that names no template now sends a built-in mail instead of Hello, this is %source% reporting %message%!: the check, the host and the status in a coloured title, the check's output, and a table of its performance data with the thresholds. It is HTML with a plain-text alternative, and the default subject is [NSClient++] ${alias} on ${host} is ${status}.
+  ────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Setting or command                      │What it does
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  recipient = a@example.com, b@example.com│Several recipients, all sent the same mail.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  format = text                           │Sends the plain text alone.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  template file, text template file       │A Mustache template for the body (HTML when the file ends in .html) and for its plain-text alternative.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  notify = changes                        │Mails only problems, reminders, changes of severity and recoveries.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  confirm, remind every, minimum status   │How many results in a row open an incident, how often to mail again while it lasts, and the least severe status that counts.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  forget after, notify removed            │When a check that stopped reporting is forgotten, and whether that is mailed.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  heartbeat = 24h                         │A summary mail that often, whatever happened: [Heartbeat] NSClient++ on web01: 12 checks, 1 problem.
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  include context = diagnostics           │Adds the tables of the latest diagnostics snapshot to a problem mail. Needs capture diagnostics = true under [/settings/core/failed
+                                          │checks].
+  ────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  nscp smtp test [--target name]          │Sends a sample alert through a target and reports whether the server took it. Send test mail in the web UI does the same.
+  ────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  [/settings/SMTP/client/targets/default]
+  address = smtp.example.com:587
+  sender = nsclient@example.com
+  recipient = ops@example.com, oncall@example.com
+  notify = changes
+  confirm = 3
+  remind every = 4h
+  heartbeat = 24h
+  include context = diagnostics
+  - Mail on changes only. The target remembers what each check last reported and what the recipient was told. Mails go out from a queue per target and are retried with a growing delay, and the state is saved in the agent's store, so a restart neither repeats nor forgets a problem. A schedule that feeds such a target must report every status (report = all, the default), or the recovery never arrives.
+  - Templates see the whole result. Subjects and bodies, and SyslogClient's tag and message, are rendered against alias, command, host, time, status, output, perfdata and message, written ${name}, %(name) or the older %name% (#1887).
+  - ${host} names this machine. A result without a host of its own no longer renders an empty ${host}, and the agent announces its own name in EHLO instead of localhost.
+  - Lua. A simple_subscription handler gets a fifth argument with the schedule's alias, the target, tags and what kind of notification the result is, and simple_submit takes a table that sets them (#1902).
+  The walkthrough is Stand-alone E-mail Alerts.
+  🔁 NCPAServer — NCPA's built-in nodes
+  The module is still experimental and not loaded by default. It used to answer the plugins/ node only. It now serves NCPA's own nodes with NCPA's check semantics (-w, -c, -u, aggregate=, delta), so these work unmodified:
+  check_ncpa.py -H web01 -t TOKEN -M cpu/percent -w 80 -c 90 -q 'aggregate=avg'
+  check_ncpa.py -H web01 -t TOKEN -M 'disk/logical/|'
+  check_ncpa.py -H web01 -t TOKEN -M services -q 'service=ssh,status=running'
+ReleaseNotesUrl: https://github.com/mickem/nscp/releases/tag/0.30.2
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nsclient.org/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
