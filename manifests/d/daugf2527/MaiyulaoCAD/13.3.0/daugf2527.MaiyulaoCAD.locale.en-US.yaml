@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: daugf2527.MaiyulaoCAD
+PackageVersion: 13.3.0
+PackageLocale: en-US
+Publisher: daugf2527
+PublisherUrl: https://github.com/daugf2527
+PublisherSupportUrl: https://github.com/daugf2527/maiyulao-cad/issues
+PackageName: Maiyulao CAD
+PackageUrl: https://github.com/daugf2527/maiyulao-cad
+License: MIT
+LicenseUrl: https://github.com/daugf2527/maiyulao-cad/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Maiyulao CAD (卖鱼佬看图王) Contributors
+ShortDescription: Standalone tool and MCP server to draw, edit, measure, render, audit, and diff DWG and DXF files.
+Description: Maiyulao CAD reads and edits DWG and DXF drawings locally without AutoCAD or ODA. Its command-line tools can measure areas, extract quantities, compare revisions, and export drawings to PDF or SVG. It also includes a built-in MCP server.
+Tags:
+- agent
+- ai
+- bom
+- cad
+- diff
+- drafting
+- drawing
+- dwg
+- dxf
+- engineering
+- mcp
+- pdf
+- svg
+ReleaseNotes: |-
+  🎉 1,000+ GitHub Stars 里程碑致谢：maiyulao-cad 已正式突破 1,000 GitHub Stars！衷心感谢每一位贡献代码、提交 Issue 与测试样图的开发者及工程伙伴：@yx-elite、@wcnzd、@suwubee、@tqsJohn、@shanliuling、@Kaleidoscope-XinFang、@asldja101、@AXBIAO、@dhb520cat、@xieqing0918、@liujiaqi222、@Levier007、@mj8724、@pipiguai87-alt、@kanalia7355，以及上游 acadrust / Open CAD Studio 与 LINUX DO / QQ 交流群社区！
+  本版汇总 v13.2.0 之后的 16 项合入更新（#760, #761, #763, #765–#775, #784, #786）：默认工作集内存预算提升至 3 GiB（配套单图默认打开预算提升至 256 MiB）、新增面向 Autodesk 标准的 audit --spec 规范合规校验与写回预检、统一 MTEXT 排版断行与包围盒规则、修正未置位标注文字点与 XCLIP 裁剪边界对 bbox/summary 的拉伸、修复真彩色/透明度反编译与编辑事务保真、新增 cad_eval 场景游标分页筛选，并强化严格选项与阵列输入校验。
+  运行时内存上限与规范合规校验
+  - 默认工作集内存预算提升至 3 GiB (#786): 将默认 DEFAULT_WORKING_SET_MB 由 2048 MiB 提升至 3072 MiB（3 GiB，Linux 下仍结合 RLIMIT_AS、cgroup 限额与 MemAvailable 自动收紧并保留 MAIYULAO_WORKING_SET_MB / CADPEEK_WORKING_SET_MB 覆盖），同步将 JS cad.open / eval --max-open-bytes 默认字节配额提升至匹配的 256 MiB（3 GiB / 12），使 188–234 MiB 超大真实工程 DWG 免参数直接打开，同时继续拦截超出 3 GiB 预算的畸形输入。
+  - Autodesk DXF/DWG 规范合规审计 (#760): 新增 maiyulao-cad audit --spec 与写回预检规则，校验实体/版本兼容性、传统编码代码页及透明度规范；同步接入 CI 规范门禁 scripts/eval/dxf_spec_gate.py，并在既有图纸含历史告警时不误阻断无新增违规的编辑写回。
+  - AEC 代理兜底、统一缺字判定、linetype_counts 与来源定位 (#761): 为带类横幅框（如 AecDbWall）的代理图形正确标记 needs_oda_fallback=true；对齐 inspect 与 render 的 missing_shx_fonts 判定（覆盖标注样式、复杂线型及无扩展名字体）；inspect 新增 linetype_counts（并在 --budget-tokens 裁剪时优先让位给核心检索字段）；draw.saved Trace 事件补充来源索引与脚本行号；明确 README 焊缝图示例用法。
+  - 编辑保真降级明确告警 (#772): 发布保真降级编辑时明确输出写入降级告警。
+  几何边界、MTEXT 排版与编译器分页/校验
+  - 未置位标注文字与 XCLIP 边界不再拉歪 bbox (#763): 组码 11 为零的未手工定位标注改为沿标注线/弧中点计算（覆盖带 Z 标高情形）；summary() 可见外框按有效 XCLIP 边界裁剪并在未相交单元复用块缓存外框以保持性能。
+  - MTEXT 统一换行与包围盒 (#775): 将 MTEXT 断行排版逻辑下沉至 cad-scene-ir，使渲染与 inspect/查询包围盒共享一致宽度估算、混合字高、多栏/段距对齐规则，超框长词保持完整不强拆，\~ 不再断行。
+  - 场景游标分页与文本空间过滤 (#771): 为 doc.entities()、doc.rawEntities() 与 doc.texts() 统一引入 DocPageOptions（offset、limit），doc.texts() 补充 bbox 与 include_occluded 过滤并与 query 保持一致的 (y desc, x asc, handle) 锚点排序。
+  - 严格选项、阵列参数与法兰示例修复 (#765, #766, #767, #768, #773, #774, #784): 修复 polarPattern 改参数后 12 孔圆心偏移问题及四维评审套题期待值（#765, #784）；stretch 支持通过批量 ref 解析目标（#766）；annotate --edit 与 JS commit/open 严格拒绝未知或拼写错误的 strict/dry_run 选项（#767, #768）；linearArray/polarArray/polarPattern 在绘图前校验数量与非负半径（#773）；更新示例与文档指引至 cad_eval（#774）。
+  真彩色与透明度保真
+  - 图层与实体真彩色 / 透明度往返保真 (#769, #770, #784): decompile 与 beginEdit() 事务完整保留 { rgb } 真彩色、ByBlock 颜色与实体/图层透明度（0..=90 整数百分比），修复不可精确往返透明度值导致的重放失真。
+ReleaseNotesUrl: https://github.com/daugf2527/maiyulao-cad/releases/tag/v13.3.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
