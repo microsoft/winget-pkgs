@@ -30,6 +30,37 @@ Tags:
 - large-language-model
 - llm
 - programming
+ReleaseNotes: |-
+  Remote /diff support, improved conversation titles and errors, and TUI and Windows fixes
+  Antigravity CLI 1.6.3 adds /diff and remote VCS status support for --remote-agent sessions, improves automatic conversation titles, error messages, and Agent View digests, and resolves numerous permission, TUI, MCP, plugin, Git worktree, and Windows stability issues.
+  Improvements (4)
+  - Added /diff to --remote-agent sessions, showing All Changes for remote Git repositories and Per Turn diffs without waking a stopped environment (Commit Tree is hidden). Custom status line scripts in --remote-agent sessions now also receive the remote workspace's vcs field (for Git repositories) instead of checking the local directory.
+  - Improved automatic conversation titles in local interactive sessions to use short sentence-case summaries in your message's language (previously title case), and to fall back to another model on capacity errors or timeouts when one is available. Opening messages that are only greetings, brief pleasantries, or a single non-code word without attachments are skipped and stay untitled unless renamed.
+  - Improved error messages when a model is unavailable for your account or license, a TLS certificate check fails, or a request times out, instead of showing a generic error. Unavailable-model errors now stop without retrying, and print mode marks timeouts as retryable and TLS certificate or unavailable-model errors as non-retryable.
+  - Improved Agent View digests to show the turn's latest error message in the Error row when available, replacing turn failed or appearing after a step- or token-limit reason.
+  Fixes (22)
+  - Fixed a startup race where --dangerously-skip-permissions could override already-loaded admin controls or a later admin policy refresh could clear --sandbox. In --remote-agent sessions, the remote permission preset now takes precedence over both flags right away.
+  - Fixed the selection shifting in quota and credit limit recovery menus when AI credit or upgrade options finish loading, so pressing Enter stays on the option you picked (such as Switch model or Not now) instead of turning on Use AI credits or opening an upgrade or credits link.
+  - Fixed agent replies sometimes disappearing from the transcript when a tool call followed a thinking step and reply, merging them into the previous tool group.
+  - Fixed pressing Tab to amend when rejecting a file-edit or file-creation approval erasing inline comments kept from its expanded diff. The amend box now grows up to 5 rows and scrolls while Enter still submits, and stale approval prompt state no longer carries over when the prompt changes.
+  - Fixed /resume being hidden behind an incoming tool approval or agent question while still capturing your keys, which made the prompt look frozen; /resume now stays visible and scrollable until you close it.
+  - Fixed pressing Esc in the prompt reopening dismissed suggestion menus, which blocked clearing inputs like / with double-Esc and reopened menus when leaving Vim editing modes.
+  - Fixed Enter in Vim Insert mode (with Insert First off) doing nothing or running another action when Alt+Enter is unbound or rebound; it now inserts a newline, keeps the cursor visible, and refreshes suggestions.
+  - Fixed shifted Alt punctuation shortcuts such as Alt+< and Alt+> (jump to the start or end of the prompt) not working in terminals using the Kitty keyboard protocol.
+  - Fixed /config and /theme keeping a stale text prompt active when interrupted by another panel or screen, which could crash or overwrite Color Scheme when reopening /config or make Enter create a theme instead of importing one when returning to /theme.
+  - Fixed pressing approve-all (Shift+A) or reject-all (Shift+R) in /artifact submitting an empty review, showing Review submitted, and closing the panel when no pending or unsubmitted decisions remain.
+  - Fixed /diff staying stuck loading when an in-flight load finishes while another panel (such as a waiting subagent) covers it, and cleared active mouse drags when leaving /diff.
+  - Fixed Agent View's expanded digest staying expanded when the selected conversation changes without moving the cursor, such as after a search, refresh, or reopen.
+  - Fixed Agent View digest approval hints so clipped commands suggest your bound expand key only when the key is active and expanding fits the full command and its approval keys, and otherwise say open to review it; approvals that must be opened now also name the requesting subagent.
+  - Fixed Agent View digests to decode percent-encoded and Windows workspace folder names (hiding bare drive roots) and show the newest code review instead of the oldest, formatting GitHub pull request URLs as owner/repo#N.
+  - Fixed Thought for totals in medium verbosity summaries being inflated by reply or tool-call steps (and explicit zero-second durations) or reduced by negative durations.
+  - Fixed slash-command output, ! shell output, and alert lines starting with a URL followed by other text, or containing only http:// or https://, being turned into a single broken link and losing leading indentation.
+  - Fixed OSC 7501 terminal status not reporting blocked during MCP OAuth sign-in when the panel is not covered by a higher-priority prompt, and fixed the MCP sign-in panel missing a finished browser sign-in or freezing its spinner after returning from another panel.
+  - Fixed plugin listings and details dropping metadata or hiding MCP servers when a plugin's plugin.json or mcp_config.json contains comments or trailing commas.
+  - Fixed plugin MCP servers starting or restarting while a plugin is being installed, upgraded, or uninstalled in a running session, which could lock the plugin folder and cause access-denied errors on Windows.
+  - Fixed creating a Git worktree for subagents, /swarm workers, and run_workflow agents failing when the repository contains an untracked nested Git repository; nested repositories and other non-regular untracked entries are skipped while symlinks and your other uncommitted changes are kept.
+  - Fixed local path completion on Windows (such as in /add-dir and @ file mentions) crashing on invalid path segments like trailing spaces or dots.
+  - Fixed reading config.json and local state files on Windows failing without a retry when antivirus or a concurrent write briefly locks the file.
 ReleaseNotesUrl: https://antigravity.google/docs/changelog/?tab=cli
 PurchaseUrl: https://antigravity.google/pricing
 Documentations:

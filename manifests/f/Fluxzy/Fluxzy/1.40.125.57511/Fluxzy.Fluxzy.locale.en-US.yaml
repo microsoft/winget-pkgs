@@ -1,0 +1,90 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Fluxzy.Fluxzy
+PackageVersion: 1.40.125.57511
+PackageLocale: en-US
+Publisher: Fluxzy SAS
+PublisherUrl: https://github.com/haga-rak
+PublisherSupportUrl: https://github.com/haga-rak/fluxzy.core/issues
+PackageName: Fluxzy
+PackageUrl: https://github.com/haga-rak/fluxzy.core
+License: GPLv3
+LicenseUrl: https://github.com/haga-rak/fluxzy.core/blob/HEAD/LICENSE.md
+ShortDescription: MITM HTTP debugging proxy for intercepting and altering HTTP/1.1, H2, and WebSocket traffic
+Tags:
+- csharp
+- dotnet
+- http
+- http-archive
+- http2
+- https
+- impersonate
+- mitm
+- mitmproxy
+- pcap
+- proxy
+ReleaseNotes: |-
+  Official .NET builds are signed and published at nuget.org.
+  vv1.40.125 vv1.40.125
+  - CLI binaries are available as assets or downloadable via this page.
+  - Docker images are available at Docker Hub.
+  CLI Installation
+  npm (Windows, macOS, Linux):
+  npm install -g @fluxzy/cli
+  Or run directly without installing:
+  npx @fluxzy/cli start --llo
+  Windows (winget):
+  winget install Fluxzy.Fluxzy
+  macOS (Homebrew):
+  brew tap haga-rak/fluxzy
+  brew install fluxzy
+  Behaviour changes to check before upgrading
+  No public API was redesigned, but some defaults changed.
+  Certificates
+  - The CLI creates a root CA unique to the user on first run, instead of using the built-in one. If you trusted the built-in CA, run fluxzy cert install again, or keep your own with FLUXZY_ROOT_CERTIFICATE / --cert-file (#901)
+  - Fluxzy.Core prints a warning on stderr when the built-in root CA is used for decryption. FLUXZY_NO_DEFAULT_CA_WARNING=1 silences it (#901)
+  - The built-in root CA is reissued with a critical Basic Constraints extension: same key and subject, new thumbprint and serial number (#850)
+  - macOS: the root CA is trusted for the current user, without administrator prompt. FLUXZY_ASK_ELEVATION has no effect on macOS any more (#918)
+  Traffic and rules
+  - The BouncyCastle engine checks the remote certificate chain, as the OS engine does. A self-signed or private upstream now answers 528 unless SkipRemoteCertificateValidationAction or --insecure is set (#865)
+  - Plain HTTP requests received through SOCKS5, CONNECT or a reverse proxy connection are recorded with http://. Rules that matched https:// on such traffic no longer match (#849)
+  - The URL of a tunnel that is not decrypted is host:port, in filters, ${exchange.url} and HAR export (#906)
+  - AddAuthorizationBearerAction replaces the Authorization header of the client instead of adding a second one, and reads variables in its token (#904)
+  CLI
+  - An argument error prints its message and a pointer to --help, no longer the whole help. With --json, errors are JSON on stderr (#860)
+  Library
+  - PinnedIpExchangeContextBuilder and TlsClientHelloParser are removed
+  - On net8.0, Microsoft.Extensions.Logging.Abstractions and System.IO.Pipelines follow the 8.x line (#890)
+  New
+  Client fingerprint: collect, filter, mirror
+  fluxzy reads the TLS (JA4) and HTTP/2 fingerprint of the client, selects exchanges on it and can present it to the remote in place of its own.
+  - TlsClientFingerprintFilter, TlsClientNameFilter, H2ClientFingerprintFilter, MirrorClientFingerprintAction
+  - --mirror-fingerprint, --collect-fingerprint and --tls-client-db on start and run, and a tls-client command
+  - A database of known clients ships with fluxzy, and the browser impersonation profiles are corrected
+  (#875, #878, #880, #881, #882, #883, #884, #902, #915)
+  CLI
+  - fluxzy run -- <command> captures a single command, and fluxzy shell opens a shell routed through a running instance (#856, #857, #908, #914)
+  - fluxzy stop, fluxzy rule, fluxzy replay, fluxzy diff, and more filters on dissect (#856, #858, #859)
+  - fluxzy update brings the CLI to its latest version, through the package manager that installed it (#916)
+  - cert check, cert list and cert default take --json (#860)
+  Rules
+  - OriginFilter selects the exchanges going to one of several origins (#909)
+  - A rule that reads an environment variable that is not set is reported when the rules are loaded (#905)
+  Platform
+  - Fluxzy.Core and Fluxzy.Core.Pcap target .NET 11, where zstd is decoded natively (#890, #891)
+  - Opt-in platform AEAD for the BouncyCastle engine (#862)
+  Fixes
+  - Websocket capture stopping or hanging the tunnel when archiving (#854)
+  - HTTP/2 stream left open when a message without body has headers larger than a frame (#876)
+  - HTTP/2 clients that announce ENABLE_PUSH 1 being refused (#877)
+  - Root CA rejected by strict TLS clients such as Python 3.13+ (#850)
+  - Process of a connection resolved from one port only (#900)
+  - meta.json held open while packing a directory archive (#898)
+  - Array form of Comment in DNS over HTTPS responses (#897)
+  - Request cookie filter failing to load from JSON (#853)
+  - Filter identifiers failing when read from several threads (#851)
+  Full Changelog: v1.39.53.45682...v1.40.125.57511
+ReleaseNotesUrl: https://github.com/haga-rak/fluxzy.core/releases/tag/v1.40.125.57511
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

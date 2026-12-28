@@ -1,0 +1,73 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ScarletKc.Hatoba
+PackageVersion: 0.9.3
+PackageLocale: en-US
+Publisher: ScarletKc
+PublisherUrl: https://github.com/scarletkc
+PublisherSupportUrl: https://github.com/scarletkc/Hatoba/issues
+PrivacyUrl: https://github.com/scarletkc/Hatoba/blob/main/PRIVACY.md
+Author: ScarletKc
+PackageName: Hatoba
+PackageUrl: https://hatoba.fog.moe/
+License: MIT
+LicenseUrl: https://github.com/scarletkc/Hatoba/blob/main/LICENSE
+Copyright: Copyright (c) 2026 ScarletKc
+ShortDescription: Open-source desktop SSH client with an AI assistant and end-to-end encrypted sync
+Description: Hatoba keeps your hosts, keys, and terminal sessions in one place, syncs them between your devices, and puts an AI assistant beside each terminal. The sync backend is a Worker and a D1 database that you deploy to your own Cloudflare account.
+Moniker: hatoba
+Tags:
+- ai
+- sftp
+- ssh
+- ssh-client
+- terminal
+ReleaseNotes: |-
+  AI replies that survive a bad connection, and errors that say what to do
+  When a request to an AI provider fails for a passing reason, such as an overloaded server, a rate limit or a dropped connection, Hatoba now sends it again by itself, up to 10 requests in all. A countdown under the conversation shows the reason and the next attempt. While the provider can't be reached at all, it keeps trying until you press Stop. A reply that breaks off halfway used to disappear: its text now stays, and Retry replaces it only once something new arrives. When Hatoba does give up, the error says why where the provider's answer tells, such as a refused API key, a used-up quota or a conversation too long for the model, and offers Open Settings → AI, Choose Model or Compact and Retry beside Retry. A retried request may be billed again.
+  A new conversation now gets a short title from a model, in the language of your message, in place of the first line of that message. This is on by default and sends one small extra request for each new conversation, with only the text you typed, to the conversation's own model. Quick Model in Settings → AI chooses a cheaper model for it, which can be another provider's, and Generate conversation titles under This Device turns it off. Conversations you already have keep their titles.
+  Long conversations are now compacted at a size you choose, with Auto-Compact Limit in Settings → AI. The default, Auto (400K), also applies to the conversations you have: a model with a larger context window used to fill it nearly to the end, and its conversations are now compacted at about 360,000 tokens. That makes long conversations cheaper, but replaces earlier messages with a summary sooner. To keep more of them word for word, choose 500K or 1M. A model whose context window Hatoba doesn't know is now compacted at the limit too, where it never was before.
+  Add from Template in Settings → AI fills in the address and protocol of a well-known provider, such as Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek or a local Ollama, and links to the page where you get an API key. The context meter's menu now shows the cache hit rate, how much of the input the provider served from its cache. View Added Context beside your message shows word for word what Hatoba sent along with it, such as the date, the host and your custom instructions. Editing custom instructions or host notes, turning skills or MCP servers on or off, or moving to another host no longer makes the provider process the whole conversation again. The model now looks up an MCP tool before it calls it, so Search MCP tools can show before the call.
+  On devices still on Hatoba 0.9.2 or older, what Hatoba adds to a message shows as part of its text in conversations synced from this version, so update all your devices. Some models on vLLM or llama.cpp, such as some Mistral and Gemma models, have a chat template that accepts only alternating user and assistant messages. They now refuse Hatoba's requests and need another template.
+  A host set to Password without a saved one now asks for it when you connect, and so does Test Connection in the host editor. Both used to fail with "The input isn’t valid". Deploy to Host on the Keys page asks too, so you can move a host on Ask Each Time to a key. When a connection or a port forward fails, the error now says what stopped it, such as a port already in use, a deleted key, or a jump host that can't reach the next host. The host editor and other forms show at the field what is wrong with it. A host whose group was deleted on another device can be saved again.
+  The host editor can now show a saved SSH or Telnet password, so you can check it for a typo. A saved password shows as dots, and the eye button shows and hides it. As with Copy Password, Hatoba doesn't ask for your master password while the vault is unlocked. Typing in the field replaces the password when you save, and emptying it saves none, so Replace, Keep Saved Password and Remove are gone.
+  Restart and Update now also asks first when it would stop running port forwards. It used to stop them without a word, and nothing starts them again.
+  In Cloud Sync, reviewing a conflict now shows every field that differs, also for settings, where it showed nothing. Sync automatically stays off after a restart. If you had turned it off, turn it off once more after this update. An item deleted on a device no longer comes back when that device's connection dropped during the sync before. A backup now includes what a restored vault needs to turn sync on, so make a new one. A vault restored from an older backup says that it needs a new recovery code first, which Settings → Security generates.
+  If you sync with Direct D1, update Hatoba on all your devices. Changing the master password or the recovery code now signs the other devices out, as it already did through a Worker. Until now they went on syncing with the old password. A device that missed such a change earlier shows Signed out once and needs the current master password. A Cloudflare API token that is refused or missing now shows as that, instead of asking for your master password.
+  In SFTP, uploading a file onto a folder of the same name is now refused. It used to rename the folder and put the file in its place. Saving over a file on servers that support it, as OpenSSH does, no longer leaves the file missing when the connection drops at the wrong moment. Hatoba also warns before you discard changes when an upload stopped partway and yours is the only complete copy.
+  Buttons, links and selections are now in Hatoba's own sea blue on every platform. Shift+F10 or the Menu key opens the menu of the selected hosts, keys, port forwards, snippets or SFTP files.
+  Also fixed: A stopped reply still says Stopped after you open the conversation again. A message sent while a conversation is compacted now waits, where it used to cancel the compaction, and a conversation too long for its model can be compacted. Context estimates for Chinese and Japanese text are closer to the real count, which was about three times too low. The suggested next message comes back when you empty the input box. An MCP server that stops by itself shows as failed at once. An open, empty conversation follows a changed Default Permission Mode, which used to leave it on Bypass after you switched back. Web pages the assistant reads keep every cell of their tables. A host with several sessions shows as connected while one of them is. IPv6 addresses are in brackets before a port. What you type right before closing a serial session is sent.
+  The switch Let other programs use saved hosts in Settings → General is now called Let coding agents and scripts use saved hosts, and your choice stays as it was. The hatoba-cli skill now tells coding agents to ask for the switch by its new name. Update it with npx skills update hatoba-cli -g.
+  Hatoba 0.9.2 with Automatically install updates on installs this version when you quit, or right away from the arrow in the title row. Other installed versions update from Settings → About. The sync Worker is now 0.1.9, with updates to a library it uses and nothing new to see. Sync keeps working with 0.1.8. The sync status page offers Update Worker, or Upgrade steps for a server you host yourself.
+  Install
+  Windows: download Hatoba_0.9.3_windows-x64-setup.exe and run it. It installs Hatoba for the current user and needs no administrator rights. If Windows SmartScreen stops the installer, choose More info, then Run anyway.
+  Linux (x86_64): on Debian, Ubuntu, and distributions based on them, download Hatoba_0.9.3_linux-x64.deb and install it with sudo apt install ./Hatoba_0.9.3_linux-x64.deb. On other distributions, download Hatoba_0.9.3_linux-x64.AppImage, make it executable with chmod +x Hatoba_0.9.3_linux-x64.AppImage, and run it.
+  macOS (Apple Silicon): on macOS 13 or later, download Hatoba_0.9.3_macos-apple-silicon.dmg, open it, and drag Hatoba to Applications. The app is not signed with an Apple Developer ID or notarized, so macOS blocks it the first time you open it: close the warning, go to System Settings → Privacy & Security, choose Open Anyway under Security, and enter your login password. After an update, macOS may ask whether Hatoba can use its keychain items: enter your login password and choose Always Allow, because sync fails if you deny it.
+  SHA256SUMS.txt has the SHA-256 checksum of each file. The .sig files, Hatoba_0.9.3_macos-apple-silicon-update.app.tar.gz, and latest.json are for the app's updater, and Hatoba_0.9.3_windows-x64-store-setup.exe is for the Microsoft Store, so you don't need to download them.
+  Changelog
+  Changes since v0.9.2:
+  Features
+  - ui: use the brand's sea blue as the accent color (#685)
+  - ai: add providers from a template (#691)
+  - ui: show the OpenAI logo on Continue with ChatGPT (#692)
+  - ui: open the selected item's menu with Shift+F10 or the Menu key (#694)
+  - ai: show the prompt cache hit rate in the context meter's menu (#706)
+  - ai: send Hatoba's notes apart from what the user sent (#704)
+  - ai: choose when long conversations are compacted (#707)
+  - ai: keep one system prompt and one set of tools in a conversation (#710)
+  - ai: show what Hatoba adds to a message (#719)
+  - ai: name conversations with a quick model (#720)
+  - ai: keep the model's thinking when a conversation switches models (#721)
+  - ai: retry transient provider errors, and say what to do about the rest (#698)
+  - desktop: show a saved host password on request (#727)
+  Fixes
+  - desktop: show the sidebar toggle's tooltip while the sidebar is hidden (#684)
+  - ai: bring the suggested message back when the input is emptied (#688)
+  - ui: highlight completion lists and the + menu in the accent color on macOS (#695)
+  - ai: show a stopped MCP server at once, and fix history order and Auto model hints (#696)
+  - finish the sync, SFTP and interface fixes from the code audit (#693)
+  - ui: say that coding agents and scripts use the saved hosts (#701)
+ReleaseNotesUrl: https://github.com/scarletkc/Hatoba/releases/tag/v0.9.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
