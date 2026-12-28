@@ -214,7 +214,7 @@ configuration:
               label: Needs-Attention # This will automatically assign the ICM Users
       - description: >-
           If an author agrees to the CLA on a Pull Request
-          * Remove the Needs-CLA Label
+          * Remove the Needs-CLA and Needs-CLA-Overdue Labels
         if:
           - or:
               - payloadType: Pull_Request_Review
@@ -222,12 +222,17 @@ configuration:
               - payloadType: Issue_Comment
           - isActivitySender:
               issueAuthor: True
-          - hasLabel:
-              label: Needs-CLA
+          - or:
+              - hasLabel:
+                  label: Needs-CLA
+              - hasLabel:
+                  label: Needs-CLA-Overdue
           - commentContains:
               pattern: '@microsoft-github-policy-service agree'
               isRegex: False
         then:
+          - removeLabel:
+              label: Needs-CLA-Overdue
           - removeLabel:
               label: Needs-CLA
       - description: >-
