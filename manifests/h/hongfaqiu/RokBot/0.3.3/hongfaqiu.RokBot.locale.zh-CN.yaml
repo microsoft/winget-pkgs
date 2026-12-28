@@ -1,0 +1,63 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.3
+PackageLocale: zh-CN
+PackageUrl: https://rokbot.cosfoc.com/
+ShortDescription: 私有化多 Bot AI 工作空间，支持沙箱云电脑、实时语音、交互画布与插件工作台。
+Description: RokBot 是一款支持自托管的私有化多 Bot AI 工作空间，提供独立人设、持久化 Markdown 记忆、多模型路由与故障转移、可选沙箱云电脑、实时语音、交互画布与插件工作台，覆盖桌面端、移动端与 Web 端。
+Tags:
+- 人工智能
+- 多智能体
+- 工作空间
+- 自托管
+ReleaseNotes: |-
+  组件版本清单
+
+  | 平台 / 组件                               | 版本                                                                                                  |
+  | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+  | Host 服务端                               | v0.3.3                                                                                                |
+  | Cloud Box（GHCR 多架构镜像）              | v0.3.0（未变更）                                                                                      |
+  | Desktop 桌面端（macOS / Windows / Linux） | v0.3.3                                                                                                |
+  | Web UI                                    | v0.3.3                                                                                                |
+  | Android 原生端                            | v0.3.3（versionCode 73）                                                                              |
+  | iOS 原生端                                | v0.3.0（build 63，已提交 TestFlight Beta 审核）与 v0.2.0（build 62，TestFlight Public Beta 即时更新） |
+
+  桌面端与 Web 端（v0.3.3）
+  新增与优化
+  - 两档执行模式选择器（#493、#495）：BotDetailPanel 执行模式精简为「跟随全局 / 自适应 / 单脑」，下线旧全局 frontdesk 选项并自动无感迁移至 adaptive。
+  - Bot 主动优雅挂断语音通话（EndVoiceCall）（#496）：接入 voice.ended 音频排空协议，告别语音播放完成后优雅挂断，不截断尾音也不触发重连循环。
+  - 官方 Grok Bot 头像风格（#497）：Web 与桌面端新增支持官方 Grok Bot 头像风格。
+  - 移动 Web 60fps 垂直滚动优化（#510）：新增 Shiki HTML LRU 缓存并在触摸设备上跳过挂载时悬停链接/favicon 探测；复用 Intl.DateTimeFormat；限制移动端 keep-alive 数量并对离屏 pane 设置 content-visibility: hidden；收紧 Virtuoso overscan/惯性护栏并禁用触摸端高开销毛玻璃与卫星动画。
+  问题修复
+  - 修复聊天拖拽文件遮罩卡住（#502）：修复将文件拖放到下方输入框区域时 chat-drop-overlay 残留遮挡聊天的缺陷。
+  - 布局与拖拽体验修复（#479、#480、#487、#488）：修复 1024px 以下侧边栏拖拽宽度钳制、补齐「任务与线程中心」弹窗内边距、分区 ... 菜单改为根据滚动容器空间自动上下翻转。
+  - 编码工作台代理跳转修复与深度审计加固（#478、#508）：修复编码工作台代理重定向与 Origin 处理，并合入桌面与 Web 端多项稳定性与安全加固。
+  Host 与 Cloud Box（Host v0.3.3 · Cloud Box v0.3.0 未变更）
+  新增与优化
+  - 自适应懒双脑（Harness v4）与两档架构（#493、#494、#495）：默认 adaptive（常规回合零额外开销；并发子代理字节一致前缀分叉共享父级 prompt_cache_key，实测首步 KV 缓存命中达 ~99.6%；box_exec 长命令自动转后台并在自然退出时经 runHiddenTurn 唤醒；冷窗零 LLM 微压缩回收上下文并支持 ToolSpillStore 按需回读），另保留严格串行的 single 模式。下线旧全局 frontdesk 并将存量 dualBrainFrontdesk: true / 'frontdesk' 自动无感迁移至 adaptive。
+  - EndVoiceCall 工具与优雅挂断协议（#496）：实时语音通话中常驻暴露 EndVoiceCall，Bot 告别完毕后可主动优雅挂断。
+  - CreateAgent / UpdateAgent 支持配置 workspaceDir（#490）：仅限管理员调用，带符号链接安全解析、调用方作用域包含校验与强制人工审批护栏。
+  问题修复
+  - 自动化调度与通知去噪（#481、#499）：为 AutomationScheduler 增加防并发重入、runId 作用域状态更新与卡死超时；静默启动期例行任务孤儿告警并合并重复失败通知。
+  - 管理后台与模型路由修复（#483、#492、#494、#502）：修复管理后台用量报表崩溃；补齐盒子预设标签的英文国际化；将上下文窗口 0 视为自动而非每步压缩；修复多端点提供商上 router.testProfile() 误将对话模型路由至 /decisions。
+  - 安全、权限与 Worker 生命周期加固（#465、#472、#478、#488、#491、#508）：从 getToolsForAgent 隐藏被 box 策略拒绝的内核工具；加固后台沙箱根目录与 CUA 权限一致性；加固后台 Worker 工具审批冒泡与重新生成压缩边界；将 coding-workbench UI 票据/代理路径统一对齐至 /plugins/coding-workbench/。
+  Android（v0.3.3 · build 73）
+  新增与优化
+  - 60fps 聊天滚动性能优化（#510）：热路径模型标记 @Immutable，为 Markdown/代码高亮新增防碰撞 LRU 缓存与 Dispatchers.IO 预热，已读状态改为异步 apply()，滚动期间门控内嵌 WebView，移除主线程位图解码并缓存头像/波形绘制。
+  - 更新日志紧凑 Markdown 规范化渲染（#505）：更新页支持规范化紧凑 Markdown 渲染（RokBotMarkdown(..., compact = true)），原生 AlertDialog 升级弹窗自动转为整洁纯文本。
+  - Bot 主动优雅挂断语音通话（EndVoiceCall）（#496） 及深度审计加固（#478）。
+  问题修复
+  - 彻底消除编码工作台白屏（#508）：移除 WebView 上的 Modifier.alpha(...) 改为 Compose 遮罩与安全超时；非活跃标签切换为 View.GONE；完善错误页、重试与 Cookie 刷新；后台刷新不再重置 activeTabId；自动将旧 /plugin-ui/ 路径重写至 /plugins/<pluginId>/。
+  - 任务胶囊开关响应与实时同步（#503）：通过监听器与 ON_RESUME 实时响应任务胶囊开关，顶部胶囊/气泡同步真实活跃任务（open/blocked），并优化步数文案。
+  iOS（v0.3.0 · build 63 / v0.2.0 · build 62）
+  新增与优化
+  - 60fps 聊天滚动性能优化（#510）：新增非 @Observable 的 ChatScrollActivityMonitor 推迟重资源加载直至滚动停止，引入 FNV-1a 哈希防碰撞 Markdown/高亮缓存与后台预热，稳定 visibleBotsAppearanceVersion 快照并使用 CGImageSource 后台降采样解码图片。
+  - 更新日志紧凑 Markdown 规范化渲染（#505）：应用内更新页面以规范化紧凑 Markdown 展示发布说明。
+  - Bot 主动优雅挂断语音通话（EndVoiceCall）（#496） 及 官方 Grok Bot 头像风格（#497）。
+  问题修复
+  - 消除 ChatView 主线程栈溢出（#497）：拍平 ChatView SwiftUI 视图层级并装箱行载荷以彻底避免栈溢出，同时加固 Markdown URL 索引边界保护。
+  - 深度审计加固（#478）。
+ManifestType: locale
+ManifestVersion: 1.28.0

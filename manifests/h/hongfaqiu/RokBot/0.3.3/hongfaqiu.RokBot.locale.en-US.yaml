@@ -1,0 +1,72 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.3
+PackageLocale: en-US
+Publisher: RokBot Contributors
+PublisherUrl: https://github.com/hongfaqiu
+PublisherSupportUrl: https://github.com/hongfaqiu/rokbot/issues
+Author: hongfaqiu
+PackageName: RokBot
+PackageUrl: https://rokbot.cosfoc.com/en/
+License: AGPL-3.0-or-later with No Claude Exclusion Rider
+LicenseUrl: https://github.com/hongfaqiu/rokbot/blob/HEAD/LICENSE
+ShortDescription: Self-hosted multi-bot AI workspace with sandboxed Linux computers, realtime voice, interactive Canvas, and plugins.
+Description: RokBot is a self-hosted multi-bot AI workspace featuring per-bot personas, persistent Markdown memory, dedicated model routing with fallbacks, optional sandboxed Linux computers, realtime voice, interactive Canvas, plugins, and native clients across desktop, mobile, and web.
+Tags:
+- agent
+- ai
+- assistant
+- multi-agent
+- self-hosted
+ReleaseNotes: |-
+  Component Versions
+
+  | Platform / Component              | Version                                                                                                                  |
+  | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+  | Host Server                       | v0.3.3                                                                                                                   |
+  | Cloud Box (GHCR multi-arch)       | v0.3.0 (unchanged)                                                                                                       |
+  | Desktop (macOS / Windows / Linux) | v0.3.3                                                                                                                   |
+  | Web UI                            | v0.3.3                                                                                                                   |
+  | Android Native                    | v0.3.3 (versionCode 73)                                                                                                  |
+  | iOS Native                        | v0.3.0 (build 63, submitted for TestFlight Beta App Review) & v0.2.0 (build 62, immediate TestFlight Public Beta update) |
+
+  Desktop & Web (v0.3.3)
+  New & Improved
+  - Two-Mode Execution Selector (#493, #495): Simplified BotDetailPanel execution mode selector to Inherit / Adaptive / Single, retiring the legacy global frontdesk option with transparent migration to adaptive.
+  - Graceful Bot Voice Hangup (EndVoiceCall) (#496): Supports the voice.ended audio-drain protocol so bots can end active voice calls cleanly after farewell audio finishes playing without reconnect loops.
+  - Official Grok Bot Avatar Style (#497): Added support for the official Grok Bot avatar style across Web and Desktop.
+  - Mobile Web 60fps Vertical Scroll Optimization (#510): Added Shiki HTML LRU caching and skipped mount-time hover link preview/favicon probes on coarse-pointer touch devices; cached Intl.DateTimeFormat instances; capped mobile keep-alive panes with content-visibility: hidden on inactive panes; tightened Virtuoso overscan/inertia guards and disabled costly touch-device backdrop-filter and idle orb animations.
+  Fixes
+  - Stuck Chat File-Drop Overlay (#502): Fixed chat-drop-overlay remaining stuck when dropping files onto the lower composer/input area.
+  - Layout & Resize Polish (#479, #480, #487, #488): Kept the sidebar resize handle usable below 1024px with dynamic width clamping, added padding to the Tasks & Threads Hub modal content, and switched the sidebar section menu to auto-flip placement based on available scroll-container space.
+  - Coding Workbench Proxy Redirects & Deep Audit Hardening (#478, #508): Fixed proxy redirect/origin handling for Coding Workbench and landed cross-cutting stability and security fixes across Desktop & Web.
+  Host & Cloud Box (v0.3.3 Host · Cloud Box v0.3.0 unchanged)
+  New & Improved
+  - Adaptive Lazy Dual-Brain (Harness v4) & Two-Mode Architecture (#493, #494, #495): Defaults to adaptive (zero overhead on normal turns; byte-exact prefix-sharing forks sharing parent prompt_cache_key to achieve ~99.6% step-0 KV cache hits on parallel subagents; auto-background box_exec promotion with completion wakeup via runHiddenTurn; zero-LLM cold-window micro-compaction backed by ToolSpillStore) and single (strict serial loop). Retires global frontdesk while silently migrating legacy dualBrainFrontdesk: true / 'frontdesk' settings to adaptive.
+  - EndVoiceCall Tool & Graceful Voice Hangup (#496): Exposes EndVoiceCall in active voice calls so bots can conclude calls cleanly once farewell TTS finishes draining.
+  - Per-Bot workspaceDir on CreateAgent / UpdateAgent (#490): Allows admin callers to assign or clear a bot's workspaceDir with symlink-safe caller-scope containment and mandatory human approval guardrails.
+  Fixes
+  - Automation & Notification Reliability (#481, #499): Added in-flight guards, runId-scoped status updates, and hung-run timeouts to AutomationScheduler; silenced startup routine orphan alerts and coalesced repeated failure notifications.
+  - Admin Console & Provider Fixes (#483, #492, #494, #502): Fixed the Admin Console usage report crash, localized hardcoded Chinese box preset labels, treated 0 context window as auto instead of compacting every step, and fixed multi-endpoint router.testProfile() misrouting chat models to /decisions.
+  - Security, Permissions & Worker Lifecycle (#465, #472, #478, #488, #491, #508): Hid denied box-policy kernel tools from getToolsForAgent, hardened background sandbox roots and CUA permission consistency, hardened worker tool approval bubbling & regeneration compaction boundaries, and aligned coding-workbench UI ticket/proxy paths to /plugins/coding-workbench/.
+  Android (v0.3.3 · build 73)
+  New & Improved
+  - 60fps Chat Scroll Performance (#510): Marked hot-path row/model types @Immutable, added collision-safe LRU caches and Dispatchers.IO prewarming for Markdown/code highlighting, switched read-state persistence to async apply(), gated embedded WebViews on scroll settle, removed main-thread bitmap decoding, and cached avatar/waveform drawing.
+  - Normalized Compact Markdown Release Notes (#505): Renders app update notes as clean compact Markdown on the update screen (RokBotMarkdown(..., compact = true)) and clean plain text in native AlertDialog popups.
+  - Graceful Bot Voice Hangup (EndVoiceCall) (#496) and deep audit hardening (#478).
+  Fixes
+  - Eliminated Coding Workbench Blank Screen (#508): Replaced Modifier.alpha(...) culling on the WebView with a Compose cover scrim and safety timeouts, toggled inactive tab WebViews to View.GONE, hardened error/retry/cookie handling, preserved activeTabId across background refreshes, and rewrote legacy /plugin-ui/ paths to /plugins/<pluginId>/.
+  - Task Capsule Toggle & Live Sync (#503): Reactively honored the Task Capsule setting via listener + ON_RESUME, synced the top capsule/popover with live open/blocked tasks, and replaced raw step count copy.
+  iOS (v0.3.0 · build 63 / v0.2.0 · build 62)
+  New & Improved
+  - 60fps Chat Scroll Performance (#510): Added non-@Observable ChatScrollActivityMonitor to defer heavy media/WebView/favicon/voice-memo work until scroll settles, added FNV-1a hash-keyed Markdown/highlight caches with background prewarming, introduced stable visibleBotsAppearanceVersion snapshots, and offloaded image decoding with CGImageSource downsampling.
+  - Normalized Compact Markdown Release Notes (#505): Renders app update release notes cleanly with normalized Markdown on the in-app update screen.
+  - Graceful Bot Voice Hangup (EndVoiceCall) (#496) and Official Grok Bot Avatar Style (#497).
+  Fixes
+  - Eliminated ChatView Main-Thread Stack Overflow (#497): Flattened the ChatView SwiftUI hierarchy and boxed row payloads to prevent stack overflow, and guarded Markdown URL indexing.
+  - Deep audit hardening (#478).
+ReleaseNotesUrl: https://github.com/hongfaqiu/rokbot/releases/tag/v0.3.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
