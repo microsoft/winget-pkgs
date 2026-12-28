@@ -32,7 +32,7 @@ export async function inspectPullRequest(client, number, now = Date.now) {
     return { pr, evidence: { state: 'unknown', reason: 'PR closed or CLA labels absent' }, cycle: {} };
   }
   const runs = await client.pages(
-    `/commits/${pr.head.sha}/check-runs?check_name=license%2Fcla&filter=latest`,
+    `/commits/${pr.head.sha}/check-runs?check_name=${encodeURIComponent('license/cla')}&filter=latest`,
     { key: 'check_runs', maxPages: CHECK_PAGES },
   );
   const evidence = classifyCLA(runs, pr.head.sha, now());
