@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: code2rich.Rigdepot
+PackageVersion: 0.2.1
+PackageLocale: en-US
+Publisher: code2rich
+PublisherUrl: https://github.com/code2rich
+PublisherSupportUrl: https://github.com/code2rich/rigdepot/issues
+Author: code2rich
+PackageName: Rigdepot
+PackageUrl: https://rigdepot.code2rich.com
+License: Apache-2.0
+LicenseUrl: https://github.com/code2rich/rigdepot/blob/HEAD/LICENSE
+Copyright: Copyright 2026 The Rigdepot Authors
+ShortDescription: Keep a team's AI coding skills, MCP servers, workflows and agents in Git and sync them to Claude Code, Codex and OpenCode.
+Description: |-
+  Rigdepot is an open-source tool for software teams that use AI coding agents: it keeps the team's skills, MCP servers, workflows and agents in one Git repository and installs them into Claude Code, Codex and OpenCode on each person's computer, showing every change before it is written and undoing all of it on request. An optional self-hosted server adds access scopes, personal secrets, review, audit and feedback. This package installs the rgd command line.
+  - Resources reviewed in one place: skills, MCP servers, workflows, agents and knowledge bases live in a Git repository, go through review and are released in versions. Intake checks stop credentials and dangerous commands.
+  - Agreed workflows, delivered: resources are organised by engineering stage with three policy levels, and a workflow lets the agent follow the team's steps and stop at its checkpoints.
+  - Independent of any agent tool: a resource is written once and adapters translate it into the format of each agent tool, so switching tools does not lose what the team built up.
+  - Nothing is written silently: rgd sync --plan lists every file and configuration entry first, every write is recorded in a local manifest, and rgd uninstall reverts exactly what that manifest lists.
+Tags:
+- agent
+- ai
+- coding
+- mcp
+- workflow
+ReleaseNotes: |-
+  This version fixes several ways a personal secret or a repository token could reach the wrong host, and is built with a Go version without the known vulnerabilities of the one before. Upgrading both the server and rgd is recommended. It also adds two AI tools and a local MCP server for skills.
+  What is in it
+  - Two more AI tools: Pi and DeepSeek Harness. Both receive skills. DeepSeek Harness also reads ~/.agents/skills, so a skill already there for Codex is not written a second time. Checked with Pi 1.5.2 and DeepSeek Harness 0.2.2-rc.5 on macOS.
+  - The shortest local account password is a platform setting. Administrators choose 8 to 12 characters under Settings; the default stays 12 and the maximum 256. It applies to new passwords (setup, invitations, password changes, rgd-server reset-admin); existing passwords keep working.
+  - rgd mcp skills: a local MCP server for skills. An AI tool can list the skills a person can use, preview the installation of one skill, and export local edits of an installed skill as a Git patch. Nothing leaves the computer. Installing needs --allow-install, and applies only the plan that was previewed.
+  - Skills MCP: submit drafts, and hand a skill over to Git. With --draft-source <dir> (repeatable), an AI tool can preview a local skill and submit it as a draft; with --allow-draft-update also local edits of a published skill. Only the named directories are read, a preview lasts 10 minutes and covers exactly the files it lists, and nothing is published without a person. Administrators can bind an uploaded skill to a resource repository that holds the identical content. The console has a page with the setup steps.
+  Needs attention
+  - PUT /api/v1/resources/{code}/draft and PUT /api/v1/resources/{code}/draft/bundle now reject stale If-Match headers when no draft exists. Previously, If-Match was ignored if the resource had no pending draft (e.g., after publish or on initial creation); both endpoints now return 412 Precondition Failed so clients do not overwrite a newly published state with a stale draft ETag.
+  - An MCP server that sends a personal secret in a header to a plain http:// address on another computer is now a must-fix finding. The secret would cross the network unencrypted. Use https://; localhost and loopback addresses may still use http.
+  - Redirects of an MCP server to another host, or from https to http, are no longer followed by rgd mcp run, serve and call. If a server moved, put its new address into server.url. Redirects on the same host still work.
+  - A resource repository's token is no longer taken along to another host. When its address changes to another host (or port), the change has to bring a token for it or remove the saved one; over the API, PATCH /api/v1/sources/{source_id} answers credential: required otherwise. When the repository's server redirects to another host, the pull fails and names that host: change the address. Redirects on the same host, such as after a rename, still work.
+  Fixes
+  - After rgd sync --repo <address>, rgd status said that no resource repository was configured, and the commands it suggested failed. It now compares with the repository of the last sync, and the commands carry --repo, --branch, --dir and --product.
+  - Bundles packed on a Mac (tar, or Compress in Finder) were refused on upload because of the metadata macOS adds (._*, __MACOSX/, .DS_Store). The server now leaves it out.
+  - On Windows, directories were shown with mixed separators (%USERPROFILE%\.rigdepot\backup/) by sync, status and uninstall; they now end with a backslash. The message for a Git program that cannot be found no longer doubles the backslashes of its path.
+  - Security: when an MCP server answered with a redirect, rgd repeated the personal secrets in the request headers at the new address, even on another host or over plain http.
+  - Security: built with Go 1.26.12, and with go-jose 4.1.6 and golang.org/x/net 0.64.0, which fix known vulnerabilities in the versions used before.
+  - rgd mcp run and rgd mcp serve kept running after the AI tool had closed its input when an MCP server did not answer. They now wait 5 seconds for outstanding answers. One HTTP server that accepted the connection and never answered also held up all the others behind rgd mcp serve; it is now given up after 30 seconds.
+  - The deployment guide's command for running rgd-server commands in a package installation failed with "Permission denied" on /etc/rigdepot/server.env.
+  - Security: the read-only token of a resource repository was sent to another host when the repository's server redirected there, or when an administrator changed the address and left the token.
+  - Security: wrong passwords sent at the same moment could get past an account's lock, as each was counted only after it had been checked. They are now counted first.
+  - A sign-in with the old password at the very moment the password was being changed could put the old password back.
+ReleaseNotesUrl: https://github.com/code2rich/rigdepot/releases/tag/v0.2.1
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/code2rich/rigdepot/blob/HEAD/README.md#quick-start
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
