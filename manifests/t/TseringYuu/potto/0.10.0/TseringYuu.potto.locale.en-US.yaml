@@ -1,0 +1,58 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: TseringYuu.potto
+PackageVersion: 0.10.0
+PackageLocale: en-US
+Publisher: Tsering Yuu
+PublisherUrl: https://github.com/TseringYuu
+PublisherSupportUrl: https://github.com/TseringYuu/potto/issues
+Author: Tsering Yuu
+PackageName: potto
+PackageUrl: https://potto.aiware.store
+License: MIT
+LicenseUrl: https://github.com/TseringYuu/potto/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Tsering Yuu
+ShortDescription: A minimal app builder and runtime for macOS, Windows, and Web.
+Description: |-
+  potto is a minimal, zero-Node.js app builder and runtime for macOS, Windows, and Web.
+
+  Key capabilities:
+  - Build local-first desktop and static Web apps from a single codebase using native WebView, TypeScript, and CSS
+  - Access native filesystem, SQLite, dialogs, clipboard, multi-window management, system tray, shortcuts, notifications, and networking via potto:sys
+  - Run deterministic headless WebView verification and contract assertions with potto verify
+  - Package standalone macOS, Windows, and static Web bundles with potto pack, or port existing Vite projects with potto migrate
+Tags:
+- agent
+- ai
+- app-builder
+- mcp
+- runtime
+- webview
+ReleaseNotes: |-
+  Full-repository review & hardening release: strict page-origin enforcement for potto:sys, accurate failure reporting instead of silent ok: true, binding potto.lock, repaired signed/packed macOS & Windows apps, and agent-loop reliability — keeping potto-runtime at 1.53 MiB on macOS arm64 (2.68 MiB on Windows x64).
+  Changed — Check These When Upgrading
+  - notify and shortcut permissions: off by default; apps using them need notify = true / shortcut = true in [permissions] (potto verify reports permissions.undeclared_api).
+  - External navigation: http, https, mailto, and tel links open in the default browser instead of replacing the app page; window.open / target="_blank" are blocked (use win.open).
+  - App CSP respected: <meta http-equiv="Content-Security-Policy"> tags apply on top of Potto's own policy (runtime.blocked_by_app_csp in potto verify; potto migrate flags legacy tags as HTML_CSP_REMOVED).
+  - Binding potto.lock: .potto/pkg/ files differing from lock are restored, version ranges stay pinned, and upstream changes error until potto sync --force.
+  - SQL & Path sandboxing: ATTACH / VACUUM INTO restricted to in-memory DBs; multi-statement db.query / parameterized db.exec error; fs.homeDir() / fs.dataDir() / app.paths() require explicit permissions; potto serve blocks cross-origin reads and hidden files (.env → 404).
+  - Windows runtime cache: cached stub now includes the version (potto-runtime-v0.10.0-windows-x64.exe); re-run install.sh or potto pack --target windows --download-runtime.
+  Key Fixes
+  - Sandbox: per-page/frame origin validation for potto:sys, symlink target validation, expanded shell denylist, rusqlite 0.41 (RUSTSEC-2026-0459), and SHA256SUMS.txt verification for downloaded Windows runtime stubs.
+  - Packaging: Windows signed .exe (signtool) launch + no console window + error dialogs; macOS codesign/notarize failure propagation & sidecar symlinks/entitlements; Static Web reference-aware rewriting & subdirectory support; packaged net (curl) parity; POTTO_SMOKE_TEST=1 smoke verification.
+  - Runtime & Agent Loop: non-blocking child input queues, page-scoped lifecycle cleanup on reload/close, real system fs.trash, streaming Range support for fs.url, macOS Cmd+Q / Dock close guards, hung-page timeout recovery, Windows session stdout-inheritance fix, atomic potto patch/rollback, potto migrate backups, and 9 new live WebView E2E tests (e2e_39–e2e_47).
+  Install / Upgrade
+  - macOS (Homebrew): brew update && brew upgrade TseringYuu/tap/potto
+  - macOS (Script): curl -fsSL https://raw.githubusercontent.com/TseringYuu/potto/main/install.sh | sh
+  - Windows (PowerShell): irm https://raw.githubusercontent.com/TseringYuu/potto/main/install.ps1 | iex
+  Release Assets (SHA256SUMS.txt verified)
+  - potto-v0.10.0-aarch64-apple-darwin.tar.gz — 3.88 MiB (potto-runtime: 1.53 MiB)
+  - potto-v0.10.0-x86_64-apple-darwin.tar.gz — 4.06 MiB (potto-runtime: 1.72 MiB)
+  - potto-v0.10.0-x86_64-pc-windows-msvc.zip — 4.48 MiB (potto-runtime.exe: 2.68 MiB)
+ReleaseNotesUrl: https://github.com/TseringYuu/potto/releases/tag/v0.10.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://potto.aiware.store/llms.txt
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
