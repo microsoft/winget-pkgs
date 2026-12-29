@@ -1,0 +1,55 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Patchloom.Patchloom
+PackageVersion: 0.41.1
+PackageLocale: en-US
+Publisher: Patchloom
+PublisherUrl: https://github.com/patchloom
+PublisherSupportUrl: https://github.com/patchloom/patchloom/issues
+Author: Patchloom
+PackageName: Patchloom
+PackageUrl: https://github.com/patchloom/patchloom
+License: MIT
+LicenseUrl: https://github.com/patchloom/patchloom/blob/HEAD/LICENSE
+Copyright: Copyright (c) Patchloom contributors
+ShortDescription: Structured file editing CLI for AI agents
+Description: |-
+  Patchloom is a single-binary CLI that gives AI coding agents safe, structured
+  file editing: search and replace, unified diffs, parser-backed JSON/YAML/TOML
+  document ops, markdown section editing, AST-aware renames, multi-file
+  transactions, undo, and an MCP server for tool calls.
+Moniker: patchloom
+Tags:
+- ai
+- cli
+- developer-tools
+- mcp
+- rust
+ReleaseNotes: |-
+  Patchloom 0.41.1
+  JSON results use the path you typed. A replace that matches nothing stays visible when another edit on the same file succeeds.
+  Highlights
+  --json path fields are the path you passed, with / separators. A missing file says failed to read that path. A file that does not parse says parsing that path.
+  When one replace in a file matches and another does not, the match is still written and the miss is listed in refused.
+  Bug fixes
+  - JSON paths showed a resolved Windows path. doc, read, tidy, explain, tx, batch, patch, search, list-files, and AST results now use the path you typed, with / separators. A missing file is failed to read missing.json. A plan or document that does not parse is parsing bad.json (#2877, #2878, #2880, #2881, #2883, #2884).
+  - A replace miss vanished when another replace wrote the same file. The matching edit is still applied. --json lists the miss under refused with reason: "no_matches". A fuzzy miss keeps its own reason and does not also add no_matches for that path (#2882, #2884).
+  - .gitignore was skipped until the directory had a .git folder. A walk whose roots are outside a checkout now honors .gitignore. A checkout still ignores a parent .gitignore above that checkout, so files git would show stay visible (#2879).
+  - --kind function listed a nested function beside its parent. The nested function stays on its parent. A method under an impl still matches --kind method (#2880).
+  - smallvec was older than the fix for CVE-2026-158950. The lock is smallvec 1.16.7 (#2875).
+  - The MCP runtime picked up Tokio 1.55.1. That release fixes a directory listing left stuck after a join error, an extra read after end of file while copying, a shared parker, and broadcast values dropped while a mutex was held. Crates that can use either windows-sys 0.52 or 0.61 stay on 0.61.2 (#2889).
+  Upgrading
+  - Set the crate requirement to 0.41.1, or run cargo install patchloom (Rust 1.95 or newer). Homebrew: brew upgrade patchloom/tap/patchloom. Scoop: scoop update patchloom. npm: npm install -g patchloom. winget may need winget source update after Microsoft publishes Patchloom.Patchloom. Chocolatey can lag while moderation runs.
+  - New releases are not published to Smithery.
+  - Rust callers do not pass a new argument. If you treated a successful write as proof that every replace matched, read refused for a same-file miss.
+  Full changelog
+  patchloom-v0.41.0...patchloom-v0.41.1
+ReleaseNotesUrl: https://github.com/patchloom/patchloom/releases/tag/patchloom-v0.41.1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://patchloom.github.io/patchloom/
+- DocumentLabel: Installation
+  DocumentUrl: https://github.com/patchloom/patchloom/blob/main/docs/getting-started/installation.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
