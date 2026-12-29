@@ -1,0 +1,69 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: code-yeongyu.OmO.Baseline
+PackageVersion: 5.1.202
+PackageLocale: en-US
+Publisher: code-yeongyu
+PublisherUrl: https://github.com/code-yeongyu
+PublisherSupportUrl: https://github.com/code-yeongyu/oh-my-openagent/issues
+Author: YeonGyu-Kim
+PackageName: OmO (Baseline)
+PackageUrl: https://github.com/code-yeongyu/oh-my-openagent
+License: Freeware
+LicenseUrl: https://github.com/code-yeongyu/oh-my-openagent/blob/HEAD/LICENSE.md
+ShortDescription: AI coding assistant with read, bash, edit and write tools.
+Description: |-
+  OmO is a standalone terminal AI coding agent with the OMO extension built in. It keeps a memory system, CodeMode and subscription providers, and lets one prompt drive several models at once.
+  It reads, edits and runs your code from the terminal, and works with Claude, Codex, Gemini, OpenAI and other compatible providers.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- harness
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  Reading from a very long session no longer loads its whole file each time (disk read in our test: 7.5–10.7 GB → 11 MB). (senpi#9978)
+  An approval question now survives a restart. If OmO is ended while it is waiting for your answer, the same question comes back after the restart, word for word, and OmO waits for you. If the question can't be restored or its time has run out, that counts as a no (senpi#9910).
+  A project's .omo/omo.jsonc can no longer lift limits you set in your own. What you forbid an agent in ~/.omo/omo.jsonc stays forbidden there, and a project can only turn the features named in the change note off, never on. A few settings, such as the path of the computer engine and OpenClaw's gateways, now count only in your own files. OmO tells you when it ignores one. Did you keep one of these in a project? Move it to ~/.omo/omo.jsonc.
+  Do you use a project's .env to set up OmO itself? Set those variables in your shell instead. OmO's code search uses its own ast-grep settings instead of the project's sgconfig.yml.
+  The first message after a start goes out faster. If you press Enter as soon as OmO is ready, it now takes about 0.16 seconds after an update, compared with 0.34 in v5.1.199. From two seconds after the start on, nothing changes. Measured on Linux (#18101).
+  A goal that waits for a background task costs less. It no longer asks the model every few minutes. It looks after 4.5 minutes, then after 1, 2 and 4 hours, and goes on at once when the task ends, needs input or has been silent for two hours (#18114).
+  Background tasks report back even if a session switch fails. If you call off a switch to another session, tasks that finish later still tell you (#18078).
+  Two OmO windows no longer get in each other's way. With both open, a message could be remembered twice or get lost. Now one waits until the other has finished writing. This needs both windows on this version. On Windows it can still happen in rare cases, as before (#18119, Windows: #18124).
+  Memory runs always get their grace period. A memory run that takes too long gets a moment to finish its work. On macOS it could rarely be stopped at once instead (#18092).
+  From the engine, senpi 2026.12.29-2:
+  - A goal that only waits for monitors or background commands looks again after 4.5 minutes, then after 1, 2 and 4 hours, instead of every 4.5 minutes (senpi#9919).
+  - A turn blocked by a content filter no longer moves to a fallback model, and it leaves the conversation (senpi#9907).
+  - OmO needs far less memory while a long reply comes in (senpi#9883).
+  - The working animations keep moving in long restored sessions (senpi#6537 by @LarmaxHarkerX).
+  - An MCP server that loads on demand and whose saved tool list is empty connects again at the next session start (senpi#7992 by @Burakceliks).
+  - web_search can use SearchApi with your own key: searchapi in websearch.json (senpi#8750).
+  Check your models.json if you set supportsGzipRequestBody: its value must be true or false without quotes. If you wrote it in quotes, remove them: until then OmO doesn't load your models.json, so your own models are missing, and it says so at the start.
+  Good to know: the persistent thinking level of GPT-6.3 Astra runs as max for now, and says so once per session.
+  Known issue, projects you haven't trusted: If a project's .omo/settings.json or .pi/settings.json sets npmCommand, sessionDir or shellPath and you haven't saved trust for the project, OmO refuses every tool call there. Save trust (/trust, then restart) only if you know what those settings run; trusting it for one run (--approve) doesn't help yet. Otherwise wait: one of the next releases ignores these settings.
+  Known issue, terminal: if a pane changes its size quickly, again and again, while an answer is coming in, a block can still be there twice or a few words can be missing in the scrollback. The session itself keeps everything (senpi#9898).
+  Known issue, Windows with Git Bash: a command longer than about 8,000 characters is cut off without an error, so a long file written that way can end up incomplete. For long files, let OmO use its file tools instead of a command (senpi#9822).
+  Known issue, memory rules: an instruction meant for one task, such as "don't merge this one yet", can be stored as a lasting rule for every session. /agreements drop <id> removes it (#18041).
+  Known issue, macOS: opening Bun.WebView both in an eval cell and in a file it imports can end the session (#18049).
+  Known issue, freezes: if your memory holds one very large note that changes often, a session can still stand still for seconds after each change (#17859).
+  Known issue, Windows: updating from 5.1.188 or older may end with an EFAULT line about omo.exe.old; the update is done, check with omo --version (#17778).
+  Installed from npm or Bun as omo-ai? That package is still at 5.1.164 and does not include this version (#17310). To get it, install the standalone OmO and remove the package (npm uninstall -g omo-ai, or bun remove -g omo-ai):
+  # macOS, Linux
+  curl -fsSL https://get.omo.dev/install.sh | bash
+
+  # Windows PowerShell
+  irm https://get.omo.dev/install.ps1 | iex
+
+  Every GitHub Action the workflows use is pinned to a commit. A tag can be moved to other code after review, a commit cannot. This covers the workflow files inside the published Codex components too. Dependabot proposes newer versions once a week, in one pull request. (#18091)
+ReleaseNotesUrl: https://github.com/code-yeongyu/oh-my-openagent/releases/tag/v5.1.202
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omo.dev/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
