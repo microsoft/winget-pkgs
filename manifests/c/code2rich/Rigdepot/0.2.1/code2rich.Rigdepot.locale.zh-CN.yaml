@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: code2rich.Rigdepot
+PackageVersion: 0.2.1
+PackageLocale: zh-CN
+ShortDescription: 把团队的 AI 编码 Skill、MCP、工作流和 Agent 放进一个 Git 仓库，同步到 Claude Code、Codex 和 OpenCode。
+Description: |-
+  Rigdepot 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：它把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，装进每个人电脑上的 Claude Code、Codex 和 OpenCode，写入之前先给你看每一处改动，要撤销时能全部撤回。可选的自部署服务端再加上权限范围、个人密钥、评审、审计和反馈。本安装包安装的是命令行工具 rgd。
+  - 资源统一评审：Skill、MCP、工作流、Agent、知识库放在一个 Git 仓库里，走代码评审、带版本发布；入库检查拦住密钥和危险命令。
+  - 流程按团队规范下发：资源按研发环节组织，分必装、推荐、可选三档，工作流让 Agent 按团队步骤走、在检查点停下。
+  - 不绑定具体的 Agent 工具：资源只写一次，适配器把它翻译成每个工具自己的格式，换工具不丢团队的沉淀。
+  - 不做静默改动：rgd sync --plan 先列出将要动的每个文件和配置项，每处写入都记在本机清单里，rgd uninstall 按清单原样撤回。
+Tags:
+- mcp
+- 人工智能
+- 工作流
+- 智能体
+- 编程
+ReleaseNotes: |-
+  这一版修好了几处个人密钥或仓库令牌可能发到错误主机的问题，并改用没有已知漏洞的 Go 版本构建，建议服务端和 rgd 都升级。另外多支持两个 AI 工具，加上本机的 Skill MCP 服务。
+  包含什么
+  - 多支持两个 AI 工具：Pi 和 DeepSeek Harness。 都能收到 Skill。DeepSeek Harness 还会读 ~/.agents/skills，Codex 已经装在那里的 Skill 不会再写第二份。在 macOS 上用 Pi 1.5.2 和 DeepSeek Harness 0.2.2-rc.5 核对过。
+  - 本地账号密码的最短长度成为平台设置。 管理员可以在「设置」里选 8 到 12 个字符；默认仍是 12，上限仍是 256。只检查新设的密码（首次设置、邀请、改密码、rgd-server reset-admin），已有的密码照常可用。
+  - rgd mcp skills：本机的 Skill MCP 服务。 AI 工具可以列出本人能用的 Skill、预览安装某一个，并把已安装 Skill 的本机改动导出成 Git 补丁，不向外发送任何内容。安装要加 --allow-install，而且只执行预览过的那份计划。
+  - Skill MCP：提交草稿，以及把 Skill 交给 Git 管理。 加上 --draft-source <目录>（可写多次），AI 工具可以预览本机的 Skill 并提交为草稿；再加 --allow-draft-update，也能提交已发布 Skill 的本机改动。只读取写明的目录，预览 10 分钟内有效、提交的正是列出的那些文件，没有人发布就不会生效。管理员可以把上传的 Skill 绑定到内容完全相同的资源仓库。控制台多了一页接入说明。
+  需要注意
+  - 资源没有草稿时，PUT /api/v1/resources/{code}/draft 和 PUT /api/v1/resources/{code}/draft/bundle 现在会拒绝过期的 If-Match。 以前资源没有待发布的草稿时（例如刚发布过，或第一次创建），If-Match 会被忽略；现在两个接口都返回 412 Precondition Failed，免得客户端拿着旧草稿的 ETag 覆盖刚发布的内容。
+  - MCP 的请求头带个人密钥、地址又是别的电脑的明文 http:// 时，现在是必须修复的问题。 否则密钥会不加密地经过网络。请改用 https://；localhost 和回环地址仍可用 http。
+  - rgd mcp run、serve、call 不再跟随 MCP 服务到别的主机、或从 https 到 http 的跳转。 服务换了地址的话，请把新地址写进 server.url。同一主机上的跳转照常可用。
+  - 资源仓库的令牌不再带到别的主机。 仓库地址改到另一台主机（或端口）时，必须同时填新令牌，或者删除已保存的；走 API 时，PATCH /api/v1/sources/{source_id} 否则返回 credential: required。仓库的服务器跳转到别的主机时，拉取会失败并写明是哪台主机：请改成新地址。同一主机上的跳转（例如仓库改名）照常可用。
+  修复
+  - rgd sync --repo <地址> 之后，rgd status 说没有配置资源仓库，提示的命令照着敲会失败。现在它和上次同步的仓库比对，命令带上 --repo、--branch、--dir、--product。
+  - 在 Mac 上打的资源包（tar 或访达的「压缩」）因为 macOS 加的元数据（._*、__MACOSX/、.DS_Store）上传时被拒。现在服务端会去掉它们。
+  - Windows 上 sync、status、uninstall 显示目录时混用两种分隔符（%USERPROFILE%\.rigdepot\backup/），现在统一以反斜杠结尾。找不到 Git 程序时，提示里的路径不再把反斜杠写成两个。
+  - 安全：MCP 服务返回跳转时，rgd 会把请求头里的个人密钥原样带到新地址，即使是别的主机或明文 http。
+  - 安全：改用 Go 1.26.12 构建，go-jose 升到 4.1.6，golang.org/x/net 升到 0.64.0，修复之前所用版本的已知漏洞。
+  - MCP 服务不回答时，AI 工具关闭输入后 rgd mcp run 和 rgd mcp serve 不会退出。现在最多再等 5 秒。另外，只要有一个 HTTP 服务接受连接却不回答，rgd mcp serve 后面的其他服务也都用不了；现在 30 秒后放弃它。
+  - 部署文档里给安装包运行 rgd-server 命令的写法，会因为读不了 /etc/rigdepot/server.env 报「Permission denied」。
+  - 安全：资源仓库的服务器跳转到别的主机，或者管理员改了地址却没换令牌时，只读令牌会被发到那台主机。
+  - 安全：同一时刻发来的多个错误密码可以绕过账号锁定，因为每次都是检查完才计数。现在先计数再检查。
+  - 正在改密码的那一刻，如果有人用旧密码登录，可能把旧密码写回去。
+ReleaseNotesUrl: https://github.com/code2rich/rigdepot/blob/HEAD/CHANGELOG.zh-CN.md#0212026-12-29
+Documentations:
+- DocumentLabel: 快速开始
+  DocumentUrl: https://github.com/code2rich/rigdepot/blob/HEAD/README.zh-CN.md#快速开始
+ManifestType: locale
+ManifestVersion: 1.28.0
