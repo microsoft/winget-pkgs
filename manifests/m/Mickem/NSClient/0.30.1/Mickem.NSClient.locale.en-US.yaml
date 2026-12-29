@@ -1,0 +1,84 @@
+# Created using wingetcreate 1.28.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: Mickem.NSClient
+PackageVersion: 0.30.1
+PackageLocale: en-US
+Publisher: MySolutions NORDIC
+PublisherUrl: https://nsclient.org/
+PublisherSupportUrl: https://github.com/mickem/nscp/issues
+Author: Michael Medin
+PackageName: NSClient++
+PackageUrl: https://nsclient.org/
+License: Apache-2.0 OR GPL-2.0-only
+LicenseUrl: https://github.com/mickem/nscp/blob/main/COPYING
+Copyright: Copyright (c) Michael Medin
+ShortDescription: A simple, secure and powerful monitoring agent for Windows.
+Description: |-
+  NSClient++ (a.k.a. NSCP) is a free and open-source monitoring agent originally
+  built for Nagios/Icinga and now usable with most modern monitoring systems.
+  It exposes a wide range of system, performance and event-log checks via NRPE,
+  NSCA, NRDP, REST and Prometheus-compatible endpoints, and can run external
+  scripts in PowerShell, Python, Lua, Visual Basic and many more languages.
+Moniker: nscp
+Tags:
+- nagios
+- icinga
+- naemon
+- monitoring
+- nrpe
+- nsca
+- nrdp
+- prometheus
+- agent
+- sysadmin
+ReleaseNotes: |-
+  # Stand-alone e-mail alerts, a drop-in for the NCPA agent, and stored state in SQLite
+
+  0.30.1 turns SMTPClient into a stand-alone alerting channel: a readable HTML mail, mail on changes only with reminders and recoveries, a heartbeat, and the machine's diagnostics in the alert. The experimental NCPAServer now answers NCPA's own nodes, so the Nagios XI NCPA wizard and existing `check_ncpa.py` service definitions work against NSClient++. The agent's stored state moves to an SQLite database with a new `nscp storage` command, scripts can keep state there, and every module can publish its metrics in full, as a summary or not at all. There are four new checks, CheckDisk is built on macOS, and the generated TLS certificate is valid for ten years. The Windows installer's wizard shows its settings page again.
+
+  0.30.0 was only published as a pre-release, because the installer fault was found while it was being cut. 0.30.1 is 0.30.0 with that fixed, so these notes cover both.
+
+  ## ✨ Highlights
+
+  - ✉️ **E-mail alerts that stand on their own.** A target sends a built-in HTML mail with the check's output and a table of its performance data, to several recipients. With `notify = changes` it mails a problem once it is confirmed, reminders while it lasts, a change of severity and the recovery, as one thread, and `heartbeat` tells a healthy host from a dead agent. `include context = diagnostics` adds the top processes and services in trouble to the alert (#1893, #1911, #1914, #1926).
+  - 🔁 **The Nagios XI NCPA wizard works against NSClient++.** `NCPAServer` serves NCPA's `cpu`, `memory`, `disk`, `interface`, `services`, `processes`, `system` and `user` nodes and `/testconnect/`, answered by the agent's own checks, and `nscp ncpa install` sets it up in one step (#1922, #1923, #1928).
+  - 🗄️ **Stored state in SQLite, and a command line for it.** Bookmarks, disk trends, web sessions and script state are committed to `nsclient.sqlite3` as they are written, so they survive a crash. `nscp storage` lists, exports, imports, renames, deletes and prunes them, entries can expire, and Lua and Python scripts get a `Storage` API (#1916, #1925, #1917, #1892).
+  - 📊 **Metrics publishing levels.** Every module that publishes metrics can publish them `full`, as a `summary` (the total row of each per-instance section) or `off`, per module and per section. New `total` rows add up the network interfaces, the filesystems and the Proxmox nodes and guests (#1884, #1885).
+  - 🌀 **Four new checks.** `check_sensors` for fans, voltages and clocks, `check_vmware_guest` for host contention seen from inside a VMware guest, `check_fsrm_quota` for File Server Resource Manager quotas and `check_rds_experience` for how an RDP session feels. All four are experimental (#1900, #1905, #1901, #1899).
+  - 🍎 **CheckDisk on macOS.** The macOS package gains `check_drivesize`, `check_mount`, the file checks, `check_disk_io` and `check_disk_health`, with the storage facts (#1939, #1943).
+  - 🔐 **The generated certificate is valid for ten years and can be renewed.** Listeners warn 30 days before it expires, `nscp nrpe make-cert --renew-within` replaces only a certificate NSClient++ generated, and the Linux packages ship an opt-in renewal timer (#1645, #1883).
+  - 🔎 **Checks proposed for what is on the host.** `nscp discovery --suggest-checks` names a check for each service of software it recognises, each fixed volume and each scheduled task, and says what it found that the check is for (#1838).
+  - 🪟 **The Windows installer shows its settings page again.** The wizard skipped the page with allowed hosts, password and modules, and an upgrade through Custom or Complete wrote the defaults over the settings the host had. Both are fixed (#1956).
+  - 🛡️ **Security.** SMTP target settings such as `password` and `security` were never read and now take effect, clearing the web log needs `logs.delete`, and on Windows the stored state is restricted to SYSTEM and Administrators (#1887, #1932, #1929).
+
+  ## ⚠️ Upgrade notes
+
+  The full list is on the [upgrading page](https://nsclient.org/docs/setup/upgrading/), and the security fixes are on the [security notices page](https://nsclient.org/docs/security/notices/).
+
+  - **Windows hosts upgraded with the wizard through Custom (0.11.21 to 0.30.0) or Complete (0.8.0 to 0.30.0):** check `nsclient.ini`. `allowed hosts` may be back at `127.0.0.1`, the password replaced by a generated one, and the web server enabled. After a first install through the wizard, check that `allowed hosts` names the monitoring server.
+  - **SMTPClient: review your target sections before upgrading.** `password`, `security`, `insecure-skip-verify` and `allow recipient override` were ignored and now change how the mail is sent. A `password` with `security = none` is refused.
+  - **SMTPClient: the default mail and subject changed.** A target without `template` or `subject` sends the built-in mail. Set `template = Hello, this is %source% reporting %message%!` and `subject = [NSClient++] %source%` to keep the old ones. Mail rules that match the whole subject need a look.
+  - **SMTPClient: EHLO announces this machine's name.** If a mail server checks it against DNS and the name does not resolve, set `ehlo-hostname` on the target.
+  - **Stored state: stop the service before upgrading, and check backups.** `nsclient.db` becomes `nsclient.sqlite3` with `-wal` and `-shm` files beside it. On Windows it moves to the `storage` folder. An older agent does not read the new file: to downgrade, rename `nsclient.db.bak` back.
+  - **Windows services with an account of their own** need access to the `storage` folder, or they keep their state in memory and log an error.
+  - **`check_cpu` with `use pdh for cpu`, or more than 64 CPUs:** cores are named `core 0`, `core 1`, ... instead of `0`, `1`. Filters, perfdata labels and metric keys that name a core change.
+  - **`check_process`:** a filter on an empty name (`exe = ''`) on Windows, or on a name cut at 15 characters on Linux (`exe = 'systemd-journal'`), no longer matches. Use the full name.
+  - **NCPAServer on Linux:** `memory/virtual` reports a much lower usage on a host with a large page cache, as a real NCPA agent does, and `disk/logical` lists more mounts.
+  - **SimpleFileWriter and SimpleCache:** file lines that had an empty host now carry one, and cache keys change from `/check_cpu` to include the host.
+  - **Client modules:** a `hostname` or `source` with a colon or a slash now arrives whole. Make sure the monitoring server knows the host by that name.
+  - **Generated certificates from an earlier version** keep their one-year validity. Where clients verify them, run `nscp nrpe make-cert --renew-within 365`, restart the service and copy the new certificate to those clients.
+  - **Custom web roles:** add `logs.delete` where users with `logs.list` should clear the log.
+  - **Web UI:** every save on a module page now reloads the agent.
+
+  **Full Changelog**: https://github.com/mickem/nscp/compare/0.29.0...0.30.1
+ReleaseNotesUrl: https://github.com/mickem/nscp/releases/tag/0.30.1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nsclient.org/docs/
+- DocumentLabel: Upgrading
+  DocumentUrl: https://nsclient.org/docs/setup/upgrading/
+- DocumentLabel: Security notices
+  DocumentUrl: https://nsclient.org/docs/security/notices/
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0
