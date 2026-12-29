@@ -35,6 +35,20 @@ test('only the exact trusted queued state and completed success are conclusive',
   assert.equal(classifyCLA([check(), signed({ id: 101 })], SHA, NOW).state, 'signed');
 });
 
+test('warnings retain their exact body and end with the required CLA template', () => {
+  assert.equal(warningBody('author', '10:11'),
+    'Hello @author,\n\n' +
+    'This pull request cannot be merged until you sign the Microsoft Contributor License Agreement (CLA). ' +
+    'If the CLA is not signed **within 3 days of this comment**, this pull request will be closed automatically.\n\n' +
+    'See https://opensource.microsoft.com/cla/ for instructions.\n\n' +
+    '<!-- winget-cla-pr-warning -->\n<!-- winget-cla-pr-cycle:v1:10:11 -->\n\n' +
+    '###### Template: msftbot/needsCLA');
+  const pr = pull(1, { labels: labels(CLA, OVERDUE) });
+  const start = [labelEvent(CLA, 10), labelEvent(OVERDUE, 11)];
+  const withoutTemplate = warningBody('author', '10:11').replace('\n\n###### Template: msftbot/needsCLA', '');
+  assert.equal(warningState([...start, warning('10:11', OLD, { body: withoutTemplate })], pr, NOW).uncertain, true);
+});
+
 test('warnings belong to both current label cycles and cannot be copied or edited', () => {
   const pr = pull(1, { labels: labels(CLA, OVERDUE) });
   const start = [labelEvent(CLA, 10), labelEvent(OVERDUE, 11)];

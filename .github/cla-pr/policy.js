@@ -25,7 +25,7 @@ export function warningBody(login, cycle) {
   if (!/^[1-9]\d*:[1-9]\d*$/.test(cycle ?? '')) throw new Error('Invalid warning label cycle');
   return `Hello @${login},\n\n${WARNING}\n\n` +
     `See https://opensource.microsoft.com/cla/ for instructions.\n\n${MARKER}\n` +
-    `<!-- winget-cla-pr-cycle:v1:${cycle} -->`;
+    `<!-- winget-cla-pr-cycle:v1:${cycle} -->\n\n###### Template: msftbot/needsCLA`;
 }
 
 // A queued check is normally inconclusive. Only this verified policy-service
