@@ -1,0 +1,73 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Henglie.Evihcra
+PackageVersion: 0.1.5
+PackageLocale: zh-CN
+Publisher: Henglie
+PublisherUrl: https://github.com/Henglie
+PublisherSupportUrl: https://github.com/Henglie/Evihcra/issues
+Author: Henglie
+PackageName: Evihcra
+PackageUrl: https://github.com/Henglie/Evihcra
+License: Apache-2.0
+LicenseUrl: https://github.com/Henglie/Evihcra/blob/HEAD/LICENSE
+Copyright: Copyright © 2026 Henglie
+ShortDescription: 使用标准归档格式把文件生成比原始数据更大的压缩包，并可正常解压还原。
+Description: |-
+  把文件压得更大，还能正常解压。
+  不塞无效数据，使用标准归档格式。纯本地运行，原生 Windows 界面，支持命令行。
+  它能做什么
+  - 把文件或文件夹生成 比原始数据更大的压缩包，让普通解压软件（如：winrar、7z、360 解压、winzip、好压、快压）正常还原原文件。
+  - 输入目标比例，例如 300%，先预估产物大小和实际可达比例，再生成文件。
+  - 勾选“最大化”，让当前编码模板尽量发挥“低效率”。
+  - 流式读写与加密，默认不设输入、输出大小或块数上限；大 ZIP 自动使用 ZIP64。
+  - 创建 ZIP、7z、gzip、zlib、XZ，以及目录用的 TAR 组合格式。
+  - 使用 ZIP AES-256、ZipCrypto 或 7z AES-256 保护内容。
+  - CLI 提供预估、生成、JSON 输出和严格误差容限，便于脚本与 AI 调用。
+  可以拿来研究编码开销、构造归档测试样本、做哈夫曼编码实验，也可以只是拖几个文件进去，看看它到底能膨胀成什么样。
+  文件是真的会变大，磁盘空间也是真的会占用。😂
+Tags:
+- 7z
+- zip
+- 加密
+- 压缩
+- 反压缩
+- 归档
+ReleaseNotes: |-
+  不压缩包 Evihcra 0.1.5
+  完整包均由 Evihcra 自身编码（前五包约 10 MiB，Android 约 24 MiB 例外），附 SHA256SUMS.txt。
+  0.1.5
+  新增
+  - 7z AES-256 支持加密文件名（Issue #28，感谢 @siquxhe，PR #35）：Windows / macOS / Android 界面提供「加密文件名」选项；CLI 使用 --encrypt-header，仅适用于 7z + AES-256，默认关闭。数据与头部使用各自独立的随机 salt / IV；未提供密码时隐藏成员名。
+  - ZIP 加密提供 AES-128 / AES-192 / AES-256 三档（--encryption aes128|aes192|aes256），CLI 与三端加密选择器同步。显式 AES-256 的布局和尺寸不变，未选择加密时仍不加密；同一压缩参数、不涉及 ZIP64 的单文件相对未加密总开销为 42 / 46 / 50 B。
+  - ZipCrypto 保留为弱旧式兼容选项：普通 CLI 向 stderr 输出警告，--json 在 security_warnings 数组返回 zipcrypto_weak。
+  - CLI 支持 7z 内多层 BZip2 串联（感谢 @siquxhe，PR #39）：--codec bzip2 --layers N，范围 1..8，默认 1 层，保留既有单层输出。层数大于 1 仅适用于 7z + BZip2；可叠加目标比例/体积、--pure、AES-256 和文件名加密，保持流式写入。--json 新增 layers，formats 声明对应能力。体积逐层相乘，请先用 plan 查看并设置任务限额。
+  - 新增 tools/corpus_gen.py：以固定内容夹具生成空文件、Unicode 目录、ZIP64、多流和加密等归档边界语料，提供 smoke / standard / full 三档；记录实际尺寸、SHA-256 和独立解码结果。--fresh 使用新子目录，--check 离线复验本机生成的语料；缺少解码器时复验返回非零。可复现的是测试输入，加密 salt / IV 仍随机。
+  - 新增输出目录磁盘空间预检查（Issue #40）：CLI 提供 --space-check warn|strict|off（默认 warn），在 plan 阶段查询输出卷可用空间并在 plan --json 的 space_check / warnings 中报告；plan 永不因空间不足拒绝。仅在 create 且已知空间不足时执行策略：warn 通过 Control::space_warning 警告并可继续（Windows 界面弹窗确认，CLI 非交互直接继续），strict 以 insufficient_space 拒绝创建，off 跳过查询。查询失败或 uintmax_t(-1) 未知值不阻塞；不预留空间，真实写入错误和临时文件清理保持不变。Android 外部 SAF 保存位置的可用空间未知，仅覆盖应用本地缓存。对应八语言程序文案与九语言 README 同步。
+  修复
+  - Windows 在 ZIP / 7z 间切换时按加密方式保留选项，不再把 AES-256 切成 AES-128；新格式不支持原方式时清空加密选择及密码。
+  - 修复加密头的数据区长度跨 varint 宽度边界时多预测 1 字节、生成报 Internal size check failed 的问题，规划与写入统一使用以 byte 32 为原点的 pack 位置。
+  - 修复 Windows 文件名加密控件占用稳定控件 ID、勾选后旧预览未清除的问题；调整默认窗口高度，避免加密 7z 时遮住「打开目录」按钮。
+  - Windows CI 固定 Google Brotli 1.2.1 及 SHA-256，显式调用已校验的二进制并要求独立交叉解码，避免预装版本或 PATH 顺序造成静默降级。
+  - 修复加密参数化后文档常量锚点（包括 zip_aes_derived）的匹配漂移。
+  验证覆盖
+  - 增加 ZIP AES-128 / AES-192 的 7-Zip 独立解密、错误密码拒绝及三档加密尺寸差值检查。
+  - 增加加密头列举/解压、错误密码拒绝、成员名不泄漏和 varint 宽度边界回归；Windows GUI 冒烟覆盖清除旧预览及独立解压。
+  - 多层 BZip2 测试覆盖层数边界、逐层尺寸、跨层目标、7-Zip 独立还原，以及 AES-256 与文件名加密组合。
+  已知限制
+  - 多层 BZip2 仅提供 CLI 参数；解压需 7-Zip 或 WinRAR，libarchive（包括 Windows 自带的 tar）不支持多层串联。层数增加会迅速放大磁盘、运行时间和解码资源需求，不代表数学全局最优。
+  - 程序界面和 CLI 仍为八语言；README 为九语言（含繁体中文），不等同于程序增加繁体中文界面。
+  - 六个平台完整包仍由 Evihcra 自身编码：前五包约 10 MiB，Android 完整测试包沿用约 24 MiB 例外。
+  - RAR 编码仍在独立开源研究中，暂不提供 RAR 创建，也不调用外部 WinRAR。
+  - Windows ARM64 与 Android ARM 架构尚未完成目标真机验收；Android 仍为调试签名测试包。macOS adhoc 签名不等于 Developer ID 签名或 Apple 公证。带数字签名或 ZIP 加密的 Office 文档暂不支持重编码。
+  - 空间预检查只覆盖输出目录所在卷的当前可用空间，不预留空间，也不保证后续写入成功；查询失败、空间未知以及 Android 外部 SAF 保存位置不阻塞。
+  贡献者与既有贡献见 CONTRIBUTING.md。
+ReleaseNotesUrl: https://github.com/Henglie/Evihcra/releases/tag/v0.1.5
+Documentations:
+- DocumentLabel: 开发说明
+  DocumentUrl: https://github.com/Henglie/Evihcra/blob/HEAD/CONTRIBUTING.md
+- DocumentLabel: 介绍文章
+  DocumentUrl: https://github.com/Henglie/Evihcra/blob/HEAD/%E4%BB%8B%E7%BB%8D%E6%96%87%E7%AB%A0.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
