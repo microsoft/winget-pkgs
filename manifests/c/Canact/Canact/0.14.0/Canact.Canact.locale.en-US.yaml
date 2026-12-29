@@ -1,0 +1,63 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Canact.Canact
+PackageVersion: 0.14.0
+PackageLocale: en-US
+Publisher: canact
+PublisherUrl: https://github.com/canact
+PublisherSupportUrl: https://github.com/canact/canact/issues
+Author: canact
+PackageName: canact
+PackageUrl: https://github.com/canact/canact
+License: Apache-2.0
+LicenseUrl: https://github.com/canact/canact/blob/HEAD/LICENSE
+Copyright: Copyright (c) canact contributors
+ShortDescription: Probe an LLM and return host policy
+Description: |-
+  canact probes an LLM against this host's tools and returns a capability
+  card: how many tools to send, which edit format to pick, whether to enable
+  XML fallback, and whether to wrap JSON in a repair layer.
+Moniker: canact
+Tags:
+- agents
+- cli
+- llm
+- probe
+- rust
+ReleaseNotes: |-
+  canact 0.14.0
+
+  Highlights
+  canact proxy runs the probe suite and opens a local Chat Completions port only after native tools pass.
+  A rate limit stops the rest of the suite. The run is not saved.
+
+  New features
+  - Local proxy for editors that already speak Chat Completions. canact proxy --profile <wiremux-profile> prints tools, vision, context, prompt cache, and any encode-loss line on stderr, then listens on 127.0.0.1:8787. Point the editor at http://127.0.0.1:8787/v1. If tools fail or are skipped, canact exits and does not open the port. The profile endpoint must list exactly one model. Zero models or several models print error: profile <id> listed N models. This command does not choose one, so it will not listen. --listen stays on loopback (#527, #528).
+
+  Bug fixes
+  - A rate limit kept starting later probes. An HTTP 429 returns before the next model call, including the XML tool probe when native tools are not Strong. canact does not sleep on Retry-After. It prints no card, exits 1, and does not cache the run (#520).
+  - A streaming probe could run until the body stopped. The streaming tool probe stops after 180 seconds while bytes are still arriving. That result is not saved (#520).
+  - A named Ollama model listed every installed model. With --model on the built-in Ollama URL, a named model is one POST /api/show. Context and vision come from that reply (#520).
+  - A non-tool failure that mentioned tools was saved for 30 days. A probe that is not a tool probe, whose error says it does not support tools, is not cached. Opening an older card resets those rows to unprobed and leaves real tool-probe rows in place (#519, #522).
+  - Encode loss vanished after the suite finished. Each probe result keeps the drop and degrade lines from that call. An empty list stays empty and is left out of JSON. Scores do not change. The usual text card does not print the lines. The proxy card does (#510).
+  - Requests still sent temperature some models reject. Messages and Converse omit that field for those ids and record drop sampling.temperature: model rejects temperature. That includes grok-4.6 on Converse, including us.xai.grok-4.6. Opus 5.5, Fable 5, Mythos 5, bare claude-haiku-5, Responses gpt-5.4 with no effort, and Chat grok-4.7 still send temperature 0.0. An empty tool description is omitted. A description that has text stays (#525, #529).
+
+  Upgrading
+  ProbeResult gained encode_loss. A struct literal in another crate must set it. Old JSON without the field still loads. An empty list is omitted when you serialize. Scores ignore the field.
+  ProbeResult {
+      name,
+      score,
+      max_score,
+      level,
+      details,
+      encode_loss: Vec::new(),
+  }
+  The openai feature uses wiremux 0.12.8 and wiremux-auth 0.12.8. If you depend on those crates yourself, set both to 0.12.8. wiremux stays default-features = false with the client feature.
+  cargo install canact --locked --features cli
+  A library dependency version = "0.14" selects this release.
+
+  Full changelog
+ReleaseNotesUrl: https://github.com/canact/canact/releases/tag/v0.14.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
