@@ -1,0 +1,69 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nexalit.Cram
+PackageVersion: 2.0.2
+PackageLocale: en-US
+Publisher: Nexal IT
+PublisherUrl: https://github.com/lukr54
+PublisherSupportUrl: https://github.com/lukr54/cram/issues
+Author: Ulysses Horkan
+PackageName: Cram
+PackageUrl: https://github.com/lukr54/cram
+License: Apache-2.0
+LicenseUrl: https://github.com/lukr54/cram/blob/main/README.md#license
+Copyright: Copyright (c) 2026 Nexal IT
+CopyrightUrl: https://github.com/lukr54/cram/blob/main/LICENSE-MIT
+ShortDescription: Multi-format archiver. ZIP, 7z, tar, ISO and RAR in one command, mountable as folders.
+Description: |-
+  Cram creates and extracts ZIP, 7z, tar (with gzip, xz, zstd, bzip2, lz4 and brotli), ISO 9660 and
+  its own deduplicating .cram format, and reads RAR. The same four verbs work on every format, and
+  the format is detected from magic bytes rather than the file extension.
+
+  It can also mount an archive as a folder instead of extracting it, find duplicate files across
+  drives, write Reed-Solomon recovery sidecars, sign archives with ed25519, and download files over
+  several connections at once with resume and mirror failover.
+
+  This package installs two commands: `cram`, and `cram-extract`, a standalone decoder for .cram
+  files that shares no code with the main engine so a damaged archive has an independent way back.
+
+  Mounting requires the optional Windows feature Client-ProjFS, which is off by default. Every other
+  command works without it.
+Moniker: cram
+Tags:
+- 7zip
+- archive
+- backup
+- cli
+- compression
+- deduplication
+- extract
+- rar
+- rust
+- tar
+- zip
+ReleaseNotes: |-
+  One security fix, on Windows. Linux and macOS behave as in 2.0.1 and take the new number so that
+  every part of a release carries one version. Cram Studio is rebuilt at 2.0.2 with the fixed engine
+  inside and is otherwise the same as 2.0.1. The macOS build of Studio is still not signed by Apple,
+  and the steps to open it are in the 2.0.1 notes. The Firefox add-on is unchanged and stays at
+  1.1.0.
+  Security
+  - Files extracted from a downloaded archive keep the download's mark on Windows. Windows marks a
+    downloaded file with a Zone.Identifier stream naming the zone it came from, and Windows and
+    Office decide from that mark how far to trust the file. Cram wrote no such stream, so a program,
+    script or document that arrived inside a downloaded archive looked like one made on the machine.
+    Every release from 1.0.0 to 2.0.1 did this, in cram x, in cram-extract and in a self-extractor.
+    Cram now writes the archive's zone on every file it extracts, and a self-extractor writes its own.
+    Directories are left unmarked, as Explorer leaves them. The address the archive was downloaded
+    from is not copied onto the extracted files. Reported by
+    @EnisAksu (GHSA-7234-4wfv-ppp6).
+    Not covered: the mark exists only on NTFS, so files extracted to a FAT32 volume carry none. An
+    archive that Cram downloads itself (cram dl, with or without --extract) is not marked either,
+    and neither is what is extracted from it: no browser was involved.
+ReleaseNotesUrl: https://github.com/lukr54/cram/releases/tag/v2.0.2
+Documentations:
+- DocumentLabel: README
+  DocumentUrl: https://github.com/lukr54/cram/blob/main/README.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
