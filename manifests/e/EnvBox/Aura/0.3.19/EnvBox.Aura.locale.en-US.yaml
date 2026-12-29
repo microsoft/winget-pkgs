@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: EnvBox.Aura
+PackageVersion: 0.3.19
+PackageLocale: en-US
+Publisher: EnvBox
+PublisherUrl: https://github.com/NGLSL
+PublisherSupportUrl: https://github.com/NGLSL/Aura/issues
+PackageName: Aura
+PackageUrl: https://github.com/NGLSL/Aura
+License: Apache-2.0
+LicenseUrl: https://github.com/NGLSL/Aura/blob/HEAD/LICENSE
+ShortDescription: A Windows process-level environment virtualization launcher that shows target apps virtualized locale, region, language, timezone, and DNS values.
+Description: |-
+  Aura (EnvBox) is a Windows process-level environment virtualization launcher. Target apps run on the host with full access to the filesystem, GPU, network, and user profile, but see Environment Profile values for locale, region, UI language, timezone, DNS view, environment variables, and whitelisted internationalization registry reads.
+
+  EnvBox does not provide a security boundary and is not a sandbox. It does not isolate files, registry writes, network, or privileges, and must not be used as a security control.
+
+  Principles
+  - Process-scoped: changes apply only to one runtime instance's process tree.
+  - Host-transparent: never modifies Windows global configuration.
+  - Environment-consistent: one profile keeps locale, region, language, timezone, DNS, and environment aligned.
+
+  The package includes a GUI for managing profiles and launching apps, the envbox CLI (envbox run / profile / app), and a Detours-based runtime DLL.
+Tags:
+- environment-variables
+- locale
+- localization
+- timezone
+ReleaseNotes: |-
+  Aura v0.3.19
+  Changes
+  - 修复长时间运行的应用频繁启动子进程时，envbox-broker.exe 持续占用更多内存的问题。每个会话注册表只保留最近 256 条诊断事件，子进程重复注册时也无需扫描全部历史记录。
+  - 独立保存进程的启动放行状态，旧诊断事件移出队列后，仍能正确确认启动结果。
+  - 会话宿主每 10 秒检查一次已登记的进程，清理未发送退出通知就已结束的子进程。清理前核对进程创建时间，防止误删复用了同一 PID 的新进程记录。
+  Validation
+  - 本地回归测试模拟 1 万轮子进程创建、握手和退出。旧版保留了全部 3 万条事件，新版仅保留最近 256 条。
+  - 按子进程注册、握手和运行时身份确认三类消息进行隔离压测，累计写入 150 万条消息后，诊断队列仍保持在 256 条。
+  - 在 Windows 上验证了子进程未通知退出时的清理、PID 复用保护，以及诊断事件淘汰后的启动放行确认。
+ReleaseNotesUrl: https://github.com/NGLSL/Aura/releases/tag/v0.3.19
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
