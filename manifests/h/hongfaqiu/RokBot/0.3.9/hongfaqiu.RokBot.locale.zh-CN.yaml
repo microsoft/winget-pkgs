@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.9
+PackageLocale: zh-CN
+PackageUrl: https://rokbot.cosfoc.com/
+ShortDescription: 私有化多 Bot AI 工作空间，支持沙箱云电脑、实时语音、交互画布与插件工作台。
+Description: RokBot 是一款支持自托管的私有化多 Bot AI 工作空间，提供独立人设、持久化 Markdown 记忆、多模型路由与故障转移、可选沙箱云电脑、实时语音、交互画布与插件工作台，覆盖桌面端、移动端与 Web 端。
+Tags:
+- 人工智能
+- 多智能体
+- 工作空间
+- 自托管
+ReleaseNotes: |-
+  组件版本
+
+  | 平台 / 组件                               | 版本                        |
+  | ----------------------------------------- | --------------------------- |
+  | Host 服务端                               | v0.3.9                      |
+  | Cloud Box（GHCR 多架构镜像）              | v0.3.0 （无改动，本版跳过） |
+  | Tailcat 辅助组件                          | v0.3.9                      |
+  | Desktop 桌面端（macOS / Windows / Linux） | v0.3.9                      |
+  | Web UI                                    | v0.3.9                      |
+  | Android 原生端                            | v0.3.9（versionCode 79）    |
+  | iOS 原生端                                | v0.3.0（build 68）          |
+
+  Host 服务端（v0.3.9）
+  新增与优化
+  - 内核级 ACP v1 一等能力与实时进度（#651、#656、#657）：将零依赖 SharedAcpConnection 抽离至 @rokbot/protocol/acp；支持用户自定义 ACP Agent 配置、accessScope / allowedAgentIds 权限范围、OS 沙箱额外读写路径、LRU 连接池、5 个内核工具（acp_list_agents、acp_run、acp_send、acp_status、acp_cancel）、elicitation/create → user-form 卡片桥接、多模态附件透传、acp_runs 与 usage_ledger 记账，以及任务胶囊与抽屉内的实时 ACP 进度追踪。
+  - 插件平台 v3 状态存储、事件、定时与桌面工具通道（#649、#650、#654、#655）：新增隔离 plugin_state 存储（含配额与卸载级联清理）与声明式 state.* 原语、POST /local/plugins/:id/events、入站 Webhook 插件路由、automations(trigger_type='plugin') 与零代码 plugins/rokbot-schedule/rokbot-plugin.json、Gitea/Forgejo 连接器预设及自定义 UI httpActions 与字段裁剪，并打通 Host ↔ Desktop CuaRelay 插件工具执行链路。
+  - 流式语音播放、TTFT 提速与统一执行引擎（#643、#647、#648、#652、#653、#663）：为语音备忘录、实时通话与朗读提供流式音频票据与回放接口；优化 TTFT 与首信号延迟；支持预取缓存短路、低推理上限、可选 SWR、glob 文件批量读取、PDF ToUnicode 提取、TTS 冷却保护，以及可自定义的 AI 建议/补全提示词和租户默认快捷短语。
+  问题修复
+  - 打断期新任务必有回复与流式重试加固（#663、#664）：通过 maxUserSeq 启动围栏、带边界的条目重排及 TurnDelivery.onSteer() / TurnRetry.onSteer() 状态重置，确保运行中被新任务打断或转向时必定返回可见回复，并加固流式重试与边界稳定性。
+  - 媒体/PDF 链路与评测基线加固（#652、#658、#663、#665）：分离媒体与文字交互、合并配文图片画廊元数据、加固 PDF/媒体/语音链路，并更新 README 与官网最新实测基准数据。
+  Desktop 桌面端（v0.3.9 — macOS / Windows / Linux）
+  新增与优化
+  - 共享 ACP 连接、插件平台 v3 与桌面工具通道（#650、#654、#655、#656）：复用 @rokbot/protocol/acp 共享连接层；支持插件平台 v3 隔离状态 iframe postMessage 桥接与插件定时任务；通过 CuaHostRelay 向 Host 上报 pluginTools 并执行 plugin_command 工具调用帧。
+  - 同步内置 Web UI v0.3.9：内置最新 Web UI v0.3.9 构建与更新日志。
+  问题修复
+  - 修复 macOS 息屏唤醒与托盘隐藏后 Dock 图标消失（#662）：在 macOS 锁屏/息屏唤醒、关窗驻留托盘及窗口恢复路径重新断言 regular 激活策略、app.dock.show() 与 Dock 图标，同时不弹出已隐藏的主窗口（修复 #659）。
+  Web UI（v0.3.9）
+  新增与优化
+  - 实时 ACP 进度胶囊、流式语音与合并配文画廊（#647、#648、#649、#650、#653、#657、#658）：TaskCapsule 新增实时 ACP Agent 进度展示，ToolDetailDrawer 新增结构化 ACP 运行摘要；语音备忘录、通话、朗读与回放全面支持流式播放；合并配文图片画廊并分离媒体/文字交互；新增非阻塞建议微光、客户端缓存、自定义建议/补全提示词，以及自定义 UI httpActions 与 plugin_state 桥接。
+  问题修复
+  - 消息渲染与流式状态同步修复（#652、#663）：修复消息行内代码/媒体渲染边界问题，并优化流式状态与聊天/会话 store 同步。
+  Android 原生端（v0.3.9 · versionCode 79）
+  新增与优化
+  - 流式语音播放与合并配文图片画廊（#653、#658）：语音备忘录、通话记录与朗读全面支持流式音频波形播放，合并配文图片画廊并分离媒体与文字交互。
+  问题修复
+  - 头像与二维码位图内存优化（#644）：对头像与二维码解码进行降采样并限制位图缓存上限，启用 largeHeap 并在系统内存紧张时主动释放缓存。
+  iOS 原生端（v0.3.0 · build 68）
+  新增与优化
+  - 流式语音播放与合并配文图片画廊（#653、#658）：RokBotCore 与 VoiceCallEngine 支持语音备忘录、实时语音通话、朗读与通话回放流式播放，并合并配文图片画廊及分离媒体/文字交互。
+  Tailcat 辅助组件（v0.3.9）
+  问题修复
+  - 清理托管公共 DERP 节点硬编码 IP（#645）：移除 tailcat/core 中托管公共 DERP 节点的硬编码 IPv4/IPv6 地址，避免命中失效静态 IP。
+ManifestType: locale
+ManifestVersion: 1.28.0
