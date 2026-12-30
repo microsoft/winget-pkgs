@@ -1,0 +1,170 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ClockworkLabs.SpacetimeDB
+PackageVersion: 2.19.0
+PackageLocale: en-US
+Publisher: Clockwork Laboratories, Inc.
+PublisherUrl: https://clockworklabs.com/
+PublisherSupportUrl: https://github.com/clockworklabs/SpacetimeDB/issues
+PrivacyUrl: https://spacetimedb.com/privacy
+Author: Clockwork Laboratories, Inc.
+PackageName: SpacetimeDB
+PackageUrl: https://spacetimedb.com/
+License: BSL-1.1
+LicenseUrl: https://github.com/clockworklabs/SpacetimeDB/blob/HEAD/LICENSE.txt
+Copyright: Copyright (c) 2023 Clockwork Laboratories, Inc.
+ShortDescription: A relational database that is also a server for real-time applications and games
+Description: |-
+  SpacetimeDB is a relational database that is also a server. You upload your application logic directly into the database, and clients connect to it without any server in between. It is built for reactive applications, where every client sees changes as they happen: web apps like collaborative tools, dashboards, and chat, as well as multiplayer games.
+
+  Write your schema and business logic as a module in Rust, C#, TypeScript, or C++. SpacetimeDB compiles it, runs it inside the database, and automatically synchronizes state to connected clients in real-time.
+
+  SpacetimeDB is optimized for maximum speed and minimum latency. It provides all the ACID guarantees of a traditional RDBMS, with the speed of an optimized web server. Hot data stays in memory for fast access and colder data lives on disk, while a commit log provides durability and crash recovery.
+Tags:
+- database
+- game-development
+- mmorpg
+- real-time
+- relational-database
+- server
+- webassembly
+ReleaseNotes: |-
+  Merry Christmas and Happy Holidays from all of us at Clockwork Labs! 🎅 We've got a couple of presents under the tree for you this year. 🎁
+  SpacetimeDB 2.19 introduces two of our most awaited features: custom database migrations and built-in file storage!
+  You can now make complex changes to your database schema without losing your data, and build applications that store and share files directly through SpacetimeDB, all without leaving your module.
+  Both features are launching with support for Rust modules, with support for other module languages coming soon!
+  We've also packed this release full of performance improvements, memory optimizations, and quality-of-life improvements across the board.
+  We hope you have as much fun building with these features as we had building them for you.
+  Happy holidays! ❤️
+  Features
+  🎁 Custom database migrations
+  You can finally change your mind about your schema.
+  SpacetimeDB has always handled many schema changes automatically. But what happens when you need to change the type of a column, split a table into multiple tables, add a unique constraint, or completely rethink how your data is structured?
+  Starting with SpacetimeDB 2.19, you can write custom migrations directly in your module, using the same language, types, and database APIs you already know and love.
+  We've also added a new CLI command to make writing migrations incredibly easy:
+  spacetime migrate generate my-game
+  SpacetimeDB compares your new module's schema against your running database and generates a migration for you, complete with strongly typed access to your old tables. All you have to do is tell SpacetimeDB how to transform your data.
+  For example, suppose your players are getting a little too good at your game. You've decided to upgrade their scores from u32 to u64 and introduce a new leveling system based on their existing scores.
+  Here's what your migration might look like:
+  use super::Dropped;
+  use crate::{player, Player};
+  use spacetimedb::{MigrationContext, Table};
+
+  pub(super) fn migrate(ctx: &MigrationContext<Dropped>) -> Result<(), String> {
+      for old in ctx.dropped.player().iter() {
+          ctx.db.player().insert(Player {
+              id: old.id,
+              name: old.name,
+              score: u64::from(old.score),
+              level: 1 + old.score / 1000,
+          });
+      }
+
+      Ok(())
+  }
+  That's it! Publish your module as usual, and SpacetimeDB takes care of the rest.
+  Your migration runs atomically, in the same transaction as your module update. If your migration returns an error or panics, the entire update rolls back, leaving your previous module and data intact.
+  You have complete control over which rows to keep, how to transform them, and where they end up. Any rows from replaced tables that you don't explicitly carry forward are discarded once the migration succeeds.
+  No external migration scripts. No exporting and reimporting your database. No wiping your players' progress because you picked the wrong integer type six months ago.
+  Custom migrations are available today for Rust modules, with support for other module languages coming soon.
+  (#6605, #6025, #6322)
+  🎁 Built-in file storage
+  SpacetimeDB can now store files!
+  Profile pictures, chat attachments, screenshots, custom maps, user-generated content, documents, audio clips! You can now build all of these directly into your SpacetimeDB application without standing up a separate file upload service or having to mess around with S3 buckets.
+  SpacetimeDB now includes native, S3-backed file storage, with file creation, uploads, downloads, deletion, and access control integrated directly into your database.
+  Files are stored as immutable blobs outside your database tables, while SpacetimeDB tracks them and gives you two new types to work with:
+  - FileId identifies a file without granting access to its contents.
+  - FileRef grants anyone who possesses it the ability to download the file.
+  This makes sharing files just as natural as sharing any other data in SpacetimeDB. Want everyone to see a player's avatar? Put a FileRef in their public profile. Want to share an attachment in a private conversation? Expose the FileRef only to the participants.
+  And because file references live in your tables, they work with SpacetimeDB's real-time subscriptions. When a player changes their avatar, subscribed clients receive the new file reference automatically.
+  Control uploads with reducers
+  Clients can upload files directly over HTTP using POST /v1/database/:database/files. Your module decides which uploads to accept through a new allow_file_upload lifecycle reducer.
+  For example, you can restrict uploads to registered users:
+  #[spacetimedb::reducer(allow_file_upload)]
+  fn allow_file_upload(
+      ctx: &ReducerContext,
+      upload: UploadRequest,
+  ) -> Result<(), String> {
+      ctx.db.user().identity().find(ctx.sender())
+          .ok_or("Only registered users may upload files")?;
+
+      Ok(())
+  }
+  Your upload permissions can use the same database state and application logic as any other reducer.
+  Create files directly from your module
+  Reducers can also create files themselves, copy existing files, and resolve FileIds into downloadable FileRefs.
+  let file_id = ctx.files().create(bytes, Some("image/png".to_string()))?;
+
+  let file_ref = ctx.files().reference(file_id)
+      .ok_or("File disappeared")?;
+
+  // Store the reference in a table to share it with clients.
+  Clients can then download the file directly from:
+  GET /v1/database/:database/files/:file_ref
+  By default, reducers can create files up to 16 MiB each, with a total of 64 MiB per transaction.
+  Transactional file deletion
+  You can also give clients the ability to delete files by defining an allow_file_delete lifecycle reducer.
+  #[spacetimedb::reducer(allow_file_delete)]
+  fn allow_file_delete(
+      ctx: &ReducerContext,
+      file: FileId,
+  ) -> Result<(), String> {
+      let avatar = ctx.db.avatar().file().find(file)
+          .ok_or("Not an avatar")?;
+
+      if avatar.owner != ctx.sender() {
+          return Err("Only the avatar's owner may delete it".into());
+      }
+
+      ctx.db.avatar().file().delete(file);
+
+      Ok(())
+  }
+  The reducer runs inside the file deletion transaction, so you can update your application state and delete a file atomically. If the reducer returns an error, the entire transaction rolls back.
+  Your database, your application logic, your real-time subscriptions, and now your file storage, all in SpacetimeDB!
+  File storage is available today for Rust modules, with support for other module languages coming soon.
+  (#6725)
+  TryFind and Contains for C# modules and clients
+  Unique index and primary key accessors in C# now offer TryFind (returning a bool with an out parameter) and Contains, giving you a more idiomatic C# alternative to the Find/is not null pattern.
+  (#6815)
+  Improvements
+  Snapshot V1 enabled by default
+  The V1 snapshot storage layout, introduced in v2.18.0, is now the default snapshot version.
+  (#6651)
+  Significantly smaller C# module binaries
+  C# module builds now mirror Rust's behavior. Release builds keep only function names, while debug builds retain full DWARF debug information.
+  In one test, this reduced the size of a C# module from 7.15 MB to 2.91 MB — a nearly 60% reduction! Smaller binaries also mean faster module loading on the host.
+  (#6812)
+  Dramatically faster commits on blob-heavy databases
+  Committing a transaction no longer walks every blob entry to compute resident memory usage. Instead, BlobSet keeps a running total.
+  For workloads inserting one blob row per transaction, this brings the cost of computing resident blob memory per commit down to constant time.
+  In a local benchmark, 100,000 commits went from 31.4 seconds to just 0.8 seconds — nearly a 40× speedup!
+  (#6805)
+  Reduced memory usage for large subscription results
+  We've significantly reduced the amount of memory SpacetimeDB can retain after serving large subscription results.
+  Previously, each of up to 1,024 pooled BsatnRowListBuilder buffers retained the largest list it had ever held. This meant nodes serving large subscription results could retain approximately 2 GiB of memory indefinitely.
+  Buffers larger than 64 KiB are now dropped when returned to the pool, bounding the pool's retained buffer memory at approximately 64 MiB per node.
+  (#6724)
+  Configurable database ownership transfers
+  The host controller can now decide whether a database ownership transfer is allowed. Ownership transfers are disabled by default.
+  (#6861)
+  Bug Fixes
+  Fixed wasm-opt compact imports breaking module loading
+  Binaryen 132 and newer enable compact imports under wasm-opt -all, producing modules that the Wasm loader could not parse.
+  The CLI now appends --disable-compact-imports after -all when the installed version of wasm-opt supports it.
+  (#6502)
+  spacetime subscribe now flushes output before exiting
+  The command could previously exit successfully with a final update still queued in stdout, silently dropping it.
+  It now uses a single stdout handle and flushes before returning, ensuring callers receive the final update or see an I/O error.
+  (#6755)
+  Fixed memory metrics for the row list builder pool
+  PooledBuffer::heap_usage always reported zero, and the returned gauge was fed by reused_count instead of returned_count.
+  Both issues have been fixed, and a new bsatn_rlb_pool_oversized_dropped gauge reports buffers dropped by the new 64 KiB cap.
+  (#6724)
+ReleaseNotesUrl: https://github.com/clockworklabs/SpacetimeDB/releases/tag/v2.19.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://spacetimedb.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
