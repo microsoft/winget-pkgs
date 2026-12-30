@@ -1,0 +1,180 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Scaleway.cli
+PackageVersion: 2.69.0
+PackageLocale: en-US
+Publisher: Scaleway SAS
+PublisherUrl: https://www.scaleway.com/en/
+PublisherSupportUrl: https://www.scaleway.com/en/docs/
+Author: Scaleway
+PackageName: cli
+PackageUrl: https://github.com/scaleway/scaleway-cli
+License: Apache-2.0
+LicenseUrl: https://github.com/scaleway/scaleway-cli/blob/main/LICENSE
+Copyright: Copyright (c) Scaleway SAS
+ShortDescription: Command Line Interface for Scaleway
+Moniker: cli
+Tags:
+- cli
+- go
+- golang
+- scaleway
+- scaleway-cli
+- scw
+ReleaseNotes: |-
+  Release Notes — v2.69.0
+  v2.68.0 → v2.69.0
+  - Highlights
+  - Breaking changes and migrations
+  - Core
+    - Generated passwords for database and web hosting users
+  - Artifact Registry
+    - New artifact-registry namespace
+  - Audit Trail
+    - Serverless Jobs resource types
+  - Config
+    - Secret key hidden in config info
+  - Data Orchestrator
+    - Verbose workflow runs
+  - Domain
+    - Contact creation
+    - Contact compatibility and sorting
+    - Owner contact update when buying domains
+  - Edge Services
+    - Load Balancer health check mode
+  - File Storage
+    - Filesystem snapshots
+  - Instance
+    - Spot Instances
+    - Milan zones for volumes and snapshots
+    - Positional security group rule ID
+  - k8s
+    - Kubeconfig with the VPC endpoint
+  - Product Catalog
+    - Support plan filter
+  - Public Gateway
+    - Routing type at gateway creation
+  - RDB
+    - Backup pruning with retention rules
+  - Search
+    - IAM SSH keys in search results
+  - Bug fixes
+  - Contributors
+  - Internal and tooling
+  Highlights
+  - Spot Instances: start an Instance as Spot for a discounted price and check Spot availability per server type before you do. #6936, commit 91938c3
+  - Passwords generated for you: leave password empty when creating database, Redis, Search, Data Warehouse or web hosting users, and the CLI generates a strong one and prints it once. #6832, commit 8da3572
+  - RDB backup pruning: scw rdb backup prune deletes old backups with restic-style keep-last and keep-within rules, with a dry-run preview. #6783, commit 8699d06
+  - Artifact Registry: a new scw artifact-registry namespace manages registries, namespaces, repositories, artifacts and tags. #7126, commit 647c39a
+  - File Storage snapshots: create, list, update and delete filesystem snapshots from the CLI. #7003, commit a0021f9
+  - Secrets stay out of logs: sensitive arguments are redacted in --debug output, and scw config info masks the secret key by default. #6990, commit 1085f24
+  Breaking changes and migrations
+  - Annotations: replace binding delete-all-matching-srn, binding delete-all-matching-value and value delete-all-matching-key with individual delete calls; these commands, deprecated in v2.68.0, are removed. #6953, commit fe9bf91
+  - Autoscaling: stop relying on scw autoscaling logs list; the command is deprecated and prints a warning. #7039, commit 0428181
+  - Config: pass show-secret=true to scw config info if your scripts read the secret key from its output; it is now masked by default. #7101, commit ecf157a
+  - Container: pass run-image=paketobuildpacks/run-jammy-base:latest to scw container deploy if you need the previous run image; the argument no longer has a default and the builder's own run image is used instead. #7075, commit b27a9c6
+  - Container Registry: stop filtering scw registry image list and scw registry namespace list by organization-id; the filter is deprecated ahead of its removal. Filter by project-id instead. #7097, commit 6ee8c65
+  - Instance: stop using the max_availability_enforced placement group policy introduced in v2.68.0; it was removed from the API. Use max_availability instead. #7021, commit fab418a
+  - Instance: pass the rule ID positionally to scw instance security-group update-rule; security-group-rule-id=... is now rejected. #6937, commit 6ae9384
+  - k8s: drop auth-method=legacy from scw k8s kubeconfig get and scw k8s kubeconfig install; legacy authentication is no longer supported. Use the default cli or copy-cli-token. #7036, commit 22f6873
+  - RDB: remove generate-password=true from scw rdb instance create and scw rdb user create; leave password empty instead to get a generated one. #6832, commit 8da3572
+  Core
+  Generated passwords for database and web hosting users
+  Choosing and typing a compliant password was a chore on every user or instance creation. The password argument is now optional on RDB, MongoDB, Redis, Search (searchdb), Data Warehouse and web hosting (database users, FTP and mail accounts) commands: leave it empty and the CLI generates a 21-character password and returns it in the output. When updating a user, an empty password keeps the current one.
+  scw rdb user create instance-id="$INSTANCE_ID" name=app
+  scw mongodb instance create name=my-db node-type=mgdb-play2-nano node-amount=1 user-name=admin
+  #6832, commit 8da3572
+  Artifact Registry
+  New artifact-registry namespace
+  The artifact-registry namespace exposes the Artifact Registry API (v1alpha1): manage registries, namespaces and repositories, and list, inspect, tag or delete artifacts.
+  scw artifact-registry registry list
+  scw artifact-registry artifact create-tag name=v1.0.0 artifact-id="$ARTIFACT_ID"
+  #7126, commit 647c39a
+  Audit Trail
+  Serverless Jobs resource types
+  Audit Trail events can be filtered on Serverless Jobs resources: serverless_jobs_job_definition, serverless_jobs_job_run, serverless_jobs_secret and serverless_jobs_trigger.
+  scw audit-trail event list resource-type=serverless_jobs_job_run
+  #7044, commit 8e656a6
+  Config
+  Secret key hidden in config info
+  scw config info printed the secret key in clear, which leaked it into screen shares and terminal recordings. The key is now masked by default; pass show-secret=true to reveal it.
+  scw config info
+  scw config info show-secret=true
+  #7101, commit ecf157a
+  Data Orchestrator
+  Verbose workflow runs
+  Start a workflow run in verbose mode to expose the input of every task run, which helps when debugging a failing workflow.
+  scw workflows definition start "$WORKFLOW_DEFINITION_ID" verbose=true
+  #7079, commit b20fc4f, #7100, commit a06aac0
+  Domain
+  Contact creation
+  Contacts can be created ahead of a domain purchase or transfer, instead of only inline in the order.
+  scw domain contact create legal-form=individual firstname=Jane lastname=Doe email=jane@example.com
+  #7040, commit 9245239
+  Contact compatibility and sorting
+  scw domain contact list can evaluate each contact against a set of domains for a given role with compatibility-domains and compatibility-role, so you know which contacts can be used before ordering. Contacts can also be sorted by how many domains use them.
+  scw domain contact list compatibility-domains.0=example.fr order-by=domains_count_desc
+  #7070, commit d6ac204
+  Owner contact update when buying domains
+  scw domain order buy accepts owner-contact-update.* to update an existing owner contact as part of the purchase.
+  scw domain order buy domains.0=example.com owner-contact-update.contact-id="$CONTACT_ID" owner-contact-update.phone-number=+33.123456789
+  #7085, commit 2e763e0
+  Edge Services
+  Load Balancer health check mode
+  Backend stages pointing to a Load Balancer can choose how it is probed with scaleway-lb.health-check-mode: tcp (default) or http.
+  scw edge-services backend-stage create pipeline-id="$PIPELINE_ID" scaleway-lb.health-check-mode=http scaleway-lb.lbs.0.id="$LB_ID"
+  #7074, commit 6a27518
+  File Storage
+  Filesystem snapshots
+  Snapshot a filesystem before a risky change and manage those snapshots with create, get, list, update and delete. The filesystem must be in the available status.
+  scw file snapshot create filesystem-id="$FILESYSTEM_ID" name=before-upgrade
+  scw file snapshot list
+  #7003, commit a0021f9
+  Instance
+  Spot Instances
+  Spot Instances are billed at a discount but can be interrupted at any time, which suits batch and fault-tolerant workloads. Start a server as Spot with server start-spot, and check the spot_availability column of server-type list to see where Spot capacity is available.
+  scw instance server-type list
+  scw instance server start-spot "$SERVER_ID"
+  #6936, commit 91938c3, #6971, commit d76eda0, #7031, commit 91fd61f
+  Milan zones for volumes and snapshots
+  Volume and snapshot commands accept the Milan zones.
+  scw instance volume list zone=it-mil-1
+  scw instance snapshot list zone=it-mil-1
+  #6977, commit 50ed58c
+  Positional security group rule ID
+  security-group update-rule takes the rule ID as a positional argument, like the other commands targeting a single resource. server get-compatible-types and server-type list arguments are now documented.
+  scw instance security-group update-rule "$RULE_ID" security-group-id="$SG_ID" action=accept
+  #6937, commit 6ae9384
+  k8s
+  Kubeconfig with the VPC endpoint
+  Clusters reachable only from a Private Network need a kubeconfig that targets the VPC endpoint of the API server. Pass endpoint=vpc to get or install it; the default stays public.
+  scw k8s kubeconfig install "$CLUSTER_ID" endpoint=vpc
+  #7036, commit 22f6873
+  Product Catalog
+  Support plan filter
+  Support plans can be listed with the support_plan product type.
+  scw product-catalog product list product-types.0=support_plan
+  #6954, commit f6e79fa
+  Public Gateway
+  Routing type at gateway creation
+  Choose how resources in the VPC route to the gateway when creating it, with routing-type=local or routing-type=vpc.
+  scw vpc-gw gateway create name=my-gw routing-type=vpc
+  #6956, commit e11d26e
+  RDB
+  Backup pruning with retention rules
+  Cleaning up old backups meant listing and deleting them one by one. scw rdb backup prune applies restic-like retention: a backup is kept if it matches any rule, keep-last keeps the N most recent and keep-within keeps those newer than a duration relative to the newest backup. dry-run=true previews what would be deleted.
+  scw rdb backup prune instance-id="$INSTANCE_ID" name=monthly keep-last=5
+  scw rdb backup prune instance-id="$INSTANCE_ID" keep-within=30d dry-run=true
+  #6783, commit 8699d06
+  Search
+  IAM SSH keys in search results
+  scw search resource search can find IAM SSH keys and filter on them with the iam_ssh_key type.
+  scw search resource search laptop types.0=iam_ssh_key
+  #7073, commit 3de9d60
+  Bug fixes
+  - Audit Trail: filtering events on Kafka clusters used the misspelled kafk_cluster resource type; it is now kafka_cluster. #7064, commit ce30596
+  - Baremetal: scw baremetal server create could not use several documented arguments, such as option-ids, protected, user-data and commitment-period; all documented arguments are now forwarded to the API. #7027, commit c367c82
+ReleaseNotesUrl: https://github.com/scaleway/scaleway-cli/releases/tag/v2.69.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
