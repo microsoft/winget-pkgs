@@ -2,7 +2,7 @@
 
 The [CLA workflow](../workflows/cla-pull-requests.yml) runs hourly at minute 43,
 only on `master` in `microsoft/winget-pkgs`. Scheduled runs and manual dispatches
-default to **observe**. The existing stale-PR workflow is independent and unchanged.
+default to **mark**. The existing stale-PR workflow is independent and unchanged.
 
 ## Modes and action limit
 

@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GeneralAction.Emdash
+PackageVersion: 1.2.32
+PackageLocale: en-US
+Publisher: General Action
+PublisherUrl: https://emdash.com/
+PublisherSupportUrl: https://github.com/generalaction/emdash/issues
+PrivacyUrl: https://emdash.com/privacy
+Author: General Action, Inc.
+PackageName: Emdash
+PackageUrl: https://emdash.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/generalaction/emdash/blob/HEAD/LICENSE.md
+Copyright: © 2026 General Action, Inc.
+CopyrightUrl: https://emdash.com/terms
+ShortDescription: Open-source agentic development environment for running coding agents in parallel.
+Description: |-
+  Emdash is an open-source agentic development environment for running coding agents in parallel across isolated Git worktrees.
+
+  What you can do:
+  - Run multiple coding agents at once without juggling terminals.
+  - Keep every agent isolated in its own Git worktree and branch.
+  - Send issues and tickets from Linear, GitHub, Jira, GitLab, Asana, Featurebase, Monday.com, Forgejo, Plain, or YouTrack into an agent.
+  - Review diffs, create pull requests, inspect CI checks, and merge from one place.
+  - Work locally or on your own remote machines over SSH/SFTP.
+  - Schedule recurring agent runs and preview apps in a built-in browser.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  This release adds 2-second timeouts to shell and Amp hook notifications so unresponsive endpoints cannot stall coding agents, restores UTF-8 locale fallback for agent login terminals, normalizes Bob MCP disabled-OAuth config round-trips, and improves legacy data import reliability with complete foreign-key cleanup, live UI/settings refresh, and immediate detachment of replaced project attachments.
+  Remote machines: workspace server 0.1.36 (protocol 13.8.0) includes the host-side updates for shell and Amp hook timeouts (#4047, #4051), UTF-8 locale fallback in agent login terminals (#4052), and Bob MCP disabled-OAuth normalization (#4046). Update remote hosts in Settings › Machines › select the machine › Update. Because Emdash 1.2.32 and 0.1.36 both use protocol 13.8.0, existing 0.1.35 hosts remain compatible while you update. Let running chats and plain terminals finish before updating; sessions in tmux keep running.
+  Fixes & Improvements
+  - Shell hook timeouts & body discard (#4051): Adds a 2-second timeout and discards response bodies for POSIX (curl) and Windows (HttpWebRequest, shared with Grok) shell hook notifications so a hung or unresponsive hook endpoint cannot stall agent CLIs or leak response data into agent output.
+  - Amp hook notification timeout (#4047): Bounds the Amp hook plugin fetch() call with AbortSignal.timeout(2000) so unresponsive hook endpoints cannot hang Amp session and turn hooks.
+  - Agent login terminal UTF-8 locale fallback (#4052): Applies UTF-8 locale fallback (C.UTF-8 on Linux, en_US.UTF-8 on macOS) to agent login terminals when the inherited locale is non-UTF-8, while preserving valid UTF-8 locales and explicit user environment overrides.
+  - Bob MCP disabled-OAuth normalization (#4046, #4049): Normalizes Bob's { enabled: false } OAuth entry back to canonical oauth: false on read so disabled OAuth state round-trips cleanly across synced agent configs, and enables Bob in the MCP config adapter property test suite.
+  - Legacy import foreign-key cleanup (#4048): Removes dependent project_settings, automations, and task references when replacing projects during legacy database import so foreign-key integrity remains clean.
+  - Legacy import live state & settings refresh (#4050): Refreshes live workspace/project/task queries, reloads cached app and provider settings, and re-attaches hosts after legacy import or Start Fresh so changes take effect immediately without restarting Emdash.
+  - Legacy import project attachment detachment (#4054): Detaches pre-import project attachments immediately after database replacement while keeping running task sessions intact on beta imports, and guards project_settings inserts against deleted project rows.
+  - Test stability (#4053): Fixes a React teardown timing race in the useSystemDependencies test suite.
+ReleaseNotesUrl: https://github.com/generalaction/emdash/releases/tag/v1.2.32
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://emdash.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
