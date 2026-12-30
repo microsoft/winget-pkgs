@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: RustMailer.Bichon
+PackageVersion: 2.5.0
+PackageLocale: en-US
+Publisher: RustMailer
+PublisherUrl: https://bichon.rustmailer.com/
+PublisherSupportUrl: https://github.com/rustmailer/bichon/issues
+PrivacyUrl: https://bichon.rustmailer.com/privacy
+PackageName: Bichon
+PackageUrl: https://bichon.rustmailer.com/
+License: AGPL-3.0
+LicenseUrl: https://github.com/rustmailer/bichon/blob/HEAD/LICENSE
+ShortDescription: Lightweight, high-performance email archiver with WebUI
+Description: Bichon is a lightweight, self-hosted email archiver with a built-in WebUI. It synchronizes mailboxes over IMAP, stores messages locally with full-text search, supports importing and exporting standard email formats, and includes server, administration, and client utilities.
+Tags:
+- email
+- email-archiver
+- imap
+- mail-archive
+- self-hosted
+- webui
+ReleaseNotes: |-
+  Release Note
+  Features
+  - Deployment — an Ansible role deploys Bichon Community, Pro or Enterprise as Docker Compose on Debian/Ubuntu hosts; the WebUI honours a configured base path and uses same-origin API paths behind rewriting proxies.
+  - Localization (#433) — Hungarian and Greek locales, plus minor translation fixes.
+  - Release SBOM — releases now include a reproducible CycloneDX SBOM (sbom.cdx.json) in each download archive.
+  Security
+  - TOTP code length — a one-digit guess was verified against a one-digit TOTP (1-in-10 instead of 1-in-a-million), so a password holder could brute-force the second factor; only exact 6-digit codes are accepted now.
+  - TOTP re-enrollment — re-enrollment replaced the stored secret and could disable an active factor using only an existing bearer token; a current authenticator code or recovery code is now required (the WebUI prompts for it).
+  - Mail metadata leak in aggregates — accounts granted account:read_details without data:read were still included in dashboard and attachment aggregates, exposing senders, subjects, attachment names and counts; data:read is now required for direct accounts too.
+  - Account settings disclosure — GET /api/v1/accounts returned the full account record for every account in the caller's access map even without account:read_details; the list is now filtered by that permission.
+  - IMAP credential redirect — a caller with account:manage but no data:read could change an account's host/port/encryption/auth type while keeping the stored password or OAuth token, redirecting the next sync to another server; changing IMAP connection settings now requires data:read.
+  - Ambiguous local SMTP delivery — when several local accounts shared an email address, delivery resolved the first match in storage order, so one account could shadow another; recipients now resolve only against NoSync accounts and delivery fails closed when the address is ambiguous (account email addresses remain non-unique by design).
+  - Search query DoS — deeply nested or oversized search queries could overflow the worker stack and abort the whole server; such queries are now rejected before reaching the parser, and unexpected search panics return an error instead of taking down the process.
+  Fixes
+  - Virtual folder-tree parents (#487) — a synthetic parent such as INBOX when only INBOX/Archive was downloaded is no longer selectable; clicking it toggles the group instead, so the message list can no longer stay on the previously selected folder while appearing to be INBOX.
+  - Import — PST import uses the craft-libs parser; the Import page limits load for account managers without root (#448);
+  - fixed "today" as a fixed since date (#484).
+  - TLS — the rustls crypto provider is selected explicitly for IMAP TLS.
+  - Integrity checks — clearer error when starting a check with no accounts configured.
+  - WebUI — dashboard redesign; dependency and test stability updates.
+  Acknowledgements
+  - Thanks to John Lee (@johnax0) for reporting the local SMTP delivery, account settings listing and IMAP connection permission issues.
+  - Thanks to @NotAFlightRisk for reporting the TOTP code-length issue.
+  - Thanks to Liam Giannini (@Liam-G) for reporting the TOTP re-enrollment issue.
+  - Thanks to @parker003 for reporting the aggregates permission issue.
+  What's Changed
+  - fix: accept today as a fixed since date by @chiliec in https://github.com/rustmailer/bichon/pull/484
+  New Contributors
+  - @chiliec made their first contribution in https://github.com/rustmailer/bichon/pull/484
+  Full Changelog: https://github.com/rustmailer/bichon/compare/2.4.10...2.5.0
+ReleaseNotesUrl: https://github.com/rustmailer/bichon/releases/tag/2.5.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://bichon.rustmailer.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
