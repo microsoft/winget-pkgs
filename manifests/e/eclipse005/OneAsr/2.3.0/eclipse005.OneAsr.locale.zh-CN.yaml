@@ -1,0 +1,50 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: eclipse005.OneAsr
+PackageVersion: 2.3.0
+PackageLocale: zh-CN
+Publisher: OneAsr
+PublisherUrl: https://github.com/eclipse005
+PublisherSupportUrl: https://github.com/eclipse005/OneAsr/issues
+Author: eclipse005
+PackageName: OneAsr
+PackageUrl: https://github.com/eclipse005/OneAsr
+License: MIT
+LicenseUrl: https://github.com/eclipse005/OneAsr/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 eclipse005
+ShortDescription: 本地离线批量把音视频转为 SRT / ASS / TXT 字幕，数据全程不上传云端。
+Description: |-
+  OneAsr 是一款用 Rust 编写的本地离线字幕生成工具，可把音频与视频批量转为 SRT、ASS、VTT 或 TXT，全程不上传云端、无需账号。
+  转写管线为 VAD → ASR（Cohere Transcribe 2.0 / Qwen3-ASR / Fluid Speech Pro / SenseVoice）→ 词级时间戳对齐 → 智能分段；原生时间戳模型会跳过对齐阶段，进度按已处理音频秒数推进。
+  支持超大资料与批量队列：可一次拖入多个音视频文件，输出写到源文件旁或指定目录；已有人工核对稿时可走 CTC 强制对齐，直接跳过识别生成字幕。
+  模型需在首次运行时下载，之后完全离线工作；GPU 与 CPU 共用同一份可执行文件，并提供量化版模型以降低显存占用。
+Tags:
+- 人工智能
+- 字幕
+- 批量处理
+- 视频转字幕
+- 离线
+- 语音识别
+- 语音转文字
+ReleaseNotes: |-
+  OneAsr 2.3.0
+  新增
+  - 设置页新增可选开关「同时导出字幕视频」（默认关闭）。开启后，视频任务会另存带硬字幕的新 MP4，不覆盖原文件。
+  - 升级字幕视频导出引擎并更新随包 FFmpeg（7.1.2-r2-gpl）：支持自动硬件加速 H.264 编码（Windows：NVENC / QSV / AMF；Linux x64：NVENC / QSV；Linux arm64：NVENC；macOS：VideoToolbox）及失败自动回退软编，提供实时进度与剩余时间估算、安全取消、pcm_* 音轨主动转 AAC，以及奇数分辨率自动补边（pad）。
+  - 设置页「默认字幕样式」（仅用于任务列表自动压制）与字幕编辑器彻底解耦：改为带缩略预览块的下拉选择器（自定义预设优先置顶，紧跟 12 套内置预设），并精简右侧「编辑」按钮跳转字幕编辑器。
+  - 新增 Cohere Transcribe 2.0 Nano 量化版（555 MB，W8A8），挂在 Nano 卡片规格切换及 CLI 参数（--asr cohere-nano-int8）下。
+  - 字幕编辑器普通预览新增全局进度条、悬停/拖拽时间码气泡与字幕覆盖概览（与全屏预览统一）。
+  - 长音视频转写/对齐遇到个别异常段时自动跳过或整段降级并给出双语告警，让其余内容顺利完成；取消操作、GPU 设备丢失/显存不足回退 CPU 及全段失败报错仍如实透传。
+  - 优化界面与续跑工程性能：已完成阶段跳过重复加载模型，音频切分改块级拷贝，缓存字体元数据，保守跳过纯数字静音段，收紧规范 PCM16 WAV 直通判定，并为切半恢复增加 180 秒协作式预算。
+  修复
+  - 将 Cohere Transcribe 2.0 量化版（2.5 GB，W8A8）下载源切换至 eclipse005/cohere-transcribe-2.0-quant（补齐 ct-cpu-packed.json），修复新版引擎加载旧 row-I8 权重报 unsupported legacy row-I8 tensor 的问题；旧目录会被完整度校验识别为缺失。
+  - 按 7 个内置字面的真实度量表修复带背景字幕框横向虚胖问题（尤其是「新闻资讯」「纪录片」的英文长句），加入盒内光学垂直居中与尾随中文全宽标点视觉居中补偿，并精修全部 12 套预设的描边、阴影、底色不透明度、边距与圆角。
+  - 修复真机验证发现的视频导出边界问题：收紧硬件编码错误分类（补齐 AMF amfrt64.dll 缺失回退）、区分 Intel Mac VideoToolbox 码率参数、支持多节目 pcm_* 音轨探测，并在 1360×760 下自动滚动确保「取消导出」立即可见。
+  - 修复预览进度条与时间轴跨区域拖拽串扰、拖至结尾回绕以及冗余尾帧抽帧问题。
+ReleaseNotesUrl: https://github.com/eclipse005/OneAsr/releases/tag/v2.3.0
+Documentations:
+- DocumentLabel: 发布说明
+  DocumentUrl: https://github.com/eclipse005/OneAsr/tree/HEAD/docs/release-notes
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,42 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: eclipse005.OneAsr
+PackageVersion: 2.3.0
+PackageLocale: en-US
+ShortDescription: Batch-convert audio and video to SRT, ASS, or TXT subtitles locally and offline, with nothing uploaded to the cloud.
+Description: |-
+  OneAsr is a local, offline subtitle generator written in Rust that batch-converts audio and video into SRT, ASS, VTT, or TXT. Nothing leaves your machine and no account is required.
+  The pipeline runs VAD, then ASR with Cohere Transcribe 2.0, Qwen3-ASR, Fluid Speech Pro, or SenseVoice, followed by word-level alignment and smart segmentation. Models with built-in timestamps skip the alignment pass, and progress advances by processed audio seconds.
+  Drop in many media files at once and write the output next to each source or into a configured folder. When you already have a verified transcript, CTC forced alignment produces subtitles without running recognition again.
+  Models are downloaded on first run and everything works offline afterwards. One binary covers both GPU and CPU, and a quantized Cohere build lowers VRAM use without losing accuracy.
+Tags:
+- asr
+- audio-transcription
+- batch
+- offline
+- speech-to-text
+- subtitles
+- transcription
+- video-to-subtitles
+ReleaseNotes: |-
+  OneAsr 2.3.0
+  New
+  - Added an optional Export subtitled MP4 toggle in Settings (off by default). When enabled for video tasks, OneAsr saves a new MP4 with burned-in subtitles without overwriting the source file.
+  - Upgraded the subtitle video export engine and bundled FFmpeg (7.1.2-r2-gpl): automatic hardware-accelerated H.264 encoding (Windows: NVENC / QSV / AMF; Linux x64: NVENC / QSV; Linux arm64: NVENC; macOS: VideoToolbox) with automatic software fallback, real-time progress and remaining-time estimate, safe cancellation, proactive pcm_* audio transcoding to AAC, and even-dimension padding (pad).
+  - Decoupled the Settings Default subtitle style (used for queue auto-export) from the Subtitle Editor. Settings now shows a compact dropdown picker with swatch thumbnails listing custom presets first and all 12 built-in presets, plus a concise Edit button to jump to the Subtitle Editor.
+  - Added Cohere Transcribe 2.0 Nano Quantized (555 MB, W8A8) as a quantized variant on the Nano card and in the CLI (--asr cohere-nano-int8).
+  - Added a global scrub bar, hover/drag timecode bubble, and subtitle coverage overview to the standard Subtitle Editor preview (matching fullscreen preview).
+  - Single abnormal segments during long-video transcription or alignment are now skipped or degraded with bilingual warnings so the rest of the task can finish, while cancellation, GPU loss/OOM CPU fallback, and all-failed errors still propagate.
+  - Faster queue/UI responsiveness and resume handling: completed stages skip reloading models, chunk slicing uses buffered I/O, font metadata is cached, pure digital-silence spans are skipped conservatively, canonical PCM16 WAV fast-path checks are stricter, and split-recovery obeys a 180 s cooperative deadline.
+  Fixed
+  - Updated Cohere Transcribe 2.0 Quantized (2.5 GB, W8A8) download source to eclipse005/cohere-transcribe-2.0-quant (including ct-cpu-packed.json), fixing unsupported legacy row-I8 tensor load failures with current engines. Old row-I8 directories are now flagged as incomplete.
+  - Fixed oversized horizontal background boxes on boxed subtitle presets (especially English lines in News and Doc) by measuring with exact per-font metrics from the bundled fonts, optically centering boxed text vertically, and balancing trailing full-width CJK punctuation. Refined outline, shadow, opacity, padding, and corner radius across all 12 presets.
+  - Fixed video export edge cases found in real-machine testing: stricter encoder error classification (including missing AMF runtime amfrt64.dll), bitrate control for Intel Mac VideoToolbox, multi-program PCM audio detection, and auto-scrolling so Cancel export stays visible at 1360×760.
+  - Fixed preview scrub state leaking across preview and timeline drags, plus end-of-video wraparound and redundant tail-frame extraction.
+ReleaseNotesUrl: https://github.com/eclipse005/OneAsr/releases/tag/v2.3.0
+Documentations:
+- DocumentLabel: Release notes
+  DocumentUrl: https://github.com/eclipse005/OneAsr/tree/HEAD/docs/release-notes
+ManifestType: locale
+ManifestVersion: 1.28.0
