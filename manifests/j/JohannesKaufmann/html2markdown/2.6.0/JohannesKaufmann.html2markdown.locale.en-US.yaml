@@ -1,0 +1,87 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: JohannesKaufmann.html2markdown
+PackageVersion: 2.6.0
+PackageLocale: en-US
+Publisher: Johannes Kaufmann
+PublisherUrl: https://github.com/JohannesKaufmann
+PublisherSupportUrl: https://github.com/JohannesKaufmann/html-to-markdown/issues
+PackageName: html-to-markdown
+PackageUrl: https://github.com/JohannesKaufmann/html-to-markdown
+License: MIT
+LicenseUrl: https://github.com/JohannesKaufmann/html-to-markdown/blob/HEAD/LICENSE
+ShortDescription: Convert HTML to Markdown. Even works with entire websites and can be extended through rules.
+Tags:
+- cli
+- converter
+- go
+- golang
+- html
+- html-to-markdown
+- markdown
+ReleaseNotes: |-
+  This release has two new plugins, better support for tables and images, and multiple security improvements.
+  Warning
+  ⚠️ If you convert HTML from others (especially with the table plugin), please update! ⚠️
+  The converter is now much better protected against malicious HTML that tries to use up memory or block the CPU.
+  If the document or the output gets too large, an ErrTooLarge error is returned. The default limit is 50 MB, which you can change with converter.WithMaxBytes().
+  See the security advisory for more details.
+  ✨ New
+
+  Footnotes
+  The new footnote plugin converts footnotes (e.g. from Hugo, GitHub, Pandoc) to the [^1] syntax. (#228)
+  Markdown was created in 2004.[^1]
+  [^1]: By John Gruber, see daringfireball.net
+  Use footnote.NewFootnotePlugin() or --plugin-footnote
+
+  Lazy loaded images
+  Many websites only have a placeholder in the src. The new lazyload plugin uses the actual url instead. (#199)
+  <img src="data:image/gif;base64,R0lGOD" data-src="/cat.png" alt="A cat">
+  ![A cat](/cat.png)
+  Use lazyload.NewLazyloadPlugin() or --plugin-lazyload
+
+  Responsive images
+  Images that only have a srcset or are inside a <picture> are not lost anymore. This works without any option. (#200)
+  <picture>
+    <source srcset="/cat-small.png 480w, /cat-large.png 1080w">
+    <img alt="A cat">
+  </picture>
+  ![A cat](/cat-large.png)
+
+  Lists and code blocks inside tables
+  By default, tables with this content are skipped. Now you can keep them, with the content of these cells as HTML. (#204)
+  | Plan | Features                                                       |
+  |------|----------------------------------------------------------------|
+  | Pro  | <ul><li>**Unlimited** projects</li><li>Email support</li></ul> |
+  Use table.WithNewlineBehavior(table.NewlineBehaviorHTML) or --opt-table-newline-behavior=html
+
+  Links at the bottom
+  Keep the text easy to read, by moving the urls to the end.
+  Read the [docs][1] or the [blog][2].
+  [1]: https://example.com/docs
+  [2]: https://example.com/blog
+  Use commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex) or --opt-link-style=referenced_index
+
+  🐛 Better output
+  Lots of fixes for code blocks, bold/italic, tables, lists and links. For example:
+  ────────────────────────────────┬─────────────────┬───────────────
+  HTML                            │Before           │After
+  ────────────────────────────────┼─────────────────┼───────────────
+  <p>snake_case_name</p>          │snake\_case\_name│snake_case_name
+  ────────────────────────────────┼─────────────────┼───────────────
+  <p>1 &lt; 2</p>                 │1 &lt; 2         │1 < 2
+  ────────────────────────────────┼─────────────────┼───────────────
+  <ol><li value="5">Five</li></ol>│1. Five          │5. Five
+  ────────────────────────────────┴─────────────────┴───────────────
+  Tables are now much closer to what the browser shows:
+  - Cells are in the correct column, even with multiple colspan and rowspan
+  - The <tfoot> is always at the bottom
+  - A <th> in a later row doesn't move that row to the top anymore
+  The README now also explains how to keep, remove or change tags and how to write custom rules & plugins.
+ReleaseNotesUrl: https://github.com/JohannesKaufmann/html-to-markdown/releases/tag/v2.6.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/JohannesKaufmann/html-to-markdown/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
