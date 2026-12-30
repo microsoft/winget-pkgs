@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8070
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  With masking on, magpie uses 5% to 20% less memory while many agents are sending at once.
+  A model on your computer looks for private details in what your agents send. When it can't keep up, the rest of a request's text waits for its turn to be read. Agents send their whole history every time, so many requests were waiting for the same text, and each one kept long lists of its own. Now they share one, and a text is let go as soon as it has been read.
+
+  |                                                                                  | Before (v0.1.8061) | After (v0.1.8070) | Change |
+  | -------------------------------------------------------------------------------- | ------------------ | ----------------- | ------ |
+  | Many short messages: highest memory                                              | 218 MB             | 174 MB            | −20%   |
+  | Many short messages: average memory                                              | 206 MB             | 168 MB            | −18%   |
+  | Real coding sessions, with longer texts: highest memory                          | 150 MB             | 142 MB            | −5%    |
+  | Real coding sessions, with longer texts: average memory                          | 146 MB             | 135 MB            | −8%    |
+  | Many short messages, if you turned the masking model on yourself: highest memory | 211 MB             | 195 MB            | −8%    |
+  | Kept by one waiting request, for 1,000 texts not read yet                        | 154 KB             | 5 KB              | −97%   |
+
+  You gain most if you run many agents at the same time with masking on, and their history is made of many short messages. Half a minute after the rush, memory was the same in both versions (102 to 106 MB). In ordinary use, with a few conversations at a time, both versions used about 90 MB and the same CPU.
+  The same words are masked as before.
+  Averages of 2 to 4 runs of each version, the two versions taking turns: 1,500 requests in 15 to 25 seconds, on an Apple M4 Pro with a copy of real data and a stand-in for the provider. Measured on macOS; Windows and Linux run the same code but weren't measured this way.
+  Performance Improvements
+  Masking
+  - PII scanning now uses less memory while waiting for text.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.8070
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
