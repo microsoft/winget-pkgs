@@ -1,0 +1,73 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Anomaly.Blood
+PackageVersion: 0.0.28
+PackageLocale: en-US
+Publisher: Anomaly
+PublisherUrl: https://anoma.ly/
+PublisherSupportUrl: https://github.com/anomalyco/blood/issues
+Author: Anomaly
+PackageName: Blood
+PackageUrl: https://blood-lang.org
+License: MIT
+LicenseUrl: https://github.com/anomalyco/blood/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Anomaly
+ShortDescription: A fast systems programming language that compiles to native code and WebAssembly.
+Description: Blood is a systems programming language that compiles to native code and WebAssembly. It features incremental checks, compile-time ownership memory safety without a garbage collector, structured concurrency, algebraic service effects for testing, and batteries-included standard libraries.
+Tags:
+- blood
+- cli
+- compiler
+- programming-language
+- systems-programming
+- webassembly
+ReleaseNotes: |-
+  Blood 0.0.28
+  Blood 0.0.28 replaces the Linux-only OpenSSL 3 backends (crypto.openssl and tls.openssl) with cross-platform, statically linked AWS-LC + Argon2 backends (crypto.awslc and tls.awslc) supporting both TLS 1.3 clients and servers, adds smooth discrete mouse-wheel scrolling in pkg/motion and pkg/ui, and adds default versioned OTLP User-Agent headers in pkg/otel. It also closes remaining MCP 2026-07-28 conformance helpers and includes compiler, LSP, audio, and performance fixes.
+  Warning
+  Early pre-alpha; no backward compatibility before 1.0. Crypto and TLS (std.crypto, pkg/crypto, pkg/bls, pkg/jwt, pkg/kzg, pkg/merkle, pkg/secp256k1, pkg/tls) and their bindings are unaudited; do not use in production.
+  Highlights
+  AWS-LC and Argon2 replace OpenSSL (crypto.awslc, tls.awslc)
+  pkg/crypto/awslc and pkg/tls/awslc replace pkg/crypto/openssl and pkg/tls/openssl (#12067), using Ffi.archives to fetch pinned, SHA-256-verified, symbol-prefixed static archives from awslc v5.19.0-1 (AWS-LC v5.19.0 prefixed with anomaly_awslc_, phc-winner-argon2 20190702 prefixed with anomaly_argon2_). No system OpenSSL, CMake, NASM, Perl, or Go is required, and binaries do not dynamically link libssl or libcrypto.
+  - Eight pinned targets: linux-x64, linux-arm64, macos-arm64, macos-x64, windows-x64, ios-arm64, ios-sim-arm64, and android-arm64. Both packages pin identical SHA-256 digests and share one v1/pkgs/native/<sha256>/ cache entry.
+  - crypto.awslc: stateless C11 shim (caps: [], zero std.Unsafe) implementing all 10 crypto.Crypto operations, including argon2_hash_into (Argon2d, Argon2i, and Argon2id, v0x13, running all parallelism lanes on the calling thread with threads = 1).
+  - tls.awslc: TLS 1.3 client and server memory-BIO shim (caps: [.Fs, .Random], zero std.Unsafe). Preserves all prior client hardening (SAN-only DNS/IP, no partial wildcards, no SNI for IPs, explicit check time, CA:TRUE issuers, CA:TRUE leaf rejection, strict DER peer-cert framing, TrustStore.is_denied before draining client Finished, P-384, SIG_CERT_ONLY, 32-record idle and 864 B queued KeyUpdate caps) and implements open_server, accept, close_server, and Step.ServerEstablished (one SSL_CTX per tls.Server, SSL_new per accept, Ed25519/P-256/P-384/RSA CRT keys, exact-then-wildcard SNI, server-preference ALPN, no session tickets).
+  - pkg/tls helpers: adds tls.ServerConfig.validate and tls.ServerKey.expose_secret for native tls.Tls backends. (pkg/quic remains on ngtcp2 + OpenSSL for now.)
+  -  --read-only-store compatibility: blood --read-only-store test and build now allow on-demand Ffi.archives fetches into v1/pkgs/native/, while --frozen, --offline, and BLOOD_OFFLINE=1 stay strictly offline.
+  Smooth discrete wheel scrolling
+  pkg/motion and pkg/ui now ease discrete (notched) mouse-wheel scrolling with velocity-preserving retargeting, a 0.5 s notched/precise wheel-run latch (motion.WheelDeltaKind), and device-pixel snapping (motion.WheelEase, motion.WheelCurve, ui.Input.Wheel.{notch, page}) (#12326).
+  Default OTLP User-Agent and MCP conformance helpers
+  - pkg/otel (#12518): adds otel.USER_AGENT (OTel-OTLP-Exporter-blood/0.0.28) and sends it by default on OTLP/HTTP (Exporter, LogSink) and OTLP/gRPC (Config.call_options) exports when the caller omits User-Agent (case-insensitive; caller values are preserved).
+  - pkg/mcp (#12316, #12324): adds mcp.http.Server.with_session, mcp.http.Server.request_id, mcp.oauth.protected_resource_metadata_candidates (with MetadataCandidate), and mcp.tasks.encode_detailed_task, plus the tools/mcp-conformance harness.
+  Performance
+  - std.f32.pow: added a plain-f64 fast path (#12298).
+  - pkg/bsqlite: streamed FTS5 token lookup and bounded the tombstone cache (#12474).
+  - Compiler & store: skipped the full std catalog walk during test selection (#12427) and skipped reading sealed backing packs during store_v2 compaction (#12426).
+  Improvements and fixes
+  Language & compiler
+  - Allowed std.Unsafe beside sibling providers in the same provide { ... } block (#12323).
+  - Required std.ffi origin for typed C pointers (Ptr, MutPtr, CFn) in FFI checks (#12333).
+  - Iterated chained method-call receivers in type checking (#12472), tightened std.Storable hint precedence on writes (#12118), failed closed on unbound blocked query products (#12477), and enabled Objective-C unwind mode only on Darwin (#12347).
+  - Seeded the VM fiber scheduler per verify simulate trial (#12483).
+  - Store, cache, wire, and hot-reload ABI versions are unchanged from v0.0.27.
+  Standard library & packages
+  - std.cli: returned exit code 1 on stdout write errors other than BrokenPipe in cli.report (#12488).
+  - pkg/ui & pkg/terminal: separated words from Unicode punctuation (#12455), added iOS scroll momentum and preserved touch across resize (#12269), implemented blood_ui_a11y_announce and capped accessibility deferral during peak-rate animations on Android (#12270, #12447), and cleared settled Screen BCE in terminal (#12310).
+  - pkg/audio: bandlimited HybridDrumRack and cinema_place_shaped when step exceeds 1 (#12297, #12464), and glided WarmSubOsc across sounding release tails (#12513).
+  CLI & tooling
+  - blood lint: extended banned_knob_name (under {"lexicon": true}) to flag Ctx, Ctrl, and Err suffixes, service/trait declarations, and non-public type/service/trait names (#12433).
+  - blood lsp: preferred file:// folders over non-file rootUri (#12463), kept the std index across transient IoFailed (#12451), and rejected empty file:// URI paths (#12292).
+  - blood guide: highlighted the overview card on TTY (#12287).
+  Upgrading and breaking changes
+  blood update
+  blood pkg update
+  blood rewrite --to 0.0.28 --from 0.0.27
+  blood rewrite --to 0.0.28 --from 0.0.27 --apply
+  See the attached UPGRADE.md for the complete migration sheet and api-diff.txt for all 4 removed, 3 changed, and 46 added signatures.
+  - Removed (4, #12067): crypto.openssl.Live, crypto.openssl.Sys, tls.openssl.Live, and tls.openssl.Sys (along with pkg/crypto/openssl and pkg/tls/openssl). Switch dependencies and provide sites to crypto.awslc and tls.awslc. Note that AWS-LC does not support RsaPssPss* (rejected if passed explicitly), and zero-padded empty TLS 1.3 application-data records report Opened.Handled while unpadded ones report Opened.Data (both count toward the 32-record idle cap).
+  - Changed (3, #12326): ui.Input.Wheel adds defaulted notch: bool = false and page: bool = false; ui.engine.Ephemera adds defaulted wheel_kind: motion.WheelDeltaKind = .Idle; ui.engine.ScrollAt adds defaulted wheel, wheel_last_ns, and wheel_most. Update exhaustive patterns without ...
+  - Behavior changes to watch for: otel.http and otel.grpc now send a default User-Agent (OTel-OTLP-Exporter-blood/0.0.28) when omitted (#12518); std.cli.report exits 1 on non-BrokenPipe stdout errors (#12488); crypto.awslc now computes Argon2 instead of failing Unsupported and rejects PBKDF2 iterations > INT_MAX with InvalidParams (#12067).
+ReleaseNotesUrl: https://github.com/anomalyco/blood/releases/tag/v0.0.28
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
