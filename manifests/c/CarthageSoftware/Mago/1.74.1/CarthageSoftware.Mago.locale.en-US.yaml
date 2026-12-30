@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: CarthageSoftware.Mago
+PackageVersion: 1.74.1
+PackageLocale: en-US
+Publisher: Carthage Software
+PublisherUrl: https://carthage.software/en/
+PublisherSupportUrl: https://github.com/carthage-software/mago/issues
+PackageName: Mago
+PackageUrl: https://mago.carthage.software/
+License: Apache-2.0
+LicenseUrl: https://github.com/carthage-software/mago/blob/main/LICENSE-MIT
+ShortDescription: Mago is a toolchain for PHP that aims to provide a set of tools to help developers write better code.
+Description: Mago is a comprehensive toolchain for PHP that helps developers write better code. Inspired by the Rust ecosystem, Mago brings speed, reliability, and an exceptional developer experience to PHP projects of all sizes.
+Moniker: mago
+Tags:
+- ast
+- dev
+- formatting
+- lint
+- php
+- semantic-checks
+- static-analysis
+ReleaseNotes: |-
+  Mago 1.74.1 fixes 14 bugs. The most serious ones are in the analyzer：after a check such as `if ($session->isClosed()) { return; }`, it went on trusting the result even where a later call may have changed it, and reported the next check as impossible. With `--fix --potentially-unsafe`, `mago analyze` then kept only the `else` part of a ternary that makes such a check. Earlier versions did this too, so if you use that option, look for this change in your diffs. The formatter now puts parentheses around long values such as `return $a && $b->c();`, so `mago format --check` may fail until you run `mago format` again.
+
+  ## 🐛 Bug Fixes
+
+  ### Analyzer
+
+  #### Remembered checks
+
+  Mago remembers what a check says about a property, or about a method marked `@pure` or `@mutation-free`, until other code may have changed it. It now sees such changes in these places too, and no longer reports the next check as `impossible-condition` or `paradoxical-condition`:
+
+  • **Branches, loops, `&&` and `||`**：calls in them may change method results as well as properties. (24d9d67)
+  • **`switch`, `match` and `break`**：calls in a `case`, in an arm or before a `break`. (ddd4024)
+  • **`try`, `catch` and `finally`**：calls in any of these blocks. (f381dd8)
+  • **Properties written in a `try`**：`catch` and `finally` know the value from before a `throw` or a call that throws. (72b19b5)
+
+  #### Docblocks
+
+  • **`@return static` in a parent class and an interface**：methods inherit it, and no longer return `mixed`. (#3265, a47cc23)
+  • **`@return list<static>` in a parent class**：no false `incompatible-return-type` if an interface asks for it too. (b5a1895)
+  • **Properties documented with `@property`**：reads and writes no longer count what `__get()` and `__set()` throw. (#3264, 40d1b60)
+
+  ### Configuration
+
+  • **`excludes`**：`vendor/package/vendor/` also works when `vendor/package` is a symlink. (#3266, 94f2bad)
+
+  ### Extensions
+
+  • **Cache directory**：a host runs without it if Mago can't create it or write to it; before, the run could stop. (#3267, 7965563)
+
+  If you copied the OPcache options from the 1.74.0 documentation, remove `opcache.file_cache_only=1`：with it, PHP does not start when there is no cache directory. The [documentation](https://mago.carthage.software/1.74.1/en/extensions/configuration/#cache-directory) has the new example.
+
+  ### Formatter
+
+  • **Long values such as `return $a && $b->c();`**：get parentheses and an indent, also in arrow functions. (#3272, e1c2c84)
+
+  ### Language Server
+
+  • **Completion**：no longer waits for the after-analysis hooks of extensions; they run once edits stop for a second. (#3269, 81f1ab1)
+  • **Completion below an unfinished `$a->`**：`$b->` on the next line lists the members of `$b`. (#3271, 616b014)
+  • **Find All References on a method**：also finds calls through its interface, parent class or implementations. (#3270, 85d3a3c)
+
+  ### Linter
+
+  • **`disallowed-functions`**：also reports `exit`, `die`, `print` and `eval` if you list them in `functions`. (#3262, 18d0d47)
+
+  ## 📖 Documentation
+
+  • **[Zed](https://mago.carthage.software/1.74.1/en/tools/language-server/#zed)**：how to set up the official Mago extension. (baae7fe)
+  • **FAQ**：says that extensions can add analyzer plugins and linter rules. (a818771)
+
+  ## 🧩 Extension Protocol
+
+  No protocol changes in this release.
+
+  ## 🙏 Thank You
+
+  ### Issue Reporters
+
+  Thank you to everyone who reported issues that shaped this release:
+
+  • @amateescu：#3265, #3266, #3267, #3269, #3270, #3271, #3272
+  • @lucahennemann：#3264
+  • @marcovmun：#3262
+
+  **Full Changelog**：https://github.com/carthage-software/mago/compare/1.74.0...1.74.1
+ReleaseNotesUrl: https://github.com/carthage-software/mago/releases/tag/1.74.1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mago.carthage.software/
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
