@@ -1,0 +1,83 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Octelium.Octops
+PackageVersion: 0.55.0
+PackageLocale: en-US
+Publisher: Octelium Labs, LLC
+PublisherUrl: https://octelium.com/
+PublisherSupportUrl: https://github.com/octelium/octelium/issues
+Author: Octelium Labs, LLC
+PackageName: octops
+PackageUrl: https://github.com/octelium/octelium
+License: Apache-2.0
+LicenseUrl: https://github.com/octelium/octelium/blob/main/LICENSE-APACHE
+Copyright: Copyright © Octelium Labs, LLC.
+ShortDescription: Install, upgrade and operate Octelium Clusters
+Description: octops is the operations CLI of Octelium, a free and open source, self-hosted, unified zero trust secure access platform. Use it to initialize and install Octelium Clusters, upgrade and uninstall them, install Cluster packages, and set or rotate the Cluster TLS certificate.
+Moniker: octops
+Tags:
+- devops
+- kubernetes
+- operations
+- remote-access
+- secure-access
+- vpn
+- zero-trust
+- ztna
+ReleaseNotes: |-
+  You can upgrade an already running Cluster via the command octops upgrade as shown here. You can read the full changelog here.
+  Features
+  - Introducing identity assertions for the HTTP, WEB and GRPC Service modes. Vigil can now inject a short-lived JWT signed by the Cluster into each request to the upstream, which lets the upstream verify the identity of the User. By default, the JWT is sent via the X-Octelium-Jwt-Assertion request header. You can also send it via a custom header or as a bearer token. In the following example, we include the User's email and Groups as well as a custom claim via CEL.
+  kind: Service
+  metadata:
+    name: app
+  spec:
+    mode: HTTP
+    port: 443
+    config:
+      upstream:
+        url: https://app.example.com
+      http:
+        identityAssertion:
+          includeEmail: true
+          includeGroups: true
+          claims:
+            - name: username
+              eval: ctx.user.metadata.name
+  - Introducing failover between Configs of the same Service for the HTTP, WEB, GRPC and LLM Service modes. Vigil can now try other Configs in order when the upstream is unavailable, times out or returns certain HTTP status codes. For example, an LLM Service can now fail over to another provider when the first one responds with a 429 status code. The nonIdempotentReplayMode field controls whether Vigil can resend non-idempotent requests.
+  - Introducing active health checks for the upstream endpoints of HTTP, WEB, GRPC and LLM Services. Vigil periodically sends HTTP GET requests to the configured path and stops routing requests to unhealthy endpoints until they recover. In the following example, the Service fails over to the backup Config when the primary upstream is unhealthy.
+  kind: Service
+  metadata:
+    name: api
+  spec:
+    mode: HTTP
+    port: 443
+    config:
+      upstream:
+        url: https://primary.example.com
+      http:
+        healthCheck:
+          http:
+            path: /health
+        failover:
+          configs:
+            - backup
+    dynamicConfig:
+      configs:
+        - name: backup
+          upstream:
+            url: https://backup.example.com
+  Improvements
+  - Vigil and the GatewayAgent now reuse parsed TLS certificates across handshakes and keep using the current certificate if an updated Secret cannot be parsed.
+  - Octovigil now periodically removes deleted Resources from its cache in case it missed their deletion events (e.g. transient network errors and reconnect gaps between Octovigil and ResourceServer).
+  - Nocturne now runs the User, Device and Session controllers as well as the Session, Credential and Authenticator watchers only in the default Region of a multi-region Cluster.
+  - Support for signing and verifying access tokens with ECDSA P-384 keys.
+  - Most Cluster components now use distroless Debian 13 images instead of Alpine images. The GatewayAgent, NodeInit and the CLI images are updated to Alpine 3.25.
+  - Golang is updated to v1.27.5.
+ReleaseNotesUrl: https://github.com/octelium/octelium/releases/tag/v0.55.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://octelium.com/docs/octelium/latest/overview/intro
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

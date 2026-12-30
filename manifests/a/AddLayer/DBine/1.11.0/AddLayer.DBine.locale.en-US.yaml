@@ -1,0 +1,93 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: AddLayer.DBine
+PackageVersion: 1.11.0
+PackageLocale: en-US
+Publisher: AddLayer
+PublisherUrl: https://dbine.com/
+PublisherSupportUrl: https://github.com/addlayer-io/dbine/issues
+PrivacyUrl: https://dbine.com/en/privacy
+Author: AddLayer
+PackageName: DBine
+PackageUrl: https://dbine.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/addlayer-io/dbine/blob/HEAD/LICENSE
+ShortDescription: Manage SQL, NoSQL and analytical databases in one app
+Description: |-
+  DBine is a desktop database manager for relational, analytical, document, key-value, graph, time-series and search databases. One workbench connects to PostgreSQL, SQL Server, MySQL, MariaDB, SQLite, Oracle, MongoDB, Redis, Cassandra, ClickHouse, DuckDB, Snowflake, BigQuery, Elasticsearch, Neo4j, InfluxDB and many more engines.
+
+  Explore and query:
+  - A tree per connection and database, with saved queries kept inside each database
+  - A SQL editor with each engine's dialect, completion of tables and columns, and script execution
+  - A fast results grid with cell editing, filters, sorting, charts and a JSON tree view
+  - Graphical execution plans, a visual query builder and query optimization hints
+  - Search across object names, columns and stored code, and run code on several databases at once
+
+  Design and move data:
+  - Table designer, ER diagrams and script generation
+  - Compare schemas and data, then migrate, clone or sync databases between engines
+  - Import CSV, JSON, XLSX and XML; export results in many formats; generate test data and data subsets
+  - Rename objects with an impact analysis of everything that depends on them
+
+  Administer:
+  - Server monitor, live processes and a profiler of the queries clients run
+  - Users and permissions, backups, health checks and database properties
+  - SSH tunnels, including chains of bastions and the SSH agent
+  - Read-only connections and production safeguards
+
+  Assistant and integrations:
+  - An AI assistant that writes and explains queries with a local built-in model or Ollama; it never runs anything by itself
+  - A local MCP server so AI coding assistants can work with your connections, with every write approved in DBine
+  - End-to-end encrypted cloud sync of connections, queries and settings to your own account
+  - A script library and projects backed by git
+
+  Passwords are stored encrypted with a key kept in the system keychain, and never go into the state file or the logs.
+Moniker: dbine
+Tags:
+- clickhouse
+- database
+- database-manager
+- duckdb
+- mariadb
+- mongodb
+- mysql
+- nosql
+- oracle
+- postgresql
+- redis
+- sql
+- sql-client
+- sqlite
+- sqlserver
+ReleaseNotes: |-
+  DBine v1.11.0 installers.
+  New
+  - Find and replace in results: Ctrl+H (⌥⌘F on macOS) adds a replace row to the grid's search, with match case, whole cell and regular expressions ($1, $&amp;…), over all columns, the current column or the selected cells. Replacements become pending changes like typed edits, written only with Save; Replace all counts first, covers every row of the result (a cut one is read again, read-only), and leaves non-text, NULL, binary and would-be-invalid cells as they are, saying how many and why.
+  - Databases in local containers: when DBine opens it finds the databases running in Docker (also Colima, OrbStack or Podman) that you haven't saved yet and asks whether to import them, with a checkbox for each one. They go into a "Docker" folder with the user and password from the container's settings, and the password is kept in the system keychain. "Don't ask again about these" stops the question for those containers; a new one asks again. You can also import them from Import connections or the command palette, and turn the check off in Settings › General.
+  - Connect through AWS SSM or Kubernetes: besides an SSH tunnel, a connection can now reach its server through an AWS Systems Manager managed node (Session Manager port forwarding, also to an RDS endpoint behind it) or with kubectl port-forward to a pod, service or deployment, picked from your kubeconfig. It works with every engine that connects over the network and uses your own AWS profile or kubeconfig; DBine starts and stops the forward with the connection and tells you what to install if the AWS CLI, the Session Manager plugin or kubectl is missing.
+  - See what a delete takes with it before saving: when you delete rows in the data grid, the Save dialog now shows what the foreign keys pointing at them will do: the rows of other tables deleted with them (and what those take in turn), the rows left with the key set to NULL or its default, and the rows that would make the delete fail, with their tables and counts, before anything runs. Open a related table filtered to those rows from the same dialog. On every engine that enforces foreign keys.
+  - Slash commands in the editor: typing / at the start of an empty line opens a menu (or press ⌘K / Ctrl+K): /ai followed by what you need sends it to the AI assistant with the query's context, and /explain, /fix, /optimize, /format and /plan run the matching action. The AI only proposes; nothing runs by itself. Not available on the consoles that use a leading slash (Elasticsearch, Solr, Oracle…).
+  - On connect: statements every session runs first: a connection's new "On connect" tab keeps statements that each new session runs before anything else (each tab, the explorer, MCP and the AI assistant open their own): a search_path, a role, a time zone, ALTER SESSION settings, a default database, or DuckDB attaching a remote DuckDB server (Quack), PostgreSQL, MySQL or SQLite so the explorer and completion work on it. "Add…" offers each engine's templates. ${NAME} variables take their value from the keychain, a prompt when connecting, an environment variable or a secret manager, and are always written as the engine's quoted text; the saved and synced text keeps ${NAME}, and history, errors and MCP never show the value. A setup that came by sync or import runs only after you confirm it on this computer, and read-only connections accept only session statements. When a statement fails, the error says why first (the server doesn't answer, the token was refused…) and which statement. DuckDB connections can also name their own extension repository (Advanced tab), for networks that can't reach DuckDB's.
+  - Run a script step by step: ⌘⌥↵ / Ctrl+Alt+Enter (or the toolbar, the editor menu or the command palette) runs the selection or the whole script one statement at a time, like a debugger: the current statement is highlighted, its results show before you go on, and a bar offers Run this, Skip, Run the rest and Stop, with Retry when one fails. Everything runs on the tab's session, so transactions, temp tables and variables carry over as in a normal run, with the same confirmations per statement. Available on every engine except the ones that send a script as a single request (Snowflake, BigQuery and InfluxDB 2's Flux).
+  - Logs inside the app: Settings › Logs shows DBine's own logs, newest first, with filters by level, source and text, live follow, copying the selected entries, and exporting the whole file or every log file as a zip, for when you report a problem.
+  - DuckDB extensions from your own repository: Settings › General › DuckDB extension repository takes a mirror address or a local folder, and the extensions DBine installs for itself (saved results, data compare, DataFrame SQL files, the Python export) come from there, for networks behind a firewall or without internet access. DuckDB and data-file connections without a repository of their own use it too. An extension that fails to install names the repository it tried.
+  - MCP: install in one click, and compact TOON results: Settings › MCP › How to connect it now sets DBine up in Claude Code, Claude Desktop, Cursor and Codex itself: it shows whether each one has DBine (installed, outdated after a port or token change, or not yet), what it will write and where, and then adds or updates only DBine's entry, keeping everything else in the file and a .bak copy of the old one; Remove takes the entry out. A new Result format setting sends the rows of sample_rows, run_query and execute as TOON, a compact table that takes fewer of the model's tokens, and each call can still ask for the text table or TOON.
+  Improvements
+  - Drivers folder for offline machines: Settings › General has a new Drivers folder field: pick a folder with the drivers' executables and DBine downloads and updates nothing, using those. It was only possible with an environment variable before. It is kept on that machine and applies from the next connection.
+  - No telemetry: as many of you asked, DBine no longer has any telemetry. The app sends no usage data, and the notice and the switch for it in Settings are gone. Updates are looked up at update.dbine.com, which points to the same signed release files on GitHub; if it doesn't answer, DBine falls back to the release page.
+  - Import into an existing table: update the rows that are already there: importing a file into a table that has rows now asks what to do with the rows that already exist: insert every row (as before, a repeated key fails), update the existing ones and ignore the new ones, update the existing ones and insert the new ones, or insert only the new ones and leave the existing ones as they are. Rows are matched by the primary key, a unique key or columns you pick, and the summary says how many were inserted, updated and skipped. It works for every file format and every engine an import can write into; on engines that only append rows (InfluxDB, GreptimeDB, ksqlDB streams) updating isn't offered, and inserting only the new rows is.
+  - The AI's models are set up in Settings: Settings › AI assistant now has the models and providers: your own API key for OpenAI, Anthropic, Azure OpenAI, Google Gemini, xAI Grok or any OpenAI-compatible server, Claude Code, Codex, Ollama, LM Studio and the models built into DBine. They were behind a separate gear in the chat, which is gone: the chat keeps the list to switch models and, when none is ready, a button that opens Settings.
+  Downloads
+  - Windows: -setup.exe (requires WebView2, included in Windows 10/11), or DBine_x64-portable.exe to run DBine without installing it: it keeps the same data as an installed DBine and updates itself.
+  - macOS: .dmg; aarch64 for Apple Silicon, x64 for Intel.
+  - Linux: .AppImage (portable), .deb or .rpm.
+  - Android: the phone app that pairs with DBine on your computer. Install it from dbine.com or with the -android.apk below; the first time, Android asks to allow installing apps from that source (the browser or the files app).
+  - Linux (Flatpak): .flatpak (x86_64 or aarch64), for flatpak install --user ./dbine-….flatpak; it doesn't update itself. Built by the flathub workflow, it appears here a while after the other files.
+  Version 0.1.4 and later receive it through the automatic update.
+  - macOS: signed with an Apple Developer ID and notarized by Apple, so it opens without warnings.
+  - Windows: the -setup.exe installer and DBine_x64-portable.exe are signed (Open Source Developer Marcos Panichella, Certum). While the certificate builds its reputation, SmartScreen may still ask for "More info" › "Run anyway".
+  - Each engine's driver (except SQLite) is downloaded the first time you connect.
+ReleaseNotesUrl: https://github.com/addlayer-io/dbine/releases/tag/v1.11.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

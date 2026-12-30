@@ -1,0 +1,85 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: CycloneDX.cdxgen
+PackageVersion: 13.12.0
+PackageLocale: en-US
+Publisher: OWASP Foundation
+PublisherUrl: https://owasp.org/
+PublisherSupportUrl: https://github.com/CycloneDX/cdxgen/issues
+Author: CycloneDX
+PackageName: CycloneDX Generator (cdxgen)
+PackageUrl: https://github.com/CycloneDX/cdxgen
+License: Apache-2.0
+LicenseUrl: https://github.com/CycloneDX/cdxgen/blob/HEAD/LICENSE
+ShortDescription: A polyglot tool and a library for generating various Bill of Materials in CycloneDX specification.
+Description: Generate Software Bill of Materials (SBOM) for most applications and container images with a single command. Generate Operations Bill of Materials (OBOM) for Linux and Windows hosts. Integrate with any CI/CD pipeline. Automatically submit the generated BOM to your dependency track server for analysis.
+Moniker: cdxgen
+Tags:
+- bom
+- cbom
+- containers
+- cyclonedx
+- docker
+- oci
+- owasp
+- package-url
+- purl
+- saasbom
+- sbom
+- sca
+- software-bill-of-materials
+- supply-chain
+ReleaseNotes: |-
+  13.12.0
+  This release helps you in three ways. If your organization has private packages, cdxgen can now keep their names away from public registries. If you are preparing for post-quantum cryptography, the CBOM finds far more of what your code and servers use, and shows where. And if you scan PHP, Go or JavaScript, the package list is more complete and points at the right package. The default spec version stays 1.7.
+  Keep private package names private
+  To build an SBOM, a scanner asks public registries about the packages it finds, and it may run package managers that do the same. For a private package, each of those requests tells an outsider that the name exists, and an attacker who learns the name can publish a package under it. You can now tell cdxgen which names are yours, with --internal-package-prefix, a pattern file or CDXGEN_INTERNAL_PACKAGE_PREFIX. It also picks them up from settings you may already have, such as GOPRIVATE or an npm scope with its own registry.
+  cdxgen then makes no public lookup for those names. Before it runs a package manager, it checks whether that tool would send a private name out, and restricts the tool for that run or skips it. --internal-package-policy strict also ends the run with exit code 6 when something was skipped or refused, so a pipeline can stop there. Private components are marked in the BOM, four new audit rules point out projects that are open to dependency confusion, and --egress-report lists the hosts that were contacted. If your own mirror serves everything, --internal-registry-only lets package managers reach that mirror and nothing else.
+  The guide in docs/INTERNAL_PACKAGES.md says what to configure for each ecosystem and what cannot be covered, such as code that a project runs during its own build (#5137, #5143, #5158).
+  Know which cryptography you use, and what to change first
+  A migration plan is only as good as its inventory. cdxgen now reads the TLS versions, cipher suites and key exchange groups that Java, Python, C, C++, PHP, Ruby, JavaScript and TypeScript code sets, and those in nginx, Apache, HAProxy, OpenVPN, OpenSSL, Envoy and Istio configuration. Servers and code that offer only classical key exchange, or old TLS versions, are reported where earlier versions said nothing. The default key exchanges of eight SSH libraries, OpenSSH certificates and OpenPGP keyrings are read too (#5145, #5148, #5149).
+  The CBOM also helps you decide where to start. For Go, Rust, Kotlin and .NET, and for Java web handlers, it can show the call path from an entry point to the cryptographic call and name the route that exposes it. For JavaScript, Go, Rust and Kotlin, it says whether an algorithm is fixed in the code or comes from a setting, which separates a configuration change from a code change (#5154, #5157).
+  Certificates are found in more places. A scan of a container image or root filesystem now names all 128 certificates in the test collection behind #5138, where it named between 78 and 121 before. TLS Secrets saved from kubectl are read as YAML or JSON, including the UTF-16 files that Windows PowerShell writes (#5137, #5140).
+  Results you can rely on, by ecosystem
+  PHP and WordPress. FreshRSS, Nextcloud, ownCloud, Matomo, MediaWiki, Roundcube and BookStack are listed with their version, and so are WordPress core, plugins and themes, so a self-hosted site can be checked for known vulnerabilities. Libraries inside a plugin's vendor directory are listed even without a composer.lock. Usage evidence goes to the package that really declares a class, and libraries that Composer loads through classmap or files now get evidence as well (#5127, #5146, #5155).
+  Go. One module that fails to resolve no longer changes the result for the whole project. Every module and go.work member gets usage evidence, and each module records where its dependency list came from. --feature-flags go-mod-only gives the same answer on every machine by reading only the go.mod files. Repositories that include aws-cdk, whose Go templates used to break the listing, now resolve correctly (#5133, #5156, #5158).
+  JavaScript. --required-only no longer drops a package version that production code needs just because a development copy was found first (#5152). Bun and pnpm projects report patched, aliased and local dependencies, and the BOM no longer holds absolute paths of the machine that ran the scan (#5132). Minified files are identified from their banner far more often: on a collection of 149 files, 96 are named correctly instead of 13. Eleven are still named wrongly, mostly because the banner states an older version or the original library (#5146).
+  Python, .NET and Java. A Python monorepo with a Pipfile.lock in each project now gets all of them, where it used to get no components (#5158). Scans of .NET projects that use cryptography no longer crash while collecting evidence (#5150). Java and Kotlin projects can be analyzed on JDK 27 (#5157).
+  Safer and faster to run
+  When a project has no lockfile, cdxgen runs its package manager. A hostile project could use its own registry settings to ask for a token from your environment. cdxgen now passes a token only to the public npm registry or to registries that you configured yourself (#5132).
+  tracebom --allow-host example.com now works on its own: the named host is reachable and every other host is refused. A policy file's limits are no longer replaced by the built-in defaults (#5141, #5157). On Linux, earlier versions could record HTTPS requests made by other processes on the same machine. Please check BOMs that tracebom wrote there before you share them.
+  cbom, obom, aibom, saasbom and spdxgen now behave as documented when installed with npm on Windows or with pnpm. Before, they ran as plain cdxgen, and cbom could end successfully with an empty report (#5128).
+  Eight of the smaller tools, among them cdxgen-slim, cdx-verify and cdx-convert, are also available as experimental Bun binaries, whose names end in -bun. On an Apple silicon Mac, cdxgen-slim scanned cdxgen's own lockfile in 85 ms instead of 421 ms, which is worth having in commit hooks and short CI steps. The Node.js binaries remain the default choice (#5132).
+  The workflow audit also gains three rules for GitHub App tokens: a stored private key, a token that outsiders may be able to trigger, and a token with no permission limits (#5124).
+  Before you upgrade
+  Expect more components in BOMs of PHP applications and container images, more entries in CBOMs, and some new post-quantum findings for servers that have not changed.
+  If you set GOPRIVATE, or a project reserves a registry for some names, those names now count as private, and a package manager that cannot be shown to be safe for them is skipped. --no-internal-package-detect turns this off.
+  A private project without a lockfile that refers to ${NPM_TOKEN} for its own registry needs that registry in your own .npmrc. Without it, cdxgen warns and leaves out the install.
+  tracebom --strict no longer applies memory and process limits by default. Set them with --max-memory and --max-processes, or in a policy file.
+  A certificate stored in several Kubernetes Secrets now has one cdx:crypto:k8sSecretName entry for each name, so tools that expect a single value need to allow for more.
+  This release uses atom 4.0.13, atom-parsetools 2.0.9, cdxgen-plugins-bin 4.7.2 and safer-exec 1.4.5. Much of the work was done by AI agents.
+  Thanks
+  Reported the bugs fixed here:
+  - Nora Schöner: #1634
+  - Erin McGill: #1094
+  - Artur L.: #5153, #5144, #5119, #5125
+  - Maxime Robert: #723
+  - pig837: #1089
+  - Dávid Drobný: #2717
+  - Celso Arruda: #5015
+  - trackoor: #5142
+  - almaz045: #5122, #5120, #5121
+  - Raghu Veer Dendukuri: #5118
+  Helped with ideas, sample code, reproducers and investigation:
+  - Artur L.: #723 (comment), #5119, #5119 (comment), #5125
+  - Ashish Vegesna: #1094 (comment)
+  - Manish Tiwari: #5119 (comment), #5118 (comment)
+  - Vladimir Zabelin: #723 (comment)
+  - Celso Arruda: #5015 (comment), #5015
+  - Anastasia Bobeleva: #4971 (comment)
+  - Amon K.: #4971 (comment)
+  Full Changelog: v13.11.0...v13.12.0
+ReleaseNotesUrl: https://github.com/cdxgen/cdxgen/releases/tag/v13.12.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

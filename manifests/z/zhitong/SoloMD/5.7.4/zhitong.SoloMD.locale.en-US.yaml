@@ -1,0 +1,43 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: zhitong.SoloMD
+PackageVersion: 5.7.4
+PackageLocale: en-US
+Publisher: zhitong
+PublisherUrl: https://github.com/zhitongblog
+PublisherSupportUrl: https://github.com/zhitongblog/solomd/issues
+PackageName: SoloMD
+PackageUrl: https://solomd.app/
+License: MIT
+LicenseUrl: https://github.com/zhitongblog/solomd/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 xiangdong li
+ShortDescription: A lightweight Markdown and plain text editor
+Description: |-
+  SoloMD is a free, open-source, cross-platform Markdown + plain text editor
+  built with Tauri 2 + Vue 3 + CodeMirror 6. Under 15 MB installed.
+Moniker: solomd
+Tags:
+- editor
+- markdown
+- tauri
+- text-editor
+- vim
+ReleaseNotes: |-
+  SoloMD v5.7.4
+  修复与加固 / Fixes & Hardening
+  - 多通道云同步基线独立隔离 (#979)：为全部 8 个云同步通道（WebDAV、本地网盘目录、百度网盘、OneDrive、Dropbox、阿里云盘、Google Drive、Cloudflare R2）各自独立维护 .solomd-sync/local_base_<backend>.json 与待上传保护标记，并在首次迁移后归档旧版共享 manifest.json，彻底杜绝新建空笔记在改名触发同步时因跨通道基线污染而被误判为云端删除的问题。
+  - 禁用网盘目录防误写保护 (#980)：统一自动同步、冲突修复弹窗与在线改名前守卫的后端启用策略（sync-backend-policy.ts），绝不再对未开启自动同步的残留 cloudVaultDir 触发全库写入，并在 Rust 侧拦截对已卸载网盘根目录（如已卸载 OneDrive）的静默重建。
+  - Windows 插件沙箱超时修复与每日日志落盘 (#981)：将 Plugin v2 异步 Worker 沙箱托管至隔离自定义协议 solomd-html://localhost/__plugin-sandbox（Windows / Android 为 http://solomd-html.localhost/__plugin-sandbox），彻底解决 Windows 10 WebView2 下 Tauri CSP 'sha256-...' 哈希阻断 srcdoc 内联脚本导致博客园“测试连接” 20 秒超时的问题；同时新增 CSP 违规上报、细粒度执行阶段诊断并将脱敏日志顺序写入每日应用日志。
+  - 「始终显示 Markdown 标记」下表格单元格无闪烁编辑 (#982)：在 CodeMirror 实时编辑与 Windows 纯文本块编辑器中，光标进入含格式表格单元格时保留样式与弱化标记不再丢失闪烁，优化 &nbsp;/&#39; HTML 对比与边界 IME 光标落点，并确保编辑态内 Cmd/Ctrl+点击 外链安全调用系统浏览器而不导致主窗口跳转。
+  Highlights (English)
+  - Per-Backend Sync Baseline Isolation (#979): Isolated .solomd-sync/local_base_<backend>.json and pending-push_<backend>.json across all 8 cloud sync backends, archiving legacy manifest.json on first scoped write so newly created notes can never be misclassified as remotely deleted on rename.
+  - Disabled Local Vault Write Guard (#980): Unified backend eligibility across auto-push and pre-rename guards (sync-backend-policy.ts) so disabled cloudVaultDir paths are never pushed on forceAll, and blocked silently recreating uninstalled cloud drive roots.
+  - Windows WebView2 Plugin Sandbox Fix & Daily Log Persistence (#981): Hosted the Plugin v2 Worker sandbox on the isolated solomd-html custom protocol (avoiding Tauri v2 CSP sha256 hash blockage on srcdoc iframes), added securitypolicyviolation & granular phase telemetry, and persisted secret-redacted diagnostic timelines sequentially to the daily app log.
+  - Flicker-Free Formatted Table Cell Editing (#982): Preserved styled inline Markdown + muted markers inside active editing table cells under Always Show Markers across CodeMirror and Windows plain-block editors, with normalized HTML diffing, boundary CJK IME caret placement, and safe Cmd/Ctrl+Click link handling.
+ReleaseNotesUrl: https://github.com/zhitongblog/solomd/releases/tag/v5.7.4
+Documentations:
+- DocumentLabel: Website
+  DocumentUrl: https://solomd.app/
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

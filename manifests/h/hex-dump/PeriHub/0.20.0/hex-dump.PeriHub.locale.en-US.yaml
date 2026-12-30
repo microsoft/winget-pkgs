@@ -1,0 +1,86 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hex-dump.PeriHub
+PackageVersion: 0.20.0
+PackageLocale: en-US
+Publisher: hex-dump
+PublisherUrl: https://github.com/hex-dump
+PublisherSupportUrl: https://github.com/hex-dump/perihub/issues
+PrivacyUrl: https://hex-dump.github.io/perihub/privacy.html
+Author: hex-dump
+PackageName: PeriHub
+PackageUrl: https://github.com/hex-dump/perihub
+License: MIT
+LicenseUrl: https://github.com/hex-dump/perihub/blob/main/LICENSE
+ShortDescription: One app for gaming mice and keyboards across brands, instead of G HUB, SteelSeries GG, iCUE and Razer Synapse
+Description: Open-source app to configure gaming mice and keyboards from Logitech, SteelSeries, Razer, Corsair and other brands. Lighting, key remapping, DPI, buttons, onboard profiles and macros, with per-app profiles. No account, no telemetry.
+Moniker: perihub
+Tags:
+- corsair
+- dpi
+- gaming-keyboard
+- gaming-mouse
+- keyboard
+- logitech
+- macros
+- mouse
+- razer
+- rgb
+- steelseries
+ReleaseNotes: |-
+  PeriHub 0.20.0 shows button assignments directly on compatible Logitech mouse drawings. The wired G502 HERO now syncs its active colour-cycle drawing to live HID++ LED readings and offers optional LED colour correction. Guided reports let you review the data before sharing it on GitHub and reuse an existing issue when the model matches. This release also adds experimental support for the Logitech G515 TKL over USB and the Logitech Alto Keys K98M backlight over Bolt, adds read-only identification for the Corsair SCIMITAR PRO RGB, confirms the Corsair K70 RGB MK.2 as supported, and fixes clicking keys on the SteelSeries Apex 3 TKL in German as well as Logitech receiver checkbox state.
+  🖱️ New devices
+  - Corsair SCIMITAR PRO RGB mouse (1b1c:1b3e), read-only (identification only) (#601)
+    Details
+    Added from the owner's Windows HID descriptors and truncated USBPcap recording in #601 (firmware 3.14, bootloader 1.01, polling rate 1000 Hz) and facts in ckb-next (GPL-2.0-only, USES_FILE_HWSAVE) and OpenRGB (GPL-2.0-or-later, issue #580 side-button lockup note), with no code copied. Because interface 0 carries a keyboard collection (0001/0006, report 10), PeriHub opens only interface 1 (ffc2/0004, also in 70-perihub.rules on Linux), sends only 0e 01 (feature report first, falling back to an output report on interface 1), and never sends DPI reads or 07 writes until a full untruncated iCUE capture confirms them. See docs/protocols/corsair-legacy-mouse.md.
+  - Logitech G515 TKL on its cable (046d:c358), experimental (#574, #575)
+    Details
+    A clean Windows report confirmed its name, firmware (BL2 32.00.0006, U1 67.01.0008), brightness (100), layout (0x04, German ISO) and identical 0x8040, 0x8071 and 0x8081 replies to the G515 LS TKL behind its receiver (#253): 1 zone, 6 effects, 95 keys and no G keys. Its HID++ collections (ff00/0001 and ff00/0002) sit alone on interface 2 in the Windows collection list (no Linux descriptor report yet). PeriHub now drives its lighting in host mode (RAM) and offers saving startup/shutdown effects and light timers behind the No warranty box. No change has been tried on it yet. See docs/protocols/logitech-usb-hidpp.md and docs/protocols/logitech-keyboard-lighting.md.
+  - Logitech Alto Keys K98M through a Logi Bolt receiver, experimental (#583)
+    Details
+    Its backlight can be turned on and off and its level set, behind the No warranty box. Each change is read back, the keyboard's own delays are kept, and Back to the device's own wheels and buttons puts back what it was. Offered on keyboards with version 4 of the backlight feature (0x1982) that answer as documented; the backlight of the others is still only read. From the keyboard's own answers and Solaar's issue 3248 and pull request 3399 (facts only). The keyboard's owner turned it off and on and set its levels through a Bolt receiver on Linux; putting it back was not reported yet. See docs/protocols/logitech-keyboard-state.md.
+  - Corsair K70 RGB MK.2 confirmed on real hardware by a tester (#599): now supported.
+  🔧 Changes
+  - Wired Logitech G502 HERO
+    Details
+    Now follows the active mouse’s colour on the drawing when the logo and DPI lights cycle together. Separate effects keep their own timing and brightness. An optional adjustment for fixed and breathing colours lets you reduce washed-out midtones before saving. Existing profiles are unchanged until edited.
+  - Device reports
+    Details
+    Now guide you through selecting your device, collecting data and reviewing the public report. Sign in with GitHub to send it. PeriHub adds your report to an existing issue for the model when it finds a clear match. You can skip optional questions and save a copy locally.
+  - The mouse page shows the mouse itself
+    Details
+    The Logitech mice with onboard profiles have their own drawing, with what each button does beside it. Click a button on the drawing or its label to change it. Most of them also have a view from their side for the thumb buttons, and the logo and the lights show the colour of the profile. The main Razer and SteelSeries mice are drawn beside their settings.
+  🐛 Bug fixes
+  - Keyboard page
+    Details
+    Clicking a key on the SteelSeries Apex 3 TKL in German no longer fails with each_key_duplicate (#597). Both key-group lists now key on their internal ids instead of translated labels, and German now labels the modifier group Modifikatoren instead of duplicating Sondertasten.
+  - The Sniper, Forward, DPI, profile and tilt buttons of the G502 X LIGHTSPEED have the right names: it keeps its buttons in another order than the G502 HERO.
+  - The wheels, buttons and F keys of a Logitech device behind a receiver: the checkboxes now start as the device is set (#583)
+    Details
+    They could start unticked, such as Use F1–F12 as standard function keys on a keyboard whose F keys were already standard. The No warranty question and errors, which were below a long list of buttons, are now scrolled into view.
+  📥 Which file to download
+  ────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────
+  System                                          │File
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Windows 10/11                                   │PeriHub_0.20.0_x64-setup.exe (recommended) or
+                                                  │PeriHub_0.20.0_x64_en-US.msi
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Debian/Ubuntu                                   │PeriHub_0.20.0_amd64.deb
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Fedora/openSUSE                                 │PeriHub-0.20.0-1.x86_64.rpm
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution with Flatpak            │PeriHub_0.20.0_x86_64.flatpak
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution (including Arch/CachyOS)│PeriHub_0.20.0_amd64.AppImage
+  ────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────
+  SHA256SUMS.txt has the checksum of every file. The Windows installer is unsigned. Download it from the official release page and verify its checksum before running it. Quit the maker's app (G HUB, GG, iCUE, Synapse…) before using PeriHub with its devices: two programs talking to the same device get in each other's way.
+  🔄 Updating
+  - Windows: PeriHub offers the update in the tray menu and in Settings → Updates.
+  - Linux: install the new file as before. The udev rules have changed: the .deb and .rpm install them; with the AppImage or the Flatpak, install them again as the README says.
+  🧪 Help test your device
+  Open Test my device, select your device and review the report. The optional save test can temporarily change a setting. Skip it if you only want to collect readings. Save a copy locally or sign in with GitHub to share it publicly. PeriHub checks for an existing issue before posting.
+  Full changelog: CHANGELOG.md · all changes since 0.19.0
+ReleaseNotesUrl: https://github.com/hex-dump/perihub/releases/tag/v0.20.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

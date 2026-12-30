@@ -1,0 +1,90 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 57.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - Guard hooks written for Claude Code now work in Antigravity. Before, they ran but blocked nothing, because Antigravity uses its own payload and reply format. Shared hooks now run through a small generated adapter that translates both. (#4564)
+  - Pi can enforce deny rules. Set "pi": { "enforceDeny": true } in .rulesync/permissions.jsonc to generate a guard extension. It is off by default, and a guard rather than a sandbox. (#4563)
+  - Codex CLI: --global follows CODEX_HOME, so you can write the configuration for Codex in Xcode. (#4561)
+  - rulesync doctor warns when a subagent loses its tool limits on another target. An agent that is read-only in Claude Code could be generated with full access elsewhere. (#4559)
+  - DeepSeek Harness: targets.dsh.mcp.rowKind: "server" writes MCP servers in the form its Connectors page lists. (#4562)
+  - Most commands are about twice as fast. (#4549)
+  - Zed settings with comments are accepted and keep them, and tool files saved with a UTF-8 byte order mark can be read. (#4551, #4558)
+
+  Breaking changes
+  - Antigravity hooks (antigravity-cli, antigravity-ide, antigravity-plugin) (#4564)
+    - The shared sessionStart, preToolUse, postToolUse and stop hooks need node on the PATH Antigravity uses. Without it, matching preToolUse calls are denied.
+    - A preToolUse hook that fails in any way now denies the call. Set failClosed: false on the hook to block only on an explicit answer.
+    - Shared project hooks run from the project root instead of .agents/.
+    - A hook written for Antigravity's own payload belongs in the antigravity-cli / antigravity-ide override block, where it is written as before. import puts native hooks there, so other targets no longer get them; it warns and names the events.
+  - Codex CLI: if CODEX_HOME is set, generate --global and import --global use that directory instead of ~/.codex. (#4561)
+    - The first run can replace what you wrote there by hand, such as mcp_servers, hooks.json and AGENTS.md. Back it up or import first, and preview with --dry-run.
+    - Files generated earlier in ~/.codex stay. Skills and commands still go to ~/.agents/skills.
+  - doctor --strict can newly fail for a subagent that sets tool limits for one target only but is generated for others. Add limits for the other targets, state full access there, or narrow targets. (#4559)
+  - Permission rules that end in :* or * apply in more places: (#4548, #4560)
+    - Hermes Agent: a deny for git push * or git push:* also blocks git push without arguments.
+    - Kilo Code: :* rules now restrict commands, as in OpenCode since v56.0.1. An ask such as git push:* after "*": "deny" now asks instead of denying.
+
+  Good to know when upgrading
+  - Run rulesync gitignore again if you generate for Antigravity or turn on the Pi guard: the adapter and the extension are new generated files. (#4563, #4564)
+  - Pi guard: path rules do not apply to bash, so cat .env needs a command rule. The docs list the other limits. (#4563)
+  - DeepSeek Harness: a server that you already declare in your own server row is no longer written a second time. (#4562)
+  - A JSON file that Rulesync writes whole loses its byte order mark, so generate --check may report it once. (#4558)
+  - Known issue: most tools drop args of a command hook without a warning. Put the arguments into command for them. (#4565)
+
+  What's Changed
+
+  Features
+  - feat(pi): enforce deny rules through an opt-in generated extension by @dyoshikawa in #4563
+  - feat(codexcli): follow CODEX_HOME for the global output root (Xcode Codex) by @dyoshikawa in #4561
+  - feat(mcp): add a dsh option to write MCP servers as manager server rows by @dyoshikawa in #4562
+  - feat(doctor): warn when a subagent's tool limits are missing on another target by @dyoshikawa in #4559
+
+  Bug fixes
+  - fix(hooks): run shared Antigravity hooks through a Claude Code adapter by @dyoshikawa in #4564
+  - fix(permissions): scope the trailing :* reading to commands and enforce it in more places by @dyoshikawa in #4560
+  - fix(permissions): enforce bare command and all-tools trailing :* restrictions in Hermes Agent by @521Peter in #4548
+  - fix(zed): parse and preserve JSONC in Zed settings.json by @daTuzzo in #4551
+  - fix: read source and hook ownership locks with a leading UTF-8 BOM by @FOGEAV in #4552
+  - fix(import): keep the comments of a JSONC file that starts with a byte order mark by @TuanChill in #4545
+  - fix: read tool files that start with a byte order mark, and other review follow-ups by @dyoshikawa in #4558
+
+  Performance
+  - perf(cli): make most commands about twice as fast by @dyoshikawa in #4549
+  - perf(cli): leave the code cache out of the standalone executables by @dyoshikawa in #4554
+
+  Other
+  - docs: replace the logo with a transparent mascot logo by @dyoshikawa in #4546
+  - chore: update Homebrew formula to v56.0.1 by @dyoshikawa in #4547
+  - ci(deps): bump softprops/action-gh-release from 3.1.0 to 3.1.1 in the all-actions group by @dependabot[bot] in #4535
+
+  Contributors
+  - @521Peter
+  - @daTuzzo
+  - @dyoshikawa
+  - @FOGEAV
+  - @TuanChill
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v57.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

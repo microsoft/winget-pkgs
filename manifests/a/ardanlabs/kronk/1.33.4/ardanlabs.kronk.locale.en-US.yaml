@@ -1,0 +1,156 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ardanlabs.kronk
+PackageVersion: 1.33.4
+PackageLocale: en-US
+Publisher: Ardan Labs
+PublisherUrl: https://www.ardanlabs.com/
+PublisherSupportUrl: https://github.com/ardanlabs/kronk/issues
+PackageName: Kronk
+PackageUrl: https://www.kronkai.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/ardanlabs/kronk/blob/v1.33.3/LICENSE
+ShortDescription: Local LLM inference SDK and server CLI
+Moniker: kronk
+Tags:
+- golang
+- local-ai
+- local-inference
+ReleaseNotes: |-
+  Release Notes - v1.33.4
+  Release Date: December 10, 2026
+  Overview
+  Version 1.33.4 brings Qwen4 and DFlash2 model support, DSpark speculative drafting, IMC rollback forks with a new read-only cache mode, slot state reuse, and a new prefill tuning knob. It also ships four llama.cpp upgrades (b12898 through b13107), Malina v1.2.7, catalog schema 3.2 with generic draft metadata, a new pull/update screen in the BUI, and a batch of Responses API, reranker, and image-handling fixes.
+  Detailed Changes
+  New Features
+  Feature Qwen4 Support
+  - Author: William Kennedy
+  - Added Qwen4 to the test matrix and CI coverage (#1233).
+  - Added IMC snapshot rollback for Qwen hybrid models: supported models can reuse an earlier checkpoint after the latest complete prompt diverges, serving divergent requests as automatic read-only forks (#1250).
+  - Removed the Qwen4 CI test again after validation, keeping the runtime support in place (#1255).
+  Feature DFlash2 Support
+  - Author: William Kennedy
+  - Added support for DFlash2 models across the SDK, model config, and CI model pulls (#1224).
+  Feature DSpark Speculative Drafting
+  - Author: William Kennedy
+  - Added DSpark companion drafter support, including catalog metadata, model pull options, CI test models, and SDK configuration (#1206).
+  - Companion drafters now default to 3 proposals, matching llama-server, with the trained maximum as a cap (#54c23063).
+  Feature Slot State Reuse
+  - Author: William Kennedy
+  - Added the ability to maintain state in a slot for reuse across requests, with IMC storage examples and scenarios (#1218).
+  Feature Read-Only Cache
+  - Author: William Kennedy
+  - Added a read-only cache mode so requests can consume cached state without writing to IMC storage (#1214).
+  Feature Prefill Knob
+  - Author: William Kennedy
+  - Added a new prefill configuration knob with kronk config questions, model show output, and BUI documentation (#1209).
+  Feature Pull Update Screen
+  - Author: William Kennedy
+  - Added a new pull/update screen to the BUI model list and download flow, with matching CLI behavior (#1240).
+  Feature Generic Draft Catalog Schema
+  - Author: William Kennedy
+  - Moved the model catalog to schema version 3.2, replacing MTP-specific companion fields with generic draft metadata (method, file, original, url, size) that supports mtp, dspark, and conventional methods, with automatic migration of older catalogs (#54c23063).
+  Improvements
+  Improvement llama.cpp Upgrades
+  - Author: William Kennedy
+  - Upgraded the llama.cpp native runtime four times: b12898 (#1219), b12972 (#1229), b13032 (#1237), and b13107 with associated fixes (#1252).
+  - Adopted new llama/yzma APIs for media prefill and caching improvements (#1221).
+  - Remote GPU users must upgrade RPC servers alongside Kronk; protocol 11.0.0 replaces 10.0.2.
+  Improvement Malina Upgrades
+  - Author: William Kennedy
+  - Upgraded the Malina bindings to v1.2.7 (#1222, #1254), including progress reporting changes and new curated model bundles.
+  Improvement Catalog and MTP Improvements
+  - Author: William Kennedy
+  - Catalog changes, llama upgrade, and MTP improvements including automatic companion discovery that skips sidecars when GGUF headers confirm a supported embedded head (#54c23063).
+  Improvement Quick-Check Reliability Tool
+  - Author: William Kennedy
+  - Updated quick-check specs, evidence handling, and concurrency tests (#1215).
+  Improvement CI Infrastructure
+  - Author: Florin Pățan
+  - Docker in Linux runner jobs and a CPU-only WSL2 fleet (#1204).
+  - Per-runner tool cache volume and optional Docker Hub mirror for job daemons (#1251).
+  Library Updates
+  - Author: William Kennedy
+  - yzma updated from v1.33.1 to v1.35.1, tracking llama.cpp b13107.
+  - malina updated from v1.2.5 to v1.2.7.
+  - Go module updates: bubbletea v2.3.0, charmbracelet/x/ansi v0.12.0, golang-jwt/jwt v5.4.0, modelcontextprotocol/go-sdk v1.9.1, open-policy-agent/opa v1.23.2, OpenTelemetry v1.48.0, and golang.org/x refreshes.
+  Bug Fixes
+  Bug Fix Responses API
+  - Author: Alex Castillo González
+  - Report token usage on streamed responses (#1247).
+  - Keep function_call_output content parts intact (#1239).
+  - Keep assistant text alongside tool calls in non-streaming output (#1236).
+  - Preserve terminal item status in Responses streams (#1230).
+  Bug Fix Model and SDK
+  - Author: Alex Castillo González
+  - Report reconciled reasoning usage after stop flush (#1235).
+  - Accept empty chat stop arrays (#1227).
+  - Honor integer embedding dimensions in the Go SDK (#1225).
+  Bug Fix Tooling and CLI
+  - Author: Alex Castillo González
+  - kronk diagnose now honors the --base-path flag instead of always inspecting the default ~/.kronk install (#1238).
+  - Bucky honors the base path for local library commands (#1234).
+  Bug Fix Reranker and Model Handling
+  - Author: William Kennedy
+  - Fixed reranker loading and scoring: GGUFs without a supported relevance-scoring head are rejected, Qwen3 rerankers use their embedded prompt without double sigmoid, and BGE-style rerankers receive proper separator tokens (#1217).
+  - Fixed null handling issue (#1212) and Gemma tool call parsing (#1208).
+  - Fixed MTP companion downloads via the updated catalog (#1246).
+  - Fixed batch image handling in the engine and IMC media caching (#1248).
+  - Fixed dedicated-card memory budget behavior (#1249).
+  - Fixed the chat example (#1232) and various test regressions (#1210, #1220, #1226, #1228).
+  Documentation
+  Documentation Manual Updates
+  - Author: William Kennedy
+  - Manual chapters 2, 3, 5, 6, 8, 10, 11, 13, 19, and 20 updated alongside features, including OpenVINO migration guides for b12898/b12972/b13098, rollback fork semantics, image preprocessing defaults, and DSpark configuration. Documentation shipped with the feature and fix commits rather than as standalone commits.
+  Dependencies
+  Dependency Native and Module Upgrades
+  - Author: William Kennedy
+  - llama.cpp native libraries advanced from b12728-era bundles to b13107; OpenVINO, RPC, and image preprocessing defaults change accordingly.
+  - yzma v1.35.1 and malina v1.2.7.
+  - OpenTelemetry, OPA, MCP go-sdk, JWT, and Charm libraries refreshed to current minor versions.
+  Statistics
+  ─────────────┬─────
+  Category     │Count
+  ─────────────┼─────
+  Total Commits│40
+  ─────────────┼─────
+  New Features │8
+  ─────────────┼─────
+  Improvements │12
+  ─────────────┼─────
+  Bug Fixes    │20
+  ─────────────┼─────
+  Documentation│0
+  ─────────────┴─────
+  Contributors:
+  - William Kennedy
+  - Alex Castillo González
+  - Florin Pățan
+  Upgrade Notes
+  Breaking Changes
+  Yes. See BREAKING_CHANGES.md for the full v1.33.4 list. Highlights:
+  - IMC Rollback Forks: divergent requests on supported Qwen hybrid and Gemma4 text models become automatic read-only forks; they no longer create durable IMC branches.
+  - Dedicated GPU Memory Budget: omitted/zero/negative budget-percent now uses 100% of VRAM with no fixed reserve on dedicated GPUs.
+  - Image Preprocessing Defaults: new default image-token-budget caps for Gemma 4 (280) and Qwen-VL (2116) after the llama.cpp b13098 move.
+  - Malina Progress Callbacks: WithProgress and /v1/images/events now report sampling only, not model loading.
+  - OpenVINO: removed/renamed environment variables and rebuilt compiled-cache identities across b12898, b12972, and b13098.
+  - Remote GPU RPC: protocol 11.0.0; protocol-10 servers fail the handshake.
+  - Companion Drafter Config: Config.MTPDrafterFile / WithMTPDrafterFile replaced by Config.DrafterFile / WithDrafterFile.
+  - Generic Draft Pull Options: kronk model pull --mtp-draft replaced by --draft/--draft-method; SDK download APIs replaced by DownloadDraftURLsWithProgress.
+  - Catalog Draft Schema: schema 3.2 replaces MTP-specific fields with generic draft metadata; models.Catalog.Version is now a string.
+  - Reranking: stricter GGUF loading, corrected scores, and errors instead of truncation for oversized pairs.
+  Migration
+  - Rename MTPDrafterFile/WithMTPDrafterFile to DrafterFile/WithDrafterFile in SDK callers.
+  - Update draft download calls to DownloadDraftURLsWithProgress with a CatalogDraft value, and use --draft URL --draft-method mtp on the CLI.
+  - Back up ~/.kronk/catalog/catalog.yaml before upgrading; v3.2 catalogs cannot be read by older releases.
+  - Upgrade remote llama.cpp RPC servers to the same build as Kronk's runtime.
+  - Re-evaluate reranker score thresholds and set explicit image-token-budget values where the new defaults reduce detail.
+  - Review OpenVINO environment variables and rebuild compiled caches per the migration guides in Chapter 2.
+  Recommended Actions
+  - Upgrade Kronk bindings and native libraries together; do not mix versions.
+  - Run kronk diagnose after upgrading to validate the install, especially with --base-path.
+  - Re-run your workload benchmarks after the llama.cpp upgrades and budget change, and re-validate reranker thresholds if you use reranking.
+ReleaseNotesUrl: https://github.com/ardanlabs/kronk/releases/tag/v1.33.4
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

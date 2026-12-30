@@ -1,0 +1,132 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: cita-777.Metapi
+PackageVersion: 1.4.1
+PackageLocale: zh-CN
+Publisher: cita-777
+PublisherUrl: https://github.com/cita-777
+PublisherSupportUrl: https://github.com/cita-777/metapi/issues
+PackageName: Metapi
+PackageUrl: https://metapi.cita777.me/
+License: MIT
+LicenseUrl: https://github.com/cita-777/metapi/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Metapi contributors
+ShortDescription: 将分散的 AI 中转站聚合为一个统一网关
+Description: |-
+  现在 AI 生态里有越来越多基于 New API / One API 系列的聚合中转站，要管理多个站点的余额、模型列表和 API 密钥，往往既分散又费时。
+  Metapi 作为这些中转站之上的元聚合层（Meta-Aggregation Layer），把多个站点统一到 一个入口（可按项目配置多个下游 API Key）——下游所有工具（Cursor、Claude Code、Codex、Open WebUI 等）即可无感接入全部模型。当前支持的上游范围已经不止传统聚合面板，还包括：
+  - 聚合面板： New API、One API、OneHub、DoneHub、Veloera、AnyRouter、Sub2API
+  - 通用兼容接口：OpenAI / Claude / Gemini compatible endpoints，以及 cliproxyapi / CPA
+  - 官方预设：阿里云 / 智谱 / 豆包 Coding Plan，DeepSeek，Moonshot(Kimi)，MiniMax，ModelScope
+  - OAuth 连接：Codex、Claude、Gemini CLI、Antigravity
+Tags:
+- 人工智能
+- 代理
+- 大语言模型
+- 聊天机器人
+ReleaseNotes: |-
+  ⚠️ 升级前必读
+  - Docker 用户必须拉取新镜像并重建容器，不能在 1.4.0 的更新中心里直接升级。 本版本的运行时从 Node.js 25 升级到 26 LTS。在 1.4.0 里点击升级会提示 NODE_VERSION_MISMATCH，不会切换版本，原服务继续运行。
+  - 先停止服务，再备份数据库、data 和 runtime。 服务运行时仍在写入，三者可能对不上。
+  - 升级后不能直接切回 1.4.0。 本版本新增 5 个数据库迁移。需要回退时，先停止服务和自动重启，恢复同一次备份的数据库、data 和 runtime，再把镜像标签改回升级前的版本（例如 v1.4.0）启动。只恢复备份而不换回镜像，仍会启动 1.4.1。
+  - 使用反向代理时，请确认 TRUSTED_PROXIES 设置正确。 本版本新增鉴权失败限流，设置不当会让所有客户端共用代理地址的限流额度。
+  以下命令使用默认服务名 metapi，如果你的 Compose 文件用了其他服务名，请替换。保留原有的两个卷挂载；如果固定了镜像标签，先改成 v1.4.1。
+  在 Compose 目录停止服务：
+  docker compose stop metapi
+  完成备份后，拉取新镜像并重建容器：
+  docker compose pull metapi
+  docker compose up -d metapi
+  从 1.3.x 升级请先阅读部署与升级说明。
+  安全
+  - 视频任务仅允许创建它的下游密钥查询和删除。升级前未记录创建者的历史任务仅允许全局代理令牌访问。向多个下游用户分发密钥的实例请尽快升级。
+  - 新增鉴权失败限流：同一来源每分钟最多 60 次错误的管理令牌、120 次未知的代理密钥，超出后返回 429。
+  - 视频任务和文件的新 ID 改用密码学随机数生成，已有 ID 仍然可用。
+  - 更新存在已知安全问题的依赖。
+  新增
+  - 新增 Nodecode 平台适配与站点初始化预设
+  - 支持 Server 酱 Max 与 Server 酱 ³ SendKey 路由及业务状态码校验
+  - 新建连接时可以先设置独立代理，再验证和创建
+  - 路由支持按累计调用次数排序，模型用量可分页查看全部模型
+  - API Key 渠道支持会话粘性
+  - 站点和连接列表支持隐藏已禁用的项目
+  变更
+  - 运行时升级到 Node.js 26 LTS，源码部署需要 Node.js 26 或更高版本
+  - 管理端首次访问默认显示英文，已保存的语言选择不受影响
+  - 站点主地址和通知地址最长为 8,192 个字符，超长时拒绝保存
+  修复
+  - 修复 Docker 从 1.3.x 升级到 1.4 后，因旧启动命令或数据卷权限导致容器无法启动的问题
+  - 修复账户被非鉴权错误误标为过期、站点创建失败仍显示成功，以及同步覆盖本地令牌设置的问题
+  - 修复站点运行健康状态每次启动只保存一次，重启后恢复旧状态的问题
+  - 修复上游在流式响应中途出错时，下游未收到错误结束标记、请求未计入失败的问题
+  - 修复中断站点模型探测后，已探测到的不可用模型没有保存的问题
+  - 修复部分平台因地址包含相似文字而被误识别的问题
+  - 修复桌面版更新中心显示版本为 0.0.0 的问题
+  - 修复日志自动刷新重复请求、仪表盘旧数据覆盖新数据，以及弹窗焦点和滚动异常
+  - 减少管理界面首屏加载体积，登录页不再加载图表组件
+  What's Changed
+  依赖更新
+  - chore(deps): bump cross-spawn from 7.0.6 to 7.1.2 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/641
+  - chore(deps): bump lodash-es from 4.17.23 to 4.18.1 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/663
+  - chore(deps-dev): bump @xmldom/xmldom from 0.8.11 to 0.8.15 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/664
+  - chore(deps): bump zod from 4.4.3 to 4.6.6 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/665
+  - chore(deps-dev): bump joi from 18.2.1 to 18.3.2 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/666
+  - chore(deps): bump shell-quote and concurrently by @dependabot[bot] in https://github.com/cita-777/metapi/pull/671
+  - chore(deps): bump app-builder-lib and electron-builder by @dependabot[bot] in https://github.com/cita-777/metapi/pull/672
+  - chore(deps-dev): bump esbuild from 0.25.12 to 0.28.1 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/673
+  - chore(deps-dev): bump tmp from 0.2.5 to 0.2.7 by @dependabot[bot] in https://github.com/cita-777/metapi/pull/674
+  - chore(deps): bump builder-util-runtime and electron-builder by @dependabot[bot] in https://github.com/cita-777/metapi/pull/675
+  - chore(deps): bump the github-actions group across 1 directory with 3 updates by @dependabot[bot] in https://github.com/cita-777/metapi/pull/729
+  - chore(deps): bump the npm-updates group across 1 directory with 35 updates by @dependabot[bot] in https://github.com/cita-777/metapi/pull/735
+  其他合并的 PR
+  - [chore] 整合 Dependabot 更新并修复工具链兼容性 by @cita-777 in https://github.com/cita-777/metapi/pull/662
+  - fix: 修复 1.4.0 账户、路由与客户端兼容问题 by @cita-777 in https://github.com/cita-777/metapi/pull/667
+  - chore: 合入新一轮依赖更新并修复审计失败 by @cita-777 in https://github.com/cita-777/metapi/pull/670
+  - chore: 一次性刷新依赖并分组维护安全更新 by @cita-777 in https://github.com/cita-777/metapi/pull/676
+  - chore: 将常规依赖更新限定为兼容版本 by @cita-777 in https://github.com/cita-777/metapi/pull/679
+  - [feature] 重设计 Metapi 双语官网与毛绒 π 品牌形象 by @cita-777 in https://github.com/cita-777/metapi/pull/657
+  - [docs] 补齐官网英文文档 by @cita-777 in https://github.com/cita-777/metapi/pull/669
+  - [fix] 补齐官网英文文档并切换默认 README by @cita-777 in https://github.com/cita-777/metapi/pull/681
+  - [fix] 修复 README 徽章并调整部署与赞助展示 by @cita-777 in https://github.com/cita-777/metapi/pull/682
+  - [feature] 增强毛绒 π 动画并保持细节清晰 by @cita-777 in https://github.com/cita-777/metapi/pull/683
+  - [chore] 精简仓库：清理冗余的过时测试与文档、合并一些重复实现 by @cita-777 in https://github.com/cita-777/metapi/pull/689
+  - [fix] 修复模型探测中止后抛出 TypeError by @cita-777 in https://github.com/cita-777/metapi/pull/687
+  - [fix] 修复站点运行健康快照每个进程只持久化一次 by @cita-777 in https://github.com/cita-777/metapi/pull/688
+  - [feature] 双发行线：按主版本构建原版或 V2g 管理前端并整合共用后端 by @cita-777 in https://github.com/cita-777/metapi/pull/690
+  - [perf] 减少 v2g 长下拉列表的逐项动画开销，修复 470 项用例在 CI 超时 by @cita-777 in https://github.com/cita-777/metapi/pull/700
+  - [fix] 修复鉴权边界守卫逐路径核对并清理历史放行条目 by @cita-777 in https://github.com/cita-777/metapi/pull/706
+  - [fix] 修复日志轮询去重退避与仪表盘测速并发及过期回写 by @cita-777 in https://github.com/cita-777/metapi/pull/708
+  - [fix] 清理模型广场定时器与卸载后响应，并节流模型测试会话持久化 by @cita-777 in https://github.com/cita-777/metapi/pull/709
+  - [docs] 同步更新中心规范中的锁职责与漂移检查规则说明 by @cita-777 in https://github.com/cita-777/metapi/pull/710
+  - [docs] 按当前 main 重建通用 Trellis spec 树并忽略本地任务目录 by @cita-777 in https://github.com/cita-777/metapi/pull/711
+  - [perf] 避免原版前端首屏静态加载 VisActor 图表分包 by @cita-777 in https://github.com/cita-777/metapi/pull/712
+  - [docs] 校正中英文 README 的 React 版本与双发行线图表说明 by @cita-777 in https://github.com/cita-777/metapi/pull/713
+  - [fix] 修复从 1.3.x 升级到 1.4 后 Docker 容器无法启动的问题 by @cita-777 in https://github.com/cita-777/metapi/pull/697
+  - [fix] 补齐鉴权失败限流，修复平台误识别和 URL 尾斜杠处理性能问题 by @cita-777 in https://github.com/cita-777/metapi/pull/696
+  - [chore] 新增定向测试与工作树初始化脚本，补齐本地检查和 PR 规范 by @cita-777 in https://github.com/cita-777/metapi/pull/699
+  - [refactor] 将 TokensPanel 迁入 tokens 领域目录并清零跨页导入豁免 by @cita-777 in https://github.com/cita-777/metapi/pull/707
+  - [test] 新增回环 Fake 上游、四协议一致性矩阵并修复矩阵发现的三处边界问题 by @cita-777 in https://github.com/cita-777/metapi/pull/705
+  - [fix] 修复原版前端浮层焦点、滚动锁、通知计时与搜索弹窗请求竞态 by @cita-777 in https://github.com/cita-777/metapi/pull/715
+  - [ci] 接入代理黑盒 E2E 与聚合必过门禁 by @cita-777 in https://github.com/cita-777/metapi/pull/701
+  - [fix] 统一四种上游流内出错时 Chat 下游以 finish_reason=error 终止并计入失败 by @cita-777 in https://github.com/cita-777/metapi/pull/723
+  - [refactor] 设置页三个弹窗统一复用 CenteredModal 管理焦点与滚动锁 by @cita-777 in https://github.com/cita-777/metapi/pull/724
+  - [ci] 按 PR 改动路径路由六条检查通道并保留全量兜底 by @cita-777 in https://github.com/cita-777/metapi/pull/716
+  - [fix] 抢救旧 stash 中的连接筛选定位与高级路由规则预览修复 by @cita-777 in https://github.com/cita-777/metapi/pull/714
+  - [chore] 升级到 Node.js 26 LTS，并兼容旧 Node 主版本的运行时卷 by @cita-777 in https://github.com/cita-777/metapi/pull/698
+  - [feature] 为 v2g 接入 Storybook、五类极端合成样本与独立 CI 构建 by @cita-777 in https://github.com/cita-777/metapi/pull/717
+  - [ci] 接入文档与 Storybook 两阶段 Cloudflare 静态预览 by @cita-777 in https://github.com/cita-777/metapi/pull/718
+  - [feature] 新增 v2g 独立 MSW 只读演示站并接入静态预览三链接评论 by @cita-777 in https://github.com/cita-777/metapi/pull/720
+  - [fix] 修复极端数据与高密度真实数据下 v2g 多处文本、图表与表格溢出 by @cita-777 in https://github.com/cita-777/metapi/pull/719
+  - [test] 新增 Storybook 布局不变量检查、Vitest Browser 逐页扫描与独立 CI by @cita-777 in https://github.com/cita-777/metapi/pull/721
+  - [chore] 接入 Knip 信息检查、Dependabot 冷却期与 CODEOWNERS by @cita-777 in https://github.com/cita-777/metapi/pull/722
+  - [chore] 为服务端 noImplicitAny 建立按文件收紧的类型基线 by @cita-777 in https://github.com/cita-777/metapi/pull/703
+  - [chore] 用 AST 扩展仓库漂移检查测试规范与逃生口基线收紧 by @cita-777 in https://github.com/cita-777/metapi/pull/702
+  - feat: 支持 Server 酱 Max 与 Server 酱 ³ SendKey 路由 by @easychen in https://github.com/cita-777/metapi/pull/680
+  - feat: add Nodecode as a named platform and provider preset by @ThomShark in https://github.com/cita-777/metapi/pull/691
+  New Contributors
+  - @easychen made their first contribution in https://github.com/cita-777/metapi/pull/680
+  - @ThomShark made their first contribution in https://github.com/cita-777/metapi/pull/691
+  Full Changelog: https://github.com/cita-777/metapi/compare/v1.4.0...v1.4.1
+ReleaseNotesUrl: https://github.com/cita-777/metapi/releases/tag/v1.4.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

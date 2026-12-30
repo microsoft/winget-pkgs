@@ -1,0 +1,68 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 56.0.1
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  A bug fix release. The most important fix makes git push:* rules work in OpenCode and Hermes Agent, so regenerate if you use them.
+  Highlights
+  - OpenCode and Hermes Agent: rules such as git push:* now restrict commands. Claude Code reads a trailing :* as *, but these tools take the colon literally, so an imported deny or ask did nothing, without a warning. Such a rule is now written in both spellings. MiMo Code gets the same change. (#4530)
+  - Files saved with a UTF-8 byte order mark are accepted. Windows PowerShell 5.1 writes one, and rulesync.jsonc or the mcp, hooks and permissions files in .rulesync/ failed with InvalidSymbol at offset 0. (#4529)
+  - Kimi Code: a project import keeps the rest of your kimi-code block. Settings such as dangerousCommandGuard and defaultPermissionMode were lost. (#4528)
+  - Rulesync reads and writes files with less overhead. (#4533)
+
+  Good to know when upgrading
+  - After rulesync generate, OpenCode and Hermes Agent may block or ask for commands that ran before, because your :* rules now apply. An allow is unchanged. (#4530)
+  - Hermes Agent: git push:* does not cover git push without arguments yet. Add a rule for git push as well. (#4543)
+  - OpenCode: a git push:* rule set to ask after "*": "deny" now asks instead of denying, because OpenCode applies the last matching rule. git push * already worked this way. (#4543)
+  - Importing permissions into a .rulesync/permissions.jsonc that starts with a byte order mark removes its comments. Save the file without the mark first. (#4542)
+  - The release binaries are now built with the stable Bun 1.5 instead of a canary build. (#4534)
+
+  What's Changed
+
+  Bug fixes
+  - fix(permissions): enforce trailing :* restrictions in OpenCode and Hermes Agent by @reedme17 in #4530
+  - fix(jsonc): accept a byte order mark in config and source files by @hunar2006 in #4529
+  - fix(kimi-code): preserve non-rule keys when importing project permissions by @Pratham2511 in #4528
+
+  Performance
+  - perf: look up paths and read and write text files synchronously by @dyoshikawa in #4533
+
+  Development
+  - build: replace pnpm with Bun 1.5 for development by @dyoshikawa in #4534
+  - build: type check with Bun's built-in checker instead of tsgo by @dyoshikawa in #4540
+  - test: halve the unit suite and run the E2E files in parallel by @dyoshikawa in #4527
+  - test: run E2E tests on the compiled CLI and reuse unit test workers by @dyoshikawa in #4531
+  - test: make and remove test directories with synchronous calls by @dyoshikawa in #4532
+  - test: accept a bun.lock without the empty list of trusted dependencies by @dyoshikawa in #4537
+
+  Dependencies
+  - ci(deps): bump the all-actions group with 2 updates by @dependabot in #4471
+  - ci(deps): bump cicd-sensor/cicd-sensor-action from 0.0.41 to 0.0.42 by @dependabot in #4472
+  - chore(deps): bump the all-dependencies group with 74 updates by @dependabot in #4473
+  - chore(deps): bump the major-dependencies group with 12 updates by @dependabot in #4474
+
+  Contributors
+  Thank you to @reedme17, @hunar2006 and @Pratham2511 for the three fixes in this release.
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v56.0.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,79 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: simple-acme.simple-acme
+PackageVersion: 2.4.2
+PackageLocale: en-US
+Publisher: simple-acme
+PublisherUrl: https://simple-acme.com/
+PublisherSupportUrl: https://github.com/simple-acme/simple-acme/issues
+Author: Wouter Tinus
+PackageName: simple-acme
+PackageUrl: https://github.com/simple-acme/simple-acme
+License: Apache-2.0
+LicenseUrl: https://github.com/simple-acme/simple-acme/blob/main/LICENSE
+Copyright: Copyright 2015 Bryan Livingston
+CopyrightUrl: https://github.com/simple-acme/simple-acme/blob/main/LICENSE
+ShortDescription: A simple cross platform ACME client (for use with Let's Encrypt et al.)
+Description: |
+  A simple cross platform ACME client - for use with Let's Encrypt. Forked from win-acme.
+Moniker: wacs
+Tags:
+- acme
+- apache
+- automation
+- certificates
+- cli
+- client
+- cross-platform
+- csharp
+- dotnet
+- free
+- https
+- iis
+- letsencrypt
+- linux
+- pem
+- rfc8555
+ReleaseNotes: |-
+  Features
+  - The new RenewalPercentage setting - defaulting at 70 for new installations - makes certificates renew automatically at a specified percentage of their lifetime. This system makes more sense than a fixed number of days in the current era of shortening lifetimes on the one hand, and broader use of ACME for 200+ day certificates on the other hand. Existing users do not need to change anything with urgency because various safeguards have in place for a long time to prevent expiry of certificates with a shorter lifetime than the pre-existing RenewalDays setting - i.e. ARI and the RenewalMinimumValidDays check.
+  Enhancements
+  - Settings related to validation in settings.json have been reorganized to be more easily discoverable and understandable. The program retains backwards compatibility with the older JSON schema, so there is no need to update any existing configurations. New features are:
+    - Customize the default port for self-hosting HTTP and/or TLS validation - requested by @PatrickOnGit in #120
+    - Option to disable any attempts to contact authoritative name servers - requested by @kuechn in #682
+  - When selecting AES256 for PFX protection, previously only the private key was protected using this algorithm. The program now also encrypts the certificates themselves. Reported by @stanchui in #771.
+  - The setting Cache.DeleteStaleFilesDays now has a minimum value of 428 days to prevent deleting cache files related to certificates valid for 398 days issued on or before March 14, 2026, preventing unnecessary re-orders caused by the previous 120 day default. The minimum will be reduced in the future as the last 398-day, 200-day and 100-day certificates expire.
+  - CLI: disable the unused - as an argument name prefix to reduce issues with argument values starting with - (relatively common for an EAB key or renewal ID). Improved documentation for escaping arguments that may start with -- or contain other special characters.
+  - Improvements to DNS validation plugins:
+    - Simply.com switches to bearer token authentication, thanks to @tomsommer in #785.
+    - acme-dns now supports basic authentication (username/password protection), thanks to @jeroenmoors in #786 and #787.
+    - @webnames-ca now supports different TTL-values and provides better feedback on exceptions - #841 amd #862.
+    - GoDaddy now supports personal access tokens (PAT) and the v3 API thanks to @ryangubele in #888.
+  - Added --iisbindingflags argument, requested by @PatrickOnGit in #374 and implemented by @lyn1dev in #847.
+  - Order finalization now more closely follows RFC 8555 which can prevent the client from re-downloading outdates certificates in specific circumstances - thanks to @tjohnson2-siu - #885
+  - When generating a CSR, the common name will now be placed first in the list of subject alternative names, fixing an cosmetic issue with Harica. Found by @emviru in #831 and fixed by @Ali-Karaki with #889.
+  Bugs
+  - Fixed a bug that would cause (validation) failures on domains in the shape of sub1.sub2._sub3.example.com as this is not considered a valid hostname for a URL in .NET. Discovered by @markpower2 in https://github.com/simple-acme/simple-acme//issues/825.
+  - @mcnc-clovett contributed some spelling improvements in #766
+  - Ignore invalid ARI windows provided by non-compliant servers, contributed by @zhechen-cs.
+  - The settings Order.DefaultOrder and Csr.DefaultCsr were not applied when running in unattended mode.
+  - Fixed bugs in the TLS-ALPN-01 validation plugin:
+    - Failure on (Linux) operating systems without support for IPv6 - reported by @zhopkins-cnu in https://github.com/orgs/simple-acme/discussions/837 and fixed by @LucasValeQueiroz in #838
+    - Failure when using this method for IP identifiers - reported by @25nico25 in #848.
+  - Fixed bugs in DNS validation plugins:
+    - DigitalOcean was broken due to incompatible NuGet package update - reported by @ecymerman in win-acme/win-acme#2897
+    - DNSMadeEasy could generate errors due to incorrect scoping of the timestamp - reported by @Scott-Allred-Cisys in #814.
+    - Domeneshop received a package update that might fix updates for accounts using DNS Epost
+    - GoDaddy no longer deletes extra TXT records when DNS update is pointed at the root of domain (e.g. via a CNAME).
+  - PEM files plugin now includes root certificates found by the operating system if the ACME server doesn't specifically provide them (which is actually most cases), reported by @tol0 in #654.
+  - Preserve original url encoding for ACME entities, possible fix for a protocol error reported by @Timhnr in #765
+  - Fixed several points where the code could crash on a renewal with empty history, reported by @changbowen in #868.
+  Code
+  - Abstracted encryption away from the serializable ProtectedString container into an implementation of IProtector. Currently there still exists only a single implementation for Windows (machine level) DPAPI, but this opens up possibilities for alternative implementations and other platforms.
+  - Instead of passing host names around as strings and always having to reason about whether they are unicode or punycode, normalized to lower case or not, we now pass around a strongly typed HostName object. This resolves some latent issues for international domain names and case sensititivity like win-acme/win-acme#2890 reported by @MathiasHitz.
+  - Unit tests now run properly on Linux (as far as possible).
+  - Removed legacy code related to importing renewals from version 1.9.x, which is ancient history at this point.
+ReleaseNotesUrl: https://github.com/simple-acme/simple-acme/releases/tag/v2.4.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

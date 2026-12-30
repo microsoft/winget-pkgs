@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ethan-blue.PopGlot
+PackageVersion: 0.2.5
+PackageLocale: zh-CN
+Publisher: PopGlot
+PublisherUrl: https://github.com/ethan-blue
+PublisherSupportUrl: https://github.com/ethan-blue/PopGlot/issues
+PrivacyUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/PRIVACY.md
+Author: ethan-blue
+PackageName: PopGlot
+PackageUrl: https://github.com/ethan-blue/PopGlot
+License: MIT
+LicenseUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 PopGlot Contributors
+ShortDescription: Windows 划词与截图翻译工具，译文出现在光标旁。
+Description: |-
+  选中文字按下 Ctrl+Alt+W，译文出现在光标旁；截图框选默认用本机 Windows OCR，图片不出本机。面向在 Windows 上阅读英文技术内容的程序员：报错、注释、命令、文档。
+  - 划词：任意程序里 Ctrl+Alt+W，原剪贴板按序列号恢复。
+  - 截图：Ctrl+Alt+Space 框选，默认本机 OCR 识别。
+  - 工作台：Ctrl+Alt+O，左原文右译文，「要点」是独立视图。
+  - 查词：Ctrl+Alt+Q，输入后 Enter 翻译。
+  - 引擎：OpenAI 兼容、OpenAI Responses、Anthropic、Gemini、Ollama、LM Studio；未配置引擎时走 Google 公共翻译，可切换 MyMemory。
+  - 安全离线模式：拦截所有外发请求，本机模型地址不受影响。
+  - 主题跟随系统 / 浅色 / 深色，快捷键可在「设置 → 快捷键」重新录制。
+Tags:
+- ocr
+- 人工智能
+- 划词
+- 划词翻译
+- 截图
+- 截图翻译
+- 翻译
+ReleaseNotes: |-
+  这一版聚焦极低常驻内存、低配机流畅度与全链路可靠性加固：重构 WebView2 进程与空闲回收架构，开机托盘常驻与关窗深度回收后实现 0 个 Chromium 常驻进程（工作集降低 94%–97%、私有内存降低 85%–90%、空闲 CPU 降低 85%），同时修复 24 项崩溃自愈、配置防清空、重试/快捷键与并发竞态缺陷。升级直接运行新安装包原地覆盖，已有设置、历史与密钥全部保留。
+  变更
+  - 零预热常驻与两级 WebView2 空闲回收：移除开机 4 路无条件 WebView2 后台预热，静默常驻托盘不再提前拉起 8 个 Chromium 进程；所有窗口隐藏后自动进入两级回收——先切换低内存目标并清理前端缓存，25 秒后挂起渲染进程并裁剪工作集，60 秒（≤8 GB 低配机）/ 120 秒后保存草稿与会话并深度释放全部 WebView2 宿主（归零至 0 个 Chromium 进程、0 空闲定时器唤醒），再次呼出自动无缝重建。
+  - 单共享渲染进程与宿主全面瘦身：WebView2 启用 --process-per-site 与 --num-raster-threads=1，工作台、划词浮窗与极速查词共用 1 个渲染进程（减少 2 个独立 Renderer）；宿主在首帧前切换 WPF 软渲染模式并开启 System.GC.ConserveMemory = 7 与空闲 LOH 压缩；内置 PaddleOCR 改为 MaxPooledSessions = 0、限制低配机并发线程并支持空闲自动卸载；诊断写线程懒启动且队列满时不阻塞；冻结 22 个 XAML 矢量图标；免费引擎响应读取改用 ArrayPool；Rust provider_runtime 缩容至 1–2 工作线程、HTTP 客户端懒初始化、关闭空闲 20 秒 HTTP/2 PING、连接池空闲驱逐缩短至 120 秒，并开启 Release thin LTO + 符号裁剪（popglot_ffi.dll 缩减 15%）。
+  - 单遍 UTF-8 词库加载与大词库提速：VocabularyStore 改为无二次拷贝的单遍 UTF-8 流式解析，10k 生词加载速度提升 3.8 倍、DTO 转换提升 2.7 倍；划词排除终端检查改用 Win32 QueryFullProcessImageNameW 与 PID 缓存。
+  - 性能压测脚本补齐整树统计：scripts/measure-startup.ps1 -MeasureMemory 与 scripts/measure-wake.ps1 现完整统计宿主与全部子 msedgewebview2.exe 进程树内存及真实裁剪策略，并新增 --measure-resident 隔离驻留测量入口。
+  修复
+  - 修复 WebView2 进程被系统回收或崩溃后界面永久假死：监听 BrowserProcessExited 驱逐失效环境缓存，完整覆盖 RenderProcessExited/RenderProcessUnresponsive/GpuProcessExited/FrameRenderProcessExited 等异常并自动销毁重建，同时修复初始化失败路径 _view 句柄泄漏。
+  - 修复文件锁或损坏 JSON 导致的配置清空与永久卡死：ProfileManager 与 CustomTranslationApi 遭遇临时文件锁或坏文件时不再缓存空配置覆盖原有 AI 服务，坏文件按 SHA-256 去重隔离为 .corrupt-* 并改用 AtomicFileWriter 原子写入；GlossaryStore 全量保存与备份恢复支持坏文件自动隔离恢复；VocabularyStore.RetryLoad() 不再泄漏后台持久化任务与 32 MiB 快照，写入改为单写队列落盘成功后再提交并带 5 秒超时回滚。
+  - 修复工作台折叠错误卡「重试」、复制快捷键与设置页核心快捷键消失：修复错误卡「重试」按钮调用不存在函数导致无反应、工作台复制译文快捷键发送错误桥接消息并弹出假成功提示，以及「设置 → 快捷键」中 4 个核心快捷键因大小写不匹配掉入折叠区的问题；同步修复流式过程中调整引擎栏顺序时的消息串台与取消令牌清理。
+  - 修复 Ctrl+C+C 并发锁死与剪贴板软件误触：翻译进入网络等待前即释放重入锁，并校验两次剪贴板更新的前台窗口与文本哈希一致，避免剪贴板管理工具在单次 Ctrl+C 时误触发划词浮窗。
+  - 修复朗读与模型拉取无限挂起、播放竞态与剪贴板误覆盖：为 EdgeTtsService 增加连接/接收/总时长超时（超时自动平滑回退离线 Windows SAPI），为 ModelCatalogService 增加 15 秒全请求超时；修复 TtsService 并发播放/停止导致旧音轨结束打断新朗读的竞态；修复回写选区失败时误覆盖用户新剪贴板内容的问题。
+  - 修复多屏断开丢窗、钩子竞态与 Rust 流式边缘问题：重新显示窗口时自动钳位至当前有效显示器工作区并监听显示布局变化；修复工作台后台预热竞态误隐藏刚打开窗口、截图回调未捕获异常触发降级熔断、浮窗/极速查词主题切换快捷键失效、CoreBridge.UpdateSettingsAsync 持锁触发事件、视觉草案遗漏 textApiKey、备份恢复委托比较失效、低级钩子启动退出线程泄漏、Rust provider.rs 空流重试吞掉取消/错误及 sse.rs 首行 UTF-8 BOM 解析问题。
+  迁移
+  - 无破坏性迁移，已有引擎、密钥、快捷键、术语表、历史与生词本全部保留。
+ReleaseNotesUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/CHANGELOG.md#025---2026-12-26
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/getting-started.md
+- DocumentLabel: 使用帮助
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/index.md
+- DocumentLabel: 隐私与数据
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/privacy-and-security.md
+- DocumentLabel: 常见问题
+  DocumentUrl: https://github.com/ethan-blue/PopGlot/blob/HEAD/docs/help/troubleshooting.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

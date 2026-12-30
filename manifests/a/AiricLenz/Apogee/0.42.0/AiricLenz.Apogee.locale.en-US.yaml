@@ -1,0 +1,63 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AiricLenz.Apogee
+PackageVersion: 0.42.0
+PackageLocale: en-US
+Publisher: Airic Lenz
+PublisherUrl: https://github.com/airiclenz
+PublisherSupportUrl: https://github.com/airiclenz/apogee/issues
+PrivacyUrl: https://github.com/airiclenz/apogee/blob/main/PRIVACY.md
+Author: Airic Lenz
+PackageName: apogee
+PackageUrl: https://github.com/airiclenz/apogee
+License: MIT
+LicenseUrl: https://github.com/airiclenz/apogee/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Airic Lenz
+CopyrightUrl: https://github.com/airiclenz/apogee/blob/main/LICENSE
+ShortDescription: Terminal coding agent for local LLMs (llama.cpp, Ollama, vLLM) and any OpenAI-compatible API. OS-sandboxed autonomy, MCP, sessions. Go.
+Description: |-
+  apogee is an open-source AI coding agent that runs in your terminal. It reads, edits, runs and tests code in your workspace through a tool-using model, with four approval modes and an operating-system sandbox for the unsupervised one. One binary for Windows, macOS and Linux.
+
+  apogee has no built-in model service and collects no telemetry. It talks only to the model servers you configure. With a model server on your own machine or network (llama.cpp, Ollama, LM Studio, vLLM), your code stays there.
+
+  When you configure a remote endpoint (any hosted OpenAI-compatible API, OpenRouter, or Claude over the Anthropic API), apogee sends that endpoint your prompts, the conversation history, relevant workspace content such as files and command output the agent reads, tool results and supported image attachments, and that provider handles them under its own terms. Web search (DuckDuckGo by default), web fetch, MCP servers and webhooks send data to the services they name, under your approval settings.
+
+  apogee keeps session history, prompt history and undo snapshots locally under ~/.apogee, readable only by your user account, until you delete them or set a retention limit. On its own it makes two requests, both of which can be turned off: a start-up check for a newer release on github.com, and a background git fetch against your repository's own remote. See the privacy policy for details.
+Moniker: apogee
+Tags:
+- agentic-ai
+- ai-agents
+- cli
+- coding-agent
+- coding-assistant
+- developer-tools
+- golang
+- llama-cpp
+- llm
+- lm-studio
+- mcp
+- ollama
+- openai-api
+- terminal
+- tui
+- vllm
+ReleaseNotes: |-
+  apogee — v0.42.0 — 2026-12-26
+  This release is about replies that stop short: answers cut off at the output limit, and reasoning models that spend a whole reply thinking and show nothing.
+  Breaking changes
+  - apogee headless finishes an answer that was cut off — when the final answer stops at the model's output limit, apogee now asks for the rest once and prints both parts, where it used to print half an answer and exit 0. If the second part is cut off too it exits 3, and if the budget leaves no room to continue it exits 4. What to do: in scripts, treat exit codes 3 and 4 as an incomplete answer, and raise max-output-tokens: for that server if you see them often.
+  New
+  - reasoning-off-after-stall — with this setting on, a reply that was all or nearly all reasoning makes apogee ask for reasoning off until the model next changes a file or finishes answering your prompt; then your own effort level applies again. It is off by default, can be switched on in the config file or /settings, and does nothing under --bypass.
+  - A reasoning limit per model — set thinking: cut-tokens: N for a model under model-profiles: and apogee ends a reply that has reasoned past roughly N tokens without showing anything, then asks again with reasoning off. No model has a limit unless you set one, and it needs reasoning-off-after-stall switched on.
+  - prompt-recall — set it to false and apogee no longer stores the prompts you send or reads back stored ones, so ↑ recalls only what you sent since starting it. Prompt files already in ~/.apogee/prompts/ are not deleted.
+  - More detail in apogee headless --format json — each message line now says why the reply ended in finish_reason, and run_finished always says in cut_off whether the answer was cut off. Go programs that embed apogee can read the reason a reply ended too.
+  - A reasoning_cut line in the JSON output — it reports when apogee ended a reply that only reasoned, with the tokens spent and the limit that applied. Go programs that embed apogee receive the same event.
+  Improved
+  - Cut-off replies are marked in the terminal UI — a note under the reply says it hit its output limit and suggests asking for the rest or raising max-output-tokens:. A window watching the live session shows it too.
+  - You can see when apogee stops a reply that only reasons — the terminal UI and the error output of apogee headless say about how many tokens it spent and that apogee is asking again with reasoning off. This covers sub-agents as well.
+  Docs & install
+  - New demo in the README — the clip now shows three sub-agents fixing three failing Go tests in parallel, tracked in a side panel, and a question answered by clicking.
+ReleaseNotesUrl: https://github.com/airiclenz/apogee/releases/tag/v0.42.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

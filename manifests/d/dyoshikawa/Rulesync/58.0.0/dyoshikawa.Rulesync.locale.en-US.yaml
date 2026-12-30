@@ -1,0 +1,72 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 58.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - args of a command hook now work for every tool. Before, most tools dropped them without a warning, so bash guard.sh became a plain bash, which reads the hook payload on stdin. If you use args in your Rulesync hooks file, please regenerate. (#4570, #4571, #4574)
+  - Kilo Code: every feature now writes the same config file, comments in kilo.jsonc are kept, and import reads kilo.json and kilo.jsonc merged, as Kilo does. (#4572, #4576)
+  - Skills: one paths for several tools. A root-level paths scopes a skill to files in Claude Code, Cursor, Qwen Code, Grok Build and Xum. (#4580)
+  - Cursor rules: other keys of the cursor: section, such as metadata, are written to the .mdc file and kept on import. (#4580)
+
+  Breaking changes
+  - Command hooks with args (#4570, #4571, #4574)
+    - Tools without an argument list get the arguments inside command. A hook is skipped with a warning when no spelling is safe in sh, cmd.exe and PowerShell alike: for example with $, ", \, %, & or | in an argument, or a command with spaces. For such a hook, write the whole command line in command.
+    - Zero, Pi, oh-my-pi and Gajae-Code now start command without a shell when args is set. ~, variables and further arguments in command are not expanded there; Rulesync warns about them.
+  - A malformed kilo.json(c), opencode.json(c) or mimocode.json(c) now stops generate with an error that names the file. Before, the file could be rewritten from the part that was readable. import takes nothing from such a file. (#4572, #4576)
+  - Kilo Code, OpenCode, MiMo Code: when a project has both the .json and the .jsonc file, the first one with settings is used (.jsonc first). (#4576)
+  - Hermes Agent hooks: an event in the hermesagent override block replaces the shared one even when its list is empty, as for the other tools. (#4574)
+  - An existing root-level paths in a skill, ignored until now, scopes the skill for the five tools above. (#4580)
+  - convert refuses a KIRO_HOME that overlaps an input directory, as generate does. (#4575)
+
+  Good to know when upgrading
+  - If your project already has both Kilo files, an old mcp block can remain in kilo.json. Kilo still merges it, so remove it by hand if you no longer want it. (#4576)
+  - A new warning names the keys whose comments are lost when Rulesync edits a JSONC file. (#4576)
+  - Pi guard: fewer grep results are left out by mistake, and the name of a PowerShell hash entry no longer hides the command in its value. (#4575)
+  - DeepSeek Harness: later patch entries in cordis.patch.yml are taken into account for your own server rows, on import and on generate. (#4575)
+
+  What's Changed
+
+  Features
+  - feat(rules,skills): keep extra Cursor rule keys and share skill paths by @dyoshikawa in #4580
+
+  Bug fixes
+  - fix(hooks): keep the args of command hooks for every tool by @dyoshikawa in #4574
+  - fix(hooks): preserve command arguments for Zero by @axmeliee in #4570
+  - fix(hooks): preserve command arguments in Pi extensions by @axmeliee in #4571
+  - fix(kilo,opencode): keep comments in kilo.jsonc and refuse a malformed MCP config on import by @nightlab-agent in #4572
+  - fix(kilo,opencode): choose one config file in every feature and refuse malformed ones by @dyoshikawa in #4576
+  - fix: resolve the remaining low findings of #4567 by @dyoshikawa in #4575
+  - fix(file-search): prune unreachable dot directories and wildcard exclusions in walk by @521Peter in #4566
+
+  Other
+  - chore: update Homebrew formula to v57.0.0 by @dyoshikawa in #4569
+
+  Contributors
+  - @521Peter
+  - @axmeliee
+  - @dyoshikawa
+  - @nightlab-agent
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v58.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
