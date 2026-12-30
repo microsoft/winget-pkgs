@@ -1,0 +1,100 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.mise
+PackageVersion: 2026.12.22
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/jdx/mise
+Author: jdx
+PackageName: mise-en-place
+PackageUrl: https://mise.en.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+ShortDescription: Your dev env, already prepped.
+Description: Your dev env, already prepped. One tool to manage languages, env vars, and tasks per project, reproducibly.
+Moniker: mise
+Tags:
+- cli
+- dev-tool
+- env
+- environment
+- task
+ReleaseNotes: |-
+  User: mise deps upgrade now covers most common package ecosystems, and update pull requests also work on GitLab, Forgejo and Gitea. Global tools can opt into shims that skip mise startup, and nix: tools missing from the binary cache can be built locally. Locked mode is stricter, and several defaults changed; see Breaking Changes before upgrading.
+
+  Highlights
+  - Dependency updates (experimental): ten new providers, from Terraform and Helm to Maven, Gradle and Poetry, plus rules shared between repositories and daily security-only pull requests.
+  - Less mise overhead: static shims, cached environments for coding agents, one [env] evaluation per mise run, and faster flake shells.
+  - Nix (experimental): local and unfree builds, more tools on macOS such as Python, Git and GCC, HTTPS there without Nix installed, man pages, and store cleanup that is more complete and survives interruptions.
+
+  Added
+
+  Dependency updates (experimental)
+  - New mise deps upgrade providers. All of them can also be used in [upgrade_prs] groups.
+    Provider  │Updates                                                                      │Notes
+    terraform │Registry providers and modules in *.tf, *.tofu and .terraform.lock.hcl       │Terraform and OpenTofu not needed. #17685
+    kubernetes│Images in manifests and Kustomize files                                      │Opt-in: add a group that names it. #17682
+    helm      │Chart.yaml and Chart.lock                                                    │Helm not needed. #17683
+    composer  │composer.lock, and composer.json with --bump                                 │Composer 2.7+, or 2.11+ with a release age. #17729
+    nuget     │Project files, central package versions, global.json SDKs and                │The .NET SDK is needed only to refresh packages.lock.json. #17729
+              │dotnet-tools.json                                                            │
+    maven     │pom.xml and .mvn/extensions.xml                                              │Maven not needed. #17731
+    gradle    │Version catalogs, build scripts and the wrapper                              │Only the wrapper is updated if the project has a lockfile or verification metadata. #17734
+    poetry    │poetry.lock, and pyproject.toml with --bump                                  │Poetry 2.4+ with a release age. #17740
+    pip       │== pins in requirements files, and pip-compile or uv pip compile output      │Opt-in: add a group that names it. #17741
+    mise deps upgrade maven --dry-run
+    mise deps upgrade poetry --bump --minimum-release-age 7d --pr
+  - More container registries. The docker provider reads any OCI registry, including quay.io, registry.k8s.io and self-hosted ones, and uses saved docker login or podman login credentials. With a release age, images from registries that report no date are deferred unless age_exclude names them. #17681
+  - Go release ages and major versions. Go updates now honor --minimum-release-age. --bump moves modules to new major versions and rewrites their imports; it does not adapt the code that calls them. #17723, #17732
+  - uv and Bundler --bump. mise can raise requirements in pyproject.toml and Gemfile past their declared range, for example from >=4.2,<5 to >=6.1,<7. #17725
+  - Package limits. Groups can exclude packages by glob, or cap Cargo and npm versions. The matching flags are --exclude-package and --allowed-version; with Cargo, both limits need Cargo 1.97+. #17674
+    [upgrade_prs.groups.npm]
+    npm = ["*"]
+    bump = true
+    allowed_versions = { typescript = "<7" }
+  - Early security fixes. Releases that fix a known vulnerability now skip the release age for uv, Bundler, Go, GitHub Actions, Composer and NuGet, as they already did for Cargo and npm. #17721, #17796, #17818
+
+  Update pull requests (experimental)
+  - GitLab, Forgejo and Gitea. mise upgrade --pr and mise deps upgrade --pr publish to these hosts, including Codeberg. Set MISE_GITLAB_TOKEN or MISE_FORGEJO_TOKEN, and set upgrade.pr_forge if mise can't identify a self-hosted server. #17728, #17739
+  - Shared rules. Repositories can extend one [upgrade_prs] file and override individual keys. Without ?ref=, mise follows the shared repository's default branch. #17672
+    [upgrade_prs]
+    extends = "git::https://github.com/myorg/shared.git//upgrade-prs.toml"
+  - Daily security pull requests. mise upgrade --pr --pr-security opens separate pull requests with only the packages that need a fix. For GitHub, generate a workflow that runs it every day: #17735
+    mise generate github-action --upgrade-pr --daily-security --token-secret UPGRADE_TOKEN --write
+  - Missing platform builds. If a tool's new release has no build for a locked platform, its group leaves that tool alone, updates the rest, and tries again on the next run. #17769
+
+  Shims, tools and completions
+  - Static shims (experimental). A global tool can use a small script that starts it without mise; rg --version took 0.71 ms instead of 13.3 ms in one Linux benchmark. Projects that select their own version still go through mise. This is not available on Windows, or for tools that are scripts or need variables from mise. #17779
+    # ~/.config/mise/config.toml, then run `mise reshim`
+    [settings]
+    experimental = true
+    [tools]
+    ripgrep = { version = "latest", shim = "static" }
+  - npm plugins. The with option installs packages beside an npm: tool so that it can load them. It needs the default embedded installer. #17903
+    "npm:textlint" = { version = "16.2.5", with = ["textlint-rule-no-todo@2.0.1"] }
+  - Source builds in locked pypi: tools. allow_builds = ["regex"] lets named packages build from source where no wheel fits. Run mise lock after changing it. #17885
+  - Daemons for wrapped commands (experimental). A [wrappers] entry can start the daemons it needs, optionally depending on the arguments. Tab completion now offers daemon and group names. #17854, #17859
+  - More default completions (experimental). Added for bun, just, killport, npm, pdm, pkl, poetry, tldr, ya, yazi and zoxide; supported shells vary by tool. #17736
+  - Registry. Added clasp and android-platform-tools (adb and fastboot). eza now uses the aqua backend on Windows x64 (reported by @gitfool). #17804
+
+  Bootstrap and dotfiles
+  - Hardware-held SSH keys. [bootstrap.ssh.hardware_keys] creates a key in the Secure Enclave on macOS or the TPM on Linux. On Linux, mise bootstrap ssh agent serves it without other software. macOS keys work only while the account is logged in at the screen. #17765, #17776
+    [bootstrap.ssh.hardware_keys.deploy]
+  - Pull mode accounts. Hooks accept run_as = "bootstrap-user", and linger = true in [bootstrap.users] keeps a Linux account's user services running without a login. Older mise versions ignore run_as and run the hook as root, so set min_version. #17794, #17757
+  - Termux. apt: packages now work on Android, without sudo. #17846
+  - Custom cask directories. With homebrew_metadata = true, casks installed to a custom appdir are handed to Homebrew and stay there on upgrade. #17719
+  - Global dotfile exclusions. dotfiles.exclude applies to every directory mise deploys, and mise dot add leaves excluded files in place. #17750
+
+  Nix (experimental)
+  - Local builds. build = true builds a tool that the cache lacks, including unfree packages, whose license mise prints. Builds can take several gigabytes of disk space. #17808, #17896
+    "nix:terraform" = { version = "latest", build = true }
+  - Store cleanup. mise nix store gc also removes unused build outputs and leftovers, and works on Btrfs, ZFS, F2FS and tmpfs. --now skips the 7-day wait; preview it with mise nix store gc --now --dry-run. #17849, #17889
+  - Man pages. Newly locked tools from nixpkgs include their man pages. Everyone who shares the lockfile needs this release, because a plain mise install in an older version drops the entry. #17872
+  - Separately pinned inputs. mise now accepts a flake.lock that pins a dependency's nixpkgs separately, and warns about it.
+ReleaseNotesUrl: https://github.com/jdx/mise/releases/tag/v2026.12.22
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
