@@ -1,0 +1,98 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aleksandrreva-eng.llm-test-bench
+PackageVersion: 1.0.3
+PackageLocale: en-US
+Publisher: aleksandrreva-eng
+PublisherUrl: https://github.com/aleksandrreva-eng
+PublisherSupportUrl: https://github.com/aleksandrreva-eng/llm-test-bench/issues
+PackageName: LLM Test Bench
+PackageUrl: https://github.com/aleksandrreva-eng/llm-test-bench
+License: MIT
+LicenseUrl: https://github.com/aleksandrreva-eng/llm-test-bench/blob/master/LICENSE
+Copyright: Copyright (c) 2026 aleksandrreva-eng
+ShortDescription: Desktop test bench that runs test-case suites against a local llama.cpp server and compares the runs
+Description: A Windows desktop application for evaluating local GGUF models served by llama.cpp. It scans a models folder, starts or attaches to a llama-server on 127.0.0.1:8080, and runs configurable test-case suites covering logic, code, format compliance, instruction following, generation speed and long-context handling. Each answer is graded by an automatic check - substring, regex, JSON schema, code execution, LLM-as-judge or embedding similarity - with skipped checks kept out of the score instead of counted as failures. Runs are stored in a SQLite history with per-case drill-down and side-by-side comparison, and can be exported as an HTML report or printed. Also includes a local agent mode that uses the tested model as a subagent, and reports prefill and generation speed, time to first token, model memory usage and layer placement from the server log.
+Moniker: llm-test-bench
+Tags:
+- benchmark
+- gguf
+- llama-cpp
+- llm
+- local-llm
+- model-evaluation
+- testing
+- windows
+ReleaseNotes: |-
+  Что нового
+  Наборы: 12 наборов, 120 кейсов
+  - Новый набор russian (20 кейсов, версия 1.0.0) — проверка работы с русским
+    языком: орфография по правилам (жи/ши, -тся/-ться, «не» с глаголами, н/нн),
+    морфология (падежи, числительные, род, ударение), понимание смысла и идиом,
+    перевод в обе стороны, дисциплина формата (ответ только кириллицей, JSON с
+    русскими ключами). Все проверки детерминированные — regex, contains_*,
+    exact_match, json_schema, — судья не нужен, поэтому набор гоняется на
+    любой модели и прогоны сравнимы между собой.
+  - Набор speed — версия 3.0.0, 9 кейсов. К шести префилл-кейсам добавлены
+    три на длинную генерацию (просьба 200/600/1200 слов при коротком префилле).
+    Раньше все шесть просили «ответь одним предложением», ответ выходил в 20–40
+    токенов, и tokens_per_sec был шумом — набор мерил только префилл, хотя в
+    манифесте объявлен именно он. В metrics добавлен prompt_tokens_per_sec.
+  Прогон
+  - Занятость сервера перед стартом. У сборки один слот, поэтому чужой запрос
+    встаёт впереди наших и скорости показывают скорость очереди, а не модели.
+    Теперь интерфейс спрашивает /slots и предлагает «Продолжить / Отмена»; факт
+    занятости пишется в params.server_busy прогона.
+  - Прогрев сервера (warmup) — первый запрос после загрузки модели дороже
+    последующих, и без прогрева этот выброс попадал в первый измеряемый кейс.
+  - Кэш вердиктов судьи (judge_cache) — повторный прогон не платит токенами
+    за уже оценённые ответы.
+  - Запись о том, чем поднят сервер — params.server (applied / command /
+    note). Скорость решают флаги запуска (--load-mode, -ot, --n-cpu-moe), и
+    два прогона на одной модели — 42 и 56 t/s — больше не выглядят одинаково.
+    В консоли — --server-command.
+  - Точный счёт длины промпта (/tokenize) не отключается после первого сбоя.
+    Одиночная заминка сервера переводила весь оставшийся прогон на оценку «два
+    символа на токен», и промпт собирался наполовину оценкой: в context_long
+    кейс на 64 000 токенов перелетал цель на 40%.
+  Инфраструктура
+  - Атомарная запись файлов: все JSON, CSV, HTML и текстовые файлы пишутся через
+    временный файл рядом и os.replace — обрыв прогона не оставит обрезанный JSON.
+  - Логи в logs/app.log с ротацией 2 МБ × 5 вместо двух print() в библиотеке.
+  - Единый гейт check_all.py — 13 проверок плюс ruff check и ruff format --check; тем же входом ходит CI на GitHub Actions.
+  Установщик и сборка
+  - make_msi.py + installer/LLMTestBench.wxs (WiX Toolset 4): установка в
+    профиль пользователя (%LOCALAPPDATA%\Programs\LLMTestBench), права
+    администратора не нужны.
+  - При удалении папка приложения убирается целиком — вместе с рабочими папками,
+    которые создало само приложение. Обновление поверх старой версии данные не
+    трогает (config.json, history.db, results/ переживают обновление).
+    Оговорка: удалять надо при закрытом приложении.
+  - Копия наборов рядом с .exe обновляется по штампу .bundle-version; прежняя
+    откладывается в tests.backup-<версия>-<дата>, чтобы правки из редактора не
+    пропали.
+  Документация
+  - README, Техзадание.md и руководство пользователя приведены в соответствие с
+    кодом: 12 наборов вместо 11, актуальные версии наборов, warm-up и кэш судьи как
+    реализованные, честные пометки «не реализовано» там, где пусто.
+  - Руководство пересобрано: снимки экрана сняты заново, PDF собран из него.
+  Полный список изменений — CHANGELOG.md.
+  Вложения
+  ────────────────────────────────┬──────────────────────────────────────────────────────────
+  Файл                            │Что это
+  ────────────────────────────────┼──────────────────────────────────────────────────────────
+  LLMTestBench-1.0.3.msi          │установщик в профиль пользователя, без прав администратора
+  ────────────────────────────────┼──────────────────────────────────────────────────────────
+  LLMTestBench.exe                │переносимый запуск — рабочие папки создаются рядом с .exe
+  ────────────────────────────────┼──────────────────────────────────────────────────────────
+  LLMTestBench-1.0.3-manual-ru.pdf│руководство пользователя со скриншотами
+  ────────────────────────────────┴──────────────────────────────────────────────────────────
+  Требования
+  Windows 10/11 x64 и внешний llama-server (llama.cpp) на 127.0.0.1:8080 —
+  модель грузит ваш лаунчер, приложение тестирует то, что уже слушает на порту.
+  Прямой режим через llama-cpp-python отложен: под sm_120 / CUDA 13.x готовых
+  колёс нет.
+ReleaseNotesUrl: https://github.com/aleksandrreva-eng/llm-test-bench/releases/tag/v1.0.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
