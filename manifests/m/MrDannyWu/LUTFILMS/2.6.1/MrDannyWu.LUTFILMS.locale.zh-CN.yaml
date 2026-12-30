@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: MrDannyWu.LUTFILMS
+PackageVersion: 2.6.1
+PackageLocale: zh-CN
+ShortDescription: 81 波段光谱化学显影与 16-bit 宽色域调色装裱母版工作站
+Description: LUTFILMS · 潜影台是一款开源的 81 波段（380-780nm）光谱化学暗房、16-bit 线性 Display-P3 WebGL2 调色与画框装裱母版工作站，支持相机 RAW 直解、光谱胶片乳剂模拟、局部蒙版、外部 3D LUT 批量导入以及无损高分辨率成品与画册导出。
+Tags:
+- 图像处理
+- 摄影
+- 暗房
+- 滤镜
+- 胶片模拟
+- 调色
+ReleaseNotes: |-
+  Fixed
+  - 双图同屏比对台（X 键）文件夹懒加载模糊与双蔡司放大镜首帧挂载修复：
+    - 修复在本地文件夹工作区（打开文件夹）模式下，双图比对台切换或方向键轮换至尚未点击过的候选片 B 时，仅渲染 360px 缩略图占位帧的问题；现已自动按需异步升维解码完整 16-bit Linear Display-P3 宽色域缓存块并无缝替换画布。
+    - 修复 DualCompareStage 点击顶栏「双联蔡司镜」时因 !loupeNorm.visible 提前卸载导致左右放大镜 <canvas> 引用无法首帧挂载的问题，并将放大镜底标升级为可点击倍率切换按钮（200% / 400%）。
+  - 多联艺术画框（双联 / 三联 / 马格南接触印相表）副片污点修复同步与冷启动自建 LUT 竞态修复：
+    - 修复多联画框在实时预览与 6400px 母版导出时，副片未应用 spotHeals 污点修复补丁的问题（现优先在 Float16 Linear P3 或 Canvas2D 上完整合成每张副片自身的污点修复点）。
+    - 修复应用冷启动恢复历史工程会话时，IndexedDB 自建 .cube 仓库异步加载与首轮缩略图渲染之间的潜在竞态，改为与 /api/bootstrap 并行前置水合。
+  - 后端色彩有限域守卫、奥林巴斯/OM System 厂牌区分与 macOS 更新包精准匹配修复：
+    - 为 RGBA16F 磁盘缓存块打包与二进制宽色域流接口增加 NaN / Inf 有限域（[0.0, 16.0]）净化守卫，杜绝极端损坏 HDR 浮点像素污染 GPU 多抽头模糊核。
+    - 修复 raw_decoder.py 中 OM Digital Solutions / OM System 被前置 Olympus 正则遮蔽的死代码，准确保留 OM System 机身厂牌名并映射瑞光矢量徽标；修复 update_checker.py 在 macOS 回退 GitHub Releases 时误匹配 Windows .exe 的问题。
+  Performance
+  - 全栈单精度 Float32 向量化、L3 缓存分块 IDT 与 WebGL2 零堆分配调优：
+    - 相机原生 RAW 预览解码提速近 10x（24MP 实测 ~5980ms -> 603ms）：在保留传感器真实原始分辨率元数据的前提下，新增 uint16 域 2×2 抗锯齿整数盒式金字塔降采样，并将 _apply_raw_isp_colorimetric_base 重构为 128 行 L3 缓存驻留条带流式处理（融合 P3 <-> LMS <-> OKLab 矩阵与 32,769 阶立方根 / 4,097 阶感光曲线查找表，2560px IDT 耗时由 994.7ms 降至 280.4ms，提速 3.55x）。
+    - 81 波段光谱引擎与色度分析引擎加速 1.7x–2.7x：将朗伯-比尔光谱透射与相纸反射运算全面迁移至纯 Float32 exp(-ln(10) * D)（冷求解由 118.8ms 降至 52.2ms，光谱晶格构建由 100.2ms 降至 37.2ms）；光度分析引入直接余弦点积七色段普查、整数 bincount 直方图与 5 路黑白滤镜单次矩阵求值（174.8ms -> 103.6ms），最优传输参考 LUT 提取缓存输入晶格并加速 .cube 序列化（156.6ms -> 82.2ms）。
+    - WebGL2 60fps 渲染热路径与生产构建分包优化：为 ChromaWebGLEngine 引入 Uniform 句柄哈希缓存（消除每帧 ~98 次驱动字符串查找）与预分配零 GC TypedArray 缓冲，对 60fps 连续拖拽期间的四合一示波器同步像素回读施加节流与尾沿精算保护，并在 vite.config.ts 启用精细化代码分包。
+  Changed
+  - 结构化日志诊断系统、崩溃捕获与全栈架构文档全面升级：
+    - 后端 logger.py 扩容至 5 MB × 4 自动轮转与 500 条环形缓冲，新增启动环境遥测事件（app_startup）、健康统计摘要与隐私路径自动脱敏诊断包导出接口（GET /api/logs/export）。
+    - 前端 logger.ts 新增全局未捕获异常、Promise 拒绝与 WebGL2 webglcontextlost / webglcontextrestored 自动捕获回传；修复首选项「系统与诊断」未合并显示前端日志的问题，新增 全部 / 警告+ / 仅错误 级别过滤、一键「导出诊断包」与完整 v2.5+ 快捷键速查表。
+    - 全面重构完善 docs/ARCHITECTURE.md（新增十一阶 WebGL2 管线拓扑与数学白皮书）、docs/DEVELOPMENT.md（补齐全部 REST API 契约、性能基准表与日志事件字典）及 docs/USER_GUIDE.md。
+  - 全平台 64 位桌面打包矩阵（Windows x64 + macOS arm64 / x86_64）与任务管理器原生图标加固：
+    - 为 Windows 独立桌面客户端嵌入中英双语 Win32 PE VSVersionInfo 版本资源与 64 位 WM_SETICON / SetClassLongPtrW 类图标绑定，确保任务管理器、Alt+Tab 与任务栏统一显示 LUTFILMS · 潜影台 光学镜头徽标；
+    - GitHub Actions 升级为并行产出 LUTFILMS_Setup_v2.6.1_x64.exe、LUTFILMS-v2.6.1-macOS-arm64.dmg（Apple Silicon）与 LUTFILMS-v2.6.1-macOS-x86_64.dmg（Intel），客户端更新检测器自动按当前芯片架构精准匹配安装包。
+ManifestType: locale
+ManifestVersion: 1.28.0
