@@ -1,0 +1,28 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: mateo-ki.VProxy
+PackageVersion: 1.17.23
+PackageLocale: zh-CN
+ShortDescription: Windows 桌面程序：采集订阅、解析成节点、跑代理，并把代理质量实测出来。
+Description: VProxy 是用 Rust + egui 编写的 Windows 桌面程序，负责采集免费或自建订阅、解析成节点、跑代理，并把代理质量实测出来。订阅入口包括带 `YYYY-MM-DD` 日期占位符的订阅 URL、Gist 搜索页发现，以及 Telegram 频道预览（裸节点链接和订阅链接两类都取，节点只增不删）。解析支持 `ss` `vmess` `vless` `trojan` `hysteria2/hy2` `socks5` `http(s)` 分享链接，以及 Clash / Clash Meta YAML、Base64 与混合文本。延迟以经内核访问 Google `generate_204` 的真实握手为准，24 小时出口健康条按实测绘制，而不是看内核上报的状态。Windows 上它同时管理系统代理、TUN（提权交接后只保留一个实例）和终端 `HTTP_PROXY` 环境变量，按 exe 路径添加防火墙允许规则，支持单实例互斥与托盘，记录出口切换历史并按天统计规则命中，同时提供强制 bearer 鉴权的本地 HTTP API 与 mihomo / sing-box / xray 配置导出。安装包不含内核，内核缺失时由程序按需下载。
+Tags:
+- clash
+- sing-box
+- 代理
+- 出口健康
+- 测速
+- 节点解析
+- 订阅
+ReleaseNotes: |-
+  🚀 VProxy v1.17.23 发布说明 / Release Notes
+  🎉 VProxy v1.17.23 正式发布！本版本对齐上游 VP-Core v1.7.21 稳定性大改，并集中修复连接审计规则筛选/快捷加规、订阅分流规则隔离、数据库分片索引一致性、测速取消竞态及 Windows 安装包换目录升级（#27, #28）。
+  🎯 连接与 DNS 审计、规则覆盖准确性（gui/views/proxy/connections.rs, rules.rs, gui/mod.rs）
+  - 未匹配列表与 ➕ 规则 按钮完全联动：筛选未匹配规则 与行尾 ➕ 规则 按钮统一只对尚未被生效规则覆盖的连接/DNS 记录出现，并保留已命中规则的匹配列表项（修复在 VP-Core 下 destinationIP 为空及 Subscription 模式下规则覆盖误判）。
+  - Subscription 与规则模式严格隔离 & 匹配补齐：修复添加/保存规则时误把订阅规则覆盖写坏 IP-CIDR6/DOMAIN-REGEX/策略组名或重复发射的问题；为规则覆盖判定增加 60FPS 解析缓存，补齐 RuleMatcher::Quic、冒号端口段、no-resolve 语义、裸 IPv6 端口防护与 DNS 页 兜底 MATCH/FINAL 状态同步。
+  🛠️ 性能、并发安全与工程化加固（#27 / #28 高收益项）
+  - SQLite 分片并发与索引代次保护（db/mod.rs, node_index.rs, nodes.rs, stats.rs）：新增 node_index_epoch 单调代次防重建并发写入漂移、任意分片扫描失败拒写并回退全扫；open_node_pool_if_exists 与换名阶段纳入同源 open_lock 串行防止误建空库；对齐统计分组 SQL 过滤、清理死代码并收敛热路径锁定。
+  - 测速取消竞态与 FFI 边界（speedtest/mod.rs, ffi.rs, gui/mod.rs）：查库等待期之前即注册 run_cancel 防止用户点"停止测速"被吞；为单节点测速补齐互斥守卫；vpn_compile_config 统一 ffi_catch、serde_json 错误转义、区分 NULL 与非法 UTF-8 options_json 并拦截至 \0 错误响应。
+  - Windows 安装脚本与 Geo 目录清理（installer/vproxy.iss, geo.rs, Cargo.toml）：InitializeSetup 预缓存旧安装目录、PrepareToInstall 在文件占用检测前按目录前缀精确释放进程并拒绝盘符根目录；移除 Geo 同步额外新建冗余 vp_core 目录的逻辑；对齐 VP-Core 兜底标签至 v1.7.21。
+ManifestType: locale
+ManifestVersion: 1.28.0
