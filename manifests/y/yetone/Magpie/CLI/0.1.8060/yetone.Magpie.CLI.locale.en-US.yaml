@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8060
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  While several agents work through the gateway with masking on, magpie takes about 14 MB (15%) less memory.
+  An agent sends its whole conversation again with every request. magpie keeps the text of the last requests, for Recent calls and the Prompt tab and to give masked words back. Until now it kept a full copy of each, so the same conversation was in memory many times over. Now text that requests share is kept once, and compressed. Requests that wait for the masking model, and that model's memory of what it has already read, hold less too.
+
+  |                                                                         | Before (v0.1.8059) | After (v0.1.8060) | Change |
+  | ----------------------------------------------------------------------- | ------------------ | ----------------- | ------ |
+  | Memory while 8 long conversations are at work                           | 91 MB              | 77 MB             | −15%   |
+  | Peak memory in a burst: 1,500 requests of ~190 conversations in 20–24 s | 351 MB             | 243 MB            | −31%   |
+  | Memory 30 s after that burst                                            | 131 MB             | 115 MB            | −13%   |
+  | The masking model's full memory of what it has read                     | 7.41 MB            | 2.67 MB           | −64%   |
+
+  You gain the most with long conversations, several agents at once, and masking on. If no agent is sending requests, little changes. CPU use is about the same (2.3% of one core before, 2.2% after, while those 8 conversations are at work).
+  What you see stays the same: as many calls in Recent calls and in the Prompt tab as before, with their text whole, and the same words masked.
+  Averages of 5 runs before and 4 after at the 8 conversations, and 3 of each version of the burst, the two versions taking turns, on an Apple M4 Pro with a copy of real data. Measured on macOS; Windows and Linux run the same code but weren't measured. Two more pairs at the 8 conversations, run right after a burst, aren't counted: 96 and 107 MB before, 74 and 88 MB after.
+  Performance Improvements
+  Routing
+  - The gateway now stores each conversation's text once in compressed form, reducing memory use.
+  Masking
+  - The PII findings cache stores each text hash only once, reducing memory use.
+  Bug Fixes
+  Masking
+  - PII scanning now keeps leftover text for later reading when it waits for the model, so content is not missed.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.8060
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

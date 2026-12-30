@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8060
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  开着脱敏、好几个 agent 同时走网关干活时，magpie 少占大约 14 MB 内存（15%）。
+  agent 每发一次请求，都会把整段对话重新发一遍。magpie 会留着最近这些请求的文字，用来显示「最近调用」和提示词，也用来把脱敏的词换回来。以前每个请求都各存一份完整的，同一段对话在内存里会重复很多遍。现在相同的文字只存一份，而且是压缩过的。排队等脱敏模型的请求，还有脱敏模型记住的「哪些已经读过」，占的内存也都变少了。
+
+  |                                                      | 之前（v0.1.8059） | 现在（v0.1.8060） | 变化 |
+  | ---------------------------------------------------- | ----------------- | ----------------- | ---- |
+  | 8 段长对话同时进行时的内存                           | 91 MB             | 77 MB             | −15% |
+  | 20 多秒内涌来约 190 段对话的 1500 个请求，内存最高到 | 351 MB            | 243 MB            | −31% |
+  | 这波请求结束 30 秒后的内存                           | 131 MB            | 115 MB            | −13% |
+  | 脱敏模型的已读记录存满时                             | 7.41 MB           | 2.67 MB           | −64% |
+
+  对话越长、同时干活的 agent 越多，又开着脱敏，省得就越多。没有 agent 在发请求时，变化很小。CPU 占用基本没变（8 段对话同时进行时，之前是一个核心的 2.3%，现在是 2.2%）。
+  你看到的内容不变：「最近调用」和提示词里能看到的条数和以前一样，文字也是完整的，脱敏的词也一样。
+  8 段对话的场景旧版跑 5 次、新版跑 4 次，突发请求的场景每个版本跑 3 次，取平均值，两个版本轮流测，机器是 Apple M4 Pro，用的是真实数据的副本。在 macOS 上测的；Windows 和 Linux 是同样的代码，但没有单独测。另有两组紧跟在突发请求之后跑的没有计入：旧版 96 和 107 MB，新版 74 和 88 MB。
+  性能改进
+  路由
+  - 网关现在以压缩形式仅存储每个对话的文本一次，从而减少内存使用。
+  脱敏
+  - PII 发现缓存仅存储每个文本哈希一次，从而减少内存使用。
+  错误修复
+  脱敏
+  - PII 扫描现在在等待模型时保留剩余文本以供稍后读取，因此内容不会被遗漏。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
