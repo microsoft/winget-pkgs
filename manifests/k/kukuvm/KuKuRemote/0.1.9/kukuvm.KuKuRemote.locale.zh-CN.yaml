@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: zh-CN
+Publisher: kukuvm
+PublisherUrl: https://remote.kukuvm.com
+PublisherSupportUrl: https://github.com/kukuvm/kuku-remote/issues
+PrivacyUrl: https://kukuvm.com/privacy
+Author: KuKuVM
+PackageName: KuKu Remote
+PackageUrl: https://github.com/kukuvm/kuku-remote
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 KuKuVM Contributors
+ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
+Description: |-
+  KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
+  三层传输（KRP v1 + KRP-UDP + 分条带中继）：Tier 0 为 LAN / WAN 直连 P2P，使用 Happy-Eyeballs 竞争与 UPnP/PCP/NAT-PMP 打洞、Fake-IP TUN 绕行、XOR FEC 与 NACK/TLP 尾包恢复；Tier 1 为可自部署的零遥测中继；Tier 2 为登录 remote.kukuvm.com 后免配置的云端组网。
+  强制端到端加密：控制、视频、音频、文件、剪贴板与 PTY 终端的每个数据包都使用 X25519 + ChaCha20-Poly1305 加密，并以 Ed25519 主机身份固定，中继无法读取任何画面或按键。
+  Windows 主机端使用 DXGI 桌面复制 → WGC → GDI 回退采集，配合 Media Foundation H.264 编码、scRGB HDR 色调映射与 SSE4.1 行重排；支持登录前 Winlogon 服务与安全桌面（SendSAS），以及受控端常驻提示与隐私幕布。
+  同时提供屏幕墙、双向文件传输、把远端 Android 应用固定为桌面快捷方式，以及 Zero-SSH 持久终端与 MCP 网关能力。
+Tags:
+- p2p
+- 低延迟
+- 屏幕墙
+- 文件传输
+- 游戏串流
+- 端到端加密
+- 远程控制
+- 高刷新率
+ReleaseNotes: |-
+  修复拖窗合帧回归、EasyTier/QSV 画质延迟、Win10 双驱动虚拟屏、Ubuntu Xorg 登录前出图、适应窗口/电视墙/Turnstile 及 Relay 反代 443 与合入 PR #121 输入法修复、修复 Win 锁屏推罩自动解锁 (#111)、Win10 登录前黑屏、UAC 管道热更自愈及 Android 超 4K 硬解降分辨率
+  📋 中文更新说明
+  - [修复 · net] 修复 v0.1.9.050 FrameScheduler 掏空高优输入通道导致按住拖窗/缩放与滚轮合帧失效的延迟回归，并兼容旧版被控端向 UdpReliableStream 回退视频帧时不锁死 UDP 恢复
+  - [优化 · video] 修复非局域网/EasyTier 下 1920×1020 等宽于 16:9 的原生分辨率被误缩为 1814×964 变糊的问题；老款 Intel 核显（HD 4600 等）遇到非 16 对齐分辨率自动 mod-16 填充并写入 H.264 SPS 裁剪偏移保住 QSV 硬编；放宽低延迟虚拟组网（Overlay）的 QoS 清晰度码率底线
+  - [修复 · windows] Windows 10（Build < 22000）内置并自动分流安装 SignPath 签名的 MttVDD v24.12.24 兼容驱动（支持强制降级替换不兼容的 26.12.3，Win11 保持 26.12.3）并补充前端引导；Windows WebView2 启动同步应用内自定义代理并关闭隔离 Profile 跟踪防护；登录页 Turnstile 卡死/失败缩短超时并新增一键「改用系统浏览器登录」兜底按钮（#118）
+  - [修复 · linux] 修复 Ubuntu + NVIDIA 专有驱动下 GDM Xorg 绕过 DRM KMS 导致登录前键鼠可控但无画面的问题：登录前服务在 DRM 零 CRTC 且检测到独立 Xorg 时自动启用只读 X11 MIT-SHM 抓屏回退，同步将 systemd PrivateTmp 改为 no 并在升级脚本自动自愈
+  - [修复 · macos] 合入社区贡献（@r0n9，PR #119 Commit 1）：将 macOS VideoToolbox 码率与画质属性更新序列化至 _encodeQueue 并在 _vtFlushMutex 保护下执行，附带同值短路去重与锁保护优化，消除与 CompleteFrames/Invalidate 竞态及 Tokio 工作线程阻塞
+  - [修复 · ui] 修复多主机切换导致「适应窗口」因残留 streamStats 误熔断或 transient 缩放模式被覆盖而失效的问题（#116）；修复电视墙设为「暂停」后仍因 rtt_ms 抖动高频刷新的问题；桌面端远控顶栏新增「操控中 / 仅观看」常驻双向一键切换按钮
+  - [修复 · relay] 修复自建 kuku-relay 开启 RELAY_PROXY_TLS=true 配合 Traefik/Nginx/Caddy 443 反代时仍强行拼接 :17690 导致 Import Code 导入验证失败的问题，同步完善 docker-compose.yml、docker-start.sh、反代日志展示及客户端部署向导
+  - [修复 · input] 合入社区 PR #121（修复 #120，感谢 @Ryan119911）：Linux root helper 执行 wake_screen 时实时通过 logind 校验是否处于 greeter/锁屏才点按 Shift，彻底消除已解锁会话静置切换输入法；Windows 远控聚焦时默认拦截单键 Shift 与 Shift 组合键（同步修复含 Shift 老板键及 macOS 伴随键与前端原生修饰键保护），避免单按 Shift 同时切换本机与远端输入法
+  - [修复 · windows] 修复 Windows 锁屏停留在时钟壁纸遮罩页时因离屏密码框焦点短路跳过 VK_SPACE 导致无法自动推开解锁的问题（#111），改为 30ms 按键时长与二次推罩重试及前端首帧延迟补检；修复 Windows 10 安装重启后停在 WinSta0\Winlogon 登录前态时因缺少 DWM 锚点/DXGI WARP 与 GDI CAPTUREBLT 导致持续发送黑屏帧的问题；修复 core_silent 热更重启后 KuKuRemoteService 管道未就绪（uac_pipe_avail=false）时跳过自愈的问题，新增防抖后台自动重启恢复
+  - [修复 · android] 修复 Android 端连接 3840×2560（H.264 Level 6.0）等超高分辨率主机时硬解持续超时且陷入 reopen_same 死循环的问题：移动端自动将超出 Level 5.2（3840×2160）的源分辨率封顶至安全硬解高度，并在连续硬解超时时自动阶梯请求主机降分辨率恢复 60fps 流畅播放
+  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
+  - @r0n9 (#119): Serialize macOS VideoToolbox bitrate/quality updates onto encode queue to avoid flush race and worker stalls (PR #119 Commit 1) · 修复 macOS VideoToolbox 码率/画质更新序列化防死锁与阻塞（PR #119 Commit 1）
+  - @Ryan119911 (#121): Guard Linux root helper wake_screen Shift taps and isolate Windows Shift IME toggles (#120 / #121) · 修复 Linux root helper 静置唤醒误发 Shift 及 Windows 远控 Shift 输入法双端同切（#120 / #121）
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.051
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: 安全与签名验证
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
