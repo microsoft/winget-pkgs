@@ -1,0 +1,87 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: LZ4.LZ4
+PackageVersion: 1.12.0
+PackageLocale: en-US
+Publisher: Yann Collet
+PublisherUrl: https://lz4.org/
+PublisherSupportUrl: https://github.com/lz4/lz4/issues
+PackageName: LZ4
+PackageUrl: https://github.com/lz4/lz4
+License: BSD-2-Clause AND GPL-2.0-or-later
+LicenseUrl: https://github.com/lz4/lz4/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2011-2020, Yann Collet
+ShortDescription: Extremely fast lossless compression algorithm and command-line utility.
+Description: |-
+  LZ4 is a lossless compression algorithm providing compression speeds exceeding 500 MB/s per core and an extremely fast decoder reaching multi-GB/s per core.
+
+  Compression speed can be tuned dynamically with an acceleration factor, and a high-compression variant (LZ4_HC) is also included while maintaining the same decompression speed. LZ4 also supports dictionary compression (-D) to improve compression ratios on small files.
+
+  The LZ4 library is licensed under BSD-2-Clause, and the lz4 command-line utility is licensed under GPL-2.0-or-later.
+Tags:
+- archive
+- compression
+- decompression
+- lossless
+- lz4
+ReleaseNotes: |-
+  LZ4 v1.12.0 is a major effort that integrates 300+ commits in just 6 weeks (since the previous release, v1.11.1). Like the rest of the industry, LZ4 has faced a deluge of AI-generated requests and contributions of varying quality, costing substantial review time and maintainer attention.
+  This level of effort is a one-off reaction to the changing landscape — let's be clear that it is not sustainable in the long term. In the short term, however, it has resulted in substantial updates on multiple fronts, the most important of which are detailed below:
+  - Major speed, latency, and memory improvements to both the lz4 CLI and liblz4,
+  - Freestanding frame decoding,
+  - Hardened CLI file handling,
+  - Many bug fixes and defensive updates (notably reducing the number of UBs), some of which are being considered for a CVE.
+  Upgrading is highly recommended, considering that Security Advisories are going to be published for versions <= v1.11.1 in the coming weeks. These candidate CVEs impact niche use cases and environments, but we still want them fixed in distributions.
+  liblz4 remains binary compatible with previous v1.x releases.
+  Note for static-linking in-place decompression users: LZ4_DECOMPRESS_INPLACE_MARGIN() was too small since v1.11.0 due to 64-byte wild copies (+32 → +65). Applications using in-place decompression should be recompiled with v1.12.0 headers.
+
+  Faster, lower-latency CLI and new default block layout (-B5 -BD)
+  The lz4 command line switches its default block layout from 4 MB independent blocks (-B7 -BI) to 256 KB linked blocks (-B5 -BD). Smaller linked blocks start streaming output much sooner, use dramatically less memory, and keep (or slightly improve) compression ratio. Measured on silesia.tar (Zen 4, 6 threads):
+
+  | Metric                    | v1.11.1 (-B7 -BI) | v1.12.0 (-B5 -BD) |
+  | ------------------------- | ----------------- | ----------------- |
+  | First output byte (-1)    | 21.0 ms           | 4.1 ms            |
+  | First output byte (-9)    | 242 ms            | 33 ms             |
+  | Pipe memory usage         | 62 MB             | 9 MB              |
+  | 50 files of 4 MB (-1)     | 451 ms            | 119 ms            |
+  | 200 files of 1 MB (-1)    | 453 ms            | 232 ms            |
+  | Compressed size (-1 / -9) | baseline          | -0.07% / -0.14%   |
+
+  - BI remains available, notably for decoders requiring independent blocks (single-block frames continue to be flagged independent automatically).
+  Decompression and checksum throughput also jump substantially:
+  - Baseline x86-64 distro builds (gcc without SSE4.1): guarding XXH32 against SSE2 autovectorization accelerates content checksums by 2x to 6x, speeding up default compression and decompression by up to +133%.
+  - Dedicated checksum threads: both multi-threaded compression (up to +40% at fast levels) and lz4 -d / lz4 -t (up to +39% on silesia) now hash content checksums in a dedicated thread instead of bottlenecking the main thread.
+  - Multi-file, small, and concatenated frames: lz4 -d and lz4 -t are up to 5x faster by reusing their decompression pipeline across files, packing small concatenated frames into shared buffers, and decoding small files synchronously.
+  - Progressive decoding for low latency: lz4 -d now decodes the first block of a frame as bytes arrive rather than waiting for a full 4 MB chunk (first byte at 1 Gb/s: 40 ms → 3 ms). The underlying APIs are exposed in the experimental static section as LZ4F_setProgressiveDecoding() and LZ4_decompress_incomplete().
+  - System-friendly default threading: -T0 (default) now leaves 1 + 1/4 of detected cores to the rest of the system (was 1 + 1/8).
+
+  Faster liblz4 library
+  This release delivers broad library-level gains in both speed and memory footprint:
+  - Dictionary and linked-block decompression: a branchless 18-byte external-dictionary fast path with 64 KB prefix handoff accelerates dictionary decompression by up to 2x on small blocks and up to +45% on linked-block frames. Combined with decoding linked blocks directly into dst in LZ4F_decompress(), streaming linked-block decompression (LZ4F_decompress(), lz4file, lz4 -d) is up to +24% faster.
+  - Lazy lz4frame buffer allocation: LZ4F_dctx and LZ4F_cctx no longer allocate up to 4–8 MB of internal staging buffers upfront when they aren't needed, and LZ4F_decompress() decodes directly into dst whenever contentSize fits. On one-shot frames, LZ4F_dctx_size() drops from 8.13 MB to 360 bytes (128 KB for streaming direct decode), saving up to 8 MB per dctx and 4 MB per cctx, and speeding up fresh contexts by up to 12x (dctx) and up to 3x (cctx).
+  - Faster 64 KB linked streaming compression: LZ4F_compressUpdate() and LZ4F_write() with 64 KB linked blocks are +12–21% faster (and match one-shot compression ratio at level 2).
+  - Faster HC compression (levels 3–12 and small blocks):
+    - Hash-chain and optimal-parser optimizations speed up levels 3–12 by +2–13% on x86-64, and up to +28% on 4 KB program memory pages (such as Linux zram) at level 9 with a dictionary, by @mwilczy (levels 9–10 output changes slightly).
+    - Skipping redundant 128 KB chainTable initialization/copies and non-optimal workspace allocations speeds up small-block HC compression (0.5–4 KB) by +7–79% and reduces RSS on fresh states by -124 KB.
+
+  Reliability and safer file handling
+  Several correctness and safety fixes land in v1.12.0:
+  - In-place compression & decompression: LZ4_DECOMPRESS_INPLACE_MARGIN() is enlarged to +65 (was +32, reported by @arshsmith1), and in-place compression now uses memmove for potentially overlapping last literals, by @Subhan1794.
+  - Safer CLI file handling: matching gzip, symbolic link inputs are refused when writing to a file unless -f, and -r ignores symlinks and Windows junctions even with -f. Overwriting a regular file or symlink now unlinks and recreates it instead of truncating in place; -r opens files via directory descriptors; output permissions are applied via file descriptor without copying setuid bits; and lz4 -t now tests every file argument (by @immanuwell).
+  - Stricter lz4frame validation: LZ4F_decompress() now requires LZ4F_resetDecompressionContext() after an error (returning LZ4F_ERROR_decompressionState_needsReset), and invalid frame descriptor flags, partial LZ4F_CustomMem allocators, and blocks exceeding contentSize are rejected immediately.
+  - LZ4F_decompress() with headerless allocators: when dst was allocated immediately after dctx->tmpOutBuffer, LZ4F_updateDict() could misidentify it as contiguous prefix history and skip saving history, corrupting subsequent linked blocks. Reported by @othmanekn.
+  - Streaming & 32-bit hardening: fixed LZ4_saveDictHC() corruption when truncating a prefix with an attached dictionary, fixed LZ4_compress_destSize() on truncated matches (since v1.11.0), ensured LZ4_attach_*dictionary() replaces prior stream history as documented, fixed HC streaming with prefixes >= 2 GB, hardened 32-bit address-space bounds checks near 4 GB and on malformed inputs, and hardened lz4file bounds checks and sticky write error reporting (by @bro4all).
+
+  Freestanding, build, and platform updates
+  - Freestanding frame decoder (LZ4_FREESTANDING): lz4frame.c can now be built in freestanding mode (e.g. for the Linux kernel, see lib/README.md), requested by @paulmenzel. With LZ4_STATIC_LINKING_ONLY_DISABLE_MEMORY_ALLOCATION, allocating functions return NULL (with a compile-time warning) rather than being omitted, LZ4_USER_MEMORY_FUNCTIONS is honored, and lz4frame.c / lz4file.c no longer reference malloc().
+  - Opt-out of deprecated unsafe decoders (static linking): LZ4_STATIC_LINKING_ONLY_DISABLE_DECOMPRESS_FAST compiles out the deprecated LZ4_decompress_fast*() and LZ4_uncompress() functions, by @Amsamms.
+  - New & promoted APIs: LZ4F_getBlockSize() is promoted to stable; LZ4F_skipChecksums_t allows skipping block and content checksums independently (--no-frame-crc on CLI now skips only frame checksums); LZ4F_getFrameInfo() can be queried after a frame ends; and LZ4F_ErrorEnum / LZ4F_encodeError() (static) are introduced.
+  - Platforms & build systems: added Windows ARM64 CI and official release packages, by @Harishmcw; fixed the OS400 build regression from v1.11.0, reported by @jonrumsey; raised CMake minimum version to 3.10 with MinGW-w64 fixes by @MehdiChinoune.
+  Full Changelog: https://github.com/lz4/lz4/compare/v1.11.1...v1.12.0
+ReleaseNotesUrl: https://github.com/lz4/lz4/releases/tag/v1.12.0
+Documentations:
+- DocumentLabel: Manual
+  DocumentUrl: https://github.com/lz4/lz4/blob/HEAD/programs/lz4.1.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
