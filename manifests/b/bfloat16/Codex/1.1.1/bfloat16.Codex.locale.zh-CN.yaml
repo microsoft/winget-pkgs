@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: bfloat16.Codex
-PackageVersion: 1.0.4
+PackageVersion: 1.1.1
 PackageLocale: zh-CN
 ShortDescription: 面向本地与远程编程工作流的个人 Codex 分支
 Description: |-
@@ -23,13 +23,21 @@ Tags:
 - 编程
 - 自主智能
 ReleaseNotes: |-
-  优化与重构
-  - 发行版号升级至 1.0.4。
-  - 统一全屏设置与任务浏览器菜单的边距、终端背景色和底部快捷键换行/截断逻辑（新增 bottom_pane/full_screen.rs），对齐 ConfigView、AgentsView、TasksView、AutoCompactConfigView、ExperimentalFeaturesView、StatusLineSetupView、TerminalTitleSetupView、ListSelectionView、MultiSelectPicker 及 stop_notice 与光标定位。
   Bug 修复
-  - 修复展开工具组在边缘空行和局部滚动时的背景渲染，保持消息间空隙为终端背景色并保留分隔符与超链接元数据。
-  - 修复点击展开工具组顶部留白区域仍触发折叠的问题。
-ReleaseNotesUrl: https://github.com/bfloat16/codex/blob/HEAD/changelog.md#104-2026-12-31
+  - 前台中断与后台任务隔离
+    - 新增独立的 tasks/interrupt.rs 处理前台中断（AbortScope::Foreground），保留运行中的后台 shell、subagent、workflow 与 MCP 监控及其结果唤醒；仅在会话关闭、rewind 或硬终止时通过 background_blocked 屏蔽后台通知投递并终止全部进程。
+    - 更新 TurnAborted 引导提示为后台任务仍可能继续运行并上报结果；补齐后台 shell、workflow 与中断交互的集成测试。
+    - TUI 中断回合时不再将后台 shell 与后台 subagent 标记为失败或移出活跃列表，移除空闲状态按 Esc 清理后台终端的快捷行为与底部 Esc to stop 提示，并补齐快照覆盖。
+  - 模型切换与 Reasoning Effort 一致性
+    - codex-core 在显式调整 effort、切换模型或切换未携带 reasoning_effort 的协作模式时单次刷新 configuration_update。
+    - TUI 提取 model_catalog::effort_for_model 统一模型切换与努力度滑块的级别解析，新增 AppEvent::UpdateAllModesReasoningEffort 在单次线程设置更新中同步 Default 与 Plan 模式，并在同步模型/Plan 推理设置时始终携带当前 effort。
+    - EffortSlider 支持未移动光标时按 Enter/s 重新应用当前努力度，并安全处理空 levels。
+  - Windows Release 打包
+    - Release CI 改为直接下载并按 SHA-256 校验官方 ripgrep 16.0.0 二进制替代 Chocolatey launcher。
+    - scripts/package-release.ps1 增加 Chocolatey/Scoop shim 解析与拒绝打包保护，并在目标平台与宿主机一致时执行 rg --version 冒烟检查。
+  更新
+  - 发行版号升级至 1.1.1。
+ReleaseNotesUrl: https://github.com/bfloat16/codex/blob/HEAD/changelog.md#111-2026-12-31
 Documentations:
 - DocumentLabel: 文档
   DocumentUrl: https://github.com/bfloat16/codex/tree/HEAD/docs
