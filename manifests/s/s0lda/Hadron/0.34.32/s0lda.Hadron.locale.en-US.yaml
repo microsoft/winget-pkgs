@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: s0lda.Hadron
-PackageVersion: 0.34.31
+PackageVersion: 0.34.32
 PackageLocale: en-US
 Publisher: s0lda
 PublisherUrl: https://github.com/s0lda
@@ -43,19 +43,20 @@ Tags:
 - tree-sitter
 - worktree
 ReleaseNotes: |-
-  Added
-  - Forge Root Jail Guard in InvariantLinter (hadron-gatekeeper):
-    - Promoted Forge Root Jail Guard (crates/hadron-gatekeeper/src/invariant_linter/{mod,guards,tests}.rs) blocking raw root.path().join(, self.root.path().join(, and self.root.join( across crates/hadron-forge/src/ outside SSOT file.rs and allowlisted hardcoded marker probes, backed by unit tests and a workspace-wide zero-false-positive regression scan.
+  Changed
+  - Semver Dependency Patch Refresh (Cargo.lock):
+    - Applied 31 semver-compatible patch and minor lockfile updates via cargo update (rmcp/rmcp-macros 3.17.1, serde_json 1.0.158, thiserror 2.0.28, hyper-util 0.1.23, bitflags 2.13.4, uuid 1.30.1, syn 3.0.14, tree-sitter-{cmake,swift}, zbus, zocket, zruntime, wasm-bindgen*).
   Fixed
-  - Bounded Daemon Caches, Channels, ACP Streaming Dedup/Buffers & Rewrite Detection (hadron-gluon, hadron-lattice, hadron-chamber):
-    - Added SSOT hadron_lattice::io::read_event_count (zero-clone incremental count) and read_first_line_fingerprint (64 KiB bounded probe) with an LRU-capped field_cache (16 entries); wired daemon.rs and rpc_server/dispatcher.rs count reads to it and tracked first_line fingerprints in daemon.rs::poll_field_append_for_bridge so same-or-larger replace_events rewrites reset last_offset = 0.
-    - Throttled ACP streaming draft dedup (200ms) outside transcript.lock() (skipping when live is None), capped streaming buf to MAX_TRANSCRIPT_BYTES (16 MiB, UTF-8-safe head+tail preserving final @mention/reports), capped Pass 3 lookback in adapter/telemetry.rs::deduplicate_turn_message to 256 lines, and replaced unbounded turns/cancels channels with bounded channel(4) / coalesced channel(1) + try_send.
-    - Converted engine/nucleus.rs NOTE_CACHE to Arc<ParsedNote> with entry/byte LRU caps (512 entries / 32 MiB), skipped sticky-caching empty notes on transient read errors, and eliminated double read_and_parse_note per non-pinned lesson in rank_lessons.
-    - Switched watch.rs to sync_channel(1) + try_send(()), capped snapshot.rs main_repo_root cache (128 entries + missing-.git eviction) and hadron-chamber/src/vcs/diff.rs MERGED_CACHE (2048 entries), and stabilized rpc_server ECONNRESET cap-test and Windows CI engine::tests timing flakes.
-  - Final hadron-forge Root-Jail Closure & Comment-Safe RedTeamAuditor (hadron-forge, hadron-gatekeeper):
-    - Enforced resolve_jailed_path / resolve_jailed_path_for_write, Component::Prefix rejection, strict .hadron/screenshots and .hadron/docs/{specs,plans} canonical containment, symlink_metadata symlink-skipping, and fs::remove_file error propagation across screenshot.rs and spec_compiler.rs, and removed dead unjailed research_dir_of from research.rs.
-    - Stripped // and inline /* ... */ comments (preserving string literals) in RedTeamAuditor before Checks 2, 3, 4, 6, and 7 while keeping raw secret scanning and hadron-allow(...) waiver checks intact.
-ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.31
+  - Consolidated Git > Graph Shortcut Bar & Aligned Git Subtab Keys (hadron-chamber):
+    - Removed the duplicate inner shortcut footer from Git > Graph (app/render/git/graph.rs) and consolidated complete SSOT widgets::kbd_hint instructions ([j][k] navigate, [Enter] expand/inspect, [[][]] subtab, Right-click to copy) into the single bottom-anchored #git-nav-kbd-hints footer (app/render/git/mod.rs), backed by regression guards in app/render/git/tests.rs.
+    - Added SelectGitChanges (3/Alt+3), aligned numeric bindings 1–6 / Alt+1–Alt+6 and SHORTCUT_GROUPS with GitSubtab::ALL (app/mod.rs, app/render/mod.rs), and routed cycle_git_subtab and subtab pill clicks through select_git_subtab (app/actions/mod.rs) so Changes always triggers off-thread refresh_working_diff.
+  - Chat Composer Multiline & Blank-Line Fidelity (hadron-chamber):
+    - Fixed split_leading_commands_with_skills (app/input.rs) dropping blank lines outside code fences on submit so multi-paragraph messages, lists, and headings sent from Chat match Composer Preview 1:1 while still stripping slash-command separator lines.
+    - Updated skill_command_body (text.rs) to insert a Markdown block break (\n\n) before multiline, list, heading, or blockquote task bodies, and migrated the remaining raw include_str! source-guard tests in render/stats/tests.rs and render/canvas.rs onto widgets::prod_code_only / prod_code_with_strings.
+  - Fail-Closed commits_ahead, eval Gate-Latency Fallback & Timeout Test Stability (hadron-gluon):
+    - Changed worktree::commits_ahead (worktree.rs) to call git directly and return Err on git failures or unparseable output instead of silently collapsing to Ok(0), and updated callers in worktree.rs, engine/run/mod.rs, and engine/turn.rs to handle errors fail-closed (warning and preserving superseded branches / skipping false NoChanges verdicts).
+    - Closed the hadron-gluon eval gate-latency blind spot (eval/mod.rs) by parsing _Gate timing: footers when receipt.gate_secs is absent with branch-scoped receipt deduplication, and widened ChattyQuark's sub-200ms deadline in engine/tests.rs (100ms → 500ms) against parallel test load flakes.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.32
 Documentations:
 - DocumentLabel: Engineering Deep-Dive
   DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
