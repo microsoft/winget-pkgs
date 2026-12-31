@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AmaLS367.AmaFloat
+PackageVersion: 0.4.0
+PackageLocale: en-US
+Publisher: AmaLS367
+PublisherUrl: https://github.com/AmaLS367
+PublisherSupportUrl: https://github.com/AmaLS367/AmaFloat/issues
+PackageName: AmaFloat
+PackageUrl: https://github.com/AmaLS367/AmaFloat
+License: Apache-2.0
+LicenseUrl: https://github.com/AmaLS367/AmaFloat/blob/HEAD/LICENSE
+ShortDescription: Lossless BF16 weight compression and inference runtime for LLMs.
+Description: AmaFloat is a lossless BF16 weight compression and GPU/CPU inference runtime for large language models written in Rust, delivering bit-exact weights, ~33% less weight memory, and faster decoding.
+Tags:
+- ai
+- bf16
+- compression
+- inference
+- llm
+- machine-learning
+- vulkan
+ReleaseNotes: |-
+  AmaFloat speaks, fits larger models into small cards and takes your LoRAs without unpacking the model.
+  What's new
+  - Text to speech: Qwen3-TTS in 10 languages, with ready voices, a voice from your description, or a voice copied from a short recording. The new amafloat-tts, and /v1/audio/speech in amafloat-serve. With --hz the weights of the 0.6B model take 757 MiB of VRAM instead of 1056 and the audio is the same, byte for byte. On an RTX 3050 Laptop it speaks at 2.2× real time with these Vulkan builds and at 2.8× with CUDA; the 1.7B models fit there too. Not tested on AMD yet, and too slow for conversation on an Intel iGPU. Guide · Models. Clone only voices you have permission to use.
+  -  --bit-split (CUDA): about 44 % of the BF16 weight size in VRAM, or 34 % with --bit-split grid, with the same greedy output. The rest of the bits move to host RAM, so it is slower than keeping everything in VRAM.
+  - LoRA, DoRA, IA³, Heretic and other edits for .amaf models: amafloat mod merge writes a modified model, amafloat mod overlay keeps the edits beside the original. Guide.
+  - Speculative decoding also for sampled requests: --spec, --mtp, --dflash and --assistant in amafloat-serve now work with a temperature, penalties and structured output. Qwen3.5-0.8B with --mtp edits code at 212 tok/s instead of 96 on an RTX 3050 at temperature 0.7. A seed gives the same answer as without speculation.
+  - Gemma 4 assistant drafts (CUDA): --assistant brings Gemma 4 E2B from 42-43 to 44-59 tok/s on an RTX 3050.
+  - Qwen4-35B-A3B with --expert-cache takes half the host RAM (CUDA): 22 GB instead of 45.
+  - Less KV cache for models with sliding-window attention (CUDA): Gemma 4 E4B needs 170.5 MiB instead of 448 at --ctx 8192.
+  -  --parallel now works with Qwen4 MoE, Dory 2.0, --kvz and --bit-split.
+  - Vulkan: models load faster, and --hz does less work per matrix slice, most of all on AMD.
+  - GTX 10xx (Pascal): the CUDA build for these cards has run on a real GTX 1080 for the first time, bit-exact, with --hz at up to 69.8 tok/s for LFM3-1.7B. Thanks to @KGoldenboy, who also contributed the faster --hz default there (#52, #53). Build it from source.
+  - LFM3: the current LiquidAI/LFM3-1.7B config loads.
+  - Metal: models with wide MLPs start, such as Muse Glimmer 1.5 30B.
+  Note: with top_k, the same seed can give another text than in 0.3.0, because tokens with exactly equal logits are now ordered differently. The logits are unchanged.
+  CUDA builds
+  The desktop builds above use Vulkan. Features marked CUDA need a CUDA build, and speech is faster there: amafloat-colab.tar.gz below has the same programs for Linux with an NVIDIA GPU and the CUDA 13 libraries. It is also what the Colab notebook uses. On Windows, build from source.
+  ComfyUI, diffusers and vLLM have their own package, now also for AMD GPUs (experimental): amafloat-torch 0.4.0.
+  Full list: CHANGELOG.
+ReleaseNotesUrl: https://github.com/AmaLS367/AmaFloat/releases/tag/v0.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
