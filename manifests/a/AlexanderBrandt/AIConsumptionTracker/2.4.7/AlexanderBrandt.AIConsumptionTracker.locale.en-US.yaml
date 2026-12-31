@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: AlexanderBrandt.AIConsumptionTracker
+PackageVersion: 2.4.7
+PackageLocale: en-US
+Publisher: Alexander Brandt
+PublisherUrl: https://github.com/rygel
+PublisherSupportUrl: https://github.com/rygel/AIUsageTracker/issues
+PackageName: AI Consumption Tracker
+PackageUrl: https://github.com/rygel/AIUsageTracker
+License: MIT
+LicenseUrl: https://github.com/rygel/AIUsageTracker/blob/HEAD/LICENSE
+ShortDescription: AI Token Usage Tracker
+Tags:
+- antigravity
+- claude-code
+- github-copilot
+- kimi
+- minimax
+- openai-codex
+- opencode
+- synthetic
+- windows
+- xiaomi
+- zai
+ReleaseNotes: |-
+  Release 2.4.7 consolidates `2.4.7-beta.1` through `2.4.7-beta.4` and the `2.4.6` stable fixes.
+
+  ## Fixed
+
+  • **A provider that is failing right now no longer shows yesterday's percentages as current usage.** The monitor feed based a provider's availability on any older window row that happened to be available, so a provider whose newest refresh failed kept reporting its last known values with a fresh timestamp. Availability and state now come from the newest refresh attempt; the last known reading stays in the description with its real age, and the card reports the failure instead of a stale bar.
+  • **Claude quota is read from the Claude Desktop app session.** The desktop app keeps its OAuth session in `%APPDATA%\Claude\config.json`, encrypted with an OSCrypt key that DPAPI wraps for the signed-in user. A desktop-only install has no `.claude/.credentials.json`, which previously left Claude quota unavailable until the CLI was signed in. The provider now uses the freshest local session, preferring an unexpired token with the `claude_code` scope.
+  • **Reliability analytics keeps failed samples again.** Uptime and failure rate were computed from successful polls only, which reported a 0% failure rate; failed polls are part of the reliability window.
+  • **Web Providers query returns the availability flag.** The latest-row subquery did not expose `is_available`, so the Providers page failed against a real database.
+  • **Unavailable samples no longer skew web summaries and charts.** History samples, the usage summary, and provider charts use available readings only, while failed polls remain in reliability history.
+
+  ## Also in 2.4.7
+
+  • **Z.AI Coding Plan shows real expiring reset cards** and per-window reset tooltips.
+  • **Z.AI surfaces the weekly GLM quota** instead of dropping it behind a fresh 5-hour window.
+  • **Claude quota refresh never launches Claude Code or sends a model prompt.**
+  • **A locked preferences file is retried briefly**; if it is still unreadable, startup stops with an error and preserves the file.
+  • **Suppressed providers stay out of quota refreshes** and cached cards in the desktop window.
+  • **Privacy mode no longer suppresses `raw_snapshots` writes.**
+  • **OpenAI reset-credit expiration dates appear in the usage tooltip.**
+
+  ## Upgrade
+
+  Install `AIUsageTracker_Setup_v2.4.7_win-x64.exe` (or the x86/arm64 installer). Existing settings, provider keys and history are preserved. Checksums are published in `release-checksums-v2.4.7.txt`.
+
+  Existing installs on the Stable channel will also see this release through the in-app update check.
+
+  **Full changelog:** [CHANGELOG.md](https://github.com/rygel/AIUsageTracker/blob/main/CHANGELOG.md)
+ReleaseNotesUrl: https://github.com/rygel/AIUsageTracker/releases/tag/v2.4.7
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
