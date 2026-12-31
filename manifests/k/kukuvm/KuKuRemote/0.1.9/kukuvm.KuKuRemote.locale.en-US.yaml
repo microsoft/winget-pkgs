@@ -23,11 +23,13 @@ Tags:
 - secure-desktop
 - streaming
 ReleaseNotes: |-
-  KuKu Remote v0.1.9.061 (2026-12-31)
-  Fix iOS 16.4 rAF freeze, Haswell QSV/LAN signal & speedtest, Ubuntu deb hang (#135), Android zombie VD (#136) & merge PR #134
+  KuKu Remote v0.1.9.064 (2026-12-31)
+  Complete 21/21 Windows NVENC SEH trampolines and thread-scoped VEH suppression, Auto-detect root vs rootless privileges in Linux headless installer and fix silent user-mode offline & Deduplicate custom-grouped devices in desktop sidebar and nest them under My Devices
   🐛 Bug Fixes
-  - ios-haswell-android-linux: 1) Fix iOS 16.4 rAF/2D canvas stall (fb_7b04c0e6) via foreground >=50ms rAF escape, 64ms legacy iOS watchdog, and zero-reflow GPU compositor nudge; 2) Fix Haswell HD 4600 macroblocks & LAN UX (fb_df9c2f06): deprioritize Gen 7/7.5 Intel QSV below Microsoft H264 MFT in Auto mode, cap legacy Intel at ⇐60fps, extend clarity floor to 1366x768, decouple RTT color & healthy <40ms LAN signal bars, and add structured endpoint speedtest errors + live RTT fallback; 3) Merge PR #134 (@yixing233) forwarding Android external mouse wheel events to remote desktop; 4) Fix Ubuntu 24 .deb upgrade hang (#135) via non-blocking timed postinst systemctl, TimeoutStopSec=10 + 2s runtime shutdown, and synced --reinstall --allow-downgrades noninteractive install.sh; 5) Fix Android 13/MIUI 14 zombie VirtualDisplay (#136) with 3.5s RGBA 0-frame watchdog, 1x API<=33 VirtualDisplay recreate, automatic reauth notification, and localized controller disconnect toast.
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.061
+  - windows-nvenc: Fixed the v0.1.9.062 nvEncodeAPI64.dll+0x24230 initialization SEH crash (crash_03befead) by wrapping all 8 remaining init/query/error NVENC FFI calls in MSVC __try/__except trampolines (21/21 full coverage) and adding a lock-free thread-scoped first-chance VEH suppression guard in kuku-proto so caught driver faults never leave phantom crash signal files while preserving unhandled crash reporting.
+  - linux-install: Unified Headless Server and Rootless UI modes across KuKu Remote and the web portal into a single auto-detecting command (removing hardcoded sudo); updated install-linux.sh / install.sh to auto-detect root or passwordless sudo and fall back seamlessly to rootless user-mode for non-root users, with loginctl linger checks, detached background daemon fallback when linger or systemd is unavailable, explicit --data-dir consistency, and post-start liveness verification with journal/log diagnostics.
+  - ui-sidebar: Fixed custom-grouped devices appearing duplicated across My Devices, Virtual Devices, and Recent/Saved in the desktop sidebar: added partitionSidebarCustomGroups deduplication with unique device totals, nested custom groups and Ungrouped under My Devices with collapse clipping CSS, added proHome.subgroupUngrouped across 10 locales, and added 5 unit tests.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.064
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://remote.kukuvm.com/docs/
