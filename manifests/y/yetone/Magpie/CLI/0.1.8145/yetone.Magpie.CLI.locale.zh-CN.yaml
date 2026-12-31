@@ -1,0 +1,43 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8145
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  很多会话轮流走 magpie 的 Responses 接口时，magpie 不再每一轮都把整个会话完整地再存一份：各聊 36 轮后占用 167 MB 内存，以前是 555 MB。
+  应用可以用 id 接着之前的某条回复往下聊，所以 magpie 会把每条回复连同它的会话保留六小时。如果应用每次都把整个会话重新发一遍，本来只该多存这一轮新增的内容。以前最多四个会话同时进行时确实如此；到了五个以上，每一轮都会把整个会话完整地再存一份。现在每个会话都能找到自己的上一轮，中间隔了多少别的会话都不影响。
+
+  |                             | 之前（v0.1.8135） | 现在（v0.1.8145） | 变化       |
+  | --------------------------- | ----------------- | ----------------- | ---------- |
+  | 12 个会话各聊 36 轮后的内存 | 555 MB            | 167 MB            | −70%       |
+  | 同上，之后空闲时            | 526 MB            | 121 MB            | −77%       |
+  | 各聊 12 轮后的内存          | 246 MB            | 126 MB            | −49%       |
+  | 每个请求的 CPU 时间         | 约 10 毫秒        | 约 10 毫秒        | 测不出变化 |
+
+  - 谁受益：走 Responses 接口、每次发送整个会话、又没有关闭保存（store: false）的应用，并且同时有五个以上会话在进行。会话越长，省得越多。
+  - Codex 走 HTTP 时会关闭保存，Claude Code 和 chat completions 接口用不到这份保留：对它们没有变化。同时只有三个会话时，两个版本分不出高下（以前 163 到 182 MB，现在 144 到 178 MB）。
+  - 保留超过六小时的回复，现在就算没有新请求也会在 15 分钟内清掉。以前一天里最后的那些会一直留在内存里，直到下一个请求到来。
+  - 用 id 接着之前的回复往下聊，能用的时间和以前一样；一个网关密钥仍然读不到另一个的内容。
+  在 Apple M4 Pro 上用 magpie serve 测得：会话是造出来的，每个请求约 0.7 MB，发给一个替身供应商；两个版本轮流跑，36 轮的各跑三次，12 轮的以前跑四次、现在跑两次，取中间值。
+  改进
+  路由
+  - 在网关对话中，轮流发言的智能体现在会共享对话中被保留的部分。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
