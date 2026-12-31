@@ -1,0 +1,161 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: njMule.njMule
+PackageVersion: 0.10.0
+PackageLocale: en-US
+Publisher: njMule contributors
+PublisherUrl: https://github.com/njMule
+PublisherSupportUrl: https://github.com/njMule/njMule/issues
+PrivacyUrl: https://njmule.github.io/njMule/docs/data/privacy
+Author: Salvatore Coppola
+PackageName: njMule
+PackageUrl: https://njmule.github.io/njMule/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/njMule/njMule/blob/main/LICENSE
+Copyright: Copyright (C) 2026 Salvatore Coppola and the njMule contributors
+ShortDescription: Modern open-source client for the eD2K and Kad file-sharing networks, compatible with eMule.
+Description: |-
+  njMule (New Jack Mule) is a modern, open-source client for the eD2K and Kad 2 file-sharing networks, wire-compatible with the eMule network.
+  It ships as native Rust executables with a desktop app, a password-protected web interface, a command-line headless engine, a JSON remote-control API, and read-only import of an existing eMule profile.
+Moniker: njmule
+Tags:
+- ed2k
+- edonkey
+- emule
+- file-sharing
+- kad
+- kademlia
+- p2p
+- peer-to-peer
+ReleaseNotes: |-
+  Added
+  - Individual file sharing and per-file exclusions (sharedfiles.dat):
+    - Share individual files outside shared folders (stored in sharedfiles.dat with - entries for
+      per-file exclusions, compatible with eMule profiles) via Shared Files → Share files (native
+      multi-file picker on desktop; remote file picker backed by
+      GET /api/v1/folders/browse?include=files in the web interface and remote desktop windows).
+    - Unshare individual files or exclude individual files inside non-incoming shared folders from the
+      Shared Files table context menu and toolbar More menu; individual files appear under a
+      dedicated Individual files node in the sidebar tree, survive renames on disk, and override
+      folder-wide share.exclude patterns when selected explicitly.
+    - New REST endpoints GET/POST/DELETE /api/v1/shared/files, individual and unshareable flags
+      on SharedFile, and full import of individual and excluded entries from sharedfiles.dat in
+      the eMule profile importer.
+  - Manual and automatic PowerShare for shared files (upload.powerShare,
+    upload.powerShareSlotPercent, upload.powerShareStopCopies, upload.powerShareKeywords under
+    Options → Bandwidth → PowerShare, off by default, with per-file overrides persisted in
+    powershare.properties and editable via PUT /api/v1/shared/{hash}/powershare and the Shared
+    Files context menu):
+    - Enforces FriendSlot → PowerShare → Normal upload queue lanes while capping PowerShare slots
+      by percentage (default 75%) and always reserving at least one normal-queue slot when normal
+      peers wait.
+    - Estimates complete network sources (SourceAvailability, combining local, server and
+      partial-adjusted Kad readings with 12 h freshness / 36 h expiry) and applies automatic
+      activation/deactivation thresholds (≤ 2 / ≥ 5 complete sources) with 30-minute hysteresis,
+      uploaded-copy stop limits and optional keyword filtering.
+  - Warning-only container magic-byte sniffer (ContainerSniffer), fake-file confidence detector
+    (FakeFileDetector with optional FakeFileFilter.dat rules), and pure-Rust bounded
+    SeenFileIndex (seen_files.dat, 200k entries, 180-day TTL, 512 KiB in-memory Bloom filter):
+    - Inspects up to 512 leading bytes of active downloads and completed files to detect common
+      media, archive, PDF, HTML, PE/ELF/Mach-O headers and distinguish matching, mislabelled and
+      masquerading/fake containers.
+    - Exposes optional confidence, confidenceReasons, containerVerdict on downloads and
+      confidence, confidenceReasons, seenBefore on search results in the REST API and OpenAPI
+      specification.
+    - Adds accessible warning-only Confidence badges (icon + label + explanatory tooltip, never
+      colour alone) to Search and Transfers, warning banners in Download Details, and Hide seen /
+      Flagged quick filter chips in Search.
+  - Opt-in Model Context Protocol (MCP) server over Streamable HTTP (POST /mcp, preference
+    mcp.enabled under Options → Extended → Model Context Protocol (MCP), off by default) and
+    stdio bridge (njmule --mcp-bridge): authenticates with the API token (Authorization: Bearer
+    or X-API-Key), enforces Origin matching to prevent cross-site DNS rebinding, exposes
+    paginated inspection/search/transfer tools, and requires explicit confirm: true on destructive
+    operations (cancel_download, clear_completed_downloads).
+  - HTTP byte-range media preview streaming with optional download seeking:
+    - New authenticated endpoints GET /api/v1/downloads/{hash}/preview-link and
+      GET /api/v1/shared/{hash}/preview-link mint scoped, rotating 6-hour stream tokens (max 16 per
+      scope, verified in constant time, revoked on logout) for external players such as VLC or mpv.
+    - GET /api/v1/downloads/{hash}/preview and GET /api/v1/shared/{hash}/preview serve full or
+      partial (200/206/416) byte ranges with Accept-Ranges: bytes, Content-Range, and
+      container-sniffed MIME types.
+    - Opt-in Prioritize missing bytes when seeking HTTP preview (download.seeking, off by
+      default under Options → Files → Preview) temporarily elevates block priority in PartFile
+      for sought byte ranges and waits up to 60 seconds before returning 503 Service Unavailable.
+    - Transfers and Shared Files context menus expose Copy stream link (disabled for non-media
+      files or guests).
+  - Gluetun VPN sidecar port forwarding sync (Options → Connection → Gluetun VPN port sync, keys
+    gluetun.enabled, gluetun.url, gluetun.apiKey — stored and handled as a secret — plus Docker
+    environment/secret overrides NJMULE_GLUETUN_URL, NJMULE_GLUETUN_API_KEY,
+    NJMULE_GLUETUN_API_KEY_FILE and /run/secrets/njmule_gluetun_api_key): polls /v1/portforward
+    (falling back to legacy /v1/openvpn/portforwarded on 404) every 60 seconds along with VPN status
+    and public IP, automatically updating TCP and UDP listening ports, triggering ReachabilityWatch,
+    and reporting status in the Network view and API (status.gluetun).
+  - Opt-in Sonarr/Radarr eD2K bridge (Options -> Extended -> Sonarr / Radarr bridge, keys
+    arr.enabled off by default and arr.searchWaitSeconds 3-60 s, default 15 s): exposes a
+    qBittorrent Web API v2 subset (/api/v2/*) backed by the eD2K download queue (with 40-hex
+    zero-padded MD4 info hashes and synthetic magnet URIs) and a Torznab indexer (/torznab/api)
+    backed by live eD2K/Kad searches, authenticated in constant time against the REST API token.
+  - Synology DSM 7 package for 64-bit ARM (armv8 / aarch64) NAS models
+    (njmule-<version>-synology-aarch64.spk), built around the static musl arm64 executable.
+  - Multi-buddy Kad serving, parallel buddy dialling, and persistent buddy offers (kadbuddies.dat):
+    - Open Kad nodes can serve multiple firewalled peers simultaneously (configurable via
+      kad.maxServedBuddies under Options → Connection → Limits, 0 = automatic 4–128 slots by
+      upload capacity, capped at one tenth of net.maxConnections, at most 1 buddy per IP), with a
+      64 KiB/min relay byte budget per buddy, per-sender callback throttling, 30-minute cool-off for
+      silent links, and scaled CALLBACK_REQ flood limits.
+    - Firewalled Kad nodes now retry buddy searches every 10 minutes with up to 20 requests, use
+      fresh random targets after the initial ~KadID lookup, dial all offers in parallel (skipping
+      failed candidates for 1 hour), remember recent offers and firewall verdicts in kadbuddies.dat
+      (contacting up to 5 immediately on connect when the previous session ended firewalled), and
+      mirror relay rate limits on the requester side (BuddyRelayBudget).
+    - KadInfo API and Kad view report buddiesServed and buddiesLimit.
+  - Automatic LowID-to-HighID reachability watch (Options → Connection → Network → Recheck
+    reachability automatically while firewalled, key net.reachabilityWatch, off by default):
+    while LowID or Kad firewalled, schedules progressive rechecks (2, 10, 30, 60 min) and acts on
+    live reachability evidence (Kad opening, public inbound IPv4 peers, open port test), promoting
+    eD2K sessions via RECHECKFIREWALL (0x27) when the server supports it or via rate-limited
+    reconnect with exponential backoff.
+  - DNS over HTTPS (RFC 8484) behind a proxy (Options → Proxy → Resolve host names via DNS over
+    HTTPS, keys proxy.dohEnabled and proxy.dohUrl, defaulting to https://1.1.1.1/dns-query):
+    routes auxiliary host lookups (dynamic eD2K servers, ed2k link source hosts and web list host
+    checks) over the configured proxy without leaking to the system resolver, while leaving local
+    and LAN names unaffected.
+  - Hashing disk load limiter (files.hashingDiskLoad, 10–100%, default 100%) under
+    Options → Directories → Shared Files: measures blocking read time per storage volume and
+    inserts proportional pauses (accumulating at least 20 ms, capped at 2 s and interrupted
+    immediately on shutdown) so hashing large libraries on HDDs or NAS volumes does not saturate the
+    disk.
+  - Behavioral transfer guards: per-user-hash FruitlessSessionLedger pauses (3 min) and then
+    quarantines (4 h) peers whose download slots end with less than a block delivered without
+    affecting other peers behind the same NAT, and RepeatChunkGuard tracks full part deliveries
+    per (user_hash, file_hash) pair (bounded LRU, 12 h window) to block peers re-requesting a part
+    already delivered twice in full.
+  - Endgame source trimming (endgame_trim): once a download enters its final stretch (at most
+    3 blocks left, 99.9% complete, or under 30 s remaining), incomplete sources, sources at least
+    5x slower than the fastest complete source (after a 10 s settling grace period), and excess
+    sources beyond the remaining blocks are released cleanly so the fastest complete sources finish
+    without tail stalls.
+  - Kad lookup action packets (PUBLISH_*_REQ, SEARCH_*_REQ, FINDBUDDY_REQ) now echo the UDP
+    verify key carried by KADEMLIA2_RES on lookup-owned contacts without mutating routing-table
+    entries, and inbound FIREWALLED2_REQ requests without a valid receiver key are rejected
+    (unkeyed outbound FIREWALLED2_REQ probes are skipped too).
+  - Kad outbound per-IP flood guard (OutboundGuard): mirrors remote Kad rate limits so heavy
+    publishing and routing maintenance do not trigger 2-hour bans, while reserving lookup capacity
+    for user searches and downloads.
+  - Kad local outage detection (NetworkWatch): distinguishes a local uplink drop or system sleep
+    from contacts disappearing, keeping routing-table contacts alive and undoing unanswered checks
+    started during the silence until network traffic returns.
+  Changed
+  - Search: moved the Stop and More results buttons from the tab strip into the results
+    bar beside the result count, styling Stop with the theme's danger tint while a search runs.
+  - Notification web hooks (notify.webhookUrl) now allow http:// for loopback destinations
+    (localhost, *.localhost, 127.0.0.0/8, [::1]) while keeping https:// mandatory for all
+    other hosts; loopback web hooks connect directly so they keep working when a proxy or network
+    interface binding is configured (#472).
+ReleaseNotesUrl: https://github.com/njMule/njMule/releases/tag/v0.10.0
+Documentations:
+- DocumentLabel: User Guide
+  DocumentUrl: https://njmule.github.io/njMule/docs/intro
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
