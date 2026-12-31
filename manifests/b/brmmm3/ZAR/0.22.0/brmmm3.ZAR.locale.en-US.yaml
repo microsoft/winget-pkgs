@@ -1,0 +1,90 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: brmmm3.ZAR
+PackageVersion: 0.22.0
+PackageLocale: en-US
+Publisher: Martin Bammer
+PublisherUrl: https://github.com/brmmm3
+PublisherSupportUrl: https://github.com/brmmm3/zar-rs/issues
+Author: Martin Bammer
+PackageName: ZAR
+PackageUrl: https://brmmm3.github.io/zar-rs/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/LICENSE-MIT
+Copyright: Copyright (c) 2026 Martin Bammer
+ShortDescription: Archive format and toolkit with fast parallel compression, commit-based history, and optional authenticated encryption.
+Description: |-
+  ZAR creates fast, verifiable archives with commit-based updates, data deduplication, and optional authenticated encryption. Search or mount archives without extracting them.
+  - Fast compression: compress independent data blocks in parallel with Zstandard for responsive archive creation and extraction.
+  - Versioned commits: add file updates as commits, inspect earlier states, and compact history when older versions are no longer needed.
+  - Deduplicated data: repeated blocks can be shared within an archive commit, reducing redundant storage for similar data.
+  - Authenticated encryption: protect archive data with modern authenticated encryption and password-based key derivation.
+  - Integrity and recovery: verify archive checksums and use recovery scans to identify intact data around damaged regions.
+  - Careful extraction: validate paths and constrain restoration to the selected destination rather than trusting archive entries blindly.
+  - Search without extraction: find text across archived files with path filters, regular expressions, and optional surrounding lines.
+  - Read-only mounting: browse archive contents as a virtual filesystem on Linux and Windows, including earlier commit states.
+  - Streaming integrations: create archives from readers and extract individual files to writers without buffering whole files.
+  The Windows suite installs the zarc command-line tool, the zarg archive manager, and the zcopy network copy tool.
+Tags:
+- archive
+- archiving
+- backup
+- compression
+- data-deduplication
+- encryption
+- integrity-verification
+- zstd
+ReleaseNotes: |-
+  Added
+  - Implemented the Kotlin Android AAR for API 33+, targeting arm64-v8a and x86_64 only—no armv7 support.
+  - Added a simple Android example app to browse, create, and extract ZAR archives using the Kotlin binding.
+  - Added ZIP and 7z import support for symlinks and supported Windows reparse points, including password-protected source archives with per-input passwords.
+  - Added export from ZAR archives to ZIP, 7z, and TAR variants in the CLI and GUI, plus direct creation of those formats from source paths with zarc create, without an intermediate ZAR. Compression methods and 7z filters are selectable, with optional password protection for ZIP and 7z. ZIP codecs include Deflate64; ZIP imports add Deflate64, BZip2, Zstandard, XZ, PPMd, and LZMA decoding, and .tar.lzma exports can be imported.
+  - Added MacOS support in zarmount (using MacFUSE).
+  - Created the compatibility matrix, covering supported foreign formats, their limitations, and documented OS targets.
+  - Export now preserves symbolic links, Windows reparse points, and Unix special entries (FIFOs, sockets, and character/block devices) in ZIP, 7z, TAR.GZ, and TAR.XZ archives.
+  - Updated all bindings to match zarlib and added API documentation.
+  - Add some fuzz testing for zarlib.
+  - Extended scripts/benchmark_extract_create.py to compare native tools with zarc create for every supported direct output format, including native rar and zarc RAR creation cases.
+  - Added password-protected single-volume RAR reading across the Rust importer, zarc direct extraction and create/add/convert workflows, and zarg source archive forms; supports encrypted members and headers.
+  - Added optional RAR/unrar benchmarking, including encrypted archives, password prompting and redaction, package discovery, symlink limitations, and tests.
+  - Added native RAR5 export and direct zarc create backup.rar support, with native RAR/Copy compression, mapped compression levels, optional data and header encryption, timestamps, symlinks, and Unix special entry types. RAR rejects Windows reparse points and does not preserve device numbers. Updated the root, CLI, and GUI READMEs, binding API documentation, compatibility matrix, and benchmark documentation accordingly.
+  - Added case-collision and existing-file policies to zarc export and the zarg Export dialog. Supports error, rename/first/latest, skip, overwrite, and interactive ask behavior as applicable, with distinct skipped outcomes and policy-aware destination warnings. The legacy --overwrite flag remains supported.
+  - Added interactive, keyboard-accessible legends to RAM charts in both benchmark generators. Hovering or focusing a line or its legend entry highlights the pair and dims unrelated series.
+  - Added the full-featured ZAR Archive Manager for Android, with SAF document access, archive creation and extraction, history and encryption workflows, metadata editing, foreign-format export, benchmarks, and retained background operations.
+  - Added a unified detailed Android archive-information view with size and ratio summaries, custom metadata, cross-commit references, expandable commit cards, and lazily loaded block details. Tools, History, and Alt+I share this view.
+  - Replaced the extraction/creation benchmark with benchmark_archivers2.py, adding plain and encrypted cases, filesystem case-sensitivity detection, resumable result caches, interactive cross-platform reports, and packaged result archives. Added merge_benchmark_results.py to merge those archives into docs/benchmarks.html, and refreshed the Linux, Windows, and macOS results.
+  Changed
+  - Improved installer for MacOS.
+  - Expanded benchmark CPU detection for Ryzen 7 and Core i3/i5 and refreshed the Linux 6.18.67 creation and extraction benchmark results.
+  - Moved the Flatpak manifest to packaging/linux/io.github.brmmm3.Zarg.yml with a root-level symlink and added scripts/update_commit_hash.py to refresh PKGBUILD and Flatpak source revisions from HEAD or a specified tag.
+  - Table winner highlighting in both benchmark scripts is now calculated per archive format. Extraction also groups by input producer, while archiver comparisons group cache and encryption variants within each method.
+  - Made zarlib features opt-in with default = []. Library consumers must now select foreign-archives and/or encryption explicitly; workspace apps and bindings enable their required features. Disabled functionality reports explicit errors, and archive-export remains a compatibility alias.
+  - Added an Android build-and-run script using a full JDK 25 and updated the app’s build documentation for the current Gradle, SDK, and NDK setup.
+  - Moved the previous benchmark reports and methodology into the historical doc/benchmarks/0.21.0/ directory and added current benchmark and result merging documentation.
+  Optimized
+  - Accelerated direct 7z creation with LZMA2 parallelism up to the available CPU budget, memory-capped worker counts, batched independent files, and bounded solid folders.
+  - Parallelized TAR.XZ output with bounded XZ block workers and 8 MiB blocks on native targets. On testdata/linux-6.18.67-built.zar, wall time fell from 1m43s to 1m30s and peak memory from 3.42 GB to 2.90 GB, with 2.22% larger output.
+  - Accelerated extraction with grouped parallel workers, bounded validation/decoded-block caches, authenticated block reuse, persistent reader/directory caches, and buffered progress reporting. Cache reuse is guarded by archive identity checks.
+  - Reduced create/add overhead with packed tiny files, hash-based deduplication, atomic work indexing, single-checksum block writes, one compression pass per logical header, and in-place local TOC replay.
+  - Accelerated 7z export using 16 MiB LZMA2 dictionaries/chunks and a 16-thread cap. On testdata/linux-6.18.67-built.zar, wall time fell from 4m45s to 4m02s and peak memory from 6.67 GB to 2.26 GB, with 1.15% larger output.
+  - Accelerated 7z and TAR.XZ extraction with bounded parallel decoding and reusable copy buffers. Unrestricted 7z extraction can now write directly to the destination, avoiding the temporary-tree rescan and rename phase; memory-constrained decodes retain a streaming serial fallback.
+  - Replaced lzma-rust2 with lzma-turbo throughout, including streaming TAR.LZMA export and ZIP LZMA/XZ codecs through documented local dependency patches.
+  Fixed
+  - Fixed zarg crashes when a dialog is opened on MacOS.
+  - Fixed static Linux (musl) binary linking by using the renameat2 system call directly when publishing newly created archives.
+  - Fixed compression-method inference for compound TAR suffixes: .tar.xz and .txz now select XZ automatically instead of defaulting to Gzip. Updated the CLI help accordingly.
+  - Fixed benchmark executable path resolution when creation commands use a different working directory and removed duplicate TGZ/TXZ benchmark cases by treating them as aliases of TAR.GZ and TAR.XZ.
+  - Prevented benchmark hangs and disk exhaustion with closed subprocess stdin, noninteractive RAR extraction, configurable --timeout SECONDS, free-space checks, sanitized paths, immediate command logging, and failed-output cleanup.
+  - Fixed Flatpak builds using a different commit from the requested tag. The workflow now fetches the provided tag, peels annotated tags, and writes and verifies the manifest tag and commit before building.
+  - Fixed macOS zarlib compilation by correcting platform-specific mode and device-number types, and fixed BSD tar extraction by removing the GNU-only --overwrite argument.
+  - Fixed Windows ZIP benchmark invocation and performance issues. Failed cached benchmark cases are now rerun, and empty macOS version tuples are omitted from packaged result archive filenames.
+ReleaseNotesUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/CHANGELOG.md#0220---2026-12-31
+Documentations:
+- DocumentLabel: ZAR file format
+  DocumentUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/doc/zar-file-format.md
+- DocumentLabel: zarc command line guide
+  DocumentUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/zarlib-cli/README.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
