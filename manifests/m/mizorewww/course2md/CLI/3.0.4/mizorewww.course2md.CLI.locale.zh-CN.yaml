@@ -1,0 +1,53 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: mizorewww.course2md.CLI
+PackageVersion: 3.0.4
+PackageLocale: zh-CN
+ShortDescription: 命令行工具，把 YouTube、哔哩哔哩或本地的课程、会议录像转成带幻灯片截图的 Markdown 与 HTML 笔记。
+Description: |-
+  course2md 命令行工具在终端或脚本中完成与桌面应用相同的转换。它可以与桌面应用并排安装，两者共用哔哩哔哩、YouTube 和 ChatGPT 登录以及已下载的语音模型，各自保留自己的设置。
+  用法
+  course2md ./lecture.mp4 转换本地文件，course2md https://www.youtube.com/watch?v=… 转换 YouTube 或哔哩哔哩链接，course2md ./lecture.mp4 -o ./notes 指定笔记输出位置。首次运行会询问几项设置。
+  每个视频对应一条笔记，即输出目录下的 platform/ID/ 文件夹。重复转换同一视频会就地替换该笔记；若新的运行失败，原有笔记保持不变。
+  命令
+  - course2md doctor 检查工具、语音识别后端和设置。
+  - course2md models list 与 models prepare 查看或提前下载语音模型。
+  - course2md --login bilibili 或 youtube 登录，--logout 移除已保存的登录。
+  - course2md llm setup、llm status 与 llm disable 配置、查看或关闭 AI 校对。
+  - course2md summarize 为已有笔记添加 AI 摘要。
+  - course2md config init 与 config show 创建或显示配置文件。
+  语音识别可在 GPU、CPU 或 Intel Core Ultra NPU 上本地运行，也可通过兼容 OpenAI 的云端接口。视频自带字幕时直接采用。本工具需要 ffmpeg；处理在线链接还需要 yt-dlp，本地 gpu 或 cpu 识别需要 llama-server。
+Tags:
+- bilibili
+- markdown
+- youtube
+- 人工智能
+- 字幕转写
+- 笔记
+- 语音转文字
+- 课程笔记
+ReleaseNotes: |-
+  3.0.4 处理了 3.0.3 以来反馈的全部问题。
+  新功能
+  - 备用 AI 服务：AI 服务限流、额度用完、拒绝密钥或连不上时，按顺序改用备用服务完成剩下的校对、翻译和摘要，不再让大半篇保留原文（#108，感谢 @Sorel-Verrieres）。在「设置 → 生成笔记 → 备用 AI 服务」里选择，也可以在「服务与账号」里把某个服务设为备用。
+    - 中途失败的笔记，加上备用服务后点「重试」，只处理没完成的部分，已完成的不会重新发送，默认服务也不用改。
+    - 校对附带截图时，只有通过「截图辅助校对」测试的备用服务会收到截图，其他的只收到文字。
+    - 命令行在配置文件里用 [[llm.backups]] 填写，course2md config init 生成的模板里有示例。
+  - Windows 关闭窗口不再退出：点关闭后应用留在通知区域，任务继续运行。点图标重新打开窗口，右键可退出；再次启动应用会显示已经在运行的窗口（#105，感谢 @Lsgo）。
+  - 校对和摘要跟随视频的语言：按整段文字判断视频说的是什么语言，并告诉 AI 用同一种语言输出，不会把英文课写成中文摘要。语音识别本来就会自动判断语言，不需要设置（#109，感谢 @Sorel-Verrieres）。
+  修复
+  - YouTube 视频解析失败：内置的 yt-dlp 更新到 2026.12.12，能处理 YouTube 新的播放器。如果电脑上另装的 yt-dlp 太旧，现在会直接说明需要更新（#111，感谢 @necan）。
+  - 卡片文字断在半句：换页时，文字在离换页最近的句子结尾处分开；没有标点的字幕在两条字幕之间或停顿处分开（#110，感谢 @Sorel-Verrieres）。已有的笔记不会改变，重新生成后生效。
+  - 黑屏截图：转场和淡入淡出留下的黑色画面不再单独成为一张卡片（#110）。
+  - 重试后仍有段落没完成：AI 回答超出长度上限的段落，之前重试时不会再发送，现在会重新处理。
+  - 任务进度条右端的小圆点：已去掉（#107，感谢 @Sorel-Verrieres）。
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://github.com/mizorewww/course2md/wiki
+- DocumentLabel: CLI 指南
+  DocumentUrl: https://github.com/mizorewww/course2md/wiki/CLI-%E6%8C%87%E5%8D%97
+- DocumentLabel: 故障排查
+  DocumentUrl: https://github.com/mizorewww/course2md/wiki/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5
+ManifestType: locale
+ManifestVersion: 1.28.0
