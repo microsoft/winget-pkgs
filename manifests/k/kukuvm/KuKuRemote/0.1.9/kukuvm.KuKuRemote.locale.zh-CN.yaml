@@ -31,12 +31,13 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  修复 iOS 16.4 渲染挂起、Haswell QSV/局域网信号测速、Ubuntu deb 升级卡死（#135）、Android 僵尸屏（#136）并合入 PR #134
+  KuKuVM 按单设备槽位统计与展示、修复 Windows NVENC 并发崩溃与 SEH 兜底、iOS 16.4 白屏冻结熔断，并新增客户端原生邮箱绑定、修复 macOS 无头虚拟屏重连时自适应窗口分辨率间歇未生效（#137）等 4 项更新
   📋 中文更新说明
-  - [修复 · ios-haswell-android-linux] 1) iOS 16.4 渲染唤醒（fb_7b04c0e6）：前台 scheduleDrawLatest 新增 >=50ms rAF 卡死逃生直绘与 iOS < 17 64ms 单帧看门狗，2D Canvas 提升 GPU 层并在 drawImage 后触发零回流合成 nudge，彻底消除需双指缩放才刷帧与速率归零；2) Haswell QSV 与局域网体验（fb_df9c2f06）：Auto 模式下 Gen 7/7.5 老 Intel 核显（HD 2500/4000..5200）默认退让 Microsoft H264 MFT 彻底根治首行以下 QP=51 巨型宏块（保留手动强选 QSV），老 Intel 封顶 ⇐60fps，清晰度底线覆盖 1366x768，修复 3ms 局域网误显红字/1 红格及测速细分超时/拒绝并回显活跃 RTT；3) 合入社区 PR #134（@yixing233）：支持 Android 外接鼠标滚轮事件精准转发至远端桌面；4) Ubuntu 24 .deb 升级卡死（#135）：postinst 改非阻塞超时 systemctl --no-block </dev/null，linux_service.rs 加 TimeoutStopSec=10 与 2s 停机超时，双份 install.sh 补 --reinstall --allow-downgrades 与非交互参数并修正 ku-ku-remote 包名；5) Android 13/MIUI 14 僵尸屏（#136）：KukuMediaProjectionService 补齐 RGBA 0 帧看门狗与 API ⇐ 33 单次安全重建 VirtualDisplay，确认录屏被抢占后即时发重授权通知并在主控端弹窗提示。
-  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
-  - @yixing233 (#134): Fix Android external mouse wheel forwarding to remote desktop · 修复 Android 外接鼠标滚轮事件向远端桌面转发
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.061
+  - [修复 · ui] 修复设备看板、桌面工作台侧栏/折叠导航栏、设备管理页与自定义分组将单个 KuKuVM 宿主下的多个虚拟机拆算为多台设备的问题；统一将每个 KuKuVM 宿主计为 1 个设备位置，并在设备详情内提供多虚拟机实例切换与独立启停控制。
+  - [修复 · video-ios-account] 1) Windows NVENC 崩溃根治：捕获端（WGC/DXGI）改用独立 ID3D11Device 与 NVENC 彻底隔离，DXGI/WGC 恢复严格互斥销毁防三路并发踩踏；补齐设备移除后 Drop/错误查询/纹理池清理守卫，并新增 MSVC SEH 异常兜底，遇驱动故障安全降级 MFT 不再闪退宿主进程；2) iOS < 17 画面卡死/白屏与低帧率专项修复：禁止切 no-preference、采用 optimizeForLatency=false 与 maxInFlight=2、出错自动降 720p；2D Canvas 延迟 1 帧释放 VideoFrame 并取消每帧 transform 抖动、rAF 异常切 16ms 定时绘制、默认 30fps 并新增 WebContent 崩溃熔断器（避免白屏跳首页死循环），同时补齐 UDP 降级冷却 epoch 同步；3) 第三方 OAuth 账号原生绑定邮箱：客户端与 Web 远控账号设置新增 OAuth 临时邮箱提示、原生绑定/修改邮箱弹窗（6 位验证码 + 首次设密免填原密码 + 2FA 校验）并修复刷新策略时客户端邮箱缓存未同步的问题。
+  - [修复 · macos-display] 修复 macOS 无头虚拟屏（KuKu Headless Display）断开重连时「每次连接自动调整 → 适应窗口」间歇停留在 1920x1080 1x 的竞态缺陷（#137）：主控端抑制 fit_window 连接期并发 ListDisplayModes 探测、移除 activeTargetSupportsHiDpi 误取消依赖、在 RPC 报错/被覆盖/虚拟屏返回陈旧 1080p 时清理 lastFitReqRef 并做有界退避重试（450/900/1600ms，最多 3 次）与布局就绪等待、修复父子 scaleMode 覆写并扩大虚拟屏在途切模防抖宽限（对 0.1.9.051 旧被控端同样自愈）；macOS 被控端取消未命中伪成功返回值并在虚拟屏创建期间序列化并发锁避免返回伪非虚拟屏。
+  - [修复 · remote] 修复云端加密同步库写入时 AAD 版本号与服务端递增后差 1 导致二次同步必报 sync vault AEAD decryption failed 的缺陷，新增兼容读取自动无损自愈已有错位密文；修正密钥轮换顺序与 keyring_version 校验；修复登录态 SSH 兜底留空凭据测试连接误报必填、非便携本地配置未平滑衔接云端的问题；修复 SSH 兜底配置弹窗横向裁切溢出，并补齐全语言加密同步错误提示与自动切回解锁面板。
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.062
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
