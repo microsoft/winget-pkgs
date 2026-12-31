@@ -1,0 +1,100 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: OpenModelica.OpenModelica.Official
+PackageVersion: 1.28.0
+PackageLocale: en-US
+Publisher: Open Source Modelica Consortium (OSMC) and LinkÃ¶ping University (LiU).
+PublisherUrl: https://openmodelica.org/home/contact-us/
+PackageName: OpenModelica
+PackageUrl: https://openmodelica.org/download/download-windows/
+License: Dual License (AGPL-3.0 or OSMC-PL-1.8)
+LicenseUrl: https://github.com/OpenModelica/OpenModelica/blob/master/OSMC-License.txt
+Copyright: |
+  Copyright (c) 1998-CurrentYear, Open Source Modelica Consortium (OSMC), c/o Linköpings universitet, Department of Computer and Information Science, SE-58183 Linköping, Sweden.
+CopyrightUrl: https://github.com/OpenModelica/OpenModelica/blob/master/OSMC-License.txt
+ShortDescription: |
+  OpenModelica is an open-source Modelica-based modeling and simulation environment intended for industrial and academic usage.
+Tags:
+- compiler
+- modelica
+ReleaseNotes: |-
+  2026 winter release of OpenModelica version 1.28.0
+  With 1900 merged pull requests and over 600 closed issues, 1.28.0 is the largest release since OpenModelica moved to GitHub. Support by AI tools allowed to speed up the development process considerably and to address a lot of old pending issues.
+
+  Main highlights
+  - Demo version of OpenModelica running in the browser, including full-fledged OMEdit. https://playground.modelica.org/demo
+  - Improved BaseModelica export, in particular for models using stream connectors.
+  - Improved selection of start attribute for alias variables, now fully according to Modelica Language Specification 8.6.2
+  - Improved performance of IDA, CVODE, and GBODE solvers. IDA and CVODE perform better than DASSL on systems with more than a hundred of states thanks to the use of sparse solvers; GBODE outperforms them in models with many events, where single-step solvers are more efficient.
+  - CVODE replaces DASSL as default solver for regular, ODE-mode simulations. DASSL is deprecated in 1.28.0 and will be removed in future versions.
+  - All time events are now handled as such and not as state events.
+  - The C runtime no longer uses garbage collection, switched to reference counting.
+  - Experimental parallel simulation with --parmodauto now also available under Windows.
+  - Default plots for a given model can now be saved in Figure and Plot annotations; they will be automatically generated and displayed every time the model is simulated.
+  - OMEdit automatically detects changed files on disk and offers to reload them; it can also display diff's from the latest GIT commit.
+  - Improved handling of large result files in OMEdit
+  - UML class diagram generation.
+  - FMI 3.0 export.
+  - FMI 3.0 simulation in OMSimulator.
+  - Improved set up of FMU export options from OMEdit, including wizard for guided selection of export options.
+  - Conversion scripts can also be applied to local packages not in the Package Manager.
+  Important
+  After many years of honourable service, we are retiring the DASSL solver, which has been superseded by the IDA and CVODE solvers from the SUNDIALS library many years ago. The new solvers retain the basic features: BDF method, variable step-size, adaptive order and state event location, but are properly maintained at the source and, most importantly, use sparse solvers, which are essential to get good performance with systems with more than a few hundred states.
+  The default solver is now -s=auto. For regular, ODE-mode simulation this selects CVODE, for DAE-mode simulation it selects IDA. This changes the simulation of every model that does not set a solver, so results can differ a little from earlier versions. CVODE now always gives better performance than DASSL. To get the old behavior, simulate with -s=dassl, or add annotation(__OpenModelica_simulationFlags(s = "dassl")) to the model. See Behavior changes.
+  The development of the new backend of OpenModelica, which can handle arrays of variables and models without unrolling them to scalars, made substantial progress compared to release 1.27.1, also thanks to the recently concluded OpenSCALING ITEA project. The most important recent developments were the support of models with resizable arrays, that are compiled in O(1) time and whose size can be changed at runtime without recompiling them, as well as the support of symbolic sparse Jacobian in array-based models. The simulation runtime was also adapted to support arrays efficiently. As a result, simple scalable benchmark models that are compiled in less than one second were demonstrated with sizes up to 10 million components, 25 million states, and 300 million equations, see test report.
+  With a simulation success ratio now around 70% on major libraries such as the Modelica Standard Library and the Buildings Library, the new backend is not yet ready for production use, but is rapidly approaching the point when it can be used as a replacement of the current backend, leading to substantial reductions in the compile time, particularly for larger models. It will also enable the possibility of efficiently compiling and simulating large network models with thousands of components.
+
+  Behavior changes
+
+  Changes
+  - Non-causal connectors in blocks are now an error. A public connector in a block must give input/output for all its variables, as Modelica 3.7 requires (#17354).
+  - Solver shorthands now use GBODE. For example, -s=rungekutta now means -s=gbode -gbm=rungekutta, so results can differ a little (#17783).
+  - Simulations of models without states fail less often. A failed step is now retried with smaller steps, up to -maxStepRetries times (#17243); this is useful for systems with strongly nonlinear behaviour, that may occasionally need shorter steps to achieve solver convergence.
+  - FMI 3.0 FMUs reject calls in the wrong state and return fmi3Error (#17847).
+  - The default solver is now CVODE. The new default -s=auto selects CVODE instead of DASSL for ODE-mode simulation; IDA is still used for DAE-mode simulations. Use -s=dassl to get the old behavior (#17977, #17952), which is however deprecated and will be removed in the next release.
+  - Relations on time, such as time >= t0 with a parameter or discrete t0, are now handled as time events, not as state events. The solver steps exactly onto the event, so results can differ a little (#17139, #18080); they are expected to be more accurate and closer to the results obtained with other Modelica tools.
+  - Using == or <> on Real expressions outside of functions is now an error, as prescribed by the Modelica language specification since 1998. It was deprecated in 1.27.0. The flag --allowNonStandardModelica=realEquality changes the error back to a warning (#17997).
+  - .mos scripts are now evaluated with the new frontend. Use -d=-nfScripting to get the old behavior (#17770). Note that the old frontend will be removed in the next release.
+  - There are several changes that affect which parameters are evaluated. You are strongly encouraged to use Evaluate=false on parameters that you expect to change before a simulation or tune in an FMU.
+
+  Deprecations
+  - FMI 1.0 is deprecated. Export and import of FMI 1.0 FMUs give a warning. Support will be removed after OpenModelica 1.28.0 (#17765).
+  - The old frontend is deprecated. Support will be removed after OpenModelica 1.28.0 (#17177).
+  - Using a variable in a function before a value is assigned to it, which is forbidden by the language specification since version 3.4 (relased in 2017), now gives a deprecation warning. With --strict it is an error (#17152, #17073). It will become an error in future releases.
+  - armhf (32-bit) builds are going away after 1.28.0.
+
+  Removals
+  - Removed solver options: the qss method and --symSolver (#17780, #17781), which have not been maintained for a long time.
+  - Removed the UMFPACK linear solver (-ls=umfpack, -lss=umfpack), because its license changed to GPL, which is not compatible with OSMC-PL. KLU stays the default sparse solver (#17768).
+  - Removed the OMSI, OMSIC and OMSICpp simulation runtimes and the omsic and omsicpp code targets (#17098).
+  - Removed the JavaScript code target, which did not work. Use wasm-jit instead (#17852).
+  - Removed external "Java" functions and the getDefinitions() scripting function (#17465).
+  - Removed the scripting functions timing(), jacobian() and exportDAEtoMatlab() (#17662, #17622).
+  - Removed the --intEnumConversion flag (#17482).
+  - Removed the Git and Traceability features of OMEdit, which could not be used any more (#18384).
+  - OpenModelica no longer needs Boost (#17057).
+
+  OpenModelica Compiler (OMC)
+
+  Frontend
+  - Improved balancedness diagnostics when checking models. Models that are not balanced but are supposed to be now generate an error when checking them. (#14519)
+  - Base Modelica export: improved handling of stream connectors for optimization problems (#15449), records can be broken down into their fields (#12489), and better export of array-based models (#12420).
+  - The frontend now computes the priority of start attributes according to according to the Modelica Language Specification Section 8.6.2. This is then used by the backend to select the higher priority start attribute in an alias set. This is essential to ensure that the proper start atttribute is used as initial guess for iterative nonlinear solvers (#16483).
+  - Support of the Modelica 3.7 grammar, including literals with units (#17141), and of external C records (#3071).
+  - Arrays and resizable arrays without scalarization: array connections no longer scale with the array size (#17103), and inStream and connections are supported for resizable arrays (#17207, #17907).
+  - Support of Optimica constraints and objectives (#17661).
+  - Fixed semantics of hierarchical state machines (#17614).
+  - More invalid models are detected, e.g. cyclic parameter bindings and component conditions, recursive definitions and invalid redeclarations (#17690, #17676, #17693, #17670).
+  - The new flag --warnNonStandardModelica warns about language extensions that are not standard Modelica. Useful for first screening of libraries that don't work in OpenModelica (#18162).
+  - ParModelica and PDEModelica now use the new frontend (#8161, #18521).
+  The new frontend has been further improved with 58 issues resolved.
+  The old frontend has been deprecated. Support will be removed after OpenModelica 1.28.0 (#17177).
+
+  Backend and Code Generation
+  The currently used backend scales better for large models. Several steps that were O(N²) in the number of equations, events or zero crossings were made linear (#3781, #3905, #4006, #5382, #18295), and deep recursions that caused stack overflows in large models were removed (#17570). Time-invariant blocks are no longer solved at each step (#18277).
+  Many fixes make more models translate and give correct results, for example:
+  - State selection with state sets and dynamic state selection (#17718, #18094, #18136).
+ReleaseNotesUrl: https://github.com/OpenModelica/OpenModelica/releases/tag/v1.28.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
