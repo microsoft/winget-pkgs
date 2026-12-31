@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: CarthageSoftware.Mago
+PackageVersion: 1.72.0
+PackageLocale: en-US
+Publisher: Carthage Software
+PublisherUrl: https://carthage.software/en/
+PublisherSupportUrl: https://github.com/carthage-software/mago/issues
+PackageName: Mago
+PackageUrl: https://mago.carthage.software/
+License: Apache-2.0
+LicenseUrl: https://github.com/carthage-software/mago/blob/main/LICENSE-MIT
+ShortDescription: Mago is a toolchain for PHP that aims to provide a set of tools to help developers write better code.
+Description: Mago is a comprehensive toolchain for PHP that helps developers write better code. Inspired by the Rust ecosystem, Mago brings speed, reliability, and an exceptional developer experience to PHP projects of all sizes.
+Moniker: mago
+Tags:
+- ast
+- dev
+- formatting
+- lint
+- php
+- semantic-checks
+- static-analysis
+ReleaseNotes: |-
+  Mago 1.72.0 adds generic type aliases, `class-string-map`, `decimal-int-string`, `static-closure` and constant patterns such as `Foo::A_*_B` to the types the analyzer reads. `new` and closures take their types from the place you write them, a closure without side effects fits a `pure-callable`, and `@immutable` makes a whole class read-only. The linter gains a `prefer-pipe` rule for PHP 8.5, and the release fixes 25 bugs. If you write your own analyzer extensions, update the PHP SDK as well：the protocol is now MANA 2.5.
+
+  ## ✨ Features
+
+  ### Analyzer
+
+  • **Type aliases**：take parameters, as in `Pair<A, B = A>`, and may sit on a function, method or closure. (072f34b)
+  • **`class-string-map<T of Foo, T>`**：and `array<K of key-of<Config>, Config[K]>` tie each value to its key. (c9dcce8, 48b1087, 0b16494)
+  • **Joined `class-string-map`s**：`array_merge()`, `array_replace()`, `+` and `...` keep the map. (cea1a49)
+  • **`decimal-int-string`**：and `non-decimal-int-string` say which strings PHP turns into int array keys. (#1482, fcd037c)
+  • **Strings joined with text**：such as `'id:' . $id`, are a `non-decimal-int-string`. (db8c9d7)
+  • **Callable types**：Mago reads `static-closure(…)`, `callable-object(…)` and `object&callable(…)`. (0f55477)
+  • **Constant patterns**：a type such as `Foo::A_*_B` takes every constant or enum case whose name fits. (ff1d7e6)
+  • **`key-of<T>`**：of an enum gives the names of its cases. (#2197, 6d80a67)
+  • **`new`**：takes its type arguments from the expected type, so `return new Box(1)` fits `Box<int|string>`. (5c23508)
+  • **Pure closures**：a closure without side effects fits a `pure-callable`. (#453, 94371e6)
+  • **Closures in pipes**：a closure on the right of `|>` takes its parameter type from the input. (#2548, 73ac12e)
+  • **`@immutable`, `@readonly` on classes**：make them read-only; `@phpstan-allow-private-mutation` lets the class write. (8e0f76c, be2e4fc)
+
+  ### Linter
+
+  • **`prefer-pipe`**：reports three or more nested calls that could use `|>`; off by default, for PHP 8.5 and up. (6ded31c)
+
+  ## 🐛 Bug Fixes
+
+  ### Analyzer
+
+  • **`class_exists()`, `enum_exists()` and `!interface_exists()`**：rule out an interface, so `new $class()` is fine. (#1001, #1389, 72b094f)
+  • **Closures**：take their type from the property, array item, `return`, `yield` or `@var` you write them to. (2800f4b)
+  • **`@readonly` properties**：no longer count as `readonly` ones: they may have a default, and a child may redeclare them. (e9444fc)
+  • **Writes through a reference**：reach every variable that shares it: after `$b = &$a`, a write to `$b` changes `$a`. (bc8dceb)
+  • **Variables that a nested branch may unset**：stay possibly undefined after it. (9015901)
+  • **Assertions on a union receiver**：no longer narrow the opposite branch. (62f5bf3)
+  • **Calls assigned in a condition**：`if ($node = $node->next($x))` keeps the assertions of the call. (68be547)
+  • **Templates**：`new` infers one that reaches the constructor through several parents. (e77285c)
+  • **Int keys written to `array<string, int>`**：give one array with both kinds of key. (ac61023)
+  • **String keys**：a read may use any that could be in the array, as a `non-empty-string` in `array<lowercase-string, int>`. (8946099)
+  • **Joined arrays**：in `array_merge()`, `array_replace()` and `+`, a class name or template key may overwrite a known key. (2fc9106)
+  • **String types in a union**：take in the literals they cover, so `'0'|truthy-string|string` is `string`. (d8c22c4)
+  • **Enum cases and bools**：have no order before PHP 8.5, so `Suit::Hearts > false` is `false` there. (205162b)
+  • **Types from an extension**：Mago expands the aliases, references and key templates in them. (bbaf37a)
+
+  ### Codex
+
+  • **Several assertion tags on one variable**：all hold, instead of any one of them. (43af7d4)
+  • **`Foo&callable`**：keeps the signature of `Foo::__invoke()`. (d87249e)
+  • **Sealed shapes with the same keys**：intersect item by item. (cd541cb)
+  • **Intersections Mago cannot work out**：stay as written instead of becoming `never`. (ff64673)
+  • **`@method` tags in a patch file**：add the method to the class and its children. (3e033e5)
+  • **Rescanned vendor files**：a method that one gains replaces the entry a patch file left. (712619f)
+
+  ### Linter
+
+  • **`constant-condition`**：allows `if (false) { yield; }`, which makes the function a generator. (e3458a5)
+  • **`no-empty-loop`**：its fix keeps a closing `?>`. (72f6d70)
+
+  ### PHPDoc Syntax
+
+  • **Type arguments that a type does not accept**：such as `float<0, 1>`, are reported, and the rest of the type still counts. (60bff06)
+  • **`*` after a type**：no longer takes in the description, as in `@return Level *never* null`. (8c1b266)
+
+  ### Prelude
+
+  • **`preg_match()` and `preg_match_all()`**：are pure. (da59f07)
+
+  ## 🏗️ Internal
+
+  ### Performance
+
+  • **Extensions without analyzer plugins**：no longer slow down the analysis. (45172e1)
+
+  ### Sponsors
+
+  • **Sponsor list**：refreshes the sponsor list. (2364c0b)
+
+  ## 🧩 Extension Protocol
+
+  ### Analyzer
+
+  • **MANA 2.5**：carries the details of the new string, closure, alias, constant pattern and array key types. (06cd13f)
+  • **`MetadataFlags`**：has `DOCBLOCK_READONLY`, `ALLOWS_PRIVATE_MUTATION` and `INHERITS_DOCBLOCK_READONLY`. (62c882f)
+
+  Update the PHP SDK to 1.72.0 when upgrading Mago. Custom analyzer workers must use MANA 2.5; earlier workers are not compatible. The linter protocol is unchanged.
+
+  ## 🙏 Thank You
+
+  ### Issue Reporters
+
+  Thank you to everyone who reported issues that shaped this release:
+
+  • @aszenz：#453
+  • @bendavies：#1482
+  • @Bleksak：#1001
+  • @mathroc：#2197
+  • @RafaelKr：#2548
+  • @zip-fa：#1389
+
+  **Full Changelog**：https://github.com/carthage-software/mago/compare/1.71.0...1.72.0
+ReleaseNotesUrl: https://github.com/carthage-software/mago/releases/tag/1.72.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://mago.carthage.software/
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

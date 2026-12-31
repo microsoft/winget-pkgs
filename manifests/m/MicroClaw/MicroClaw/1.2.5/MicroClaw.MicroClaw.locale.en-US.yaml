@@ -1,0 +1,99 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.2.5
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  A few hours of live testing on a real Telegram bot (private chat in Chinese
+  and English, a group, DeepSeek and Claude), every suite run on Claude as
+  well as DeepSeek, and the persona judged across model families. The live
+  runs found eight problems; all are fixed. Proactive turns cost about half as
+  much. No schema change; the SDK API, /api/v1 and the config are unchanged.
+  Fixed
+  - Telegram: in groups Telegram appends @botname to commands (/usage@my_bot); every command answered "Unknown command.". The suffix is now dropped from the command word.
+  - Telegram: with BotFather privacy mode on (the default), group @mentions never reach the bot. MicroClaw now logs a warning at startup that says how to fix it, and the setup guide explains it.
+  - Dreaming: the bot's own replies were hidden from the dream, so every question the bot had already answered looked open ("the Rust String question is unanswered"). They are now shown as context only (they can close a loop as evidence, never open one or feed memory), together with the chat's scheduled reminders.
+  - Dreaming: a plan with an id written as a string ("2") or a note after the JSON was refused as unparseable; both are accepted now, and a refusal shows the start of the answer.
+  - Dreaming: live passes closed the wrong loop (mixed-up ids) and listed loops they had decided to keep ("No, not closed…"). A close must now repeat the loop's text and is dropped when its reason says the loop stays open. The dream suite went from 3 of 6 live runs passing to 4 of 4.
+  - Proactive turns: the motive check now labels the bot's own earlier messages "you (the assistant)"; it had taken them for "another bot".
+  - Agenda: an intent due within 15 minutes of an active scheduled task is refused ("check on me in 10 minutes" had become both a reminder and an agenda item).
+  - Safety: the crisis notice to an operator was dropped when an operator list existed but no control chat; it now falls back to an operator's own private chat with the bot. The Chinese crisis notice also points to local lines and 988 for people outside mainland China.
+  - Eval: the persona suite's drift check compares the persona's drop with the plain prompt's drop on the same conversation (a Claude judge scored the late windows lower for both).
+  Changed
+  - Proactive turns are offered only agenda, read_memory, structured_memory_search and list_scheduled_tasks: a spoken proactive turn on DeepSeek costs 7–11k tokens instead of about 20k (8.4k in the final run), with the same useful (93%) and annoying (0%) rates.
+  Added
+  - Release: macOS is no longer checked or built on GitHub, whose macOS arm64 runners were rarely available and failed CI ("job was not acquired by Runner"). scripts/release_macos_local.sh --tag vX.Y.Z runs the macOS checks on an Apple Silicon Mac, builds both macOS archives, uploads them and adds them to SHA256SUMS.txt; the CI job Rust (macos-latest) now runs only when CI is started by hand.
+  - .github/workflows/eval-weekly.yml: the live suites against DeepSeek every Monday (offline when the repository has no key), reports and transcripts as artifacts.
+  - MICROCLAW_EVAL_JUDGE_ROW picks the persona judge from any provider-matrix row (a Claude judge for a DeepSeek run and the other way round); MICROCLAW_EVAL_PERSONA_AFFECT=0 measures the persona without the bot's mood.
+  - The dream suite checks that a question the bot already answered does not become an open loop.
+  - Live results for both models, the cross-judge runs and the Telegram findings in site/docs/eval.md. Final runs: replay 11/11 and dream, proactive and persona passing on DeepSeek and on Claude Sonnet 5.5.
+  Full changelog: https://github.com/microclaw/microclaw/compare/v1.2.3...v1.2.5
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.2.5
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

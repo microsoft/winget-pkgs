@@ -1,0 +1,76 @@
+# Created using wingetcreate 1.28.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: Mickem.NSClient
+PackageVersion: 0.29.0
+PackageLocale: en-US
+Publisher: MySolutions NORDIC
+PublisherUrl: https://nsclient.org/
+PublisherSupportUrl: https://github.com/mickem/nscp/issues
+Author: Michael Medin
+PackageName: NSClient++
+PackageUrl: https://nsclient.org/
+License: Apache-2.0 OR GPL-2.0-only
+LicenseUrl: https://github.com/mickem/nscp/blob/main/COPYING
+Copyright: Copyright (c) Michael Medin
+ShortDescription: A simple, secure and powerful monitoring agent for Windows.
+Description: |-
+  NSClient++ (a.k.a. NSCP) is a free and open-source monitoring agent originally
+  built for Nagios/Icinga and now usable with most modern monitoring systems.
+  It exposes a wide range of system, performance and event-log checks via NRPE,
+  NSCA, NRDP, REST and Prometheus-compatible endpoints, and can run external
+  scripts in PowerShell, Python, Lua, Visual Basic and many more languages.
+Moniker: nscp
+Tags:
+- nagios
+- icinga
+- naemon
+- monitoring
+- nrpe
+- nsca
+- nrdp
+- prometheus
+- agent
+- sysadmin
+ReleaseNotes: |-
+  # Proxmox VE monitoring, a drop-in for the Icinga 2 agent, and more of the Windows checks on Linux
+
+  0.29.0 adds an experimental CheckProxmox module that watches a Proxmox VE node or cluster through its API, and makes the Icinga agent a near drop-in for the Icinga 2 Windows agent: it answers the ITL commands and seven Icinga for Windows plugins under their own names, and can take over an existing agent's identity. CheckMSSQL, `check_file_security` and `check_tasksched` now run on Linux. The bundled `check_nsclient` can show the evidence behind a failed check and have a language model explain it. On Linux the service logs to the systemd journal, and the packages keep their certificates in `/etc/nsclient/security`.
+
+  ## ✨ Highlights
+
+  - 🖥️ **Proxmox VE monitoring.** The new experimental `CheckProxmox` module reads a node or cluster over the PVE REST API with a read-only token: `check_proxmox`, `check_proxmox_nodes`, `check_proxmox_storage` and `check_proxmox_vms`, plus fact sets, metrics and discovery probes. On a PVE node, `nscp-proxmox-setup` creates the user, the token and the configuration in one step (#1836, #1847).
+  - 🔁 **Replace the Icinga 2 agent without touching the master.** `IcingaAgent` answers the ITL's Windows commands (`disk-windows`, `load-windows`, ...) and seven `Invoke-IcingaCheck*` plugins with the service's own thresholds. `nscp icinga-agent import` copies an Icinga 2 agent's endpoint name, certificate and parent, so nothing has to be signed again (#1765, #1869, #1822).
+  - 🗄️ **CheckMSSQL runs on Linux.** The Debian and Ubuntu packages carry the same module as Windows, with every `check_mssql*` check, the facts and the metrics, and it talks to SQL Server through unixODBC. A Linux agent can now watch a remote instance or SQL Server on Linux (#1857).
+  - 🐧 **More checks on Linux.** `check_file_security` reads owner, group, mode bits and POSIX ACLs and gains a directory walk. `check_tasksched` reports systemd timers (#1743, #1848).
+  - 💡 **Why did the check fail?** The bundled `check_nsclient` 1.2.2 can print the metrics and diagnostics the agent recorded when a check failed, and with `--llm` add an explanation from Claude, ChatGPT or a local Ollama model below the check's own output. Status, perf data and exit code stay the check's (#1874, #1864).
+  - 📝 **The Linux service logs to the journal.** Each line carries its level, so `journalctl -u nsclient -p warning` finds the warnings and errors. `nsclient.log` is no longer written under systemd (#1862, #1702).
+  - 🔐 **Certificates move to `/etc/nsclient/security` on Linux and macOS.** They are out of the package directory, the install scripts move existing files and generate the TLS certificate, and no CA is generated where nothing verifies against it (#1863, #1860, #1861).
+  - 📊 **New checks and metrics.** `check_dhcp_scopes` and `check_dhcp_server` for Windows DHCP servers (#1790), engine counters from CheckMSSQL as metrics (#1857), `check_network total=true` (#1835), and an `smbios_uuid` fact that joins an agent inside a VM to the VM's record on the hypervisor (#1855).
+  - 🛡️ **Security.** A wildcard in `allowed files` no longer exposes the tree beneath a directory it matches, `allowed hosts` refuses a malformed `/prefix` instead of guessing (#1659), and exec requests made by modules and scripts now name their caller for the permission log (#1871).
+
+  ## ⚠️ Upgrade notes
+
+  The full list is on the [upgrading page](https://nsclient.org/docs/setup/upgrading/), and the security fixes are on the [security notices page](https://nsclient.org/docs/security/notices/).
+
+  - **Linux: `nsclient.log` is no longer written under systemd.** Point log shippers and `check_logfile` at the journal, or add the drop-in above to keep the file.
+  - **Linux and macOS: certificates are in `/etc/nsclient/security`.** Packaged installs are moved for you. If `boot.ini` sets `shared-path`, a source build, or scripts that write `/usr/lib/nsclient/security/certificate.pem` need attention. `dpkg --purge` now removes the certificates.
+  - **CheckHyperV: per-VM metrics are off by default.** Set `vm metrics = true` under `[/settings/hyperv]` if you graph them.
+  - **`check_process`: unreadable counters are `unknown`, not `0`.** Series and low-value alerts on protected processes go silent where the value cannot be read.
+  - **`check_tasksched`: `max_run_time` is now real.** An expression comparing it used to match against 0 for every task.
+  - **`allowed files` wildcards and `allowed hosts` prefixes** are stricter, as described above. A host whose only `allowed hosts` entry was malformed refuses every connection until it is fixed.
+  - **`[/includes]` order.** If two included files set the same key, reorder the entries so the file that should win comes first.
+  - **External scripts that should outlive a service stop** no longer do.
+  - **The CheckTaskSched reference page moved** from `reference/windows/` to `reference/check/`.
+
+  **Full Changelog**: https://github.com/mickem/nscp/compare/0.28.1...0.29.0
+ReleaseNotesUrl: https://github.com/mickem/nscp/releases/tag/0.29.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nsclient.org/docs/
+- DocumentLabel: Upgrading
+  DocumentUrl: https://nsclient.org/docs/setup/upgrading/
+- DocumentLabel: Security notices
+  DocumentUrl: https://nsclient.org/docs/security/notices/
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

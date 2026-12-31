@@ -1,0 +1,46 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: zh-CN
+Publisher: kukuvm
+PublisherUrl: https://remote.kukuvm.com
+PublisherSupportUrl: https://github.com/kukuvm/kuku-remote/issues
+PrivacyUrl: https://kukuvm.com/privacy
+Author: KuKuVM
+PackageName: KuKu Remote
+PackageUrl: https://github.com/kukuvm/kuku-remote
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
+Copyright: Copyright 2025-2026 KuKuVM Contributors
+ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
+Description: |-
+  KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
+  三层传输（KRP v1 + KRP-UDP + 分条带中继）：Tier 0 为 LAN / WAN 直连 P2P，使用 Happy-Eyeballs 竞争与 UPnP/PCP/NAT-PMP 打洞、Fake-IP TUN 绕行、XOR FEC 与 NACK/TLP 尾包恢复；Tier 1 为可自部署的零遥测中继；Tier 2 为登录 remote.kukuvm.com 后免配置的云端组网。
+  强制端到端加密：控制、视频、音频、文件、剪贴板与 PTY 终端的每个数据包都使用 X25519 + ChaCha20-Poly1305 加密，并以 Ed25519 主机身份固定，中继无法读取任何画面或按键。
+  Windows 主机端使用 DXGI 桌面复制 → WGC → GDI 回退采集，配合 Media Foundation H.264 编码、scRGB HDR 色调映射与 SSE4.1 行重排；支持登录前 Winlogon 服务与安全桌面（SendSAS），以及受控端常驻提示与隐私幕布。
+  同时提供屏幕墙、双向文件传输、把远端 Android 应用固定为桌面快捷方式，以及 Zero-SSH 持久终端与 MCP 网关能力。
+Tags:
+- p2p
+- 低延迟
+- 屏幕墙
+- 文件传输
+- 游戏串流
+- 端到端加密
+- 远程控制
+- 高刷新率
+ReleaseNotes: |-
+  修复 iOS 16.4 渲染挂起、Haswell QSV/局域网信号测速、Ubuntu deb 升级卡死（#135）、Android 僵尸屏（#136）并合入 PR #134
+  📋 中文更新说明
+  - [修复 · ios-haswell-android-linux] 1) iOS 16.4 渲染唤醒（fb_7b04c0e6）：前台 scheduleDrawLatest 新增 >=50ms rAF 卡死逃生直绘与 iOS < 17 64ms 单帧看门狗，2D Canvas 提升 GPU 层并在 drawImage 后触发零回流合成 nudge，彻底消除需双指缩放才刷帧与速率归零；2) Haswell QSV 与局域网体验（fb_df9c2f06）：Auto 模式下 Gen 7/7.5 老 Intel 核显（HD 2500/4000..5200）默认退让 Microsoft H264 MFT 彻底根治首行以下 QP=51 巨型宏块（保留手动强选 QSV），老 Intel 封顶 ⇐60fps，清晰度底线覆盖 1366x768，修复 3ms 局域网误显红字/1 红格及测速细分超时/拒绝并回显活跃 RTT；3) 合入社区 PR #134（@yixing233）：支持 Android 外接鼠标滚轮事件精准转发至远端桌面；4) Ubuntu 24 .deb 升级卡死（#135）：postinst 改非阻塞超时 systemctl --no-block </dev/null，linux_service.rs 加 TimeoutStopSec=10 与 2s 停机超时，双份 install.sh 补 --reinstall --allow-downgrades 与非交互参数并修正 ku-ku-remote 包名；5) Android 13/MIUI 14 僵尸屏（#136）：KukuMediaProjectionService 补齐 RGBA 0 帧看门狗与 API ⇐ 33 单次安全重建 VirtualDisplay，确认录屏被抢占后即时发重授权通知并在主控端弹窗提示。
+  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
+  - @yixing233 (#134): Fix Android external mouse wheel forwarding to remote desktop · 修复 Android 外接鼠标滚轮事件向远端桌面转发
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.061
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: 安全与签名验证
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

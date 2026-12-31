@@ -1,0 +1,52 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: agentty.agentty
+PackageVersion: 0.9.75
+PackageLocale: en-US
+Publisher: agentty
+PublisherUrl: https://agentty.org/
+PublisherSupportUrl: https://github.com/1ay1/agentty/issues
+PackageName: agentty
+PackageUrl: https://agentty.org/
+License: MIT
+LicenseUrl: https://github.com/1ay1/agentty/blob/HEAD/LICENSE
+Copyright: Copyright (c) agentty contributors
+ShortDescription: Blazing-fast Claude in your terminal — a C++26 alternative to claude-code.
+Description: agentty is a native C++26 terminal coding agent and a drop-in alternative to claude-code. A single static binary with sub-millisecond cold start, sandboxed by default, and one-command SSH air-gap. No Node, Python, or Electron. Signs in with your Claude Pro/Max subscription or an ANTHROPIC_API_KEY.
+Moniker: agentty
+Tags:
+- ai
+- claude
+- cli
+- coding-agent
+- developer-tools
+- terminal
+ReleaseNotes: |-
+  Changed
+  - Esc hands queued prompts back to the composer. 0.9.74 sent the next
+    queued prompt right after a cancel; but a queued prompt was written before
+    the cancel, so now nothing is sent: review it and press Enter.
+  - Global hooks keep running in projects that have hooks (#149). Both
+    ~/.agentty/hooks.json and .agentty/hooks.json run, global first, each
+    gated on its own approval. A project can opt out with
+    "global_hooks": false; agentty hooks list|approve covers both files.
+  Fixed
+  - Smart Mode no longer breaks the prompt cache. The system prompt's
+    <smart-mode> block is the same on every turn; each turn's size rides on
+    its own message as a <turn-size> note, so a change in turn size no
+    longer re-bills the whole cached prefix.
+  - Retrieved context is deduplicated per thread. A passage is skipped
+    only while a block on this thread's wire carries it: new threads start
+    clean, and a compacted-away passage can come back. Blocks stay in place on
+    later requests instead of being removed, which also kept the cache intact.
+  - Tools loaded before a compaction stay loaded.
+  - The retrieval gate reads past "please" / "can you" and counts
+    CJK questions as words.
+  - Docs search ranks the same on every machine. Files were indexed in
+    the filesystem's walk order, which differs between systems; they are now
+    indexed in sorted order.
+  Full history: CHANGELOG.md
+ReleaseNotesUrl: https://github.com/agentty-org/agentty/releases/tag/v0.9.75
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

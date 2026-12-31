@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.7.3
+PackageLocale: zh-CN
+ShortDescription: 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+Description: |-
+  MuseLink 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+  文件授权：选择指定文件夹及其子目录，或从本机固定磁盘中选择授权范围，默认保护凭证与敏感系统路径。
+  本机文件工具：让 Muse 按文件名查找文件、列出目录、读取内容，并按需写入与建目录。
+  受控命令执行：默认关闭；按需开启后，让 Muse 在授权项目子目录内运行开发工具与受控 PowerShell/cmd，运行于每工作区独立 SID 的 Windows 写受限沙箱与三档审批弹窗下。
+  公网连接：默认使用 Tailscale Funnel，也支持 Cloudflare 命名隧道（自有域名）。
+  专用凭证：在「连接」生成并复制 Muse 接入说明与专用令牌，在「设置 → 数据」轮换、撤销或定位令牌文件，日志自动脱敏令牌。
+  桌面管理：按时间、结果、范围与关键词检索日志，在「设置 → 数据」查看占用、清除/导出（JSONL/CSV）日志与管理本机索引；支持开机静默自启、关闭时最小化到托盘、退出自动回收全部托管子进程，支持简体中文 / English。
+Tags:
+- cloudflare-tunnel
+- muse
+- tailscale
+- 人工智能
+- 文件共享
+- 文件搜索
+- 沙箱
+- 远程访问
+ReleaseNotes: |-
+  新增功能
+  - 支持本机 CLI 执行模型与思考档位记录、默认配置及单次下拉切换：现在可在「连接 Agent → 管理模型」为 Claude Code、Codex 与 Antigravity 分别保存默认模型与思考档位，也可在待接取任务底部通过无边框轻交互切换器直接下拉切换本次工具、模型与档位（Codex 自动列出本机缓存模型及各模型真实支持的推理档位、Claude 汇总本机配置与常用别名、Antigravity 按需获取 agy models 可读标签）；派单时按各 CLI 真实优先级记录配置/自报模型与档位到本地账本（不外发），详情页头部直接展示模型与档位并支持点击就地弹层查看完整明细，缺失或旧版任务显示「未知」。
+    - 新增 core/cli_model.rs、DesktopState.agent_task_cli_efforts 与桌面专用封装 DesktopTask（cli_executions 上限保留 32 条、cli_interrupted 与 mcp_reported_model 仅经桌面 IPC 展示，不进入 AgentTaskStatusView、McpClaimPayload 或 TaskResult 对外协议，且在写入与读取 TaskResult.self_reported_usage 时严格按数值指标白名单剥离模型与档位字段）；按真实优先级解析 Claude（进程 ANTHROPIC_MODEL > 仅补齐 ~/.claude/settings.json 未配置项的插件白名单 env > 各层 settings*.json 的 env.ANTHROPIC_MODEL/model > ANTHROPIC_DEFAULT_MODEL，并读取 CLAUDE_CODE_EFFORT_LEVEL/effortLevel 与透传 --effort）、Codex（规范化 Windows 路径校验可信项目最近 .codex/config.toml > 0.134+ 独立 <profile>.config.toml > $CODEX_HOME/config.toml，只读 $CODEX_HOME/models_cache.json 生成候选与每模型 supported_reasoning_levels，切换模型时自动清除不兼容档位、透传 -c model_reasoning_effort= 并从启动头采集 reasoning effort）与 Antigravity（settings.json 非空 model/effort > Enterprise Gateway models.defaultModelId，按实际可执行路径缓存 agy models 完整 id/label 对并支持 --effort）；同步接入 Claude --output-format json modelUsage、Codex 框定启动头与 model rerouted 及 MCP muselink_submit_result 的 self_reported_usage.model 与 cli_run_id 精确认领绑定，前端落地单层锚定下拉 LaunchModelPopover、就地详情弹层 TaskModelBar 与 ModelDefaults。
+  - 支持 Antigravity CLI（agy）无头托管自动执行与专属治理（#66，感谢 @LeafBanks 建议）：现在可在「连接 Agent」页将 Antigravity（agy）设为默认执行工具或在任务详情中点击「立即执行」，任务确认后即可自动拉起 agy 在独立副本内承接任务，并提供一键 agy mcp add 绑定命令与首次登录提示；托管执行使用你本机 CLI 账号与额度，MuseLink 负责确认入箱、隔离副本、超时清理与 Git 证据验收。
+    - 在 core/cli_adapters.rs 与 core/cli_runner.rs 中新增 LocalCliTool::Antigravity 适配器：跨平台自动探测（Windows 覆盖 %LOCALAPPDATA%\agy\bin，Unix 覆盖 ~/.local/bin 等目录）、离线 agy --version 只读探针（避免触发 OAuth 浏览器弹窗）、通过 stdin 传递精简提货单并显式绑定 --mode=accept-edits、会话级临时 --settings {"permissions":{"allow":["mcp(muselink/*)"]}}（仅放行本地 muselink MCP，不改写用户 settings.json，绝不默认传 --dangerously-skip-permissions）与显式 --print-timeout；在 post_exit_check 中同步识别未认领与已认领滞留下的无头权限软拒绝（soft-deny 退出码 0）以及未登录提示，避免静默误报成功。
+  - 自动检测 VS Code / Cursor 中的 Claude Code 插件版并安全继承白名单环境配置：未安装独立 claude 命令、而是通过 VS Code / VS Code Insiders / Cursor 插件使用 Claude Code（如接入 DeepSeek 等自定义接口）时，MuseLink 现会自动检出扩展内置 native-binary 并标注插件来源；若 ~/.claude/settings.json 未配置对应项，将在拉起进程时仅经内存继承白名单环境变量与已选模型，绝不落盘或写入日志。
+    - 在 core/cli_adapters.rs、core/cli_runner.rs 与 service.rs 中新增 DetectedCliSource::EditorPlugin（跨 VS Code / VS Code Insiders / Cursor 按配置可用性、语义版本与修改时间择优检出 resources/native-binary/claude(.exe) 并纳入 AccessRuntime 动态写保护）、零依赖 JSONC 剥注释/尾逗号解析器（兼容数组与对象两种 claudeCode.environmentVariables 结构与过滤 default/auto 占位符后的 claudeCode.selectedModel）、严格白名单（仅允许 ANTHROPIC_*、CLAUDE_*、HTTP_PROXY、HTTPS_PROXY、NO_PROXY，拦截 PATH/NODE_OPTIONS/LD_PRELOAD/DYLD_* 等高危变量，且不覆写 ~/.claude/settings.json 已有键）以及敏感值 protect_secret 与 output_tail 脱敏防线；同时将 agy 会话级 --settings 与用户原有 permissions 规则内存合并防覆盖、soft-deny/auth 诊断收紧至仅检查 stderr 并补齐未登录自动派发冷却与 snapshot() 零磁盘 I/O 缓存预热。
+  优化
+  - 放宽受控命令执行单次超时上限至 20 分钟并统一全应用悬浮提示样式（#70）：将 /agent/v1/exec 的 timeout_sec 上限由 300 秒放宽至 1200 秒（默认仍保持 60 秒）并同步更新给 Muse 的接入轮询说明，缓解慢构建、长测试等命令 5 分钟被中途终止的问题；同时统一全应用 Tooltip 为黑底白字浅白描边组件（替换全部原生 title 提示并补齐「复制任务指令」场景说明），精简「自定义路径」面板以占位符展示自动检测路径。
+    - 在 core/exec_policy.rs 将 MAX_TIMEOUT_SEC 调整为 1200 并补充默认值与边界截断单测，在 src/lib/agent-setup.ts 同步四语接入指引中的 timeout_sec 上限与 running 连续轮询上限（64 次）；在 src/index.css 与 src/components/ui/tooltip.tsx 新增统一语义 token 与 AppTooltip 封装（开启 disableHoverableContent 与 pointer-events-none 避免相邻触发器粘滞），并同步更新 local-mcp-card.tsx、task-detail.tsx、cli-model.tsx 与全仓交互提示。
+  - 增强托管 CLI 进程硬超时回收、紧急停用联动与前端多工具展示：为全部托管本机 CLI 补齐认领前短超时（180 秒）与联动任务时限的总运行硬超时，超时、手动停止、取消或紧急停用令牌均立即杀净整棵子进程树；同时抽离 cliToolMeta 清理前端二元工具硬编码并补全自定义路径提示。
+    - 在 core/cli_runner.rs 的 run_managed_cli 中以独立 tokio::select! 分支加入认领前超时与总运行硬超时，并通过 service.rs 补齐紧急停用令牌杀树与已认领 soft-deny 退出码 0 集成回归测试；前端新增 src/lib/cli-tools.ts，统一清理 local-mcp-card.tsx、task-detail.tsx、tasks.tsx 与 lib.rs::pick_executable 中的硬编码分支，同步更新中、英、日、韩四语文案。
+  - 提升文件授权范围可见性并理顺远程审批主流程表述：在「连接」页令牌列表中直接显示实际全局范围（区分具体文件夹数量或整机磁盘），首次启用整机磁盘保存时增加二次确认并在运行日志中留痕；同时将跨设备远程审批网页与桌面端「权限」「连接 Agent」页的命令/协作任务审批边界表述对齐，未开启手机远程审批时可在任务确认方式处一键直达开启。
+    - 在 agent-connection.tsx 中将未限目录令牌的全局范围摘要直接替换为实际文件夹数或 整机磁盘；在 file-access-panel.tsx 补齐首次保存整机磁盘时的 confirm 确认，并在 service.rs::save_file_access_edit 中记录授权模式与范围变更运行日志（切入或扩大至整机磁盘记 warn）；在 remote_approval_assets/app.js、roots.tsx、local-mcp-card.tsx、App.tsx 与四语 messages.ts 同步对齐远程审批副标题、空态监听提示与「允许 Muse 自动执行命令」命名。
+  - 补充文件访问 403 拒绝时的 PC 端内部诊断日志（关联排查 #67）：保持对外 HTTP 响应仍为统一 403 "file access denied"（不向远端暴露路径存在性）的同时，现在会在 PC 本地日志中记录拒绝原因码、是否收到查询串及截断后的 root/path 摘要，方便快速定位跨会话或编码异常引发的 403 问题。
+    - 在 core/api.rs::resolve_file_request 中接入 log_file_access_denied，经仅本机可见的 RuntimeLogCategory::Internal 通道记录 endpoint、op、reason（unknown_root / not_authorized / protected_path / reparse_point / legacy_policy）、has_query、token_id 与安全截断后的 root/path，确保不通过 /agent/v1/logs 回传给远端 Agent，并补充回归单测验证。
+  - 升级桌面系统通知：补齐全部协作节点提醒、按来源动态匹配品牌头像与点击直达：现在除了新版本与入箱审批外，执行方案待确认、Agent 提问、结果待验收、异常暂停/失败及 Muse 返回反向交接结果都会在窗口处于后台或最小化时发送系统通知；Windows/Linux 通知左侧大头像会根据消息来源自动切换透明底品牌图标（更新用 MuseLink、Muse 消息用 Muse、各本机 Agent 用对应 Claude / Codex / Antigravity / Cursor 等图标，单色图标在 Windows 浅色系统外壳下自动反色），点击通知直接打开并聚焦对应任务，并在「设置」页提供「协作任务状态变更时发送桌面通知」总开关。
+    - 在 src-tauri/src/notifications.rs 中预置 128×128 透明品牌 PNG（icons/notifications/）及单色深/浅两套反色资源，Windows 经 tauri-winrt-notification 发送含 appLogoOverride 的原生 Toast、按 SystemUsesLightTheme 自动择色并向 HKCU\Software\Classes\AppUserModelId 注册生产/开发隔离的顶栏名称与小图标；新增 TaskNotificationTracker 仅在真实状态跃迁与新结果到达时去重推送并实现主窗口聚焦免打扰，在 lib.rs、profile.rs、service.rs、updater.rs、App.tsx（含冷启动 take_pending_task_focus 防丢兜底）、settings.tsx、use-bridge.ts 及四语 messages.ts 完成全链路接入与单元测试。
+  修复
+  - 新增托管 CLI 进程异常退出后的「执行中断」识别与一键重开，并修复模型比对与侧栏换行细节：当本机托管 CLI 认领任务后意外退出且未提交结果时，任务列表、画布与详情不再卡在「执行中」，而是明确标记为「执行中断」并支持确认后保留已有改动重新开放接手；同时优化 Antigravity 无头提示优先使用内置文件工具、消除 Claude [1M]/[1m] 大小写误报并保证侧栏「待合并」标记单行不挤压。
+    - 在 core/cli_model.rs::interrupted、core/agent_tasks/model.rs::needs_local_attention、task-meta.ts::taskStatusMeta、task-detail.tsx 与 pages/tasks.tsx 接入基于 cli_run_id、当前 worker_id 与 handoff_count 精确匹配的本地中断态与重开二次确认（在确认已退出的前任托管进程场景下省略多余的外部窗口停止提醒）；修正 cli_runner.rs 不再清空 Claude 异常/超限 JSON 输出尾部与父进程 ANTHROPIC_MODEL 不被插件配置覆盖，前端在 cli-model.tsx 中仅对 Claude 末尾 [1M]/[1m] 做等价归一化并固定侧栏「待合并」shrink-0 whitespace-nowrap。
+  - 修复托管 CLI 在隔离副本创建前以主仓库启动导致的权限隔离失效，并新增主仓库意外改动检测：现在在拉起 Claude Code、Codex 或 Antigravity 前会先幂等预创建本次任务的独立 Git 副本，使工具从启动起即在独立副本内执行与受限编辑，避免将写边界锁定在原项目主仓库；同时将 Claude 一键接入命令更新为用户级 --scope user，并在交付验收时额外比对原仓库是否出现意外写入并弹出警示，一并修复英文/韩文运行权限下拉文字截断与右下角通知提示遮挡底部操作按钮的问题。
+    - 在 core/agent_tasks/{model,git_ops,runtime}.rs、core/cli_runner.rs、core/cli_adapters.rs 与 service.rs 中新增 prepare_managed_worktree_for_cli（拉起前幂等预建隔离副本、在 claim_task 无缝复用、未认领取消自动回收空副本、自动派单异步防重入并在 check_auto_dispatch_eligible 前置过滤；有效 Git 仓库创建副本失败时严格 fail-closed 报错，仅非 Git 目录或空仓回退原地模式）、GitBaseline::source_preexisting_dirty_files 与 check_managed_source_repo_drift（在 ManagedWorktree 模式交付时向 git_evidence.drift_warnings 报告主仓库新增改动）及 Claude 未认领 --scope user 排查提示；前端更新 local-mcp-card.tsx（claude mcp add --scope user 与自适应权限下拉宽度）、messages.ts 精简英/韩权限选项文案，以及 App.tsx <Toaster> 底部避让偏移。
+  完整变更见 CHANGELOG.md，使用说明见 中文使用指南。
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.7.3
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.md#使用指南
+- DocumentLabel: 更新日志
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0
