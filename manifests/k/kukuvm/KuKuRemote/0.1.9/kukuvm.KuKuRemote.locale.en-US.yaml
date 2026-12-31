@@ -23,21 +23,11 @@ Tags:
 - secure-desktop
 - streaming
 ReleaseNotes: |-
-  KuKu Remote v0.1.9.051 (2026-12-28)
-  Fix drag coalescing regression, EasyTier/QSV quality & latency, Win10 dual-VDD, Ubuntu Xorg pre-login capture, fit-window/screen-wall/Turnstile & Relay 443 proxy & Merge PR #121 IME fixes, fix Windows lockscreen curtain auto-unlock (#111), Win10 pre-login black screen, UAC pipe OTA self-heal & Android >4K decode downscale
+  KuKu Remote v0.1.9.061 (2026-12-31)
+  Fix iOS 16.4 rAF freeze, Haswell QSV/LAN signal & speedtest, Ubuntu deb hang (#135), Android zombie VD (#136) & merge PR #134
   🐛 Bug Fixes
-  - net: Fix v0.1.9.050 FrameScheduler regression that bypassed pointer-drag and wheel coalescing, and prevent legacy host UdpReliableStream video fallback from locking out UDP recovery
-  - windows: Bundle and auto-select signed MttVDD v24.12.24 for Windows 10 (build < 22000) with forced downgrade from 26.12.3 (keeping 26.12.3 on Win11) plus localized guidance; forward custom proxy & disable Tracking Prevention on isolated Windows WebView2 profile; add one-click System Browser SSO fallback on Turnstile stall/error (#118)
-  - linux: Add read-only X11 MIT-SHM capture fallback to Linux pre-login service when NVIDIA Xorg GDM bypasses DRM KMS (0 active CRTCs), switch systemd PrivateTmp to no with upgrade self-healing, and log active VT/Xorg diagnostics
-  - macos: Cherry-pick community fix (@r0n9, PR #119 Commit 1): serialize macOS VideoToolbox bitrate/quality property updates onto _encodeQueue under _vtFlushMutex with no-op deduplication to prevent flush races and Tokio worker stalls
-  - ui: Fix multi-host switching breaking Fit-to-Window via stale streamStats and transient adaptive overwrite (#116); stop paused Screen Wall from refreshing on rtt_ms jitter; add persistent bidirectional Controlling / View-Only toggle in desktop stage top bar
-  - relay: Fix self-hosted kuku-relay appending :17690 when RELAY_PROXY_TLS=true behind 443 reverse proxies (Traefik/Nginx/Caddy), and align docker-compose.yml, docker-start.sh, startup logs, and client deploy wizard
-  - input: Merge community PR #121 (closes #120, thanks @Ryan119911): require fresh logind greeter/lock verification before Linux root helper wake_screen Shift taps; swallow bare Shift & Shift chords on focused Windows remote sessions (preserving Shift boss keys, macOS companion keys, and frontend native modifier state) so bare Shift no longer toggles local IME
-  - windows: Fix Windows lockscreen curtain auto-dismiss short-circuiting on offscreen PasswordBox focus (#111) with 30ms VK_SPACE hold, retry, and frontend follow-up probe; fix Win10 pre-login WinSta0\Winlogon black frames by enabling DWM anchor, DXGI WARP fallback, and GDI CAPTUREBLT for system worker capture; add non-blocking debounced self-heal when KuKuRemoteService named pipe stays unavailable after core_silent OTA restart
-  - android: Fix Android hardware decode stall loop (reopen_same) on >4K Level 6.0 hosts (e.g. 3840x2560): cap mobile streams within Level 5.2 hardware decode bounds and auto-step down host resolution on repeated hardware decode timeouts
-  ✨ Improvements & Architecture
-  - video: Fix 1:1 resolutions wider than 16:9 (e.g. 1920x1020) being mis-scaled to 1814x964 over non-LAN/EasyTier; preserve legacy Intel QSV hardware encoding via mod-16 padding + H.264 SPS crop patching; raise low-RTT Overlay QoS clarity floor
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.051
+  - ios-haswell-android-linux: 1) Fix iOS 16.4 rAF/2D canvas stall (fb_7b04c0e6) via foreground >=50ms rAF escape, 64ms legacy iOS watchdog, and zero-reflow GPU compositor nudge; 2) Fix Haswell HD 4600 macroblocks & LAN UX (fb_df9c2f06): deprioritize Gen 7/7.5 Intel QSV below Microsoft H264 MFT in Auto mode, cap legacy Intel at ⇐60fps, extend clarity floor to 1366x768, decouple RTT color & healthy <40ms LAN signal bars, and add structured endpoint speedtest errors + live RTT fallback; 3) Merge PR #134 (@yixing233) forwarding Android external mouse wheel events to remote desktop; 4) Fix Ubuntu 24 .deb upgrade hang (#135) via non-blocking timed postinst systemctl, TimeoutStopSec=10 + 2s runtime shutdown, and synced --reinstall --allow-downgrades noninteractive install.sh; 5) Fix Android 13/MIUI 14 zombie VirtualDisplay (#136) with 3.5s RGBA 0-frame watchdog, 1x API<=33 VirtualDisplay recreate, automatic reauth notification, and localized controller disconnect toast.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.061
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://remote.kukuvm.com/docs/
