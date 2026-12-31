@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: HenryXiaoYang.realtime-tex
+PackageVersion: 0.0.12
+PackageLocale: en-US
+Publisher: Henry Yang
+PublisherUrl: https://henryyang.net/
+PublisherSupportUrl: https://github.com/HenryXiaoYang/realtime-tex/issues
+PackageName: realtime-tex
+PackageUrl: https://github.com/HenryXiaoYang/realtime-tex
+License: MIT
+LicenseUrl: https://github.com/HenryXiaoYang/realtime-tex/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Henry Yang and the realtime-tex contributors
+ShortDescription: Re-typesets only the LaTeX paragraph you are editing in about a millisecond with an unmodified LuaTeX.
+Description: 'rtex is a typesetting engine for editors. When you type, it re-typesets only the paragraph being edited through a LuaLaTeX process that has already loaded your preamble, and hands the editor the new lines to draw. A full background compile takes care of what really is global: page breaks, floats, the table of contents, references and bibliographies. The result is exactly what LuaLaTeX produces — the same line breaks and the same glyphs at the same positions to 1/65536 pt — because rtex uses an unmodified LuaTeX from TeX Live and exported PDFs are identical to a normal LuaLaTeX build. Time from keystroke to updated paragraph is about a millisecond and does not depend on document length. The archive contains the `rtex` command, the C library and header, and rtex TeX support files.'
+Tags:
+- latex
+- lualatex
+- luatex
+- tex
+- texlive
+- typesetting
+ReleaseNotes: |-
+  Thank you @kenny-21342 for restored layouts and custom template support, @dfshfghj for the faster page walk, and @PengLeyi, @WangMeng20152019 and @EvanMa1 for the reports!
+  The biggest release so far: many more edits update live, documents reopen at once, and the live engine no longer dies on half-typed commands.
+  Added
+  - Reopening a document shows its last layout at once. Each layout is saved in the build folder, so the pages are there and edits go live before the first full compile is done. The saved copy contains your text; turn this off with rtex serve --no-restore-layout or restore_layout: false. (#73)
+  Faster
+  - More edits are live: theorems, lists and environments defined by your own class or package, stored abstracts such as mcmthesis's (#87), text inside spacing, multicols, CJK* and landscape (#92), AMS class headings, REVTeX paragraphs across pages, and German documents with babel shorthands. (#80)
+  - Papers with many figures open faster: an 8-figure example went from 3.3 s to 0.9 s per compile. (#91)
+  - Structural edits show sooner. A new heading in a long document appears after the first pass, before the table of contents has settled. (#88)
+  - Shorter full compiles. An edit during a compile no longer waits for all its passes, Biber runs only when its input changed, and the page walk is cheaper. (#80, #86)
+  Fixed
+  - Half-typed commands such as \frac before \end{equation} no longer stop the live engine in the common cases. (#80)
+  - A looping LaTeX run no longer blocks later edits for five minutes, or stays behind after the session closes. (#89)
+  - Live results that differed from the PDF: chapters after \appendix, caption names, text beside a wrapfigure, text after \selectlanguage, \cite link colours and more. (#80)
+  - Colours after a scoped \color and on the page after a break are right in the live preview. (plugin #54, #72)
+  - Overwritten figures no longer go back to their old size and picture. (plugin #55, #78)
+  - Split tcolorboxes have a place in the layout, so an editor can move between source and preview. (plugin #51, #71)
+  - Missing biber or bibtex: the pages show with unresolved citations and a warning, instead of nothing. (#79)
+  - Exports never overwrite your PDF with an old or unfinished one when LaTeX fails. (#83, #84)
+  - macOS: the first layout no longer sometimes fails after five minutes. (#85)
+  Changed for scripts and hosts
+  - rtex export exits 1 when it writes no PDF, the document has LaTeX errors or it does not converge. It used to exit 0 without --check. (#77)
+  - A wrong RTEX_TEXDIR is an error instead of being ignored. (#77)
+  - LayoutUpdate has a new restored field. Rust hosts that write out the whole session configuration need the new fields. See Reopening a document.
+  - rtex leaves installing TeX to you: see Installing TeX.
+ReleaseNotesUrl: https://github.com/HenryXiaoYang/realtime-tex/releases/tag/v0.0.12
+InstallationNotes: rtex needs a TeX Live installation that provides LuaLaTeX with a LaTeX kernel from 2021 or later; pdfLaTeX and XeLaTeX are not supported. Run `rtex doctor` to check that rtex finds its support files and your LuaLaTeX.
+Documentations:
+- DocumentLabel: Live Editing
+  DocumentUrl: https://github.com/HenryXiaoYang/realtime-tex/blob/HEAD/docs/live-editing.md
+- DocumentLabel: Benchmarks
+  DocumentUrl: https://github.com/HenryXiaoYang/realtime-tex/blob/HEAD/docs/benchmarks.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
