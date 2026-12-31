@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: insistanan.api-proxy
+PackageVersion: 1.2.9
+PackageLocale: zh-CN
+Publisher: insistanan
+PublisherUrl: https://github.com/insistanan
+PublisherSupportUrl: https://github.com/insistanan/api-proxy/issues
+PackageName: api-proxy
+PackageUrl: https://github.com/insistanan/api-proxy
+License: MIT
+LicenseUrl: https://github.com/insistanan/api-proxy/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 wangyusong; Copyright (c) 2026 insistanan
+ShortDescription: 自托管 LLM API 网关：多模型接入、渠道调度、客户端配置与调用观测打包进单个 Go 二进制。
+Description: |-
+  api-proxy 是一个自托管 LLM API 网关，把多模型接入、上游渠道调度、客户端配置与调用观测打包进单个 Go 二进制。单端口同时提供代理 API 和 Vue 管理台，运行时不需要 Node.js 或外部数据库。
+  支持 Claude、OpenAI（Chat / Responses）、Gemini 与图片接口的统一接入与协议转换；按分组调度上游渠道，提供故障转移、熔断、并发限制与会话绑定；用 SQLite 记录运行、调用与拦截日志，并可查看年度热力图与每日票据。
+  一站式配置 Claude Code、Codex、OpenCode、pi-agent、DSH 与 Antigravity CLI 等 AI 编程客户端，统一管理 MCP、Skills 与受支持的原生插件。
+  面向个人或小范围信任环境：代理 API 与控制台分别使用 PROXY_ACCESS_KEY 和 PROXY_LOGIN_KEY，没有独立用户、角色或租户隔离。
+Tags:
+- 人工智能
+- 大模型
+- 大语言模型
+- 接口网关
+- 网关
+- 自托管
+ReleaseNotes: |-
+  本次发布包含自 v1.2.7 以来的更新，涵盖 v1.2.8 的全部变更。
+  新功能
+  - 渠道无视 429：可在渠道冷却倒计时旁或高级选项中开启。开启后跳过本渠道的 429 冷却，仍计入失败率并按配置熔断、自动换渠，不影响其他渠道的冷却或共享并发上限。
+  - DSH 技能目录：支持管理 ~/.dsh/skills/，遵循 DSH_HOME 设置，并可通过「通用」管理共享的 ~/.agents/skills/。
+  - 智能体编排：支持自然语言派发、按需接力、任务监控、追加指令与附件，以及按授权范围读取历史。接入 OpenCode V2、Codex、Claude Code 和 Pi，支持向 DSH 和 Pi Roam 交付文字。
+  - 客户端管理：支持 Codex 运行时开关和动态模型目录，本机会话阅读器支持精确定位与定时刷新。
+  修复
+  - 修复 Linux 和 macOS 上智能体编排监听器在停机时忽略唤醒错误的问题。唤醒失败时关闭监听套接字，避免停机一直等待连接。
+  - 修复部分 Responses 上游在完成事件中省略 output 或返回 null 时，客户端已收到正文却重复请求的问题。仅在条目连续且全部完成时重建输出，并区分推理正文、推理摘要与普通消息。
+  - 修复部分 Messages 上游返回多余的顶层 null 占位字段，导致 OpenCode 拒绝流事件的问题。
+  - 修复 Responses 空白占位过早触发首包交付、Pi 首次保存配置时目录缺失，以及智能体编排默认思考等级校验问题。
+  改进
+  - OpenCode、DSH、Pi 和 Pi Roam 可从模型折叠行直接删除模型，GPT 自定义模型列表增加明确的「删除」按钮。
+  - 限制请求体与 SSE 单事件大小，统一上游响应释放和错误分类，调整高强度推理请求的响应头等待时间。
+  - 批量保存会话观测状态，限制历史指标明细加载量，精简前后端重复实现并统一 npm 工具链。
+  回退提示：回退到不支持 ignore429 的版本前，请先关闭各渠道的「无视 429」并保存。
+  查看完整变更
+ReleaseNotesUrl: https://github.com/insistanan/api-proxy/releases/tag/v1.2.9
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
