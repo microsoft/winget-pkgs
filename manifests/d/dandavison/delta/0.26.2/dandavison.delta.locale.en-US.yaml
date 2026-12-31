@@ -1,0 +1,98 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dandavison.delta
+PackageVersion: 0.26.2
+PackageLocale: en-US
+Publisher: Dan Davison
+PublisherUrl: https://github.com/dandavison
+PublisherSupportUrl: https://github.com/dandavison/delta/issues
+Author: Dan Davison
+PackageName: delta
+PackageUrl: https://github.com/dandavison/delta
+License: MIT
+LicenseUrl: https://github.com/dandavison/delta/blob/HEAD/LICENSE
+Copyright: Copyright 2020 Dan Davison
+CopyrightUrl: https://github.com/dandavison/delta/blob/master/LICENSE
+ShortDescription: A syntax-highlighting pager for git, diff, and grep output
+Tags:
+- delta
+- diff
+- git
+- git-delta
+- pager
+- rust
+ReleaseNotes: |-
+  The biggest change in this release is that the TUI gains new ways to do code search (,) and file-finding (.). These are special cases of the more general concept of a "live pipeline" / "pipeline app": as long as delta can establish that the pipeline performs read-only operations, its output will update live as the pipeline is edited. This functionality is similar to apps built using fzf's preview, such as rgi.
+  image
+  Please note that delta's TUI is experimental and interfaces and configuration may change.
+  Removed
+  - delta rgi, its rgi-* options and the [delta "rgi"] section (#2506). Use , in delta tui, or delta tui rg ….
+  Diffs
+  - delta supports reftable and SHA-256 repositories, including opening them via libgit2 2.0, 64-digit commit hyperlinks, blame, and short submodule diffs (#2498, #2496, #2505, #2497, #2476, #2513).
+  - --compact-headers omits the blank line before file and hunk headers (#2512).
+  - delta doesn't start the pager when its output is piped (#2453).
+  - GIT_CONFIG_GLOBAL and GIT_CONFIG_SYSTEM are respected (#2345).
+  - Referencing a custom style in [delta] no longer reports a false style cycle (#2458).
+  - delta file1 file2 ignores diff.external (#2430).
+  - Non-ASCII file names are decoded instead of showing git's octal escapes, fixing headers and --hyperlinks (#2502).
+  - Paths and links are right from a subdirectory with diff.relative or --stat (#2469), and relative --stat paths align by display width (#2515).
+  - git diff --no-index shows paths without its 1/ and 2/ prefixes (#2483), and diff -u headers without quotes around file names (#2471).
+  - Normal-format diff -r output no longer drops its changes (#2500).
+  - Added lines starting with +++ are no longer taken for file headers (#2484), and a rename with absolute paths no longer prints its header twice (#2478).
+  - The --- line of later patches in a format-patch series is kept (#2470).
+  - Empty context lines from diff.suppressBlankEmpty are handled (#2482).
+  - --word-diff=none is not taken for a word diff (#2463).
+  - Existing OSC 8 links are kept when commit ids are hyperlinked (#2464).
+  - Wrapping very long lines under --side-by-side --wrap-max-lines unlimited runs in linear time (#2488).
+  - Malformed ANSI escape sequences before multi-byte characters no longer panic (#2487).
+  - rg --json … | delta --color-only leaves the JSON as it is, rather than crashing (#2504).
+  - delta uses bat 0.27.0 (#2454).
+  - Help text wraps at the right width (#2477).
+  git blame
+  - {initials} in blame-format shows the author's initials (#2460, closes #2439).
+  - blame.markIgnoredLines is supported (#2137, fixes #1171).
+  - Blame output is colored with a non-default --date format (#2459, fixes #1278), and parsed with a one-character author name (#2409), a blanked boundary commit (#2247), or paths containing parentheses such as src/(auth)/page.tsx (#2510).
+  - Mixed colored and uncolored git blame output (such as blame.coloring=highlightRecent) no longer crashes (#2475).
+  - Line numbers shown every N lines are on the right lines (#2452).
+  git grep and rg
+  - Hyphens in file paths are kept in git grep and rg -l output (#2455).
+  - A plain git grep of a revision keeps its paths and line numbers (#2456).
+  delta cat
+  - delta cat --lines=... stops reading stdin at the last requested line (#2501).
+  - delta cat reports directory arguments on stderr and continues reading remaining files (#2514).
+  TUI (delta tui)
+  Search and find files
+  - , searches the repository and . finds a file, in a pipeline app: the command line, the list of what it prints, and a preview of the item under the cursor. enter opens a file, or a search result at its line, in the file view, and left there comes back to the pipeline app as you left it.
+  - The command line is a shell pipeline that runs again as you edit it: rg foo | sort | head -n 20 | delta filter src. It starts with rg, grep, git grep, fd, find, ls or a git command, and can pipe through sort, uniq, head, tail, cut, tr and wc. It runs only when every command and option is one delta tui knows only reads; otherwise the list says why it won't run, such as Won't run: rg's --pre runs other commands, and enter runs nothing.
+  - delta filter <terms>, always last, filters the list as you type, as fzf does: fuzzily, or exactly with -e. It is also a command of its own, which prints the lines of its input that the terms keep.
+  - What the last command prints decides what is listed and what enter opens: paths open their file, search results open at their line, and other text is listed as it is. A grep or git grep without -n still opens at its lines (#2449).
+  - ctrl+l shows the listed files as a tree. Typing in the tree gives a path, which tab completes; enter goes to it, or, after asking, creates it as a file or a directory.
+  - ctrl+r replaces every match of an rg search in its files.
+  - delta tui rg …, delta tui fd …, delta tui grep … and delta tui git grep … open search over the command's output, and delta tui -- '<pipeline>' over a pipeline. When the output is redirected or piped they run the command as it is, so rg and fd can be aliased to them (#2448, #2451). Paths or grep output piped to delta tui are listed too, and git grep with delta tui as its pager opens search.
+  - prs, issues and config pipeline apps list GitHub PRs to review, GitHub issues, and the TUI's settings: give them keys with feature-key = prs <key>, or open one alone with delta tui --app <name>.
+  - alt+/ opens the command palette: the keys of the screen it is opened on, with what each does.
+  - Menus that ask for a branch or a revision choose it in a pipeline app.
+  Code review
+  - Comments draw images and diagrams.
+  - An agent's comments that you haven't answered yet stand out (comment-unanswered-style).
+  - K deletes a review thread when none of its comments are on GitHub, and says at once when it can't (dandavison/delta-tui#23).
+  - A review opens at its top, with the PR's title and description in view.
+  - A PR branch that has merged a newer main locally shows only its own changes.
+  - A comment on a removed line of a renamed file goes into the draft review and is posted, rather than crashing.
+  Other changes
+  - difftastic has no key by default, as it needs difft installed: give it one with feature-key = difftastic *.
+  - editor sets the editor enter opens, with {file}, {line} and {row} filled in.
+  - visit-command runs a command of yours whenever you open a file from within the TUI, with {location} filled in.
+  - {line} in a command is the file line under the cursor, or the line a comment's thread is on.
+  - delta tui --show-config says what is wrong with the config, and exits 1.
+  - delta --agent-instructions, now listed in delta --help, prints a skill for a coding agent covering what delta and delta tui can do, setting them up and configuring them, as well as reviewing code with you.
+  - Text you type is marked by your terminal's own cursor.
+  - + and - widen and narrow the context of the git command delta tui is paging, and an edited command (:) that would write files is refused.
+  - A command or visit-command with a placeholder inside its own quotes is refused, as a file or branch name could run as a command.
+  - Fixed the file watcher using a whole core and gigabytes of memory in pnpm workspaces (dandavison/delta-tui#24).
+  - Fixed unstaging a renamed file, staging a line added after a last line with no newline, a selection taking in other lines, and editing the command to git status, ls-files, grep or describe.
+  - A theme or feature key you save is kept after a restart.
+ReleaseNotesUrl: https://github.com/dandavison/delta/releases/tag/0.26.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
