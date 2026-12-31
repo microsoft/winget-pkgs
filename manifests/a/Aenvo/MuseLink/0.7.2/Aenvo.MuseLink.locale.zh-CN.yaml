@@ -1,0 +1,52 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.7.2
+PackageLocale: zh-CN
+ShortDescription: 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+Description: |-
+  MuseLink 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+  文件授权：选择指定文件夹及其子目录，或从本机固定磁盘中选择授权范围，默认保护凭证与敏感系统路径。
+  本机文件工具：让 Muse 按文件名查找文件、列出目录、读取内容，并按需写入与建目录。
+  受控命令执行：默认关闭；按需开启后，让 Muse 在授权项目子目录内运行开发工具与受控 PowerShell/cmd，运行于每工作区独立 SID 的 Windows 写受限沙箱与三档审批弹窗下。
+  公网连接：默认使用 Tailscale Funnel，也支持 Cloudflare 命名隧道（自有域名）。
+  专用凭证：在「连接」生成并复制 Muse 接入说明与专用令牌，在「设置 → 数据」轮换、撤销或定位令牌文件，日志自动脱敏令牌。
+  桌面管理：按时间、结果、范围与关键词检索日志，在「设置 → 数据」查看占用、清除/导出（JSONL/CSV）日志与管理本机索引；支持开机静默自启、关闭时最小化到托盘、退出自动回收全部托管子进程，支持简体中文 / English。
+Tags:
+- cloudflare-tunnel
+- muse
+- tailscale
+- 人工智能
+- 文件共享
+- 文件搜索
+- 沙箱
+- 远程访问
+ReleaseNotes: |-
+  新增功能
+  - 确认反向交接后可一键复制给 Muse 的提醒（#64，感谢 @sukesan666）：Muse 只会在对话中被提醒或正在等待时处理交接；现在确认发送后，桌面端任务详情与远程审批台都会提供一段写明短编号、task_id、读取与交回结果方式的提醒，复制后粘贴到 Muse 的对话即可。
+    - 桌面端在 awaiting_muse_ack 状态的说明下方新增「复制给 Muse 的提醒」按钮（task-meta.ts 的 buildMuseHandoffNotice）；远程审批台的 /approval/api/state 新增 awaiting_muse_handoffs（已确认发送、等待 Muse 签收且未归档含空间归档的反向交接，含 short_code 与 token_id，最多保留最新 32 条），审批台据此按目标 Muse 展示可复制、可关闭的提醒卡片，在哪一端确认都会出现，同一设备与运行会话内刷新页面仍保持关闭状态，Muse 签收后自动消失并清理记录，登出解绑或切换运行会话时自动重置关闭状态；MuseDisplay 等配对客户端也可读取。提醒文案随界面语言提供中、英、日、韩四语，不含令牌或域名。
+    - /approval/api/state 另新增 recent_muse_results：最近 24 小时内 Muse 已交回结果、未归档（含空间归档）的反向交接（含 task_id、short_code、token_id、标题、completed / failed、UTF-8 安全截断至 600 字节的摘要与交回时间，最多保留最新 30 条并按时间升序返回），供 MuseDisplay 等配对客户端准确路由并提示用户结果已返回；完整结果仍通过任务详情读取。
+  - 全新左右分栏更新日志弹窗与渐进滚动加载：应用内「更新日志」改版为左侧按月分组版本导航 + 右侧无描边语义分类标签（安全 / 新增 / 优化 / 修复 / 发布）与纵向时间线版式；支持首屏渐进渲染与触底自动加载、点击旧版本自动扩容定位及滚动联动高亮，保留按版本「展开详情 / 收起详情」（二级技术细节居中落于次级时间线上）；检测到可更新版本时自动显示绿色「最新版本」徽标、可点击或滑动消除的侧栏提示圆点与右下角「立即更新」按钮，已是最新版时自动隐藏多余底栏。
+    - 在 src/components/changelog-dialog.tsx、src/index.css 与四语文案 src/lib/messages.ts 中新增紫色优化标签语义 token（--status-improve、--improve-surface、--improve-foreground）与高对比度滚动条 token（--scrollbar-thumb-strong、--scrollbar-thumb-strong-hover）；以 IntersectionObserver 加 scroll 回退实现前端渐进渲染与 ScrollSpy，未读新版本状态持久化至 localStorage，窄屏自动切换为版本下拉选择器，单版本 mode="release" 保持紧凑单栏。
+  - 完善任务交接备忘、反复交接上限保护与协作界面体验：协作任务现支持记录已验证的无效方案、代码库外的操作记录、待验证项与下一步建议，跨多次 Agent 接力时前序记录不再被覆盖丢失；Agent 反复交接达到上限时自动暂停并仅由桌面端人工确认放行，放行时完整保留上任交接快照与人工补充备注；同时新增任务短编号（#1）、过期换人弹窗版本校验、可拖拽调整宽度的任务空间侧栏、空默认空间自动沉底，以及更清晰的矢量画布点阵与锚点缩放。
+    - 在 core/agent_tasks/model.rs、store.rs、collaboration.rs、runtime.rs 与 handoff.rs 中将任务级有界累积记录（failed_attempts 上限 10 条按方案去重并记录超限淘汰计数 failed_attempts_dropped、side_effects 上限 12 条按大小写敏感目标去重且超限时优先保留 reversible == false 项并累计淘汰警示计数、handoff_count / max_handoffs 默认 4 次在非桌面自动转手时触发熔断转 EscalatedToUser，仅允许桌面端 desktop:local 手动放行且不篡改返工上限）与最新滚动交接快照（PreviousAttempt 扩展 user_note、next_step、unverified、pointers、head_commit、auto_drafted，放行时整组同步 Git 证据且独立保存人工备注）分离，并在 short-code-seq.json 原子持久化单调递增短任务码（前后端与协议统一为 #N 并兼容解析历史 T-N，u64::MAX 防重号）。
+    - 复用现有 muselink_release_task 与 muselink_submit_result MCP 工具扩展可选结构化参数（保持工具数量不变，前置严格校验数组上限、清洗后非空及 200 字标识长度，超限直接报错而不推进状态），在 claim_task 的 boundary_notice 中补充报告前对照 Git 核实、查验历史记录与超限淘汰警示；服务端 requeue_agent_task 新增 expected_change_seq 乐观并发校验且先过校验再停止 CLI；桌面端 task-detail.tsx、task-sidebar.tsx、task-canvas.tsx、task-meta.ts、pages/tasks.tsx、index.css、i18n.tsx 及四语文案同步落地默认折叠的「交接备忘」（标注 Agent 自报并仅对不可逆项警示）、过期换人弹窗同步提醒、按需触发并点名具体工具的独立窗口停止提醒、侧栏与详情抽屉 #4D4D52 语义分隔线拖拽、16px SVG 矢量点阵与鼠标/中心锚点缩放。
+  优化
+  - 优化协作任务详情头部展示与确认提问防误触交互：任务详情（列表视图与画布抽屉）现将短任务编号（如 #5）直接前置显示于标题开头，与左侧任务列表和画布卡片保持一致，并移除副标题末尾常驻的「自报，未验证」后缀（悬停提示与协议字段仍完整保留）；Agent 发起的确认提问预设选项改为「单选高亮 + 确认发送」两步确认，避免单击误触发状态变更，同时提示也可在页面下方输入框自行回复。
+    - 在 src/components/tasks/task-detail.tsx 中统一列表详情 <h2> 与画布抽屉 <h3> 的内联短编号前缀与长标题折行，清理 src/lib/messages.ts 冗余词条并同步更新四语 README*.md 中的安全边界表述；确认提问选项改用 role="radiogroup" / role="radio" 单选态（支持再次点击取消、按 Esc 取消、切换任务/状态/未答列表自动重置，在底部输入框键入内容时自动清除冲突选中态，提交失败时保留选中项便于重试）。
+  修复
+  - 修复令牌撤销/停用落盘冲突导致活跃任务残留及已归档/关停任务可被误批的问题：当令牌撤销、停用或收回协作权限时遇到任务文件临时占用，不再静默忽略取消落盘失败，未受占用的同批任务会继续隔离取消，解锁后重试、恢复权限前与服务重启均会自动补偿清理残留活跃任务（同时保留已交回的历史结果）；此外已归档任务/空间及关闭协作开关后均禁止批准待审批任务。
+    - 在 core/agent_tokens.rs、core/access_runtime.rs 与 core/agent_tasks/model.rs 中为令牌与任务新增持久化轮换代次 rotation_epoch / token_rotation_epoch 与 token_task_revocation_reason_for_task（轮换时递增并随令牌库原子落盘，即使任务元数据与账本同时被占用且异常重启也能精准识别并补偿轮换前遗留任务而不误伤轮换后新任务）；在 core/agent_tasks/{store,runtime}.rs 中新增持久化待补偿撤销账本 pending-revocations.json（每次对账、写入与恢复前均重新校验磁盘格式，严格区分不存在、暂不可读与格式损坏，运行中或启动时损坏均原样保留文件与内存待补偿项并拒绝恢复，清账写失败显式上抛）、单任务严格重载 load_single_task 与磁盘任务目录扫描 list_disk_task_ids（撤销/对账前自动发现并重载或登记启动时漏载的任务），将 revoke_token_tasks / revoke_rotated_token_tasks / revoke_all_tasks 改为返回 Result<usize, TaskError> 并在批量 flush 失败时降级为不跨目标传播依赖的逐任务隔离提交（避免被锁后代连带回滚可写祖先），新增全局与按令牌幂等对账入口 reconcile_revoked_tokens / reconcile_revoked_token 及关闭收尾同步 flush_pending_revocations；在 service.rs 接入启动对账、关闭/更新前刷盘、幂等重试、按目标令牌的恢复权限前置阻断、安全收尾保障及错误日志汇总；在 collect_pending_approvals 与 decide_approval 统一拦截关闭协作开关与已归档任务/空间的批准操作，并补充 Windows 文件占用故障注入回归单测。
+  - 加固协作任务落盘回滚、原地接力 Diff 基线与归档空间/活跃配额一致性：修复任务元数据写入失败时内存状态与事件序号可能不同步的问题，确保原地模式下跨 Agent 接力修改同一文件不再从最终审阅 Diff 清单漏项，并统一已归档空间与活跃任务容量上限在派单、恢复、放行及自动派发中的判定口径。
+    - 在 core/agent_tasks/runtime.rs 与 store.rs 中以已提交镜像（committed_*）和逆序补偿日志实现 flush 全有或全无事务落盘（跨任务 meta.json、events.jsonl、spaces.json 与 idempotency-index.json 任一写入失败均完整回滚磁盘与内存态，watch 通知与回调移至释放状态锁后执行，启动恢复同步校对 events.jsonl 最大序号防重号）；在 claim_task 与 git_ops.rs::resolve_handoff_baseline 中为原地及同目录外部工作区接力保留任务初始 Git 基线（历史改写时仍保留初始脏文件过滤集），并在 collect_git_evidence 中补齐 rev-parse HEAD 与 git log 失败时的完整性标记。
+    - 统一 RuntimeState::is_effectively_archived 与 ensure_active_capacity_for：显式向已归档空间派单直接拒绝、自动派发候选与托盘计数同步复用可见性过滤，归档待领任务或整空间即释放活跃名额，从升级态放行或恢复已归档任务/空间时同样受 max_active_tasks / max_inbox_handoffs 约束。
+  完整变更见 CHANGELOG.md，使用说明见 中文使用指南。
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.7.2
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.md#使用指南
+- DocumentLabel: 更新日志
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0

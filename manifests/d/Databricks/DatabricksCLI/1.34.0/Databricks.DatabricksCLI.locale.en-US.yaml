@@ -1,0 +1,80 @@
+# Created with komac v2.9.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+
+PackageIdentifier: Databricks.DatabricksCLI
+PackageVersion: 1.34.0
+PackageLocale: en-US
+Publisher: Databricks
+PublisherUrl: https://databricks.com/
+PublisherSupportUrl: https://github.com/databricks/cli/issues
+PackageName: DatabricksCLI
+PackageUrl: https://github.com/databricks/cli
+License: DB license
+LicenseUrl: https://github.com/databricks/cli/blob/HEAD/LICENSE
+ShortDescription: Databricks Command Line Interface
+Tags:
+- command-line-interface
+- databricks
+ReleaseNotes: |-
+  CLI
+  - account network-policies create-network-policy-rpc, get-network-policy-rpc, list-network-policies-rpc and update-network-policy-rpc run on the modular Go SDK (github.com/databricks/sdk-go) with DATABRICKS_CLI_GO_SDK=modular since v1.33.0, which shipped them on networking v0.18.0, though its notes said they stayed on the classic SDK. (#9277, #9283)
+  - databricks apps dev-remote now stops the Vite server after a bridge failure on Windows instead of waiting for it forever. (#9215, #9491)
+  - databricks auth profiles --skip-validate now fills auth_type for a profile without one when its keys identify PAT, basic, OAuth M2M, Azure MSI or Azure client secret authentication. (#9453)
+  - databricks completion install and uninstall now edit the file that a symlinked shell rc file (such as ~/.zshrc) points to instead of replacing the link, and refuse a broken link. (#9304)
+  - Support DATABRICKS_CLI_GO_SDK=modular for experiments commands except update-issue and the four permission commands. The classic Go SDK remains the default. (#9391)
+  - Run jobs list on the modular Go SDK when DATABRICKS_CLI_GO_SDK=modular. (#9361)
+  - databricks labs show NAME now fails with not found: NAME when no installed project matches, instead of printing nothing and exiting 0. (#9327)
+  - With DATABRICKS_CLI_GO_SDK=modular, --json now warns unknown field: <name> and leaves out fields that the request sends in its query, as on the classic SDK. (#8851)
+  - Run postgres commands on the modular Go SDK with DATABRICKS_CLI_GO_SDK=modular, except for create-branch, create-role, generate-database-credential, and all update-* commands. The classic SDK remains the default. (#9397)
+  - Repeat a write that is safe to repeat, such as a workspace mkdirs or delete, when it fails with a 500, 502 or 504 error or a cut-off response. (#8783)
+  - Fix device code logins ending hours early when the plaintext token cache holds the login under both the profile and the host key. A profile refresh now also updates the host key entry when it still holds the old refresh token, so a command that uses only the host no longer sends a refresh token that was already replaced. If a login made with an earlier version still ends early, run databricks auth login again. (#8748)
+  - databricks sandbox delete <name> now refuses to delete a sandbox that the local cache maps to the name but that has been renamed since. (#9307)
+  - Show the loading spinner for single-page lists displayed in the terminal pager, such as cluster-policies list with DATABRICKS_CLI_GO_SDK=modular. (#9309)
+  - Fix databricks ssh connect --base-environment rejecting the resource ID of a Databricks-provided base environment. (#9480)
+  - databricks ssh connect now warns when it reuses a running SSH server that was started with a different --max-clients, --shutdown-delay or --server-timeout than the one set, instead of silently ignoring the flag. (#9373)
+  - databricks sync and bundle deploy no longer delete a remote file without uploading the new one when it changes between notebook and plain file without a new modification time. (#9336)
+  - Support DATABRICKS_CLI_GO_SDK=modular (experimental) for the connections, external-locations, metastores and storage-credentials commands except list and storage-credentials validate, online-tables get and delete, and two credentials commands. (#9363, #9585)
+  - Support DATABRICKS_CLI_GO_SDK=modular for catalogs, functions, grants, model-versions, schemas, system-schemas, table-constraints, tables and workspace-bindings. The list and update commands for catalogs and schemas and tables list still use the classic SDK. (#9362)
+  - Run databricks volumes commands on the modular Go SDK when DATABRICKS_CLI_GO_SDK=modular is set. (#9366)
+  - Print local paths with forward slashes on Windows in the fs errors the CLI reports itself, such as no such directory and file already exists. (#7377)
+  AI Runtime
+  - With -o json, databricks air commands now print a JSON error envelope when databricks.yml fails to load. (#9482)
+  - Show status details in air get and run progress, with details on a separate line in interactive progress. (#9120)
+  - Show multiple local workload configuration errors together in databricks air run --dry-run. (#9575)
+  - Show the selected task's configured Unity Catalog image in databricks air get and AIR list details. (#9577)
+  - Show the job run name in text and JSON output from databricks air get. (#9271)
+  - Show a concise warning with the known cause when databricks air images push succeeds but cannot read the compressed image size. (#9576)
+  - Fix blank error reasons in the databricks air list fallback warning. (#9320)
+  - databricks air run launches faster: it reuses the cached user name for a credential for 30 minutes and scans a snapshot code source once for its local checks. (#7963, #9317)
+  - Clarify databricks air help: strict Bash options and --dry-run validation of overrides in air run, detailed config field help, and default node selection in logs. (#8880, #9272, #9322, #9420)
+  Bundles
+  - Link Postgres branches, endpoints, roles, databases and snapshot schedules to their workspace pages in bundle summary, bundle open, pipelines open and pipelines deploy, and show (URL unavailable) when the lookup fails. (#6567)
+  - Show the lakeflow-pipelines template in the bundle init selector and help output. (#8739)
+  - A bundle deploy that was killed or failed partway no longer leaves stale state: the next deploy finishes interrupted creates and updates, and waits for resources left starting, failing if they ended in a failed state. (#9182, #9516, #9534)
+  - bundle plan now resolves references to fields the backend sets at creation, such as creator_user_name or created_time, while the referenced resource is updated, instead of showing their dependents as updated or recreated. (#9262)
+  - bundle deployment migrate with no Terraform state now reports it as an error diagnostic, and the automatic migration to the direct deployment engine prints its message without a Notice: prefix. (#9312)
+  - bundle deploy now waits for a new or pending quality monitor to become active before changing it, so a change soon after creation no longer fails with INVALID_STATE_TRANSITION, and fails if the monitor ends in an error state. (#9335)
+  - bundle init pickers now list the default first, so Enter picks it (serverless compute in default-scala), label the SQL warehouse picker correctly, and print long answers in full. (#9346, #9364)
+  - Fix bundle run failing, or starting a second run when repeated, after the response to its run-now request was lost. (#9427)
+  - Fix job task whl and jar libraries built on a resource reference, such as ${resources.volumes.v.volume_path}/lib.jar, being made relative to the included file that declares them. (#9438)
+  - Make bundle validate, bundle plan and bundle deploy faster on bundles with many resources. (#9251, #9252, #9253, #9254, #9257, #9446, #9472)
+  - Warnings for list items whose variable resolves to the wrong type name each item's own index, instead of an index shifted by earlier such items. (#9452)
+  - Reject ${variables.X.value} and ${variables.X.default} as a secret value when variable X has a default, as ${var.X} already is, since the plaintext default would be deployed. (#9545)
+  - bundle deploy now waits for an app, quality monitor or database instance of the same name that is still being deleted, such as right after bundle destroy, then creates it instead of failing. (#9293, #9560)
+  - Fix bundle plan reporting an update on every deploy for single-node job clusters that use a cluster policy. (#9595)
+  - bundle deploy now recovers when the create of an app, external location, job run or materialization set times out or loses its response after the backend applied it, instead of failing. (#8776, #8781, #9524)
+  - bundle deploy no longer fails for an app whose compute_min_instances and compute_max_instances were set outside the bundle, and leaves them as they are when the config does not set them. (#9352)
+  - Fix a panic when completing --target or --environment of any command, and --resource of bundle generate dashboard and bundle generate genie-space. (#9500)
+  - Fix bundle validate failing with an internal error when a complex variable contains a timestamp, such as created: 2020-01-02; the value keeps the text as written. (#9546)
+  - Fix bundle deploy and bundle plan panicking on a task libraries or environment dependencies key with no value. (#9582)
+  - Add the DATABRICKS_BUNDLE_ENGINE_PARALLELISM environment variable to set how many resources bundle plan, bundle deploy and bundle destroy process at once (default 10, also when the variable is empty). (#9463)
+  - bundle deploy --plan now requires --force for a saved plan that captured remote dashboard or Genie Agent edits, fails instead of overwriting a dashboard or Genie space edited after the plan was saved, and recreates a dashboard deleted remotely. (#8272, #9356)
+  - Quote keys and strings that YAML would read as a number, bool or null (such as a job named 2024) in the configuration that bundle generate and related commands write. (#9564)
+  - Fix bundle generate pipeline for notebook or file libraries inside the pipeline's root_path: they now point into the downloaded root_path tree, and same-named files in different folders no longer clash. (#9324)
+  - bundle generate genie-space now rejects --existing-id together with --resource instead of ignoring --existing-id. (#9567)
+  - Fix bundle deploy deleting the uploaded libraries that deployed jobs still use before failing on a library file it can't read (a missing code_source_path, a directory, or a file removed after bundle plan); it now fails before deleting anything. (#9558)
+  - Fix a failure to read the deploy lock, such as a timeout, being reported as unlock called when lock is not held. (#7257)
+  - Don't update permissions or grants when bundle deploy finds that their resource's planned recreate is not needed. (#9383)
+ReleaseNotesUrl: https://github.com/databricks/cli/releases/tag/v1.34.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

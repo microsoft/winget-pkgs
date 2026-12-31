@@ -19,6 +19,38 @@ Description: |-
   Packetbeat is an open source network packet analyzer that ships the data to Elasticsearch. Think of it like a distributed real-time Wireshark with a lot more analytics features.
   The Packetbeat shippers sniff the traffic between your application processes, parse on the fly protocols like HTTP, MySQL, PostgreSQL, Redis or Thrift and correlate the messages into transactions.
   For each transaction, the shipper inserts a JSON document into Elasticsearch, where it is stored and indexed. You can then use Kibana to view key metrics and do ad-hoc queries against the data.
+ReleaseNotes: |-
+  This release also includes: Breaking changes.
+  Features and enhancements
+  All
+  - Introduce idempotent producer support for the Kafka output through the idempotent configuration option.
+  - Add workload-identity-issuer mTLS token exchange for AWS identity federation in managed integration deployments.
+  - Add the Elastic Agent tags to the tags field of events when Beats run under Elastic Agent.
+  - Add image_metadata_source option to add_kubernetes_metadata to report the container image from the pod spec instead of the container status.
+  - Add max_object_depth to decode_json_fields to keep deeply nested JSON as strings and prevent mapping explosions.
+  - Stop Beat receivers from collecting process-wide system metrics once per receiver.
+  - Coalesce bursts of input status changes in Beat receivers into one status report.
+  - Allocate the output send-latency reservoirs lazily to reduce per-instance memory.
+  Filebeat, Packetbeat, Winlogbeat
+  - Respect setup.pipelines.enabled when loading ingest pipelines during normal Beat publishing.
+  Libbeat
+  - Use shutdown_timeout as the publisher pipeline drain deadline when a Beat shuts down, instead of a fixed 1 second, so Beats that read a bounded input, for example Packetbeat replaying a pcap file, deliver the last batch before the process exits.
+  - Enable Kafka SASL SCRAM-SHA-256/512 in FIPS builds.
+  All
+  - Fix excessive memory usage when many inputs use the same processor configuration. #50376
+  - Fix Beat receivers keeping the status of inputs that were removed from their configuration.
+  - Fix "specify and additional path" typo in the shipped config comments.
+  - Update google.golang.org/grpc to v1.83.2 to fix a denial-of-service vulnerability caused by gRPC requests that are missing the :authority or Host header.
+  Libbeat
+  - Redact list values under sensitive keys, such as tokens, in diagnostics.
+  pkg/redact replaced string values under keys like token or password with REDACTED, but for list values it only removed credentials embedded in URLs. A setting such as bearertokenauth.tokens: [a, b] was therefore written to diagnostics in plain text. Every non-map item of a list under a sensitive key is now redacted, and map items are still redacted recursively. []string values, which were previously skipped entirely, are handled the same way.
+  Packetbeat
+  - Limit nesting depth in the Packetbeat Thrift parser.
+  The Thrift parser followed nested structs, lists, sets and maps without limit. A stream with very deep nesting could overflow the stack, which is a fatal error that terminated Packetbeat. Messages containing values nested more than 64 levels deep are now dropped.
+  - Limit array nesting depth in the Packetbeat Redis parser.
+  The Redis parser recurred once for each level of array nesting with no limit. A stream of deeply nested arrays could overflow the stack, which is a fatal error that stops the whole Packetbeat process. The parser now rejects messages that nest arrays more than 32 levels deep.
+  ReleaseNotesUrl
+  https://www.elastic.co/docs/release-notes/beats#beats-release-notes-9.6.0
 ReleaseNotesUrl: https://www.elastic.co/docs/release-notes/beats
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
