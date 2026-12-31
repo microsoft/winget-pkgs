@@ -1,0 +1,159 @@
+# Created with WinGet Tracker using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zerx-lab.FluxDown
+PackageVersion: 0.6.10
+PackageLocale: en-US
+Publisher: FluxDown
+PublisherUrl: https://github.com/zerx-lab
+PublisherSupportUrl: https://github.com/zerx-lab/FluxDown/issues
+Author: zerx-lab
+PackageName: FluxDown
+PackageUrl: https://github.com/zerx-lab/FluxDown
+License: AGPL-3.0
+LicenseUrl: https://github.com/zerx-lab/FluxDown/blob/HEAD/LICENSE
+ShortDescription: Rust 驱动的多协议下载管理器，支持 HTTP/FTP/BitTorrent 磁力链接及 HLS/DASH 流媒体，智能多线程加速与浏览器无缝集成。精美界面，极致性能，永久免费，零广告。
+ReleaseNotes: |-
+  📦 下载与安装说明（服务器 / CLI / Android / iOS）· 文件校验见 SHA256SUMS.txt
+  📦 Headless 服务器：直接下载运行（免 Docker）
+  ──────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────
+  平台                                                          │资产
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  Windows x64 / ARM64                                           │FluxDown-Server-0.6.10-windows-{x64,arm64}.zip
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  macOS Intel / Apple Silicon                                   │FluxDown-Server-0.6.10-macos-{x64,arm64}.tar.gz
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  Linux x64 / ARM64（musl 静态链接，任意发行版可用）            │FluxDown-Server-0.6.10-linux-{x64,arm64}.tar.gz
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  OpenWrt 软路由 24.10 及更早（opkg，x86_64 / aarch64 各子架构）│fluxdown-server_0.6.10_<arch>.ipk +
+                                                                │luci-app-fluxdown_0.6.10_all.ipk
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  OpenWrt 软路由 25.12 起（apk，x86_64 / aarch64 各子架构）     │fluxdown-server_0.6.10_<arch>.apk +
+                                                                │luci-app-fluxdown_0.6.10_all.apk
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  QNAP NAS（QTS x86_64 / ARM64）                                │FluxDown-Server-0.6.10-qnap-{x64,arm64}.qpkg
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  群晖 NAS（DSM 7 / DSM 6，x86_64 / ARM64）                     │FluxDown-Server-0.6.10-synology-{dsm7,dsm6}-{x64,arm64}.spk
+  ──────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────
+  飞牛 fnOS NAS（x86 / ARM）                                    │FluxDown-Server-0.6.10-fnos-{x64,arm64}.fpk
+  ──────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────
+  解压后运行 fluxdown-agent --server（Windows 为 fluxdown-agent.exe --server），浏览器访问 http://127.0.0.1:17800。
+  包内两个可执行文件必须放在同一目录：fluxdown-agent（含 Web 控制台，已编译进二进制）与 fluxdownd（下载 daemon，由 agent 自动拉起、退出时一并关停），无需附带任何静态资源目录。
+  首次启动请在浏览器里完成「初始化 FluxDown Server」向导。向导需要数据目录 agent/setup-bootstrap 里的一次性口令（Docker 为 /data/agent/setup-bootstrap）；无人值守部署可用 FLUXDOWN_TOKEN 预置并跳过向导。
+  OpenWrt：24.10 及更早用 opkg install fluxdown-server_*.ipk luci-app-fluxdown_*.ipk；25.12 起用 apk add --allow-untrusted fluxdown-server_*.apk luci-app-fluxdown_*.apk（包未用 OpenWrt 官方密钥签名）。<arch> 取路由器 /etc/apk/arch（或 opkg print-architecture）中的架构名。LuCI「服务 → FluxDown」页管理，Web 界面在 http://路由器IP:17800。agent 二进制含完整 Web UI，另附 fluxdownd，需 overlay 空间充足的软路由设备。
+  QNAP：App Center → 手动安装 .qpkg（需在设置中允许安装未经验证的应用），装完点应用图标直达 Web 界面。
+  群晖：套件中心 → 手动安装 .spk（需在「设置 → 信任来源」允许任何发行者）。DSM 7.x 装 dsm7 包（以套件专属用户运行），DSM 6.x 装 dsm6 包；Intel/AMD 机型选 x64，ARM 机型（rtd1296/rtd1619b 等）选 arm64。装完在套件中心点「打开」直达 Web 界面（端口 17800）。
+  飞牛 fnOS：应用中心 → 手动安装 .fpk；x86 机型选 x64，ARM 机型选 arm64。以专用应用用户 fluxdown 运行，默认保存到安装时创建的 fluxdown 共享文件夹，其他目录在应用设置「授权目录」中添加。装完点桌面图标直达 Web 界面（端口 17800）。
+  🐳 Headless 服务器：Docker（linux/amd64 · linux/arm64）
+  docker pull ghcr.io/zerx-lab/fluxdown-server:0.6.10
+  docker run -d -p 17800:17800 -v fluxdown-data:/data \
+    ghcr.io/zerx-lab/fluxdown-server:0.6.10
+  Compose 部署见仓库 docker/docker-compose.yml。首次打开 Web 界面时按向导设置访问密钥（须先读取数据卷里的 agent/setup-bootstrap），或用 -e FLUXDOWN_TOKEN=... 预置。
+  📦 命令行 CLI
+  ──────────────────────────────────────────────────┬────────────────────────────────────────────
+  平台                                              │资产
+  ──────────────────────────────────────────────────┼────────────────────────────────────────────
+  Windows x64 / ARM64                               │FluxDown-CLI-0.6.10-windows-{x64,arm64}.zip
+  ──────────────────────────────────────────────────┼────────────────────────────────────────────
+  macOS Intel / Apple Silicon                       │FluxDown-CLI-0.6.10-macos-{x64,arm64}.tar.gz
+  ──────────────────────────────────────────────────┼────────────────────────────────────────────
+  Linux x64 / ARM64（musl 静态链接，任意发行版可用）│FluxDown-CLI-0.6.10-linux-{x64,arm64}.tar.gz
+  ──────────────────────────────────────────────────┴────────────────────────────────────────────
+  解压后得到 fluxdown（Windows 为 fluxdown.exe），放入 PATH 即可使用；也可从源码安装：
+  cargo install --git https://github.com/zerx-lab/FluxDown fluxdown_cli。
+  fluxdown ping                         # 探活（需 FluxDown App / server 运行中）
+  fluxdown add https://example.com/f.zip
+  fluxdown ls
+  服务地址经 --url 或 FLUXDOWN_URL（默认 http://127.0.0.1:17800），管理 token 经 --token 或 FLUXDOWN_TOKEN。
+  📱 Android
+  ─────────────────────────────┬───────────────────────────────────────
+  设备                         │资产
+  ─────────────────────────────┼───────────────────────────────────────
+  不确定架构（通用包）         │FluxDown-0.6.10-android-universal.apk
+  ─────────────────────────────┼───────────────────────────────────────
+  64 位 ARM（绝大多数手机）    │FluxDown-0.6.10-android-arm64-v8a.apk
+  ─────────────────────────────┼───────────────────────────────────────
+  32 位 ARM                    │FluxDown-0.6.10-android-armeabi-v7a.apk
+  ─────────────────────────────┼───────────────────────────────────────
+  x86_64（模拟器 / Chromebook）│FluxDown-0.6.10-android-x86_64.apk
+  ─────────────────────────────┴───────────────────────────────────────
+  ⚠️ 从旧版（Flutter 版）升级：新版 Android 客户端换用了新的签名证书，不能直接覆盖安装旧版（系统可能提示「应用未安装」「软件包无效」「无法降级」或签名冲突）。
+  请先在旧版中记下需要保留的下载任务与设置，卸载旧版后再安装新版；卸载会清除旧版的本地数据，已下载到公共目录的文件不受影响。
+  📱 iOS（侧载，未签名）
+  ───────────────────────────────────────────────────────────┬─────────────────────────────────────────
+  版本                                                       │资产
+  ───────────────────────────────────────────────────────────┼─────────────────────────────────────────
+  完整版：含 BitTorrent / eD2K，远端主机的插件 / 组件管理可用│FluxDown-0.6.10-ios-sideload-unsigned.ipa
+  ───────────────────────────────────────────────────────────┴─────────────────────────────────────────
+  IPA 未签名，需用 AltStore / SideStore / Sideloadly 等工具以自己的 Apple ID 签名后安装；免费 Apple ID 的签名 7 天后过期，需重新签名（AltStore / SideStore 可自动续签）。
+  不想自签可加入 TestFlight 公测（App Store 版，不含 P2P 与插件 / 组件功能），入口见官网下载页。
+  0.6.10 - 2026-12-03
+  🚀 新功能
+  - 云同步范围扩展到通知、代理、BT 防吸血、RSS、Webhook 与插件，密码等凭据永不上云
+  - 新增 CDN 加速网络：借助云端推荐节点辅助下载，可在下载设置「连接」分区关闭
+  - 新增「视频流输出格式」设置，可选 HLS / DASH 合并后的容器，并修复 DASH 的 WebM 内容被存成 .mp4
+  - 外观页接入云端主题市场，免登录浏览安装，登录后可分享主题
+  - 账户页支持上传、裁剪与移除头像，桌面、Web 控制台、Android 与 iOS 均可使用
+  - 账户中心新增推介有奖分区，推荐码支持复制推广链接
+  - 浏览器扩展可将本地嗅探规则分享到社区，并在「我的分享」中查看审核状态、撤回
+  - 下载来源改用粒子进度环展示，弧长表示进度，并按来源占比分色
+  - 新建下载支持直接编辑自动识别的文件名，清空后恢复自动命名
+  - 删除任务时播放扫除动画，减弱动态效果时不播放
+  - 新增统信 UOS / deepin 应用商店 deb 包
+  - 浏览器扩展：资源列表新增全选入口
+  ✨ 改进
+  - 新建下载表单精简为链接、文件卡片与保存目录，线程数、代理等收进「高级选项」
+  - 新建下载窗口高度贴合内容，并每次在主窗口所在显示器正中打开
+  - 会员账号的应用内更新下载不再受镜像流量配额限制
+  - 官方与社区嗅探规则包改从 FluxCloud 获取
+  - 浏览器扩展：嗅探与视频浮钮都关闭的站点不再注入页面钩子
+  - 浏览器扩展：降低页面钩子被站点检测出异常的概率
+  🐛 问题修复
+  - 修复套餐变化后权益与 AI 额度不及时刷新的问题
+  - 修复系统代理写成 localhost 时插件请求发不出的问题
+  - 修复旧版本机端点导致 Agent 无法启动的问题
+  - 修复 WinGet 新安装的 yt-dlp 无法被识别的问题
+  - 修复下载来源图例中显示 0 字节项
+  - 修复下载进度条在未观察到完成时也播放扫光
+  - 修复浏览器接管下载失败后重复回退下载的问题
+  - 浏览器扩展：修复页面脚本支持被误判，并能识别浏览器开关未开启
+  - Windows：修复 BT 做种时成品文件无法被其他应用读取的问题
+  - Windows：恢复主窗口顶部边线
+  - Windows：修复通知初始化失败后无法再次重试的问题
+  - Windows：修复下载窗口首次显示时被其他窗口遮挡
+  - macOS：修复下载进度窗与完成窗的前后顺序
+  - Android：修复左滑动作与紧凑任务行未垂直居中的问题
+  - Android：修复横屏时下载列表可用宽度不足的问题
+  🧩 开发者
+  - 插件设置项新增可选的 sync 声明，用于指定该值是否随云同步上云
+  - 新增 remux 拦截阶段，插件可覆盖封装容器与 ffmpeg 参数，或自行产出成品（需 ffmpeg 权限）
+  0.6.10 - 2026-12-03
+  🚀 Features
+  - Cloud sync now covers notifications, proxy, BT anti-leech, RSS, Webhook and plugins; credentials are never uploaded
+  - Added CDN acceleration network using cloud-recommended nodes; can be turned off in the Connection section of download settings
+  - Added a "Video stream output format" setting for merged HLS / DASH containers, and fixed DASH WebM content being saved as .mp4
+  - Appearance page now includes the cloud theme market: browse and install without login, share themes after signing in
+  - Added avatar upload, crop and removal on the account page for desktop, Web console, Android and iOS
+  - Added a referral rewards section to the account center, with copyable referral links
+  - Browser extension: added sharing local sniff rules to the community, with review status and withdrawal under "My shares"
+  - Added a particle progress ring showing download sources, with arc length as progress and colors by source share
+  - Added direct editing of auto-detected file names in New Download; clearing it restores automatic naming
+  - Added a sweep animation when deleting tasks, skipped when reduced motion is on
+  - Added a deb package for the UOS / deepin app store
+  - Browser extension: added a select-all option to the resource list
+  ✨ Improvements
+  - Simplified the New Download form to link, file card and save folder; threads, proxy and more moved into Advanced options
+  - The New Download window now fits its content height and opens centered on the main window's display
+  - In-app update downloads for member accounts are no longer limited by mirror traffic quotas
+  - Official and community sniff rule packs are now fetched from FluxCloud
+  - Browser extension: page hooks are no longer injected on sites where sniffing and the video button are both off
+  - Browser extension: reduced the chance of sites detecting page hooks as abnormal
+  🐛 Bug Fixes
+  - Fixed entitlements and AI quota not refreshing promptly after a plan change
+  - Fixed plugin requests failing when the system proxy is written as localhost
+  - Fixed the Agent failing to start when an old local endpoint was left behind
+  - Fixed yt-dlp freshly installed via WinGet not being detected
+  - Fixed zero-byte items appearing in the download source legend
+ReleaseNotesUrl: https://github.com/zerx-lab/FluxDown/releases/tag/v0.6.10
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

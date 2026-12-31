@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Kuddev.Pebrel
+PackageVersion: 2.7.0
+PackageLocale: zh-CN
+ShortDescription: 一款 GPU 加速的 Windows 终端：关闭窗口不杀会话，重新打开，你的 claude 对话原样回来。
+Description: Nebula 是一款 Windows 上的终端模拟器，以 Rust 编写，构建在 GPU 加速渲染内核之上，并围绕一个理念设计：终端会话太宝贵，不该随窗口一起消失。它把 tmux 式的常驻会话模型、玻璃质感界面、AI CLI 感知侧边栏和无需额外配置的 shell 体验组合在一起。
+Tags:
+- claude
+- codex
+- ssh
+- 终端
+ReleaseNotes: |-
+  macOS、Linux 和 Android 下载为预览版。
+  新增
+  - 新增内置 SSH 客户端的可选代理转发。在桌面应用读取的 OpenSSH 配置中，为信任的主机设置 ForwardAgent yes 即可启用。默认关闭。启用后，远端主机可在 Shell 打开期间向本机系统代理请求签名。
+  - 新增 SSH 配置中的 TCP RemoteForward 规则支持，可在网络设置中填写代理绕过名单。
+  - 新增搜索不到 SSH 地址时直接保存主机并连接的入口。在本地标签里手动执行交互式 ssh 后，标签可显示远端主机名，返回本地 Shell 时恢复。
+  - 新增 SFTP 文件和文件夹原地重命名。按 F2 或在右键菜单中选择重命名即可。
+  - 新增 Ctrl+Alt+Shift+方向键，可将当前窗格与相邻窗格交换位置，会话、滚动记录和键盘焦点一起移动。
+  - 新增行内补全选项 inline_shell_tab。开启后，Tab 和 Shift+Tab 交给 Shell 循环补全文件名，右方向键接受历史命令预测。
+  - 新增命令历史落盘开关。关闭后，新记录只保留在内存中，退出前仍可用于命令预测。
+  - 新增自定义命令分组和组内命令的手动排序，重启后保留顺序。
+  修复
+  - 修复滚轮或触控板仍在惯性滚动时按下 Ctrl，导致终端字体突然大幅缩放的问题。
+  - 修复标签顺序变化后，点击关闭命令可能误关其他标签的问题。保存会话期间如果新增窗格，之前的关窗操作也会停止。
+  - 修复终端程序切换或关闭鼠标追踪后，过期鼠标报告仍可能进入 Shell 的问题。程序异常退出后，Shell 集成也会重置鼠标报告模式。
+  - 修复窗格失焦后输入法才结束组字，导致 Esc 持续失效的问题。原会话已结束时，迟到的粘贴确认也不会再发送文本。
+  - 修复调整窗口大小时宽字符折行、改变滚动区后恢复光标，以及写满一行后显式换行时的光标定位问题。
+  - 修复调整本地或 SSH 分屏大小时，在全屏终端程序收到尺寸通知前拖回原尺寸，可能丢失状态行的问题。
+  - 修复同步画面更新中断后，如果终端持续收到其他事件，超过等待期限仍不显示内容的问题。
+  - 修复远端 Bash 提示符反复出现 HISTTIMEFORMAT: readonly variable 报错的问题。对应 #1284。
+  - 修复 SSH 认证重复尝试同一把密钥的问题。客户端会遵循配置的认证方式，连接立即失败也能显示正确的失败阶段。
+  - 修复 SSH 目录补全按主机名重新连接或复用其他窗格目录列表的问题。仅允许 Shell 的网关仍可使用历史预测，不会额外查询目录或执行命令。
+  - 修复 SSH 和 WSL 的工作目录为 / 时，无法按相对路径补全文件名的问题。
+  - 修复 Windows 的 PATH 引用了稍后加载的环境变量时，Shell 找不到工具的问题。修复复制 WSL 1 标签后 /init 可能在空闲时占满一个 CPU 核心的问题。
+  - 修复 Windows 子进程在终端开始监听通知前就已结束，导致退出事件未被处理的问题。
+  - 修复已退出的 AI 会话仍可能在重启后自动接续的问题。在 Linux 和 WSL 上，后台 Codex 任务不再仅因仍打开会话文件而被识别为前台对话。
+  - 修复自动检查 Codex Hook 时，仅因换行符不同就重写已正确配置的文件的问题。
+  - 修复 Android 命令栏遮挡终端底部的问题。最后一行内容现在保留在命令栏上方。
+  改进
+  - 改进内置 SSH 分屏，新窗格连接同一主机，并在可用时继承远端目录。多个标签会分摊 Shell 连接并限制并发状态查询，避免耗尽服务器通道。
+  - 改进 SSH 直连，别名通过 AddressFamily 指定 IPv4 或 IPv6 时按指定地址族连接。
+  - 改进终端持续输出时的输入响应和长命令编辑性能。搜索压缩历史时，不再长期保留每一行的展开副本。
+  - 改进隐藏标签的内存回收，不用等下次绘制就能释放过期的命令输出。Windows 终端关闭时复用已有读取线程，不再为排空输出另建线程。
+  - 改进终端主题的选区对比度，修正备份卡片和关闭确认框的显示层次。
+ReleaseNotesUrl: https://github.com/Kuddev/pebrel/releases/tag/v2.7.0
+Documentations:
+- DocumentLabel: Lua 配置
+  DocumentUrl: https://github.com/Kuddev/pebrel/blob/main/docs/lua-configuration.md
+- DocumentLabel: 安装指南
+  DocumentUrl: https://github.com/Kuddev/pebrel/blob/main/INSTALL.md
+ManifestType: locale
+ManifestVersion: 1.28.0

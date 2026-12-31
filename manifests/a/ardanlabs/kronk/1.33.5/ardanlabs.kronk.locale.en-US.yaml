@@ -1,0 +1,141 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ardanlabs.kronk
+PackageVersion: 1.33.5
+PackageLocale: en-US
+Publisher: Ardan Labs
+PublisherUrl: https://www.ardanlabs.com/
+PublisherSupportUrl: https://github.com/ardanlabs/kronk/issues
+PackageName: Kronk
+PackageUrl: https://www.kronkai.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/ardanlabs/kronk/blob/v1.33.3/LICENSE
+ShortDescription: Local LLM inference SDK and server CLI
+Moniker: kronk
+Tags:
+- golang
+- local-ai
+- local-inference
+ReleaseNotes: |-
+  Release Notes - v1.33.5
+  Release Date: December 26, 2026
+  Overview
+  Version 1.33.5 brings reasoning budgets, file-backed KV caches, and support for NemoChonk Nano and Muse Glimmer 1.5. Kronk can reuse generated reasoning when a tool call changes, batch speculative work across slots, and report interrupted streams more accurately.
+  Before upgrading, stop detached servers with the previous CLI. If you use embeddings, check whether you need to rebuild your index. Thinking defaults, AutoTune placement, and several API contracts also changed. See Upgrade Notes.
+  Detailed Changes
+  New Features
+  Feature: Reasoning Budgets
+  - Author: William Kennedy
+  - Set max_reasoning_tokens on Chat Completions or Responses to limit reasoning across all reasoning blocks in one response. At the limit, Kronk closes the reasoning block and continues with an answer or tool call if the overall output budget permits (#1291).
+  - Omit the field to inherit the model setting, or send 0 to remove it for one request. A positive budget requires a supported reasoning end marker and does not enable thinking by itself (#1292).
+  Feature: Recovery After a Tool Call Changes
+  - Author: William Kennedy
+  - When a client repairs or reformats a tool call, Kronk can resume near the end of the preceding reasoning instead of processing it again. The prompt tokens must still match through the recovery point (#1293).
+  Feature: File-Backed KV Cache
+  - Author: William Kennedy
+  - On Linux and macOS, set kv-cache-offload.enabled to true to move eligible sparse attention keys and values into a temporary file. This can free GPU memory for longer contexts. The setting defaults to off (#1325).
+  - Use a private local volume with enough free space. The file can contain request data, and it does not preserve conversations across restarts.
+  Feature: NemoChonk Nano
+  - Author: William Kennedy
+  - Added a dedicated parser, reasoning effort controls (low, high, and max), and speculative decoding with a separate MTP companion (#1324).
+  Feature: Muse Glimmer 1.5
+  - Author: William Kennedy
+  - Added Muse Glimmer 1.5 30B parsing, tool calls, and discovery of the matching DFlash2 companion in the model repository's dflash/ directory (#1338).
+  Improvements
+  Improvement: Batching and Cache Reuse
+  - Author: William Kennedy
+  - Improved request isolation and reuse of sequences already in a slot. The batch logs now distinguish resident reuse from checkpoint and system prompt restores (#1287, #1290).
+  - MTP can replay accepted prefixes and batch work across slots. DSpark also batches accepted prefixes and improves handling of sampled proposals (#1297, #1298).
+  Improvement: Model Scheduling and Memory Planning
+  - Author: William Kennedy
+  - Embeddings and reranking can share batches across overlapping requests. Decision evaluation keeps each request's scores separate and preserves the order of prompts and media (#1328, #1331).
+  - Improved GPU placement and memory estimates, including how the pool accounts for models that are still loading (#1334, #1340).
+  - Speech generation handles cancellation while a request is queued or running and checks input limits for Kokoro and TinyVoca (#1330).
+  Improvement: Runner Caches and CI
+  - Author: Florin Pățan
+  - Added opt-in BuildKit cache retention, shared Go caches, and an Athens module proxy for self-hosted runners (#1257).
+  - Added an optional notification to kronk_tla when main changes (#1305).
+  Library Updates
+  - Author: William Kennedy
+  - Advanced llama.cpp from b13107 to b13695 through six upgrades and removed workarounds for older yzma bindings (#1260, #1267, #1268, #1270, #1310, #1325, #1342).
+  - Updated Malina's model bundles, including Kandinsky ImageSR 2.0 INT8 and Flash, Wan2.1 1.3B text-to-video, and a refreshed FLUX.2 Klein 4B bundle (#1271, #1327, #1329).
+  Bug Fixes
+  Bug Fix: Cache Recovery and Speculative Decoding
+  - Author: William Kennedy
+  - Fixed stale rollback points after abandoned appends and cleaned up interrupted system prompt cache builds. A fallback snapshot no longer counts as a restore when a resident sequence wins (#1303, #1316, #1343).
+  - Fixed DFlash2 handling of partial prefill, accepted tokens, and sequence reuse. A bad prefix in one slot no longer disables peers (#1317).
+  Bug Fix: Model Loading, Shutdown, and Audio Reset
+  - Author: William Kennedy
+  - Acquiring a model while it unloads no longer fails simply because the previous instance is still closing. Failed stream startup and cancellation release admission capacity (#1306, #1335).
+  - Fixed audio resets during concurrent input and corrected how the browser identifies installed Silero detectors (#1264, #1316).
+  - Rejected nested GGUF arrays and models exceeding llama.cpp's 512-layer limit before unsafe allocations or native loading (#1275, #1285).
+  - Paused Linux ROCm container builds while upstream lacks a matching Linux bundle (#1311).
+  Bug Fix: Request Validation, Tool Calls, and Streams
+  - Author: William Kennedy
+  - Corrected Decision option limits, grammar reporting in the browser, integer validation, and template-controlled thinking defaults (#1269, #1284, #1333).
+  - Chat and Responses enforce required tool choices. Responses preserves output order and gives max_output_tokens precedence over other token limits (#1336, #1337).
+  - Fixed error delivery for interrupted streams and image requests that fail before the first event. Updated speculative decoding test coverage (#1339, #1344).
+  - Malina now reports ErrUpscalerBusy instead of waiting inside a progress callback when a native operation is active (#1326).
+  Bug Fix: Streaming Allocations, Bucky Initialization, and JSON Repair
+  - Author: Florin Pățan
+  - Responses no longer copies the entire accumulated reply for every streamed delta (#1277).
+  - Bucky waits for an in-progress Init before creating an instance (#1279).
+  - JSON repair preserves the character after an escaped backslash in tool arguments (#1281).
+  Bug Fix: Malina Errors in the Browser
+  - Author: Alex Castillo González
+  - The browser displays the server's error.message when a Malina stream fails (#1262).
+  Documentation
+  Documentation: Manual and Examples
+  - Author: William Kennedy
+  - Revised all 20 manual chapters, including guidance on batching, caching, speculative decoding, deployment, and troubleshooting (#1263).
+  - Expanded the terminal chat example with an optional slide demo and improved navigation to manual headings in the browser (#1259, #1264).
+  Dependencies
+  Dependency: Runtime and Go Modules
+  - Updated the build toolchain to Go 1.27.5 (#1258).
+  - Paired yzma 14a5981 with llama.cpp b13695, Bucky v1.1.8 with whisper.cpp v1.9.6, and Malina v1.3.0 with stable-diffusion.cpp master-1288-addada6.
+  - Updated Jinja to v1.15.0, Bubble Tea to v2.4.1, OPA to v1.23.3, and gRPC to v1.86.0.
+  Statistics
+  ─────────────┬─────
+  Category     │Count
+  ─────────────┼─────
+  Total Commits│51
+  ─────────────┼─────
+  New Features │5
+  ─────────────┼─────
+  Improvements │23
+  ─────────────┼─────
+  Bug Fixes    │22
+  ─────────────┼─────
+  Documentation│1
+  ─────────────┴─────
+  Counts group each commit since v1.33.4 by its primary change, before the release commit.
+  Contributors:
+  - William Kennedy
+  - Florin Pățan
+  - Alex Castillo González
+  Quick-Check Results vs. v1.33.4
+  Both December 25 runs passed all 60 workloads on the same server revision. Each count compares the median elapsed time for one workload with its previous release result. Lower is faster.
+  ─────────────────┬──────┬─────────┬──────┬──────────────────────────────
+  Platform         │Faster│Unchanged│Slower│Median change across workloads
+  ─────────────────┼──────┼─────────┼──────┼──────────────────────────────
+  macOS Metal      │51    │1        │8     │−2.6%
+  ─────────────────┼──────┼─────────┼──────┼──────────────────────────────
+  Linux Vulkan     │52    │0        │8     │−5.4%
+  ─────────────────┴──────┴─────────┴──────┴──────────────────────────────
+  The largest elapsed-time increases were 6.22% on Metal (Qwen4, two slots, IMC on, MTP off, text only) and 16.65% on Vulkan (MoE, two slots, IMC on, MTP off, images). The Vulkan workload rose from 23.73 to 27.68 seconds, while its time normalized to fixed token counts fell 9.40%.
+  Normalized time fell in 21 of 32 calibrated workloads on Metal and 30 of 32 on Vulkan. Qwen4 and Inkling lack token calibration. Output lengths can vary, and the candidate configuration adds a reasoning budget, so these measurements do not isolate changes in engine speed. See the full Metal and Vulkan histories for individual timings and variability.
+  Upgrade Notes
+  Breaking Changes
+  Read the v1.33.5 breaking changes and migrations before upgrading. The changes most likely to affect existing deployments are:
+  - Chat templates now choose whether to think when no setting overrides them. The catalog's Gemma 4 and Qwen3.5-0.8B templates default to off.
+  - Embedding models such as Qwen3-Embedding now include a required end token. This changes vectors and token counts.
+  - AutoTune defaults to full GPU offload and f16 KV caches. A load can fail or select a smaller context. With known RAM, budget-percent values from 1 through 5 leave no usable RAM budget.
+  - Automatic speculation prefers MTP over DFlash2 and DSpark after any configured classic draft. imc_cache_hit now includes resident reuse.
+  - Inference endpoints enforce stricter input, size, batching, and streaming rules. Eviction before admission returns HTTP 503. Model indexing returns HTTP 200 with verification counts instead of 204. MCP no longer offers fuzzy_edit.
+  Migration
+  1. Before replacing the CLI, verify the identity of any detached server and run kronk server stop with the old CLI. The new CLI refuses PID-only files.
+  2. Install matching bindings and native libraries together. Run kronk libs --local and, as applicable, kronk bucky libs --local and kronk malina libs --local. Replace all user-managed Malina backends together. Upgrade remote RPC servers to b13695 (protocol 12) and rebuild OpenVINO compiled caches in a new directory.
+ReleaseNotesUrl: https://github.com/ardanlabs/kronk/releases/tag/v1.33.5
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

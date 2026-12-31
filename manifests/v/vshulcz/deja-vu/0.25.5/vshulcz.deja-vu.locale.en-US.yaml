@@ -1,0 +1,102 @@
+# Created with deja-vu release workflow using komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: vshulcz.deja-vu
+PackageVersion: 0.25.5
+PackageLocale: en-US
+Publisher: vshulcz
+PublisherUrl: https://github.com/vshulcz
+PublisherSupportUrl: https://github.com/vshulcz/deja-vu/issues
+PrivacyUrl: https://vshulcz.github.io/deja-vu/guide/privacy.html
+PackageName: deja-vu
+PackageUrl: https://vshulcz.github.io/deja-vu/
+License: MIT
+LicenseUrl: https://github.com/vshulcz/deja-vu/blob/HEAD/LICENSE
+ShortDescription: Search Claude Code, Codex and Cursor session history locally
+Tags:
+- aider
+- claude-code
+- cli
+- codex
+- cursor
+- mcp
+- memory
+ReleaseNotes: |-
+  Workspace-aware deja mcp --connect sharing for stdio clients, lower deja mcp
+  heap and idle RSS, mid-turn settled-experience whispers and feature-branch
+  handover continuity, in-place execve session handoffs, read-only wip,
+  review, and origin MCP modes, a Simplified Chinese landing page (/zh/),
+  and fixes across index lock pacing, Cursor dual stores, TUI modals, CLI flag
+  diagnostics, and shell completions.
+  Added
+  - Workspace-aware deja mcp --connect <socket> stdio connector that forwards JSON-RPC requests to a running deja mcp --unix-socket service without loading a second index, preserving request IDs, DEJA_MCP_TOKEN, and per-connection project working directories via initialize.params._meta.dejaCwd. From @Drswith (#6307).
+  - Settled-experience (ExperienceSettled) extraction with bidirectional belief revision, single-card mid-turn whispers with shared .seen dedupe across edit, patch, search, and compaction hooks (including OpenCode grep/glob plugins and Antigravity PreInvocation), feature-branch handover continuity on bare first prompts when switching harnesses, and bounded head/tail decoding for marathon transcripts (#6374, #6377, #6378).
+  - Read-only wip, review, and origin modes on the deja MCP tool with policy enforcement and usage accounting, deja index --allow-partial to exit 0 while keeping unreadable-input warnings on stderr, and seeded deja bench blame|how|fix surface benchmarks with distractor ranking and negative controls (#6325, #6333).
+  - Simplified Chinese documentation landing page (/zh/) with symmetric hreflang checks in scripts/gendocs, upgraded top-10 agent session-deletion guides with FAQ schema and static anchors, live Codecov and Go Report Card README badges, and new guides for Ante (memory-for-ante.html, from @gomitrah), GigaCode (memory-for-gigacode.html, from @Ryuto-dev), Qoder (memory-for-qoder.html, from @gomitrah, and delete-qoder-session-history.html, from @Ryuto-dev), CodeArts Desktop (memory-for-codearts.html, from @Ryuto-dev), and the DeepSeek Harness (dsh) sidebar label (from @Ryuto-dev) (#6322, #6333, #6372, #6376, #6381, #6383, #6384, #6452, #6453, #6455).
+  Changed
+  - Single-string token catalog storage, separate length buckets keeping numbers, hex hashes, and generated IDs out of typo and stem walks (13-31% fewer close-tier comparisons, cutting warm typo recall from 0.51 s to 0.46 s), and automatic 5-minute idle index cache release (DEJA_MCP_IDLE_RELEASE) cut live heap after six recalls from 628 MB to 197 MB, anonymous RSS after 30 mixed recalls from 1,635 MiB to 589 MiB, and idle deja mcp RSS from 484 MiB to 26 MiB (18 MB live heap). From @Samyazz (#6415).
+  - Unix deja resume and deja handoff --exec now replace the deja process in place via syscall.Exec (proc.ExecInteractive, from @perdakovich) while clearing retained TUI closures on Windows, internal/index extracts SessionWatermark and SessionDerived, and the remaining JSON/JSONC MCP installers move onto declarative HarnessSpec definitions (#6302, #6323, #6324).
+  Fixed
+  - Paced KeepFresh directory checks via time.NewTimer after check completion so slow scans cannot starve concurrent lock takers, preserved warmup.sentinel across swapIndexDir, stopped CLI read commands and detached deja hook-refresh runs (index.EnsureNoWait, from @andrewr303) from blocking behind held warmup or writer locks, serialized experience.gob builds, detached hook/embed sentinels, candidate/repo sidecar locks, and read-only Windows lock probes, hardened extension binary discovery, Orca hook stdin piping, OpenClaw spawn working directories, and transient dsh hook recovery, and failed closed on tombstoned records in ReadRecords and embed (#6331, #6333, #6341, #6342, #6377, #6468).
+  - Attributed Cursor IDE dual-store session pairs (globalStorage/state.vscdb and mirrored ~/.cursor/projects/*/agent-transcripts/<id>/<id>.jsonl) to state.vscdb instead of counting mirrored transcripts as ID collisions, and skipped excluded or narrowed-out harnesses (~/.config/deja/exclude, DEJA_EXCLUDE_HARNESSES, DEJA_STORES) during Claude, Gemini, and Hermes retention cleanup warnings in deja index and deja doctor. From @perdakovich (#6388, #6389).
+  - Kept the selected command row, agent picker buttons, Continue modal, and scrollable Agents modal grid visible on short terminals, added Shift-Tab backward navigation in the palette and pickers, handled Ctrl-U and Ctrl-W in the reader find line, command palette, Continue modal filter, and main results list, and ignored Alt key chords on the welcome screen and inside modals. From @jseiden12, @lschiaffino, @Kiddo4993, @jay23606, @Ryuto-dev, and @0xmyst3ry (#6332, #6335, #6336, #6339, #6362, #6363, #6382, #6431, #6442, #6443).
+  - Hardened CLI flag parsing, mutual-exclusion checks, positional-argument diagnostics, near-miss flag suggestions, and bash/zsh/fish/PowerShell completions across bench, blame, delete, doctor, embed, files, friction, how, install, mcp, origin, recall, recap, repo, resume, review, rules, secrets, shell, stats, sync, trail, uninstall, update, view, and wip. From @Ryuto-dev, @mir-ashiq, @jseiden12, @hunkyukang, @helmipradita, @jay23606, @Autumn-Whisper, @isyanpcr, @lschiaffino, @mukulkatewa, @Daronely, and @imshah-id (#6327, #6328, #6333, #6334, #6337, #6340, #6343, #6344, #6345, #6361, #6365, #6366, #6367, #6368, #6369, #6370, #6371, #6375, #6406, #6407, #6408, #6409, #6410, #6411, #6412, #6432, #6433, #6434, #6435, #6436, #6437, #6438, #6439, #6440, #6447, #6448, #6449, #6450, #6454).
+  Changelog
+  Features
+  - feat(bench): add blame, how, and fix surface benchmarks (#6325)
+  - feat(hooks): add branch continuity and bound marathon session loads (#6378)
+  - feat(mcp): connect stdio hosts to a shared workspace-aware service (#6307) (@Drswith)
+  - feat: deliver settled experience across edit, search, and compaction (#6374)
+  Fixes
+  - fix(cli): accept --html= and --card= and refuse blank output paths (#6361) (@helmipradita)
+  - fix(cli): name a mistyped repo subcommand as a subcommand (#6395) (#6407) (@Daronely)
+  - fix(cli): name a mistyped rules subcommand as a subcommand (#6394) (#6406) (@Daronely)
+  - fix(cli): skip unread harnesses in retention cleanup warnings (#6389) (@perdakovich)
+  - fix(cli): suggest near-miss flags for install and uninstall typos (#6370) (@jay23606)
+  - fix(cli): suggest near-miss flags in deja update (#6366) (@Autumn-Whisper)
+  - fix(cli): suggest the near-miss flag in deja blame (#6371) (@lschiaffino)
+  - fix(cli): suggest the near-miss flag in deja origin and review (#6343) (@jseiden12)
+  - fix(cli): suggest the near-miss flag in deja recap and tests (#6375) (@mukulkatewa)
+  - fix(cli): suggest the near-miss flag in deja resume (#6344) (@jseiden12)
+  - fix(cli): suggest the near-miss flag in deja secrets (#6340) (@jseiden12)
+  - fix(cli,bench): accept --seed=N and suggest near-miss flags (#6334) (@mir-ashiq)
+  - fix(cli,mcp): refuse blank --http and --unix-socket values in both spellings (#6337) (@mir-ashiq)
+  - fix(cli,proc): replace process via execve on resume and handoff --exec (#6302) (@perdakovich)
+  - fix(completion): complete a file path after deja stats --html and --card (#6401) (#6409) (@Daronely)
+  - fix(completion): offer --json and --seed on bare deja bench (#6400) (#6408) (@Daronely)
+  - fix(completion): offer --json for deja repo in zsh (#6367) (@jay23606)
+  - fix(completion): offer --version at the top level in zsh and fish (#6315) (#6327) (@Ryuto-dev)
+  - fix(completion): offer bare-search flags at the first argument in zsh (#6365) (@jay23606)
+  - fix(completion): offer bench experience in all four shells (#6314) (#6328) (@Ryuto-dev)
+  - fix(completion): scope deja sync completions to each sub-action (#6402) (#6410) (@Daronely)
+  - fix(delete): refuse a blank --sessions-from value like forget does (#6397) (#6412) (@Daronely)
+  - fix(doctor): name a positional argument an argument (#6450) (@Ryuto-dev)
+  - fix(embed): name a positional argument an argument (#6449) (@Ryuto-dev)
+  - fix(files): refuse --project beside --all-projects (#6439) (@Ryuto-dev)
+  - fix(friction): guide a positional wall id to --settle/--unsettle (#6448) (@Ryuto-dev)
+  - fix(hooks): stop detached hook-refresh from waiting on a held index lock (#6342) (@andrewr303)
+  - fix(how): refuse --project beside --all-projects (#6438) (@Ryuto-dev)
+  - fix(index): pace KeepFresh checks and preserve warmup claim on swap (#6468)
+  - fix(index): serialize experience cache rebuilds (#6331)
+  - fix(index,cli,docs): harden sidecar mining, rebuilds, hooks, and guide links (#6333)
+  - fix(index,sources): attribute cursor ide dual-store pairs to state.vscdb (#6388) (@perdakovich)
+  - fix(origin): split only value-taking flags on = (#6433) (@Ryuto-dev)
+  - fix(recall): split only value-taking flags on = (#6435) (@Ryuto-dev)
+  - fix(repo): name a positional argument an argument in repo candidates (#6447) (@Ryuto-dev)
+  - fix(review): split only value-taking flags on = (#6434) (@Ryuto-dev)
+  - fix(secrets): refuse --limit beside --scrub (#6437) (@Ryuto-dev)
+  - fix(shell): suggest near-miss flags and list --json in the unknown-flag error (#6369) (@jay23606)
+  - fix(stats): report positional arguments as arguments (#6440) (@Ryuto-dev)
+  - fix(sync): refuse --pull beside --both in sync ssh (#6436) (@Ryuto-dev)
+  - fix(sync): suggest near-miss flags on bare deja sync (#6411) (@jay23606)
+  - fix(sync): suggest near-miss flags on unknown sync export flags (#6368) (@isyanpcr)
+  - fix(trail): reject combining --project and --all-projects (#6432) (@Ryuto-dev)
+  - fix(tui): ctrl-w and ctrl-u in the reader find line and command palette (#6336) (@Kiddo4993)
+  - fix(tui): handle Ctrl+U and Ctrl+W in the Continue modal filter (#6363) (@jay23606)
+  - fix(tui): ignore Alt chords on the welcome screen (#6442) (@Ryuto-dev)
+  - fix(tui): ignore Alt+key chords in palette and modals (#6362) (@jay23606)
+  - fix(tui): keep agent picker buttons on screen on short terminals (#6332) (@jseiden12)
+  - fix(tui): keep the continue modal usable on short terminals (#6382) (@Ryuto-dev)
+ReleaseNotesUrl: https://github.com/vshulcz/deja-vu/releases/tag/v0.25.5
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

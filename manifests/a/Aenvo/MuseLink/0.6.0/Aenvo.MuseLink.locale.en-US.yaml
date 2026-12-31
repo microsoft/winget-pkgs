@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.6.0
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Linux & macOS write-restricted command sandboxing and cross-device remote approval (#45): Linux and macOS now join Windows with full support for controlled command execution (direct/sh/bash on Linux; direct/zsh/bash/sh on macOS), local approval dialogs, 4-hour per-project sessions, tiered timed auto-approve, and the /approval cross-device remote approval console.
+    - Refactored core/sandbox into a unified abstraction with platform backends (windows.rs, unix_process.rs, linux.rs, macos.rs). Linux prefers bubblewrap (read-only rootfs, writable workspace + isolated job temp dir only, --unshare-pid --die-with-parent, read-only .git/hooks lock, and --tmpfs masking of sensitive directories) with automatic fallback to native kernel Landlock LSM (Kernel ≥ 5.13). macOS dynamically generates Seatbelt (/usr/bin/sandbox-exec) write-restricted profiles after a startup availability probe, denies writes by default outside the workspace and job temp dir, locks .git/hooks read-only and blocks .git directory unlink/rename bypasses, blocks LaunchAgents/LaunchDaemons writes, masks ~/.muse-bridge, ~/.ssh, ~/Library/Keychains, etc., and grants file-read-metadata only on intermediate TMPDIR ancestors; all platforms fail closed when no sandbox backend is available.
+    - Added POSIX process-group teardown (setsid/setpgid + killpg SIGTERM → SIGKILL + RLIMIT_CORE=0) and macOS GUI PATH augmentation (/opt/homebrew/bin, /usr/local/bin, ~/.cargo/bin, etc.) in unix_process.rs; extended exec_policy.rs with sh/bash/zsh modes and Unix/macOS privilege-escalation, system-admin (launchctl, security, spctl, sandbox-exec, osascript), download-cradle, obfuscation, destructive-delete, and sensitive-path (Library/Keychains, LaunchAgents, .git/hooks) rules; added temporary all-Spaces visibility, native macOS notification banners with click-to-focus when unfocused (including over fullscreen apps), focus handback on auto-hide, and Dock reopen handling for macOS approval/switch prompts in lib.rs; updated UI, remote approval console, setup briefs, and documentation across all four locales.
+  Fixed & Improved
+  - Harden Windows sandbox .git/hooks & .git protection, distinguish nonzero exits in /approval, and decode Windows codepage output (#45): The Windows write-restricted sandbox now matches Linux and macOS in blocking creates, overwrites, deletes, and rename bypasses on .git/hooks, .git/config, and .git; the remote approval console no longer displays nonzero exit codes as green "Success", and non-UTF-8 PowerShell/cmd stderr/stdout on localized Windows systems renders cleanly without mojibake.
+    - Applied workspace-scoped DENY_ACCESS write ACEs for <cwd>/.git/hooks (inheritable and existing entries) and <cwd>/.git/config in core/sandbox/windows.rs (enforced even on the ACL fast path), paired with non-inheritable FILE_READ_DATA guard handles without FILE_SHARE_DELETE on .git, .git/config, .git/hooks, and existing hooks for the lifetime of the sandboxed process—automatically released on exit with zero impact on normal host processes.
+    - Added four-locale nonzero-exit badges (Exited / 异常退出 / 異常終了 / 비정상 종료) with danger styling in core/remote_approval_assets/app.js; added decode_process_output in core/exec_runtime.rs to prefer UTF-8 and fall back to Windows OEM/ANSI codepages (MultiByteToWideChar) for non-UTF-8 child output.
+  - Fix macOS header and navigation bar scrolling out of view when scrolling back up or focusing inputs (#45): Locked root document and scroll-container overflow / overscroll-behavior boundaries so the top header and tabs stay pinned across long pages.
+    - Applied overflow: hidden and overscroll-behavior containment across html/body/#root, <main>, <Tabs>, and ScrollArea in src/index.css, src/App.tsx, and src/components/ui/scroll-area.tsx to prevent WKWebView rubber-band scroll chaining and scrollIntoView from shifting the outer document.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.6.0
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

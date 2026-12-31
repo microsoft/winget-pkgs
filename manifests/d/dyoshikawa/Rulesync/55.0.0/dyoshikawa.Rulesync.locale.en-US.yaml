@@ -1,0 +1,102 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 55.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - See what --check and --dry-run would change: rulesync generate --check --diff prints a unified diff of each file, also with --json, in the MCP tool and in the API. (#4425, #4481)
+  - rulesync install keeps binary files intact. Images, fonts, PDFs and archives in skills were damaged before, over every transport. (#4411)
+  - Hook matchers written as a list work in many more tools. Edit, Write was passed on as it is, and the hook never ran in tools that read a matcher as a regular expression. (#4453, #4464, #4475, #4487)
+  - Commands and subagents with names such as 検証.md no longer overwrite each other in Vibe, Devin, Warp, Kimi Code, Roo Code, Zoo Code, Bob, Hermes Agent, Codewhale and Amp. (#4465, #4477, #4478)
+  - MCP servers you switched off in Rovo stay off through import and generate. (#4414, #4463, #4476, #4484)
+
+  Breaking changes
+  - import --global writes every source to ~/.rulesync/. For many targets, rules, commands and subagents went to the current directory before, and a later generate --global --delete could remove your own files. If you keep global sources in a separate directory such as ~/.aiglobal, move the imported files there before you run generate, or delete removes the tool files you just imported. The command prints where it wrote and warns about this. Files with the same name in ~/.rulesync/ are replaced. See the Global Mode guide. (#4459)
+  - A file that is a symbolic link out of the output root now makes generate, --check and convert exit with 1. Rulesync refused to write such a file before too, but said that everything was up to date. In a monorepo with pkg/AGENTS.md -> ../AGENTS.md, replace the link, or leave the target out for that output root. See Refused writes. (#4483)
+  - Hook matchers follow Claude Code's exact-name rule in more places.
+    - Edit| with a trailing separator means Edit. On Antigravity, Pi, Oh My Pi, Amp, OpenCode, Kilo and MiMo Code it matched every tool.
+    - On OpenCode, Kilo and MiMo Code, Edit|my-server no longer matches my-server_create_issue. Write Edit|my-server_.* to guard every tool of a server. (#4453, #4464, #4487)
+  - Ids of commands and subagents with non-ASCII names change. For example, café.md in Roo Code was caf and is now caf-850f7dc4. Update roo.mode and modeSlugs, or set roo.slug to keep the old one. Run generate --delete once to clean up the old files. In Bob's global file and in .vibe/prompts/, delete the old entry by hand. (#4465, #4477, #4478)
+  - install --frozen fails for a skill with binary files or a byte order mark that an older version locked. Remove .rulesync/skills/.curated/ and run rulesync install to refresh the lock at the same commit. (#4411)
+
+  Good to know when upgrading
+  - Hooks with a comma list start to run now. Tools that tie approval to the text of a hook, such as Codex CLI, ask you to approve the changed ones again. (#4487)
+  - generate --delete keeps Rovo's prompt files and exits with 1 when prompts.yml cannot be updated, instead of leaving stale entries. (#4484)
+  - A Codex CLI grant on /** is written as :root. Codex rejected the whole config before. (#4482)
+  - Two subagents whose names give the same id now get a warning that names both files. (#4485)
+  - --delete no longer reports files that were never generated, so --delete --check can pass. (#4456)
+
+  What's Changed
+
+  Features
+  - feat(generate): add --diff to show what --check and --dry-run would change by @abhaymettu in #4425
+
+  Fixes
+  - fix(install): preserve binary skill assets across source transports by @Abitamim in #4411
+  - fix(rovo): preserve identifier-disabled MCP servers across round-trips by @521Peter in #4414
+  - fix(rovo): prune saved prompt entries when the last command is deleted by @sraizada42 in #4424
+  - fix(permissions): stop AugmentCode rows piling up on every generate by @abhiishek-sharma in #4451
+  - fix(hooks): match comma and space separated matcher lists in generated plugins by @sarankumar1325 in #4453
+  - fix(generate): don't report files that were never generated as deleted by @sarankumar1325 in #4456
+  - fix(import): write every global import source under ~/.rulesync by @therajchhetri in #4459
+  - fix(rovo): do not switch a disabled MCP server back on by @xenogamer0 in #4463
+  - fix(hooks): read a comma list of tool names in codebuff, deepcode and antigravity by @xenogamer0 in #4464
+  - fix(vibe): give subagents with non-ASCII file names their own prompt files by @socaseinpoint in #4465
+  - fix(rovodev): prune an absolute content_file entry after the last command is deleted by @mrdevip15 in #4466
+  - fix(rovodev): prune a content_file that reaches prompts/ through ../ by @mrdevip15 in #4470
+  - fix(hooks): comma matcher follow-ups for Codebuff, DeepCode, and Antigravity by @iceyy-y in #4475
+  - fix(rovo): keep disabled MCP servers disabled on import by @jzps333 in #4476
+  - fix(commands): keep non-ASCII letters in the skill names of Devin, Warp and Kimi Code commands by @socaseinpoint in #4477
+  - fix(subagents): give subagents with non-ASCII names distinct ids by @socaseinpoint in #4478
+  - fix(permissions): compare AugmentCode duplicate rows by structure by @dyoshikawa in #4480
+  - fix(generate): keep linked sources out of --diff output by @dyoshikawa in #4481
+  - fix(permissions): write Codex grants on /** as :root by @dyoshikawa in #4482
+  - fix(generate): fail on writes refused because of a link out of the output root by @dyoshikawa in #4483
+  - fix(rovodev): keep disabled MCP entries and prompt files that cannot be reconciled by @dyoshikawa in #4484
+  - fix(generate): preview a shared swept path once and warn about subagents sharing an id by @dyoshikawa in #4485
+  - fix: small follow-ups for the hooks, permissions and rules of several tools by @dyoshikawa in #4486
+  - fix(hooks): write comma lists of hook matchers so regex-based tools match them by @dyoshikawa in #4487
+
+  Documentation and internal
+  - docs(skills): list rovo among targets that use root packaging fields by @sraizada42 in #4423
+  - chore: update Homebrew formula to v54.0.0 by @dyoshikawa in #4454
+  - test(permissions): compare growth instead of wall-clock time for long Amp commands by @dyoshikawa in #4479
+
+  Contributors
+  - @521Peter
+  - @abhaymettu
+  - @abhiishek-sharma
+  - @Abitamim
+  - @dyoshikawa
+  - @iceyy-y
+  - @jzps333
+  - @mrdevip15
+  - @sarankumar1325
+  - @socaseinpoint
+  - @sraizada42
+  - @therajchhetri
+  - @xenogamer0
+  Thanks to @JawsomeJason (#4398) for the report behind the binary file fix.
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v55.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,45 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: walterfr.USKMaker
+PackageVersion: 2.11.0
+PackageLocale: en-US
+Publisher: walterfr
+PublisherUrl: https://github.com/walterfr
+PublisherSupportUrl: https://github.com/walterfr/UltraStarKaraokeMaker/issues
+PackageName: USKMaker
+PackageUrl: https://github.com/walterfr/UltraStarKaraokeMaker
+License: MIT
+LicenseUrl: https://github.com/walterfr/UltraStarKaraokeMaker/blob/HEAD/LICENSE
+ShortDescription: AI-powered UltraStar karaoke package generator (lyric sync, pitch, and BPM detection)
+Description: USKMaker generates complete UltraStar Deluxe karaoke packages from a YouTube link or local audio file. It downloads/prepares the audio, separates vocals, aligns your provided lyrics to the singing using local AI (WhisperX + forced alignment), detects pitch and BPM, and writes a ready-to-play UltraStar .txt package - entirely offline after setup, no cloud APIs.
+Moniker: uskmaker
+Tags:
+- ai
+- karaoke
+- lyrics
+- ultrastar
+- whisper
+ReleaseNotes: |-
+  [2.11.0] - 2026-12-02
+  Contribuição de @FLoggedful (PR #40). Obrigado!
+  Adicionado
+  - GPU AMD no Windows (ROCm): sem NVIDIA, o "Configurar ambiente de IA" agora reconhece uma Radeon RX 6000, RX 7000 ou RX 9000 e instala o PyTorch com ROCm dos builds noturnos da AMD para a família da placa (antes uma Radeon ficava sempre na CPU). O Whisper também vai para a GPU, pelo build ROCm oficial do CTranslate2 (se ele falhar, só o Whisper fica na CPU). O chip de ambiente passa a mostrar a placa AMD. USKMAKER_ROCM_FAMILY=<família> força outra família (ou cpu).
+    - Medido numa RX 6800 XT, mesma música de 5 min, CPU (Ryzen 9 3900X) contra GPU: Demucs 2 min 36 s → 26 s; alinhamento CTC 1 min 33 s → 9 s; resgate da voz principal (MelBand Roformer) mais de 40 min (estimado pelo progresso) → 1 min 32 s; Whisper medium em 90 s de áudio 112 s → 12,4 s.
+    - O whisperx pede torch 2.8, que a AMD não publica para Windows: no caminho AMD o setup instala o torch 2.9.1 fixo (ROCm 7.13) por cima do pin, só ali. NVIDIA e CPU não mudam.
+    - No Windows com ROCm o pipeline desliga o MIOpen (o build da AMD não compila os kernels de instance_norm/LSTM que o VAD do pyannote usa) e libera os dois runtimes de OpenMP do torch e do CTranslate2 no mesmo processo.
+    - Se o torch ROCm não instalar (build noturno retirado pela AMD), o setup cai para o torch de CPU em vez de falhar; se o CTranslate2 ROCm instalar mas não importar, volta o do PyPI e o Whisper fica na CPU.
+  [2.11.0] - 2026-12-02
+  Contribution by @FLoggedful (PR #40). Thank you!
+  Added
+  - AMD GPU on Windows (ROCm): with no NVIDIA card, "Set up AI environment" now recognizes a Radeon RX 6000, RX 7000 or RX 9000 and installs PyTorch with ROCm from AMD's nightly builds for the card's family (a Radeon used to stay on the CPU). Whisper moves to the GPU too, through CTranslate2's official ROCm build (if that fails, only Whisper stays on the CPU). The environment chip now shows the AMD card. USKMAKER_ROCM_FAMILY=<family> forces another family (or cpu).
+    - Measured on an RX 6800 XT, same 5-min song, CPU (Ryzen 9 3900X) vs GPU: Demucs 2 min 36 s → 26 s; CTC alignment 1 min 33 s → 9 s; lead-vocal rescue (MelBand Roformer) 40+ min (estimated from its progress) → 1 min 32 s; Whisper medium on 90 s of audio 112 s → 12.4 s.
+    - whisperx asks for torch 2.8, which AMD does not publish for Windows: on the AMD path the setup installs a pinned torch 2.9.1 (ROCm 7.13) over that pin, there only. NVIDIA and CPU do not change.
+    - On Windows with ROCm the pipeline turns MIOpen off (AMD's build cannot compile the instance_norm/LSTM kernels that pyannote's VAD uses) and lets the two OpenMP runtimes of torch and CTranslate2 share the process.
+    - If the ROCm torch cannot be installed (a nightly build pulled by AMD), setup falls back to CPU torch instead of failing; if the CTranslate2 ROCm build installs but does not import, the PyPI one is put back and Whisper stays on the CPU.
+ReleaseNotesUrl: https://github.com/walterfr/UltraStarKaraokeMaker/releases/tag/v2.11.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/walterfr/UltraStarKaraokeMaker/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

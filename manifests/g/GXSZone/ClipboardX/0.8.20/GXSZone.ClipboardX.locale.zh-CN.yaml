@@ -1,0 +1,44 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: GXSZone.ClipboardX
+PackageVersion: 0.8.20
+PackageLocale: zh-CN
+ShortDescription: 快速、完全离线、加密的剪贴板管理器与账号保险箱。
+Description: |-
+  ClipboardX 是一款使用 Rust + GPUI 构建的原生剪贴板管理器和账号保险箱。它保存快速、完全本地的剪贴板历史，可将截图和文本便签贴到桌面，并用独立加密的保险箱保护保存的账号。
+
+  核心特性：
+  - 纯原生的 Rust + GPUI 渲染，内存占用低。
+  - 悬浮面板失焦后自动收拢为贴边玻璃胶囊，悬停即弹回，支持自动吸边和自定义唤起位置。
+  - 桌面贴纸：把截图、文本或代码便签、文件列表、色卡作为置顶窗口贴到屏幕上。
+  - 全局等比缩放，支持自定义面板底色与主题强调色。
+  - 智能双模热键：Alt + V 短按常驻、长按速览；单击或按 Enter 直接粘贴到原窗口，Ctrl + 1 至 Ctrl + 9 极速直贴前九条。
+  - 快速搜索融合全文、中文拼音、模糊、正则和前缀过滤，支持代码、JSON、JWT、色值、URL 与图片预览。
+  - 离线 OCR，可识别截图和图片中的文字。
+  - 极速历史库与独立保险箱：保险箱使用 Argon2id 和 XChaCha20-Poly1305 加密，支持账号顺序连填并自动还原剪贴板。
+  - 局域网扫码秒传、客户端端到端加密的 WebDAV 增量同步、Ditto 只读迁移和 .cbx 便携归档。
+  - 100% 离线优先、零遥测，采用 MIT 许可证。
+Tags:
+- ocr
+- 剪贴板
+- 历史
+- 同步
+- 密码管理
+ReleaseNotes: |-
+  跨平台体验与底层可靠性专项版本：新增经典左侧彩色分类方块列表样式（#60）与默认关闭的面板外 1~9 全局快捷直贴及 --paste-slot CLI（#28）；根治 Windows 跨设备互联/延迟渲染剪贴板漏捕（#61）；全平台统一轻量无边框窗口根外壳，彻底消除 KDE/KWin 等 Wayland 合成器下的服务端标题栏与 20px 多余 CSD 边距（#62）。
+  ✨ 新功能与交互体验
+  - 新增「经典方块 · 双行」列表样式与语义微标签配色（#60）：在设置中心「外观」页提供 ClassicBadgeTwoLine 选项，回归经典左侧彩色分类方块视觉锚点，同时为微标签补齐语义色阶区分。
+  - 表驱动全局热键与面板外 1~9 全局快捷直贴（#28）：重构全平台全局热键注册为统一表驱动架构，在设置中心「快捷键」页新增默认关闭的面板外 1~9 快捷直贴前缀（Ctrl / Alt / Ctrl+Alt 等可选，严格仅读取前 9 条剪贴板历史，绝不触碰保险箱）；双进程模式下由零 GPU clipboardx-daemon 直接完成极速直贴，并新增跨平台 CLI clipboardx --paste-slot <1-9> 供桌面快捷键或 Wayland 合成器绑定。
+  🐛 Windows 剪贴板监听与 Wayland 窗口装饰根治
+  - 彻底修复 Windows 跨设备互联与延迟渲染剪贴板监听不到（#61）：
+    - 将 Win32 锁内读取重构为三段式流水线（零副作用枚举格式 → 标准主负载提取并增加 CF_UNICODETEXT → CF_TEXT 系统代码页兜底 → 后置按预算采集自定义格式），不再把 OpenClipboard 独占锁内合法的 WM_RENDERFORMAT 延迟渲染序列号递增误判为 Busy 丢弃；
+    - 为 Win32 监听线程引入纯函数序列号状态机与 600ms 零锁 GetClipboardSequenceNumber() 自愈看门狗（带有限重试配额防热循环），完整捕获跨设备突发多步跳变与漏消息；
+    - 修正读侧隐私标记语义：不再因跨设备同步桥接常见的 CanUploadToCloudClipboard == 0 单独屏蔽本地剪贴板历史（仍严格拦截 CanIncludeInClipboardHistory == 0 等本地禁录标记，且密文写回照常写齐全部 4 项标记）；同步为跨端 NativeChangeProcessor 引入强类型结果契约与脱敏诊断日志。
+  - 彻底修复 KDE/KWin Wayland 强制服务端标题栏与边框，并统一全平台无边框根外壳（#62）：
+    - 在 cbx-ui-primitives 新增全平台统一 BorderlessWindowRoot，替换全部 8 处生产建窗点的 gpui_kit::base::Root，绕开 gpui-component::WindowBorder 强塞的 20px Linux CSD 透明边距、1px 灰框以及每窗 4 个无用覆盖层实体；
+    - 彻底移除建窗后切回 WindowDecorations::Server 的历史妥协逻辑，原生 Wayland 全程保持 WindowDecorations::Client + client_inset = 0 + 精确圆角半径：KDE/KWin、Hyprland、Sway 原生无边框无标题栏（零 KWin 规则与环境变量配置），GNOME Wayland 同步根除 20px 幽灵边距，且全程保持 is_transparent() == true 零管线重建。
+  🙏 社区致谢
+  - 感谢 @LiuliGejin 在 #61 中配合完成三步对照实测并锁定跨设备序列号跳变证据，感谢 @SHENRUN622 在 #62 中提供详尽的 KWin 几何数据与源码定位，感谢社区在 #28 与 #60 中提出的体验建议。
+ManifestType: locale
+ManifestVersion: 1.28.0

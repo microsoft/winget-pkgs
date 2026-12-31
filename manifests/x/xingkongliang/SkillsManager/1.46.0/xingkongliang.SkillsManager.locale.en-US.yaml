@@ -1,0 +1,73 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: xingkongliang.SkillsManager
+PackageVersion: 1.46.0
+PackageLocale: en-US
+Publisher: xingkongliang
+PublisherUrl: https://github.com/xingkongliang
+PublisherSupportUrl: https://github.com/xingkongliang/skills-manager/issues
+PackageName: Skills Manager
+PackageUrl: https://skillsmanager.dev/
+License: MIT
+LicenseUrl: https://github.com/xingkongliang/skills-manager/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Tianliang Zhang
+ShortDescription: One app to manage AI agent skills across all your coding tools.
+Description: |-
+  Skills Manager is a desktop app that keeps AI agent skills in one central library and installs them into coding tools such as Claude Code, Codex, Cursor, Copilot, and Gemini CLI. Skills can be installed from Git repositories, local folders, .zip or .skill archives, or the skills.sh marketplace, then grouped into presets, tagged and filtered, and tracked for upstream updates.
+  Global and project workspaces show what each agent actually sees, and skills sync to any supported tool via symlink or copy. Skills Manager also backs the library up to a Git remote for multi-device sync and records every install, remove, update, and sync operation in an activity log.
+Tags:
+- agent
+- agentic
+- ai
+- large-language-model
+- llm
+- skills
+ReleaseNotes: |-
+  Release date: 2026-12-17
+  Commit range: v1.44.0...v1.46.0
+  Release Overview
+  - Your own notes on skills, a two-column skill detail sheet with a Files tab, and a "What's new" dialog after each update; plus fixes for backups shared with Windows, Antigravity deployments, large source diffs and the Linux AppImage. macOS builds are now signed by a new Apple Developer account. 1.45.0 was never published; its changes are part of this release.
+  User-facing
+  - macOS: allow keychain access once more after updating — This release is signed with a new Apple Developer account. The first time the app reads your Git backup token after updating, macOS asks again for access to the keychain item. Choose Always Allow and it will not ask again. Downloads still open without any security workaround.
+  - See what's new after an update — The first time you open the app after updating, a "What's new" dialog lists what changed for you in that release. If you skipped several releases, it covers each of them, up to five. It appears once per update; What's new in Settings, next to the version, opens it again at any time. The notes ship with the app, so the dialog works offline (#669).
+  - Notes on skills — Add a one-line note of your own to any skill in the Library, under its description, from the card or the detail sheet: what it is for, why you installed it. Notes stay on this device. They are not written into SKILL.md or the Git backup, and updates never touch them. Thanks to @lsy23 (#736, #265, #709).
+  - A new skill detail sheet — The detail sheet now has two columns: the document, with Local / Diff / Source / Files tabs, and a side column with presets, agents, the projects the skill is in, and its source (revision, last check, a Check button, and the library path with copy and reveal). The new Files tab lists every file in the skill and opens it; relative links inside a document open in place. The status badge, the Update pill, the ⋯ menu and tags are in the header. Project and workspace sheets use the same layout (#687).
+  - Behaviour change: the switch on a "pending sync" agent — On the active preset, an agent row marked "pending sync" now has its switch turn that agent off, and the Pending sync pill deploys. In 1.44.0 the switch deployed (#687).
+  - Opening a git skill no longer goes online — The source document and the diff load only when you open their tab (#687).
+  - Cursor is now shown as Grok Build — Cursor was renamed Grok Build on 2026-11-30, and the grok terminal agent is now listed as Grok Build CLI. Only the names change: the same folders are used and nothing needs redoing (#747, #742).
+  - Pick an icon for a custom agent — Custom agents get an icon picker in Settings, and the icon is used wherever the agent appears. Thanks to @Carlo1911 (#444).
+  - Antigravity sees the skills you deploy — On Windows without Developer Mode, Antigravity skipped the directory junctions used in place of links; in a project's .agents/skills it ignores links on every platform. Antigravity now gets copies in both places, whatever the Sync Mode. Existing global links on Windows are converted at the next launch; for project links, undeploy and deploy again (#691, #653).
+  - Antigravity installed as CLI only is detected — A machine with just the agy CLI used to show Antigravity as not installed. Thanks to @keros68 (#726).
+  - Changing Sync Mode converts existing deployments — Switching from Symlink to Copy now turns the skills already deployed to agents into copies; it used to affect only new deployments. Switching from Copy to Symlink leaves existing copies alone. Project deployments are not converted yet. Thanks to @zerone0x (#685, #654).
+  - Skills removed upstream stop being retried — When a skill's repository no longer contains it, the skill is marked as removed upstream instead of failing on every check. Your copy and its source are kept, automatic checks skip it, and a manual update looks again, so a skill that was moved or restored recovers. Thanks to @ZhuYichuan, whose discussion defined this (#655, #608, #671).
+  - A name chosen at install survives — A skill installed under a name of your own no longer reverts to the name in its SKILL.md after a restart or a restore (#711).
+  - Huge source diffs no longer exhaust memory — A source that added thousands of files (a .venv, for example) could take the window to 13 GB. The diff preview now lists at most 200 files and 2 MiB of text, opens one file at a time in a long list, and summarizes very large files. Updating still applies every change (#690, #658).
+  - Updates no longer loop at startup — With a busy file watcher, the startup check-and-update round could rerun every half minute for hours, stacking notifications until the window went white. It now runs once per launch, and a repeated notification replaces the previous one.
+  - Git backups shared with Windows — Syncing no longer aborts on changes that are only line endings, which Git for Windows produces by default; neither does the automatic backup round. Thanks to @adham-2002 (#681, #688). Windows now records a skill's path inside its repository with /, and the one-time rewrite of older records does not conflict with an edit made on another device. Thanks to @JonathanPitre (#720, #745).
+  - Library filters — When grouped sources are collapsed or a filter hides selected skills, the toolbar and the delete confirmation say how many selected skills are not shown. A long tag row folds to two rows. The add-skills drawer can filter by Source, like the Library. Skills installed from a website show the channel Website. Thanks to @ZhuYichuan (#606, #607, #670).
+  - Keyboard and screen readers — A skill card's Update and More buttons are reachable on their own; the drag handle owns sorting and shows on focus (#609).
+  - Linux AppImage — Built with a newer Tauri bundler, which fixes the gray window on recent Mesa (EGL_BAD_PARAMETER) and makes the AppImage's .DirIcon link relative. Please tell us in #638 if the window is still gray (#748, #638, #573).
+  - The command palette's label and the "No content changes" notice are now translated (#749).
+  Developer & Governance
+  - CLI changes (the CLI is the agents' interface):
+    - New skills note <skill> [text] [--dry-run]: omit the text to read, pass "" to clear. It reports {skill_id, name, note, changed, dry_run}; the note is one line, trimmed, with line breaks turned into spaces. skills show gains a note field (#736).
+    - skills install refuses a source that is not exactly one skill, with MULTIPLE_SKILLS_FOUND (candidates in details.candidates) or SKILL_NOT_FOUND (#684).
+    - A failed skills update exits non-zero, and reports gain a skipped field; --all passes over website skills. remove --dry-run and adopt --git-url --dry-run fail where the real run would (#684).
+    - An update whose skill was removed upstream reports update_status: "source_gone" with refreshed: false and error: null instead of failing (#655).
+    - skills deploy and presets deploy treat a deployment left outside the agent's current skills folder as drifted: it counts in changed_pairs and the audit, and the old copy is listed in a new preserved field instead of being deleted. presets deploy also checks the recorded sync mode (#746, #718).
+    - skills deploy counts and audits pairs whose recorded mode the current Sync Mode no longer allows, dry run included (#685).
+    - The CLI's git backup commands follow the app's steps: credentials go to the keychain, never .git/config (#684).
+  - Creating or deleting a preset in the app no longer undeploys skills (#684).
+  - Security: a skills.sh id must be a single, portable directory name; one like ../../x is rejected instead of installing outside the library. Operations that replace or delete a skill's folder refuse a record pointing outside the library (#689, #422).
+  - Database schema v10 adds skill_notes. Once a library has been opened by 1.46.0, version 1.44.0 refuses to open it.
+  - Sync metadata stores the installed name when it differs from SKILL.md; metadata without the field still loads (#711).
+  - @tauri-apps/cli 2.10.0 → 2.13.1; the tauri crate and plugins are unchanged (#748).
+  - macOS signing and notarization use the new Apple Developer account (Team L5SCDD4TAX); the release workflow is unchanged.
+  - The "What's new" dialog reads the CHANGELOG.md / CHANGELOG-zh.md bundled at build time and shows only "Release Overview" and "User-facing". A frontend test fails when the two files list different releases or a recent release uses a non-standard section heading (#669).
+  Current Verification
+  - ✅ Cross-platform build passed (macOS Intel / macOS ARM / Windows x64 / Linux x64 / Linux ARM64)
+  - ✅ TypeScript typecheck passed
+ReleaseNotesUrl: https://github.com/xingkongliang/skills-manager/releases/tag/v1.46.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

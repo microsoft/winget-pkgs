@@ -1,0 +1,58 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: TylerHats.SyncCrest
+PackageVersion: 2.0.0
+PackageLocale: en-US
+Publisher: TylerHats
+PublisherUrl: https://github.com/TylerHats
+PublisherSupportUrl: https://github.com/TylerHats/SyncCrest/issues
+Author: TylerHats
+PackageName: SyncCrest
+PackageUrl: https://github.com/TylerHats/SyncCrest
+License: GPL-3.0
+LicenseUrl: https://github.com/TylerHats/SyncCrest/blob/main/LICENSE
+ShortDescription: Desktop and system tray sync arc indicator and shutdown guard for Windows Offline Files (CSC).
+Description: |-
+  SyncCrest provides real-time desktop and system tray sync visibility for Windows Offline Files (Client-Side Caching / CSC) and Folder Redirection over VPN or slow-link connections.
+  Features a rounded sync arc showing catch-up, upload, conflict, and pause states, a clickable Pending & Conflicted Files popover, direct Windows CSC COM integration, Shutdown Upload Guard protection, auto theme following, ADMX/ADML Group Policy support, and RMM JSON telemetry.
+Moniker: synccrest
+Tags:
+- csc
+- folder-redirection
+- offline-files
+- sync
+- tray
+- vpn
+- widget
+- windows
+ReleaseNotes: |-
+  SyncCrest v2.0.0
+  A major release introducing three operating modes from one unified installer, a memory-safe Rust 2024 sync & server engine, adaptive QUIC + TLS 1.3 transport, TurnBuckle VPN/zTNA live IPC hooks, and hardened PE32+ / EV Authenticode signing across every Windows binary.
+  Three Modes, One Installer (SyncCrest-Setup-2.0.0.exe)
+  - Standard Client (CSC) (Default — /MODE=CSC): Keeps existing WinGet behavior untouched — lightweight desktop & tray sync arc + Shutdown Upload Guard for Windows Offline Files (CSC).
+  - Enhanced Client (/MODE=ENHANCED): Replaces CSC with OneDrive-style Windows Cloud Files API (CfApi) placeholders, a Known Folder Redirection Setup Wizard (Desktop, Documents, Downloads, Music, Pictures, Videos, plus custom Others pairs), per-folder Always Keep Local or On-Demand (Cloud-First) policies, live copy progress, Explorer refresh, and safe rollback (rollback_manifest.json).
+  - SyncCrest Server (/MODE=SERVER + optional /HEADLESS): Always-on service hosting shares with opt-in per-share indexing, SSPI/Negotiate + salted SHA-256 Enrollment Token auth, static tray configuration UI (--server-ui), and headless Server Core support.
+  Operating mode can be changed later in Administrator Settings... with pre-change rollback tracking.
+  New Rust 2024 Core, Service & Enhanced Engine (SyncCrestSvc.exe + Linux synccrestd)
+  - Dual QUIC (quinn) + TLS 1.3/TCP (tokio-rustls) Transport (ALPN synccrest/3): Multiplexed QUIC-first connections with zero head-of-line blocking and automatic TLS 1.3/TCP fallback when UDP is blocked.
+  - Adaptive Compression & End-to-End Integrity: Automatic LZ4 (LAN/direct) and Zstd (relayed/metered/high-latency WAN) compression with 16 MiB decompression-bomb limits, incompressible-extension skipping, and BLAKE3 chunk/file verification.
+  - Multi-Call User-Agent Architecture: Enhanced Client sync runs in a SID-scoped per-user SyncCrestSvc.exe --user-agent helper behind a thin C++ named-pipe proxy (wait_snapshot long-poll for 0% idle CPU). cldapi.dll is lazy-loaded via LOAD_LIBRARY_SEARCH_SYSTEM32 (never statically imported).
+  - Cross-Platform Ready (synccrestd): Companion Linux server binary built from the same rust/ workspace speaking the identical SC3 wire protocol.
+  - PE32+ & AV-Hygiene Hardening: Static CRT (zero external runtime DLLs), HIGH_ENTROPY_VA | DYNAMIC_BASE | NX_COMPAT | TERMINAL_SERVER_AWARE, embedded app.ico / VERSIONINFO / manifests on all 4 EXEs, strict Windows System32-only import allowlist, zero RWX sections, and stripped host build paths.
+  Settings, UI & TurnBuckle Integration
+  - Split Tabbed User & Admin Settings: Spacious full-width synced folders list, deduplicated "Always available offline" pinned locations list, and UAC-protected Administrator Settings for mode switching, server/tunnel settings, and NetCache CSC policies.
+  - TurnBuckle VPN / zTNA Live Hook: Opt-in read-only IPC (\\.\pipe\TurnBuckle\v1\ipc / /run/turnbuckle/v1/ipc.sock) for instant tunnel state reaction and relay/metered tuning — see docs/turnbuckle-ipc-spec.md.
+  Install / Upgrade via WinGet
+  winget install TylerHats.SyncCrest
+  winget upgrade TylerHats.SyncCrest
+  Signed Binaries & Checksums (SHA-256)
+  All four Windows executables (SyncCrest-Setup-2.0.0.exe, SyncCrest.exe, SyncCrestSvc.exe, and Uninstall.exe — including the internal executables packed inside the installer CAB) are EV Authenticode-signed (Hat's Things LLC), CRL-verified, and timestamped via DigiCert.
+  30a95c76e38802439195572c0bbfac0eccb51b2d8387898ad4e37baa27976f40  SyncCrest-Setup-2.0.0.exe
+  b04fd69919b08d7cc313f50fd43d6bf88b893c609416406c1b016c1fbeba246c  SyncCrest.exe
+  2d0c72aac66c987550eb873468051037e9795319b4e0ab0f2d4cf6fc09ac15de  SyncCrestSvc.exe
+  9f8eef4da9470133d25119332bdd2e00a9ee9fa2cdadc91b0ddcba083cc2a36d  Uninstall.exe
+  8d07fa25899bd6fa3e20fd1822e152a14b1b371bd318ceefa14a6abe5bbfa5f3  synccrestd
+ReleaseNotesUrl: https://github.com/TylerHats/SyncCrest/releases/tag/v2.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

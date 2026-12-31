@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: hadolint.hadolint
+PackageVersion: 2.20.0
+PackageLocale: en-US
+Publisher: Haskell Dockerfile Linter
+PublisherUrl: https://github.com/hadolint
+PublisherSupportUrl: https://github.com/hadolint/hadolint/issues
+PackageName: Haskell Dockerfile Linter
+PackageUrl: https://github.com/hadolint/hadolint
+License: GPL-3.0
+LicenseUrl: https://github.com/hadolint/hadolint/blob/HEAD/LICENSE
+ShortDescription: Dockerfile linter, validate inline bash, written in Haskell
+Description: A smarter Dockerfile linter that helps you build best practice Docker images. The linter parses the Dockerfile into an AST and performs rules on top of the AST. It stands on the shoulders of ShellCheck to lint the Bash code inside RUN instructions.
+Moniker: hadolint
+Tags:
+- cli
+- devops-tools
+- docker
+- dockerfile
+- haskell
+- linter
+- portable
+- shellcheck
+- static-analysis
+ReleaseNotes: |-
+  ## Variables are evaluated
+
+  Hadolint now knows the values of `ARG` and `ENV` variables and checks an instruction with them, the way Docker does (#1347). For example, there is no longer a warning here:
+
+  ```dockerfile
+  ARG TOOL_URL=https://example.com/tool
+  ADD $TOOL_URL /opt/tool
+  ```
+
+  For an `ARG`, this is the default value. A `--build-arg` is not known to Hadolint. See [Variables](https://github.com/hadolint/hadolint#variables) in the README.
+
+  ## What can change for your builds
+
+  • **New warnings.** Problems behind a variable are found now, mostly by DL3006, DL3007 and DL3066. For example, `ARG TAG=latest` with `FROM debian:$TAG` gives DL3007.
+  • **A broken config file is an error.** Hadolint prints the error and exits with status 1, also with `--no-fail`. Before, it continued with the default configuration. An empty file is still fine (#1339).
+  • **More heredocs are checked.** The shell is read from shebangs such as `#!/usr/bin/env -S bash -e` and `#!/usr/bin/bash`. A heredoc with `#!/bin/sh` is checked as `sh`, also if `SHELL` is bash (#1346).
+
+  ## Fixes
+
+  • DL3006 no longer crashes on `FROM base-${ARCH}${VARIANT}` (#1348)
+  • DL3018 accepts conflict constraints such as `apk add !pyc` (#1340)
+  • DL3020 accepts a source that can be a URL or an archive, because its variable has no known value (#1345)
+  • DL3060 accepts a Yarn cache mount if `yarn cache clean` comes before `yarn install` (#1342)
+  • With language-docker 16.1, `ADD` accepts heredocs, and an image in `FROM` can have a registry with a port in more forms. A `COPY` or `ADD` heredoc that is not terminated is a parse error
+
+  ## What's Changed
+  • Allow megaparsec 10 by @lorenzo in https://github.com/hadolint/hadolint/pull/1338
+  • DL3006：Fix crash on adjacent variables in a stage name by @lorenzo in https://github.com/hadolint/hadolint/pull/1348
+  • Evaluate variables before linting by @lorenzo in https://github.com/hadolint/hadolint/pull/1347
+  • DL3018：Ignore apk conflict constraints when checking versions by @PeterDaveHello in https://github.com/hadolint/hadolint/pull/1340
+  • DL3060：Honor Yarn cache mounts when cleanup precedes install by @PeterDaveHello in https://github.com/hadolint/hadolint/pull/1342
+  • CI：Reuse compatible Cabal packages when the freeze hash changes by @PeterDaveHello in https://github.com/hadolint/hadolint/pull/1344
+  • Exit with an error when Hadolint cannot parse the configuration by @enieuwy in https://github.com/hadolint/hadolint/pull/1339
+  • Read the shell of a heredoc from its shebang by @Malekhalifa in https://github.com/hadolint/hadolint/pull/1346
+  • DL3020：Accept sources with an unknown value by @mansur-akhmadi in https://github.com/hadolint/hadolint/pull/1345
+  • Release v2.20.0 by @lorenzo in https://github.com/hadolint/hadolint/pull/1350
+
+  ## New Contributors
+  • @enieuwy made their first contribution in https://github.com/hadolint/hadolint/pull/1339
+  • @Malekhalifa made their first contribution in https://github.com/hadolint/hadolint/pull/1346
+  • @mansur-akhmadi made their first contribution in https://github.com/hadolint/hadolint/pull/1345
+
+  **Full Changelog**：https://github.com/hadolint/hadolint/compare/v2.19.0...v2.20.0
+ReleaseNotesUrl: https://github.com/hadolint/hadolint/releases/tag/v2.20.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

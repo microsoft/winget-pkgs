@@ -1,0 +1,76 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: IgorAlexandrov.Tabletist
+PackageVersion: 0.10.0
+PackageLocale: en-US
+Publisher: Igor Alexandrov
+PublisherUrl: https://igor.works/
+PublisherSupportUrl: https://github.com/igor-alexandrov/tabletist/issues
+Author: Igor Alexandrov
+PackageName: Tabletist
+PackageUrl: https://igor.works/tabletist/
+License: MIT
+LicenseUrl: https://github.com/igor-alexandrov/tabletist/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Igor Alexandrov
+ShortDescription: A fast, native database client for PostgreSQL, MySQL, MariaDB, SQLite and BigQuery.
+Description: |-
+  A fast, native database client for PostgreSQL, MySQL (and MariaDB), SQLite and BigQuery. Written in Rust with egui; runs on Linux (Omarchy and Hyprland first), macOS and Windows. BigQuery connections sign in with a service-account key file or Google Cloud's default credentials, and open read-only (browse, filter and run SELECTs; BigQuery has no transactions to edit rows with).
+  - Saved connections grouped in a picker, each tagged with its environment (dev, staging, production) and when it was last used. Open more than one and each is a chip in the window's header: click one to switch.
+  - Direct connections, TLS (libpq's sslmode values, with allow read as prefer; verify-ca needs a CA file, and MySQL has no verify-ca yet), and SSH tunnels (password, key file or agent) with host keys trusted on first use. The agent is the one ~/.ssh/config names for the host (IdentityAgent, as for 1Password), else SSH_AUTH_SOCK.
+  - Passwords live in the system keyring, or are asked for once per connection tab (reconnecting in that tab reuses them).
+  - A connection opens read-only when its "Open read-only" box says so, which is the default for production. A writable one opens a read-write session, in which browsing, a raw WHERE and a SQL editor switched to Read-only still only read.
+  - On a writable connection a table's values are edited in its grid: changes stay pending until Save writes them in one transaction, which never overwrites a row someone else changed: a save that finds one writes nothing and asks about each such row, with what was loaded, what the server holds now and yours side by side (keep mine, use the server's values, or overwrite). Before saving, Review SQL shows the statements that will run (Cmd/Ctrl+Shift+D, or :diff on Omarchy) and copies them, and a save to production asks first, with them on screen.
+  - A sidebar of recent objects and one schema's tables and views, folded into prefix groups (book_) or listed flat; each table opens with a data grid (keys, foreign keys, value tags, JSON at a glance), a row panel showing every field in full with a jump along foreign keys, where a value of a writable table is edited in place (a click on it, or Cmd/Ctrl+I, Enter on Omarchy, to reach the row's fields, and Enter or typing to edit one), and a Structure view (columns, indexes, foreign keys).
+  - Server-side sorting and paging, a filter bar with a raw WHERE option, exact counts on demand, and cancel for any running query. MySQL sessions run in utf8mb4, with ANSI_QUOTES, the combination modes that imply it and NO_BACKSLASH_ESCAPES turned off: in a raw WHERE "..." is a string and names take backticks.
+  - A SQL editor per connection (Cmd/Ctrl+T): run the statement at the cursor (Cmd/Ctrl+Return) or the whole script, with a row limit and a timeout, and read a result row in full in the row panel. On a read-only connection, and on production, every run happens in a read-only transaction that is rolled back, and statements that would leave it are refused. On a writable connection that is not production's a tab opens in Read-write: a run that changes data is one transaction, committed when every statement succeeded and rolled back on the first error, cancel or timeout, and the Messages say which. A run of reads is read-only there too, and the toolbar's switch (or Cmd/Ctrl+Shift+M; :ro and :rw on Omarchy) sets the tab to Read-only and back. Format (Cmd/Ctrl+Shift+F; = on Omarchy) lays queries out in river style and uppercases reserved words, in the selection's statements or the whole script. Keywords, schemas, tables, views and the columns of a statement's tables are completed while typing (Ctrl+Space asks for the list anywhere).
+  - Cells, a block of them or whole rows are selected in a table's grid and in a SQL result, and copied as TSV (Cmd/Ctrl+C, y on Omarchy) or, with Copy as (Cmd/Ctrl+Alt+C, gy), as CSV, JSON, Markdown, SQL INSERT or column names. Export (Cmd/Ctrl+Shift+E, E) writes a table, a selection or a SQL result to CSV, TSV, JSON, JSON Lines, SQL INSERT or Markdown, in the background and several at once. Values are written as the database holds them, never as the grid formats them.
+  - Quick open (Cmd/Ctrl+P on macOS and Windows) and a full keyboard map: press ? in the app.
+  - Looks native on each platform: a macOS look in IBM Plex, and on Linux the Omarchy look (square, keyboard first, vim keys, the desktop's monospace font throughout). It follows the Omarchy theme live on Omarchy, and the system light/dark setting elsewhere.
+Tags:
+- bigquery
+- database
+- database-client
+- database-gui
+- mariadb
+- mysql
+- postgresql
+- sql
+- sqlite
+ReleaseNotes: |-
+  A release about new ways in: Redis connections, a password a command prints (for Cloud SQL, RDS and Azure IAM tokens), Linux following the desktop's light or dark, and installs from winget and Fedora COPR. The website is rebuilt, and shows each look's keys and pictures.
+  Redis connections
+  - A read-only key browser for a standalone Redis server, or one that speaks its protocol (Valkey, KeyDB, Dragonfly), with TLS and an SSH tunnel as for the others. Sentinel, Cluster and Unix sockets are not supported. (#288)
+  - The sidebar lists the keys grouped by prefix (book: › reviews:), each with its type. Keys are listed with SCAN, never KEYS, so a large database never blocks the server; on production Tabletist waits 20 ms between steps. Past 100,000 keys the scan stops and Scan all goes on. Filter keys… (⌘F, / on Omarchy) scans again with a pattern.
+  - A key opens in a tab with its type, size, encoding and expiry, and its value: a string as text (JSON pretty-printed, binary as hex), a hash, list, set, sorted set or stream as a table read a page at a time, a RedisJSON value as JSON. Copy value and Copy key (y and Y on Omarchy).
+  - Switch database from the connection's chip or with ⇧⌘D (Ctrl+Shift+D on Windows, Linux and Omarchy), listed with their keys.
+  - Read-only by Tabletist's own list: every command is checked before it is sent, and anything off the list is refused before it reaches the server. For the server itself to refuse writes, sign in as an ACL user without write permission. Agents cannot reach a Redis connection yet.
+  - The dialog's URL tab reads redis://, rediss:// and redis-cli … lines, and Test names what it reached or why it failed (WRONGPASS, NOAUTH, NOPERM, no TLS).
+  - connections.toml is written as version 12 once it holds a Redis connection, so an older Tabletist refuses the file rather than losing the connection.
+  A password from a command
+  - Tick Password from a command under a PostgreSQL or MySQL connection's password and write a command: gcloud sql generate-login-token, aws rds generate-db-auth-token …, az account get-access-token …. Tabletist runs it before each new connection (open, Reconnect, an idle session woken, Test, a Files connection attaching it, and each agent session) and uses the line it prints. It is never cached, so a reconnect after the token expired gets a new one, and agents on the MCP server can connect where "ask every time" left them out. (#420, #423)
+  - A failed command shows "The password command failed" with its reason and its last stderr line, never its output. In connections.toml: password = "command" and password_command = [...]. Thanks to @jeremy-albinet for asking.
+  Linux follows the desktop's light or dark
+  - Theme System now follows the desktop on Linux, and so does the Omarchy look on a desktop other than Omarchy. Before, both always drew dark. Tabletist reads the desktop portal's color scheme, which GNOME, KDE and Hyprland desktops serve, and changes with it while it runs. Where the desktop names neither, it stays dark. (#431)
+  Installing
+  - Windows: winget. winget install Tabletist.Tabletist installs the same setup program as the release page, and winget upgrade Tabletist.Tabletist updates it, once winget's moderators have taken the package in. (#434)
+  - Fedora: COPR. sudo dnf copr enable aleksandrov/tabletist, then sudo dnf install tabletist. Each stable release is built there with Fedora's Rust, and sudo dnf upgrade brings it. Settings › Updates says the package manager updates it. (#435)
+  Smaller changes
+  - Linux: text you select goes to the PRIMARY selection, so a middle-click pastes it in another app, as in other Linux apps. (#437)
+  - SQL editor: the text shares a baseline with the line numbers. It sat 2.5 pt above them. (#437)
+  - fastframe is 0.20.0 and egui 0.38, with today's look and scrolling kept: Inter at its text size, and no coasting or rubber-banding. The sidebar's saved width resets once after updating. serde_json is 1.0.157, for RUSTSEC-2026-0649 and RUSTSEC-2026-0650. (#437)
+  On the site
+  - Rebuilt with Starlight: a sidebar with every page, search, "On this page" lists and code frames with a copy button. Every page keeps its URL and its anchors. (#419)
+  - A look switch in the header: macOS, Windows, Linux (Classic) or Omarchy. Keys are drawn as that look's keycaps, the text is that look's, and the pictures are its windows. The first visit guesses from the system. (#425, #426, #427, #428, #429, #432)
+  - Your look is one page for the four looks, with new parts for Windows and Linux's classic look. The Omarchy keys are in Keyboard shortcuts. (#430)
+  - Easier to read: option tables as lists with an anchor each, keys as keycaps, screenshots in the reader's light or dark and larger on a click, warnings boxed. Settings and files is split into five pages, and old links land where they pointed. (#422, #424)
+  - The connections pages cover Redis and a password from a command; the Download page covers winget and Fedora.
+  Full Changelog: https://github.com/igor-alexandrov/tabletist/compare/v0.9.0...v0.10.0
+ReleaseNotesUrl: https://github.com/igor-alexandrov/tabletist/releases/tag/v0.10.0
+Documentations:
+- DocumentLabel: Guide
+  DocumentUrl: https://igor.works/tabletist/what-is-tabletist/
+- DocumentLabel: Reference
+  DocumentUrl: https://igor.works/tabletist/connections/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

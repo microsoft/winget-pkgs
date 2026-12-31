@@ -1,0 +1,87 @@
+# Created by Anthelion using komac v0.0.91
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Duplicati.Duplicati.Canary
+PackageVersion: 2.4.2.100
+PackageLocale: en-US
+Publisher: Duplicati Team
+PublisherUrl: https://www.duplicati.com/
+PublisherSupportUrl: https://github.com/duplicati/duplicati/issues
+Author: Kenneth Skovhede
+PackageName: Duplicati 2
+PackageUrl: https://www.duplicati.com/
+License: MIT
+LicenseUrl: https://github.com/duplicati/duplicati/blob/HEAD/LICENSE
+ShortDescription: Duplicati is a free, open source, backup client that securely stores encrypted, incremental, compressed backups on cloud storage services and remote file servers.
+Moniker: duplicati-canary
+Tags:
+- backup
+- crypted
+- data
+- duplicati
+- incremental
+ReleaseNotes: |-
+  This release is a canary release intended to be used for testing.
+  The previous canary, 2.4.1.104_canary_2026-12-05, was given the version 2.4.1.104 by mistake and should have been 2.4.1.105. The changes below are the ones since that release.
+  Security hardening
+  This release closes a number of ways to read a secret or to misuse the server. Some of them change how the server is called, see "Changes to be aware of".
+  - The sign-in token that the tray icon opens the browser with can be used once and lasts 60 seconds, where it lasted 5 minutes before. It is given to the browser through a temporary file and in the fragment of the URL, not in the query string, where a proxy could log it. When no password is set, the initial login token is no longer written to the log, so the password needs to be set manually in this case.
+  - The export and bug report downloads are requested with POST, and the websocket is opened by sending the token as the first message, so a short-lived token does not end up in the log of a reverse proxy.
+  - The notifications websocket rejects a token from a session that is logged out, and checks the host name, the origin and the pre-shared key like the other requests, thanks @nphungthinh2601.
+  - An AuthID is only sent to the built-in OAuth servers and the ones listed in the new --oauth-allowed-servers option. The list is fixed when the program starts, so a stored backup, an imported configuration or an API call cannot add a server.
+  - The password of the server is hashed with 600,000 PBKDF2 iterations, where it was 10,000. A stored password is hashed again the next time it is used to sign in.
+  - The secrets in the server-wide settings are masked like the secrets of a backup, and are left out of a command line that is exported without passwords. --storj-shared-access and --storj-api-key are now declared as passwords, so they are masked too.
+  - The remote control connection accepts only the expected signature and encryption algorithms, uses a new client key for each connection and ignores a command it has already received, thanks @nphungthinh2601. A destination URL sent from the console is checked before it is used, turning remote control off also turns off the backups pushed from the console, and a pushed backup that cannot be applied no longer blocks the others.
+  - A restore to the original location stops when a folder or file in the target has been replaced by a link, so the restore does not write to another place. --allow-restore-through-symlinks turns the check off.
+  - The bug report download could be used to fetch other temporary files of the server, such as a restore download, thanks @nphungthinh2601.
+  - Listing the available commands requires a sign-in, a path prefix forwarded by a proxy is checked before it is used, and the XSRF check of the Synology sign-in had a typo.
+  - The secret tool can read the value from standard input or from an environment variable with --value-from-env, so it is not visible in the arguments of the process. The MSI sets the tray icon password this way.
+  - The agent encrypts the values in its configuration file with the secret provider when one is available.
+  - The Linux packages install the service defaults files so only root can read them, with a note not to put secrets in them.
+  - The new UI warns when a configuration is imported, and names the options in it that run scripts or programs before it continues. It also checks a link before opening it.
+  - Microsoft.Bcl.Cryptography is updated to 10.0.16 for the denial of service advisory GHSA-jhxf-6qff-p2jg, and the other NuGet packages are updated within their major version, thanks @JamBalaya56562.
+
+  A size limit for a backup
+  --keep-size deletes the oldest versions until the estimated space of the versions left is within the size, after a backup and in the delete command. Data that a newer version still uses is not counted as freed. The newest version is always kept, with a warning if it is over the size alone, and the option can be combined with the other retention options.
+  The unused data of the deleted versions is compacted until the block volumes fit, also when the default --threshold would not start a compact. The UI has no field for the option yet, so it is set as an advanced option, thanks @JamBalaya56562.
+
+  Updates installed by the server
+  - The server setting auto-install-updates installs an update when the update check finds one. The install waits until no task runs or waits in the queue, a version that failed to install is not tried again for 24 hours, and an installation that cannot install updates, such as Docker, keeps offering the update, thanks @JamBalaya56562.
+  - The old UI can install an update from the About page and from the update notification, shows the steps and can cancel until the server restarts. It has a check box for the new setting, thanks @JamBalaya56562.
+  - duplicati-autoupdater install looked for the lock file of a running server in the wrong folder, and did not see the lock on Linux and macOS, so it did not notice a running server, thanks @nphungthinh2601.
+
+  Changes to be aware of
+  - Scripts that call the API: the export and bug report downloads only answer POST, the websocket no longer takes the token in the query string, and a token from --webservice-pre-auth-tokens must be sent in the Authorization: PreAuth <token> header or as the first message on the websocket. Everything shipped with Duplicati is updated, but custom scripts may need to be adjusted.
+  - A self-hosted OAuth server must be listed in --oauth-allowed-servers, unless it is already set as the default OAuth server url. The OAuth url can be given with or without /refresh at the end.
+  - A + in the username or password of a destination URL is now read as a plus sign, not as a space, and a space is written as %20. A space written as + there must be changed to %20. Credentials given with --auth-username and --auth-password are not affected, thanks @farisbasha and @JamBalaya56562.
+  - The Minio S3 client is removed. A saved --s3-client=minio uses the AWS client, keeps listing with the v2 API, and logs a warning that asks to remove the option. Point-in-time reads, assumed roles and restores from archive storage now work for such a backup, thanks @JamBalaya56562.
+  - The AlphaVSS and Vanara snapshot providers are removed, so --snapshot-provider takes native and wmi. Another value is read as native, the default.
+  - The Google Drive backend uses version 3 of the Drive API. The options and the login are the same, and existing backups need no changes, thanks @JamBalaya56562.
+  - A backup now warns about an option that has no effect: one that needs another option that is not set, such as --retention-policy-minimum-versions without --retention-policy, one that another option overrides, such as --truncate-before-delete with --soft-delete-prefix, and the options of a report module without a destination. An option that only has its value from the server-wide settings does not warn, thanks @JamBalaya56562.
+  - A backup of Microsoft 365 or Google Workspace with the test license gives a warning on each run, so it is clear that it is an evaluation.
+  - A recreate that is stopped now removes the incomplete database and says so. It used to check that database and report every file as broken, with the advice to purge them, thanks @JamBalaya56562.
+
+  Backup
+  - When Duplicati runs in a container and the files of the host are a source, the container's own files are left out, with an information message. They include the temporary files of the running backup, which made the source grow without end, thanks @JamBalaya56562.
+  - A wildcard filter that ends in more than one *, such as /data/**, did not match the folder itself, thanks @farisbasha.
+  - The check of the local database before each backup is about 5 times faster and uses about 40% less memory.
+  - test-filters lists the ten file types that take the most space, and counts only the files that a backup would take with the size and time options. A new API call returns the same totals for the sources of a backup, thanks @JamBalaya56562.
+  - An operation other than a backup no longer warns about the options of the remote sources of the backup.
+  - The quota message says that the used space is that of this backup only.
+  - When the destination has a newer version than the local database, the message says that the database is outdated and not to delete the unknown files, where it advised a repair that deletes them, thanks @JamBalaya56562.
+  - --force-locale and --use-background-io-priority were restored for the whole process by the operation that ended first, and --log-http-requests and --log-socket-data also logged the requests of the rest of the process, thanks @JamBalaya56562.
+  - Telegram: a command line run could exit before the report was sent, thanks @pcbeingused33. When Telegram does not answer, the remaining parts of a report are not sent after the first timeout, thanks @JamBalaya56562.
+  - Deleting a backup with its remote files logged two warnings about unsupported options, thanks @JamBalaya56562.
+  - Three more texts use the name of the application, so a build with another name shows that name, thanks @JamBalaya56562.
+
+  Microsoft 365
+  - A restore of several Teams channels failed after the first one, as only one channel was put in migration mode, and a failure skipped the messages that followed.
+  - Chat messages can be restored to a chosen channel and keep their threads, and several other problems with restoring chat messages are fixed. The channel type is stored for a more correct restore.
+  - A chat message with files is stored with its content, where a file of 0 bytes was stored. A chat that fails in a backup logs more about why.
+  - To Do tasks came back without content from the server, and tasks and lists now store metadata that makes them easier to browse in a restore.
+  - The scheduler no longer logs a message about case sensitivity each time it looks at a Microsoft 365 or Google Workspace backup.
+
+  Recreate and repair
+ReleaseNotesUrl: https://github.com/duplicati/duplicati/releases/tag/v2.4.2.100_canary_2026-12-12
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

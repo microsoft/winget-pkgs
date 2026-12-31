@@ -1,0 +1,57 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.126
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.126
+  The progress names the work by the plan's codes
+  anchors.progress.md used to give each tracked plan a second identity. The plan CHKOP became the demand D13, its phase CHKOP-W01 became the stage D13.S1, and its tasks became D13.T310. Format v2 uses the codes the project already has, and the shape of an id tells its kind:
+  ──────┬──────────────────────────────────────────────────────────────────────────────────────────────────
+  Item  │Id
+  ──────┼──────────────────────────────────────────────────────────────────────────────────────────────────
+  demand│CHKOP: its plan's code; a demand with no plan gets a code generated from its title, as a file does
+  ──────┼──────────────────────────────────────────────────────────────────────────────────────────────────
+  stage │CHKOP-W01: the plan's phase
+  ──────┼──────────────────────────────────────────────────────────────────────────────────────────────────
+  task  │CHKOP-K12: the demand's code and the task letter K
+  ──────┼──────────────────────────────────────────────────────────────────────────────────────────────────
+  group │G-01
+  ──────┴──────────────────────────────────────────────────────────────────────────────────────────────────
+  A file in format v1 still reads, converted when it is loaded. anchors migrate writes it in the new format, or the next progress command does. The way from each old demand and stage id to its new one is recorded in anchors.renames.yaml, and a task keeps its number under its demand's code. A command given an old id still works: it names the new id and goes on. anchors doctor warns progress-format-v1 while the file is unconverted. anchors code no longer offers a code that a demand uses. (DMLDD-B01, B03, B08, B21, LDCML-B14, MGCMM-B22, CDCMC-B20, DCTRO-B46)
+  Update before converting. A binary older than 0.2.126 cannot read a file in format v2, so every machine that writes the progress file needs this version first.
+  Groups of work, at any level
+  A project can now organize its work in groups: a product of a monorepo, a version, a team, at whatever level it needs.
+  - Groups nest: a group sits inside one other group.
+  - A demand, a stage or a task can go in as many groups as it serves.
+  - Each group counts the tasks that fall in it once.
+  - Groups don't add up across each other: the project's total is still the sum of its demands.
+  anchors progress add group "Reseller portal"
+  anchors progress add group "1.0.6" --in G-01
+  anchors progress put G-02 CHKOP-W01 BLLNG-K07   # put work in a group; a group put in moves inside
+  anchors progress take G-02 BLLNG-K07            # take it out; the work stays in its plan
+  anchors progress groups [G-01] [--json]
+  groups prints each group with its progress. Under each group, every demand with work in it shows its progress there beside its progress as a whole, and --json gives the same rows. summary ends with the groups. rename and drop work on groups too: the groups inside a dropped group go up a level, and its work stays where it is. Groups are written above the demands, and a merge of two branches keeps what each side added. (DMLDD-B22, B23, B24, E03, LDCML-B13)
+  Changelog
+  - 9853d1b feat(progress): items named by the plan's codes, and groups of work at any level
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.126
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,21 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.StrataManager
+PackageVersion: 0.2.61
+PackageLocale: zh-CN
+ShortDescription: 面向 Strata 本地推理的桌面工作台。
+Description: Strata Manager 是一款面向 Niko1221/Strata 本地大模型推理引擎的开源桌面管理工具，将运行环境准备、模型配置、服务控制、聊天、监控、调优与基准测试整合到同一工作台，降低使用门槛。已下载的模型权重不会被改动。
+Tags:
+- 人工智能
+- 大模型
+- 大语言模型
+- 本地大模型
+ReleaseNotes: |-
+  - Qwen4 的下载门槛改为看 shape 引擎（#273）：之前判断 Qwen4 能不能装，比的是主引擎版本，结果主引擎够新、真正跑模型要的 strata-q4-lite 却没装时，按钮看着能点、装完跑不起来。现在改成看已安装的 strata-q4-lite 版本（需要 0.1.74 或更新）：没装或版本过低时，按钮禁用并写明原因，说明当前装的是哪个版本、需要哪个版本。非 shape 引擎的模型（CUDA、HIP 等）判断逻辑完全没变。
+  - 监控支持整机功率，并新增 CPU 与内存卡片：功耗卡现在能显示整机功率（GPU 加 CPU），CPU 卡也显示 CPU 功耗，另外新增了内存占用卡。整机功率必须同时拿到 GPU 和 CPU 的功耗才算数：只有 GPU 功耗时，功耗卡会明确写「整机功率不可用」并给出原因，绝不拿 GPU 的瓦数冒充整机，也不去估算 CPU 功耗。Linux 上 CPU 功耗读 RAPL 能量计数器，内核限制成仅 root 可读时、以及 Windows 和 macOS 上没有免提权接口时，都明确标为不可用，而 CPU 占用和内存占用在所有平台都照常显示。悬浮监控和任务栏监控新增可选的「整机功率」指标，默认不选中。
+  - 可以直接在 Manager 里下载并安装 strata-q4-lite 形状引擎（#276）：以前 Qwen4 要的这套引擎只能去上游 Strata 应用里装，现在 Manager 会从上游签名 feed 取包，先校验签名清单和每个文件的 SHA-256，通过后才装到用户组件目录的 components/shapes/q4_lite/engine/... 下；装完即被只读解析识别，同一版本重复装会跳过，任何一步失败都不留半截目录。这个引擎包是按显卡区分的：严格按平台、后端和芯片匹配，签名里写明最低运行时版本的包还会校验本机 Strata 版本（不够就提示先更新）；找不到能确定适合本机显卡的包时，面板会明确引导去上游安装，不会硬塞一个和本机显卡不匹配的包。
+  - 完整引擎参数列表按参数名固定行（#260）：以前每输入一个字符就写一次参数，参数会被挪到列表末尾，正在编辑的那一行跟着跳动，值也可能写进相邻的参数。现在每个参数始终占自己那一行，编辑时值和焦点都不会串到别的参数上。参数之间的排序仍可能变化（这是上游合并参数时的行为），但按参数名总能找到同一个参数；写入方式和持久化格式都没改，上游重新生成参数时手改的值不会被冲掉。
+  - Mac 引擎仍固定 0.1.47。
+ManifestType: locale
+ManifestVersion: 1.28.0

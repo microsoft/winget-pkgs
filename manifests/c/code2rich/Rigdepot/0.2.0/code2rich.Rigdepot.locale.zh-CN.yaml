@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: code2rich.Rigdepot
+PackageVersion: 0.2.0
+PackageLocale: zh-CN
+ShortDescription: 把团队的 AI 编码 Skill、MCP、工作流和 Agent 放进一个 Git 仓库，同步到 Claude Code、Codex 和 OpenCode。
+Description: |-
+  Rigdepot 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：它把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，装进每个人电脑上的 Claude Code、Codex 和 OpenCode，写入之前先给你看每一处改动，要撤销时能全部撤回。可选的自部署服务端再加上权限范围、个人密钥、评审、审计和反馈。本安装包安装的是命令行工具 rgd。
+  - 资源统一评审：Skill、MCP、工作流、Agent、知识库放在一个 Git 仓库里，走代码评审、带版本发布；入库检查拦住密钥和危险命令。
+  - 流程按团队规范下发：资源按研发环节组织，分必装、推荐、可选三档，工作流让 Agent 按团队步骤走、在检查点停下。
+  - 不绑定具体的 Agent 工具：资源只写一次，适配器把它翻译成每个工具自己的格式，换工具不丢团队的沉淀。
+  - 不做静默改动：rgd sync --plan 先列出将要动的每个文件和配置项，每处写入都记在本机清单里，rgd uninstall 按清单原样撤回。
+Tags:
+- mcp
+- 人工智能
+- 工作流
+- 智能体
+- 编程
+ReleaseNotes: |-
+  这一版加上了环境：资源仓库可以描述团队的开发、测试、预发、生产环境，以及其中的服务器和数据库，rgd 把它们写成一份给 AI 读的环境地图，并按环境的级别限制 AI 能用的 MCP 工具。这一版只有描述和按级别过滤，还没有访问能力：预发、生产不给 AI 任何工具，也没有授权和共享凭据的下发。
+  包含什么
+  - 三种新资源类型：环境、服务器、数据库（envs/、servers/、databases/ 下各一个 YAML）。环境有级别：dev、test、staging、prod，固定这四个。三种都只是描述：在哪、做什么用、人怎么连、什么不能做；口令只能是整值的 ${secret:名字} 引用。MCP 可以用 env、database 绑定一个环境和它的库，用 tools[].statement 标出装 SQL 的参数；rigdepot.yaml 的密钥可以标 shared: true。资源仓库格式仍是 schema: 1，只加了类型和可选字段。见 docs/environments.zh-CN.md。
+  - 环境地图。 同步时把一个人拿到的全部环境、服务器、数据库写成一个 Skill rgd-environments：SKILL.md 一张总表，每个环境一页。装进 Claude Code 和 Codex，OpenCode 读 Claude Code 的那一份。地图里没有任何口令，也没有 ${secret:…}。sync --plan 列出地图写到哪里，以及哪些工具因为级别不给 AI。Agent 的 binds 写了环境、服务器或数据库时，下发的说明指向这份地图。
+  - 按级别过滤 AI 能用的工具。 单一入口（rgd mcp serve）和 rgd mcp call 对绑定了环境的 MCP：dev 和没绑定的照旧全给；test 只给标了 statement、没标 writes 的工具，写工具和没标注的都不给；staging、prod（以及级别不明的）一个都不给，MCP 进程不启动，也不读它的密钥。被隐藏的工具按名字直接调也调不到，回答会说明原因。不经 rgd 代理的地方（native-env，或者工具不能启动 stdio 入口），绑定 test 的 MCP 改以按需 Skill 下发，只列给 AI 的工具。
+  - 预发、生产不给连接细节。 环境地图和 GET /me/envmap 用同一个判断：AI 不该连的条目（全部预发、生产，加上档位为 none 的）去掉共用账号、登录方式、跳板、端口、通道和单次限制，只留主机、库名和用途。
+  - 检查规则从八条增加到十二条。 新的 envcreds（环境类资源和 MCP 里的字面口令、地址里的口令、像令牌的串、被没绑定环境的 MCP 引用的共享密钥）、envref（引用指向存在且类型对的资源，跳板不成环）、envtier（每个级别允许什么，比如生产的档位只能是 none、绑定预发或生产的 MCP 不能有写工具），都是必须修复；frontmatter（Agent 的 AGENT.md 开头自带别的工具的 frontmatter）是建议修复。dangerous 多两项：destructive_sql（DROP、TRUNCATE、不带 WHERE 的 DELETE / UPDATE，建议修复）和 prod_target（Skill、工作流、Agent 里同一行既点到同一仓库的生产环境、又是写操作，必须修复）。见 docs/checks.zh-CN.md。
+  - rgd env list / rgd env show，在命令行里看自己的环境地图：按级别列出环境、服务器、数据库和「AI 能做什么」，缺哪个密钥。来源和 sync 一样（--repo、服务端或 repo.url），--json 输出 rgd.envs/v1 和 rgd.env/v1。
+  - 服务端。 从资源仓库导入环境、服务器、数据库，也能在网页上登记：只能引用已发布的资源；个人（me）范围只能是开发环境；字面口令直接拒收、不落库。新接口 GET /api/v1/me/envmap 给出本人的环境地图（不含口令和密钥引用）。0.2.0 之前的 rgd 拿不到绑定 test、staging、prod 环境的 MCP（见「需要注意」）。迁移 0019 给密钥定义加上 shared。
+  - 控制台的「环境」页。 级别条、按级别分泳道的环境卡片、服务器和数据库两张表；详情抽屉看概览、AI 看到的地图页和工具、仓库里的文件；管理者可以登记环境、服务器、数据库（口令只能选密钥名，没有口令输入框），生成要放进仓库的文件，或者只在网页登记成草稿；下发预览列出地图和每个通道工具给不给 AI。资源管理里新建资源也能选这三种类型。
+  - 示例仓库加了四个环境（商城开发、商城测试、支付测试、商城预发）和配套的服务器、数据库，以及两个可选的库通道 MCP（一个绑定测试库，一个绑定预发库）。
+  修复
+  - 登录服务端且 mcp.mode = direct 时，同步给绑定 test 环境的 MCP 写的是一条 rgd mcp run，而 rgd mcp run 原样转发、不按级别过滤，测试库的写工具因此会到 AI 手里（只在 0.2 开发期间存在，0.1.0 没有环境）。现在这类 MCP 在 direct 模式下改以按需 Skill 下发，调用经已过滤的 rgd mcp call；rgd mcp run 也不再启动绑定 test 及以上、或级别不明的 MCP，不管条目是谁写的：它不列任何工具，每次调用说明为什么、该用什么。
+  - Agent 的 AGENT.md 开头自带 frontmatter（比如从 Claude Code 抄来的）时，下发的文件里出现两段 frontmatter，第二段成了正文。现在下发时去掉入口自带的那段，只留 meta.yaml 生成的；新的检查规则 frontmatter 提醒作者把名称和描述写进 meta.yaml。
+  - 主目录（HOME，Windows 上是 USERPROFILE）不存在或不是目录时，status、sync、uninstall、enable、disable 报的是「Internal error」；现在说出是哪个目录、要设哪个环境变量（--json 的错误码 home_missing、home_not_dir）。
+  - 用 sync --repo 同步过、但没配置仓库时，rgd status 首行说「没有配置资源仓库」，像是什么都没装；现在说出上次从哪个仓库同步、怎么和它比较。
+  - 网页登记、上传的资源引用了没发布的资源时，接口错误里的 errors[].field 是空串；现在指出引用写在哪个字段（契约要求它非空）。
+  - 测试：两个偶发失败。端到端测试新构建的程序在 macOS 上第一次运行要等系统检查（实测十几到几十秒），计入了等服务端就绪的期限：现在先预热再计时，上限可用 RGD_TEST_START_TIMEOUT 放宽。服务端测试伪造登录状态 cookie 的方式有 1/64 的机会没改动 cookie。
+  需要注意
+  - 示例仓库要求 rgd 0.2.0 以上（rigdepot.yaml 写了 requires.rgd: ">=0.2.0"），0.1.x 的 rgd 读它会整个拒绝并提示升级。你自己的仓库里有绑定预发或生产环境的 MCP 时也必须这样写（envtier 会拦）。
+  - 0.1.x 的 rgd 拿不到绑定 test、staging、prod 环境的 MCP。 服务端默认接受同一版本和上一个小版本的 rgd，也就是 0.1.x 照样能同步；但 0.1.x 不认识环境绑定，会把这类 MCP 当普通 MCP 装上，工具全给。所以服务端对 0.2.0 之前的 rgd（看它的 User-Agent）不下发这类 MCP，连同只因它们才下发的资源和只有它们用到的密钥，并在日志里写明没给哪些（「withheld from a command line before 0.2.0」）。绑定 dev 或没绑定环境的 MCP，以及其他一切，0.1.x 照常拿到。要让大家拿到这些 MCP，请大家升级 rgd；在控制台「工具适配」里把最低版本调到 0.2.0，则 0.1.x 不再能同步、会提示升级。
+  - 检查规则集版本从 1 升到 2。 已发布的版本保留当时的检查结果；之后的导入、上传和网页登记按新规则检查，以前能发布的内容可能被新的必须修复项拦住，比如 MCP 的连接地址里带了口令（即使是 ${secret:…} 引用）。发布前可以先用 rgd check --repo 对仓库跑一遍。
+  - 共享凭据这一版只记下来。 shared: true 的密钥不会下发给别人：用到它的每个人都要自己 rgd secret set <名字> 填一遍。
+  - rgd mcp run 拒绝启动绑定 test 及以上（或级别不明）的 MCP，即使是旧版同步写下的条目。升级 rgd 之后运行一遍 rgd sync，换成按需 Skill 或单一入口。dev 和没绑定环境的 MCP 不受影响。
+  - Agent 的 AGENT.md 自带的 frontmatter 下发时被去掉，里面只对某个工具有效的设置（比如 tools、model）不会再带过去。
+  - Windows 仍是预览，和 0.1.0 一样：这一版没有 Windows 的修复，GitHub Actions 的 Windows 上还有测试失败，也没在 Windows 真机上验证过。go run ./tools/dev check 在 macOS 上和 Linux 容器里（check-linux）跑过，浏览器测试只在 macOS 上跑过；发版工作流发布前会在 GitHub Actions 的 Linux 上再跑一遍完整的 check。
+  - 0.1.0 的其他已知限制照旧：可执行文件和 checksums.txt 没有签名，单一入口在 OpenCode 上还没验证过，没有无人值守的服务端初始化，服务端有些文字只有英文。prod_target 和 envtier 只和同一批里看得到的环境比：只在网页上登记的生产环境，不会拿来检查仓库里的 Skill。
+  升级
+  - **服务端：**换程序或镜像标签再重启，启动时自动执行迁移 0019（给密钥定义加一列）。开始之前做一份备份、确认主密钥在手边。用 SQLite 时服务端在迁移前自己写一份 pre-migrate-… 快照；用 PostgreSQL 时请先自己 pg_dump。迁移后旧版程序不能再打开这个库，要退回 0.1.0 得恢复迁移前的快照。见 docs/deploy.zh-CN.md。
+  - **rgd：**重新运行安装命令（或 brew upgrade --cask rigdepot、scoop update rigdepot），然后 rgd sync。0.1.0 写下的本机清单和 MCP 记录照常读，绑定环境的字段读成没绑定。
+  - 资源仓库格式（schema: 1）和接口（/api/v1）都只有新增：新的类型、可选字段、GET /me/envmap 和几个新的错误码。
+ReleaseNotesUrl: https://github.com/code2rich/rigdepot/blob/HEAD/CHANGELOG.zh-CN.md#0202026-12-03
+Documentations:
+- DocumentLabel: 快速开始
+  DocumentUrl: https://github.com/code2rich/rigdepot/blob/HEAD/README.zh-CN.md#快速开始
+ManifestType: locale
+ManifestVersion: 1.28.0

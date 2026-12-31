@@ -1,0 +1,85 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nub.Nub
+PackageVersion: 0.11.8
+PackageLocale: en-US
+Publisher: nub contributors
+PublisherUrl: https://nubjs.com/
+PublisherSupportUrl: https://github.com/nubjs/nub/issues
+Author: nub contributors
+PackageName: Nub
+PackageUrl: https://nubjs.com/
+License: MIT
+LicenseUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 nub contributors
+CopyrightUrl: https://github.com/nubjs/nub/blob/HEAD/LICENSE
+ShortDescription: The all-in-one JavaScript toolkit that augments Node.js instead of trying to replace it.
+Description: "An all-in-one toolkit for Node.js. One Rust binary to run your files and scripts, install dependencies, and manage Node itself — a Bun-like modern DX on top of the node you already have. There's no new runtime to adopt and no lock-in: every augmentation rides on Node's own public extension surfaces."
+Moniker: nub
+Tags:
+- javascript-runtime
+- node-version-manager
+- nodejs
+- package-manager
+- script-runner
+ReleaseNotes: |-
+  Nub v0.11.8 is a fix release, mostly for installs and lockfiles. One addition: nub list, nub outdated, and nub why take several packages at once, each a name or a glob (#1322).
+  nub outdated zod '@babel/*'
+  nub why '@babel/*' debug@2
+  Upgrading from v0.11.7
+  - If you installed with a NUB_INSTALL_DIR that other programs share, such as ~/.local, run the install script again instead of nub upgrade. On macOS and Linux, nub upgrade replaces the whole bin folder there and deletes the other programs in it (#1370).
+  - The first install in an existing project links node_modules again. Before, two projects could load each other's code when a package from the registry depended on a folder in the project, for example through a link: override (#1332).
+  - In npm and Nub projects, nested overrides such as { "foo": { "bar": "1.0.0" } } now apply; before, they were dropped without a message. Run nub install once to apply them, or nub install --no-frozen-lockfile with a package-lock.json. Until then, a frozen install refuses a nub.lock that lacks them (#1257).
+  - In Bun projects, bunfig.toml now outranks every .npmrc for registries, scopes, and credentials, as it does in Bun since 1.4.0. A project with an exact pin on an older Bun keeps the old order (#1326).
+  - In pnpm projects, a dependency from a registry in namedRegistries, or from gh:, now always comes from that registry. Before, a first install could take a package with the same name from the default registry. An install now replaces such a package in an existing lockfile with a warning, and a frozen install stops (#1368).
+  - In npm workspaces, a project that is a peer dependency of another one now stays linked. Since v0.11.5, Nub could record it in package-lock.json as a package from the registry, and the next install took that package instead. nub install now corrects such a lockfile with a warning (#1369).
+  - In pnpm projects, --frozen-lockfile now refuses a pnpm-lock.yaml with a pinned Node that package.json no longer sets to onFail: download, as pnpm does. Run nub install once to remove the pin (#1345).
+  - A frozen install now refuses a file: tarball that was rebuilt after the lockfile was written. With a package-lock.json, it used to install it (#1314).
+  - In a workspace, nub list at the root now lists every project, as in pnpm 11 and 12. To list the root alone, use nub list --filter . (#1325).
+  - Names passed to nub list and nub outdated now match in full. Before, nub list post also found postcss; nub list 'post*' still does (#1322).
+  - After nub remove or nub install --prod, the commands of packages that are gone are now removed from node_modules/.bin; before, they stayed and could still run (#1319).
+  - With --filter, nub prune and nub unlink now work on the selected projects alone; before, nub prune trimmed every project. Links that an install made are no longer removed by nub unlink (#1320).
+  - In Bun projects, bun.lock now records trustedDependencies, and git dependencies outside GitHub with their full URL and commit, as Bun does. Older entries change the next time an edit rewrites the lockfile (#1345, #1347).
+  - Example files such as .env.example and .env.template are now included by nub pack and nub publish, as in npm. Files such as .env and .env.local still stay out (#1327).
+  - Workflows on nubjs/nub/install@v0 and nubjs/nub/setup-node@v0 get this without upgrading. The first now installs the exact version in packageManager: "nub@x.y.z" when nub-version isn't set (#1350). The second now caches projects whose only lockfile is nub.lock, and on self-hosted runners it needs Actions Runner 2.327.1 or newer (#1258).
+
+  What's Changed
+  - pm: a failed global install gives back the commands it replaced by @colinhacks in #1317
+  - pm: Windows commands start across drives, and remove -g removes them by @colinhacks in #1318
+  - pm: a removed package's commands leave node_modules/.bin by @colinhacks in #1319
+  - pack: keep .env.example and its kind by @colinhacks in #1327
+  - pm: skip link entries in package tarballs instead of refusing the package by @colinhacks in #1312
+  - pm: notice a file: tarball rebuilt with the same size and mtime by @colinhacks in #1314
+  - build: faster dev and test builds of the engine by @colinhacks in #1328
+  - pm: apply npm's nested overrides by @colinhacks in #1257
+  - pm: install git dependencies with credentials in the URL by @colinhacks in #1287
+  - pm: keep locked versions in nub pm use yarn by @colinhacks in #1288
+  - Remove the comment length guard; build and test nothing on the dev Mac by @colinhacks in #1349
+  - pm: apply --filter in prune and unlink by @colinhacks in #1320
+  - pm: keep a lockfile per project in every command by @colinhacks in #1321
+  - pm: take several packages in list, outdated, and why by @colinhacks in #1322
+  - pm: install the links that excludeLinksFromLockfile leaves out by @colinhacks in #1323
+  - pm: use the lockfile a project shares with its workspace by @colinhacks in #1324
+  - pm: list every project at a workspace root by @colinhacks in #1325
+  - pm: write the same lockfile whatever the store holds by @colinhacks in #1329
+  - pm: make a dependency's commands start from a shared package folder by @colinhacks in #1330
+  - pm: load each project's own folder for a link: override of a transitive dependency by @colinhacks in #1332
+  - test: accept a temp directory given by its Windows short name by @colinhacks in #1346
+  - pm: write git dependencies in bun.lock as Bun does for every host by @colinhacks in #1347
+  - pm: rank bunfig.toml above .npmrc in Bun projects, as Bun 1.4 does by @colinhacks in #1326
+  - runtime: accept a cache directory only the user's own group can write by @colinhacks in #1348
+  - install, npm-ci: setup-nub v0.7.0 by @colinhacks in #1350
+  - ci: run the engine's tests on macOS by @colinhacks in #1331
+  - pm: keep trustedDependencies and Node pins in step with package.json by @colinhacks in #1345
+  - setup-node: cache nub.lock projects, and run uncached when nub store path fails by @colinhacks in #1258
+  - pm: ask only the named registry for a package that names one by @colinhacks in #1368
+  - pm: link a workspace member that is a peer in npm's lockfile by @colinhacks in #1369
+  - pm: don't let a large resolve get its registry connection closed by @colinhacks in #1365
+  - pm: request packages early when the bundled metadata can't answer by @colinhacks in #1364
+ReleaseNotesUrl: https://github.com/nubjs/nub/releases/tag/v0.11.8
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://nubjs.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: IgorAlexandrov.Tabletist
+PackageVersion: 0.9.0
+PackageLocale: en-US
+Publisher: Igor Alexandrov
+PublisherUrl: https://igor.works/
+PublisherSupportUrl: https://github.com/igor-alexandrov/tabletist/issues
+Author: Igor Alexandrov
+PackageName: Tabletist
+PackageUrl: https://igor.works/tabletist/
+License: MIT
+LicenseUrl: https://github.com/igor-alexandrov/tabletist/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Igor Alexandrov
+ShortDescription: A fast, native database client for PostgreSQL, MySQL, MariaDB, SQLite and BigQuery.
+Description: |-
+  A fast, native database client for PostgreSQL, MySQL (and MariaDB), SQLite and BigQuery. Written in Rust with egui; runs on Linux (Omarchy and Hyprland first), macOS and Windows. BigQuery connections sign in with a service-account key file or Google Cloud's default credentials, and open read-only (browse, filter and run SELECTs; BigQuery has no transactions to edit rows with).
+  - Saved connections grouped in a picker, each tagged with its environment (dev, staging, production) and when it was last used. Open more than one and each is a chip in the window's header: click one to switch.
+  - Direct connections, TLS (libpq's sslmode values, with allow read as prefer; verify-ca needs a CA file, and MySQL has no verify-ca yet), and SSH tunnels (password, key file or agent) with host keys trusted on first use. The agent is the one ~/.ssh/config names for the host (IdentityAgent, as for 1Password), else SSH_AUTH_SOCK.
+  - Passwords live in the system keyring, or are asked for once per connection tab (reconnecting in that tab reuses them).
+  - A connection opens read-only when its "Open read-only" box says so, which is the default for production. A writable one opens a read-write session, in which browsing, a raw WHERE and a SQL editor switched to Read-only still only read.
+  - On a writable connection a table's values are edited in its grid: changes stay pending until Save writes them in one transaction, which never overwrites a row someone else changed: a save that finds one writes nothing and asks about each such row, with what was loaded, what the server holds now and yours side by side (keep mine, use the server's values, or overwrite). Before saving, Review SQL shows the statements that will run (Cmd/Ctrl+Shift+D, or :diff on Omarchy) and copies them, and a save to production asks first, with them on screen.
+  - A sidebar of recent objects and one schema's tables and views, folded into prefix groups (book_) or listed flat; each table opens with a data grid (keys, foreign keys, value tags, JSON at a glance), a row panel showing every field in full with a jump along foreign keys, where a value of a writable table is edited in place (a click on it, or Cmd/Ctrl+I, Enter on Omarchy, to reach the row's fields, and Enter or typing to edit one), and a Structure view (columns, indexes, foreign keys).
+  - Server-side sorting and paging, a filter bar with a raw WHERE option, exact counts on demand, and cancel for any running query. MySQL sessions run in utf8mb4, with ANSI_QUOTES, the combination modes that imply it and NO_BACKSLASH_ESCAPES turned off: in a raw WHERE "..." is a string and names take backticks.
+  - A SQL editor per connection (Cmd/Ctrl+T): run the statement at the cursor (Cmd/Ctrl+Return) or the whole script, with a row limit and a timeout, and read a result row in full in the row panel. On a read-only connection, and on production, every run happens in a read-only transaction that is rolled back, and statements that would leave it are refused. On a writable connection that is not production's a tab opens in Read-write: a run that changes data is one transaction, committed when every statement succeeded and rolled back on the first error, cancel or timeout, and the Messages say which. A run of reads is read-only there too, and the toolbar's switch (or Cmd/Ctrl+Shift+M; :ro and :rw on Omarchy) sets the tab to Read-only and back. Format (Cmd/Ctrl+Shift+F; = on Omarchy) lays queries out in river style and uppercases reserved words, in the selection's statements or the whole script. Keywords, schemas, tables, views and the columns of a statement's tables are completed while typing (Ctrl+Space asks for the list anywhere).
+  - Cells, a block of them or whole rows are selected in a table's grid and in a SQL result, and copied as TSV (Cmd/Ctrl+C, y on Omarchy) or, with Copy as (Cmd/Ctrl+Alt+C, gy), as CSV, JSON, Markdown, SQL INSERT or column names. Export (Cmd/Ctrl+Shift+E, E) writes a table, a selection or a SQL result to CSV, TSV, JSON, JSON Lines, SQL INSERT or Markdown, in the background and several at once. Values are written as the database holds them, never as the grid formats them.
+  - Quick open (Cmd/Ctrl+P on macOS and Windows) and a full keyboard map: press ? in the app.
+  - Looks native on each platform: a macOS look in IBM Plex, and on Linux the Omarchy look (square, keyboard first, vim keys, the desktop's monospace font throughout). It follows the Omarchy theme live on Omarchy, and the system light/dark setting elsewhere.
+Tags:
+- bigquery
+- database
+- database-client
+- database-gui
+- mariadb
+- mysql
+- postgresql
+- sql
+- sqlite
+ReleaseNotes: |-
+  What's Changed
+  - Name data files, BigQuery and the languages in the README and the package descriptions by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/395
+  - Name Files connections and the app's languages on the site's front pages by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/394
+  - Show a button's key in its tooltip by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/396
+  - Group connections in groups the user names, run 2: moving and renaming (#367) by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/397
+  - Count SQLite's interrupted pragma declaration as a cancel by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/398
+  - Name the pane that has the keyboard on the desktop status bars by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/399
+  - Group connections in groups the user names, run 3: the list by environment (#367) by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/402
+  - Dim the key in a tooltip, as the design canvas has it by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/401
+  - Copy one part of a JSON value, or its path, from its line's menu (#370, run 1) by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/400
+  - Move through the row panel's JSON tree by key, and copy a line's value or its path by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/403
+  - Tag a boolean's true in blue and its false in tan by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/406
+  - Move to fastframe 0.17.2 and the egui and winit forks' tips by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/405
+  - Drop auto_updates from the tap's cask by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/407
+  - Close a disconnected connection's tab when others are open, and show the next one by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/408
+  - Install the app with Homebrew's own cask by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/409
+  - Keep LICENSE to the MIT text so GitHub detects MIT by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/410
+  - A promo's open finds the tree's item named with its kind by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/413
+  - Move the window from the header on the press on macOS, through fastframe-titlebar by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/211
+  - Say whether the settings watch is live before the file's first text by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/415
+  - Fix Brazilian Portuguese typos, agreement and terms in the catalog by @0jonjo in https://github.com/igor-alexandrov/tabletist/pull/418
+  - Bump the version to 0.9.0 by @igor-alexandrov in https://github.com/igor-alexandrov/tabletist/pull/417
+ReleaseNotesUrl: https://github.com/igor-alexandrov/tabletist/releases/tag/v0.9.0
+Documentations:
+- DocumentLabel: Guide
+  DocumentUrl: https://igor.works/tabletist/what-is-tabletist/
+- DocumentLabel: Reference
+  DocumentUrl: https://igor.works/tabletist/connections/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
