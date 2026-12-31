@@ -1,0 +1,85 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: 0sec-labs.0security
+PackageVersion: 0.49.0
+PackageLocale: en-US
+Publisher: 0security
+PublisherUrl: https://0.security/
+PublisherSupportUrl: https://github.com/0sec-labs/0security/issues
+PrivacyUrl: https://0.security/privacy/
+Author: 0 Labs
+PackageName: 0security
+PackageUrl: https://github.com/0sec-labs/0security
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/0sec-labs/0security#license
+Copyright: Copyright (c) 2026 0 Labs
+ShortDescription: Open-source framework to test, improve, and secure code, AI applications, and agents.
+Description: 0security is an open-source framework for deploying AI security agents to analyze, test, and secure source code, binaries, AI applications, and agent workflows. It supports vulnerability detection, code review, prompt-injection and LLM evaluation, SBOM analysis, and CI integration across diverse tech stacks and model providers.
+Tags:
+- agent
+- ai
+- application-security
+- code-review
+- penetration-testing
+- sbom
+- security
+- vulnerability-scanner
+ReleaseNotes: |-
+  One model runtime, scans that start and finish faster, and red-team evals
+  pi-ai now serves every model provider and the old built-in client is gone. A scan with no model stops at once with a clear message, large scans run four batches at a time, and red-team runs can be evaluated, kept and compared. Several defaults change, so read the breaking notes before you upgrade.
+  Highlights
+  - Breaking: one model runtime: pi-ai serves every route and the legacy provider client is deleted. ZERO_RUNTIME does nothing, the Azure region probe, ZERO_REGION_OVERRIDE and ZERO_TRACE_NATIVE_RESPONSES are removed, and the kimi default base URL is https://api.kimi.com/coding.
+  - Faster, clearer scans: A scan of more than 10 batches runs four at a time and prints an expected wall time. Units a thread left unopened are finished in the same run, and a partial scan names what is left. --triage only reorders unless you pass --triage-min.
+  - Red-team evals and run history: redteam evals checks prompts, with inputs from a dataset file. Runs are saved and compared, redteam serve shows them in a local read-only page, and the catalog gains 19 strategies, 43 plugins and HTTP, Anthropic and Bedrock targets.
+  - Findings you can rely on in CI: findings list --rejected shows what a model rejected and why. Bitbucket Code Insights and GitHub code scanning never pass a scan that did not finish, SARIF keeps critical findings critical, and Foxguard is quieter on Java and Spring.
+  Added
+  - findings list --rejected (also with --scan) lists the findings a model rejected (a scan marked them false-positive, or findings verify --apply suppressed them) with the reasoning, confidence and claim match.
+  - A Windows sandbox backend for extension scripts and MCP servers, a Win32 Job Object that kills the process tree when 0 exits, limits child processes and applies ZERO_SANDBOX_MEMORY_MB. It is listed by config doctor and described in the extensions guide.
+  - scan --plan with --matchers or --repo-matchers adds a Custom matchers: section (JSON customMatchers) with each matcher's units, files and up to 3 sample paths, and says when a matcher matched nothing. scan --propose-matchers writes `.0/matchers.proposed.
+  - Sentinels can trigger on a GitHub deployment-status event: the trigger and the webhook parser (#988), and a poller that uses your gh login and watches deployments and their statuses, so a poll and a webhook never both fire for one status. (#994, #1108)
+  - findings verify --live can replay a recipe that uses POST, PUT, PATCH or DELETE when you pass --allow-mutating <host> for the run. The host must be the confirmed target, and only preview and local targets are allowed; staging and production stay refused.
+  - 0security redteam evals --config runs prompt checks (contains, regex, is-json, max-length, max-cost, llm-rubric and more) against your chat targets, with a pass threshold and exit 0, 1 or 2 (inconclusive or misconfigured).
+  - Red-team runs are saved locally under .redteam/runs/ (--no-history skips it): redteam history list|show|compare|prune|export, with compare exiting 1 on regressions. 0security redteam serve shows them in a read-only web page on 127.0.0.
+  - Red-team catalog and targets: 19 more attack strategies (encodings, framings, carriers) and 43 more content plugins (#1041); kind: http, kind: anthropic and kind: bedrock targets (#1042) with an endpoint override for Bedrock (#1077).
+  -  --prepass-timeout <seconds> and ZERO_PREPASS_TIMEOUT_SECONDS set the pre-pass time limit for every scanner; a scanner-only scan that times out says so and how to raise it. A report built from an imported SARIF file carries an importedFrom field and shows it. (#1014)
+  - 0security scan --serve-ledger and --workers <n> (1 to 16) run the scan through a ledger coordinator that owns claims, leases, retries and results, through n in-process workers. (#984, #1006)
+  - install.sh prints the exact offline verification commands (checksums, cosign verify-blob, gh attestation verify) when it could not verify the signature or attestation itself because gh or cosign is missing. Verification behaviour is unchanged. (#1110)
+  - redteam attack --attacker brain --brain-rollback [--max-backtracks <n>] (opt-in, default off): the hosted brain may drop its last move after a refusal and send a replacement, and labels each move with an approach. The request then also carries `capabilities.
+  - …and 5 more in the full changelog.
+  Changed
+  - BREAKING: pi-ai is now the only model runtime and the legacy provider client is deleted (#1098). Who is affected: anyone who sets ZERO_RUNTIME (legacy, pi-ai and auto now do nothing, and ZERO_RUNTIME=legacy prints one warning per process).
+  - BREAKING: 0security scan with no model connected now prints the pattern-scanner leads, one no model is connected message and exits 2 (#1048, #1051). Who is affected.
+  - BREAKING: with no --model, --provider, ZERO_MODEL or pinned provider, the model for scan, fix, verify, variants, threat-model and burndown now follows the credentials in the shell (#1118). Who is affected.
+  - BREAKING: scan --triage is reorder-only by default (#1084). Who is affected: anyone who used --triage and relied on it to skip units that scored 0 (the old default of --triage-min 1): the scan now reviews every unit, so it can take longer and cost more. What to do.
+  - BREAKING: the Bitbucket Pipe is removed (#1056). Who is affected: Bitbucket Pipelines users of the ci/bitbucket-pipe/ files, the ghcr.io/0sec-labs/0security-pipe image or the overwrite_pipe release input. What to do.
+  - BREAKING: the CI templates and scripts moved from ci/ to deploy/ci/ (#1058). Who is affected: anyone who copies, vendors or downloads ci/... from the main branch, or from a tag from this release on (tags up to v0.48.1 keep ci/). What to do.
+  - BREAKING: the agent harness is slimmer (#1101, #1114). Who is affected: anyone who set ZERO_FEATURE_BUDGET_WARNINGS, ZERO_FEATURE_LOOP_DETECTION, ZERO_FEATURE_DRIFT_DETECTION, ZERO_FEATURE_RULE_INJECTION, ZERO_FEATURE_DYNAMIC_PLAYBOOKS…
+  - BREAKING: extension scripts and MCP servers now run in a Windows Job Object sandbox (#985). Who is affected: Windows users with an extension script or MCP server that declares a sandbox block (extensions without one still run unsandboxed under ZERO_SANDBOX=auto).
+  - BREAKING: Bitbucket Cloud origins are checked strictly (#1096). Who is affected: findings fix and PR metrics on a Bitbucket Cloud clone that uses http:// or a non-default port (only HTTPS on the default port, SSH on 22, and altssh.bitbucket.org on 443 are accepted).
+  - BREAKING: Bitbucket Code Insights and GitHub code scanning no longer pass a scan that did not complete (#1115). Who is affected: Bitbucket pipelines that publish with findings upload --to bitbucket-cloud|bitbucket-dc or 0-ci-publish.sh, and bitbucket review.
+  - BREAKING: SARIF output changed (#983, #1117). Who is affected: tools that read 0's SARIF. Critical findings are now security-severity 9.5 (high 8.0, medium 5.5, low 3.0; none for info) and no longer read back as high.
+  - BREAKING: scan --coverage --format json units[].batch is now 1-based, as in the log lines (it was the ledger's 0-based index) (#1122). Who is affected: scripts that read the batch number from the coverage JSON. What to do.
+  - …and 12 more in the full changelog.
+  Removed
+  - The Bitbucket Pipe: the ci/bitbucket-pipe/ files, the ghcr.io/0sec-labs/0security-pipe image and its release job (the package was never publicly pullable) and the overwrite_pipe release input. Bitbucket Pipelines users take the plain template `deploy/ci/bitbucket-pipelines.
+  - The legacy provider client (LlmApiRuntime and everything only it used), the Azure startup region probe and banner, ZERO_REGION_OVERRIDE and ZERO_TRACE_NATIVE_RESPONSES. ZERO_RUNTIME is a deprecated no-op. (#1098)
+  - The harness switches and code for budget and turn warnings, loop and drift nudges, rule and playbook injection, specialist routing and coordinator rails (ZERO_FEATURE_BUDGET_WARNINGS, ZERO_FEATURE_LOOP_DETECTION, ZERO_FEATURE_DRIFT_DETECTION, ZERO_FEATURE_RULE_INJECTION…
+  Fixed
+  - Amazon Bedrock works in the released binary and in the image: the Bedrock provider was never packaged, so every Bedrock call failed. models connect bedrock uses the AWS credential chain and needs no API key, and --test sends one real request. This supersedes the unreleased 0.
+  - team add-user counts the seats the server and license status count: enabled accounts in the server database (browser, OIDC and SCIM included) plus file accounts not imported yet. Existing accounts are never changed. (#1064, #1088)
+  - The red-team judge works with reasoning models: it names the output cap field by host, retries once without a fixed temperature when the provider answers 400, and records provider-default when the provider's own sampling applied. (#1010)
+  - Run history and the web UI read the real shape of a saved eval run; before, a saved eval run had no entries. (#1097)
+  - A scan retries provider connection resets for longer (4 retries by default) through the real CLI option path. (#986)
+  - Foxguard Java: fewer misses and fewer false positives from encoders defined in the same file or inherited, allow-lists built from the request, SnakeYAML loadAs, local classes, files it cannot read, duplicated project classes that hide a package name, createFilter receivers…
+  - Foxguard bash: bash/taint-path-traversal, bash/taint-ssrf and bash/taint-command-injection no longer report a value limited by a fail-closed check. (#1045, #1124)
+  - findings verify treats request-controlled environment variables passed to a command-execution sink as a valid channel instead of dismissing them. (#774, #958)
+  - A bare 0 attaches to the live engine that owns the database instead of failing on its lock, source checkouts get no update card (installed binaries keep the Update button), and matcher file errors read matchers file <path>: field: message.
+  - A batched scan whose threads left a few units 
+  ...
+ReleaseNotesUrl: https://github.com/0sec-labs/0security/releases/tag/v0.49.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.0.security/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
