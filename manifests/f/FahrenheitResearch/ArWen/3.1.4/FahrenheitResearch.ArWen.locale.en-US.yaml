@@ -1,0 +1,48 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.1.4
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  Storm nests whole on the card. A 300 m nest under a 3 km HRRR run, 700 x 630 x 49 points with NSSL microphysics, stays whole on a 16 GB card and takes 215 ms a step. Held to 12 GB of card memory it runs in tiles at 293 ms a step, held to 10 GB at 331 ms, with the same forecast. Cards of compute capability 8.6 and 8.9 take the fast steps too.
+
+  Fast SBM in a fifth of the time. An hour of forecast with mp_physics = 30, 200 x 160 x 49 points at 3 km, takes 48 seconds on a 16 GB card, about five times faster than with the former form of the scheme, in 6.9 instead of 7.9 GiB of card memory and with the same files to the last bit.
+
+  Larger domains. On Linux gpuwm domain now fits 694 x 556 points at 3 km on a 16 GB card, 584 x 466 on 12 GB, 512 x 408 on 10 GB and 438 x 350 on 8 GB.
+
+  Forecasts larger than the card. A run in tiles reads the speed of the card's connection at its start and picks its layout by itself, with every set of schemes, and gives the fields of the whole domain. With 14 GB of a 24 GB card, a 3 km HRRR forecast of 584 x 466 points takes 222 ms a step in tiles (median), where 3.1.2 took 615 ms; in one piece it takes 171 ms. 776 x 696 points at 49 levels now run on a 16 GB card, about 0.3 s a step; 3.1.2 ran out of memory there. --tiles-vram-gib 10 keeps a run within 10 GiB of card memory.
+
+  Nests that follow a storm carry their clock, turbulence and totals through every move, and --carry-on continues a stopped chain.
+
+  NSSL microphysics takes the number of snowflakes of WRF 4.7.0 and later in the boundary data of a domain, and at the edge of a nest made from the finished files of such a forecast. nssl_snow_number = "wrf_461" gives a forecast the former number.
+
+  Runs that keep going. A forecast that becomes unstable returns to its newest checkpoint and goes on with shorter steps.
+
+  Maps are drawn in about half the time of 3.1.2. On Windows the page with the maps opens from an ordinary user folder too.
+
+  MAV wind farms repeat to the last digit.
+
+  WRF 4.8.1. NTU, UDM, WDM7, Shin-Hong, fog settling and km_opt = 5 run as in WRF 4.8.1, four more settings take its version as an option, and the Fast SBM scheme writes its polarimetric radar rows.
+
+  Less to download. A nest in a new region loads only the land cover, soil and NLCD map under it.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.1.4
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

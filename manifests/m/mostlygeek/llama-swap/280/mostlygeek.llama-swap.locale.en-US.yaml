@@ -1,0 +1,37 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mostlygeek.llama-swap
+PackageVersion: '280'
+PackageLocale: en-US
+Publisher: mostlygeek
+PublisherUrl: https://mostlygeek.com/
+PublisherSupportUrl: https://github.com/mostlygeek/llama-swap/issues
+PackageName: llama-swap
+PackageUrl: https://github.com/mostlygeek/llama-swap
+License: MIT
+LicenseUrl: https://github.com/mostlygeek/llama-swap/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2024 Benson Wong
+ShortDescription: Model swapping for llama.cpp
+Description: llama-swap is a light weight, transparent proxy server that provides automatic model swapping to llama.cpp's server.
+Moniker: llama-swap
+Tags:
+- golang
+- llama
+- llamacpp
+- localllama
+- localllm
+- openai
+- openai-api
+- vllm
+ReleaseNotes: |-
+  Router eviction now favors idle models, loading-state streaming chunks are OpenAI compliant, and multipart upload temp files are cleaned up.
+  This release improves reliability and compatibility.
+  Thanks to everyone who reported issues and contributed fixes.
+  - PR #1409 swaputil: remove multipart form temp files in extractContext: large uploads left multipart-* files in the temp directory because the parsed form was never deleted; the form is now removed in a defer on both the success and error paths, and Form/PostForm are cleared so later handlers re-parse the restored body instead of appending duplicate values by @mostlygeek
+  - PR #1417 internal/router: add choice index to loading state chunks: loading state chunks were sent without choices[].index, which every OpenAI chat.completion.chunk carries, and LiteLLM computes index + 1 over served chunks so the missing value crashed it and killed the stream; chunks now carry index: 0, a null finish_reason and object: chat.completion.chunk by @aliassar
+  - PR #1418 docs: make docs/config-schema.json the single schema file: the schema was maintained twice, a canonical copy at the repository root published via the $schema URL and a docs/ copy embedded by the docs package for the Docs Agent and docbot (needed only because go:embed cannot reach outside its package directory); it now lives once in docs/, go generate ./docs only copies the Docs Agent prompt, and the published $schema URLs point at the new path, so configs pasting the old root URL need updating by @mostlygeek
+  - PR #1419 internal/router: prefer idle model evictions: FIFO's in-flight request counts are now passed into eviction planning so Matrix and Capacity prefer feasible plans that keep busy models running, while FIFO retries queued requests as models become idle by @mostlygeek
+ReleaseNotesUrl: https://github.com/mostlygeek/llama-swap/releases/tag/v280
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

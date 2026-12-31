@@ -1,0 +1,66 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AmariahAK.AtlarixCLI
+PackageVersion: 15.25.2
+PackageLocale: en-US
+Publisher: Atlarix
+PublisherUrl: https://atlarix.dev/
+PublisherSupportUrl: https://github.com/AmariahAK/atlarix-releases/issues
+Author: Amariah Kamau
+PackageName: Atlarix CLI
+PackageUrl: https://atlarix.dev/cli
+License: Proprietary
+LicenseUrl: https://atlarix.dev/terms
+Copyright: Copyright (c) 2026 Atlarix
+ShortDescription: 'Atlarix in your terminal: the AI coding agent that works with any model.'
+Description: |-
+  Atlarix CLI is an AI coding agent in your terminal. It plans, builds, reviews and tests code
+  with you in any project folder, and runs unattended with `atlarix run` for CI and scripts. It
+  works with any model: Atlarix Auto, your own API key (Anthropic, OpenAI, DeepSeek, OpenRouter
+  and more) or a local model through Ollama or LM Studio, and shares the Atlarix desktop app's
+  sessions, keys and settings.
+Moniker: atlarix
+Tags:
+- ai-agents
+- ai-coding-agent
+- ai-coding-assistant
+- byok
+- cli
+- coding-agent
+- developer-productivity
+- developer-tools
+- local-llm
+- multi-llm
+- privacy
+- terminal
+ReleaseNotes: |-
+  Models that support audio now hear it. Attach an audio file, or ask Atlarix to read one, and a model that takes audio gets the sound itself. A model that can't gets a short line naming the file with its type and size. In the CLI and in VS Code, Zed and JetBrains, audio reaches the model through the file's path. Video recordings saved as .webm are no longer treated as audio.
+  Files go to the model as they are. When the model can take a file, it gets the file itself. Otherwise it gets one line with the file's path, type and size. Relics take any file type. A PDF, Word, Excel, PowerPoint or RTF file that can't be read no longer fails the turn.
+  A binary file you mention arrives as one line. A binary file you @-mention, or link from your editor (Zed, JetBrains), now reaches the model as one line with its path, type and size instead of unreadable text.
+  read_file opens images and PDFs. It is now the one way to look at a file, and view_image is gone. A PDF of 10 pages or fewer goes to models that read PDFs directly. Longer PDFs, and models that can't, get the text, up to 20 pages at a time (pages: "1-5"). An image read on a model that can see no longer says "can't view images" just because its provider can't carry images in a tool result: the image follows in the next message. A PDF over 20 MB is refused, with its size, instead of being parsed.
+  Stop cancels a running MCP tool call. MCP calls end after 10 minutes unless the server sets its own timeout.
+  Parallel MCP tool calls no longer hang in the CLI and editors. When the agent asked to use two MCP tools at once over atlarix acp (Zed, JetBrains) or in the CLI, only one permission prompt was answered and the turn waited forever. Each call now waits on its own answer.
+  Parallel edits to one file no longer lose changes. Edits to the same file now go one after the other, each starting from the previous result. Edits to different files still run together.
+  Stopping while the model is thinking no longer breaks a Claude chat. Before, every later message in that chat failed with "The model's provider stopped this reply under its safety rules". The unfinished thinking is now dropped when you stop.
+  Sub-agents that write can work in their own git worktree. Ask for isolation: worktree on a writer sub-agent, or set it in a project agent's file, and it works in a separate checkout where it can build and test its own change. Its changes come back as proposals you accept or reject, as before. Without the setting nothing changes. Folders such as node_modules are linked into the worktree only if you list them in the worktreeSymlinkDirectories setting or in .atlarix/worktree.json. Leftover worktrees from a crash are cleaned up at start-up.
+  atlarix run stops waiting on a silent background command. A run no longer waits without limit for a background command that printed nothing: after 10 minutes of silence, with no wake-up scheduled, it ends. Change it with --bg-idle-timeout <ms> or ATLARIX_HEADLESS_BG_IDLE_MS; 0 removes the limit. Read-only commands such as npm ls -g or a quoted > in a script are no longer declined in atlarix run as "outside the project".
+  Fewer needless approval prompts. Atlarix no longer asks before a git clone into the temp folder, before a command with a quoted pattern such as sed 's/.*//', or when the word "cd" appears inside a commit message.
+  Paths look the same on every system. On Windows, the paths read_file shows the model use /, as on macOS and Linux.
+  Security fixes.
+  - Sub-agents can no longer edit files inside .git, or write through a link that leads out of their worktree.
+  - A sub-agent's own Git commands can no longer be made to run a program of its choosing.
+  - A model can no longer pick which project's permission rules apply to its own tool call.
+  - Shell commands that hide a write in a script, a subshell, an escaped character or a comment now ask first, as do writes into the temp folder that really land elsewhere.
+  - On Windows, shell writes to a drive or network path outside the project now ask first.
+  - A write through a link followed by .. is judged where it really lands.
+  - Edits to Atlarix's own settings folder are asked about however the folder's name is spelled or written, including through scripts and downloads.
+  - A file name or file text can no longer pose as an instruction from Atlarix.
+  - Paths that differ only in capital letters are treated as the same on macOS and Windows.
+  Also fixed
+  A title for every chat on Bedrock GPT models. The chat title no longer starts with a rejected request on these models.
+  The compress_context tool is removed. Atlarix still compacts a long chat by itself, and /compact still works.
+  Smaller fixes. A search that fails now says why (a bad pattern, or an incomplete search) instead of one generic message. Repeated checks of a background command or sub-agent are no longer stopped as a loop. The agent is told not to sleep while it waits for a background command.
+ReleaseNotesUrl: https://github.com/AmariahAK/atlarix-releases/releases/tag/v15.25.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

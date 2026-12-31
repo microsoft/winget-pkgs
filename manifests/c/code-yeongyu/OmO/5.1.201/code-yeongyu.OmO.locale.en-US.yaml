@@ -1,0 +1,107 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: code-yeongyu.OmO
+PackageVersion: 5.1.201
+PackageLocale: en-US
+Publisher: code-yeongyu
+PublisherUrl: https://github.com/code-yeongyu
+PublisherSupportUrl: https://github.com/code-yeongyu/oh-my-openagent/issues
+Author: YeonGyu-Kim
+PackageName: OmO
+PackageUrl: https://github.com/code-yeongyu/oh-my-openagent
+License: Freeware
+LicenseUrl: https://github.com/code-yeongyu/oh-my-openagent/blob/HEAD/LICENSE.md
+ShortDescription: AI coding assistant with read, bash, edit and write tools.
+Description: |-
+  OmO is a standalone terminal AI coding agent with the OMO extension built in. It keeps a memory system, CodeMode and subscription providers, and lets one prompt drive several models at once.
+  It reads, edits and runs your code from the terminal, and works with Claude, Codex, Gemini, OpenAI and other compatible providers.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- harness
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  OmO shows up at once. The version and "Loading OmO" now appear right after you start it, also on the first start after an install or update, where the screen used to stay empty for a moment. The start itself takes as long as before (#18095, thanks to @stevenahhh).
+  The first answer starts sooner. If you press Enter as soon as OmO is ready, the first turn starts about 50 ms sooner. We measured 206 instead of 255 ms, on Linux (#18096).
+  Large answers no longer hold up a session. When background work sends back a very large answer, the session keeps reacting while it arrives (#17913).
+  Memory keeps its own notes tidy. After a memory pass, the history now says what was changed. Before, that message could end up as a stray note in your memory instead (#18086, thanks to @dnp-sangmin).
+  Good to know: the persistent thinking level of GPT-6.3 Astra runs as max for now, and says so once per session.
+  Known issue, terminal: if a pane changes its size quickly, again and again, while an answer is coming in, a block can still be there twice or a few words can be missing in the scrollback. The session itself keeps everything (senpi#9898).
+  Known issue, Windows with Git Bash: a command longer than about 8,000 characters is cut off without an error, so a long file written that way can end up incomplete. For long files, let OmO use its file tools instead of a command (senpi#9822).
+  Known issue, background tasks: if you call off a session switch, for example an import, a background task that finishes later may not report back until the session is started again (#17927).
+  Known issue, memory rules: an instruction meant for one task, such as "don't merge this one yet", can be stored as a lasting rule for every session. /agreements drop <id> removes it (#18041).
+  Known issue, macOS: opening Bun.WebView both in an eval cell and in a file it imports can end the session (#18049).
+  Known issue, freezes: if your memory holds one very large note that changes often, a session can still stand still for seconds after each change (#17859).
+  Known issue, Windows: updating from 5.1.188 or older may end with an EFAULT line about omo.exe.old; the update is done, check with omo --version (#17778).
+  Installed from npm or Bun as omo-ai? That package stays at 5.1.164 for now (#17310). To get this version, use the installer:
+  # macOS, Linux
+  curl -fsSL https://get.omo.dev/install.sh | bash
+
+  # Windows PowerShell
+  irm https://get.omo.dev/install.ps1 | iex
+
+  omo shows its version and a loading line as soon as it starts. The standalone binary used to stay blank until its runtime was unpacked and checked, which took about 2.5 seconds on the first start after an install or update. Startup itself takes as long as before. (#18095)
+  Changed
+  - omo loads the thread client sidecar only when a session tool is used: pressing Enter as soon as omo is ready starts the first turn about 50 ms sooner, and a plain session on a fresh install or update no longer loads the client (2.44 MB prepared on about half of fresh starts) (#18094). (#18096)
+  Fixed
+  - A memory reflection or dream keeps its own commit message when the model writes that message into the memory folder. Before, the commit said only "update memory" and the message was saved as a memory file. A file left by an earlier run is removed with the next one (#18086, fixes #18085).
+  - A large answer from an engine host no longer blocks the session while it arrives: every JSONL reader of a host connection now takes time in proportion to the bytes received, not to their square (#17911). (#17913)
+  - c6079c4df7 Merge pull request #18096 from code-yeongyu/fix/startup-thread-sidecar-on-demand
+  - 03783ec7e2 Merge pull request #18095 from code-yeongyu/feat/instant-startup-banner
+  - 6b62d6ab83 Merge branch 'dev' into fix/startup-thread-sidecar-on-demand
+  - 6befc2e533 Merge pull request #18086 from dnp-sangmin/fix/reflection-misplaced-commit-message
+  - aadc76f609 tracked internally): use the suite timeout for the sidecar isolation tracked internally
+  - 40f6194912 fix(thread): read extension session tools from the store without the thread client sidecar
+  - 63f497f992 docs(changes): note the immediate startup banner (#18095)
+  - d0b69b0b6a feat(omo-native): show the version and loading line at once
+  - a483071c43 Merge pull request #17913 from code-yeongyu/perf/17911-jsonl-linear
+  - 36b3a2cde8 fix(memory): leave a committed message file alone in a dream with a target document
+  - dbca86f48a Merge branch 'dev' into perf/17911-jsonl-linear
+  - 1f80834fec Merge branch 'dev' into fix/reflection-misplaced-commit-message
+  - b3bbb14d2a Merge pull request #18087 from code-yeongyu/release/v5.1.200-source-state
+  - aaddd495d7 docs(changes): note the reflection commit message fix (#18086)
+  - f800558d28 fix(memory): keep a reflection's commit message out of the memory repository
+  - 96a75e80ae Land release v5.1.200 on dev
+  - 2b20b628e0 Merge branch 'dev' into perf/17911-jsonl-linear
+  - 79a791005b Merge branch 'dev' into perf/17911-jsonl-linear
+  - c201a0f41a Merge dev
+  - 45f53ef2e1 Merge branch 'dev' into perf/17911-jsonl-linear
+  - 256ff2bc60 chore(changes): name the fragment after the pull request (#17913)
+  Thank you to 3 community contributors:
+  - @doribot-ai:
+    - chore(changes): name the fragment after the pull request (#17913)
+    - Merge branch 'dev' into perf/17911-jsonl-linear
+    - Merge dev
+    - Merge branch 'dev' into perf/17911-jsonl-linear
+    - Merge branch 'dev' into perf/17911-jsonl-linear
+    - Land release v5.1.200 on dev
+    - Merge branch 'dev' into perf/17911-jsonl-linear
+    - Merge pull request #17913 from code-yeongyu/perf/17911-jsonl-linear
+    - fix(thread): read extension session tools from the store without the thread client sidecar
+    - tracked internally): use the suite timeout for the sidecar isolation tracked internally
+    - Merge pull request #18086 from dnp-sangmin/fix/reflection-misplaced-commit-message
+    - Merge branch 'dev' into fix/startup-thread-sidecar-on-demand
+    - Merge pull request #18095 from code-yeongyu/feat/instant-startup-banner
+    - Merge pull request #18096 from code-yeongyu/fix/startup-thread-sidecar-on-demand
+  - @dnp-sangmin:
+    - fix(memory): keep a reflection's commit message out of the memory repository
+    - docs(changes): note the reflection commit message fix (#18086)
+    - Merge branch 'dev' into fix/reflection-misplaced-commit-message
+    - fix(memory): leave a committed message file alone in a dream with a target document
+  - @stevenahhh:
+    - feat(omo-native): show the version and loading line at once
+    - docs(changes): note the immediate startup banner (#18095)
+  omo-ai remains on 5.1.164 pending npm review.
+ReleaseNotesUrl: https://github.com/code-yeongyu/oh-my-openagent/releases/tag/v5.1.201
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omo.dev/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

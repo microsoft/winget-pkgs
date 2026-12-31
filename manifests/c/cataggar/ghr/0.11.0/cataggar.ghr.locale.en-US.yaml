@@ -1,0 +1,46 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: cataggar.ghr
+PackageVersion: 0.11.0
+PackageLocale: en-US
+Publisher: cataggar
+PublisherUrl: https://github.com/cataggar
+PublisherSupportUrl: https://github.com/cataggar/ghr/issues
+PackageName: ghr
+PackageUrl: https://github.com/cataggar/ghr
+License: MIT
+LicenseUrl: https://github.com/cataggar/ghr/blob/HEAD/LICENSE
+ShortDescription: An installer for GitHub releases.
+Moniker: ghr
+Tags:
+- cli
+- github
+- installer
+ReleaseNotes: |-
+  A toolkit for GitHub releases.
+  Highlights
+  - Install a tool by name (#274): when a release ships several tools, ghr install wazig-dev/wazig/wazigl picks that tool's build for your machine, with or without @<tag>. Each tool gets its own ID, so several from one repository can be installed side by side. ghr download works the same way.
+  - WebAssembly tools start fast (#279): ghr install compiles a tool that runs in Wasmtime to native code for your machine. wazig version drops from about 150 ms to 25 ms on an Apple silicon Mac, and from about 210 ms to 15 ms on Linux x64.
+  - More valid Windows signatures are accepted (#272, #275): Authenticode signatures with legacy PKCS#9 timestamps, contributed by @boumenot, and Microsoft signatures such as those on microsoft/vswhere, whose timestamp certificates do not mark their key usage critical.
+  Security
+  - Archives can no longer write outside the directory they are extracted to (#282): a crafted archive could write files anywhere the current user can. Please upgrade if you install or extract archives from sources you do not fully trust. Details: GHSA-vmc2-wg9g-xrxr.
+  Changed behavior
+  - Disk use: a precompiled tool takes more space, 59 MB for wazig. Set GHR_PRECOMPILE=0 to turn this off. A tool installed by an earlier ghr gets a native copy when you install it again.
+  - IDs: a tool selected by name is now installed as owner/repo/<tool> instead of owner/repo. Repeating an earlier install command keeps the ID. If you go back to an older ghr, it can list, run and uninstall such a tool, but cannot install it by name again.
+  - Default WebAssembly tool: if one of a release's WebAssembly tools is named after the repository, ghr install owner/repo now installs only that one.
+  - ghr download owner/repo now fetches the same default as ghr install when that is a single WebAssembly tool.
+  - 64-bit first: on x64, assets named 64bit or win64 are now preferred over 32bit or win32.
+  - Stricter Authenticode checks: every issuer must be a certificate authority, and the signing certificate must allow code signing. Some Windows files that passed before can now be rejected.
+  - Unusual archives: ghr now rejects a tar with entries below one of its own symlinks. ghr download --extract fails when an entry's path goes through a symlink that is already in the directory.
+  - ghr minisign generate now stops a gh command that times out instead of leaving it running (#281).
+  Full changelog: v0.10.5...v0.11.0
+  Install
+  Linux and macOS:
+  curl -fsSL https://raw.githubusercontent.com/cataggar/ghr/main/install.sh | GHR_VERSION=v0.11.0 sh
+  Windows (PowerShell):
+  $env:GHR_VERSION = 'v0.11.0'; iwr -useb https://raw.githubusercontent.com/cataggar/ghr/main/install.ps1 | iex
+  See Installation for package managers and uninstall instructions.
+ReleaseNotesUrl: https://github.com/cataggar/ghr/releases/tag/v0.11.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

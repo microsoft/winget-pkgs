@@ -1,0 +1,64 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.90
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.90
+  The project names the processes it starts, and Anchors closes the forgotten ones
+  A project starts processes that outlive their purpose: test workers that never exit, a dev server left over from yesterday, a watcher an agent left behind. The project names them in a new processes: block, by a pattern of their command line, with the limits past which a process counts as stuck or runaway:
+  processes:
+    watch:
+      - name: test workers
+        pattern: 'jest-worker'
+        max_age: 2h
+        max_memory: 25%
+        max_cpu:
+          - when: {cpus: "<=2"}
+            value: 1
+          - when: {cpus: ">6"}
+            value: 4
+          - value: 2
+        sustained: 5m
+    machine:
+      warn_free_memory: 10%
+      warn_load: 100%
+  The monitor checks these processes on each tick. A process counts as the project's when its working folder is under the root or one of its worktrees.
+  - Closing. A process past a limit is asked to end, and forced to end 10 seconds later if it is still running. The monitor reports it and records it in .anchors/procs-closed.jsonl. clear: never only reports.
+  - Never closed. The monitor itself, the processes it runs under, and any process outside the project.
+  - Windows. Windows does not report the processes' folders, so there processes are only reported.
+  - Machine limits. Free memory and load only warn.
+  Limits that depend on the machine. Every limit takes one of three forms, whether it belongs to a process, the machine or the disk:
+  - a single value;
+  - a share of the machine or of the volume (50%);
+  - tiers by the machine's CPUs and memory, where the first tier that matches wins.
+  Commands and docs.
+  - anchors load --procs shows the limits as they read on this machine, and which tier each came from.
+  - anchors doctor warns about processes past their maximum age.
+  - anchors guide processes and the anchors.yaml page explain how to declare it.
+  Fix: the disk clearing now sees a process reached through a link
+  The clearing compared a process's folder, which the system gives with links resolved, against a path that could still contain a link. When that happened, it did not see the process working there. It now compares real paths.
+  Changelog
+  - 2fecf79 docs(release): v0.2.90 notes
+  - 7c30198 feat(processes): the project names the processes it starts, and Anchors closes the forgotten
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.90
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

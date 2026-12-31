@@ -1,0 +1,64 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: CleverCloud.mdr
+PackageVersion: 0.8.0
+PackageLocale: en-US
+Publisher: CleverCloud
+PublisherUrl: https://www.clever-cloud.com/
+PublisherSupportUrl: https://github.com/CleverCloud/mdr/issues
+Author: Clever Cloud
+PackageName: mdr
+PackageUrl: https://github.com/CleverCloud/mdr
+License: MIT
+LicenseUrl: https://github.com/CleverCloud/mdr/blob/v0.6.0/LICENSE
+Copyright: Copyright (c) 2026 Clever Cloud
+CopyrightUrl: https://github.com/CleverCloud/mdr/blob/v0.6.0/LICENSE
+ShortDescription: A lightweight Markdown viewer with live reload and multiple rendering backends
+Description: 'mdr opens a Markdown file and renders it, without a project, a server or an editor extension. It reloads the document as it changes on disk, renders Mermaid diagrams to SVG natively rather than through a headless browser, and offers three backends: a native window (gui), the system webview (web), and a terminal UI (tui) that works over SSH.'
+Moniker: mdr
+Tags:
+- cli
+- documentation
+- markdown
+- mermaid
+- reader
+- rust
+- terminal
+- tui
+- viewer
+ReleaseNotes: |-
+  The document column follows the window again, the images in the terminal are
+  clipped instead of being re-fitted, and a key press acts once on Windows.
+  Changed
+  - The cap on the document column is opt-in (#73). The column was capped at
+    900 points in gui and web, and the cap is what a reader could not get
+    past: the column stopped growing above about 1136 points of window, so
+    widening the window changed nothing — and the window opens at 1100×900, just
+    under the cap, so the first enlargement gained about 4 % and then nothing.
+    content-width in the config file still caps the column; without it, the
+    column takes the width of the pane, so the document follows the window.
+
+  Fixed
+  - A key press acts once, not twice, in the terminal on Windows (#83).
+    crossterm delivers a release event for every key it reads on Windows, and
+    the terminal backend matched on the key code alone, so the release of a key
+    replayed the action its press had already performed: j scrolled twice, q
+    quit, the search bar took two characters. Only a press and a repeat act
+    now — a repeat still acts, so holding a key down keeps scrolling.
+  - An image in the terminal is clipped, not re-fitted (#13). Scrolling past
+    an image squeezed it into whatever was left of the pane: the picture
+    changed shape as the strip grew, and stayed pinned to the top of the pane
+    instead of scrolling. The image is now drawn at its own size and clipped by
+    the pane, so the rows that stay visible are the rows the image had before
+    the scroll. A side effect worth having: each scroll step used to re-encode
+    the whole image.
+    The height an image takes in the document is now the height it is drawn at.
+    The two used to differ, which left a hole under the image and made the
+    scroll offsets wrong.
+ReleaseNotesUrl: https://github.com/CleverCloud/mdr/releases/tag/v0.8.0
+Documentations:
+- DocumentLabel: README
+  DocumentUrl: https://github.com/CleverCloud/mdr#readme
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

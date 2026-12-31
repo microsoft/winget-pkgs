@@ -1,0 +1,82 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: anyvm-org.anyvm
+PackageVersion: 0.8.0
+PackageLocale: en-US
+Publisher: anyvm.org
+PublisherUrl: https://anyvm.org/
+PublisherSupportUrl: https://github.com/anyvm-org/anyvm/issues
+PackageName: anyvm
+PackageUrl: https://github.com/anyvm-org/anyvm
+License: MIT
+LicenseUrl: https://github.com/anyvm-org/anyvm/blob/HEAD/LICENSE
+ShortDescription: Run any VM anywhere -- bootstrap BSD, Illumos, and Linux guests with QEMU.
+Description: |-
+  anyvm boots a prebuilt BSD, Illumos, Linux, Hurd or Plan 9 guest under QEMU
+  with one command. It downloads the image, configures firmware, ssh, folder
+  sync and port forwarding for that guest on that architecture, then drops you
+  into a shell or runs your command and exits.
+
+  anyvm drives QEMU but does not bundle it, so QEMU is declared as a package
+  dependency and winget installs it first. Pass --skip-dependencies to install
+  anyvm on its own and supply QEMU yourself.
+Moniker: anyvm
+Tags:
+- ci
+- dragonflybsd
+- emulator
+- freebsd
+- haiku
+- illumos
+- netbsd
+- openbsd
+- qemu
+- solaris
+- virtual-machine
+- vm
+ReleaseNotes: |-
+  new --dns-server option, no half-written files after a failed sync or
+  download, FreeBSD 15.2, HyprBSD 15.2, MidnightBSD 4.1.1, Tribblix 0m41.2
+  New option:
+  --dns-server The DNS server (IPv4) the guest uses instead of the
+  default one. Repeatable. The guest gets it over DHCP
+  while it boots; after a reboot inside the guest the
+  default applies again. Redox uses only the first
+  server. Conflicts with --console, --attach, --mon off
+  and --ssh-port off.
+  New default builder versions:
+  freebsd 2.3.0 -> 2.3.2 15.2 and 15.2-kde6; 15.0-kde6 and
+  15.1-kde6 are back
+  hyprbsd 2.0.3 -> 2.0.4 15.2; 15.1 is no longer built and stays
+  at v2.0.3
+  midnightbsd 2.0.9 -> 2.1.1 4.1.0 and 4.1.1
+  netbsd 2.3.2 -> 2.3.3 no fixed DNS servers in the images
+  omnios 2.1.4 -> 2.1.6 no fixed DNS servers in the images, one
+  DHCP address on the NIC
+  openindiana 2.1.6 -> 2.1.7 names without an IPv6 address no longer take
+  15 s to look up
+  tribblix 2.0.8 -> 2.1.1 0m41.2; no fixed DNS servers in the images,
+  same lookup fix
+  NetBSD, OmniOS, OpenIndiana, Solaris and Tribblix guests now use the DNS of
+  the host by default. Only OpenIndiana 202510 still uses 1.1.1.1 and 8.8.8.8.
+  With an older OpenIndiana or Tribblix image (--builder), the 15 s lookups
+  can come back; --dns-server 1.1.1.1 avoids them.
+  Fixes:
+  - Files pulled from the guest, downloads and images get their name only
+    when they are complete, so a failure no longer leaves a broken file in
+    place of a good one. An image that another VM uses is never replaced.
+  - The tar sync respects --sync-exclude when it copies back from the
+    guest, and reports an archive that was cut off. Zeros inside a file no
+    longer end it.
+  - A 9p sync that failed is reported as failed.
+  - ~/.ssh/config: key paths with spaces work, and the Include for the VMs
+    counts for every host. The ssh config inside the guest is kept.
+  - The home directory on the host keeps its mode. Only write permission
+    for others is removed, when the guest logs in to the host.
+  - --snapshot no longer deletes the saved UEFI variables.
+  - --help and -h after "--" belong to the command for the guest.
+  Full Changelog: v0.7.9...v0.8.0
+ReleaseNotesUrl: https://github.com/anyvm-org/anyvm/releases/tag/v0.8.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

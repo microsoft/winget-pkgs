@@ -1,0 +1,47 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: en-US
+ShortDescription: A cross-platform P2P remote-control engine built for high refresh rates and low latency.
+Description: |-
+  KuKu Remote is a cross-platform remote-control engine written in Rust and Tauri for Windows, macOS, Linux, Android, iOS/iPadOS, and HarmonyOS NEXT, built for high refresh rates up to 144Hz and low latency.
+  Its three-tier transport (KRP v1, KRP-UDP, and striped relays) races a Happy-Eyeballs LAN/WAN direct path with UPnP, PCP, and NAT-PMP hole punching, Fake-IP TUN bypass, and XOR FEC with NACK/TLP tail recovery, then falls back to a self-hosted zero-telemetry relay or to sign-in based cloud mesh at remote.kukuvm.com.
+  End-to-end encryption is mandatory: every control, video, audio, file, clipboard, and PTY terminal packet uses X25519 with ChaCha20-Poly1305 and pins host identities with Ed25519, so relays cannot inspect a single pixel or keystroke.
+  On Windows the host engine captures through DXGI Desktop Duplication with WGC and GDI fallback, adds Media Foundation H.264 encoding, scRGB HDR tone mapping, and SSE4.1 row swizzle, and supports a pre-login Winlogon service with Secure Desktop through SendSAS plus a controlled-side banner and privacy curtain.
+  It also provides a multi-device screen wall, bidirectional file transfer, pinning remote Android apps as native desktop shortcuts, and a Zero-SSH persistent terminal with an MCP gateway.
+Tags:
+- e2ee
+- file-transfer
+- lan
+- low-latency
+- p2p
+- remote-control
+- remote-desktop
+- screen-mirroring
+- secure-desktop
+- streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.9.051 (2026-12-28)
+  Fix drag coalescing regression, EasyTier/QSV quality & latency, Win10 dual-VDD, Ubuntu Xorg pre-login capture, fit-window/screen-wall/Turnstile & Relay 443 proxy & Merge PR #121 IME fixes, fix Windows lockscreen curtain auto-unlock (#111), Win10 pre-login black screen, UAC pipe OTA self-heal & Android >4K decode downscale
+  🐛 Bug Fixes
+  - net: Fix v0.1.9.050 FrameScheduler regression that bypassed pointer-drag and wheel coalescing, and prevent legacy host UdpReliableStream video fallback from locking out UDP recovery
+  - windows: Bundle and auto-select signed MttVDD v24.12.24 for Windows 10 (build < 22000) with forced downgrade from 26.12.3 (keeping 26.12.3 on Win11) plus localized guidance; forward custom proxy & disable Tracking Prevention on isolated Windows WebView2 profile; add one-click System Browser SSO fallback on Turnstile stall/error (#118)
+  - linux: Add read-only X11 MIT-SHM capture fallback to Linux pre-login service when NVIDIA Xorg GDM bypasses DRM KMS (0 active CRTCs), switch systemd PrivateTmp to no with upgrade self-healing, and log active VT/Xorg diagnostics
+  - macos: Cherry-pick community fix (@r0n9, PR #119 Commit 1): serialize macOS VideoToolbox bitrate/quality property updates onto _encodeQueue under _vtFlushMutex with no-op deduplication to prevent flush races and Tokio worker stalls
+  - ui: Fix multi-host switching breaking Fit-to-Window via stale streamStats and transient adaptive overwrite (#116); stop paused Screen Wall from refreshing on rtt_ms jitter; add persistent bidirectional Controlling / View-Only toggle in desktop stage top bar
+  - relay: Fix self-hosted kuku-relay appending :17690 when RELAY_PROXY_TLS=true behind 443 reverse proxies (Traefik/Nginx/Caddy), and align docker-compose.yml, docker-start.sh, startup logs, and client deploy wizard
+  - input: Merge community PR #121 (closes #120, thanks @Ryan119911): require fresh logind greeter/lock verification before Linux root helper wake_screen Shift taps; swallow bare Shift & Shift chords on focused Windows remote sessions (preserving Shift boss keys, macOS companion keys, and frontend native modifier state) so bare Shift no longer toggles local IME
+  - windows: Fix Windows lockscreen curtain auto-dismiss short-circuiting on offscreen PasswordBox focus (#111) with 30ms VK_SPACE hold, retry, and frontend follow-up probe; fix Win10 pre-login WinSta0\Winlogon black frames by enabling DWM anchor, DXGI WARP fallback, and GDI CAPTUREBLT for system worker capture; add non-blocking debounced self-heal when KuKuRemoteService named pipe stays unavailable after core_silent OTA restart
+  - android: Fix Android hardware decode stall loop (reopen_same) on >4K Level 6.0 hosts (e.g. 3840x2560): cap mobile streams within Level 5.2 hardware decode bounds and auto-step down host resolution on repeated hardware decode timeouts
+  ✨ Improvements & Architecture
+  - video: Fix 1:1 resolutions wider than 16:9 (e.g. 1920x1020) being mis-scaled to 1814x964 over non-LAN/EasyTier; preserve legacy Intel QSV hardware encoding via mod-16 padding + H.264 SPS crop patching; raise low-RTT Overlay QoS clarity floor
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.051
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: Security and signature verification
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: locale
+ManifestVersion: 1.28.0

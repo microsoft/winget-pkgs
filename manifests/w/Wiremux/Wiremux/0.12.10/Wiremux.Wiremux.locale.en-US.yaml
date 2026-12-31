@@ -1,0 +1,38 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Wiremux.Wiremux
+PackageVersion: 0.12.10
+PackageLocale: en-US
+Publisher: Wiremux
+PublisherUrl: https://github.com/wiremuxhq/wiremux
+PublisherSupportUrl: https://github.com/wiremuxhq/wiremux/issues
+PackageName: Wiremux
+PackageUrl: https://github.com/wiremuxhq/wiremux
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/wiremuxhq/wiremux/blob/v0.9.3/LICENSE
+ShortDescription: Wiremux maps Chat Completions, Messages, Responses, Gemini, and Converse through one IR.
+Moniker: wiremux
+Tags:
+- anthropic
+- llm
+- openai
+- proxy
+- rust
+ReleaseNotes: |-
+  wiremux 0.12.10
+  The local proxy accepts a POST from a browser page on 127.0.0.1, localhost, or [::1].
+  list_models keeps the context size vLLM and llama.cpp send. auth login names the environment variable the shipped profile already uses.
+  Bug fixes
+  - A POST to the loopback proxy with Origin: http://127.0.0.1:<port> returned HTTP 403 and the body forbidden origin. The same POST with no Origin already reached the handler. An http or https origin is allowed when the host is 127.0.0.1, localhost, or [::1], with an optional port and no path, user, query, or fragment. A foreign host, null, and file: stay HTTP 403. Sec-Fetch-Site: cross-site still returns HTTP 403 (#903).
+  - list_models left the context size empty for vLLM and llama.cpp rows. A data[] row now reads max_model_len, context_length, n_ctx_train, max_context_length, max_input_tokens, context_window, then inputTokenLimit. The first positive u32 wins. Zero, a negative number, and a value above u32 fall through to the next key. A numeric string counts, and a fraction is truncated toward zero. n_ctx stays unread. Gemini models[] is unchanged (#896).
+  - auth login openai asked for an [oauth] table. The shipped profile already sets access_env to OPENAI_API_KEY. Login now says the token comes from that variable. auth login openai-codex-oauth no longer asks for a product client id. It points at openai-codex. The command still exits 2 (#896).
+  - auth login openrouter-codex asked for an [oauth] table. Env subst drops Authorization when OPENROUTER_API_KEY is unset, so login used to miss the header. It now reads {env:VAR} names from the shipped [headers] table before subst and names OPENROUTER_API_KEY. The command still exits 2 (#900).
+  Upgrading
+  Set wiremux and wiremux-auth to 0.12.10. No public struct or enum field was added. shipped_header_env_names is a new function. Existing calls stay valid.
+  The lockfile uses zbus 5.19.2 and zvariant 5.15.2. keyring stays 4.2.0.
+  Full changelog
+  v0.12.9...v0.12.10
+ReleaseNotesUrl: https://github.com/wiremuxhq/wiremux/releases/tag/v0.12.10
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
