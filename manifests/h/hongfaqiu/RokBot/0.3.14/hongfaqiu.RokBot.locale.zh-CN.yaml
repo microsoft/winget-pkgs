@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.14
+PackageLocale: zh-CN
+PackageUrl: https://rokbot.cosfoc.com/
+ShortDescription: 私有化多 Bot AI 工作空间，支持沙箱云电脑、实时语音、交互画布与插件工作台。
+Description: RokBot 是一款支持自托管的私有化多 Bot AI 工作空间，提供独立人设、持久化 Markdown 记忆、多模型路由与故障转移、可选沙箱云电脑、实时语音、交互画布与插件工作台，覆盖桌面端、移动端与 Web 端。
+Tags:
+- 人工智能
+- 多智能体
+- 工作空间
+- 自托管
+ReleaseNotes: |-
+  组件版本
+
+  | 平台 / 组件                               | 版本                      |
+  | ----------------------------------------- | ------------------------- |
+  | Host 服务端                               | v0.3.14                   |
+  | Cloud Box（GHCR 多架构镜像）              | v0.3.14                   |
+  | Desktop 桌面端（macOS / Windows / Linux） | v0.3.14                   |
+  | Web UI                                    | v0.3.14                   |
+  | Android 原生端                            | v0.3.14（versionCode 84） |
+  | iOS 原生端                                | v0.3.0（build 72）        |
+
+  Host 服务端（v0.3.14）
+  新增与优化
+  - Owner 级 allow-all 自动化策略与三档 extraAllowedTools（#754）：支持非管理员的 Bot 拥有者（member 角色）为自己的 Routine 配置 allow-all，运行时自动按角色收紧权限边界——隔离宿主机特权/沙箱/CUA/ACP 工具、管理员共享连接器及全局/桌面插件写操作——并支持三档 extraAllowedTools 分级控制。
+  - MCP 透传 Bot agentId 与按 Bot 隔离会话（#751）：向 MCP 服务端透传调用方 Bot 的 agentId（X-RokBot-Agent-Id 请求头），并按 (connector, account, agent) 维度隔离有状态 MCP 会话（Mcp-Session-Id），避免多 Bot 互相串用会话。
+  - 多租户 RBAC、KV 前缀稳定性与工作线程隔离（#755）：全面加固 @rokbot/protocol 与 Host 内核的多租户 RBAC 校验、提示词 KV 前缀稳定性、审批协调器、OS 沙箱、本地 Box 执行、语音回放票据及子代理 Worktree 隔离。
+  问题修复
+  - Hindsight 与外部记忆可靠性全面修复（#759、#765、#768、#773、#774）：默认关闭 Hindsight bank 的 enable_observations 并增加召回去重兜底；新增写路径独立超时 retainTimeoutMs（默认 60000 ms），与召回超时 timeoutMs 解耦；修复 Hindsight retain/recall schema 与基于 document_id 的 forget 删除；按操作类型隔离熔断器并隔离每 bank 预取超时；在 Dream 整合与记忆抽取期间同步传播外部记忆 forget/retain；支持删除拥有者时清理外部记忆 bank 及 allowPrivateNetworks 内网访问开关。
+  - 内置 agent-notes 插件可用化与 VNC 结构化状态页（#750、#752）：修复 agent-notes 插件命名空间工具名与受挂载边界约束的 HTML 资源票据重写；将晦涩的 VNC 兜底错误页替换为结构化状态码与重试提示，并修复桌面 Slot 来源（Origin）推导。
+  Cloud Box 容器（v0.3.14）
+  问题修复
+  - Box Daemon 执行防护与共享浏览器状态加固（#766）：加固容器内 execsvc 执行边界校验与 shared-browser-state 共享浏览器状态稳定性。
+  Desktop 桌面端（v0.3.14 — macOS / Windows / Linux）
+  新增与优化
+  - 同步内置 Web UI v0.3.14 与 @rokbot/protocol（#750、#752–#755、#759、#762、#774）：内置新版 Web UI v0.3.14（Routine 无人值守策略配置、Owner 级 allow-all 权限控制、结构化 VNC 状态/重试界面、agent-notes 插件与沙箱 CSP/Origin 隔离）及更新后的 @rokbot/protocol 协议与 Deep Link 边界校验。
+  问题修复
+  - 沙箱源隔离、local-exec 解析、CUA 边界与会话清理（#762）：加固 Electron IPC 安全校验、local-exec 命令解析与隔离、CUA 驱动边界、coding-workbench / agy-remote 工作区隔离、凭据与更新器生命周期，以及多账号切换时的会话清理。
+  Web UI（v0.3.14）
+  新增与优化
+  - Routine unattendedPolicy 配置与风险提示（#753、#754）：在 Bot 的 Routine 设置中开放 unattendedPolicy（ask / allow-read-only / skip / allow-all）配置，附带管理员权限门控、明确风险提示及 Owner 级 allow-all 支持。
+  - VNC 结构化状态/重试体验与 agent-notes 插件修复（#750、#752）：将 BotScreenPreviewCard 与 CloudComputerModal 中的隐晦 VNC 兜底错误改为结构化状态展示与一键重试，并修复 agent-notes 插件界面加载。
+  问题修复
+  - 沙箱 CSP/Origin 隔离、听写/输入竞态与切号清理（#762）：收紧插件 iframe 的 CSP 与 Origin 隔离、Markdown 与链接安全校验、语音停止生命周期、输入框听写竞态，以及切换账号时的状态与缓存彻底重置。
+  Android 原生端（v0.3.14 · versionCode 84）
+  新增与优化
+  - Routine unattendedPolicy 配置与 Owner 级 allow-all 对齐（#753、#754）：在 RoutinesScreen 与 RoutineDetailScreen 中开放 Routine 无人值守策略配置、权限门控及风险提示。
+  问题修复
+  - WebView/链接策略、语音播放生命周期、Tailcat 恢复与 SSRF 防护（#766）：全面加固 WebView 导航/下载与 Deep Link 策略、语音通话与波形条播放生命周期、Tailcat 重连恢复状态机、SSE 连接边界、媒体磁盘缓存与 SSRF 防护。
+  iOS 原生端（v0.3.0 · build 72）
+  新增与优化
+  - Routine unattendedPolicy 配置与 Owner 级 allow-all 对齐（#753、#754）：在 BotDetailView 与 RoutineScheduleFormatter 中开放 Routine 无人值守策略配置、权限门控及风险提示。
+  问题修复
+  - WebView/链接策略、语音播放生命周期、Tailcat 恢复与 SSRF 防护（#766）：全面加固 VNCWebView 与插件 WebView 链接策略、语音通话与语音条音频会话生命周期、TailcatManager 重连恢复、SSE/HTTP 客户端 SSRF 防护、Keychain 存储与媒体磁盘缓存边界。
+ManifestType: locale
+ManifestVersion: 1.28.0
