@@ -1,0 +1,79 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Memos.Memos
+PackageVersion: 26.11.3
+PackageLocale: en-US
+Publisher: Memos
+PublisherUrl: https://usememos.com
+PublisherSupportUrl: https://github.com/usememos/memos/issues
+PrivacyUrl: https://usememos.com/privacy
+PackageName: Memos
+PackageUrl: https://github.com/usememos/memos
+License: MIT
+LicenseUrl: https://github.com/usememos/memos/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 Memos
+ShortDescription: Open-source, self-hosted note-taking app for your everyday thoughts.
+Description: |-
+  Memos is an open-source, self-hosted note-taking app for your everyday thoughts.
+  - Everyday writing. A single sentence can be a whole memo, or you can take your time with a longer entry, using Markdown to give your words more structure.
+  - A personal timeline. Each memo stays with the day you wrote it, bringing your thoughts together in a timeline you can look back through. Tags connect related thoughts across those days, making it easy to pick up a topic again or find something you remember writing.
+  - Your own data. Your record lives on your own server, and your data stays yours.
+  - Sharing you control. You choose what stays private, what to share with family and friends, and what to publish on the web. In shared spaces, you can write alongside others while each person keeps their own memos.
+Tags:
+- markdown
+- memo
+- microblog
+- note-taking
+- notes
+- open-source
+- self-hosted
+- sqlite
+- timeline
+ReleaseNotes: |-
+  Memos 26.11.3 adds AI tag suggestions, gives each Space one shared timeline, and opens memo actions on right-click. AI provider setup, the calendar, snippets, and SSO sign-in also improve.
+  Highlights
+  - Tag suggestions: With a text generation provider configured, Suggest tags with AI in the composer proposes tags for a draft and prefers the tags you already use. (tag suggestions)
+  - Spaces: A Space has one timeline that shows every member's readable memos, newest first. A memo written in a Space starts with the Space audience and a comment starts with its parent's audience, so members see each other's memos and comments. You can still pick any audience before saving. (#6625)
+  - Places and account: The sidebar title lists Home, Explore, and every Space in one menu that closes when you choose a place. The account moves to the sidebar's last row, with Inbox, Archived, Settings, theme, language, and Sign out, and it shows the unread count while something is unread. (#6625)
+  - Memo actions: Right-click a memo card to open its More menu at the pointer, even when the card's header has scrolled out of view. Links, images, and selected text keep the browser's own menu. (#6611)
+  - Calendar: The month grid lists every memo of a day, one row each, and ends with "+N more" when a day holds more than fit. (#6615)
+  Fixes and polish
+  - Editor and attachments: Editing or renaming an attachment, such as a saved drawing, keeps its place in the memo. Mermaid diagrams draw without the code block background and in the app's font. Code blocks highlight Visual Basic (vb, vba, vbnet, vbscript). Copy coordinates works on instances served over plain HTTP. (#6669, Mermaid diagrams, #6655, #6612)
+  - Memo view: Opening a memo keeps the line wrapping it has in the timeline. A metadata row keeps its detail readable while hovered, such as a related memo's date or a file's type and size. Long timestamp tooltips wrap inside the tooltip. (line wrapping, metadata rows, #6660)
+  - Snippets: Snippets of linked, related, and parent memos carry up to 160 characters and end with "…". They keep @mentions, put a space between nested list items, turn line breaks inside inline code into spaces, and show escaped characters and entities as the text they stand for. Long memos also parse faster. (longer snippets, #6622, #6624, #6644, #6667, #6654)
+  - Files: Two uploads with the same filename at the same moment no longer overwrite each other on local storage whose path template has no {uuid}. Local attachments named index.html open instead of returning 404. On a private instance, a file request with an expired session gets a sign-in error instead of a server error. (#6607, #6637, #6623)
+  - Import: Importing an archive that replaces a memo checks the image references of the incoming content, and an import that fails no longer deletes unlinked attachments that existed before it. (#6613)
+  - Interface and languages: Bengali is available. Korean, Hebrew, Russian, and Simplified Chinese translate their remaining English strings, Japanese translates usage limits, and the SSO provider summary uses each language's plural forms. Sidebar titles use the interface font and leave the serif to the Memos wordmark. Full width sits with the layout options and says why the Auto layout locks it. Long Space lists scroll inside their menu. (#6670, #6616, #6635, #6650, #6649, #6648, #6651, sidebar titles, Full width, Space lists)
+  Administration and integrations
+  - AI providers: Settings > AI names each provider by the service it connects to. Eight provider types cover hosted services, local model servers, and any OpenAI-compatible or Anthropic-compatible API; local and compatible types can run without an API key. Each provider shows its status and lists its models in a searchable model field. Saving a new or changed provider checks the connection and shows the reason in the dialog when it fails. Transcription and tag suggestions each have a Try it playground that calls the provider with the saved settings. (provider catalog, AI settings)
+  - AI errors: A failed provider call reports a fixed message and a reason, such as a rejected key, an exhausted quota, or an unreachable endpoint; the provider's own error text is never shown. Provider calls do not follow redirects, and an unreachable localhost endpoint explains that the address is resolved on the Memos server. Audio the transcription provider cannot take is refused as an invalid request instead of a server error. (AI settings, provider catalog, #6608)
+  - SSO: When an instance URL is configured, SSO sign-in and identity linking accept only that instance's /auth/callback as the redirect URI, so a caller can no longer choose the URI sent to the identity provider. (SSO redirect URI)
+  - Webhooks: A receiver that answers 2xx without a JSON body, such as 204 No Content, counts as delivered instead of logging a failure. (#6627)
+  - Declarative configuration: config plan checks linked identities and the remaining sign-in methods against the state the apply would leave. A plan that removes an identity provider no longer accepts identities linked to it. (#6620)
+  - API: AIService.SuggestTags suggests tags for a draft, limited to 20 requests per user per hour. AIService.ListAIProviderTypes and ListAIProviderModels describe provider types and a saved provider's models for administrators, and InstanceProfile.ai_features tells signed-in users which AI features are on. CreateUserWebhook, UpdateAttachment, and UpdateUserSetting return an invalid-argument error for a request without a body instead of a server error. (AI settings, provider catalog, #6628)
+  - Maintenance: The background pass that rebuilds memo metadata no longer skips a memo when memos are deleted while it runs. (#6666)
+  Upgrade notes
+  - Database: This release adds no schema change after 26.11.2. When upgrading from 26.11.0 or earlier, follow the 26.11.1 migration steps: back up, stop other writers, and start one instance first.
+  - SSO and the instance URL: If --instance-url is set, it must be the address people sign in at: same scheme, host, and port. Sign-in through SSO and linking an identity fail with redirect_uri must be <instance URL>/auth/callback when the browser's address differs. Before upgrading, check the instance URL and that the identity provider's registered redirect URI is <instance URL>/auth/callback. Instances without an instance URL behave as before. (SSO redirect URI)
+  - AI settings: Administrators should open Settings > AI after upgrading. (AI settings, provider catalog)
+    - A transcription setting stored without a model reads as off. Choose its provider and model again.
+    - A provider of type OPENAI that points at another service's endpoint keeps working, but is offered only what OpenAI serves. Change its type to the real service (DEEPSEEK, OPENROUTER, OLLAMA) or to OPENAI_COMPATIBLE, and enter the API key again when you do.
+    - Provider endpoints must be http or https URLs that answer without redirecting. Enter the final URL.
+    - Provider calls no longer pick up OPENAI_* environment variables set on the server. Put the key and endpoint in the provider itself.
+  - AI setting API: API clients and configuration files that write the AI instance setting must change as follows. (AI settings, provider catalog)
+    - The setting is admin only. GetInstanceSetting no longer returns it to other signed-in users; they read InstanceProfile.ai_features instead.
+    - A capability is on when it is set and off when it is unset. transcription and text_generation each need both provider_id and model; an empty provider_id no longer means off, and the server no longer chooses a transcription model.
+    - UpdateInstanceSetting replaces the setting whole. Omitting transcription or text_generation turns that capability off.
+    - InstanceSetting.AIProviderType names the service: OPENAI, GEMINI, ANTHROPIC, DEEPSEEK, OPENROUTER, OLLAMA, OPENAI_COMPATIBLE, ANTHROPIC_COMPATIBLE. The *_COMPATIBLE types require an endpoint; OLLAMA and the *_COMPATIBLE types accept an empty API key. An endpoint equal to its type's default is stored and returned as empty.
+    - Changing a provider's type or endpoint requires its API key again. An update to the same connection still accepts an empty key to keep the stored one.
+    - UpdateInstanceSetting lists the models of each new or changed provider and refuses the save when the key is rejected, the endpoint cannot be reached or redirects, or the provider does not answer in time. The error carries an AI_* google.rpc.ErrorInfo reason. It also refuses a capability whose provider type cannot serve it, such as an ANTHROPIC provider for transcription.
+  - SSO API: AuthService.SignIn with sso_credentials and UserService.CreateLinkedIdentity reject a redirect_uri that is not /auth/callback on the configured instance URL. (SSO redirect URI)
+  - Space links: /spaces/{id}/explore is removed. Use /spaces/{id}, which now shows every member's memos. (#6625)
+  - Snippets in the API and webhooks: Memo.snippet carries up to 160 characters and ends with "…" where it used to stop at 64 characters and " ...". Clients that detect a cut snippet by its trailing " ..." need to look for "…". (longer snippets)
+ReleaseNotesUrl: https://github.com/usememos/memos/releases/tag/26.11.3
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://usememos.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

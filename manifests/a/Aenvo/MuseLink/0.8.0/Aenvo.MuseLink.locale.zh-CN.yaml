@@ -1,0 +1,67 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.8.0
+PackageLocale: zh-CN
+ShortDescription: 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+Description: |-
+  MuseLink 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+  文件授权：选择指定文件夹及其子目录，或从本机固定磁盘中选择授权范围，默认保护凭证与敏感系统路径。
+  本机文件工具：让 Muse 按文件名查找文件、列出目录、读取内容，并按需写入与建目录。
+  受控命令执行：默认关闭；按需开启后，让 Muse 在授权项目子目录内运行开发工具与受控 PowerShell/cmd，运行于每工作区独立 SID 的 Windows 写受限沙箱与三档审批弹窗下。
+  公网连接：默认使用 Tailscale Funnel，也支持 Cloudflare 命名隧道（自有域名）。
+  专用凭证：在「连接」生成并复制 Muse 接入说明与专用令牌，在「设置 → 数据」轮换、撤销或定位令牌文件，日志自动脱敏令牌。
+  桌面管理：按时间、结果、范围与关键词检索日志，在「设置 → 数据」查看占用、清除/导出（JSONL/CSV）日志与管理本机索引；支持开机静默自启、关闭时最小化到托盘、退出自动回收全部托管子进程，支持简体中文 / English。
+Tags:
+- cloudflare-tunnel
+- muse
+- tailscale
+- 人工智能
+- 文件共享
+- 文件搜索
+- 沙箱
+- 远程访问
+ReleaseNotes: |-
+  新增功能
+  - 新增大文件分块 raw 二进制流式上传、断点续传、可选 SHA-256 校验与原子落盘（#85）：与读取侧 raw=1 对称，/agent/v1 现支持通过 /agent/v1/write/uploads 创建分块二进制上传会话（默认单块上限 16 MiB、单文件上限 1 GiB），以 application/octet-stream 逐块直传消除 Base64 膨胀与整包内存驻留，支持按已落盘 offset 查询与断点续传，提交时原子替换目标文件并返回整文件 SHA-256，仅在创建或提交时提供 expected_sha256 才进行比对（中断或校验失败绝不破坏原文件）。
+    - 句柄暂存与全生命周期回收：core/handle/{mod,windows,unix}.rs、core/raw_uploads.rs、core/api.rs 与 service.rs 抽出跨平台 StagedWrite（钉住已验证目录句柄并创建独占临时文件，重命名前后复核目录与目标身份防篡改，支持 if_version 条件写；Linux renameat2(RENAME_NOREPLACE) / macOS renameatx_np(RENAME_EXCL) 排他新建并在网络/FUSE/WebDAV 不支持时复核回退），限制全局并发 4 会话、未提交暂存配额 2 GiB 与 30 分钟空闲自动回收，在令牌轮换/停用/撤销、收紧目录写授权、暂停连接、自动更新挂起或退出时即时清理未提交临时文件，并在 GET /agent/v1/roots 新增 write_capabilities 能力声明与四语 agent-setup.ts 接入说明。
+  - 新增只读协作令牌、单令牌人工审批锁与按异常聚焦的任务详情布局：关闭文件写入权但开启协作的 Muse 令牌现会自动进入零写权「只读协作」模式（可看进度与提建议，禁止派单/审批/验收/取消），具备写入权的协作令牌以正向「审批与验收任务」能力开关控制是否允许 Muse 直接代批方案与验收（新建令牌默认关闭，即默认仅限本机桌面端或已配对远程审批台人工拍板，存量令牌保持兼容）；任务空间编辑重构为清晰的三分页弹窗，任务详情重构为轮次感知的单源预审意见卡与按异常聚焦层次。
+    - 令牌角色与后端强约束：core/agent_tokens.rs、core/access_runtime.rs、core/agent_tasks/runtime.rs 与 core/api.rs 新增 AgentTaskRole（assistant_only / dispatch_only / full_collab，存量令牌默认向后兼容为 full_collab）与 require_task_approval（只收紧不放宽，同时覆盖全局直接入箱与空间自动验收），后端创建/更新强制校验 assistant_only 零写权与零命令权且禁止发送 comment 转向消息、dispatch_only 必须开启确认锁，令牌降级时同步收紧在途任务（且自动验收实时复查当前令牌权限）并向子任务透传确认锁，非 Worker comment/advise 不延长执行或排队超时；在 /agent/v1/roots 透出 agent_task_role 并于 /agent/v1/agent-tasks* 逐接口返回 HTTP 403 硬拦截越权动作；agent-setup.ts 四语接入简报同步按角色与确认锁生成定制说明。
+    - 桌面治理界面：agent-connection.tsx 在 2×3 权限网格内提供联动的「审批与验收任务」开关（首次引导与新建可写令牌默认关闭，重新开启写入或协作权限时仍需单独开启该能力）；space-edit-dialog.tsx 重构为「基本信息 / 协作流转 / 条款与限制」三分页；task-detail.tsx、task-sidebar.tsx 与 diff-viewer.tsx 按 concern > caution > support 聚合本轮预审意见（新一轮重提后旧意见自动归档不误亮红灯，支持一键「填入打回意见」与低 Token「复制给 Muse」），拆分敏感/越界标识并补齐往轮返工记录；approval-dialog.tsx 修正高风险徽标使用语义 danger 变体。
+  - 完善助理机制最小闭环：子任务权限封顶、助理结构化意见、澄清选项结构化答复与托管 CLI 有界自动续跑：拆分子任务现强制继承并收窄父任务的目录、范围、门控与配额上限，桌面端支持父子任务双向跳转；Muse 助理可通过 advise 动作在不改变任务状态的前提下发表结构化参考意见与对照条款（有发言权、无否决权，最终决策仍归主人），澄清提问答复同步记录选项索引；当本机托管 CLI 在审批、澄清或返工节点正常退出并收到用户放行后，支持单任务最多 10 轮有界自动续跑，验收与核验区同步展示最近接手时的仓库/引用变更提醒与空间对齐条款。
+    - 子任务权限封顶与父子导航：core/agent_tasks/{model,collaboration,runtime}.rs 对携带 parent_task_id 的任务强制执行同空间、目录不越界、scope_paths 继承或严格收窄、合并父级 out_of_scope、不弱化 require_plan_review、超时/返工/交接上限不高于父任务，以及嵌套深度 ≤ 3 与单父任务活跃子任务 ≤ 4 的硬约束，并在 claim_task 注入 SUBTASK PRIVILEGE CAP 提示；task-detail.tsx 新增「父任务」与「子任务」折叠导航区块。
+    - 助理非否决意见与结构化答复：model.rs、runtime.rs、inspection.rs 与桌面端 task-detail.tsx / task-meta.ts / pages/tasks.tsx 新增 POST /agent/v1/agent-tasks/{task_id}/reply 的 action: "advise"（请求使用 message、stance 与可选 referenced_guardrails，单任务最多保留 8 条、推送 assistant_advised 决策事件且永不修改主状态，桌面卡片提供「转交执行 Agent 核实」单按钮而不阻断主人拍板）及 action: "answer" 的 selected_option_index 校验与持久化。
+    - 托管 CLI 有界自动续跑、桌面可见性与接入简报：core/cli_runner.rs、runtime.rs 与 service.rs 为托管 CLI 会话引入单任务 MAX_AUTO_CONTINUES = 10 有界自动续跑（仅在 managed_cli_session 且同代进程有正常退出 exit_code == 0 证据并收到 plan_approved / plan_rejected / clarification_answered / revision_requested / advice_forwarded 后无损排队续跑，不计入异常交接次数、绝不在异常退出/超时/升级态续跑、绝不干扰外部 IDE MCP 客户端）；TaskDetailView 透出 last_claim_drift_notices、last_claim_stale_context_refs 与空间 guardrails；四语 agent-setup.ts 接入简报同步补全 decisions_only、spaces 条款、advise、selected_option_index 与 parent_task_id 说明。
+  - 完善自动交接草稿、引用腐烂检测、确定性 Token 预算与空间约束地基（v0.8.0 阶段二）：当任务中断重排或托管 CLI 异常退出未留交接摘要时，MuseLink 现会在锁外自动汇总 Git 改动、最近消息与方案摘要生成结构化交接草稿，并明确标注未经前序 Agent 确认；接手时自动校验工作区 HEAD 漂移与 context_refs 文件内容变化，并对历史膨胀字段施加确定性定长预算（硬契约与累积账本永不截断，支持按需分节拉取与助理决策事件过滤）；同时在验收面板区分「MuseLink 独立核验」与「Agent 自报」，并为任务空间新增默认边界与精简对齐条款（guardrails）。
+    - 自动草拟与断电自愈：core/agent_tasks/collaboration.rs、core/cli_runner.rs 与 service.rs 在无 progress_summary 的 requeue（含超时/失败/重启恢复）及托管 CLI 对 Planning/Running 任务异常退出时，于锁外采集 Git 证据、最近 3 条 messages 与 plan.summary 自动草拟 PreviousAttempt（置 auto_drafted: true，并在 claim_task 的 boundary_notice 与桌面端卡片显式警示未经前序 Agent 确认）；store.rs::load_all() 启动时自动从既有任务补齐 idempotency-index.json 缺失条目。
+    - 防旧包与确定性 Token 治理：runtime.rs 与 git_ops.rs 在 claim_task 锁外比对 previous_attempt.head_commit 及同仓/继承上游 head_commit 并输出 drift_notices，且通过 core/handle/ 对授权范围内 ≤ 2 MiB 的 spec.context_refs 计算/复核 SHA-256（静默跳过受保护、敏感、重解析或超限路径，不改变 spec_hash）并返回 stale_context_refs；McpClaimPayload 对 upstream_contexts[].summary（单条 ≤ 1.5 KiB、总和 ≤ 8 KiB）、messages（最新 8 条）、clarifications（全部未答 + 最新 3 条已答）与 previous_result_summary（≤ 2 KiB）实施确定性封顶与计数标记；muselink_get_task 新增可选 sections 分节全文拉取（保持 11 个 MCP 工具不变）；/agent/v1/agent-tasks/feed 新增 decisions_only=true 基于 last_decision_seq 屏蔽普通进度杂讯。
+    - 证据分档与空间约束：model.rs、mcp_server.rs、inspection.rs、lib.rs 及桌面端 task-detail.tsx / pages/tasks.tsx 为 VerificationRun / ChecklistItem 预留 source 档位（self_reported / system_verified / peer_reviewed，MCP Worker 提交强制服务端覆写为 self_reported 防止伪造），并在验收区清晰分层展示；TaskSpace 新增 default_out_of_scope、default_max_handoffs、default_max_revisions、default_timeout_sec 与 guardrails（硬上限 ≤ 8 条、单条 ≤ 120 字），自动注入 claim_task、参与越界检测并透出给 /agent-tasks/spaces 对账（暂不暴露 Loop 触发器 UI）。
+  - 新增闹钟式定时预约放行与远程审批台协作拍板（#68、#74、#77、#80）：桌面端支持创建一次性或长期重复的限时免审批窗口（Tier 2 沙箱档支持单窗 ≤24h、长期重复；Tier 3 完全放行档限制单窗 ≤12h、预约合计任意 24h 留白 ≥12h 及连续闲置自动暂停并支持一键恢复），激活前 5 分钟显示安静预警条；跨设备远程审批台（/approval）同步支持查看预约、免 PIN 跳过/暂停/急停、恢复由远程单条暂停且权限未变的预约（完全放行档须已设 PIN、急停与桌面暂停仅限桌面恢复，全程记入本机日志），以及直接批准或验收协作任务方案与结果。
+    - 定时规则与防篡改：core/scheduled_grants.rs 使用零新增依赖的 RFC 2104 HMAC-SHA256 与随机生成密钥对计划表签名并配单机防回滚锚点（密钥经 Windows DPAPI / macOS Keychain / Linux secret-tool 保护存储；无 Keyring 或受限创建/重置时 Unix 端回退至 core/token/private.rs 受保护文件），绑定确定性 exec_scope_fingerprint（不含进程随机盐与备注，重启与改备注不误杀闹钟；编辑保留暂停/跳过/闲置状态并校验版本防并发覆写；Tier 3 激活前先落盘已消费窗口记录与用量历史再放行，并按真实时间戳复核滑动 24h 上限以防夏令时越界与时钟回拨重启重放）；运行中窗口严格仅存内存，重启落窗或暂停连接时不补放。
+    - 桌面与远程界面：新增 scheduled-grants-section.tsx、scheduled-grant-dialog.tsx（支持起止时间选择与沙箱档多令牌批量创建）与 App.tsx 安静预警条（带 expected_start_at_ms 防错跳窗口），运行期或离线切换系统时区时按本地日历日期锚点精确重算重复周期下次触发时间并保留「跳过下次」选择（遇到无日期锚点且跨区/跨日期变更线存在歧义的完全放行记录则保守暂停待人工确认）；remote_approval_api.rs 与 remote_approval_assets/* 新增免 PIN 跳过/暂停/急停路由、POST /api/scheduled-grants/{id}/resume（仅允许恢复经远程单条暂停 paused_remotely 且权限指纹未变的规则，Tier 3 强制要求桌面已配置 PIN、Tier 2 已设 PIN 时校验并写入本机审计日志，急停/桌面暂停/权限变更/闲置暂停均禁止远程恢复且严禁远程创建/编辑/删除）、跨时区浏览时的主机时区偏移轻提示，以及 POST /api/task-reviews/{id}/decide（带跨轮次 expected_review_seq 防误批、全动作 PIN 校验、本机绝对路径脱敏与 token_id = None 人工确认语义）。
+  - 新增受控本机入队通知（Hook）与空间仅认领池（#79）：任务空间可设为「仅等待外部认领（不自动启动 CLI）」，方便多个外部 MCP 工具自主接单；同时新增默认关闭、仅限桌面端配置的本机入队通知（支持回环 HTTP Webhook 与固定参数无 Shell 本机程序），在已批准任务进入待认领队列时仅发送脱敏元数据通知，高风险审批节点绝不自动触发。
+    - 空间池与 Hook 安全边界：空间策略新增 disable_auto_cli；core/enqueue_hooks.rs 严格校验 http://127.0.0.1:<port> / http://[::1]:<port> 字面量（禁重定向与代理），本机程序禁止位于已授权可写目录内（保存与执行前双重校验）、禁止网络路径/重解析点/Shell 解释器、强制 env_clear()（代理环境变量严格净化为无凭据规范端点）与动态写保护独立桶（DynamicWriteProtected.enqueue_hooks），采用独立并发槽位并在槽满时按队列有序等待（测试结束与配置切换不补发无关通知）、按实际认领时间自适应延长超时、在最近触发记录中展示脱敏失败分类摘要，以 Windows ChildJob / Unix killpg 回收整棵子进程树并在 suspend_for_update / shutdown / 关闭总开关时即时取消排空。
+  - 新增 Tailscale 组网一键只读自查、稳态轮询间隔与未知 MCP 客户端按需公开（#75、#76）：「连接」页新增全程只读的「一键只读自查」弹窗，检测同网设备、Tailscale 健康提示及暴露在非回环地址的高风险端口并提供可复制排查命令（不修改系统设置）；「设置 → 常规」新增稳态健康检查间隔（15 / 30 / 60 / 120 秒）；未知本机 MCP 客户端接入后默认仅本地显示，可在「连接 Agent」页一键开启「向 Muse 公开」（30 分钟未活跃自动隐藏）。
+    - 对应 tunnel.rs::run_tailscale_mesh_audit、tailscale-mesh-audit-dialog.tsx、service.rs::set_health_poll_interval、local-mcp-card.tsx 与 discovered_mcp_clients。
+  优化
+  - 增强调用方可观测性：排队超时关注告警、字段级 400 错误提示与 /roots 能力摘要（#80、#86，感谢 @yuxino）：排队超过 3 分钟仍无人认领的任务会自动标记 needs_attention（原因 queued_unclaimed_timeout）并在桌面任务列表与详情中提醒；协作接口先校验令牌与协作权限再反序列化，请求体有误时返回有界、脱敏的字段级 field_errors（含字段名、错误码与期望类型/枚举提示，绝不回显原始值或敏感键名）与 hint；GET /agent/v1/roots 新增只读 exec_capabilities 与 search_index_status 摘要，减少调用方盲猜。
+    - 在 core/api.rs 中将协作建单与回复反序列化置于令牌和协作权限校验之后，新增上限 16 条的脱敏字段诊断器（覆盖缺失、类型不符含数组下标、枚举非法、重复别名与 <redacted> 脱敏未知键）及编译期字段同步守卫；四语 agent-setup.ts 同步补充 /roots 摘要字段与 POST /agent/v1/agent-tasks 及 /reply 各动作的最小 JSON 示例。
+  - 收敛助理评审流并完善 Windows 托管 Worktree 未提交交付闭环（#78）：任务详情移除易误导的助理建议快捷按钮，改为「转交执行 Agent 核实」（独立上限 MAX_ADVICE_EVALS = 6，不扣减返工配额）且不阻断主人直接批准/验收；托管 Worktree 中提交未提交改动且通过完整性、敏感路径、越界与漂移校验时，可在任务分支执行窄范围服务端本地提交（不自动 merge/push）并显式标注提交/未提交状态。
+    - 同步将人工确认驱动的托管 CLI 续跑上限放宽至 MAX_AUTO_CONTINUES = 10，并明确 dispatch_only / require_task_approval 均允许主人通过桌面端或已配对 /approval 确认。
+  - 优化 /agent/v1/exec 审批衔接：支持单次等待审批、结构化轮询提示与待审自动去重：非终态 202 响应现附带 poll_url 与 next_action: "poll_until_terminal" 提示调用方持续轮询不中断对话；新增可选字段 wait_for_approval: true 允许在单次请求中等待审批与执行结果（默认 false 保持既有兼容），且同一令牌在原审批未过期前重复提交相同命令会自动复用原 job_id 与审批请求，避免反复弹窗。
+    - 在 core/exec_policy.rs、core/exec_runtime.rs、core/api.rs 与 service.rs 中新增 ExecRequest.wait_for_approval、ExecJobView.{poll_url,next_action}、按令牌与完整命令负载匹配的 AwaitingApproval 去重（审计事件 awaiting_approval_dedup，不延长审批有效期），以及 wait_exec_job_view 共享锁外等待链路；同步更新四语 agent-setup.ts 轮询与封装脚本指引。
+  修复
+  - 区分协作权限禁用与缺少可写目录的 HTTP 403 错误提示（#75）：令牌开启了协作权限但缺少同时具备读写权限的本地根目录时，不再误报 agent_tasks_disabled，改为返回独立的 token_missing_writable_root 错误码与清晰提示。
+  - 区分 Windows 沙箱初始化失败与 Worktree Git 元数据拒写指引（#78）：完善受限环境下执行 git commit 被拒时的指引与诊断分类，避免 Worker 误释放任务或把两类 Windows 故障混为一谈。
+  - 修复远程审批台长文本排版溢出、配对码提示与全部令牌停用时的权限页引导：优化移动端与 Safari /approval 协作方案页长风险标签换行及英文单词自然折行，修正跨设备配对码位数文案、全部 Muse 令牌停用时权限页的引导提示，以及开发隔离模式下远程审批台的本地暴露面标识。
+    - 对应 core/remote_approval_assets/app.css、service.rs::exposure_info、remote-approval-panel.tsx、pages/roots.tsx 与四语 messages.ts。
+  完整变更见 CHANGELOG.md，使用说明见 中文使用指南。
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.8.0
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.md#使用指南
+- DocumentLabel: 更新日志
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0

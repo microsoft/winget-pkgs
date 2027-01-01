@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wesmar.WSA-Next
+PackageVersion: 0.6.7
+PackageLocale: en-US
+Publisher: Marek Wesolowski - wesmar
+PublisherUrl: https://kvc.pl/
+PublisherSupportUrl: https://github.com/wesmar/wsa-next/issues
+Author: Marek Wesołowski
+PackageName: WSA-Next
+PackageUrl: https://kvc.pl/wsa-next
+License: MIT
+LicenseUrl: https://github.com/wesmar/wsa-next/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026 Marek Wesołowski (wesmar)
+ShortDescription: Android 15 for the Windows Subsystem for Android on Windows 11, built from AOSP with Google Play.
+Description: |-
+  Android 15 for the Windows Subsystem for Android 2407 host, built from AOSP source (android-15.0.0_r36, build BP1A.250505.005.D1).
+
+  Microsoft ended WSA with Android 13 (2407.40000.4.0). The Windows side of WSA (WsaClient, WsaService, the Hyper-V VM, the kernel and the vendor partition with the Windows HALs) still works on current Windows 11, so the Android side can move on by itself. WSA-Next replaces only the Android system, system_ext and product images and keeps everything else from Microsoft.
+
+  What works, tested on a clean install with the stock WSA 2407 kernel, the stock vendor partition and SELinux enforcing:
+  - Android apps as Windows windows (open, move, resize, close)
+  - Launching apps from Windows, Start menu shortcuts after install
+  - APK install with Windows package verification
+  - ARM apps: 32-bit through Intel Houdini, 64-bit through Houdini or Google's ndk_translation in the Google Play variant
+  - Google Play variant: Play services, Play Store, Chrome and Google WebView, kept current by Google Play
+  - App data backup to the Google account
+  - Notifications as Windows toasts, clipboard from Windows to Android
+  - Windows user folder in Android (/sdcard/Windows, virtiofs)
+  - Network: Ethernet with the host's Wi-Fi, metered and roaming state
+  - GPU: OpenGL ES 3.0, Vulkan 1.1, hardware video decoding for H.264, HEVC, VP9 and AV1
+  - Audio output and input, crash reports and ANR traces in WSA's Windows diagnostics folder
+  - Bluetooth (in progress): the PC's adapter with LE scanning, GATT and pairing through Windows
+  - Fingerprint: Windows Hello (fingerprint, face or PIN) as Android's fingerprint sensor
+  - SIM, SMS and MMS (in testing): a PC with a mobile broadband modem gives Android its SIM, network, SMS and MMS
+  - Root for apps: uid 0 confirmed on Windows with Windows Hello for every request, without Magisk
+Tags:
+- android
+- android-apps
+- google-play
+- play-store
+- windows-subsystem-for-android
+- wsa
+ReleaseNotes: |-
+  - One version for every PC again: 0.6.7 was for Windows on ARM only, x64 and Windows 10 stayed at 0.6.6. The fourth number is there on purpose, to line the builds up: the program has the same source code as 0.6.7, built again for x64, Windows on ARM and Windows 10. All three now have one program version and one Android image number, and the next version starts from there for all of them. WSA-Next compares all four numbers when it looks for an update, so 0.6.6 and 0.6.7 both get this one. Windows Installer uses only the first three, so the list of installed apps in Windows shows 0.6.7. What changed is in the image below.
+  - OpenGL ES 3.1 looks for the right driver on a Snapdragon X: discussion #24, noticed by @Merlinox95, whose report showed the cause. In 15.0.20261230.3 I put the graphics card's own Vulkan driver first in the list, and on a Snapdragon X that changed nothing: Android stayed at 3.0. Direct3D and Dozen give that card the vendor ID 0x4D4F4351, Qualcomm's own Vulkan driver gives it 0x5143, and ANGLE looked for the ID it had from Direct3D. It now goes by the LUID, the number Windows itself gives a graphics card, which is the same in all three. I repeated the case on an Intel Arc 140V with a driver that reports Qualcomm's ID. Whether Qualcomm's driver takes WSA's textures is something only a real Snapdragon can tell, so a report from one is welcome.
+  - OpenGL ES 3.1 is tried out at every start: with OpenGL ES 3.1 (experimental) on, Vulkan first draws two small pictures into a texture shared the way WSA shares them, and Direct3D 11 reads back every pixel. If a picture doesn't arrive, Android uses Direct3D 11 and OpenGL ES 3.0. opengl-es-3.1.txt in LocalState\diagnostics now has the result, and what each Vulkan driver of the PC can do.
+  - Clicks reach a game in a window again when something hidden lies over it: issue #298 by @glassedguy-spec, who sent the logs. A hidden menu drawn over a game can be a window with no width. In a window on the desktop, Android 15 gave it the whole area of the game to touch, so it got every click, and in full screen everything worked. A window without a size takes no touches now. I found it with a small test app of my own, I have not run the game itself.
+  - Android is online when Windows uses a TUN proxy or VPN: issue #330, noticed by @Chuhe2333, whose dumpsys ethernet showed the cause. With Local network access on, WSA gives Android's network card the hardware address of the Windows adapter with the default route. A TUN adapter has none, so Android got 00:00:00:00:00:00, and Linux doesn't bring up a card with that address. WSA could also give Android its own address as the gateway, because it takes the first address of the subnet and TUN adapters often have that one themselves. Now the card keeps an address of its own, and the gateway gets another one. I repeated the case in a virtual machine with a Wintun adapter: no network before, and Android online after.
+  - One wrong request for a file list no longer takes the network away: found while I looked into issue #331 by @tuantran9311, who sent a very good timeline. Android's network cards and the folders shared from Windows live in one Windows process, DllHost.exe. When Android asked to read on in a shared folder from an impossible position, Microsoft's wsldevicehost.dll ended the whole process. Now it refuses that one request and everything else keeps running. I repeated it with the position from a crash dump of my own: before the change the process ends, after it the request gets an error. The crash in #331 itself is in the network part of the same DLL. This change doesn't cover it, and I'm still looking for its cause.
+ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

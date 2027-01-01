@@ -1,0 +1,56 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: pdm-project.pdm
+PackageVersion: 2.30.1
+PackageLocale: en-US
+Publisher: pdm-project
+PublisherUrl: https://github.com/pdm-project
+PublisherSupportUrl: https://github.com/pdm-project/pdm/issues
+Author: Frost Ming
+PackageName: PDM
+PackageUrl: https://pdm-project.org/
+License: MIT
+LicenseUrl: https://github.com/pdm-project/pdm/blob/2.29.8/LICENSE
+ShortDescription: A modern Python package and dependency manager supporting the latest PEP standards
+Moniker: pdm
+Tags:
+- package-manager
+- packaging
+- pep582
+- pep621
+- python
+- workflow
+ReleaseNotes: |-
+  Bug Fixes
+  - Propagate configured pypi.ca_certs to build backend subprocesses via SSL_CERT_FILE (or SSL_CERT_DIR for a directory) when not already set in the environment. (#3317)
+  - Look up each package on the index only once per resolution, which makes pdm lock faster when the resolver has to backtrack. (#3667)
+  - When running commands in a virtual environment, do not pass through a host PYTHONPATH that can expose packages outside the project environment. (#3742)
+  - Allow importing a Poetry project that has no [tool.poetry.dependencies] table instead of failing with a missing dependencies key error.
+  - Compare incomplete Python versions such as 3.9 as equal to their zero-padded form 3.9.0 instead of sorting them after it.
+  - Consider every Python version a package is needed for when the package is required more than once with different python_version markers. Previously the lock file could miss dependencies, or pin a version that doesn't support some of the Python versions.
+  - Deduplicate and sort the dependency groups shown by pdm outdated (in both table and --json output).
+  - Fix Requirement.matches() so unnamed URL, VCS, and file requirements do not match unrelated entries when both keys are None or differ by subdirectory, preventing pdm add from overwriting and pdm remove from deleting other unnamed dependencies.
+  - Fix pdm import dropping a requirement that follows a line continuation ended by a blank line or a comment, and keep every --extra-index-url, --find-links and --trusted-host given on one line of a requirements file.
+  - Fix pdm list --tree <pattern> never finishing when packages depend on each other and none of them matches the pattern.
+  - Fix pdm lock hanging forever when a dependency marker excludes a range of Python versions up to the next major version, such as python_version < "3.9" or python_version >= "4.0". Also fix a crash on patch wildcards like !=3.9.7.* in requires-python.
+  - Fix pdm outdated showing an empty table when the package index cannot be reached. It now fails with the error.
+  - Fix pdm update --unconstrained and pdm add failing with "Group ... already exists in another non-normalized form" when a dependency group is named differently in pyproject.toml, such as Dev_Tools for dev-tools.
+  - Fix a RecursionError when a package that depends on circular dependencies is resolved more than once.
+  - Fix environment variable expansion in source URL credentials when the username contains @ (e.g. an email address), so a ${VAR} password placeholder is expanded instead of being sent literally.
+  - Fix the markers and groups of packages with circular dependencies in the lock file. Some of these packages were not installed when they were needed, or were installed when they were not.
+  - Honor PDM_SKIP_HOOKS on commands without a --skip option and let explicit --skip arguments override it.
+  - Isolate cached dependency metadata by package source and distribution file so that resolving a package from one index cannot change the dependencies selected from another.
+  - Keep a dependency group as an empty list when pdm remove removes its last package or pdm add -e replaces it with an editable, instead of removing the group from pyproject.toml.
+  - Look for the candidates of a requirement only once per resolution, which makes pdm lock faster when many versions of a package conflict with it.
+  - Prefer the wheel with the highest build number when several wheels of the same version fit the environment equally well.
+  - Preserve long SPDX license expressions in pdm list --fields licenses instead of treating them as full license text.
+  - Prevent pdm publish from requesting an OIDC token for an upload URL set only in the project's pdm.toml.
+  - Prevent project inspection commands and --dry-run from creating a virtual environment or changing .pdm-python.
+  - Prevent third-party dependency metadata and lock files from expanding environment variables in URLs that the project has not declared.
+  - Support || and | in the version constraints of dependencies when importing a Poetry project, and | in its python constraint. Versions that cannot be written as one specifier are reported with a clear message.
+  Removals and Deprecations
+  - Deprecate the pre_invoke plugin signal and stop automatically running project scripts named pre_invoke.
+ReleaseNotesUrl: https://github.com/pdm-project/pdm/releases/tag/2.30.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

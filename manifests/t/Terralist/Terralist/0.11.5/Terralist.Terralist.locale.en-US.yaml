@@ -1,0 +1,58 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Terralist.Terralist
+PackageVersion: 0.11.5
+PackageLocale: en-US
+Publisher: Terralist
+PublisherUrl: https://github.com/terralist
+PublisherSupportUrl: https://github.com/terralist/terralist/issues
+Author: Valentin Deaconu
+PackageName: Terralist
+PackageUrl: https://github.com/terralist/terralist
+License: MPL-2.0
+LicenseUrl: https://github.com/terralist/terralist/blob/HEAD/LICENSE
+ShortDescription: Private Terraform and OpenTofu registry for modules and providers
+Description: |-
+  Terralist implements the Terraform registry protocols and provides a private, self-hosted registry for Terraform and OpenTofu modules and providers with a web dashboard, RBAC, and multiple storage backends.
+
+  Features:
+  - Private module and provider registry: upload, version, and distribute Terraform/OpenTofu modules and providers within your organization.
+  - Web dashboard: browse artifacts, view documentation, and manage authorities and API keys.
+  - RBAC: fine-grained access control with built-in roles (admin, readonly, anonymous) and custom policies via Casbin.
+  - Multiple OAuth providers: authenticate via GitHub, GitLab, BitBucket, or any OIDC-compatible provider.
+  - API keys with scoped policies: create API keys for CI/CD with per-key RBAC policies and organizational scopes.
+  - Storage backends: store artifacts in AWS S3, Azure Blob, Google Cloud Storage, local filesystem, or proxy mode.
+  - Prometheus metrics: monitor uploads, downloads, API key usage, storage operations, and HTTP request latency.
+Tags:
+- infrastructure-as-code
+- opentofu
+- private-registry
+- registry
+- self-hosted
+- terraform
+ReleaseNotes: |-
+  This release contains security fixes. Upgrading is strongly recommended.
+  Breaking change
+  - Creating an API key returns 403 if its policies allow anything the creator is not authorized to do. Users who manage keys for a team need the permissions those keys use, in addition to api-keys. A creator whose access is restricted by a deny policy must add the same restriction to any key that would otherwise bypass it.
+  - Object patterns in RBAC policies are now matched exactly as documented, which changes the result for some of them. acme/*/aws no longer matches acme/aws, and alternatives that contain wildcards, such as {acme-*,beta}/*/*, now match reliably. Review the policies that use such patterns before upgrading, as some allow and deny rules may start to apply.
+  These changes are released as a patch version because the previous behavior was unintended and insecure.
+  After upgrading
+  Review your existing API keys. They are not checked or removed by the upgrade and keep their policies. Delete those that allow more than they should and any you do not recognize.
+  What's Changed
+  - docs: add sqlite-path to the README quick start by @NotAFlightRisk in https://github.com/terralist/terralist/pull/1035
+  - fix(web): re-enable login button when restored from bfcache by @ogis-yyamano in https://github.com/terralist/terralist/pull/1039
+  - fix(api): reject api key policies that exceed the creator's permissions by @valentindeaconu in https://github.com/terralist/terralist/pull/1042 (GHSA-fmj8-f636-jj5m)
+  - test: backdate signing keys to tolerate clock jumps by @valentindeaconu in https://github.com/terralist/terralist/pull/1043
+  - fix(web): sanitize README HTML and sandbox Mermaid diagrams by @valentindeaconu in https://github.com/terralist/terralist/pull/1045 (GHSA-rp9g-c6pp-m9m5)
+  - ci: pin Node.js in the test image by @valentindeaconu in https://github.com/terralist/terralist/pull/1049
+  - ci: tag only the highest stable release as latest by @valentindeaconu in https://github.com/terralist/terralist/pull/1048
+  New Contributors
+  - @ogis-yyamano made their first contribution in https://github.com/terralist/terralist/pull/1039
+  Full Changelog: https://github.com/terralist/terralist/compare/v0.11.4...v0.11.5
+ReleaseNotesUrl: https://github.com/terralist/terralist/releases/tag/v0.11.5
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://www.terralist.io/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

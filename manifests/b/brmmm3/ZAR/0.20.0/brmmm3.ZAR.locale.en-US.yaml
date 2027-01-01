@@ -1,0 +1,87 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: brmmm3.ZAR
+PackageVersion: 0.20.0
+PackageLocale: en-US
+Publisher: Martin Bammer
+PublisherUrl: https://github.com/brmmm3
+PublisherSupportUrl: https://github.com/brmmm3/zar-rs/issues
+Author: Martin Bammer
+PackageName: ZAR
+PackageUrl: https://brmmm3.github.io/zar-rs/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/LICENSE-MIT
+Copyright: Copyright (c) 2026 Martin Bammer
+ShortDescription: Archive format and toolkit with fast parallel compression, commit-based history, and optional authenticated encryption.
+Description: |-
+  ZAR creates fast, verifiable archives with commit-based updates, data deduplication, and optional authenticated encryption. Search or mount archives without extracting them.
+  - Fast compression: compress independent data blocks in parallel with Zstandard for responsive archive creation and extraction.
+  - Versioned commits: add file updates as commits, inspect earlier states, and compact history when older versions are no longer needed.
+  - Deduplicated data: repeated blocks can be shared within an archive commit, reducing redundant storage for similar data.
+  - Authenticated encryption: protect archive data with modern authenticated encryption and password-based key derivation.
+  - Integrity and recovery: verify archive checksums and use recovery scans to identify intact data around damaged regions.
+  - Careful extraction: validate paths and constrain restoration to the selected destination rather than trusting archive entries blindly.
+  - Search without extraction: find text across archived files with path filters, regular expressions, and optional surrounding lines.
+  - Read-only mounting: browse archive contents as a virtual filesystem on Linux and Windows, including earlier commit states.
+  - Streaming integrations: create archives from readers and extract individual files to writers without buffering whole files.
+  The Windows suite installs the zarc command-line tool, the zarg archive manager, and the zcopy network copy tool.
+Tags:
+- archive
+- archiving
+- backup
+- compression
+- data-deduplication
+- encryption
+- integrity-verification
+- zstd
+ReleaseNotes: |-
+  Added
+  - Added remote control support in zarg and zarmount via AT-SPI (accesskit).
+  - Added zarserver and zarclient for authenticated remote archive access, including bounded reads, downloads, uploads, and archive mutations. See their documentation for supported operations, permissions, and limits.
+  - Added TLS and username/password authentication helpers and opt-in recoverable streaming transfers to zarlib. Streaming examples support TLS and optional authentication.
+  - Added TLS and optional named-user authentication to zcopy.
+  - Added binding support for selected-commit removal, archive entry renaming, base-aware overlay operations, metadata, and archive combining.
+  - Added encrypted entry removal, joining, and selective re-encryption to the language bindings.
+  - Added detailed entry, commit, and block inspection to the language bindings, including metadata counts and compression statistics.
+  - Added progress, cooperative cancellation, overwrite confirmation, extraction validation options, and bounded reader/byte-array operations to supported binding APIs.
+  - Added streaming creation with explicit directories, special entries, and entry metadata to the language bindings.
+  - Added arbitrary byte-password options across the bindings, including Go and C# commit removal and WASI/Node streaming.
+  - Added Python save_user and strip_top_level options for archive creation, addition, and extraction.
+  - Added the zarg --context compress-to-zar action for staging selected inputs in a new archive.
+  - Added CoreZAR, a Swift package wrapping the czarlib API, with streaming adapters, tests, and native-library build scripts for supported platforms.
+  - Added third-party license notices for egui's bundled fonts to desktop installers and binary archives.
+  Changed
+  - Updated dependencies.
+  - Packaging workflows now use SOURCE_DATE_EPOCH for reproducible build timestamps, defaulting to the latest commit timestamp when it is unset.
+  - New and rewritten encrypted commits expose their names for selection without unlocking. Legacy encrypted names still require passwords until rewritten; names read while locked are not authenticated.
+  - The default WASI component now includes streaming and recoverable transfers and requires their host imports. JSON-only hosts can use the separate wasizarlib-legacy.wasm component; callback controls remain optional.
+  - Moved language bindings into bindings/ and zcopy into apps/zcopy/.
+  - Expanded the illustrated zarg user guide and refreshed dialog screenshots.
+  - Updated the version and checksum scripts to maintain the WASI npm example, winget installation example, and winget release hashes.
+  - Switched Windows zarmount ProjFS support to projfs-rs, removing the GPL-2.0-licensed windows-projfs dependency.
+  - Replace testdata linux-6.1.1 by linux-6.18.67-built.
+  - zarg remembers the last extraction destination across launches.
+  - Aligned packaged Linux file-manager actions and macOS Finder Quick Actions with Windows context-menu actions; mounting remains unavailable on macOS.
+  Optimized
+  - Added runtime CPU-feature dispatch for XXH3 checksum calculations, retaining a portable fallback.
+  - Reduced per-block decompression overhead with size-aware bulk decompression and a bounded streaming fallback for frames without a known output size.
+  - Optimized zarg drag-out preparation to avoid waiting for pending full-archive validation and to extract selected indexed frames.
+  - zarg's Extract here and Extract to actions extract foreign archives without creating a temporary ZAR. Independent ZIP entries decompress in parallel; extracted files are staged temporarily before being copied to the destination.
+  Fixed
+  - Corrected zarg password, unlock, benchmark, and extract dialog sizing and scrollbar alignment; encrypted-archive prompts show commit names.
+  - Fixed archive positioning when combining or saving WASI overlays.
+  - Updated the winget rename test to check the actual source version directory.
+  - Windows Create Archive now opens one zarg window for the complete selection.
+  - Windows drag-out skips unsupported symbolic links and special entries.
+  - Improved foreground focus and centering of zarg's encrypted-archive password dialog where the window manager permits it.
+  Fixed
+  - zarlib now compiles for Android: named pipes are created with mknodat, because the libc crate has no mkfifoat binding for Android.
+ReleaseNotesUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/CHANGELOG.md#0200---2026-12-06
+Documentations:
+- DocumentLabel: ZAR file format
+  DocumentUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/doc/zar-file-format.md
+- DocumentLabel: zarc command line guide
+  DocumentUrl: https://github.com/brmmm3/zar-rs/blob/HEAD/zarlib-cli/README.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

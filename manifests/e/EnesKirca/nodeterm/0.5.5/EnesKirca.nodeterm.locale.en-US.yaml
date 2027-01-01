@@ -1,0 +1,69 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: EnesKirca.nodeterm
+PackageVersion: 0.5.5
+PackageLocale: en-US
+Publisher: enes
+PublisherUrl: https://github.com/eneskirca
+PublisherSupportUrl: https://github.com/eneskirca/nodeterm/issues
+PrivacyUrl: https://nodeterm.dev/privacy
+Author: Enes Kirca
+PackageName: nodeterm
+PackageUrl: https://nodeterm.dev/
+License: BUSL-1.1
+LicenseUrl: https://github.com/eneskirca/nodeterm/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Enes Kirca
+ShortDescription: Node-based terminal manager for AI coding agents on an infinite pan/zoom canvas.
+Description: nodeterm is a node-based terminal manager for AI coding agents. It arranges persistent terminals, AI agent sessions, sticky notes, Monaco editors, and diff views as draggable nodes on an infinite pan-and-zoom canvas alongside a Kanban-style session board.
+Tags:
+- agent
+- ai
+- canvas
+- claude-code
+- codex
+- developer-tools
+- electron
+- multiplexer
+- terminal
+- tmux
+ReleaseNotes: |-
+  Highlights
+  A save can no longer erase a project it never loaded. This is the one to update for. workspace:save carries the sender's whole workspace, so a project missing from it reads as "deleted" — and in the Server Edition several browser tabs share one store. A tab that had not finished its boot load, whose load failed, or that simply never saw a project another tab had just created would send a workspace without it, and the store would drop what that tab never had. The store now records what it handed each client and keeps every other project untouched; a renderer sends no save at all before its own load has hydrated; and a project the store cannot re-read refuses the save instead of being quietly deleted — including the only copy of a canvas that has no folder behind it. Reported as #1468 and fixed by @dsync89.
+  A Pro purchase made in the very first session now binds to the device. On a fresh install the device id is minted on first use and written in the background. Several callers asking for it before that write landed each minted their own: the checkout URL and the status polls used the first, the file ended up holding a later one, and verification afterwards read the file — so a purchase made in the first session was bound to an id nothing else ever sent, and the install was counted twice. One id is now held in memory until it is actually on disk, the write is atomic, and telemetry reads the same single source instead of minting its own.
+  Eco can put an SSH project's idle agents to sleep. Agent hibernation (Settings → Agents, still off by default) covered local sessions only. It now covers a connected SSH project, behind guards that exist because the evidence over a tunnel is lossy: the connection must be connected with a verified hook tunnel, and the session's last event must be NEWER than the connection's most recent return to ready — a "done" from before a blind window is not proof that anything is idle. A remote client other than our own painter blocks the exit entirely, which is what keeps Eco off a session you have attached from your phone over its own SSH. An exit the session refuses puts that node on a cooldown so one stubborn node cannot hold both of a sweep's slots, and waking while the master is known gone writes nothing and keeps the SLEEPING chip until the project is connected again. Relay tabs are still never eligible. Contributed by @desdelinux.
+  Appearance now has three separate choices instead of one list. Color theme is Light, Dark, or follow your system. Liquid Glass is its own switch, so the wallpaper-through-glass look is no longer bundled into the theme choice. And Reduce Motion is new: it limits motion inside the nodeterm window and follows your system's accessibility setting by default, so turning it on in macOS or GNOME is enough. It reaches the notch strip as well, which is its own window: with Reduce Motion on nothing up there loops — the mascots rest on their first frame, the brand mark, the dots and the done blob stay lit, and the hover grow is instant — so colour and shape carry the state that motion used to. An explicit Light or Dark choice from the old four-option row carries over as-is. Contributed by @bengelb-io.
+  Focus mode has a map. The minimap now sits over the focused session. It turns opaque for a moment on every landing — entering focus mode included — so you can see where in the canvas you are, then rests faint enough to read the terminal through; hovering it or giving it keyboard focus brings it back. A single click on another terminal swaps focus straight to it, and the keyboard goes with it. The rectangle frames the session you are in rather than the camera, because in focus mode there is no camera on screen: for the same reason the map does not pan or zoom there, while the canvas map behaves exactly as before. Contributed by @bengelb-io.
+  "Recently closed" can be grouped by project. Its header has By time and By project, the choice is remembered, and each project's group collapses on its own and stays that way across a restart. The sidebar's filter now searches the closed history as well — and a closed session matches on its project's name too, so typing a project name finds what you closed inside it whichever grouping you are in. Contributed by @olildu.
+  A whiteboard can no longer be overwritten by a stale copy of itself. Before saving, a board's revision is compared against the file on disk. That revision was the file's identity, size and modification time, and a filesystem whose clock moves in coarse ticks reports the same time for two rewrites inside one tick — so two same-size saves from two cores (a desktop and a Server Edition on the same project, or two tabs) looked identical and the older one was allowed through. The revision now carries a hash of the scene itself, read a chunk at a time so a large board is never held whole in memory. Contributed by @croakingtoad.
+  Dictation builds on a current Linux toolchain. GCC 14 turned an implicit declaration into an error, which broke the compile of the local Whisper engine on Fedora and on Ubuntu 26.04 — npm run rebuild and the postinstall hook now pass the define that whisper.cpp's own build has always set. One caveat remains and is in the README on purpose: a fresh npm install still needs CFLAGS=-D_GNU_SOURCE, because the package compiles itself before any patch of ours can run. This only affects building from source; the published builds were never affected. Contributed by @pedrojimenezdev.
+  Reporting a security problem has an address. The repository now carries a security policy: vulnerabilities go through GitHub's private vulnerability reporting — the Security tab, Report a vulnerability — and not a public issue or pull request. It covers everything shipped as nodeterm, the mobile apps and the nodeterm.dev services included, and says what a useful report contains.
+  Also in this release: six shipped dependencies move up a minor or patch version — among them the Monaco editor behind the editor and diff nodes, the sanitiser every markdown view runs through, and the WebSocket library the Server Edition is served over. And a usage test that only failed when two credential reads finished in the other order no longer depends on that order, so a red check on an unrelated pull request means something again.
+  New
+  - appearance — Reduce Motion and theme options · #1530 by @bengelb-io
+  - sidebar — group "Recently closed" by project, and let the filter search it · #1544 by @olildu
+  - eco — hibernate idle sessions of connected SSH projects · #1478 by @desdelinux
+  - canvas — show the minimap in focus mode · #1532 by @bengelb-io
+  - notch — follow the Reduce Motion setting · #1533 by @bengelb-io
+  Improved
+  - [CRITICAL] fix(workspace): no save can erase projects its tab never loaded (#1468) · #1469 by @dsync89
+  Fixed
+  - one device id per fresh install, so a first-session Pro purchase binds · #1553 by @eneskirca
+  - whiteboards — put a content hash in the board revision · #1462 by @croakingtoad
+  - speech — rebuild smart-whisper on GCC 14+ without CFLAGS · #1521 by @pedrojimenezdev
+  Internal changes (4) — tests, refactors, chores, dependency bumps
+  - add a security policy with a private reporting channel · #1511 by @eneskirca
+  - usage — the shared-credentials renewal test no longer depends on row order · #1555 by @eneskirca
+  - deps — bump the production-minor-patch group across 1 directory with 6 updates · #1496 by @dependabot[bot]
+  - deps-dev — bump the dev-dependencies group across 1 directory with 5 updates · #1527 by @dependabot[bot]
+  New contributors
+  - @dsync89 made their first contribution in https://github.com/eneskirca/nodeterm/pull/1469
+  - @pedrojimenezdev made their first contribution in https://github.com/eneskirca/nodeterm/pull/1521
+  - @olildu made their first contribution in https://github.com/eneskirca/nodeterm/pull/1544
+  Full Changelog: https://github.com/eneskirca/nodeterm/compare/v0.5.4...v0.5.5
+ReleaseNotesUrl: https://github.com/eneskirca/nodeterm/releases/tag/v0.5.5
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://nodeterm.dev/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
