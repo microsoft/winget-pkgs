@@ -1,0 +1,47 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: bfloat16.Codex
+PackageVersion: 1.1.5
+PackageLocale: zh-CN
+ShortDescription: 面向本地与远程编程工作流的个人 Codex 分支
+Description: |-
+  面向本地编程工作流（codex、codex exec、codex review）、codex app-server 与 codex exec-server 的个人 Codex 分支版本。
+
+  核心特性：
+  - 子代理与后台任务：支持内置与自定义后台子代理、独立 Git 工作树隔离、上下文分叉、后台 Shell、监控任务与 MCP 任务，并提供交互式任务控制面板。
+  - 安全与文件删除审批：在只读模式下禁止文件删除，在可写模式下强制要求人工审批文件删除操作，并提供单次调用的 Hook 信任与禁用参数。
+  - 线程回退与文件检查点：支持跨上下文压缩与中途插话回退对话历史和回合级文件改动。
+  - 交互式终端界面与斜杠命令：提供全屏终端界面、实时状态栏、工具调用折叠、外部编辑器集成、配额重置自动续跑以及 /config、/diff、/provider、/persistent、/tasks、/agents、/rewind 等斜杠命令。
+  - 双协议、多模态与远程执行：同时支持 OpenAI Responses API 与 Anthropic Messages API、本地模型目录覆盖、图片与音频输入，以及基于 environments.toml 和 codex exec-server 的 SSH/stdio 或 WebSocket 远程执行环境。
+Tags:
+- 人工智能
+- 代码
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 自主智能
+ReleaseNotes: |-
+  破坏性变更与清理
+  - 统一 Windows 沙箱后端为 elevated
+    - 移除 codex-mxc-sandbox crate、mxc-sdk 依赖、MXC 运行时接入以及 unelevated / legacy restricted-token Windows 沙箱后端（删除 crates/mxc-sandbox、crates/sandboxing/src/windows_mxc.rs 与 crates/windows-sandbox-rs/src/unified_exec/backends/legacy.rs 等）。
+    - 仅保留基于专用沙箱账号的 windows.sandbox = "elevated" 后端；旧的 windows.sandbox 别名与 features.experimental_windows_sandbox / features.windows_sandbox 开关统一映射到 Elevated，原有 unelevated 配置需更新为 elevated。
+    - 同步更新 app-server-protocol（移除 WindowsSandboxSetupMode::Unelevated 及对应 JSON/TS schema）、config.schema.json、deny.toml、Cargo.lock、codex doctor 与 TUI 沙箱设置/重试弹窗及快照（新增 windows_sandbox_prompts_tests.rs）。
+    - 补全 crates/core/README.md 标点并更新说明。
+  新功能与修复
+  - Windows 沙箱默认 Shell 启动探测与回退
+    - 新增 windows_shell_candidates 与 environment_selection::windows_shell::ShellProbe，在 Windows elevated 沙箱本地会话中按 Git Bash -> pwsh -> powershell -> cmd 顺序实际启动探测并缓存已验证的 shell 与 PowerShell 版本；失败时在下一回合重试，且无可用 shell 时显式提示 unavailable。
+    - 同步对齐 <environment_context> 的 <shell> / <shell_version>、工具说明（新增 Pwsh / Cmd / Unavailable 指引），并在已验证路径上跳过 PowerShell 二次回退；当继承环境变量存在 SHELL 且未显式覆盖时，随实际执行的 shell 程序同步更新。
+    - 新增单元测试 windows_shell_tests.rs、集成测试 crates/core/tests/suite/windows_sandbox_tests.rs 与渲染测试 sandbox_shell_change_updates_executable_and_version_together。
+  提示词与维护
+  - 明确主代理与子代理的后台等待语义
+    - 拆分 background_wait 为 ROOT_WAIT_REMINDER 与 SUBAGENT_WAIT_REMINDER，并在 models.json、默认基础指令及 agent / yield / monitor / exec_command / MCP 工具提示词中说明：主代理在仅剩等待后台工作时可直接结束当前回合（报告到达后会自动开启新回合），子代理仍需单独调用 yield。
+    - 删除 6 个未被引用的旧版提示词文件（crates/core/gpt-*.md 与 crates/core/templates/model_instructions/gpt-5.2-codex_instructions_template.md）。
+  - 发行版号升级至 1.1.5。
+ReleaseNotesUrl: https://github.com/bfloat16/codex/blob/HEAD/changelog.md#115-2027-01-01
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://github.com/bfloat16/codex/tree/HEAD/docs
+ManifestType: locale
+ManifestVersion: 1.28.0
