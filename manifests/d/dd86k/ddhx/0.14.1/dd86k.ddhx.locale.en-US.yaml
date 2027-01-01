@@ -1,0 +1,69 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dd86k.ddhx
+PackageVersion: 0.14.1
+PackageLocale: en-US
+Publisher: dd86k
+PublisherUrl: https://dd86k.github.io/
+PublisherSupportUrl: https://github.com/dd86k/ddhx/issues
+PackageName: ddhx
+PackageUrl: https://github.com/dd86k/ddhx
+License: MIT
+LicenseUrl: https://github.com/dd86k/ddhx/blob/HEAD/LICENSE
+Copyright: Copyright (c) dd86k <dd@dax.moe> 2017-2026
+ShortDescription: Byte-oriented multi-platform modal TUI hex editor
+Description: |-
+  ddhx is a byte-oriented multi-platform modal TUI hex editor.
+
+  Features:
+  - Supports insert, overwrite, and delete operations with unlimited undo/redo
+  - Large file support up to 8 EiB and direct disk reading and writing
+  - Visual selection, range commands, and copy, cut, and paste operations
+  - Multiple character sets including ascii, cp437, ebcdic037, macroman, latin1, and win1252
+  - Pattern-based search, find and replace, and skipping identical or repeating data
+  - Bookmarks with navigation, save, load, and clear operations
+  - Data inspector, file diff panels, and configuration file customization
+Tags:
+- binary
+- hex
+- hex-editor
+- tui
+ReleaseNotes: |-
+  Fixes for search, selection, and read-only bugs.
+  Improvements
+  - Searches with "*" no longer take minutes over long runs of the same byte
+    (256 KiB of zeros: 31 s to 3 ms).
+  - Forward searches are up to 80x faster (64 MiB: 170 ms to 2 ms).
+  Changed
+  - "replace-range" and "insert-range" always take a range, even with a
+    selection. "replace" and "insert" work on the selection.
+  - "copy" and "cut" without a selection take one element, not one byte.
+  - "cut" clears the selection, like "delete".
+  - Bookmark and diff messages show addresses in the "address" setting.
+  Fixed
+  - "find-replace" selected the wrong length, and "find-replace-all" could
+    skip matches, when the replacement and match lengths differ.
+  - "find-replace-all" ignored the selection.
+  - Searches on multi-byte data types (e.g. x16) matched mid-element.
+  - "find" and "find-back" skipped matches right next to the cursor.
+  - Backward searches missed matches more than 128 KiB away, and "find-prev"
+    could select a match overlapping the current one.
+  - Wildcard searches ("?" and "*") missed matches across 128 KiB boundaries.
+  - "find-replace-all *" never ended, using memory until canceled. A needle
+    of only "*" is now refused.
+  - "skip-front" and "skip-back" with a selection over 128 KiB jumped to the
+    document edge. It is now refused as too big.
+  - "select-top" and "select-bottom" selected one element, not from the cursor.
+  - Multi-byte data types: "select-all", "select-bottom", and "select" went
+    past the document end or off element boundaries, "export-range" dropped
+    the last byte, and "copy" near the end could take stray bytes.
+  - Read-only: "delete", "delete-back", "cut", "undo", and "redo" still
+    edited, and "paste" removed the selection before refusing.
+  - Text after a number is an error: "select 0x10..0x20" was taken as a
+    0x10-byte selection, and "goto 0x10zz" as 0x10.
+  - "bookmark-load": lengths take the same number formats as addresses.
+  - "goto" with a selection ignored its argument and the "endian" setting.
+ReleaseNotesUrl: https://github.com/dd86k/ddhx/releases/tag/v0.14.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
