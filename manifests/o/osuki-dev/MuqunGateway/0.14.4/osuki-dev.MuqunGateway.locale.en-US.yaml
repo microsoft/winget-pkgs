@@ -1,0 +1,61 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: osuki-dev.MuqunGateway
+PackageVersion: 0.14.4
+PackageLocale: en-US
+Publisher: osuki
+PublisherUrl: https://osuki.dev/
+PublisherSupportUrl: https://github.com/osuki-dev/muqun-desktop/issues
+PrivacyUrl: https://muqun.dev/privacy/
+Author: osuki
+PackageName: Muqun Gateway
+PackageUrl: https://muqun.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/osuki-dev/muqun-desktop/blob/HEAD/LICENSE
+ShortDescription: Self-hosted local gateway service connecting coding agents and workspaces to Muqun.
+Description: |-
+  Muqun Gateway is the local service underneath Muqun. It runs on your own computer, drives your coding agents and native ConPTY sessions, and answers Muqun Desktop and the Muqun mobile app directly without an account or external relay server.
+
+  It implements two planes in a single binary:
+  - Session control plane: manages workspaces, tabs, panes, output, scrollback, and Server-Sent Events over native Windows ConPTY.
+  - Agents plane: coordinates coding agent sessions, models, prompts, tasks, permissions, approvals, and event history across supported adapters including Claude Code, Codex, OpenCode, DeepSeek, Cursor, and more.
+Tags:
+- agent
+- ai
+- code
+- coding
+- gateway
+- mcp
+- remote
+- self-hosted
+- service
+ReleaseNotes: |-
+  Muqun Gateway v0.14.4
+  Muqun Gateway v0.14.4 introduces Named Bot automatic workspace tracking and bots CLI management, MCP session discovery and silent structured cross-session agent messaging, unified Fireworks Nexus account usage, Simfarm E2EE device streaming, opt-in rich completion notifications, and comprehensive Shepherd orchestration and linked-computer hardening.
+  Highlights
+  Named Bots, session workspace mobility & MCP session tools
+  - Automatic Named Bot workspace perception & muqun-gateway bots CLI. Named Bots now detect active repository and linked-worktree changes across Claude Code, Codex, OpenCode, Pi, Antigravity, Copilot, Grok, Qoder, FX, DeepSeek, and T3 sessions (cwd_tracker), automatically updating live directory and Git/PR metadata and migrating persistent session roots on turn completion. The new muqun-gateway bots list and muqun-gateway bots bind CLI commands allow zero-downtime Bot inspection and session rebinding while preserving full conversation history across agent switches.
+  - Cross-agent session cwd moves, skill pills & per-session image history. ACP, Codex, OpenCode, Pi, and DeepSeek sessions support move_session (session_move_v1), per-session prompt history preserves attached image references, shared drafts avoid clobbering active typing, and expanded skill blocks ($skill, <skill>, <skill_content>) collapse into clickable $skill file links.
+  - MCP session tools & silent structured peer-agent messaging. Full-scope MCP callers gain sessions.list, sessions.read, sessions.send, and sessions.move (mcp_sessions_v1). Cross-session sessions.send and tasks.send messages are wrapped in gateway-authored sender envelopes and delivered silently to the recipient agent without booking peer requests as owner prompts.
+  Shepherd orchestration, linked peers & MCP Hub media
+  - Shepherd Lead escalation, mid-turn completion hints & Skip all. Child Bot MAX_TAKEOVERS and unreachable failures now escalate to the active Lead first instead of immediately surfacing Needs you. Verification recheck falls back to the Lead's workspace when a child Bot's worktree was cleaned up, prior-round Bot failures auto-archive to Skipped on new user requirements, multi-failure runs expose POST /api/orchestrations/{id}/items/skip-all, and mid-turn MCP tool responses piggyback unread_completed_tasks so Leads see finished sub-tasks immediately between tool calls.
+  - Full untruncated peer task reports, tasks.send resume & peer self-recovery. Linked-computer tasks now fetch and durably cache full untruncated answer, structured WorkResult, archived report, and timeline payloads across peers (honestly flagging truncated: true if a peer disconnects before hydration). tasks.send can reopen completed peer tasks on their warm sessions with detailed refusal reasons, and offline peer links automatically re-probe in the background and on demand.
+  - Native MCP ImageContent & Simfarm loopback proxy. hub.call_tool forwards binary MCP ImageContent blocks intact outside the text clip budget and accepts stringified JSON arguments from strict OpenAI-compatible models. Paired computers also support zero-trust loopback E2EE streaming and remote previews (remote_file_preview_v1) for Simfarm mobile simulators and emulators.
+  Unified Fireworks Nexus usage, completion previews & runtime stability
+  - Unified Fireworks Nexus usage & dynamic provider_ids filtering. Reads Fireworks Nexus plan windows, plan tier, and overage standing across OpenCode, Pi, Claude, Codex, DeepSeek, and Copilot without writing to harness configs, advertising dynamic provider_ids so clients filter account limit buckets to the active model provider.
+  - Opt-in rich completion push summaries. Declares push_completion_summary_v1 / rich_agent_pushes_v1: devices that explicitly opt in (rich_pushes: true) receive cleaned outcome snippets in push notifications, while legacy or opted-out devices never transmit reply text through push relays.
+  - Mount-stall isolation, streaming oversized Pi payloads & service safety. Workspace .git and skill probes run off Tokio async worker threads behind a mount-level stall circuit breaker so macOS TCC removable-volume prompts (/Volumes/*, ~/Documents) or hung network mounts never starve Gateway HTTP/WebSocket traffic. Oversized Pi RPC base64 frames are stream-elided up to 256 MiB without killing sessions, disposable sub-task runtimes release promptly on completion, and Linux systemd user services upgrade to KillMode=process so Gateway restarts preserve detached dev servers.
+  Compatibility and upgrade
+  - Compatibility: Works with the official Muqun mobile App on Google Play and iOS, and Muqun Desktop 0.1.4+ (as well as earlier 0.1.x Desktop builds) across Linux (x86_64, aarch64), macOS (Apple silicon and Intel), and Windows 10 1809+ / Windows 11 (x86_64). Existing App endpoints remain backward-compatible, and newer clients gate optional features behind explicit capabilities.
+  - Bundled herdr-core: 0.1.23 (protocol generation 1) on macOS and Linux for persistent kept terminals (running terminals stay alive across Gateway restarts); native Win32 ConPTY on Windows.
+  - Upgrade & migration:
+    - macOS & Linux: Run curl -fsSL https://muqun.dev/gateway.sh | sh, or update directly from Muqun App / Muqun Desktop.
+    - Windows (PowerShell): Run irm https://muqun.dev/gateway.ps1 | iex, or update from Muqun Desktop.
+    - Local SQLite state and Linux user service units migrate automatically with no manual steps. Managed login services restart the Gateway automatically; restart manually once if you run muqun-gateway outside service management.
+ReleaseNotesUrl: https://github.com/osuki-dev/muqun-desktop/releases/tag/v0.14.4
+Documentations:
+- DocumentLabel: User Guide
+  DocumentUrl: https://muqun.dev/support/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

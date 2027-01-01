@@ -1,0 +1,164 @@
+# Created using wingetcreate 1.12.8.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: fjrevoredo.MiniDiarium
+PackageVersion: 0.11.0
+PackageLocale: en-US
+Publisher: fjrevoredo
+PublisherUrl: https://fenmark.app/
+PublisherSupportUrl: https://github.com/fjrevoredo/mini-diarium/issues
+PrivacyUrl: https://github.com/fjrevoredo/mini-diarium/blob/master/docs/PRIVACY.md
+Author: Francisco J. Revoredo
+PackageName: Fenmark
+PackageUrl: https://github.com/fjrevoredo/mini-diarium
+License: MIT
+LicenseUrl: https://github.com/fjrevoredo/mini-diarium/blob/master/LICENSE
+Copyright: Copyright (c) 2026 Francisco J. Revoredo
+ShortDescription: Encrypted, local-first journaling app
+Description: A local-first journal with serious encryption. Free, open source, and never touches the internet.
+Moniker: mini-diarium
+Tags:
+- privacy
+- journaling
+- journal
+- diary
+- foss
+- open-source
+- rust
+ReleaseNotes: |-
+  What's Changed
+
+  Fenmark 0.11.0 imports and exports files of any size, adds a Plugins screen and a public catalog of
+  reviewed plugins, and can keep your backups in a folder that you select. It can also turn a backup
+  file into a new journal, keeps tags when you import, and tells you when the drive of a journal is
+  missing.
+
+  Added
+
+  - Imports and exports of any size (TODO-0193): The size of the file or journal has no limit any
+    more. This applies to all built-in formats, to JSON and Markdown exports, and to plugins. The
+    dialog shows the progress, and you can cancel at any time. A cancelled import changes nothing, and
+    a cancelled export keeps the older file. If the journal locks during an import or export, it
+    stops, and the unlock screen tells you.
+  - Import without unreadable pictures (TODO-0193): If a picture in the file is damaged or too large,
+    the import still stops and names the entry. You can now start it again without such pictures.
+    Fenmark leaves a short note in their place and lists them.
+  - Plugin scripts for large files (TODO-0193): A script can read a file in parts with readline, read,
+    and addentry, and write an export in parts with nextentry and write. Entries from nextentry also
+    contain the tags and the names, types, and sizes of the attachments (TODO-0117). Older scripts
+    keep working, with up to 100 MB of text. The limit of 1,000,000 operations is gone.
+  - Import of tags (TODO-0196): The entries keep their tags when you import a JSON export of Fenmark,
+    a Day One JSON file, or a jrnl JSON file. Plugins can also give tags. Fenmark creates missing tags
+    and uses a tag with the same name again.
+  - Backup folder that you select (TODO-0174): Keep the user backups of a journal in a folder that you
+    choose, for example on another drive or in a synced folder. On Flatpak, the backups stay in the
+    app folder unless you give Fenmark permanent access to another folder; the documentation
+    (https://fenmark.app/docs/backups/#fenmark-on-flatpak) shows how to copy a backup to another
+    place. Select it in Preferences → Backups. If the folder is slow or missing, the journal still
+    locks, unlocks, and closes at once. New backups wait on this device and go to the folder when it
+    is back. If you remove a journal while backups wait, Fenmark deletes them only after you confirm.
+    The Backups panel and the Remove dialog show the folder of the backups. Safety backups stay in the
+    app data folder.
+  - Recover a journal from a backup file (TODO-0174): Turn a backup file into a new journal from the
+    journal picker, also when the original journal is gone. Fenmark works on a copy and does not
+    change the backup file. Open the journal with the password or key file that it had on the date of
+    the backup.
+  - Plugins screen (TODO-0188): Install, replace, remove, and reload plugins in Preferences → Plugins,
+    or with Plugins on the unlock screen. A restart is no longer necessary. Before an installation,
+    Fenmark shows what the file says about itself, lets you read the script, and warns that an export
+    plugin can read every entry that you export. The screen also shows why a script did not load.
+  - More information in plugin scripts (TODO-0187): A script can state its ID, version, author,
+    description, homepage, and the oldest Fenmark version that can run it. All of these are optional.
+    Fenmark no longer loads a script without its entry-point function or with the ID of another
+    plugin, and the debug dump lists the scripts that did not load.
+  - Plugin repository (TODO-0189): Reviewed import and export plugins are now in a separate public
+    repository (https://github.com/fjrevoredo/fenmark-plugins), where you can also submit your own.
+    Each new plugin and each update needs automatic checks and a review of its source code. Fenmark
+    does not connect to it: you download a file and install it.
+  - Plugin catalog on the website (TODO-0190): fenmark.app/plugins (https://fenmark.app/plugins/)
+    lists the reviewed plugins with their details, README, and source, and offers each one as a
+    download. Find more plugins in Preferences → Plugins opens the page in your browser. Fenmark
+    itself still never goes online.
+  - Turn automatic backups on or off for each journal. Manual backups remain available. The Backups
+    panel shows user backups and safety backups separately.
+
+  Changed
+
+  - Simplified backup handling and journal moves so operations consistently validate the selected
+    journal and backup folder.
+  - New homepage demo video: The website shows a new 32-second video. It follows one private entry
+    from the first word to the unreadable bytes in the journal file, and back again with the password.
+    The video has pause and full-screen controls.
+  - Show same-day entries below the calendar on wide screens, group search with journal actions, and
+    give the writing area a compact expandable toolbar. Tag and attachment actions now share the
+    editor footer with the word count.
+  - Fenmark now saves new safety copies in the app data folder, even when automatic backups are off.
+    Removing a journal keeps these copies by default. Safety folders of removed journals become
+    eligible for cleanup when all their snapshots are over 12 months old.
+
+  Fixed
+
+  - A missing drive does not look like a lost journal (TODO-0202): If the drive or folder of a journal
+    was not available, Fenmark showed the screen to create a new journal, or looked in its own data
+    folder. It now says that the location is not reachable or that the file is missing, shows the
+    path, and tells you what to do. The screen to create a journal appears only when you ask for it.
+    If the file comes back while you create a journal, for example from a sync app, Fenmark stops and
+    does not change it.
+  - Warning before the key of a local-only journal is deleted (TODO-0203): The key of a local-only
+    journal is saved only with its list entry. The Remove dialog said only that the file stays, but
+    without the key nothing can open the file or its backups. The dialog now warns you and removes the
+    journal only after you confirm.
+  - No false fonts from an exFAT drive on macOS: If you started Fenmark from an exFAT drive, the font
+    list could contain names that start with ._. macOS makes these extra files on such drives. The new
+    Plugins screen and the backup folder that you select ignore them too.
+  - Open the backups folder and the plugins folder on Flatpak (TODO-0177): The sandbox blocked the
+    call to the file manager. Fenmark now asks the desktop portal to open the folder, which needs no
+    new permission.
+  - Old journals outside the Flatpak sandbox open again: If you added such a journal as a file before
+    version 0.6.6 and last used it with 0.9.0 or older, versions 0.10.0 and 0.10.1 could not unlock
+    it, because they could not make the backup before the database update. That backup now goes to the
+    app data folder. Fenmark still cannot make the normal backups of such a journal, so make your own
+    copies.
+  - An invalid date stops an import before it starts (TODO-0185): Fenmark now tells you which entry of
+    the file has the invalid date and imports nothing. Before, the Mini Diary and jrnl imports left
+    out such entries without a message, and a plugin could store them under a date that does not
+    exist.
+  - An import stores all entries or none (TODO-0193): If an entry could not be stored, for example
+    because of a damaged picture or a full disk, the entries before it stayed in the journal, and a
+    second try added them again. Now a failed import changes nothing. Imports with many entries are
+    also much faster.
+  - Day One import crash: A Day One entry without a line break could stop the import and lock the
+    journal if it contained an umlaut, an accent, or an emoji near character 100. Such entries are now
+    imported.
+  - Text with angle brackets in Day One and jrnl imports (TODO-0185): Text such as <name@example.com>
+    was read as HTML and disappeared. It is now imported as text.
+  - Backups of large journals need little memory (TODO-0193): The check of a new backup loaded all
+    pictures of the journal at once. It now reads one at a time.
+  - Imported entries of the open day appear at once (TODO-0197): If an import added an entry on the
+    day that is open in the editor, the entry list stayed old until you selected another day. The new
+    entries now appear directly after the import. The open entry and the text that you type stay as
+    they are.
+  - An export keeps the older file until it is complete (TODO-0193): An error or a full disk in the
+    middle of an export could leave an incomplete file in place of the older one.
+  - Restore and delete of a backup wait for your answer: The Backups panel started a restore or a
+    delete before you answered the question, so Cancel had no effect. Fenmark now starts only after
+    you confirm.
+  - Atomic configuration writes (TODO-0182): Saving config.json now writes and syncs a private
+    temporary file in the same directory before replacing the destination atomically while preserving
+    restrictive permissions. Failed writes leave existing journal configuration and local-only device
+    keys intact and remove temporary files.
+  - Pending edits saved before OS session lock (TODO-0170): When the operating system locks the
+    screen, logs off, or suspends, Fenmark now freezes editor input and waits up to 1 second for the
+    active edit to finish saving before closing the journal. If the frontend does not confirm the save
+    in time, the journal still locks unconditionally and notifies the user on the unlock screen.
+  - Journals such as work and work.db now get separate backup folders. Existing mixed backups stay
+    with the first journal because their owner cannot be identified reliably.
+  - Debug dumps now hide paths on Windows network shares, mounted volumes, and desktop portals.
+  - An import no longer freezes the window (TODO-0187): Fenmark reads and stores the entries in the
+  … (truncated — see ReleaseNotesUrl for full notes)
+ReleaseNotesUrl: https://github.com/fjrevoredo/mini-diarium/releases/tag/v0.11.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/fjrevoredo/mini-diarium/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

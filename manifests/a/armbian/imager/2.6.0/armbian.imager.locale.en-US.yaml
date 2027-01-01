@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: armbian.imager
+PackageVersion: 2.6.0
+PackageLocale: en-US
+Publisher: Armbian
+PublisherUrl: https://github.com/armbian
+PublisherSupportUrl: https://github.com/armbian/imager/issues
+Author: SuperKali
+PackageName: Armbian Imager
+PackageUrl: https://github.com/armbian/imager
+License: GPL-2.0
+LicenseUrl: https://github.com/armbian/imager/blob/HEAD/LICENSE
+ShortDescription: Armbian’s cross-platform utility for flashing OS images to storage media.
+Description: |-
+  This tool simplifies the process of writing Armbian OS files to SD cards, USB
+  drives, or eMMC modules, featuring a user-friendly interface tailored for
+  Armbian users.
+Tags:
+- arm64
+- armbian
+- auto-updater
+- cross-platform
+- disk-imaging
+- embedded-linux
+- etcher-alternative
+- image-flashing
+- macos
+- multilingual
+- open-source
+- os-installer
+- rust
+- sbc
+- sdcard-image
+- windows
+ReleaseNotes: |-
+  Armbian Imager 2.6.0 lets you **edit first-boot profiles** from the confirmation screen, cuts the time to flash an Arduino UNO Q to **about a minute**, and adds the **ISO images** for computers and UEFI boards.
+
+  ## Highlights
+
+  ### Edit profiles from the confirmation screen
+
+  You can now edit first-boot profiles **directly from the "Confirm Selection" screen**, before you flash the image. Previously you could only pick a profile or create a new one there, and you had to open Settings to edit an existing one. The list now also shows what each profile contains.
+
+  • A profile with an invalid field is marked "Not ready yet, edit it first". You **can't flash** with that profile until the field is corrected.
+  • Profiles now work with **btrfs, encrypted and ISO images**, if the image was built with an Armbian version that supports them. Otherwise the app refuses the image before it starts writing.
+  • If you use a profile with an ISO image, **the passwords in the profile stay readable on the drive**. The app shows a warning before you flash.
+
+  ### Faster flashing on Arduino UNO Q
+
+  Flashing an Arduino UNO Q takes **about a minute**, down from more than four. The app used to fill the empty space of the partitions with zeros and sent 11.3 GB to the board. It now sends **only the 2.8 GB of data** in the image.
+
+  ### ISO images for computers and UEFI boards
+
+  The app now lists Armbian images in ISO format. You'll find them under **UEFI x86**, for regular computers, under **UEFI arm64**, and for **several boards** including the Radxa Orion O6 and the Orange Pi 6. Previously these entries were in the list, but had no images to download.
+
+  ### Qualcomm boards：udev rule on Linux, driver on Windows
+
+  To flash a Qualcomm board over USB, Linux needs **a udev rule** and Windows needs **Qualcomm's driver**. Previously you had to set up both on your own. The app now installs the rule and tells you if the driver is missing.
+
+  • On Linux, the `.deb` package installs the rule automatically. In the AppImage, the **"Allow access"** button installs it and asks for your password once.
+  • On Windows, the **"Get the driver"** button opens the download page.
+
+  ### Disks in use on Windows
+
+  If another program is using the disk, the app waits **up to 15 seconds** for it to be free. If the disk is still in use, the app stops **before it changes any data** and tells you why. Previously the app erased the partition table anyway, Windows blocked the write, and the disk became unreadable.
+
+  ## What changes when you update
+
+  • **SSH keys:** the app downloads the SSH keys of a profile while flashing. Previously the board downloaded them on first boot. You need an **internet connection** to flash with a profile that has SSH keys.
+  • **GitLab:** you can no longer choose GitLab as a source for SSH keys. Profiles that use it **keep working**, because the address is kept as a link.
+  • **Root password:** if a profile has a user but no root password, the app gives root the user's password. Previously the board stopped on first boot and asked for the missing details.
+  • **Image cache:** if an SD card flashed with 2.5 never booted, the image in the cache may be incomplete. Press **"Clear cache"** in the "Downloads and storage" section of Settings, then flash the card again.
+  • **Animations on Linux:** the background and the floating icons no longer move, because they kept a processor core busy. To bring them back, set "Animation level" to **"Full"** in Settings.
+
+  ## Fixes
+
+  ### Flashing and images
+
+  • Images left incomplete when the app closes or the power goes out are deleted and can no longer be flashed.
+  • Damaged compressed images are refused.
+  • The flash progress stays visible when the internet connection drops.
+  • If your computer's disk is full, another program is using the image, or the download fails, the app **tells you which one it is**. Previously it showed a technical message in English, or said the image was damaged.
+  • If the card or drive is swapped for a different model after you select it, the app **refuses to write**. Previously it only compared the size. Two cards of the same size in the same reader can still look identical to the app.
+  • On **Linux**, the flash always stops when the password is refused.
+  • On **Windows**, the SD card readers built into some laptops no longer count as system disks, and internal eMMC drives no longer show up as SD cards.
+
+  ### Qualcomm boards
+
+  • When you cancel a flash, the board restarts and you can select it again. Previously the app closed and you had to unplug the board.
+  • If the image has missing files, the flash **ends with an error**. Previously the app could report it as complete.
+  • If the board refuses to be written, the app tells you **what to do next**. Previously it showed the board's own message in English.
+  • Logs no longer contain the serial number of the board.
+
+  ### Updates and installation
+
+  • On **Linux**, the app installed from the `.deb` package now tells you when a new version is out, and **"Download"** opens its page. Previously Settings always showed "Could not check for updates".
+  • On **Windows**, the `.msi` installed after removing `setup.exe` now goes into `Program Files`. Previously it went into the folder of one user. **If you already removed an older version**, this can still happen：use `setup.exe` instead.
+
+  ### Profiles and interface
+
+  • The configuration for **Wi-Fi networks without a password** is now valid.
+  • If the profile uses zsh and the image doesn't include it, the app tells you the board will use bash.
+  • The profile you chose **stays selected** when you cancel a flash or it fails. Previously it was cleared, and the next flash could go ahead without it.
+  • A user name the image already uses, such as "docker", is refused **before anything is written**. Previously the board started without that user.
+  • The board name includes the vendor again on the flash screen and in the list of cached images.
+  • On **Windows**, the three theme previews in Settings are no longer empty.
+  • On **Linux**, buttons and fields use the same font as the rest of the app.
+  • The "About and support" section lists the libraries the app uses and their licenses.
+  • Tauri and the other libraries have been updated to fix known vulnerabilities.
+
+  ## What's Changed
+  • fix(ci)：make the Dependabot config valid so version updates run by @SuperKali in https://github.com/armbian/imager/pull/238
+  • chore(deps)：clean up Tauri features, unused dependencies and the MSRV by @SuperKali in https://github.com/armbian/imager/pull/239
+  • fix(ui)：show the vendor in board names again by @SuperKali in https://github.com/armbian/imager/pull/240
+  • fix(devices)：stop locking built-in card readers on Windows by @SuperKali in https://github.com/armbian/imager/pull/242
+  • chore(deps)：bump quinn-udp to 0.5.16 by @SuperKali in https://github.com/armbian/imager/pull/249
+  • ci：re-run jobs GitHub never assigned to a hosted runner by @SuperKali in https://github.com/armbian/imager/pull/252
+  • chore：point the homepage at armbian.com/imager by @SuperKali in https://github.com/armbian/imager/pull/253
+  • fix(ui)：make log upload behave the same on every surface by @SuperKali in https://github.com/armbian/imager/pull/251
+  • fix(ci)：skip the auto-retry for PRs that are no longer open by @SuperKali in https://github.com/armbian/imager/pull/254
+  • chore(deps)：bump cookie to 0.18.3 and url to 2.5.9 by @SuperKali in https://github.com/armbian/imager/pull/259
+  • fix(ui)：recognize more desktop image variants by @SuperKali in https://github.com/armbian/imager/pull/258
+  • chore(deps)：bump i18next to 27.2.10 by @SuperKali in https://github.com/armbian/imager/pull/260
+  • chore(deps)：clear cargo audit and the npm alerts by @SuperKali in https://github.com/armbian/imager/pull/269
+  • fix(devices)：detect the SD write-protect lock on Windows by @SuperKali in https://github.com/armbian/imager/pull/245
+  • chore：ignore every Cargo target directory in src-tauri by @SuperKali in https://github.com/armbian/imager/pull/268
+  • chore(deps)：update Tauri to 2.13 and drop two audit exceptions by @SuperKali in https://github.com/armbian/imager/pull/270
+  • fix(qdl)：stop offering SD cards for cached UFS and Qualcomm images by @SuperKali in https://github.com/armbian/imager/pull/271
+  • fix(flash)：stop before writing when Windows is using the disk by @SuperKali in https://github.com/armbian/imager/pull/272
+  • fix(devices)：stop offering internal eMMC as an SD card on Windows by @SuperKali in https://github.com/armbian/imager/pull/273
+  • refactor(backend)：give each system the same folder layout by @SuperKali in https://github.com/armbian/imager/pull/274
+  • fix(flash)：write over a stick that holds a bootable ISO on Windows by @SuperKali in https://github.com/armbian/imager/pull/275
+  • fix(autoconfig)：let first boot finish with only some fields set by @SuperKali in https://github.com/armbian/imager/pull/248
+  • fix(qdl)：keep the app open when a QDL write is cancelled or unplugged by @SuperKali in https://github.com/armbian/imager/pull/247
+  • fix(flash)：keep progress visible when connectivity drops by @SuperKali in https://github.com/armbian/imager/pull/276
+  • ci：stop building macOS on pull requests by @SuperKali in https://github.com/armbian/imager/pull/277
+  • fix(security)：open only web links from the app by @SuperKali in https://github.com/armbian/imager/pull/278
+  • fix(security)：limit what the app window can load by @SuperKali in https://github.com/armbian/imager/pull/279
+  • fix(security)：keep the app window out of other files by @SuperKali in https://github.com/armbian/imager/pull/280
+  • fix(flash)：stop the write when Linux refuses the password by @SuperKali in https://github.com/armbian/imager/pull/281
+  • feat(autoconfig)：preset on the boot partition for btrfs and LUKS images by @igorpecovnik in https://github.com/armbian/imager/pull/262
+  • fix(backend)：allow autoconfig on Armbian ISO images by @igorpecovnik in https://github.com/armbian/imager/pull/266
+  • fix(security)：update zbus and udisks2 on Linux by
+ReleaseNotesUrl: https://github.com/armbian/imager/releases/tag/v2.6.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

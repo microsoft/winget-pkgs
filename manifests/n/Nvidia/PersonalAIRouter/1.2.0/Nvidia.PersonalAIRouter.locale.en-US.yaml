@@ -1,0 +1,65 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Nvidia.PersonalAIRouter
+PackageVersion: 1.2.0
+PackageLocale: en-US
+Publisher: NVIDIA
+PublisherUrl: https://www.nvidia.com/
+PublisherSupportUrl: https://github.com/NVIDIA/Personal-AI-Router/issues
+PrivacyUrl: https://www.nvidia.com/en-us/about-nvidia/privacy-policy/
+Author: NVIDIA Corporation
+PackageName: Personal AI Router
+PackageUrl: https://www.nvidia.com/en-us/ai-on-rtx/personal-ai-router/
+License: Apache-2.0
+LicenseUrl: https://github.com/NVIDIA/Personal-AI-Router/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ShortDescription: A local inference router that spreads AI workloads across computers on the same network.
+Description: NVIDIA Personal AI Router (PAIR) is a local inference router for a group of compatible computers on the same network. It discovers participating nodes, manages supported inference engines, and presents Ollama-compatible and OpenAI-compatible proxy endpoints to applications and agents. Independent requests are routed to eligible nodes according to engine availability, model availability, and current workload.
+Tags:
+- ai
+- inference
+- large-language-model
+- llm
+- local-ai
+- ollama
+ReleaseNotes: |-
+  This release adds in-app engine updates for Ollama, llama.cpp, LM Studio, and vLLM, on this device and on paired devices, and tightens pairing and cluster trust.
+  What's New
+  - Engine updates. PAIR checks each machine's engines for newer versions shortly after startup and about every six hours, then shows what it finds in the desktop app and the terminal interface. Apply a managed update in Engine settings, on this device or a selected paired node, and follow its progress. For an engine PAIR did not install, view the vendor's update instructions instead. Dismiss an update notice once for every connected desktop, or use × to close it on this device. The update stays available in engine settings, and a newer release gets its own notice.
+  - Hide the Dock icon on macOS. An opt-in setting hides the Dock icon while the main window is hidden or closed and restores it when you reopen the window.
+  - Safer pairing. Pairing invitations close after three incorrect PIN attempts, and the desktop and terminal show how many attempts remain. Pairing also rejects out-of-order messages.
+  Community Contributions
+  - Rejected non-loopback bind addresses for local engine starts, closing an accidental LAN exposure of the unauthenticated engine API. Thanks @mkalkere!
+  - Hid the Dock icon on macOS while PAIR runs in the background. Thanks @MylesShannon!
+  - Stopped PAIR from claiming the computer's hostname on the local network, and kept the macOS test suite passing beside a running installation. Thanks @stevbev!
+  - Routed Ollama decision-model requests by model, so /v1/systemone requests go only to nodes that have the model, fail over, and appear in the Jobs list. Thanks @michaelcizmar!
+  - Fixed failed settings applies that stole and then poisoned a running engine's proxy port. Thanks @tcz0g!
+  - Fixed a test failure on macOS caused by symlinked temporary paths. Thanks @efegokdemir!
+  - Simplified the pairing code and rejected premature completion and key-exchange messages. Thanks @kjlubick!
+  - Added engine updates for Ollama, llama.cpp, LM Studio, and vLLM on this device and on paired nodes, with terminal support. Thanks @NV-sschneider!
+  - Recovered model catalogs, update discovery, and installs with catalog Retry, vLLM update discovery, retryable vLLM installs, GitHub quota recovery, reinstall-safe updates, Debian purge cleanup, cluster-wide update notices, and the three-attempt PIN limit. Thanks @nvrithik!
+  - Offered llama.cpp updates on arm64 CUDA nodes after a CUDA toolkit change. Thanks @istanek!
+  - Required canonical UUIDs for peer identifiers in the cluster trust store. Thanks @nvapandya!
+  - Clarified what the mDNS shutdown message clears and tightened its tests. Thanks @ckelseynv!
+  - Moved engine update polling into the engine manager and ran the test suites on Windows, macOS, and Linux on x64 and arm64. Thanks @Terve-RT!
+  Compatibility Notes
+  Existing trusted peers whose identifier is not a canonical lowercase UUID no longer load and must be paired again. A peer whose certificate or pairing details carry any other identifier, including a path-like one, is now refused. Every service that reads the trusted-peer store applies the same rule.
+  Local engine starts reject non-loopback bind overrides. Operators who need one can set the engine_allow_lan_bind node setting, which defaults to false and is read on every start, so no restart is needed.
+  PAIR no longer advertises the computer's hostname on the local network, so macOS stops renaming the computer's Local hostname with a -2 suffix. Node names shown in the application are unchanged. When a node shuts down, other mDNS caches, such as Bonjour and Avahi, forget it about a second later. PAIR's own node lists do not use that message: an unpaired node usually leaves them about a minute later, and a paired node changes to Offline in the Overview and the terminal interface's Nodes tab after one to two minutes.
+  Running apt purge nvpair now removes the LM Studio daemon PAIR installed and preserves downloaded models. A plain apt remove nvpair keeps the daemon and its ownership record for reinstall.
+  Targeted Bug Fixes
+  Re-enabling vLLM lets requests fail over to another eligible model owner while the local engine loads, and stale routing to a disabled engine fails over without starting it. A failed vLLM package download now recreates the incomplete managed virtual environment on Linux and macOS, so a retry works without manual cleanup and downloaded models are kept.
+  Add model tells an unavailable catalog from an empty one and offers Retry with a countdown, so catalogs recover without reopening the dialog.
+  Engine settings refuse a proxy port that a running engine already holds, and a failed apply no longer leaves the engine's proxy unbound after a restart.
+  PAIR gives llama.cpp up to 30 seconds to report its build on macOS during an update. If the build takes longer, the update dialog explains the timeout and the current installation stays available.
+ReleaseNotesUrl: https://github.com/NVIDIA/Personal-AI-Router/releases/tag/v1.2.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.nvidia.com/local-ai/nvpair/
+- DocumentLabel: Getting Started
+  DocumentUrl: https://docs.nvidia.com/local-ai/nvpair/getting-started/
+- DocumentLabel: FAQ
+  DocumentUrl: https://www.nvidia.com/en-us/ai-on-rtx/personal-ai-router/faq/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

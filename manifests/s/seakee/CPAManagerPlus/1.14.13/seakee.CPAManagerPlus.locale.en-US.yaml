@@ -1,0 +1,102 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: seakee.CPAManagerPlus
+PackageVersion: 1.14.13
+PackageLocale: en-US
+Publisher: seakee
+PublisherUrl: https://github.com/seakee
+PublisherSupportUrl: https://github.com/cpamp-hq/cpamp/issues
+PackageName: CPA Manager Plus
+PackageUrl: https://github.com/cpamp-hq/cpamp
+License: MIT
+LicenseUrl: https://github.com/cpamp-hq/cpamp/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Seakee
+ShortDescription: A self-hosted CLIProxyAPI management panel and AI gateway observability dashboard
+Description: |-
+  A self-hosted CPA / CLIProxyAPI management panel and AI gateway observability dashboard for requests, usage, cost, quota, failures, and account health.
+
+  What Can CPAMP Help You Answer?
+  - Why are requests failing? Inspect failure rates, status codes, affected models/accounts, and redacted evidence in persistent request history.
+  - Where is the cost going? Break down tokens and estimated cost by model, provider, account, API key, project, channel, and time range.
+  - Are accounts and quotas healthy? Review credential state, quota windows, reset evidence, and controlled automation for Codex and xAI accounts.
+
+  Core Capabilities
+
+  CPA Gateway Management
+  - Manage CPA provider configurations, including Gemini, Codex, Claude, Vertex, xAI, and OpenAI-compatible providers.
+  - Maintain auth files, OAuth logins, API keys, model aliases, priorities, plugins, logs, and system settings.
+  - Import official Sub2API OpenAI OAuth exports and split multiple accounts into separate CPA Codex auth files.
+
+  Request Monitoring And Failure Diagnosis
+  - Persist requests from the CPA usage queue in local SQLite and search account, client API key, and realtime request views.
+  - Inspect status, latency, token, cache, trace, and redacted failure evidence without exposing raw failure bodies.
+  - Export or import request history as JSONL.
+  - Open the Monitoring Demo.
+
+  Cost And Usage Analytics
+  - Break down calls, tokens, cost, latency, and failures by model, provider, account, credential, API key, project, channel, and time range.
+  - Track input, output, reasoning, cache, service tier, and long-context pricing semantics.
+  - Sync model prices from models.dev first, with LiteLLM and OpenRouter fallbacks plus local overrides for aliases or internal models.
+  - Open the Usage Analytics Demo.
+
+  Account Health, Quota, And Automation
+  - Inspect Codex and xAI accounts locally or on a Manager Server schedule.
+  - Read quota windows, reset evidence, credential state, workspace state, and provider-specific health signals when available.
+  - Apply controlled quota cooldowns and route credential failures into an account action queue for review and recovery.
+  - Open the unified Accounts Demo.
+
+  Production Operations
+  - Run CPAMP Full Mode as one Docker container or a native Linux, macOS, or Windows package for amd64/arm64; the full stack can run alongside CPA.
+  - Keep request history, Manager configuration, automation state, and model prices in local files with no account registration or telemetry SDK.
+  - Back up SQLite files together with data.key to preserve encrypted CPA Management Keys.
+
+  Want to preview the interface first? Open the Live Demo. The demo uses fictional data only. It is not a deployment or runtime mode and cannot connect to, manage, or monitor a real CPA instance.
+  CPAMP manages and observes traffic through CPA / CLIProxyAPI. It is not a replacement proxy and does not forward model traffic by itself.
+
+  Data, Privacy, And Security
+  - CPAMP does not phone home, include analytics SDKs, or require account registration.
+  - External calls are limited to the CPA gateway and integrations you explicitly configure or trigger, such as OAuth, provider checks, plugin releases, and model price sync.
+  - Request history, configuration, model prices, inspection history, and automation state stay in local files.
+  - CPA Management Keys are encrypted before SQLite persistence; backups require the SQLite files and data.key.
+  - Normal APIs and JSONL exports expose redacted failure summaries, never raw failure bodies or stored raw JSON.
+  - CPAMP is intended for traffic and credentials you are authorized to operate.
+Tags:
+- ai
+- api-gateway
+- dashboard
+- llm
+- proxy
+ReleaseNotes: |-
+  Overview
+  v1.14.13 is a stable 1.x maintenance release focused on large-database pricing and collector reliability, accurate Codex inspection and Antigravity model statistics, and hardened release infrastructure. It does not include v2 architecture changes.
+  Highlights
+  Usage Collection & Large-Database Stability
+  - Fix model-price save and sync timeouts on large databases (#1352 / #1353): Bound historical usage proofs and rollup revision updates for intact history. If a safe in-place update cannot be proven within the work budget, commit the prices and use the existing background rebuild path instead of an unbounded scan inside the write transaction. Existing retained-history safety restrictions remain unchanged.
+  - Improve collector persistence reliability (#1332 A / #1337): Retain pending batches across SQLite contention, recoverable persistence failures, and collector run handoffs; finish persistence before admitting another poll. Add pending-batch, retry, uncertain-commit diagnostics and bounded shutdown handling. This is in-process protection, not crash-durable recovery of in-memory data. The separate long-term projection/FTS retention concern in #1332 is not included.
+  Quota Inspection & Model Accuracy
+  - Fix Codex five-hour inspection thresholds (#862 / #1362): Either the five-hour or long quota window reaching the configured usage threshold can trigger disablement. Recovery requires all participating windows to be below the threshold. No new configuration is required.
+  - Match declared models.dev reasoning-effort prices (#1342 / #1372): Allow an effort variant to inherit the official base price only when normal matching finds no match, the official base identity is unique, and the exact effort is explicitly declared. Preserve exact matches, manual prices and source precedence; do not generically strip undeclared or non-effort suffixes.
+  - Fix false Antigravity response-model mismatch warnings (#1343 / #1373): Treat an effort-suffixed model as equivalent only when the executor, response base model and independent reasoning-effort evidence agree. Genuine model substitutions still generate warnings, and the original response model remains visible.
+  Security, Visuals & Release Maintenance
+  - Go security update (#1339): Upgrade to Go 1.26.12.
+  - Improve iOS home-screen icon (#1357): Enlarge the symbol within the icon to reduce excessive whitespace and better align with neighboring icons.
+  - Improve browser-tab favicon legibility (#1380): Introduce a dedicated 64×64 optically tuned SVG and a 16/32/48px ICO fallback for clearer small-size rendering and improved light/dark contrast. Refine SVG priority and fallback behavior in Chromium and Firefox. This change leaves the Apple Touch Icon, PWA, desktop and in-app logos untouched.
+  - Harden release infrastructure (#1346, #1366, #1370, #1374): Strengthen 1.x/v2 channel isolation, release authorization, failure recovery, update-index checks and PR target governance in preparation for future maintenance-branch releases.
+  Upgrade Notes
+  - Upgrade normally from v1.14.12 and restart. Back up the usage database and configuration first. No additional database migration, credential recreation or configuration conversion is required by this release.
+  - Large-database price changes may trigger a background rollup rebuild. Monitor rebuild and collector status; background cost recalculation does not by itself indicate a failed price save.
+  - The minimum CPA compatibility baseline for full Muse / Meta features remains v7.3.4+; individual upstream capabilities depend on the CPA version. 1.x relies on the existing Management API. Confirm API compatibility before upgrading CPA.
+  - Continue using the 1.x stable channel and existing seakee/cpa-manager-plus image. v2 Beta remains separate and this update does not automatically migrate to v2.
+  Community Feedback & Reports
+  Thanks to @a12110 (#1352), @MariaPaypoint (#1332), @bogorad (#1342, #1343), and @Bob6474 (#862) for production reports, reproductions and diagnostics.
+  Acknowledgements
+  Thanks to @beimou888 for the Codex inspection, effort pricing and model mismatch fixes (#1362, #1372, #1373).
+
+  Full Changelog: https://github.com/cpamp-hq/cpamp/compare/v1.14.12...v1.14.13
+ReleaseNotesUrl: https://github.com/cpamp-hq/cpamp/blob/HEAD/docs/release-notes/v1.14.13-en.md
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://cpamp-docs.seakee.dev/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

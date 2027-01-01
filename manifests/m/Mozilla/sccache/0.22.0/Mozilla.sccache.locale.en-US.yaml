@@ -1,0 +1,121 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Mozilla.sccache
+PackageVersion: 0.22.0
+PackageLocale: en-US
+Publisher: Mozilla
+PublisherUrl: https://github.com/mozilla
+PublisherSupportUrl: https://github.com/mozilla/sccache/issues
+PackageName: sccache
+PackageUrl: https://github.com/mozilla/sccache
+License: Apache-2.0
+LicenseUrl: https://github.com/mozilla/sccache/blob/HEAD/LICENSE
+ShortDescription: Sccache is a ccache-like tool. It is used as a compiler wrapper and avoids compilation when possible. Sccache has the capability to utilize caching in remote storage environments, including various cloud storage options, or alternatively, in local storage.
+Tags:
+- compilation
+- distributed
+- firefox
+- rust
+- rust-lang
+ReleaseNotes: |-
+  sccache 0.22.0
+
+  Summary
+  sccache 0.22.0 can cache Rust proc-macro crates, share the cache between git worktrees without
+  listing each one, and cap the size of the server log. It also fixes two cache keys, stops the
+  multi-level cache from sending a check request on every write, and adds S3 Express One Zone
+  support.
+  Highlights:
+  - Rust proc-macros: with SCCACHE_CACHE_PROC_MACROS=1, proc-macro crates are cached too.
+    The linker's contents are part of the key. Before, rustc's linking step kept them uncached: in a
+    Firefox build where every other crate hit, the 59 proc-macros still cost about 180 CPU-seconds.
+    This is opt-in because whatever the linker pulls from the system, such as the C library, is not
+    hashed (#3135).
+  - Git worktrees: with SCCACHE_BASEDIRS_GIT_ROOT, C and C++ compiles strip the root of the
+    git working tree they belong to, so worktrees share the cache without a SCCACHE_BASEDIRS entry
+    for each one (#3136).
+  - Base directories and dependency files: dependency files are stored with the tree root
+    replaced by a marker and get the restoring checkout's root back. Before, a hit on another
+    checkout's entry restored a .d file that named the other checkout's files. The C/C++ cache
+    version is bumped, so existing C/C++ entries won't be hit after the upgrade (#3087).
+  - Cache-key correctness: clang compiles using --config-user-dir/--config-system-dir are no
+    longer cached, because sccache never saw the config files those directories hold and could
+    return a stale object (#3143). CARGO_TRIM_PATHS_* is left out of the Rust hash key; rustc
+    doesn't read it (#3114).
+  - Server log: error_log_max_size (or SCCACHE_ERROR_LOG_MAX_SIZE) caps SCCACHE_ERROR_LOG.
+    When the log goes over the limit it is rotated to <log>.1 (#2925).
+  - Multi-level cache: each level is checked once instead of before every write. On remote
+    levels, every compile cost two extra requests, all to the same object; on GCS that hit the
+    per-object rate limit and the 429s marked levels read-only (#3122). Per-level stats are now
+    reported when the cache is read-only, too (#3101).
+  - Storage: S3 Express One Zone directory buckets (--x-s3) work with plain SCCACHE_BUCKET
+    (#2902).
+  - Compiler support: Emscripten builds now go through sccache: clang -Xclang -iwithsysroot
+    is accepted (#3119), and -fdiagnostics-color is no longer added to plain assembler compiles,
+    where it broke -Werror builds (#3124). Clang's assembler is identified only when
+    -fno-integrated-as needs it, so detecting clang starts it once instead of three times (#3146).
+    MSVC /experimental:c11atomics is recognized (#3132).
+  - Distributed: toolchain archives now include the SONAME next to glibc-hwcaps libraries, so
+    build servers can start cc1plus (#3084). cargo binstall can install sccache-dist (#3116).
+  Welcome to 6 new contributors!
+
+  Features
+  - rust: cache proc-macro crates with SCCACHE_CACHE_PROC_MACROS=1 by @sylvestre in #3135
+  - Git worktree basic by @badumbatish in #3136
+  - Improve basedir support for dependency files by @avikivity in #3087
+  - log: Add mechanism to limit sever.log's max size by @badumbatish in #2925
+  - s3: bump opendal to 0.59.4 to support S3 Express One Zone by @Kostoprav19 in #2902
+  - binstall: support for installing sccache-dist by @NobodyXu in #3116
+
+  Compiler support
+  - clang: accept -iwithsysroot as a preprocessor path argument by @Kataglyphis in #3119
+  - Don't add -fdiagnostics-color to plain assembler compiles by @Kataglyphis in #3124
+  - clang: identify the assembler only when -fno-integrated-as needs it by @sylvestre in #3146
+  - msvc: recognise /experimental:c11atomics by @rafixbo in #3132
+
+  Fixes
+  - clang: don't cache with --config-user-dir/--config-system-dir by @stevenk05 in #3143
+  - rust: leave CARGO_TRIM_PATHS_* out of the hash key by @weihanglo in #3114
+  - cache: check each multi-level cache level once, not on every write by @sylvestre in #3122
+  - cache: report multi-level stats for a read-only cache by @sylvestre in #3101
+  - dist: package the SONAME next to hwcaps libraries by @tonycoder-hub in #3084
+  - server: serialize stats maps in sorted order by @sylvestre in #3100
+  - docs(webdav): list Depot Cache as a WebDAV backend by @garrett-serviss in #3125
+
+  Performance
+  - util: find TIME and TIMESTAMP in one pass by @sylvestre in #3137
+
+  Dependencies
+  - deps: bump pin-project-lite to 0.2.19 by @loganrosen in #3103
+  - deps: update serde_json to 1.0.157 by @06393993 in #3149
+  - deps: update jsonwebtoken to 10 by @06393993 in #3147
+
+  Tests & CI
+  - ci: compare sccache end to end on an FFmpeg build by @sylvestre in #3006
+  - ci: post the end-to-end benchmark report on the pull request by @sylvestre in #3145
+  - bench: cover the time macro search on header-like contents by @sylvestre in #3133
+  - ci: build the CodSpeed benchmarks with thin LTO by @sylvestre in #3139
+  - ci: build the benchmarks two jobs at a time by @badumbatish in #3138
+  - ci: give the benchmark build step a single env by @sylvestre in #3144
+  - ci: pin the nightly building s390x-musl by @sylvestre in #3134
+  - ci: fix the Windows, FreeBSD and webdav jobs broken by upstream changes by @sylvestre in #3123
+
+  Cleanup
+  - lint: require a SAFETY comment on every unsafe block by @sylvestre in #3127
+  - compiler: replace unwrap() with expect() or ? by @sylvestre in #3129
+  - cache, server: replace unwrap() with expect() or ? by @sylvestre in #3128
+  - dist: replace unwrap() with expect() or ? by @sylvestre in #3130
+  - sccache-dist: replace unwrap() with expect() or ? by @sylvestre in #3131
+  - prepare 0.22.0 by @sylvestre in #3151
+
+  New Contributors
+  - @tonycoder-hub made their first contribution in #3084
+  - @Kostoprav19 made their first contribution in #2902
+  - @garrett-serviss made their first contribution in #3125
+  - @stevenk05 made their first contribution in #3143
+  - @rafixbo made their first contribution in #3132
+  - @06393993 made their first contribution in #3149
+ReleaseNotesUrl: https://github.com/mozilla/sccache/releases/tag/v0.22.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

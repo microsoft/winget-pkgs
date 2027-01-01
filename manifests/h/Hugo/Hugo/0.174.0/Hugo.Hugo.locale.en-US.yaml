@@ -1,0 +1,123 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Hugo.Hugo
+PackageVersion: 0.174.0
+PackageLocale: en-US
+Publisher: The Hugo Authors
+PublisherUrl: https://gohugo.io/
+PublisherSupportUrl: https://discourse.gohugo.io/
+PackageName: Hugo
+PackageUrl: https://gohugo.io/
+License: Apache-2.0
+LicenseUrl: https://github.com/gohugoio/hugo/blob/HEAD/LICENSE
+Copyright: Copyright 2026 The Hugo Authors.
+ShortDescription: The world’s fastest framework for building websites
+Description: |-
+  Hugo is one of the most popular open-source static site generators.
+  With its amazing speed and flexibility, Hugo makes building websites fun again.
+Tags:
+- blog
+- blog-engine
+- cms
+- content-management-system
+- documentation
+- documentation-tool
+- static-site
+- static-site-generator
+ReleaseNotes: |-
+  This release replaces the library Hugo uses to decode maps into structs, which fixes a class of subtle configuration bugs and makes content adapters notably faster. There's also some search related improvements, one being the new excludeSelectors option. It also contains four security fixes, so we recommend that you upgrade, especially if you use untrusted third-party themes or build content from untrusted authors.
+  Faster and more correct decoding
+  Hugo has used mapstructure, now archived, to decode configuration, front matter and content adapter pages. We have replaced it with a new internal package, mapstruct, built for Hugo's needs.
+  Performance: You will mostly notice this in big sites built with content adapters, where every page and resource is decoded from a map. A test site with 50,000 small pages from one content adapter now builds in about 1.3 s, down from 2.1 s in v0.173.2 (MacBook Pro M1).
+  Correctness: Decoding no longer modifies its input or Hugo's shared defaults. This and related work fixed several bugs, e.g.:
+  - markup.asciidocExt.attributes set for one language ended up in all of them.
+  - Command line flags such as --minify and --cleanDestinationDir had no effect if the same option was set in the project configuration or as an OS environment variable.
+  - In content adapters, nested params maps shared between pages, e.g. from hugo.Data, were modified in place, and a cascaded field could randomly win over the same field set in AddPage.
+  - In content adapters, setting one of the build options lost the defaults for the others.
+  - Pages from content adapters ignored the site's sitemap configuration, and got the lowest possible priority by default.
+  - images.Text and transform.Unmarshal modified the options map passed in, so using the same map twice could fail or give a different result.
+  Other improvements
+  - Search: The new excludeSelectors setting omits matching HTML elements, e.g. code blocks, from the search index. By default, elements with a data-hugo-search-exclude attribute are omitted.
+  - Search: Stemmed searches no longer match unrelated words, e.g. the German "Stele" no longer finds "Stellung".
+  - Dates: The front matter date configuration now accepts sources below params, including nested ones, e.g. date = ['params.book.published', ':default'].
+  - Output formats: The built-in output formats now use your configured media types, e.g. changed suffixes for text/html.
+  - Images: Fill with the Smart anchor no longer distorts images when only one side needs upscaling. Affected images are regenerated.
+  - Server: The server now recovers after a failed configuration reload.
+  Notes
+  - With markup.goldmark.renderer.unsafe set to false (the default), output from shortcodes called with {{< >}} that lands inside an HTML tag is now only inserted in quoted values of href, src, srcset, alt, title, id, class, aria-* and data-* (except data-on*). In other positions inside a tag, and in script and style elements, it's replaced with ZgotmplZ and a warning-shortcode-output-blocked warning is logged. This may affect render hooks that write shortcode output to e.g. style or width. If you trust your content, you can opt out by setting markup.goldmark.renderer.unsafe to true.
+  - Pages with the list build option set to never or local, and pages that are not rendered, are no longer included in the search index.
+  - These are now errors in content adapters: keys that differ only in case, and values in dates that are not a time.Time, e.g. a local date from TOML (use time.AsTime).
+  - Option values that can't be converted in images.Text, e.g. a size that's not a number, are now errors.
+  - respectCacheControlNoStoreInRequest now defaults to true also when other httpCache options are set. Set it to false to get the old behavior.
+  - hugo new content no longer overwrites existing files from archetype directories without --force.
+  Deprecations
+  - The lang field in page matchers, deprecated in v0.150.0, now also fails the build in permalinks and search targets, as it already did in cascade. Use sites.matrix.languages instead.
+  - The top-level enableInlineShortcodes setting. Use security.enableInlineShortcodes instead. The old setting still works, but will be removed in a future release.
+  - hugo.IsExtended, deprecated in v0.171.0, now logs a warning when used.
+  Security
+  - Medium: A malicious theme with its own _vendor directory could make hugo mod vendor write files outside the project's _vendor directory (GHSA-c5fx-x65w-hr78).
+  - Medium: A malicious theme could use dangling symlinks to bypass the Node.js read restrictions (GHSA-9m35-42p6-2qfr).
+  - Medium: Archetypes in a malicious theme could make hugo new content write files outside the target directory and overwrite existing files (GHSA-jvf6-wv8f-qppv).
+  - Medium: Shortcode output inside HTML tags could be used for XSS on sites with content from untrusted authors (GHSA-f3xp-4p37-ppcr). See the first item in Notes above.
+  See Hugo's Security Model for background. Thanks to @hackncode for reporting the first three issues.
+  Bug fixes
+  - tocss: Fix Sass imports with trailing slash 2ec4ab4f @bep #15933
+  - resources/page: Fix Taxonomy.Page with nested terms 61754452 @jmooring #15927
+  - modules: Fix vendoring of versioned modules already vendored in a theme 8a0c43e7 @bep
+  - hexec: Fix symlink check for links that are dangling when checked ec8d89d0 @bep
+  - create: Fix archetype directory files escaping the target directory 8fb30022 @bep
+  - commands: Fix config reload error handling in watch mode e864f8d3 @bep
+  - Fix nil walk context panic in server after failed config reload 992bb8c1 @bep #15914
+  - hugolib/doctree: Fix DeletePrefixRaw skipping nodes 3f9ab25f @bep
+  - Fix content adapters modifying shared nested params 6cd1e6f8 @bep
+  - Fix mixed case keys in hmaps.Params bafa6b5d @bep
+  - Fix build options in content adapters f3099c1b @bep
+  - Fix cascade overriding mixed case fields from content adapters 337dd20a @bep
+  - resources/images: Fix distorted smart fill when upscaling one side c5b783a2 @bep #15905 #15908
+  - config: Fix command line flags being overridden by the config 875f65a8 @bep
+  - search: Don't match unrelated words sharing a stem prefix 1c104efe @bep #15892
+  - Fix config leaking into the shared asciidocExt and minify defaults a122b3e2 @bep
+  - Fix potentical deadlock in Hugo's memcache 91b9318d @bep
+  Improvements
+  - resources/page/pagemeta: Store dates from keys containing a dot fcf990ba @jmooring #15924
+  - resources/page/pagemeta: Skip replaced maps in nested date sources b359ff79 @jmooring #15924
+  - resources/page/pagemeta: Use cascade.params in params date sources 28bba57f @jmooring #15924
+  - search: Skip svg, noscript and template text in summaries d08855cd @bep #15931
+  - resources/page: Fail the build when a page matcher uses lang 08b75b53 @jmooring #15800
+  - related: Use Path as the final tiebreaker when sorting acce6233 @jmooring #15799
+  - resources/images: Decode the Text and Meta options with mapstruct 1d1d709b @bep #15841
+  - Replace the last use of mapstructure with mapstruct b34cc960 @bep
+  - Decode the rest of the config with mapstruct 7adb11ab @bep
+  - Apply the site's sitemap config to pages from content adapters c7e04629 @bep
+  - hugolib/pagesfromdata: Decode pages and resources with mapstruct a26cc77d @bep
+  - resources/page/pagemeta: Decode the page config with mapstruct 3dfa7e24 @bep
+  - internal/mapstruct: Add DecodeInto defe2854 @bep
+  - cache/httpcache: Always apply the respectCacheControlNoStoreInRequest default d20b0625 @bep
+  - cache/filecache: Decode the config with mapstruct 3c85d72e @bep
+  - cache/httpcache: Decode the config with mapstruct 4b67cbbb @bep
+  - internal/mapstruct: Add Clone and improve the duration errors 847eec46 @bep
+  - internal/mapstruct: Deep copy the defaults ed4d6cd9 @bep
+  - minifiers: Decode the config with mapstruct 85856045 @bep
+  - config/security: Decode the config with mapstruct 631d7921 @bep
+  - markup: Decode the config with mapstruct 5abbd9c9 @bep
+  - internal/mapstruct: Add a map to struct decoder 040cc891 @bep
+  - resources/page/pagemeta: Allow front matter date sources under params c860c033 @jmooring #15849
+  - search: Skip unrendered pages 0a1ef026 @bep
+  - search: Honor the list build option 1d567ecb @bep #15887
+  - Use the configured media types in the built-in output formats 0b8fbbed @bep
+  - output: Decode output formats without a mapstructure hook 716e3e88 @bep
+  - hugolib: Only allow shortcode output in known quoted HTML attributes 343c3389 @bep
+  - resources/images: Skip golden tests when built with GOAMD64=v3 or higher 81be22a2 @bep #15896
+  - testing: Skip slow Wasm tests on architectures without Wazero compiler support 4789a4b5 @bep #15894
+  - search: Add excludeSelectors config option 40734c13 @bep #15893
+  Dependency Updates
+  - deps: Upgrade github.com/tdewolff/minify/v2 v2.25.0 ⇒ v2.25.1 9d0ad8a2 @bep
+  - build(deps): bump github.com/kyokomi/emoji/v2 from 2.2.14 to 2.2.15 e22b13c8 @dependabot[bot]
+  - build(deps): bump github.com/bits-and-blooms/bitset ebc80a90 @dependabot[bot]
+ReleaseNotesUrl: https://github.com/gohugoio/hugo/releases/tag/v0.174.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://gohugo.io/documentation
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,75 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Microsoft.PIX
+PackageVersion: "2612.15"
+PackageLocale: en-US
+Publisher: Microsoft Corporation
+PublisherUrl: https://www.microsoft.com/
+PublisherSupportUrl: https://devblogs.microsoft.com/pix/support-2/
+PrivacyUrl: https://privacy.microsoft.com/privacystatement
+Author: Microsoft Corporation
+PackageName: Microsoft PIX
+PackageUrl: https://devblogs.microsoft.com/pix/
+License: Proprietary
+Copyright: Copyright (c) Microsoft Corporation. All rights reserved.
+CopyrightUrl: https://www.microsoft.com/legal/intellectualproperty/trademarks
+ShortDescription: Performance tuning and debugging for DirectX 12 games on Windows
+Moniker: pix
+Tags:
+- d3d12
+- dxr
+Agreements:
+- AgreementLabel: End User License Agreement (EULA)
+  AgreementUrl: https://aka.ms/pix-eula-april2024
+ReleaseNotes: |-
+  Today we released PIX 2612.15, which you can download here. This release adds support for analyzing DirectX Dump Files from Intel GPUs, adds the ability to export Acceleration Structures from PIX into AMD’s BVH viewer tool AMD Radeon Raytracing Analyzer (RRA)s, and, as we promised in PIX 2612.02, the ability to inspect LinAlg matrix variables in the Shader Debugger. It also includes everything in PIX 2612.02, plus the fixes listed below.
+  DirectX Dump Files from Intel GPUs
+  When we released DirectX Dump Files in October, Intel support was coming soon. Starting with this release, PIX includes Intel’s PIX plugin with DirectX Dump Files support. With Intel’s new driver, available here, dump files from supported Intel GPUs now include Intel’s hardware and driver data, and PIX shows it in the same views it uses for every hardware vendor.
+  Say a player on an Intel Core Ultra laptop hits a GPU crash in your game. With NO_OVERHEAD, the default option, the dump file your crash pipeline uploads now includes Intel’s data. The Summary view tells you what happened, such as a page fault and the address that faulted. The Event List view shows where the GPU was in your frame: the ExecuteCommandLists call that held the work, and the draw that was still running. You can see what went wrong and where, without having to reproduce the crash.
+
+  For a deeper look, the GPU State view shows the GPU’s hardware registers from the dump.
+  To get Intel’s data in your dump files, you need:
+  - A supported Intel GPU (see the table below)
+  - Intel’s driver with DirectX Dump Files support: available here
+  - PIX 2612.16 or later to open the dump files. As with every vendor, you don’t need an Intel GPU or driver to analyze them.
+  As with all hardware vendors, you must use the specified hardware and driver to create DirectX Dump Files, but you can analyze any hardware vendor’s dump files on any machine regardless of its GPU or driver.
+
+  | IHV   | Supported GPUs                                                                                                              | Overhead options | PIX plugin              | PIX markers in dump files  |
+  | ----- | --------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------- | -------------------------- |
+  | Intel | Intel Arc A-Series and B-Series Graphics; Intel Core Ultra processors (Series 1, 2 and 3); Intel Core processors (Series 3) | NO_OVERHEAD      | Included in PIX 2612.16 | Planned in a future driver |
+
+  Intel’s driver supports NO_OVERHEAD, which covers the Summary, Event List, Page Faults and GPU State views. Intel’s resource details in the Resources view also need the RESOURCES driver option. Intel plans to add PIX markers and shader registers to its dump files in a future driver.
+  To generate, retrieve and analyze dump files, see the DirectX Dump Files guides on Microsoft Learn.
+  Thank you to our partners at Intel for building this with us.
+  Export BVHs to AMD’s BVH viewer
+  You can now export the acceleration structure (BVH) for a DispatchRays call straight from that capture and open it in AMD’s Radeon Raytracing Analyzer (RRA), without capturing again in AMD’s tools. These tools help you understand AMD’s internal BVH data structures and use them to optimize your raytracing workloads.
+  To try it, start analysis on an AMD GPU, select a DispatchRays event, and click Export BVH in the acceleration structure viewer. The first time, PIX helps you set up AMD’s viewer and remembers where you installed it. You can change that later in Settings, under External BVH Viewer (AMD).
+
+  LinAlg matrices in the Shader Debugger
+  In PIX 2612.02, you could step through shaders using Linear Algebra functionality, but various Linear Algebra types would show as <unavailable>, so you had to copy them into a buffer to see them. As we promised then, that’s fixed in this release: the Shader Debugger now shows what’s in each matrix/type.
+  Each matrix shows its size, component type, use and scope, such as “16×16 float16 accumulator (wave),” and you can expand it to see its rows and elements. To watch one row or element, add m[row] or m[row][column] to Watch.
+  A few things to know:
+  - Thread-scope matrices still can’t be shown, because their elements can’t be read back. The Shader Debugger tells you why.
+  - A matrix you change with SetElement shows as modified until the next collective operation on it.
+  - Autos shows up to 4,096 elements of a matrix. Use Watch for the rest.
+  - A matrix inside an array of structs can show wrong values in some cases, because of a bug in the compiler’s debug information: DXC issue 9186.
+  LinAlg needs a GPU and driver that support it, so check the feature support table and driver links in the Agility SDK 1.621 announcement.
+
+  Other updates
+  Fixes and improvements since 2612.02 include:
+  - DirectX Dump Files: show the driver’s name for a resource when your app didn’t name it with SetName
+  - GPU Captures: apps can now use ID3D12CommandQueue1 with PIX attached, so you can capture apps that set dynamic queue priorities. PIX doesn’t replay priority changes, so replay timing can differ from the original run.
+  - GPU Captures: fix shader debugging and Dr PIX checks that could fail on valid DXR pipelines without a global root signature
+  - GPU Captures: Fixed a crash when capturing some apps that call ConvertLinearAlgebraMatrix with the retail Agility SDK.
+  - Export to C++: Fixed Export to C++ failing on captures that build opacity micromap (OMM) geometry during the frame.
+  - Intel: fix Intel ISA decoding issues, and a crash at analysis start on some PCs with both an Intel integrated and an Intel discrete GPU
+  - Settings: Fixed a crash when editing a text box that’s showing a validation error, such as the PDB search paths.
+  - General: If PIX fails to start, it now shows an error message instead of silently closing.
+  Thank you to everyone who used PIX, reported issues and sent us feedback this year. Please keep it coming in the new year, through the DirectX Discord or the Send Feedback button in PIX.
+ReleaseNotesUrl: https://devblogs.microsoft.com/pix/pix-2612-15/
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://devblogs.microsoft.com/pix/documentation/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

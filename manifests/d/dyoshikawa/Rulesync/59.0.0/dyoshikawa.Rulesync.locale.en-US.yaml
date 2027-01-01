@@ -1,0 +1,88 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 59.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - import and convert now fail visibly. When a tool file exists but cannot be loaded, the other files are still imported, and the command then exits with 1 and names the file. (#4602)
+  - Rules fetched from sources are filtered like commands, subagents and skills: tool-specific sections are dropped, with a warning. (#4602)
+  - Brace globs such as *.{ts,tsx} stay whole when Copilot, Devin and Antigravity rules are imported or converted. Rules imported before may have broken globs: check them, or import them again. (#4590)
+  - Disabled MCP servers are no longer written as active servers for Continue and Goose (project scope). (#4591)
+  - generate --delete keeps the skills written from source-installed commands for Devin, Warp and Kimi Code. (#4585)
+
+  Breaking changes
+  - Exit code of import and convert (#4602)
+    - They exit with 1 when a tool file is there but cannot be loaded. Before, the exit code was 0. With --json, error.code is IMPORT_FAILED or CONVERT_FAILED, and error.details holds the reasons. A missing file is not a failure, and neither is a feature whose files are all blank.
+  - Fetched rules (#4602)
+    - Only root, localRoot, targets, description, globs and agentsmd are kept. A fetched rule that is scoped only by a tool section, such as claudecode.paths, can now apply everywhere. The warning says so. Use globs in the source, or a local copy of the rule.
+  - Skill directories named like a command: import a skill you wrote by hand before you run generate --delete (#4589, #4596, #4603)
+    - Devin and Warp: a command for other tools no longer protects a skill directory of its name. import now reads it, and generate --delete and --retire-targets remove it. preserveUnownedSkills keeps it.
+    - Devin, Warp and Kimi Code: a nested command owns only the directory that flattenedCommandNaming gives it, so --delete removes a leftover of the other name. Deploy/ is removed when a separate deploy/ exists.
+    - Devin, Warp, Antigravity and Zed: with several input roots, a curated command in a later root replaces a local command of the same path in an earlier one. If it targets other tools, --delete can remove a skill directory of that name.
+  - Pi guard (#4604)
+    - More PowerShell commands are refused: behind a block comment, after a quoted index, and after any = that follows a @{, also inside a string.
+    - grep lines are compared with the file they come from, so a line is left out when the file changed during the search.
+
+  Good to know when upgrading
+  - Fetched skills: a root field with a wrong type no longer stops the run. The field is ignored, or the skill is left out when ignoring the field would load it in more places. Output written for such a skill earlier is kept. (#4602)
+  - import and convert warn about a skill directory they leave out because of a command, when it does not hold that command's output. (#4603)
+  - There are new warnings for a leading ~ in hook commands with args (Claude Code, Qwen Code, AugmentCode, Grok Build), for imported glob texts without a glob, and for MCP servers that are skipped. (#4599, #4600, #4601, #4604)
+  - DeepSeek Harness: a server whose patched name clashes with one you declare is left out with a warning, and repeated runs write the same file. (#4604)
+  - Cline: .ps1 hook scripts start with a byte order mark, so Windows PowerShell 5.1 reads letters outside ASCII correctly. (#4583)
+  - Letta Code subagents and frontmatter keys that start with --- are written so that they can be read back. (#4582, #4588, #4595, #4601)
+
+  What's Changed
+
+  Features
+  - feat!: report failed imports with a non-zero exit code and filter the fields of fetched rules by @dyoshikawa in #4602
+  - feat(skills)!: let Devin and Warp commands own only the skill directories they generate by @dyoshikawa in #4603
+
+  Bug fixes
+  - fix(frontmatter): quote a top-level key that starts with --- by @leninworld in #4582
+  - fix(hooks): prepend UTF-8 BOM to generated Cline .ps1 hook scripts by @521Peter in #4583
+  - fix(commands): keep the skills of source-installed commands on generate --delete by @socaseinpoint in #4585
+  - fix(frontmatter): quote fence-like keys in the other frontmatter writers by @leninworld in #4588
+  - fix(commands): merge input roots before deciding who owns a command's skill directory by @leninworld in #4589
+  - fix(rules): keep brace globs whole when importing Copilot, Devin and Antigravity rules by @AyazAI in #4590
+  - fix(mcp): leave disabled servers out of the Continue and Goose plugin configs by @AyazAI in #4591
+  - fix(subagents): keep Letta Code frontmatter parseable by @EZA2405 in #4595
+  - fix(commands): check command ownership per source tree on import, and in Antigravity, Zed and Copilot by @leninworld in #4596
+  - fix(rules): warn when an imported glob text contains no glob by @AyazAI in #4599
+  - fix(mcp): always warn about skipped MCP servers and quote their names by @dyoshikawa in #4600
+  - fix: follow-ups to the Letta Code frontmatter and imported glob warnings by @dyoshikawa in #4601
+  - fix: close gaps in the Pi guard, the dsh name checks and the hook warnings by @dyoshikawa in #4604
+
+  Other
+  - ci: cancel superseded E2E runs of a pull request by @dyoshikawa in #4488
+  - chore: update Homebrew formula to v58.0.0 by @dyoshikawa in #4584
+
+  Contributors
+  - @521Peter
+  - @AyazAI
+  - @dyoshikawa
+  - @EZA2405
+  - @leninworld
+  - @socaseinpoint
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v59.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

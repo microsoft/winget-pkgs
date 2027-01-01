@@ -1,0 +1,132 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: seakee.CPAManagerPlus
+PackageVersion: 2.0.2
+PackageLocale: en-US
+Publisher: seakee
+PublisherUrl: https://github.com/seakee
+PublisherSupportUrl: https://github.com/cpamp-hq/cpamp/issues
+PackageName: CPA Manager Plus
+PackageUrl: https://github.com/cpamp-hq/cpamp
+License: MIT
+LicenseUrl: https://github.com/cpamp-hq/cpamp/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Seakee
+ShortDescription: A self-hosted CLIProxyAPI management panel and AI gateway observability dashboard
+Description: |-
+  A self-hosted CPA / CLIProxyAPI management panel and AI gateway observability dashboard for requests, usage, cost, quota, failures, and account health.
+
+  What Can CPAMP Help You Answer?
+  - Why are requests failing? Inspect failure rates, status codes, affected models/accounts, and redacted evidence in persistent request history.
+  - Where is the cost going? Break down tokens and estimated cost by model, provider, account, API key, project, channel, and time range.
+  - Are accounts and quotas healthy? Review credential state, quota windows, reset evidence, and controlled automation for Codex and xAI accounts.
+
+  Core Capabilities
+
+  CPA Gateway Management
+  - Manage CPA provider configurations, including Gemini, Codex, Claude, Vertex, xAI, and OpenAI-compatible providers.
+  - Maintain auth files, OAuth logins, API keys, model aliases, priorities, plugins, logs, and system settings.
+  - Import official Sub2API OpenAI OAuth exports and split multiple accounts into separate CPA Codex auth files.
+
+  Request Monitoring And Failure Diagnosis
+  - Persist requests from the CPA usage queue in local SQLite and search account, client API key, and realtime request views.
+  - Inspect status, latency, token, cache, trace, and redacted failure evidence without exposing raw failure bodies.
+  - Export or import request history as JSONL.
+  - Open the Monitoring Demo.
+
+  Cost And Usage Analytics
+  - Break down calls, tokens, cost, latency, and failures by model, provider, account, credential, API key, project, channel, and time range.
+  - Track input, output, reasoning, cache, service tier, and long-context pricing semantics.
+  - Sync model prices from models.dev first, with LiteLLM and OpenRouter fallbacks plus local overrides for aliases or internal models.
+  - Open the Usage Analytics Demo.
+
+  Account Health, Quota, And Automation
+  - Inspect Codex and xAI accounts locally or on a Manager Server schedule.
+  - Read quota windows, reset evidence, credential state, workspace state, and provider-specific health signals when available.
+  - Apply controlled quota cooldowns and route credential failures into an account action queue for review and recovery.
+  - Open the unified Accounts Demo.
+
+  Production Operations
+  - Run CPAMP Full Mode as one Docker container or a native Linux, macOS, or Windows package for amd64/arm64; the full stack can run alongside CPA.
+  - Keep request history, Manager configuration, automation state, and model prices in local files with no account registration or telemetry SDK.
+  - Back up SQLite files together with data.key to preserve encrypted CPA Management Keys.
+
+  Want to preview the interface first? Open the Live Demo. The demo uses fictional data only. It is not a deployment or runtime mode and cannot connect to, manage, or monitor a real CPA instance.
+  CPAMP manages and observes traffic through CPA / CLIProxyAPI. It is not a replacement proxy and does not forward model traffic by itself.
+
+  Data, Privacy, And Security
+  - CPAMP does not phone home, include analytics SDKs, or require account registration.
+  - External calls are limited to the CPA gateway and integrations you explicitly configure or trigger, such as OAuth, provider checks, plugin releases, and model price sync.
+  - Request history, configuration, model prices, inspection history, and automation state stay in local files.
+  - CPA Management Keys are encrypted before SQLite persistence; backups require the SQLite files and data.key.
+  - Normal APIs and JSONL exports expose redacted failure summaries, never raw failure bodies or stored raw JSON.
+  - CPAMP is intended for traffic and credentials you are authorized to operate.
+Tags:
+- ai
+- api-gateway
+- dashboard
+- llm
+- proxy
+ReleaseNotes: |-
+  Release Highlights
+  - Multi-key Client API Key filtering in Live Monitor and Usage Analytics (#1626, #1207):
+    - Replaces the single-key dropdown with a shared multi-select filter so you can combine multiple Client API Keys across KPIs, charts, and request tables, with URL query sync, persisted UI state, and cross-page drill-down support.
+    - Keeps retained metrics, charts, and realtime rows steady while toggling keys, preventing skeleton flashes, empty-table flashes, and dropdown width jitter (#1639).
+  - Re-associate and pin models.dev model prices (#1634, #555, #1639):
+    - Adds a row-level Re-associate models.dev price action on the Model Prices page to search the models.dev catalog, preview input/output rates, pin a custom mapping (shown as models.dev · Pinned), or restore automatic matching at any time. Remains backward-compatible with older model_prices tables.
+  - Improved Gateway Payload Rules experience (#1637, #1631, #1632):
+    - Unifies compact summaries across all 6 rule families (default, default-raw, override, override-raw, filter, replace) with protocol, condition, operation, and parameter previews, preserves exact JSON types/64-bit integers/raw whitespace, and masks common auth headers and credential keys.
+    - Keeps read-only rule inspection (Details / Hide details) available in External CPA mode without exposing edit controls, renders payload-only diffs in the Unsaved Changes dialog, adds three-way conflict comparison (Original baseline / Latest remote / Local draft), and introduces local rule search with folded-parameter match indicators.
+  - Sticky control bars on Configuration and Gateway pages (#1629, #1620, #1625):
+    - Keeps action control bars pinned below the header while scrolling long configuration pages on desktop and tablet, resets scroll on tab/mode switches, dynamically aligns the Panel Lite visual config quick-nav, and falls back cleanly to static flow on mobile.
+  - Linux non-root user-mode external CPA deployment and read-only rollback verification (#1636, #1627):
+    - Adds a rootless linux-user-external deployment mode managed via systemd --user for connecting to an independently running external CPA, complete with install, 1.x migration, and offline package upgrade scripts, plus an external-only Fresh Setup Wizard view.
+    - Adds upgrade rollback-check to inspect whether new v2 usage occurred after cutover and verify source backup integrity before rolling back to 1.x.
+  - Faster large-database 1.x-to-v2 upgrades and dependency maintenance (#1630, #1633, #1635, #1611, #1638):
+    - Eliminates duplicate SHA-256 hashing across upgrade staging and fresh bundles, reuses one continuous source lock during upgrade run while allowing concurrent shared-lock upgrade preflight checks, and narrows upgrade reconcile admission after copy-in to shorten downtime. Updates js-yaml to 4.3.3.
+  Upgrade Summary
+  - Upgrading from v2.0.0 / v2.0.1 or v2 Beta / RC: Delivered across the stable, rc, and beta channels. On Linux / Docker, install the signed update from System Updates or pull seakee/cpamp:latest (Slim) / seakee/cpamp:full (Full) or exact tags 2.0.2 / 2.0.2-full. For Linux user-mode (linux-user-external) and native macOS / Windows deployments, stop CPAMP and perform an offline package replacement for your architecture.
+  - Migrating from 1.x: Upgrade your source CPA to v8.0.55+ (v8.1.29+ recommended) before migrating via the controlled upgrade script. For databases of 512 MiB or larger, evaluate --history-mode deferred to shorten downtime. Never mount v2 directly over an existing 1.x /data volume. Upgrade and rollback guide
+  - Backups and rollback: Stop writes and back up the data directory, SQLite files, data.key, configuration, and auth files before upgrading. Existing model_prices tables are migrated seamlessly on startup; before rolling back, run upgrade rollback-check and restore the full pre-upgrade backup rather than opening an upgraded database with an older binary.
+  Acknowledgements
+  - @crmky - Suggested manual re-association of models.dev model prices (#555)
+  - @lpoto - Suggested combined multi-key Client API Key filtering across monitoring and usage analytics (#1207)
+  - @arrenxxxxx - Provided detailed large-database 1.x-to-v2 upgrade timing and lock-contention feedback (#1611)
+  - @lzlQWQ - Suggested improving scrolling and action ergonomics on the configuration page (#1620)
+  - @tuandtb0801 - Contributed the initial sticky configuration controls proposal and PR (#1625)
+  - @ramonmi - Requested rootless non-root native deployment support on Linux (#1627)
+  - @hurleychin - Reported and contributed the initial PR for showing configured parameters in Gateway payload rule summaries (#1631, #1632)
+
+  Deployment options, image tags, and all 13 release assets (click to expand)
+  Container Image Tags (Docker Hub / GHCR)
+
+  | Variant                    | Docker Hub                                                                                           | GHCR                                                                                                                                                   | Notes                                                          |
+  | -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+  | Slim (external CPA)        | seakee/cpamp:latest<br>seakee/cpamp:slim<br>seakee/cpamp:2.0.2<br>seakee/cpamp:2.0<br>seakee/cpamp:2 | ghcr.io/cpamp-hq/cpamp:latest<br>ghcr.io/cpamp-hq/cpamp:slim<br>ghcr.io/cpamp-hq/cpamp:2.0.2<br>ghcr.io/cpamp-hq/cpamp:2.0<br>ghcr.io/cpamp-hq/cpamp:2 | CPAMP only; connects to external CPA v8.1.29+                  |
+  | Full (bundled CPA v8.1.29) | seakee/cpamp:full<br>seakee/cpamp:2.0.2-full                                                         | ghcr.io/cpamp-hq/cpamp:full<br>ghcr.io/cpamp-hq/cpamp:2.0.2-full                                                                                       | All-in-one managed deployment with bundled CLIProxyAPI v8.1.29 |
+
+  # Docker Full (all-in-one managed deployment)
+  docker pull seakee/cpamp:full
+  # Or pin exact version
+  docker pull seakee/cpamp:2.0.2-full
+
+  # Docker Slim (external CPA v8.1.29+)
+  docker pull seakee/cpamp:latest
+  # Or pin exact version
+  docker pull seakee/cpamp:2.0.2
+  The legacy seakee/cpa-manager-plus repository remains isolated for 1.x; stay on seakee/cpa-manager-plus:1.14 (or :1) for 1.x maintenance releases.
+  Release Assets (13)
+  - Native packages (6 platforms):
+    - cpamp-v2.0.2-linux-amd64.tar.gz / cpamp-v2.0.2-linux-arm64.tar.gz
+    - cpamp-v2.0.2-darwin-amd64.tar.gz / cpamp-v2.0.2-darwin-arm64.tar.gz
+    - cpamp-v2.0.2-windows-amd64.zip / cpamp-v2.0.2-windows-arm64.zip
+  - Linux signed slot updates: cpamp-linux-amd64-v2.0.2.tar.gz / cpamp-linux-arm64-v2.0.2.tar.gz
+  - Offline panel and metadata: management.html, docker-compose.v2-embedded.yml, embedded-release-pairing.json, release-info.json, checksums.txt
+  The windows/arm64 native archive is cross-compiled and verified for PE metadata and SHA-256 in the official pipeline without physical ARM64 Windows runtime testing.
+  Full Changelog: https://github.com/cpamp-hq/cpamp/compare/v2.0.1...v2.0.2
+ReleaseNotesUrl: https://github.com/cpamp-hq/cpamp/blob/HEAD/docs/release-notes/v2.0.2-en.md
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://cpamp-docs.seakee.dev/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

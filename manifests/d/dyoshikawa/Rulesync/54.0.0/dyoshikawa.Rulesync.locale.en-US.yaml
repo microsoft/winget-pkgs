@@ -1,0 +1,84 @@
+# Created by Anthelion using komac v0.0.94
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 54.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - DeepSeek Harness hooks: the dsh target writes your command hooks as a generated plugin and mounts it in ~/.dsh/cordis.patch.yml (global scope). (#4445)
+  - Kiro: session hooks can target session types with sessionTypes, and kiro.sandbox writes the command sandbox settings. (#4439)
+  - Codex CLI permissions: set glob_scan_max_depth, use a profile without a base that reads only what you list, and turn the network on without a web fetch rule. (#4429)
+  - Hooks that did not run now do: commands with a backslash in OpenCode, Kilo and MiMo Code on Bun 1.5 (#4426), and CodeBuddy hooks in the WorkBuddy IDE on Windows (#4431).
+  - OpenCode permissions follow the file's order, web fetch rules with a host name work on OpenCode 2.x, and mcp__* restrictions reach servers you did not name. (#4435, #4446)
+
+  Breaking changes
+  - A refused write makes generate and convert exit with 1. Rulesync refuses to write a file it cannot update safely, such as an AGENTS.md with broken markers. The rest of the run still finishes, but the exit code was 0 before. (#4434)
+  - --strict counts differently. The default features and targets no longer count as named, so a run that failed over rules you never asked for passes. A misspelled target or feature, and a target without an output root, now fail. In the library, skippedTargets[].feature is optional. (#4427)
+  - Hook commands for OpenCode, Kilo and MiMo Code reach the shell as you wrote them. Backticks now run as a command. A Windows path such as .\scripts\x.js must be quoted or written with /. (#4426)
+  - Rovo Dev and Rovo CLI bash patterns are written as regular expressions. git * as an allow now really allows git status; before, it matched only git followed by spaces. (#4433)
+  - DSH_HOME applies to every dsh feature. If you have it set, output moves from ~/.dsh to that folder, and --delete cleans up the skills and AGENTS.md there. (#4445)
+  - MiMo Code agent rules now apply to starting subagents (actor), also an allow. (#4446)
+
+  Good to know when upgrading
+  - Expect a one-time diff in .codebuddy/settings.json, in Rovo's config.yml, in OpenCode-family permissions, and in .agents/memories/*.md when both agentsmd and amp are targets.
+  - failClosed: false on a Claude Code hook is now written as onFailure: "continue". MCP allow rules with a specifier, which Claude Code never matches, are left out with a warning. (#4438)
+  - An unknown key in copilotcli.sandbox fails only the Copilot CLI permissions; every other target is still generated. (#4440)
+  - An MCP server name that Codewhale refuses is left out with a warning, because one such name makes Codewhale reject the whole file. (#4432)
+  - When ref in a source is a full commit SHA, the locked commit must be that commit in every install mode. (#4442)
+
+  What's Changed
+
+  Features
+  - feat(hooks): add DeepSeek Harness (dsh) hooks support by @dyoshikawa in #4445
+  - feat(kiro): support session types on session hooks and the command sandbox by @dyoshikawa in #4439
+  - feat(permissions): let codexcli set the glob depth, drop the base profile and turn the network on by @dyoshikawa in #4429
+  - feat(copilotcli): add the sandbox switches and skip unknown sandbox keys by @dyoshikawa in #4440
+  - feat(hooks): support includeWorkspaceRoots on Codex CLI hooks by @dyoshikawa in #4430
+
+  Fixes
+  - fix(musecode)!: harden the settings write and exit 1 on refused writes by @dyoshikawa in #4434
+  - fix(generate): report defaults, check results and typos right under --strict by @dyoshikawa in #4427
+  - fix(hooks): run OpenCode-family hook commands as authored by @dyoshikawa in #4426
+  - fix(hooks): write CodeBuddy hook commands without $CODEBUDDY_PROJECT_DIR by @dyoshikawa in #4431
+  - fix(hooks): read native event names in override blocks as canonical events by @dyoshikawa in #4436
+  - fix(hooks): follow up on Freehand, Hermes, DeepCode and Qwen Code by @dyoshikawa in #4437
+  - fix(permissions): keep last-match order and partly overlapping denies by @dyoshikawa in #4435
+  - fix(permissions): enforce rules four targets read differently by @dyoshikawa in #4446
+  - fix(permissions,models): follow up on fx, Vibe, Goose and Kimi Code reviews by @dyoshikawa in #4444
+  - fix(rovo): convert bash globs to regular expressions and guard user-owned files by @dyoshikawa in #4433
+  - fix(claudecode): follow Claude Code v2.1.346-v2.1.358 settings and hooks by @dyoshikawa in #4438
+  - fix(rules): keep Amp's shared rule files stable across targets and runs by @dyoshikawa in #4443
+  - fix(mcp): skip MCP server names Codewhale 0.10.6 refuses by @dyoshikawa in #4432
+  - fix(takt): warn that a machine check's body is not written by @dyoshikawa in #4441
+  - fix(install): share the locked commit check, and close import gaps by @dyoshikawa in #4442
+  - fix: bound what a repository, a client or a tree can make rulesync hold by @dyoshikawa in #4428
+  generate --global --targets augmentcode --delete no longer removes your own skills from ~/.agents/skills/ (#4433), and .augment/settings.json no longer grows on every run (#4446).
+
+  Internal
+  - chore: update Homebrew formula to v53.1.0 by @dyoshikawa in #4420
+
+  Contributors
+  - @dyoshikawa
+  Thanks to @superztf (#4422), @ashe0047 (#4421) and @NeedlessAlloy (#4386) for the reports and proposals behind this release.
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v54.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

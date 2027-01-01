@@ -1,0 +1,64 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: xlollx.Trackhop
+PackageVersion: 2.5.0
+PackageLocale: en-US
+Publisher: xlollx
+PublisherUrl: https://github.com/xlollx
+PublisherSupportUrl: https://github.com/xlollx/Trackhop/issues
+PrivacyUrl: https://trackhop.org/privacy-policy
+Author: xlollx
+PackageName: Trackhop
+PackageUrl: https://xlollx.github.io/Trackhop/
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/xlollx/Trackhop/blob/main/LICENSE
+ShortDescription: Keeps playlists in sync between music services (beta)
+Description: |-
+  Trackhop Desktop is the sync engine of the Trackhop Android app as a program for your computer, with its own Java runtime: nothing else to install.
+  It keeps playlists in sync between Spotify, YouTube, TIDAL, Navidrome and other Subsonic servers, Jellyfin, Plex, Last.fm, ListenBrainz, SoundCloud links and CSV files, on a schedule, with an icon next to the clock.
+  Its pages open in its own window and at http://127.0.0.1:8642, reachable only from this computer. Beta: pages and settings can still change between releases.
+Moniker: trackhop
+Tags:
+- jellyfin
+- music
+- navidrome
+- playlist
+- playlist-sync
+- plex
+- spotify
+- subsonic
+- sync
+- tidal
+- youtube-music
+ReleaseNotes: |-
+  Released with the app's 2.5.0. The multi syncs you have stay as they are.
+  - A new sync at a time of day starts by itself, and those that never ran start at their next time after the update; before, one set for "daily at 07:30" or for chosen days waited for a first run by hand and never started without it, on the phone, on Desktop and in Docker. So did one handed over from the phone, which then ran nowhere. After the update they do not start all at once, each waits for its own time.
+  - Multi syncs in plain words: you choose at the top, Copy from one or Keep them equal; there, what you add or remove in any playlist reaches all the others; each playlist has one question, If you change something in this playlist?, and can be changed for another on the page. Adding one shows which services can be equal, which only receive and which can't be used, and why. Changing the choice says what the next sync does before you save, and the page asks before it makes an exact copy of a playlist that already has songs. The API's calls, fields and values and what the commands print stay as they were.
+  - Multi syncs are quicker: once the list is ready, up to three playlists are updated at the same time; never two on one service. The same in the app.
+  - A copy stopped by YouTube's daily limit goes on by itself, every day after the limit renews, until it is done; it is on from the start, and the sync's page says when it goes on, with a button to turn that off. Several that wait go on one after the other. New: trackhop continue <sync> on|off, continues in the API and the MCP tool set_sync_continues.
+  - Stop on a multi sync stops the whole of it, and Stop all reaches the syncs that wait; what is written stays, nothing is switched off, and the history says "stopped", not failed. The next run, by hand or by its schedule, goes on as usual, but a playlist stopped does not come back by itself after the day's limit. Stop all is on the home page while syncs run. New: trackhop stop --all, trackhop multi stop <multi>, POST /api/v1/syncs/stop-all, POST /api/v1/multi/{multi}/stop and, for assistants, stop_all_syncs and stop_multi_sync. POST /api/v1/syncs/{sync}/stop still stops that one sync only.
+  - A song removed from a multi sync stays removed, also when the multi sync starts anew; before, a service that never removes songs brought it back everywhere. One a service keeps after answering that it removed it no longer comes back on the others either. A multi sync whose list was lost or damaged no longer removes songs.
+  - Copy from one only reads the playlist it starts from, so it can be someone else's; in multi syncs made before, this starts when you change which playlist it starts from. copyOnly in the API.
+  - Only playlists that can really be kept equal are; for any other the page and the API (400) say why. A script that asks for two_way on such a playlist (Apple Music where it refuses removals, a playlist you follow, Kodi, the favourites of Gaana, Audius, Audiomack and Jamendo) now gets that answer. exact and keep work as before. Your multi syncs are not changed by the update: the page of one that has such a playlist says so.
+  - An exact copy asked for by a script on a playlist with songs of its own keeps those songs until you confirm; "confirm": true in the API, --yes in the command line, or the preview. The source's songs arrive at once, and the run says how many wait; the multi sync's card shows To confirm, with the list of the songs that would go. An older server or app (2.4.6 and before) does not know this and removes them at once: before you go back to one, or hand it such a multi sync, confirm the copy, or choose It stays only here for that playlist, which keeps its songs.
+  - A song just added and shown late by its service is no longer taken as removed; in two-way and multi syncs that took it off every playlist. After adding, the playlist is read back once, and a song not shown yet waits.
+  - A song its service no longer has is not taken for removed; in two-way and multi syncs, a song that left a playlist because its file was deleted, moved or not mounted on your own server, or because a service that can tell (Qobuz, TIDAL) withdrew it, was removed from all the other playlists. Now it stays there, the run says so, and the preview can confirm the removal. On Navidrome, Jellyfin, Emby, Plex and the like it is looked for again and comes back to the playlist when the file does. A song you take out of a playlist is removed from the others as before; your own server, when it cannot say whether it still has the song (Kodi, Lyrion, Mopidy, Synology), waits for the preview.
+  - A change made right after a sync is seen by the next one; for a short while (a minute on iBroadcast, two in the app for the services read through their web player) a sync could get the playlist as the one before had read it, and a song you added or put back in between had to wait.
+  - Multi syncs: a deleted video no longer stops the removals; YouTube goes on counting deleted and private videos, Spotify the files of your computer, and until now one of those stopped every removal of its playlist, both ways. Now removals pass; one can still wait for a later sync, and the run says so. A song that the service hides is not taken for removed and stays on the other playlists, also after its dead entry leaves the playlist (YouTube's "remove unavailable videos"). Where a song you removed and a hidden one can't be told apart, both stay: the run says so once, the multi sync's card says To confirm until it is settled, and the preview removes them if you confirm.
+  - An exact copy may ask you once more before it removes songs; this is for a multi sync where a playlist lists far fewer songs than it counts, as the songs that only the copy has may be the ones not listed. A multi sync made with 2.4.6 asks too, at its second run after the update (at least six hours after the first), also if you had already said yes. An exact copy that itself counts more songs than it lists stays To confirm until you say yes in its preview (on Desktop and Docker, the page of its removals), also when there is no song to show there.
+  - Removals wait when a playlist suddenly counts more songs than it lists, even by a few; they may be songs the service did not send. The run says so, and the preview can confirm them. In a one-way sync a song still missing six hours later is removed by the next run, and a playlist that always counts a few more (deleted videos) goes on being cleaned as before. A two-way sync outside a multi sync removes nothing for as long as a playlist counts more songs than it lists, as before. A source opened by its link is held to its count too: where it counts more and more songs, what is missing goes by the third daily run.
+  - A playlist added to a multi sync keeps what you had settled; songs you ignored, matched by hand or confirmed for the same service, in a sync of its own from one of the multi sync's playlists, are not searched or asked about again, also if you deleted that sync first. One already in a multi sync gets them at its next run.
+  - Last.fm and Libre.fm loved tracks can be kept equal in a multi sync; this needs the sign-in with the password, and a list that arrives short of the service's own count removes nothing.
+  - The page on an iPhone, iOS 15 included; buttons easier to tap, no zoom when you tap a field, cards with their background, the Support menu whole; Split and Hopback's cassette work there too. When the sign-in has ended there is a page with a way on.
+  - Playlists, copied to another service: Liked songs, saved albums and followed artists go to the same list there, as in the app; before, the liked songs became an ordinary playlist, and albums and artists an empty one. Where the other service has no such list, the page says so before anything is copied.
+  - Long playlists on Navidrome, Gonic and other Subsonic servers are no longer left at their first 100 songs when the connection drops; the next run finishes them, and the songs that were missing are not taken for removed.
+  - "Keep the source's order" no longer loses the songs a service is late to list; Deezer, Navidrome and the other Subsonic servers, Synology, SoundCloud (and Jellyfin when a playlist holds copies) take an order as the whole list of songs, and one that the service had not listed at that moment left the playlist. The order is now written only when the service has listed every song it counts, every song the sync saw there, and none that the sync has just removed (it came back). Otherwise it waits for the next run, and the report says so. Synology gives no count: there the order is written from a list that comes twice the same. The same for Unplayable tracks, for songs added or removed on Synology and Mopidy, and for removals on Apple Music.
+  - A lost answer no longer sends a song twice; a call that never ends is closed after ten minutes, so a sync no longer hangs on it.
+  - Songs your own server has and its search does not give are now looked for among the artist's songs; for #220; on Plex, Jellyfin, Emby, Navidrome and the other Subsonic servers, Kodi, Mopidy, Lyrion and iBroadcast. The server is asked once per artist in a run, only when its search brings nothing close, and nothing is matched more loosely. Find the right track shows the wanted artist's songs first, then the others', and more than five. Songs a server missed before are searched once more.
+ReleaseNotesUrl: https://github.com/xlollx/Trackhop/releases/tag/server-v2.5.0
+Documentations:
+- DocumentLabel: Guide
+  DocumentUrl: https://xlollx.github.io/Trackhop/guide/desktop
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -214,6 +214,7 @@ Moderators are often the first to see and triage new issues, and so they have th
 * `Needs-Manual-Review`
 * `Needs-Review`
 * `Network-Blocker`
+* `No-Recent-Activity`
 * `Package-Request`
 * `Package-Update`
 * `Portable-Archive`

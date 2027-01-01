@@ -1,0 +1,99 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DoltHub.Dolt
+PackageVersion: 2.8.6
+PackageLocale: en-US
+Publisher: DoltHub
+PublisherUrl: https://github.com/dolthub/dolt
+PublisherSupportUrl: https://github.com/dolthub/dolt/issues
+Author: DoltHub
+PackageName: Dolt
+PackageUrl: https://www.dolthub.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/dolthub/dolt/blob/HEAD/LICENSE
+CopyrightUrl: https://raw.githubusercontent.com/dolthub/dolt/master/LICENSE
+ShortDescription: Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+Description: |-
+  Dolt is a SQL database that you can fork, clone, branch, merge, push and pull just like a git repository.
+  Connect to Dolt just like any MySQL database to run queries or update the data using SQL commands.
+  Use the command line interface to import CSV files, commit your changes, push them to a remote, or merge your teammate's changes.
+Moniker: dolt
+Tags:
+- cli
+- data
+- git-for-data
+- versioning
+ReleaseNotes: |-
+  Merged PRs
+  dolt
+  - 12998: Use commit and primary key lookups on dolt_diff_<table>
+    Fixes #12989
+    A filter on a commit and a primary key, such as to_commit IN (...) AND to_id = 'x', used the to_pks index. A lookup on to_pks walks every commit reachable from HEAD, so the query grew with history length. The planner chose it because to_pks is declared unique, so an equality on it looks like a one-row read.
+    This PR adds to_commit_pks and from_commit_pks indexes: a commit column followed by the primary key columns of the same side. A lookup on them reads only the listed commits, and only those keys within each. DiffTable implements sql.IndexSearchable and returns this lookup when the filters give a commit and at least the first primary key column of the same side as = or IN literals. Otherwise index costing chooses as before.
+    DiffTable is now an sql.IndexSearchableTable because index costing never picks the new indexes on its own. to_pks and from_pks are declared unique, so costing treats an equality on them as a one-row read and prefers them over any non-unique index. They have to stay unique: without the flag, joins on the primary key stop using lookup joins and scan the whole diff table instead. LookupForExpressions runs before index costing, which lets DiffTable choose the commit and primary key lookup itself.
+    Benchmark
+    repro.py from #12989, run against main and this PR on the same store. The query is to_commit IN (5 hashes) AND to_id = 'id-0001'. Median of 3 runs of dolt sql, with peak RSS.
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┬──────────────┬─────────────
+    Commits                                                                                           │main          │This PR
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    1,000                                                                                             │0.12 s, 94 MB │0.09 s, 72 MB
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    5,000                                                                                             │0.24 s, 165 MB│0.10 s, 84 MB
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    10,000                                                                                            │0.48 s, 249 MB│0.09 s, 75 MB
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    20,000                                                                                            │0.87 s, 405 MB│0.09 s, 82 MB
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    The following cases measured the same way:                                                        │              │
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    Case                                                                                              │main          │This PR
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    ---                                                                                               │---           │---
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    to_commit IN (5 hashes) AND to_a = 1 AND to_b = 1, 10,000 commits                                 │0.34 s, 206 MB│0.10 s, 91 MB
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    to_commit = <commit> AND to_id = 1, commit changing 1M rows                                       │0.09 s, 71 MB │0.09 s, 70 MB
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┼──────────────┼─────────────
+    Doltgres companion PR, which adds the new indexes to its pg_class test: dolthub/doltgresql#4219   │              │
+    ──────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────┴─────────────
+  - 12969: Split tables into partitions only to bound their size, not by CPU count
+    partitionsFromTableRows split every table into at least 2 × NumCPU partitions for GMS's Exchange node, which was removed in go-mysql-server #2715, so a 10,000-row table on a 16-core host was scanned as 33 partitions, each with its own cursor seek and iterator.
+    A table is now split only into chunks of at most MaxRowsPerPartition rows, and the unused MinRowsPerPartition (with its test-binary detection) and partitionMultiplier are removed; engine tests set MaxRowsPerPartition to 8 so that they still scan tables in several partitions.
+    In sysbench on a 16-vCPU Linux host, groupby_scan got 10% faster, table and index scans 2–5% faster, and no test got slower.
+  go-mysql-server
+  - 4420: Preserve column defaults and expression index text during index DDL
+    Fixes dolthub/doltgresql#4106
+    Creating or dropping an index on a table that has an expression index could silently rewrite unrelated column defaults and existing expression index definitions during table rewrites:
+    - Column defaults like DEFAULT 'filled' were wrapped in extra parentheses on each rewrite (('filled'), (('filled')), ((('filled')))) because ColumnDefaultValue.String() added parentheses around already-serialized UnresolvedColumnDefault strings.
+    - Existing expression indexes like ((lower(email))) were rewritten with table prefixes like ((lower(users.email))) because AlterIndex did not expose generated columns in Expressions(), and stripTableNamesFromColumnDefaults returned early before stripping table names from AlterIndex.TargetSchema().
+    Changes
+    - Return UnresolvedColumnDefault strings as-is in ColumnDefaultValue.String() instead of adding extra parentheses.
+    - Expose generated columns in AlterIndex.Expressions() / WithExpressions() and strip table prefixes from both AlterIndex.TargetSchema() and functional index expressions in stripTableNamesFromColumnDefaults.
+    - During table rewrites for adding/dropping columns and creating unique indexes, resolve generated columns only for computing row projections and keep existing columns' stored default/generated expressions unchanged.
+    - Add unit tests and an enginetest script covering default and expression preservation across index creation and drops.
+  - 4418: recompute generated columns after BEFORE triggers
+    Fixes #12988
+    Performance:
+    it adds about 5% time only in the case it fixes.
+  - 4417: Return an empty string from REPEAT for a negative count
+    Takes over #4416 from @amdadulbari. REPEAT returned a "negative Repeat count" error when the count was less than 1, where MySQL returns an empty string. This also adds tests for a count below the int32 range, a negative count given as a string, and a NULL string with a negative count.
+  - 4410: Let the sql package build without cgo again
+    Since #4384, sql imports internal/regex, which needs cgo or the gms_pure_go tag, so nothing that imports sql builds with CGO_ENABLED=0. This breaks the Doltgres parser build that its "Verify format" check runs, as seen in dolthub/doltgresql#4211. The regexp functions now translate the regex timeout and stack overflow errors to sql errors, with the same messages and MySQL error codes.
+  - 4404: sql/variables: Evaluate ValueFunction in GetAllGlobalVariables.
+    SHOW GLOBAL VARIABLES reported the stored value of variables with a ValueFunction, such as uptime, instead of the live one.
+  - 4402: Keep BIGINT UNSIGNED values when set operations mix them with signed integers
+    Fixes #12619. UNION, INTERSECT and EXCEPT of a BIGINT UNSIGNED and a signed integer wrapped values above the signed range to negative numbers. They now join as DECIMAL(20,0), or as DOUBLE when another operand is a float, matching MySQL.
+    Takes over #4319 by @vedant-kokate, with their commit intact.
+  - 4401: Enforce max_allowed_packet and nullability in remaining string functions
+    Fixes #3831. Marks REPEAT, LPAD, RPAD, and SPACE as nullable so hoisted NOT EXISTS filters and CREATE TABLE ... AS SELECT handle NULL results from @@max_allowed_packet overflow like MySQL. Also enforces @@max_allowed_packet (returning NULL with warning 1301) and reports nullability for REPLACE, INSERT, TO_BASE64, QUOTE, and EXPORT_SET.
+  - 4360: Refuse to begin a query on a connection that's already running one
+    Threads_running is now counted only for queries that begin; it used to leak when BeginQuery returned an error.
+  Closed Issues
+  - 12988: BEFORE INSERT trigger changing NEW.a leaves STORED generated column and its index computed from the pre-trigger value
+  - 12989: dolt_diff_<table>: adding a primary-key filter to a to_commit IN (...) filter makes the read walk every commit
+  - 3831: Cap string function return values by @@max_allowed_packet and return NULL with warning 1301
+  - 4406: CUME_DIST() and NTH_VALUE() window functions are not supported
+ReleaseNotesUrl: https://github.com/dolthub/dolt/releases/tag/v2.8.6
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

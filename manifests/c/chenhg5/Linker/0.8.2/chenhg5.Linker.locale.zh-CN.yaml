@@ -1,0 +1,30 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: chenhg5.Linker
+PackageVersion: 0.8.2
+PackageLocale: zh-CN
+ShortDescription: 基于 sing-box 内核、面向用户与 Agent 的代理客户端命令行工具，支持按应用和网站分流、本地 API 与 MCP。
+Description: Linker 是基于 sing-box 内核的代理客户端，让桌面操作和 Agent 自动化共用同一个代理引擎。命令行工具提供结构化 JSON 输出、本地 HTTP API、MCP 服务接入、订阅与 Clash/mihomo 配置管理，以及按应用和网站分流控制。
+Tags:
+- 代理
+- 代理客户端
+- 网络
+ReleaseNotes: |-
+  修复 Linux 路由器模式的问题、自动策略组卡在失效线路上的问题，以及 Windows 增强模式的问题；按网络切换也可以设置本地映射了。
+  - 自动策略组不再停在不能用的线路上： 以前，如果组里每条线路都没通过测速（比如网络刚断了一下，或者订阅里的测速地址不再响应），自动策略组会一直用第一条线路，直到下一次测速，有些订阅要等一个小时，哪怕这条线路已经不通。现在使用中会在大约 30 秒内重新测速；如果没有线路能通过组自己的测速地址，就改用 Linker 的测速地址。「自动」和「智能」策略组都适用。增强模式下需要更新后的 Linker Helper。
+  - 按网络设置本地映射： 「设置 → 按网络自动切换」里的网络现在可以有自己的「本地映射」，只在连着这个网络时生效，优先于「设置 → DNS → 本地映射（Hosts）」。比如公司内部服务在公司解析到局域网地址，在别处解析到公网地址。一个网络也可以只设置本地映射，不改模式和线路。命令行：linker netpolicy set 的 --host。(#607)
+  - 主路由旁的路由器模式（Linux）： 主路由把端口转发到一台以 Linker 为网关的局域网服务器时，外网访问这个端口现在可以连通了，以前连接会被重置。需要系统里有 nft 命令（nftables 软件包）；没有的话一切照旧，日志里会有提示。(#635)
+  - 路由器模式下本机的域名解析（Linux）： 使用 systemd-resolved 时，以路由器模式运行 Linker 的这台电脑自己解析域名会拿到假地址，导致对时等程序连不上。现在本机的解析会回到它原来的 DNS。(#632)
+  - Windows 增强模式： 代理核心的日志现在会出现在 Linker 的日志里，以前开着增强模式时会缺失。系统把某个地址路由到一个找不到的网卡时，Linker 不再为每个连接重新读取网卡列表。(#627)
+  - 命令行查「是不是 Linker 的问题」： linker diag speed 大约 10 秒就能判断网速慢是 Linker、线路还是你自己的网络造成的；linker diag samples 显示核心最近一小时的内存、连接数和 DNS 耗时。两者也都包含在诊断导出里。
+ReleaseNotesUrl: https://github.com/chenhg5/linker/releases/tag/v0.8.2
+Documentations:
+- DocumentLabel: 配置参考
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/profile.md
+- DocumentLabel: API 参考
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/api.md
+- DocumentLabel: Agent 接入指南
+  DocumentUrl: https://github.com/chenhg5/linker/blob/HEAD/docs/agent-setup.md
+ManifestType: locale
+ManifestVersion: 1.28.0

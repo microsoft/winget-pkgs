@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Kuddev.ReimV
+PackageVersion: 0.1.9-rc.4
+PackageLocale: zh-CN
+ShortDescription: 使用 Go 与 Mujica UI 构建的跨平台 vphone 与 iOS / Darwin ARM64 虚拟化工作台。
+Description: ReimV 是一款使用 Go 与 Mujica UI 构建的轻量级原生跨平台虚拟机启动器与命令行工作台，配合兼容的 FastQVM 引擎管理与运行已有、合法授权的 iOS 与 Darwin ARM64 虚拟机。
+Tags:
+- arm64
+- darwin
+- ios
+- 虚拟化
+- 虚拟机
+ReleaseNotes: |-
+  Windows x64 预发布版，针对 #11 的 iOS 第 9 步图形故障。RC4 更换了实际渲染器。Intel Iris Xe 设备丢失和 lavapipe 访问冲突尚未通过受影响设备验收。
+  更新和重试
+  1. 在线使用只需下载 reimv-0.1.9-rc.4-windows-amd64.zip，核对 SHA256SUMS.txt，解压至新目录。正常退出旧 VM、启动器和后台服务。
+  2. 取消以前手动设置的 REIMV_IOS_ENGINE_DIR、REIMV_VULKAN_COPY_GUEST_MEMORY 和对应 SINAPIS_ 变量。保留原数据目录，在「任务」中直接重试「完成设置」。无需重建 VM 或改写 boot.json。
+  3. 新建任务默认获取 RC4 引擎。旧任务若上次因已知图形错误中断，磁盘检查通过后会按需获取新版（约 31 MiB）。匹配范围为受管 native-components、v0.1.8、RC1–3 的已知引擎清单。不会永久替换旧 VM 的登记。指定的自定义引擎优先。
+  4. 若日志已轮转或没有 fatal 行，正常退出上述进程后，在 PowerShell 里执行 $env:REIMV_VULKAN_COPY_GUEST_MEMORY = '1'，从同一窗口启动 ReimV 后重试。显式 0 关闭强制复制和自动切换。旧版手动配置请改为本页配套完整引擎，勿混用旧 DLL。详见操作说明。
+  核心变化
+  - 创建映射显示纹理被拒时，Windows 渲染器会尝试将可见像素上传到独立纹理，不再直接因该次拒绝退出。仅限未受保护的 BGRA、RGBA、RGhA 显示帧，不改变普通可写纹理的共享行为。强制复制模式优先用独立上传，可能增加内存占用和延迟；不能恢复已丢失的 Vulkan 设备。
+  - 修复同一后台服务中迁移看门狗重启丢失兼容模式的问题。日志中的 mapped display using a private upload 表示出现过独立上传，不代表已解锁。
+  - FastQVM fb2001c，渲染器 17a4735，DLL SHA-256 前缀 4229ce7a。配套 ZIP 已含 DLL；源码归档供开发者使用。无系统镜像或固件。
+  验证范围
+  渲染器和原生引擎 CI · 启动器 CI。同批次发布探针在 RTX 5060 Laptop、SwiftShader 和 lavapipe 两种模式下完成 108 帧像素比对，另在开发构建上模拟拒绝并比对 54 帧。完整引擎通过 Apple-PV 初始化、暂停恢复和 vsock 测试。这不是客体帧率或 Intel 解锁验证。
+  English: Retry Finish Setup on the existing task with RC4, after closing the old VM, app and daemon and clearing previous overrides. The new renderer can upload a separate frame when a mapped display texture is refused. Please report actual unlock, sustained swiping, GPU/driver and redacted fatal lines in #11. Do not upload full logs, credentials, disks or firmware.
+ReleaseNotesUrl: https://github.com/Kuddev/reimv/releases/tag/v0.1.9-rc.4
+Documentations:
+- DocumentLabel: Windows 测试与安装指南
+  DocumentUrl: https://github.com/Kuddev/reimv/blob/HEAD/docs/windows-test.md
+- DocumentLabel: ReimV Studio 文档
+  DocumentUrl: https://github.com/Kuddev/reimv/blob/HEAD/docs/studio.md
+- DocumentLabel: 免责声明
+  DocumentUrl: https://github.com/Kuddev/reimv/blob/HEAD/DISCLAIMER.md
+ManifestType: locale
+ManifestVersion: 1.28.0

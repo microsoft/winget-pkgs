@@ -1,0 +1,93 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: fwilhe2.Grind
+PackageVersion: 0.12.0
+PackageLocale: en-US
+Publisher: Florian Wilhelm
+PublisherSupportUrl: https://github.com/fwilhe2/grind/issues
+PackageName: grind
+PackageUrl: https://github.com/fwilhe2/grind
+License: AGPL-3.0-or-later
+LicenseUrl: https://github.com/fwilhe2/grind/blob/HEAD/LICENSES/AGPL-3.0-or-later.txt
+Copyright: Copyright (C) 2026 Florian Wilhelm
+ShortDescription: An ODF-native office suite with native clients for Windows, macOS, GTK, the browser, the terminal and the command line.
+Description: |-
+  grind is an ODF-native office suite written from scratch, with a native application for each platform rather than a cross-platform toolkit: a Windows program, a Mac program, GTK windows, a terminal UI, a browser client and a command line. Its native format is OpenDocument (odf).
+
+  - A plain-text projection of a document makes every cell a line, so a spreadsheet can live in git and be reviewed and audited as diff, and it still opens in the window.
+  - Formulas can be shown as self-documenting text instead of terse references, for example Future Value(Rate: Loan.B7/12, Number Of Periods: 10*12, Payment: -Loan.B6) in place of =FV(Loan.B7/12;10*12;-Loan.B6).
+  - A domain specific language based on rhai generates spreadsheets from dynamic data without a Turing complete language, and without macro support.
+  - A scratch calculator for the times where a calculator comes first and a spreadsheet would be easier later: define names, calculate line by line, and promote the tape to a real spreadsheet.
+  - The CLI is a first class citizen, whether it is used by a human, in shell scripts or by AI agents; discover it with grind --help.
+  - Excel workbooks are imported and their formulas recalculated, and their bar, line, pie and area charts are brought along.
+
+  The clients are the spreadsheet and the word processor for Windows, macOS, GTK and the browser, the terminal version grind-tui, the command line grind, and a VS Code extension for .grind and .rhai files.
+Tags:
+- docs
+- document
+- editor
+- odf
+- office
+- spreadsheet
+- word
+- word-processor
+- work
+ReleaseNotes: |-
+  What changed
+  Breaking changes
+  - A date typed or pasted the way people write it is a date: 30.12.2026, 12/30/2026 and 2026/12/30 all show as
+    2026-12-30. Where 1/5/2026 could be two days, the document's language decides and a message names the other one;
+    in a paste, the other dates of the column decide. A script that wants the text back uses grind sheet set --text.
+  - A whole number with more digits than a number can keep, such as 12345678901234567890, stays text, typed, pasted or
+    imported, and a message says so. One button makes it a number all the same.
+  - A date that does not exist, such as 2026-02-30, is text and no longer 2 March, and in a formula it is an error.
+  - Numbers that differ only by a rounding error are equal, as in LibreOffice: =0.1+0.2=0.3 is TRUE, and =0.1+0.2-0.3
+    is 0. COUNTIF, SUMIF, MATCH, VLOOKUP, XLOOKUP, SWITCH and their like follow. A formula that relied on such
+    a difference gives another answer; to compare more loosely or strictly, compare the size of the difference yourself.
+  - TODAY and NOW give the date and time where the computer is, not in UTC. For UTC as before, run grind with TZ=UTC
+    on Linux and the Mac. As a WASI component grind has no time zone to ask for and stays at UTC.
+  - grind text kind takes Title and Subtitle off the paragraph it changes, as every window does. To keep one, set
+    it again afterwards with grind text style --style Title.
+  - grind text image goes by what is in the file, not by its name, and refuses a file that is no picture. For a picture
+    in a format it does not know, name the type with --mime.
+  Changes
+  - Ctrl+; enters today's date, and it stays that date. While a cell is being edited it goes in at the cursor. It is
+    Insert Today's Date in the menus, :today in the terminal and grind sheet set book.ods A1 --today on the command
+    line.
+  - Pick a Date… opens a calendar for the active cell, and so does Alt+Down on a cell that holds a date; :date in the
+    terminal.
+  - A date with a two-digit year, 30.12.26, stays text, with a button that makes it a date.
+  - A whole number of sixteen digits shows and is edited with all of them, not as 1.23456789012346E+15.
+  - Choosing a heading, Paragraph or Title changes every selected paragraph in every window, not only the one the
+    cursor is in, and one undo takes it back. grind text kind takes a range too, such as p3:p7.
+  - Saving a new document on Linux, Windows or the Mac suggests its title as the file name, or else what it begins with,
+    as in the browser.
+  Fixes
+  - =TODAY() and =NOW() no longer stop the browser window from working.
+  - MOD is right for large whole numbers: =MOD(1E17;3) is 1, not 0. With fractions, a remainder that is only a
+    rounding error is 0, so =MOD(0.3;0.1) is 0 as =MOD(1;0.1) already was.
+  - SUM, AVERAGE and every other function that adds up keep small amounts beside large ones: =SUM(1E16;1;-1E16) is
+    1, not 0, and ten times 0.1 is exactly 1.
+  - ISODD and ISEVEN are right for numbers of twenty digits and more.
+  - Fill Down and Fill Right over several columns or rows are one undo step, not one for each.
+  - Ctrl+D or Ctrl+R with a single cell selected on Linux no longer overwrites the cell beside it: it asks for a larger
+    selection, as in the other windows.
+  - Making a paragraph a heading in the browser no longer takes off a style of the document's own.
+  - Page Setup on Windows, on the Mac and in the browser no longer makes margins that differ all the same when nothing
+    is changed in it.
+  - Freeze Rows and Columns with the cursor in A1 says why nothing is frozen.
+  - Un-nest in the browser makes a list item of the first level a paragraph again, as Shift+Tab does.
+  - TRUE, FALSE and errors are centred in the terminal, and in a merged cell in the browser, as in the other windows.
+  - :eval in the terminal reads a formula without its = too: :eval A1*2.
+  - A picture inserted on Windows or Linux is saved as what it is even when its file has the wrong extension, and a file
+    that is no picture is refused.
+  - Replace in a spreadsheet on Windows and the Mac says how many cells changed even when it could not recalculate, and
+    on the Mac it says when no cell holds the word.
+  - A date fits a column of the usual width on the Mac instead of showing as ########.
+ReleaseNotesUrl: https://github.com/fwilhe2/grind/releases/tag/v0.12.0
+Documentations:
+- DocumentLabel: User guide
+  DocumentUrl: https://github.com/fwilhe2/grind/blob/HEAD/doc/user-guide.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

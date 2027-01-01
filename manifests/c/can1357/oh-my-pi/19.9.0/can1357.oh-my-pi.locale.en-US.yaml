@@ -1,0 +1,109 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: can1357.oh-my-pi
+PackageVersion: 19.9.0
+PackageLocale: en-US
+Publisher: Can Bölük
+PublisherUrl: https://can.ac/
+PublisherSupportUrl: https://github.com/can1357/oh-my-pi/issues
+Author: Can Bölük
+PackageName: oh-my-pi
+PackageUrl: https://omp.sh/
+License: MIT
+LicenseUrl: https://github.com/can1357/oh-my-pi/blob/HEAD/LICENSE
+Copyright: |-
+  Copyright (c) 2025 Mario Zechner
+  Copyright (c) 2025-2026 Can Bölük
+ShortDescription: ⌥ AI Coding agent for the terminal — hash-anchored edits, optimized tool harness, LSP, Python, browser, subagents, and more
+Description: |-
+  omp is a terminal-first coding agent that runs on your machine, talks to any provider, and treats sessions like git branches.
+  omp (pronounced “oh-em-pi”, binary omp) is a fork of Mario Zechner’s Pi. It runs as a single Bun process, drives any model provider you have credentials for, and ships a flat tool surface the model uses to read code, run commands, edit files, drive a debugger, and spawn subagents that coordinate over an in-process IRC bus.
+  Sessions persist as JSONL under ~/.omp/agent/sessions/. You resume, fork, branch, and share them. Settings, credentials, plugins, and caches all live under ~/.omp/agent/. Nothing leaves the machine unless you call a tool that does.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  @oh-my-pi/pi-ai
+  Added
+  - Added support for serving-priority tiers on Stencil models that offer them.
+  - /usage now shows the omp pass media budget as a separate 30-day limit. When that budget runs out, image and speech requests switch to another Stencil login if available or report when the budget resets. Chat remains available on the original login.
+  - Speech results identify the actual audio container when it differs from the requested one.
+  @oh-my-pi/pi-catalog
+  Added
+  - The omp pass now lists fal’s image, speech, and video models under the stencil/fal/ prefix.
+  @oh-my-pi/pi-coding-agent
+  Breaking Changes
+  - Media generation now requires eval. Replace the generate_image and tts tools with media.image.gen, media.image.edit, and media.speech.speak, and update approval rules to use media.
+  - Replace generate_image.enabled and speechgen.enabled with media.enabled, which defaults to true.
+  - Removed the public exports imageGenTool, imageGenSchema, getImageGenTools, getImageGenToolsWithRegistry, and ttsTool.
+  Added
+  - RPC get_state and collaboration guests now show saved model presets and the active preset (#23161 by @mttzzz).
+  - RPC hosts can use get_context_breakdown to show token usage by /context category and read compactionBoundaries from get_state and subagent progress to show where automatic compaction is prepared and run (#24731 by @pasquale95, #24733 by @pasquale95).
+  - Eval cells support image, speech, audio, video, and 3D mesh workflows, with examples at help://eval/media and file outputs you can pass directly to another action. Image and speech calls use configured model roles unless you specify a model; media.speech.transcribe accepts recordings and speech files. Speech output uses the returned audio format’s file extension and goes to a temporary directory if no path is specified. Mention @media to direct the agent to these capabilities or enable them for the current session without changing your config.
+  - Discover hosted media models and their options with media.job.models and media.job.schema. Use media.job.run to wait for results, or media.job.submit to start a job you can collect with media.job.get or stop with media.job.cancel. Hosted requests report any adjustments made to fit the model’s supported options. Tern previews audio, video, and 3D outputs inline, including results collected later.
+  - Opt in to sending a summary of omp’s CPU hotspots and stalls to your own service every 12 hours. Reporting requires dev.perfSampling, dev.perfPush.endpoint, and dev.perfPush.token, and excludes extension, project, and eval code.
+  Changed
+  - OpenAI headline-only reasoning summaries appear as one flowing paragraph in the terminal, with the current headline highlighted while the model thinks.
+  - Shell activity rows are left-aligned, with timing, annotations, status, and the selection marker on the right. Effect indicators are dimmed while another step runs.
+  - Pastes over paste.autoFileThreshold (2,000 lines by default) now open a menu with “Attach as local file” selected instead of writing to a local:// file without confirmation.
+  - Tern shows questions above the composer, like approval and secret prompts, with the answer count beside Cancel and Submit.
+  - Gemini 4 models on Stencil now support up to 128k output tokens, including thinking, up from 64k.
+  - The perl builtin runs loops, array access, subroutine calls, and method calls several times faster.
+  Fixed
+  - Provider-discovered models stay available in /model and ^ mentions during sign-in token rotation or account switches, until a fresh model list is fetched.
+  - The perl builtin now preserves regex match variables after matching if and unless conditions and restores them after postfix for loops. It also fixes Getopt::Long array and hash options passed via scalar references and supports Exporter tag helpers used by modules such as Text::Balanced.
+  - The perl builtin uses system Perl for programs that call fork or load threads or B. If system Perl cannot be used, fork raises an error instead of returning undef.
+  - Invalid credential values are no longer written to logs when their type is incorrect.
+  - Running omp from Bash no longer causes session cleanup to stop shared speech, LSP, or MCP servers that other sessions may still be using.
+  - Tern no longer crashes when resuming a session that skips an automatic chart while redrawing an inline image, or when compacting a conversation after an aside follow-up and another aside (#24901, #24926).
+  - Named Bash services on Unix can finish their TERM and EXIT handlers before the daemon’s shutdown deadline (#24644, #24944 by @ArcueidMP).
+  - Tern preserves the beginning of subagent transcripts in long sessions compacted after a read with a Spotlight notice.
+  - /fast and the :fast suffix now work for Gemini 4 Neon on Stencil with a Max pass.
+  - Generating an agent in /agents no longer interrupts subagent messaging or prevents parked subagents from resuming. Completing a security scan now ends only the scan’s own agents, leaving the session’s parked subagents available (#24908 by @Xytronix).
+  - Automatic compaction shortens long tool output before removing images when Spotlight or shake cannot free enough context. When resuming with an expired prompt cache, idle Shake and Spotlight run and appear on the context meter only if they free at least 20% of the context (#24869 by @Xytronix).
+  - /git no longer fails or hangs on very large files or diffs and explains when a file cannot be shown. Diffs with more than 5,120 added and removed lines combined may mark more lines as changed when blocks are moved or repeated (#24843 by @Xytronix, #24896 by @Xytronix).
+  - Diffs no longer mistake an embedded diff --git string after a carriage return or Unicode line separator for a new file in reviews, PR diffs, omp git, or merged changes from isolated agents (#24842 by @Xytronix).
+  @oh-my-pi/collab-web
+  Changed
+  - Media generation now displays the prompt and generated images, matching the image generation experience in older sessions.
+  @oh-my-pi/pi-natives
+  Added
+  - On Unix, use Shell.run({ termSignal }) to forward SIGTERM and Process.terminate({ group: true, rootForwardsTerm: true }) to enforce the shutdown deadline for the process group (#24644, #24944 by @ArcueidMP).
+  - Added Shell.runStreams() to read stdout and stderr as separate byte streams while preserving shell session state (#24340 by @lanzhi-lee).
+  Changed
+  - structuredPatchHunks() and DiffStream are significantly faster for diffs with more than 5,120 additions and deletions combined. These large diffs may report more changed lines in files with moved or repeated blocks (#24896 by @Xytronix).
+  @oh-my-pi/pi-tui
+  Fixed
+  - Fixed an issue where opening a subagent transcript from a long Tern session hid the first messages and prevented scrolling back to them.
+  @oh-my-pi/pi-wire
+  Added
+  - Added ModelPresetsState and the optional SessionState.modelPresets field so clients can see a session’s saved model presets and which preset is active (#23161 by @mttzzz).
+  What's Changed
+  - feat(natives): stream stdout and stderr separately in persistent Shell sessions by @lanzhi-lee in https://github.com/can1357/oh-my-pi/pull/24340
+  - fix(tui): deferred transcript settle rechecks during remounts by @roboomp in https://github.com/can1357/oh-my-pi/pull/24903
+  - feat(collab,rpc): report model presets in the session state by @mttzzz in https://github.com/can1357/oh-my-pi/pull/23161
+  - feat(rpc): add get_context_breakdown by @pasquale95 in https://github.com/can1357/oh-my-pi/pull/24731
+  - feat(rpc): report compaction positions in get_state by @pasquale95 in https://github.com/can1357/oh-my-pi/pull/24733
+  - fix(coding-agent): keep the main agent reachable after generating an agent in /agents by @Xytronix in https://github.com/can1357/oh-my-pi/pull/24908
+  - fix(compaction): shortened text before removing images after a failed trim by @Xytronix in https://github.com/can1357/oh-my-pi/pull/24869
+  - fix(coding-agent): show very large files in /git by @Xytronix in https://github.com/can1357/oh-my-pi/pull/24843
+  - fix(natives): stopped /git hanging on large rewritten files by @Xytronix in https://github.com/can1357/oh-my-pi/pull/24896
+  - fix(coding-agent): split patches into files only at a line feed by @Xytronix in https://github.com/can1357/oh-my-pi/pull/24842
+  - fix(shell): let named Bash services finish their EXIT traps by @ArcueidMP in https://github.com/can1357/oh-my-pi/pull/24944
+  New Contributors
+  - @lanzhi-lee made their first contribution in https://github.com/can1357/oh-my-pi/pull/24340
+  Full Changelog: https://github.com/can1357/oh-my-pi/compare/v19.8.16...v19.9.0
+ReleaseNotesUrl: https://github.com/can1357/oh-my-pi/releases/tag/v19.9.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omp.sh/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

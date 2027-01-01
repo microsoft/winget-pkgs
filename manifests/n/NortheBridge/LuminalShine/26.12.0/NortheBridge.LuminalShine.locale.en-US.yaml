@@ -1,0 +1,103 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: NortheBridge.LuminalShine
+PackageVersion: 26.12.0
+PackageLocale: en-US
+Publisher: NortheBridge Foundation
+PublisherUrl: https://github.com/NortheBridge
+PublisherSupportUrl: https://apps.northebridge.com/en/luminalshine
+Author: NortheBridge Foundation
+PackageName: LuminalShine
+PackageUrl: https://github.com/NortheBridge/luminalshine
+License: GPL-3.0
+LicenseUrl: https://github.com/NortheBridge/luminalshine/blob/HEAD/LICENSE
+Copyright: Copyright (c) NortheBridge Foundation
+ShortDescription: A Modern Self-hosted High Performance Sunshine-compatible game stream host for Moonlight designed for Windows 11 and Windows 11 Insider Preview. Maintained by the NortheBridge Foundation.
+Description: Modern Self-Hosted High Performance Sunshine-compatible game streaming host for Moonlight clients designed for Windows 11 and Windows 11 Insider Preview.
+Moniker: luminalshine
+Tags:
+- amdgpu
+- blackwell-gpu
+- contributions-welcome
+- contributors-welcome
+- cpp
+- game-stream
+- game-streaming
+- game-streaming-server
+- geforce-experience
+- intelgpu
+- moonlight
+- nvidia-gpu
+- python
+- remote-desktop
+- windows-insiders
+- windows11
+ReleaseNotes: |-
+  LuminalShine 26.12.0
+  Important
+  Bundled virtual display driver: LuminalVGD v0.1.0-alpha.9
+  Signed driver 0.1.0.27 · protocol 0.10 · Build 27 — unchanged from 26.11.1.
+  LuminalShine 26.12.0 is a reliability update covering all changes after 26.11.1, commit dd45a431817c83f99f1ca1e45f062ce59cef1bca, through 8be224f9. It improves pairing retries, cancellation when multiple clients share an app, Playnite stop handling, display-helper watchdog management, and shutdown during encoder probing. It also restores build compatibility with OpenSSL 4.
+  The capture-status reporting, NVIDIA preference restoration, and AV1 D3D11 compatibility recovery introduced in 26.11.1 remain included.
+  Pairing and retry reliability
+  - Retry pairing after a wrong PIN without keeping the stale exchange. A permitted restart from the same peer and certificate retires the previous exchange and creates fresh pairing state. It does not carry forward the old PIN-derived keys or bypass the client's proof.
+  - Keep retransmissions safe. Matching phase-one retransmissions remain idempotent, while stale response callbacks cannot erase a newer exchange. Pairing remains isolated by client ID and peer address, with the existing two-pending-exchanges-per-peer and 32-global limits.
+  - Expire stalled exchanges sooner after PIN delivery. An exchange awaiting its PIN retains the five-minute idle limit. After PIN delivery, the idle limit is now 30 seconds. A slow or suspended handshake may need to restart; existing paired streams are unaffected.
+  Included in PR #231.
+  Shared sessions, cancellation and reconnects
+  - Protect another client's active stream when one client cancels. Cancellation is attributed to the authenticated client and accounts for both tracked sessions and pending launches. When another client still owns the running app, cancellation ends only the requester's sessions and pending launch, preserving the other client's app and display state.
+  - Preserve the streaming owner's display configuration. Joining an existing virtual display no longer changes its output override, reconciles its mode, or cancels its fallback monitor as though the joiner owned a new display.
+  - Avoid competing direct capture readers for different clients. A different client joining an already-consumed LuminalVGD ring uses isolated WGC safe capture. A retiring holder can be waited for briefly before fallback.
+  - Tell connected clients when the host intentionally ends a stream. Eligible host-initiated stops queue the existing graceful termination message before disconnecting. Detached control-peer events are kept away from successor session lookup. Delivery is best effort, especially when the last session tears down the control host.
+  - Make slow cancellation diagnosable. Completion logs break out queue wait, session teardown, display cleanup and other steps. Timing instrumentation does not shorten those operations or promise faster disconnection.
+  Included in PR #227, PR #232, and PR #235.
+  Same-client reconnects can still overlap an older ring reader. These changes do not establish that every reconnect is free of frame contention or eliminate all existing lifecycle races.
+  Playnite and display-helper cleanup
+  - Move Playnite game-stop termination off the IPC callback thread. Stop work checks the active app/session identity before terminating it. Receipt ordering prevents delayed stop work from consuming a newer session's start marker, including rapid relaunch of the same game.
+  - Avoid a watchdog joining itself. A stop initiated on the watchdog thread requests cancellation and detaches its own handle; external callers retain join behavior. Thread-slot ownership is synchronized, and the watchdog's production polling intervals are preserved.
+  - Allow display restoration its existing recovery budget. Restoring teardown now gives the watchdog a 155-second budget, based on the nominal 145-second cleanup ladder plus margin, replacing the former fixed 30-second session-cleanup deadline (60 seconds for an unclaimed launch). Healthy teardown gains no fixed delay. Unhealthy cleanup can leave launches waiting longer; this is not a total deadline for all OS calls or lock waits.
+  Included in PR #244, PR #213, PR #215, and PR #226.
+  These are targeted fixes. Existing lifecycle-lock/join and successor-cleanup races remain, and the Playnite stop worker is single-flight rather than a general event queue.
+  Interrupted startup and encoder probing
+  - Stop unnecessary work after shutdown is requested. Encoder probing checks the process-wide shutdown signal between operations, restores prior capability state when interrupted, and avoids treating an interrupted validation as an encoder failure.
+  - Clean up the temporary probe display and skip later service startup. A stopped startup no longer continues into services that would immediately be torn down. UPnP adds shutdown checks around discovery boundaries.
+  - Normal encoder selection, AV1 compatibility handling, and NVIDIA preference restoration remain in place. These checks are cooperative: they cannot interrupt an individual blocked GPU, driver or discovery call. An ordinary client cancellation is not a process shutdown request.
+  Included in PR #241.
+  LuminalVGD driver
+  The bundled virtual display driver is unchanged:
+  ───────────────┬────────────────────────────────────────────────────────────
+  Bundled release│v0.1.0-alpha.9
+  ───────────────┼────────────────────────────────────────────────────────────
+  Driver version │0.1.0.27 (DriverVer 08/07/2026, 0.1.0.27)
+  ───────────────┼────────────────────────────────────────────────────────────
+  Protocol       │0.10 (handshake build 27, capabilities 0xfe5)
+  ───────────────┼────────────────────────────────────────────────────────────
+  Watchdog       │10-second lease watchdog
+  ───────────────┼────────────────────────────────────────────────────────────
+  Signing        │NortheBridge Foundation OV certificate, RFC 3161 timestamped
+  ───────────────┴────────────────────────────────────────────────────────────
+  Build 27 retains the D3D12 timeline-fence transport and teardown/drain protections. Upgrading from 26.11.1 does not normally require replacing this display driver. The separate VHF virtual gamepad package remains v0.1.0-beta.9, driver 0.1.0.53, protocol 2.
+  Project, tests and release engineering
+  - Build with OpenSSL 4. Certificate-signature access uses public accessors rather than opaque structure fields, and certificate creation uses an owned subject/issuer name. Pairing certificate semantics are preserved. See PR #252.
+  - Added regression coverage for pairing retries, stale Playnite stops, watchdog ownership, cleanup budgets, cancel scope, ring consumers, shared display joins, graceful termination, cancellation timings and interrupted probes. The Windows connection-path gate retains all accumulated suites.
+  - Corrected documentation for pending-launch cancellation and YUV 4:4:4 fallback. Chroma fallback updates session statistics; this change does not add a client protocol notification. See PR #230.
+  - The eleven PRs were reviewed and integrated in order. Every merged tree matches its reviewed cumulative stage. Local validation included 92 combined streaming-policy tests and focused crypto, pairing, Playnite and watchdog tests. These local tests did not exercise Windows hardware or live client streaming.
+  Release validation: Windows release build passed compilation, signing, signed-payload integrity, MSI upgrade/invariant checks, the 287-test connection-path gate, all 4 server-metadata tests, and all 5 configuration-consistency tests.
+  The broader advisory suite completed with 991 passes, 12 failures, and 10 skips (1,013 total). The 12 failing test names exactly match 26.11.1: one authentication error-text expectation, eight Playnite tests, and three locale-consistency tests. This is not an all-tests-green release. A physical Moonlight/Pyrowave streaming session and GPU-level AV1 recovery were not performed as part of this release validation.
+  Upgrading
+  - Install LuminalShine 26.12.0 over the previous release with the installer. Settings and pairings are retained; an active stream ends during the upgrade and can be restarted after the service returns.
+  - Replace the complete application package when using the portable build. Do not mix host and worker binaries from different releases.
+  - Hard-refresh Mission Control (Ctrl+F5) if old assets remain cached. Use Changelog in navigation to reopen these notes.
+  - If pairing stalls after PIN delivery, restart pairing and enter the new PIN rather than continuing the expired exchange.
+  - Regular Moonlight sessions, Borealis compatibility, the browser Play page, and opt-in PyroWave support retain their existing connection paths. Physical Moonlight/Pyrowave streaming and GPU-specific recovery still require hardware validation.
+  Checksums
+  SHA-256:
+  c8028bb18a2bc5894d498d99aa0142fd7014347d274cbd614ff9e892f55a546a  LuminalShine_x64-debuginfo.7z
+  a33bb2e94ed6425bd46360b8d7829ce9046ee7391a66e1aadab94030b2dbc03c  LuminalShine_x64-installer.exe
+  3ca6cfdb2c9f95f123bf607293372cbf7de223a8f8aab32a3b2326b9807c053d  LuminalShine_x64-portable.zip
+  The same hashes are attached as SHA256SUMS.
+  Full changelog: 26.11.1…26.12.0
+ReleaseNotesUrl: https://github.com/NortheBridge/luminalshine/releases/tag/26.12.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

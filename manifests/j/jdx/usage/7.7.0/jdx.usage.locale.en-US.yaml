@@ -1,0 +1,66 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.usage
+PackageVersion: 7.7.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://jdx.dev/
+PublisherSupportUrl: https://github.com/jdx/usage/issues
+Author: Jeff Dickey
+PackageName: usage
+PackageUrl: https://usage.jdx.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+ShortDescription: A specification for CLIs
+Description: |-
+  Usage is a spec and CLI for defining CLI tools. Arguments, flags, environment variables, and config files can all be defined in a Usage spec. It can be thought of like OpenAPI (swagger) for CLIs. Here are some potential reasons for defining your CLI with a Usage spec:
+
+  - Generate autocompletion scripts
+  - Generate markdown documentation
+  - Generate man pages
+  - Generate type-safe SDK client libraries for TypeScript, Python, and Rust
+  - Use an advanced arg parser in any language
+  - Scaffold one spec into different CLI frameworks-even different languages
+  - [coming soon] Host your CLI documentation on usage.sh
+Moniker: usage
+Tags:
+- cli
+- spec
+ReleaseNotes: |-
+  User: usage-config can now search for several config file names in one directory walk, and #[derive(Config)] can declare several files in a single file(...) block. Both changes are additive and backwards-compatible within 7.x (#1729).
+
+  Added
+  - (config) FileLayer::find_up_all(names, from, ceiling, scope) looks for several file names in from and each directory above it. List names from lowest to highest precedence within a directory. Every file in a nearer directory outranks every file in a farther one. Calling find_up once per name could let a parent directory's ex.local.toml win over a child directory's .config/ex.toml, and find_up_all prevents that. find_up now calls find_up_all with a single name.
+    let project = FileLayer::find_up_all(
+        &[".config/ex.toml", ".config/ex.local.toml", "ex.toml", "ex.local.toml"],
+        &cwd,
+        None,
+        FileScope::Project,
+    );
+  - (config) #[derive(Config)] accepts paths("a.toml", "b.toml", ...) inside file(...). The paths expand to separate file declarations in the order you list them. The struct-level file_format = "toml" attribute sets the format for any file(...) entry that doesn't give its own format. With these, you no longer need a repeated #[usage(file(...))] attribute for each file name, which triggered clippy::duplicated_attributes.
+    #[derive(Config)]
+    #[usage(
+        file_format = "toml",
+        file(path = "ex/config.toml", xdg = "config"),
+        file(
+            paths(".config/ex.toml", ".config/ex.local.toml", "ex.toml", "ex.local.toml"),
+            findup
+        )
+    )]
+    struct Settings {
+        #[usage(default = 4)]
+        jobs: u64,
+    }
+  - (config) FileLayer::xdg_with_env(base, path, vars) works like FileLayer::xdg but reads HOME and the XDG_* variables from the map you pass in instead of the process environment. Tests can use it without changing process state.
+
+  Fixed
+  - (config) XDG file discovery now removes duplicate paths and keeps each path's highest-precedence scope. Before, if XDG_CONFIG_DIRS repeated a directory or included XDG_CONFIG_HOME, the same file was read twice, which duplicated its warnings and provenance entries.
+ReleaseNotesUrl: https://github.com/jdx/usage/releases/tag/v7.7.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usage.jdx.dev/cli/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

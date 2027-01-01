@@ -1,0 +1,52 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: roeehrl.hopsesh
+PackageVersion: 0.12.2
+PackageLocale: en-US
+Publisher: roeehrl
+PublisherUrl: https://github.com/roeehrl
+PublisherSupportUrl: https://github.com/roeehrl/hopsesh/issues
+PrivacyUrl: https://codonic.dev/privacy/hopsesh
+PackageName: hopsesh
+PackageUrl: https://github.com/roeehrl/hopsesh
+License: Apache-2.0
+LicenseUrl: https://github.com/roeehrl/hopsesh/blob/main/LICENSE
+ShortDescription: Move Claude Code and Codex sessions between machines and agents
+Description: hopsesh lists the Claude Code and Codex sessions on all your machines and continues the one you pick here, in the same agent or in the other one, with the repository, worktree and paths fixed up. It can bring a session back, move it to another folder, hand it to the agents' clouds, and undo any move. Unofficial; not affiliated with Anthropic or OpenAI.
+Moniker: hopsesh
+Tags:
+- claude-code
+- cli
+- codex
+- coding-agent
+- sessions
+- ssh
+- tailscale
+ReleaseNotes: |-
+  Fixed
+  - A session with many sub-sessions moves to Codex whole. hopsesh worked out how much the
+    destination can take again before each session it wrote, from the agent's newest sessions.
+    After a few writes those were its own, which say nothing about the model, so a later
+    sub-session was refused for a window of 64,000 tokens and the whole move was rolled back.
+    The limit is now worked out once, before anything is written, for every agent.
+  - A move made after a large one is not shortened needlessly. Sessions hopsesh wrote no
+    longer hide the window of the model that Codex or Claude Code uses.
+  - An unrelated settings change no longer stops a move. Codex and Claude Code write to
+    their settings files while they are used, and a move planned before that failed with
+    "destination capacity changed since planning". Only a change of the model or its window
+    does that now, before anything is written.
+  - The message about a conversation that does not fit is in plain words.
+  Install
+  macOS and Linux: curl -fsSL https://raw.githubusercontent.com/roeehrl/hopsesh/main/scripts/install.sh | sh
+  Windows (PowerShell): irm https://raw.githubusercontent.com/roeehrl/hopsesh/main/scripts/install.ps1 | iex
+  macOS app: the .dmg below (signed and notarized; macOS 13 or later). Windows app: the -setup.exe below for your processor (amd64 or arm64; installs for you only, no administrator rights). It is not code-signed yet, so Windows SmartScreen asks first: More info, then Run anyway. On Windows 11 with Smart App Control on, Windows blocks programs that aren't code-signed, so the app won't run there until it is. Linux: .deb, .rpm, .apk below. Both apps update themselves; from the command line, hopsesh update.
+  Verify
+  openssl dgst -sha256 -verify release-key.pub -signature checksums.txt.sig checksums.txt, then
+  shasum -a 256 -c checksums.txt --ignore-missing, with
+  release-key.pub.
+  Linux and Windows files also carry build provenance: gh attestation verify <file> --repo roeehrl/hopsesh.
+  hopsesh is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Anomaly or Google.
+ReleaseNotesUrl: https://github.com/roeehrl/hopsesh/releases/tag/v0.12.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
