@@ -1,0 +1,101 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: StalwartLabs.Stalwart
+PackageVersion: 1.4.0
+PackageLocale: en-US
+Publisher: Stalwart Labs
+PublisherUrl: https://stalw.art/
+PublisherSupportUrl: https://github.com/stalwartlabs/stalwart/issues
+Author: Stalwart Labs S.L.
+PackageName: Stalwart
+PackageUrl: https://stalw.art/
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/stalwartlabs/stalwart/blob/HEAD/LICENSES/AGPL-3.0-only.txt
+Copyright: Copyright (C) 2020, Stalwart Labs
+ShortDescription: All-in-one mail and collaboration server supporting IMAP, JMAP, SMTP, CalDAV, CardDAV, and WebDAV
+Description: |-
+  Stalwart is an all-in-one open-source mail and collaboration server written in Rust, supporting JMAP, IMAP4, POP3, SMTP, CalDAV, CardDAV, and WebDAV in a single self-contained binary.
+
+  It includes built-in spam and phishing filtering, DMARC, DKIM, SPF, and ARC authentication, automated TLS certificate management via ACME, full-text search, multi-tenant administration, and flexible storage and clustering backends.
+Tags:
+- caldav
+- carddav
+- email
+- imap
+- jmap
+- mail
+- mail-server
+- pop3
+- server
+- smtp
+- webdav
+ReleaseNotes: |-
+  [1.4.0] - 2026-12-28
+  Upgrade instructions:
+  - Add the new permissions to the default roles. Calendar links need new permissions, which default roles created by an earlier version do not include:
+    - User and group roles: calendarLinkPublish.
+    - User, group and administrator roles: sysCalendarLinkGet, sysCalendarLinkQuery, sysCalendarLinkCreate, sysCalendarLinkUpdate and sysCalendarLinkDestroy.
+    Add these permissions manually using the recovery administrator or restart the server once with the environment variable STALWART_UPDATE_ROLE_PERMISSIONS=true to add them, then remove the variable. See Default roles on upgraded servers for details.
+  - FoundationDB builds: the libfdb_c backend and its foundationdb-c Cargo feature are removed. The native client is the only one.
+  Added
+  - Calendar links: a calendar can be published as a read-only internet calendar (ICS) at a secret address, for people without an account (#1644). A link shows busy times or event details, never guests; private events show at most their time and secret events are left out. Links are managed with x:CalendarLink; administrators can turn them off or limit them in the Calendar settings.
+  - OpenPGP Web Key Directory (WKD): off by default, enabled with webKeyDirectory on the domain and publish on each public key. It is served at the openpgpkey subdomain and the domain itself; to have automatic DNS publish the record, select the new record type openPgpKey. Automatic certificates without their own host names get the name added.
+  - Listeners: the new setting tlsDisableGroups turns off TLS key exchange groups (all stay enabled by default); turning off secp384r1 helps devices that cannot repeat their first TLS 1.3 message.
+  - Installation script: --version installs a specific release, from 1.3.2 on.
+  - Autoconfig: with Exchange enabled, the EWS endpoint is listed after IMAP and POP3, so Thunderbird can offer an Exchange account.
+  Changed
+  - Calendar:
+    - JMAP calendar events follow JMAP for Calendars draft 36, JSCalendar 25 and the conversion draft 33: participants have one role and isOwner, and roles keeps only other roles, such as attendee.
+    - CalendarEvent/set, /copy and Calendar/set now refuse invalid values, such as a missing start, a bad recurrence rule or a non-IANA timeZone, and CalendarEvent/set also dates outside minDateTime to maxDateTime. CalDAV and iCalendar import are unaffected.
+    - An occurrence with a RECURRENCE-ID but no series with an RRULE or RDATE of the same type and UID is now an event of its own.
+    - The conversion between iCalendar and JSCalendar changed in details, such as locations and dates without a time.
+  - File storage:
+    - JMAP follows JMAP for File Storage draft 23. In FileNode/query, depth counts from the top level with no default limit, text takes no wildcards, backslashes in name and media type patterns are literal, and names sort with i;ascii-casemap by default.
+    - FileNode/set no longer accepts onExists: "newest", renaming, moving or destroying a folder that still has a role, a role already in use, names that are not Unicode NFC or unknown or inaccessible blobIds (and parentIds in a shared account). Case-insensitive name comparison is now Unicode canonical caseless matching.
+    - replace never removes a folder with a role or anything the same call renames, moves or adds to. If moving a node out of a folder fails in the call that destroys the folder, both are kept; before, onDestroyRemoveChildren destroyed the node.
+    - Moving a node out of a shared folder needs mayRename on it instead of mayDelete on the folder.
+    - FileNode/copy now requires parentId, which may name another create of the call to copy a tree.
+    - Shared metadata changes update changed but not the ETag or modification date, and WebDAV MOVE within an account and ACL no longer change the modification date.
+    - FileNode/changes reports more changes to shared folders, and the capability no longer lists forbiddenNodeNames (the names are still refused).
+  - Cluster: a node without a shared in-memory store logs cluster.in-memory-store-not-shared when other nodes use the same database, and a second node can no longer take over a running server's node ID.
+  - Dependencies: updated to their latest releases, among them SQLite 3.55.0, jemalloc 5.4.0 and LZ4. Data stored by earlier versions stays readable.
+  - HTTP: a request without credentials is now the event auth.credentials-required, counted by stalwart_auth_credentials_required_total, instead of auth.failed. Many clients send their first request this way, so auth.failed counts drop and alert thresholds may need adjusting.
+  - JMAP:
+    - A request that does not fit in the server's memory budget once parsed is now refused as a whole with 503 and a time to retry; before, single calls failed with serverUnavailable.
+    - WebSocket rate and concurrency limits now also count push enable, push disable and invalid messages; a refused WebSocketPushEnable leaves push off.
+  - Metadata: JMAP Object Metadata follows draft 06, without Binary values. Copies take the shared metadata along only where the user has maySetMetadata, also over IMAP and WebDAV; without the right, a MOVE into another account therefore loses it. WebDAV properties are always kept.
+  - Performance: JMAP changes of many objects and long result references, long IMAP commands and STATUS, DKIM signing with several keys, contact conversion over JMAP and large FoundationDB changes are faster. A WebDAV PROPFIND of 2,000 files takes 80% or more less time (storage and network not counted).
+  - Quota: WebDAV quota properties and IMAP GETQUOTAROOT on a shared folder show the owner's storage only to the owner, group members and administrators; others get 403 over WebDAV and no quota root over IMAP.
+  - SMTP:
+    - A TLS strategy with startTls set to disable no longer sends a message unencrypted if DANE, an enforced MTA-STS policy or REQUIRETLS demands TLS: STARTTLS is used, and delivery fails without it, also for REQUIRETLS messages to relays without TLS.
+    - A hook that returns disconnect: true, and a milter that answers with a shutdown or connection failure, now close the session at every stage. Hooks that already send disconnect: true will start to close sessions.
+    - Inbound sessions are stricter: REQUIRETLS needs TLS, BINARYMIME needs BDAT, and both are refused when chunking is disabled. Also refused are command lines over 12,288 bytes, repeated, invalid, conflicting or disabled MAIL FROM and RCPT TO parameters, and arguments after RSET, DATA, QUIT or STARTTLS. Session settings are evaluated again after STARTTLS.
+  - Spam filter: a reply in a conversation the recipient has written in is kept out of the Junk folder (trustReplies) only if it passes DMARC or was sent by an authenticated user.
+  - TLS and DMARC reports: outboundReportSubmitter defaults to the report domain instead of the server host name, so TLS reports name postmaster@ that domain as contact; DSNs always name the server host name in Reporting-MTA. Saved settings keep their value.
+  - WebDAV: a PROPFIND or report with more than 1,000 different properties or 64 KB of unknown property names is now refused, as is any request that expands a long namespace or xml:lang far beyond its own size.
+  - Exchange:
+    - EWS and ActiveSync out-of-office replies send the text for outside senders to every sender. Saving a reply only for internal senders, or one over the size limit, is refused, and Outlook for Windows shows an error.
+    - A mailbox opened with Outlook for Windows gets an archive folder if it has none, and Outlook's Archive button uses it.
+  Fixed
+  - Accounts: deleting an account or SCIM user also deletes its data when a database error interrupts the removal of its shares, and a failed recovery keeps the accounts already recovered.
+  - ACME: DNS-01 orders no longer fail when the zone origin is the delegated _acme-challenge name and the DNS provider does not host the registrable domain.
+  - CalDAV and CardDAV:
+    - COPY and MOVE over an existing calendar, address book or item no longer fail or lose contents in several cases.
+    - COPY and MOVE are now refused over an event or contact with another UID, and when moving a contact without a UID to an address book that already has it.
+    - COPY with Depth: 0 over an existing calendar or address book now replaces it with an empty one instead of copying the items.
+    - Copies and moves to another account now need room in its disk quota, copying over an item that is in two collections counts toward the item limit, and each account's event notification limit applies to its own notifications.
+    - calendar-multiget and addressbook-multiget now need the right to read items, which the Exchange permission "Folder visible" does not include.
+    - Also fixed: time zones in time ranges, sync after renames, and renaming a read-only shared address book for oneself.
+  - Calendar:
+    - Hidden guest lists (hideAttendees) are enforced the same way everywhere. People who do not see all guests can move, overwrite or remove such an event, or a shared calendar holding it, only if they then see no more guests, and their changes keep the others. The recipient limit for scheduling messages now applies to inviting a new delegate.
+    - On such events, people without write rights can now answer, set alarms and add themselves over CalDAV where their rights allow it, and read-only users are notified over JMAP without the guests they do not see.
+    - The rights to answer and invite are checked more strictly, for example when adding someone again to a date they were removed from, and some participant data from people who may only invite is refused.
+    - Only participants with isOwner own an event: an organizer only named as such no longer counts as one if another participant is an owner (earlier events: once changed over JMAP). Events whose participants have no address get an owning organizer, so mayWriteOwn users can no longer change them, and maxAttendees counts them over JMAP.
+    - Refused now: a second event with the same UID (alrea...
+ReleaseNotesUrl: https://github.com/stalwartlabs/stalwart/releases/tag/v1.4.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://stalw.art/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
