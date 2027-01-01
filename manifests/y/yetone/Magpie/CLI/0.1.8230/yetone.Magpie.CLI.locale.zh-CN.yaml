@@ -1,0 +1,45 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8230
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  很多长会话同时在出回复时，magpie 占的内存现在只有原来的一半多一点：八个 4 MB 的请求一起来，从 71 MB 降到 39 MB。
+  以前 magpie 会把每个请求留一份，直到回复结束，以防需要重新发送。长会话的一份就有好几 MB，而一条回复可能要出好几分钟。其实回复一旦开始，就不可能再换成另一条，这一份也就用不上了。现在回复一开口，magpie 就把它放掉。
+
+  | 30 秒后 magpie 的内存（回复还没结束）                   | 之前（v0.1.8211） | 现在（v0.1.8230） | 变化 |
+  | ------------------------------------------------------- | ----------------- | ----------------- | ---- |
+  | 八个 4 MB 的请求同时来，Codex 的格式，应用里            | 71 MB             | 39 MB             | −45% |
+  | 同上，magpie serve                                      | 75 MB             | 43 MB             | −43% |
+  | 八个，Claude 的格式、由 OpenAI 格式的供应商回答，应用里 | 74 MB             | 40 MB             | −46% |
+  | 同上，magpie serve                                      | 76 MB             | 42 MB             | −44% |
+  | 五个，Codex 的格式，应用里                              | 56 MB             | 36 MB             | −36% |
+  | 五个，Claude 的格式、由 OpenAI 格式的供应商回答，应用里 | 60 MB             | 36 MB             | −39% |
+
+  - 谁受益：同时开着好几个长会话的人。
+  - 没有明显变化：一次只有一个长会话（Codex 的格式 38 → 37–38 MB，Claude 的格式 39 → 40–43 MB）；最高点也没变，它出现得更早，在读入请求的时候（八个、应用里：124 → 122 MB 和 160 → 160 MB）。如果第一个字很久才来（测试里是 9 秒），前 30 秒里没有减少。
+  - CPU：没有减少。五个 Codex 格式的请求一起来时，五个加起来可能多用约 0.02 秒（0.46 → 0.48 秒）。
+  - 不变的：转发出去的内容和返回的内容。需要用到最后的，magpie 还是会留着：一是 Claude 格式的供应商，要等它有过一次用到缓存的回复、看清它怎么统计提示词（之后它的请求也会提早放掉）；二是 agent 要求保留回复、之后接着用的时候。
+  在 Apple M4 Pro 上测得，装了 14 个插件。请求是编出来的 4.1 MB 会话，同时发给同一台电脑上的测试服务器，它让回复保持 35 秒不结束；Codex 格式的经过一个测试插件。“应用里”是指用应用自己的内存设置来测，没有打开窗口。两个版本轮流跑，各跑 2 到 5 次，取中间值。每次结果会有差别：第一行 70–72 → 38–39 MB，第二行 74–75 → 41–44 MB，第三行 74 → 40 MB，第四行 75–76 → 42 MB，第五行 55–78 → 35–37 MB，最后一行 58–61 → 36 MB。
+  性能改进
+  路由
+  - 网关在回复被朗读后释放请求体，减少内存占用。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0

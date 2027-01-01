@@ -1,0 +1,58 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8230
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  While many long chats are being answered at once, magpie now takes a little over half the memory it did: 39 MB instead of 71 MB with eight 4 MB requests.
+  magpie kept a copy of each request until its answer was finished, in case it had to be sent again. For a long chat that is several megabytes, held for the minutes an answer can take. Once an answer has started it can't be replaced by another one, so the copy was of no more use. Now magpie lets go of it as soon as the answer has said something.
+
+  | magpie's memory 30 seconds in, answers still coming                     | Before (v0.1.8211) | After (v0.1.8230) | Change |
+  | ----------------------------------------------------------------------- | ------------------ | ----------------- | ------ |
+  | Eight requests of 4 MB at once, Codex's format, in the app              | 71 MB              | 39 MB             | −45%   |
+  | The same, magpie serve                                                  | 75 MB              | 43 MB             | −43%   |
+  | Eight, Claude's format answered by an OpenAI-style provider, in the app | 74 MB              | 40 MB             | −46%   |
+  | The same, magpie serve                                                  | 76 MB              | 42 MB             | −44%   |
+  | Five, Codex's format, in the app                                        | 56 MB              | 36 MB             | −36%   |
+  | Five, Claude's format answered by an OpenAI-style provider, in the app  | 60 MB              | 36 MB             | −39%   |
+
+  - Who gains: people with several long chats running at the same time.
+  - No clear change: one long chat at a time (38 → 37–38 MB with Codex's format, 39 → 40–43 MB with Claude's), and the highest point, which comes earlier, while the requests are read (124 → 122 MB and 160 → 160 MB with eight in the app). When the first word takes long to come (9 seconds in the test), nothing was gained in the first 30 seconds.
+  - CPU: no gain. Five at once in Codex's format may take about 0.02 seconds more for all five together (0.46 → 0.48 seconds).
+  - What stays the same: what is sent on and what comes back. magpie still keeps the request when it is needed until the end: with a provider in Claude's format, until one of its answers that used the cache has shown how it counts the prompt (from then on its requests are let go of early too), and when the agent asks for the answer to be kept so it can go on from it.
+  Measured on an Apple M4 Pro with 14 plugins installed. The requests are made-up conversations of 4.1 MB, sent at once to a test server on the same computer that held its answers open for 35 seconds, the ones in Codex's format through a test plugin. "In the app" means the app's own memory setting, tested without its window. The two versions ran in turns, 2 to 5 runs each, and the middle value is shown. Runs differ: 70–72 → 38–39 MB in the first row, 74–75 → 41–44 MB in the second, 74 → 40 MB in the third, 75–76 → 42 MB in the fourth, 55–78 → 35–37 MB in the fifth, 58–61 → 36 MB in the last.
+  Performance Improvements
+  Routing
+  - The gateway releases a request's body once its reply has been spoken, reducing memory use.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.8230
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
