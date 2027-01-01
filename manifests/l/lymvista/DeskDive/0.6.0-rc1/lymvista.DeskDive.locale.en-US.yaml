@@ -1,0 +1,86 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: lymvista.DeskDive
+PackageVersion: 0.6.0-rc1
+PackageLocale: en-US
+Publisher: lymvista
+PublisherUrl: https://github.com/lymvista
+PublisherSupportUrl: https://github.com/lymvista/DeskDive/issues
+PackageName: DeskDive
+PackageUrl: https://lymvista.github.io/DeskDive/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/lymvista/DeskDive#documentation-and-community
+Copyright: Copyright (c) 2027 DeskDive contributors
+ShortDescription: Native Rust open-source desktop control agent for AI models with MCP support.
+Description: DeskDive gives any AI model or coding agent low-latency screen observation, pointer and keyboard control, and click-through overlays in a single native binary with no Electron shell or CUDA requirement. Physical mouse or keyboard input pauses automation immediately, and risky actions wait for local confirmation.
+Tags:
+- agent
+- ai
+- automation
+- computer-use
+- llm
+- mcp
+- voice-control
+ReleaseNotes: |-
+  DeskDive v0.6.0-rc1
+  DeskDive v0.6.0-rc1 replaces the previous v0.5.2 line as the latest release. It is a clean rebuild focused on simpler setup, direct reuse of your existing coding agent subscriptions, native real-time voice and vision protocols, and instant physical takeover without confirmation popup friction.
+  What changed for users
+  - Use your existing coding agent subscription. Connect DeskDive to Claude Code, Codex, Gemini CLI, OpenCode, Cursor, Antigravity, or GitHub Copilot CLI with deskdive connect <host>, or launch your installed CLI directly with deskdive agent <cli>. Your existing login stays untouched and you do not need an extra API key.
+  - Native full-duplex voice and standard vision models. Connect over WebSocket to real-time voice and vision providers (minicpm-o-realtime, openai-realtime, gemini-live, qwen-omni-realtime, local-duplex) or over HTTP to standard vision models (openai-compat, anthropic, gemini, openai-responses), local or cloud. Inference engines run outside DeskDive.
+  - No confirmation popups, instant physical takeover. Legacy confirmation dialogs are gone. Moving your physical mouse, pressing a physical key where native input monitoring is active, clicking HUD Stop, or running deskdive stop cancels queued work and releases held inputs right away.
+  - Unified Linux binary under 25 MiB. Linux X11 and Wayland now ship inside a single binary with no separate feature-flag download. Native builds stay under 25 MiB across Linux, macOS (Apple Silicon and Intel, macOS 14.2+), and Windows.
+  - Turkish documentation and website added. Docs, READMEs, and site pages now cover 9 languages: English, Simplified Chinese, German, Japanese, Korean, Spanish, Brazilian Portuguese, Russian, and Turkish.
+  - Ported community fixes. OpenCode config resolution now respects XDG_CONFIG_HOME (PR #414 by ShuYaoNing). Website tab keyboard navigation leaves Alt+Left and Alt+Right to browser history (PR #433 by Shivam Rai).
+  Why we rebuilt the codebase
+  Between v0.5.2 and v0.6.0-rc1, the repository grew to 320,573 lines across src/, tests/, and bundled engine/ helpers. Maintenance slowed down and small platform fixes became hard to review.
+  v0.6.0-rc1 rebuilds DeskDive into 34,422 public lines: 47 Rust files across four focused crates (deskdive-core, deskdive-platform, deskdive-adapters, deskdive) plus standalone black-box tests under tests/blackbox/. Legacy in-crate unit tests and bespoke Python engine helpers were removed so contributors can read and test one area at a time.
+  Breaking changes
+  - Configuration files now use version = 3 (deskdive.toml) with explicit [routing].topology (full_duplex, brain_only, split, or hybrid) and explicit [boundaries] (private_apps, blocked_apps, blocked_regions). See deskdive.example.toml and docs/configuration.md.
+  - Removed legacy commands: deskdive ui, deskdive daemon, deskdive register, deskdive uplink, deskdive bench, deskdive config, deskdive watch, deskdive profiles, deskdive models, deskdive check, and deskdive install-service.
+  - Removed implicit password-manager lockouts and built-in confirmation dialogs. List any app IDs you want restricted explicitly in [boundaries].
+  - Current CLI commands (11): run, plan, guide, agent, mcp, connect, disconnect, stop, doctor, self-check, record.
+  - Linux Wayland support is built into the default Linux binary (no --features wayland build flag).
+  - macOS minimum target is now macOS 14.2.
+  Verification and checksums
+  Every release archive stays well under the 25 MiB (26,214,400 B) unpacked ceiling and ships with SHA256SUMS (522 B). All five platform binaries were built on GitHub Actions run 53119605799 at commit 02b6e21 (0 host-path string leaks across all targets; Windows PE metadata verified as DeskDive / deskdive.exe / 0.6.0.0).
+
+  | Target                       | Archive                                   | Archive size           | Unpacked binary          | Signing / verification |
+  | ---------------------------- | ----------------------------------------- | ---------------------- | ------------------------ | ---------------------- |
+  | Linux x86_64 (X11 + Wayland) | deskdive-x86_64-unknown-linux-gnu.tar.gz  | 8,915,596 B (8.50 MiB) | 20,386,696 B (19.44 MiB) | SHA256SUMS             |
+  | Linux ARM64 (X11 + Wayland)  | deskdive-aarch64-unknown-linux-gnu.tar.gz | 8,300,312 B (7.92 MiB) | 17,736,152 B (16.91 MiB) | SHA256SUMS             |
+  | macOS Apple Silicon (14.2+)  | deskdive-aarch64-apple-darwin.tar.gz      | 5,882,873 B (5.61 MiB) | 12,323,760 B (11.75 MiB) | Unsigned, SHA256SUMS   |
+  | macOS Intel (14.2+)          | deskdive-x86_64-apple-darwin.tar.gz       | 6,437,859 B (6.14 MiB) | 13,934,680 B (13.29 MiB) | Unsigned, SHA256SUMS   |
+  | Windows x64 (MSVC)           | deskdive-x86_64-pc-windows-msvc.zip       | 6,870,078 B (6.55 MiB) | 16,297,984 B (15.54 MiB) | Unsigned, SHA256SUMS   |
+
+  - Windows code signing: SignPath production certificate issuance is still pending, so Windows release archives ship unsigned and are verified via SHA256SUMS. Signing steps remain intact in .github/workflows/release.yml behind vars.SIGNPATH_RELEASE_ENABLED.
+  - macOS code signing: macOS binaries are currently unsigned and not notarized. Verify SHA256SUMS, then run xattr -d com.apple.quarantine <path-to-deskdive> or build from source.
+  - Linux: Verify SHA256SUMS before running. The single Linux binary supports both X11 and Wayland sessions.
+  Contributors
+  Credit to the external contributors whose commits, PRs, and fixes shaped work from v0.5.2 through v0.6.0-rc1:
+  - LastMagni (PR #409)
+  - tryu (PR #418)
+  - Wasabi (PR #419)
+  - Deni Arya Winaldi (PR #364, PR #408)
+  - cronenborg (PR #410)
+  - 0718lol (PR #359, PR #360)
+  - adolph1700
+  - ege-arhan
+  - N1fty N1k (PR #375, PR #376, PR #377)
+  - No-man1234
+  - RohitSwami33
+  - saverchenkov
+  - ShuaixinHuang
+  - zhanghf170-dotcom
+  - ShuYaoNing (PR #296, PR #414)
+  - Shivam Rai (PR #433)
+  Upgrade notes
+  1. Run deskdive self-check and deskdive doctor --json after installing to inspect your display, audio, and ffmpeg status.
+  2. Back up any old v0.5.2 deskdive.toml, then start from deskdive.example.toml (version = 3).
+  3. If you already use a coding agent CLI, run deskdive connect <host> (for example claude-code, codex, gemini-cli, opencode, cursor, antigravity, or github-copilot).
+ReleaseNotesUrl: https://github.com/lymvista/DeskDive/releases/tag/v0.6.0-rc1
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/lymvista/DeskDive/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
