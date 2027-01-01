@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8182
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  magpie's image MCP server takes 3.2 MB of memory between uses instead of 10.8 MB.
+  An agent that has magpie's image server as a command keeps one background process for it in every session, and hardly ever asks it for anything. That process was the whole magpie app, the whole time. Now, after 15 seconds without a request, it turns into the small program magpie already carries, and turns back when the agent sends its next message. Antigravity's fast tools server does the same.
+
+  |                                                                  | Before (v0.1.8177) | After (v0.1.8182) | Change  |
+  | ---------------------------------------------------------------- | ------------------ | ----------------- | ------- |
+  | Image server while nothing is asked                              | 10.8 MB            | 3.2 MB            | −71%    |
+  | Fast tools server while nothing is asked                         | 10.5 MB            | 3.1 MB            | −71%    |
+  | Physical memory the image server occupies, shared parts included | 43 MB              | 4.7 MB            | −89%    |
+  | First answer after a rest                                        | under 1 ms         | about 22 ms       | +22 ms  |
+  | Answers after that                                               | 0.1 ms             | 0.2 ms            | +0.1 ms |
+
+  - Who gains: anyone whose agents start magpie mcp image or the fast tools themselves, on macOS and Linux, and most of all with many sessions left open. Ten idle sessions give back about 76 MB.
+  - Nothing is lost on the way: images and videos already made can still be asked for, and while one is being made the server stays as it is.
+  - An agent that asks every few moments doesn't pay for it each time: a server that is woken soon waits longer before its next rest, up to 5 minutes.
+  - What stays the same: memory while the server works, agents that reach it through the MCP router in the Library (they start no such process), and everything on Windows.
+  Measured on an Apple M4 Pro, old and new in turns, after 22 seconds without a request: the middle of six runs each for the image server and of four for the fast tools. The slowest first answer after a rest took 43 ms. The Linux version was tested but its memory was not measured.
+  Improvements
+  Library
+  - The image and fast tools MCP servers now wait for the small helper program to be ready.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.8182
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
