@@ -1,0 +1,84 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: lymvista.DeskDive
+PackageVersion: 0.6.0-rc3
+PackageLocale: en-US
+Publisher: lymvista
+PublisherUrl: https://github.com/lymvista
+PublisherSupportUrl: https://github.com/lymvista/DeskDive/issues
+PackageName: DeskDive
+PackageUrl: https://lymvista.github.io/DeskDive/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/lymvista/DeskDive#documentation-and-community
+Copyright: Copyright (c) 2027 DeskDive contributors
+ShortDescription: Native Rust open-source desktop control agent for AI models with MCP support.
+Description: DeskDive gives any AI model or coding agent low-latency screen observation, pointer and keyboard control, and click-through overlays in a single native binary with no Electron shell or CUDA requirement. Physical mouse or keyboard input pauses automation immediately, and risky actions wait for local confirmation.
+Tags:
+- agent
+- ai
+- automation
+- computer-use
+- llm
+- mcp
+- voice-control
+ReleaseNotes: |-
+  DeskDive v0.6.0-rc3
+  DeskDive v0.6.0-rc3 follows v0.6.0-rc2 with four user-reported fixes across Windows node targeting, bare MCP stdio startup, native HUD overlay rendering, and Linux Wayland GNOME scaling, accented text input, and portal consent handling.
+  What changed for users
+  - Node-target clicks without a prior screenshot (#455). Windows WGC, GDI, and UIA capture paths now populate app_id, desktop_observe(include_image: false) stores selectable element candidates even when no previous image was captured, and desktop_act resolves Target::Node with boundary checks.
+  - Bare non-TTY deskdive serves MCP stdio (#456). Running deskdive with no subcommand on piped stdin now warns to stderr and falls back to deskdive mcp for compatibility with existing host configs. Running bare deskdive in an interactive TTY prints a concise 12-command hint.
+  - Visible click-through HUD annotations and verified receipts (#459). With --hud, overlay_annotate now renders shapes onto native transparent click-through surfaces (Windows, X11, and macOS), hides the Windows taskbar button, excludes overlays from desktop_observe captures, verifies presentation receipts once per effect ID, and cleans up held input on failures. Native Wayland HUD rendering remains an experimental preview.
+  - Wayland GNOME fractional scaling, Latin-1/Euro/oe keysyms, and consent recovery (PR #460). On Mutter monitor streams at fractional display scaling, pointer moves now convert logical targets to stream pixels and finish out-of-range targets with a bounded relative move while guarding invalid scale values and zero-sized streams. Latin-1 characters, €, Œ, and œ now emit their exact XKB keysyms. Restore tokens are saved with mode 0600 only when both pointer and keyboard access are granted; partial single-device grants refuse input consistently without saving a token, and previously saved capture-only tokens are cleared so the consent prompt appears again on the next launch. The Mutter D-Bus check is bounded by the 20 s portal deadline.
+  Known platform notes
+  - Wayland active layout limits: Mutter only types characters mapped in the active keyboard layout. On fr(oss), ê, «, and œ work while É may arrive as é due to AltGr+Shift handling. Native Wayland HUD rendering is an experimental preview.
+  - Windows hardware GPU WGC: VM checks exercised GDI capture fallback; hardware GPU WGC remains pending broader field testing.
+  Verification and checksums
+  Every release archive stays well under the 25 MiB (26,214,400 B) unpacked ceiling and ships with SHA256SUMS (522 B). All five platform binaries were built on GitHub Actions run 53183943303 (attempt 2) at commit 3b8f7a8 (Windows PE metadata verified as DeskDive / deskdive.exe / 0.6.0.0).
+
+  | Target                       | Archive                                   | Archive size           | Unpacked binary          | Signing / verification |
+  | ---------------------------- | ----------------------------------------- | ---------------------- | ------------------------ | ---------------------- |
+  | Linux x86_64 (X11 + Wayland) | deskdive-x86_64-unknown-linux-gnu.tar.gz  | 8,884,856 B (8.47 MiB) | 20,285,192 B (19.35 MiB) | SHA256SUMS             |
+  | Linux ARM64 (X11 + Wayland)  | deskdive-aarch64-unknown-linux-gnu.tar.gz | 8,273,376 B (7.89 MiB) | 17,670,360 B (16.85 MiB) | SHA256SUMS             |
+  | macOS Apple Silicon (14.2+)  | deskdive-aarch64-apple-darwin.tar.gz      | 5,966,513 B (5.69 MiB) | 12,490,224 B (11.91 MiB) | Unsigned, SHA256SUMS   |
+  | macOS Intel (14.2+)          | deskdive-x86_64-apple-darwin.tar.gz       | 6,533,549 B (6.23 MiB) | 14,124,752 B (13.47 MiB) | Unsigned, SHA256SUMS   |
+  | Windows x64 (MSVC)           | deskdive-x86_64-pc-windows-msvc.zip       | 6,974,109 B (6.65 MiB) | 16,568,832 B (15.80 MiB) | Unsigned, SHA256SUMS   |
+
+  - Windows code signing: SignPath production certificate issuance is still pending, so Windows release archives ship unsigned and are verified via SHA256SUMS. Signing steps remain gated behind vars.SIGNPATH_RELEASE_ENABLED.
+  - macOS code signing: macOS binaries are currently unsigned and not notarized. Verify SHA256SUMS, then run xattr -d com.apple.quarantine <path-to-deskdive> or build from source.
+  - Linux: Verify SHA256SUMS before running. One Linux binary covers both X11 and Wayland sessions.
+  Contributors
+  Credit to the external contributors whose commits, PRs, and hardware reports shaped work through v0.6.0-rc3:
+  - Mahdi (mahdidaemon, PR #460)
+  - tehnomg (#455, #456)
+  - LuuSir (#459)
+  - ShuYaoNing (yhdhaidong, PR #296, PR #414, PR #451)
+  - NaMan6122 (#440, #441)
+  - pieteo-wq (#448)
+  - Freshman-algo (#452)
+  - shiwng (#444)
+  - LastMagni (PR #409)
+  - tryu (PR #418)
+  - Wasabi (PR #419)
+  - Deni Arya Winaldi (PR #364, PR #408)
+  - cronenborg (PR #410)
+  - 0718lol (PR #359, PR #360)
+  - adolph1700
+  - ege-arhan
+  - N1fty N1k (PR #375, PR #376, PR #377)
+  - No-man1234
+  - RohitSwami33
+  - saverchenkov
+  - ShuaixinHuang
+  - zhanghf170-dotcom
+  - Shivam Rai (PR #433)
+  Upgrade notes
+  1. Run deskdive self-check and deskdive doctor --auth --json after installing to verify display, audio, ffmpeg, and provider connectivity.
+  2. On GNOME Wayland, enable Allow Remote Interaction in the portal consent dialog; if an older capture-only token was saved, v0.6.0-rc3 clears it automatically and prompts again.
+  3. Existing version = 3 deskdive.toml configs remain compatible.
+ReleaseNotesUrl: https://github.com/lymvista/DeskDive/releases/tag/v0.6.0-rc3
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/lymvista/DeskDive/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
