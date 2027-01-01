@@ -23,13 +23,15 @@ Tags:
 - secure-desktop
 - streaming
 ReleaseNotes: |-
-  KuKu Remote v0.1.9.064 (2026-12-31)
-  Complete 21/21 Windows NVENC SEH trampolines and thread-scoped VEH suppression, Auto-detect root vs rootless privileges in Linux headless installer and fix silent user-mode offline & Deduplicate custom-grouped devices in desktop sidebar and nest them under My Devices
+  KuKu Remote v0.1.9.067 (2027-01-01)
+  Add globally synced device name editing across all clients, Refactor file transfer queue with pause, resume, cancel, and local folder reveal (with security & OTA hardening), Add cross-session default mute host on connect preference with per-host override (PR #139) & 1 More Updates
   🐛 Bug Fixes
-  - windows-nvenc: Fixed the v0.1.9.062 nvEncodeAPI64.dll+0x24230 initialization SEH crash (crash_03befead) by wrapping all 8 remaining init/query/error NVENC FFI calls in MSVC __try/__except trampolines (21/21 full coverage) and adding a lock-free thread-scoped first-chance VEH suppression guard in kuku-proto so caught driver faults never leave phantom crash signal files while preserving unhandled crash reporting.
-  - linux-install: Unified Headless Server and Rootless UI modes across KuKu Remote and the web portal into a single auto-detecting command (removing hardcoded sudo); updated install-linux.sh / install.sh to auto-detect root or passwordless sudo and fall back seamlessly to rootless user-mode for non-root users, with loginctl linger checks, detached background daemon fallback when linger or systemd is unavailable, explicit --data-dir consistency, and post-start liveness verification with journal/log diagnostics.
-  - ui-sidebar: Fixed custom-grouped devices appearing duplicated across My Devices, Virtual Devices, and Recent/Saved in the desktop sidebar: added partitionSidebarCustomGroups deduplication with unique device totals, nested custom groups and Ungrouped under My Devices with collapse clipping CSS, added proHome.subgroupUngrouped across 10 locales, and added 5 unit tests.
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.064
+  - touch-keymap: Merge community PR #140 (@star2000): forward direct touch clicks when forbidDirectTouch is off and constrain viewport zones to stageBoxRef; hardened with explicit effect deps, stageBoxRef ResizeObserver, and 0/90/-90/180 rotation-aware local rect projection.
+  ✨ Improvements & Architecture
+  - devices: Added globally synced device renaming (PUT /v1/mesh/devices//name) across Desktop, Mobile, Web Controller, and KuKu Remote Lite: renames broadcast live via DirectorySnapshot to every client and converge back onto the controlled host itself, remaining authoritative across reconnects and re-logins while keeping optional local remarks.
+  - transfer: Merge community PR #138 (@CyrilPeng): full-width resizable transfer queue with per-task & bulk pause/resume/cancel, folder/batch grouping, local folder reveal, and krp.file.transfer.v1 capability negotiation; hardened with macOS Finder bundle safety, Windows explorer.exe quoted raw_arg safety, transient-timeout probe retry, startup staging cleanup, L1 UI OTA legacy-shell fallback, mobile/web UI cleanup, and inline commit-unknown error details.
+  - stage,settings: Merge community PR #139 (@star2000): add global 'Mute controlled device by default' preference and per-host mute override under Privacy Defaults, hardened with disconnect ref cleanup, mobile-target skip, and RPC failure rollback.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.067
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://remote.kukuvm.com/docs/
