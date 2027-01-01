@@ -1,0 +1,69 @@
+# Created using wingetcreate 1.28.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mtkennerly.ludusavi
+PackageVersion: 0.32.2
+PackageLocale: en-US
+Publisher: mtkennerly
+PublisherUrl: https://github.com/mtkennerly
+PublisherSupportUrl: https://github.com/mtkennerly/ludusavi/issues
+Author: Matthew T. Kennerly
+PackageName: ludusavi
+PackageUrl: https://github.com/mtkennerly/ludusavi
+License: MIT
+LicenseUrl: https://github.com/mtkennerly/ludusavi/blob/master/LICENSE
+Copyright: Copyright (c) 2020 Matthew T. Kennerly (mtkennerly)
+CopyrightUrl: https://github.com/mtkennerly/ludusavi/blob/master/LICENSE
+ShortDescription: Backup tool for PC game saves
+Moniker: ludusavi
+ReleaseNotes: |-
+  * Fixed:
+    * With the Windows/Wine redirect feature enabled,
+      scanning crashed if the backup folder contained a game no longer in the manifest.
+      ([Contributed by JROtto5](https://github.com/mtkennerly/ludusavi/pull/714))
+    * CLI: Backing up a game that existed in the backup folder
+      but was no longer in the manifest crashed instead of reporting it as unrecognized.
+    * Leaving an empty path in the backup exclusions filter excluded all save files on Linux and macOS.
+    * Creating a differential backup when saves reverted to match the parent full backup was silently skipped,
+      leaving the previous differential as the latest backup.
+    * Restoring Windows `REG_MULTI_SZ` registry values corrupted multi-string entries
+      by writing literal newlines instead of NUL-separated strings.
+    * Removing a symlinked file or folder in the backup directory during cleanup deleted its target
+      instead of only removing the link.
+    * GUI: Closing the app, switching backups, or starting a backup/restore within 1 second
+      of editing a setting or backup comment could discard the unsaved change.
+    * CLI: `ludusavi cloud upload` and `ludusavi cloud download` without explicit games
+      scoped the sync to games in the configured restore path instead of syncing the full folder,
+      and specifying games with `--local` checked the restore path instead of `--local`.
+    * CLI: After resolving a cloud conflict by downloading before a backup or restore,
+      stale pre-download backup metadata was used
+      (which could skip newly downloaded games on restore or bypass downgrade checks on backup).
+    * GUI: Cancelling a backup mid-run still ran the post-backup cloud upload.
+    * GUI: The cloud sync modal hid its change count and pagination controls after finishing,
+      included an empty trailing page, and could stall if another modal opened on top.
+    * CLI: `ludusavi cloud upload --api` and `ludusavi cloud download --api` printed JSON to `stderr` instead of `stdout`.
+    * Configuring an FTP, SMB, or WebDAV cloud remote with a password starting with `-` failed in `rclone obscure`.
+    * On Linux, `<xdgData>` and `<xdgConfig>` paths for Flatpak Steam roots were missing a `/` before `../../`,
+      resolving inside `.steam/` instead of the Flatpak app root.
+    * Symlinked or junctioned game install folders were skipped during generic root scans.
+    * Empty install directory or Wine prefix fields in Lutris, Heroic, and Legendary metadata
+      could expand `<base>` to `/` or override valid Lutris database paths.
+    * On Windows, Epic root auto-detection aborted if a non-manifest or malformed file
+      was present in Epic's manifest directory.
+    * Backup scans with cross-OS backup redirects failed to detect removed files.
+    * For non-Steam games added to Steam as shortcuts,
+      start directories containing glob metacharacters (such as `[` or `]`)
+      were not escaped when expanding `<base>` paths.
+    * Extending a game from a secondary manifest dropped its `id.lutris` field.
+    * CLI: Passing a relative path to `--config` (or an invalid `RUST_LOG` value) crashed on startup.
+    * CLI: `ludusavi wrap --path <dir>` checked existing backups in `config.restore.path` instead of `<dir>`.
+    * CLI: `ludusavi find --restore` failed to match restorable games when queried by an alias.
+    * GUI: Newly appearing directories after switching backups or re-scanning an expanded game could not be collapsed.
+    * GUI: Deleting a row (such as a root, redirect, or custom game entry) while its browse dialog was open
+      crashed when confirming the selection.
+    * A backup redirect with a relative target path (or a `mapping.yaml` with a relative file path)
+      crashed instead of being ignored or reported as invalid.
+    * GUI: Background backup, restore, and validation tasks could hang indefinitely if an unexpected panic occurred.
+ReleaseNotesUrl: https://github.com/mtkennerly/ludusavi/releases/tag/v0.32.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

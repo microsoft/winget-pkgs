@@ -40,99 +40,90 @@ Description: |-
 ReleaseNotes: |-
   New
   Security
-  - Multi-Factor Authentication now supports authenticator apps (TOTP) in addition to codes sent by email.
-    - Users can add an authenticator app, such as Google or Microsoft Authenticator, in LOXONE Config under Authentication by scanning a QR code. Users without a usable email address set it up at their first login.
-    - The login requests the code of the user’s default method and offers the other methods.
-    - The new project setting “Multi-Factor Methods” defines which methods users may use; new and existing projects allow email and authenticator app.
-    - Authenticator codes require the correct time on both the Miniserver and the device running the app. LOXONE Config indicates when the Miniserver’s clock is incorrect.
-    - After 30 incorrect authenticator codes, the user’s authenticator app is blocked for 24 hours; an administrator can release it in “Logins & Firewall”.
-    - Administrators can view and delete a user’s methods in the user’s Authentication setting. Without a connection, the methods saved in the project are shown.
-    - Trust: Trust users set up the authenticator app at their Trust source and can use it on every Trust member.
-    - Gateway/Client: Miniserver Gen. 2 Clients verify authenticator codes via their Gateway.
-    - Authentication methods are stored encrypted on the Miniserver.
-  - The Logins dialog, now “Logins & Firewall”, shows which clients the application firewall of each Miniserver blocks or slows down, and can release blocks and a Remote Connect lockdown.
-  - AD5-T637: The application firewall now informs apps and browsers how long a block, lockdown or rate limit lasts (Retry-After).
-  General
-  - System Status now shows the day of a planned Miniserver update; postponing moves it by a fixed number of days.
+  - Passkeys as a second factor for Multi-Factor Authentication on the Miniserver Gen. 2
+    - LOXONE Config logs in with a passkey of this computer, a security key, a phone or a password manager
+    - Needs the latest LOXONE App
+    - The user gets an email when a passkey is added or refused because it may have been copied
+    - Projects from older versions get the passkey in their allowed methods
+    - Trust users log in at the members of a Trust with the passkey they set up at their Trust source
+    - New passkeys and authenticator app entries are named after the project, the user and the serial number of the Miniserver. LOXONE Config lists a new authenticator app as “Authenticator app”
+  Energy
+  - Wallbox V2: New hidden output “No digital communication” (Ndc) forces basic charging without digital communication with the vehicle
+  - WI1-T586: Vehicles: new option “Show requested energy”. When it is off, the app does not show the requested energy of the connected vehicle
+  Lighting
+  - Lighting Controller: Master brightness (MBr) dims all lighting circuits to 0% and 100% together
+    - The darkest circuit of the mood stays the reference: up to it all circuits are dimmed proportionally as before, above it each circuit is raised evenly over its remaining range up to 100%
+    - Previously brighter circuits were cut off at 100% while darker ones kept rising, e.g. mood 80%/45% at MBr 50%: now 81.8%/50%, before 88.9%/50%
+    - Returning the master brightness to its previous value restores the mood exactly, circuits that are off in the mood stay off
+  Planning
+  - New lighting products: Ceiling Light Pure 12/17, Pendulum Pure, Spot Pure, Ceiling Spot Pure, Wall Light, Spot WW and Down Light 4/6 Pure
   Fixed
   Security
-  - Statistics are now only available for functions the user has access to.
-  - Hardened the Miniserver login against password guessing.
-  - Hardened LAN Intercommunication.
-  - Hardened the network device interface.
-  - Hardened Miniserver web service permissions.
-  - Hardened the Caller key press callback.
-  - Hardened file transfer between LOXONE Config and the Miniserver.
-  - Changing block parameters via the App now requires the expert mode right.
-  - Hardened Gateway/Client communication.
-  - Hardened the HTTPS client.
-  - Configuration access over the Internet can now only be allowed from the local network.
-  - Hardened Gateway communication.
-  - A web command with “./” before its address and a file extension no longer bypasses the login check.
-  - Hardened the LOXONE Config connection and the web server.
-  - Hardened Miniserver network services and the login.
-  - Hardened the Pico C interpreter.
-  - Failed logins and blocks via Remote Connect now apply to the client’s address instead of to all Remote Connect access.
-  Access
-  - A user without a password no longer triggers an insecure password warning.
+  - Hardening of the KNXnet/IP interface
+  - Hardening of the JSON and XML processing of the Miniserver
+  - Hardening of the LOXONE Config connection
+  - BG-I56046: Opening the Intercom video stream no longer sends a new login email
+  - Removing a method from the allowed Multi-Factor Methods no longer deletes it from the users. They keep it and can use it again once it is allowed again
+  - Trust users use the Multi-Factor Methods of the Miniserver they log in to, no longer those of their Trust source
   Audio
-  - Security improvements.
+  - BG-I54709: Audio Players now log playback and volume changes only while their Audioserver is online
+  - BG-I55937: The Bluetooth pairing input (BTp) stays visible when an Install Sub 10 Master is the only device assigned to an Audio Player
+  Backup
+  - BG-I55607: Backup and update no longer report that the version of a first generation LOXONE Intercom is not supported
+  - BG-I55813: Audioserver and Wireless Speaker backups made by the Miniserver work again when the main admin user is disabled
+  - BG-I55813: A Miniserver backup no longer lists an empty Audioserver or Wireless Speaker backup when the device refuses the download
+  - BG-I55813: Wireless Speaker backups made by the Miniserver are no longer empty
   Config
-  - The message indicating that someone is already connected now shows the IP address of a Remote Connect client.
+  - BG-I55946: When a Miniserver is already in use by another LOXONE Config, the message shows again who is connected and from which IP address, also for users with Multi-Factor Authentication and when connecting from the keychain without an open project
+  - LOXONE Config no longer connects over HTTP when the HTTPS answer of a Miniserver with its factory certificate comes later
   Devices
-  - Live Learning: The Modbus Extension is now shown with its image, and the correct extension type is created.
-  - Wall Display:
-    - Hardened the service interface: test and service functions require Miniserver credentials, the interface is open for only 30 minutes after startup before pairing, and repeated failed logins lead to a lockout.
-    - Hardened the firmware update, the offline update upload and the Miniserver certificate check.
-    - Crash reports no longer contain the serial number, and at most 5 per day are uploaded.
-    - Offline update packages and screenshots no longer remain on the device.
-  Diagnostics
-  - The def.log now records who restarted, rebooted or updated the Miniserver.
+  - BG-I56117: A Touch Tree no longer reports a change on the Miniserver when the program holds no hardware version for it, e.g. after every save from a Multiplicator
+  - BG-I55613: A Touch Pure Display restarts to recover when its update from 17.3.10.16 fails
+  - Door Lock Air: Hovertext for offline device incorrect if diagnosis sensor is not used in document
+  - Door Lock Air: Undervoltage shutdown state lost after saving into the Miniserver or restarting it
+  - Wallbox Tree/Air Gen.2: new firmware for the start of sales
+    - Charging starts more reliably: if a vehicle does not answer the digital communication, the Wallbox switches to basic charging
+    - More stable digital communication with the vehicle
+    - On a residual current fault the Wallbox switches off the supply, same as the previous Wallbox
   Energy
-  - Wallbox: VID and ED are now reset reliably after the vehicle is disconnected.
-  Gateway/Client
-  - The device status web services of a Client Miniserver work again for users with Multi-Factor Authentication.
+  - BG-I55542: Wallbox charging modes no longer show a limit or price as set by logic after its input has been disconnected
+  - The Wallbox load shedding input of an existing program takes the allowed charging power in kW once it is rewired or the Load Manager load feeding it is switched to analog
+  - WI1-I29: Wallbox: VID was empty after a program restart
+  - WI1-I30: Wallbox: “Show installed Meter” was not working on 11kW Wallbox V2
+  - WI1-I30: Wallbox: HWID input short name was incorrect on Wallbox V2 Air
+  - AD5-T553: The app can set Wallbox charging mode icons by name or numeric ID
+  - Producer and storage meters no longer show live power with the wrong sign on the Touch Pure Display
+  Gateway / Client
+  - BG-I54551: Creating gateway-files slowed down when removing networkdevices
   General
-  - Energy meters of type Wallbox now use the Inverted wiring type by default.
-  - BG-I54995: The Alarm Clock now shows the correct time for the next alarm.
-  - Fixed an issue where the API connection was only possible from NFC to Wallbox.
-  - BG-I55706: The Sequence Controller indents the lines between if and endif again instead of removing their indentation.
+  - Registered push devices get their device operating system if it is missing
   Lighting
-  - BG-I55804: Automatic Designer rules setting the Push-button Dimmer to a value work again; value commands with the “/force” suffix were previously rejected.
-  Miniserver
-  - The login code email of an unregistered Miniserver now reports that the Miniserver is not registered.
-  - If a login code email could not be sent, the next login no longer responds with “code already sent”.
-  - Trust now reaches a member via its local address even when the address contains the HTTP port.
+  - BG-I55754: Lighting Controller: moods on the wrong T5 inputs after the conversion for the light circuit inputs LC5-LC8:
+    - the all-off, all-on and alarm clock moods are bound to their inputs again
+    - moods that were not converted, or converted twice, are put back on their inputs
+    - a project the public beta had already converted is no longer shifted a second time
+  Multiplicator
+  - BG-I56117: Load Changes no longer turns off the buttons (“Show Button n”) of a Touch Tree or another touch device in a room
+  - BG-I56222: An Exosphere plugin added on a managed Miniserver no longer goes missing when LOXONE Config loads that Miniserver’s program
+  Planning
+  - BG-I56443: Planner import creates Soundbar, Wireless Speaker, Tree Turbo Wall Display and device hardware variants as planned
   Plugins
-  - BG-I55429: Husqvarna (1.1.3):
-    - Fixed: The Miniserver no longer stops the plugin for excessive CPU load after the connection to the Husqvarna cloud closes.
-    - Fixed: The plugin now reconnects after the connection to the Husqvarna cloud drops instead of keeping stale mower states.
-    - Improved: Translations have been updated.
-  - LOXONE plugins such as Exosphere are no longer warned about or stopped for exceeding resource limits.
-  - The plugin resource message no longer shows memory values that appear as thousands of MB.
-  Setup
-  - The Miniserver search no longer requests Windows Firewall permission after installation.
+  - EEBUS (2.1.4):
+    - Vaillant devices: values of the inputs were not updated after a restart of the device
+    - Vaillant devices: subscriptions are sent to the correct address, so the device accepts them
+  - Home Connect (1.3.20):
+    - BG-I56040: Cleaning robots always offer the “Start Go home” output. A device search adds it to robots that are already in the project
+    - BG-I56040: A startable program could be missing from the device search when the program listed before it could not be started remotely
+    - BG-I32342: Fixed a crash loop when a setting unknown to the plugin was set from the Miniserver
+    - Updated translations
+  - BG-I56078: Matter (0.4.3):
+    - Fixed: Adding the Miniserver to Google Home, Home Assistant or another Matter app works again, it failed with “Can’t connect to device” since Miniserver version 17.3.10.27
+    - Updated translations
   Stability
-  - The Miniserver no longer crashes in the BACnet service while values change.
-  - The Miniserver no longer hangs at program start when a tablet references an invalid user.
-  - The Miniserver no longer restarts when reading the network configuration takes too long.
-  - The Miniserver no longer crashes on every program start after unpaired tablets are removed.
-  - Miniserver Gen. 1 no longer restarts or crashes when sending emails via the LOXONE mail service.
-  - Config no longer crashes when a Client is added to a standalone Miniserver.
-  - A Trust member of a Gen. 1 Miniserver no longer randomly shows the Miniserver Go icon.
-  - BG-I48809: App connections that no longer respond are now closed after 5 minutes and no longer use up connection slots.
-  Touch Pure Display
-  - C7WT-I241: The Wallbox control now shows the plug-in time and managed mode.
-  - C7WT-I242: The Touch Pure Display send interval is now set in seconds.
-  - C7WT-I226: The Intelligent Room Controller now indicates when heating or cooling is unavailable.
-  - Roof Window Shading and Gate Controller now display arrow badges.
-  - The target temperature is now shown immediately after leaving Eco mode.
-  - BG-I55541: The Touch Pure Display now requests live Wallbox values.
-  Trust
-  - BG-I28413: After the Trust Manager Miniserver is replaced, loading the Miniserver’s changes no longer restores the old serial number of the Trust Manager.
-  - BG-I28413: The serial number of a Trust member can again be set to the serial number of the project’s Miniserver.
-  - Two vehicles can no longer have the same hardware ID.
-  - Vehicles deleted on the Trust source are now also deleted on the Trust members.
+  - BG-I56008: Miniserver Gen. 1: Two tasks could write text into the same shared buffer, which could put debug output into a saved program, for example into object UUIDs
+  - LOXONE Config no longer crashes drawing a music player whose client extension’s master player no longer exists
+  - BG-I47621: The Miniserver no longer restarts during bursts of Tree messages to a connected Intercom
+  - BG-I56296: Miniserver Gen. 1: Fixed stalled downloads through some firewalls (e.g. pfSense, OPNsense) caused by a valid TCP checksum being rejected
 ReleaseNotesUrl: https://www.loxone.com/enen/support/changelog-config/
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0

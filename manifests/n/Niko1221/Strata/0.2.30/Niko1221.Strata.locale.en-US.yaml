@@ -1,0 +1,69 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Niko1221.Strata
+PackageVersion: 0.2.30
+PackageLocale: en-US
+Publisher: strata
+PublisherUrl: https://github.com/Niko1221
+PublisherSupportUrl: https://github.com/Niko1221/Strata/issues
+PrivacyUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/SAFETY.md
+Author: Niko1221
+PackageName: Strata
+PackageUrl: https://github.com/Niko1221/Strata
+License: MIT
+LicenseUrl: https://github.com/Niko1221/Strata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors
+ShortDescription: Runs AI models on your own computer for chat, coding and image work.
+Description: |-
+  Strata runs powerful AI models on your own computer. Chat, code and work with images locally, with an OpenAI and Anthropic compatible API served on localhost. No account is needed.
+
+  The installer carries the app, the App Host, Node and Strata Control. On first start the app shows the inference engine for your graphics card with its size and one Download button, and then fetches the model you choose.
+Tags:
+- ai
+- large-language-model
+- llm
+- local-llm
+ReleaseNotes: |-
+  Strata 0.2.30
+  App 0.2.30, Control 0.1.79 and new Qwen4 engines 0.1.79 for NVIDIA, AMD and Intel (Windows and Linux). Mac: 0.2.30 for the Mac follows in a few days; Macs keep 0.2.29 until then (see Known issues). Strata updates itself: press Update in the app, run strata update, or just start a model.
+  What's new
+  - Qwen4-35B-A3B v3: Compact and Balanced. Compact and Balanced have new files (v3). If you already have the v2 file, Strata does not touch it: the Models page (and the Terminal's models screen, key u) shows "Update available: v3" with Update and Later. Update downloads the new file next to the old one, checks it (size and SHA-256), swaps it in and removes the old file only at the end; if anything fails, or Strata is closed or killed on the way, the old file keeps working and the download resumes the next time. Later keeps v2 and runs it as before; the card comes back the next time Strata starts. Scripted: strata models update. The v3 files: Compact 15.3 GB, Balanced 24.9 GB. On Hugging Face they sit next to the v2 files under new names (...-v3.strata); the v2 files are unchanged.
+  - The main engine route is the default where the tier does not fit the card (NVIDIA, and Intel Arc with pictures off). v3 is bigger than v2. When a tier no longer fits the card's memory and the PC has the RAM for it, Strata now starts it on the main strata engine (experts stay in RAM, the rest on the card) instead of the standalone strata-q4-lite, which is 2.5 to 3 times slower once the experts do not fit. Measured on an RTX 5070 12 GB, Compact v3 on the main route against v2 on strata-q4-lite: decode 0.82x at a very short context, 1.06x at 1K, 1.33x at 4K and 1.05x at 16K; prompt processing 2.0 to 2.2x faster. On an Arc Pro B70 limited to 12 GB, Compact v3 decodes at 137.6 tok/s on the main route against 82.2 on strata-q4-lite (4K context); limited to 16 GB, Balanced v3 at 112.4 against 48.0. If the tier fits, nothing changes. An installed v2 file stays on strata-q4-lite until you press Update. STRATA_QWEN4_ON_MAIN=1 or 0 forces either route.
+  - Intel Arc with pictures on stays on strata-q4-lite. The main route on Intel does not read pictures yet, so with Read pictures on, Intel keeps strata-q4-lite, which does.
+  - AMD stays on strata-q4-lite. On AMD cards v3 may not fit where v2 did. When v3 would not fit the card but v2 does and the route stays on strata-q4-lite (AMD, or Intel with pictures on), the update card says "v3 may run slower on this PC." on the Models page and in the Terminal question; you choose. In one test chat on a Radeon RX 6700 XT 12 GB (about 8K-token prompt): v2 27.0 tok/s, v3 12.7 tok/s.
+  - Engine update for every card. New q4-lite engine packages 0.1.79 for NVIDIA (Windows and Linux, CUDA 12 and 13, and the DGX Spark / GB10), AMD (Windows RDNA 2, RDNA 3, RX 9070; Linux RX 6000, RX 7900, Strix Halo, RX 9070) and Intel Arc (Windows B70 / B65, Linux). They carry the architecture work of the last weeks (one engine for the Qwen4 tiers and the GGUF builds). The new options are off by default, and with them off the old routes are unchanged: golden outputs and greedy token ids were identical, and speed stayed within about 1% of the previous engine (x0.992 to x1.013) on RTX 4090 and 5070, V100, R9700, RX 7900 XT, RX 6700 XT, Strix Halo and Arc Pro B70 (measured on the same engine code as these 0.1.79 packages). The other engine families (Flash-Next, Ling, Inkling, HY4, DeepSeek) are carried over unchanged. The Mac engines are unchanged in this release (Mac q4-lite stays at 0.1.77) and get their 0.1.79 package with the Mac files.
+  - Intel Arc: all cards on two B70. The all-cards split engine of PR #7103 (tensor-parallel inference on two Arc Pro B70 cards, with the prefill ring optimisations) is ported into the SYCL engine. Thanks to glorysdj for the original work.
+  - AMD start fix. On a Radeon AI PRO R9700 (ROCm 7.10) about one start in two of the main route with --kv-grow failed within three seconds ("hipMemAddressReserve failed: an illegal memory access"). The engine now maps all of a layer's K/V chunks before it zeroes any of them (HIP only; CUDA, SYCL and Metal are untouched). With the fix, 20 of 20 and 20 of 20 starts were clean and 5 of 5 growth runs to 40K cells finished, with no GPU faults and identical outputs.
+  - Update after a crash is fixed. If Strata was force-closed or crashed while it was answering, Update no longer stops with "The update didn't finish and nothing was changed": a left-over harness.pid of a dead process is cleared, and a pause that failed no longer leaves the agent paused. (This was the known issue of 0.2.29.)
+  TUI and GUI fixes, with thanks
+  Fixes from the community (24 changes, each live-tested):
+  - Jo Hughes: MetaTrader sources .mq4, .mq5 and .mqh attach as text (#7236); the person's proxy settings reach the agent (#6358); a SKILL.md description that wraps onto indented lines is read (#7484); a resumed helper shows "working" (#7456).
+  - Federico Marras: the Terminal monitor and Desktop sharing show the LAN addresses; completed install results are final in the GUI; setup shortcuts are repaired after old Control versions are pruned; the Terminal tells when the signed feed holds an app platform; the updater self-test server must stop before installing; Direct Chat honours the model's sampling defaults; workspace skills from Unicode-only folders are kept; chat compaction checks the model's effort support first and retries in the original conversation; an unreadable picture turn goes back to the web composer.
+  - zhang.kom: the app says why a picture could not be attached; a busy Windows runtime state file is retried during shutdown; tuning keeps held values in candidate configs.
+  - Rayhan Robin: presets re-check runs the short check for a tuning made on an older engine (#8162); the About card no longer shows "MTP drafts up to NaN tokens" for strata-q4-lite (#8052).
+  - lipeiyong: a server whose engine died is restarted, not reused (#7586).
+  - coxfuture: the question card can be minimised and expanded (#7654).
+  - Rudy Celekli: single-token last-request decode rates are ignored.
+  - Lionsre: the Models page keeps your drafting choices when you navigate away.
+  - Divyam Talwar: the preview divider stays clear of the chat scrollbar.
+  - Also fixed from your reports: a Qwen4 model started from a .strata file keeps its pictures (--vision) in the Terminal (#8834), an orphan host keeping port 30450 after the desktop window closes on Windows (#8819), the Loop setting and the Ling expert skip resetting when you leave the Models screen (#8350).
+  Known issues
+  - Mac: 0.2.30 for the Mac follows in a few days (the Mac app and Terminal have to be signed and notarised first). Until then a Mac keeps 0.2.29 and keeps working, and nothing is offered to it. Pressing "Check for updates" in the Mac app 0.2.29 can answer "Strata couldn't check for a new version of the app itself. Try again later." while this release has no Mac app; that is expected and goes away when the Mac files are added. A new Mac can still install the Terminal with the install.sh line in the README (it installs the Mac Terminal 0.1.77 until the Mac files arrive; strata update brings the Mac engines to the current set); the Mac dmg of 0.2.29 is on the v0.2.29 release page.
+  - v3 on a card that does not hold it: v3 on strata-q4-lite (forced with STRATA_QWEN4_ON_MAIN=0) is 2.5 to 3 times slower than v2 when the experts do not fit the card. The default avoids that on NVIDIA, and on Intel with pictures off; on AMD you choose.
+  - Very short context: Compact v3 on the main route decodes about 18% slower than v2 at a context of about 100 tokens (RTX 5070); it is faster from 1K up.
+  - Intel Windows: the Windows Intel package is built for the Arc Pro B70 / B65 only (no fallback for other Arc cards); other cards keep the previous engine.
+  - Linux with an Intel Arc card, Terminal: the Terminal's Pictures screen does not offer pictures for Qwen4 ("not available on Intel Arc cards yet"). The app's Models page offers pictures there; Linux with an Intel Arc card was not tested live for this release. The Terminal fix comes in the next update.
+  - AMD and pictures: pictures stay off for Qwen4 on AMD cards in this release.
+  - Mac-format packs on NVIDIA: a pack made for the Mac is refused on NVIDIA with a message that names the repack; the Control never builds one for NVIDIA.
+  - Draft layer download: the first load of a build can download the draft layer once; the progress panel can stay on "Saving the model's settings 100%" while it does.
+ReleaseNotesUrl: https://github.com/Niko1221/Strata/releases/tag/v0.2.30
+Documentations:
+- DocumentLabel: Installation guide
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: Supported models
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/MODELS.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/Niko1221/Strata/blob/HEAD/docs/TROUBLESHOOTING.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.2.20261207.0159
+PackageLocale: en-US
+Publisher: wyc studios
+PublisherUrl: https://runnersh.dev/
+PublisherSupportUrl: https://github.com/yicheng47/runner/issues
+Author: Yicheng Wang
+PackageName: Runner
+PackageUrl: https://runnersh.dev/downloads/
+License: MIT
+LicenseUrl: https://github.com/yicheng47/runner/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Yicheng Wang (Jason Wang)
+ShortDescription: Runs Claude Code, Codex, Copilot CLI and other terminal coding agents together on one mission.
+Description: 'Runner is a native desktop application where terminal agents work together. Claude Code, Codex, OpenCode, Cursor CLI, Grok Build, Antigravity CLI, Copilot CLI and pi can take the same task in one mission, and each agent keeps its own TUI in a real terminal while the lead brings the decisions back to you. Everything in Runner is also a `runner` command: missions, crews, roles, projects, chats, sessions and messages are all addressable from the command line, with `runnerd` as the background service. Agents run natively on Windows without WSL, and PowerShell 7 is optional. Status: alpha, actively shipping. Native builds target macOS (Apple Silicon) and Windows (x64) on Windows 10 version 1809 or later; Intel Macs, Windows ARM64 and Linux are not supported. The installer, the application and the CLI sidecars are Authenticode-signed with a Certum open-source certificate issued to Open Source Developer Yicheng Wang.'
+Tags:
+- ai
+- claude-code
+- codex
+- command-line
+- console
+- terminal
+ReleaseNotes: |-
+  Runner 0.21.2 is a feature release for macOS, Windows and Linux on top of 0.21.1. It introduces a views-first left sidebar with Settings → Sidebar customization, lightweight inline projects with optional directories and a searchable launcher picker, unified theme-agnostic banners, toasts, and inline alerts, new right sidebar, Pin tab, Remote access, and Windows/Linux Search palette shortcuts, scrollable launcher lists, stalled disk/git deadlines, and macOS remote sleep/liveness hardening.
+  New
+  - Views-first left sidebar and Settings → Sidebar. Replaced the stacked header rows with a single view-switcher header (minimum width 220 px, aligned across Projects, Active, Crews, and Roles) featuring a local update hint, Command search, and New tab button. Switch between Projects and Active or jump to Crews and Roles sidebar lists from the header menu or cycle enabled views with ⌘. / Ctrl+.. Added Settings → Sidebar to reorder or toggle views, configure per-view Pinned section and Status filters (always keeping unresolved errors and pending approvals visible), and preview changes live, migrating legacy sidebarActiveOnly automatically. (#1330, #1582)
+  - Lightweight inline projects and searchable project picker. Projects no longer require a default directory: create and edit projects inline in the left sidebar (PROJECTS +, New project command, or ⋯ → Edit project) with an optional directory browser and clear button, or manage them from runner project create / update / delete --keep-members. Deleting an empty project removes it immediately; deleting a non-empty project offers Keep in Recents (reparenting chats and linked groups without stopping running sessions) or Archive tabs. In the New tab launcher, replaced the project dropdown with a searchable project picker that filters by name or bound path and preserves your current directory when choosing an unbound project. (#1590, #1417)
+  - Unified theme-agnostic banners, bottom-right toasts, and inline alerts. Replaced legacy dark-only notice slabs, bottom-docked remote error bars, and split toast anchors with a theme-agnostic feedback system that adapts cleanly across dark and light themes. Transient errors (such as split refusals and remote action failures) now surface as bottom-right toasts with hover-to-pause timers and inline actions so split terminal panes never resize; persistent states such as daemon disconnect (Open log / Try again) and missing-worktree restore fallback (Restore in main checkout) use tinted inset workspace banners; modal, form, launcher, and Settings notices use inline alerts; and remote take-back and deleted-file warnings share compact pane strips. (#1529)
+  - Right sidebar, Pin tab, and Remote access shortcuts. Added rebindable shortcuts and Settings → Keyboard shortcuts sections for Right sidebar (⌘/ / Ctrl+/ Toggle right sidebar, ⇧⌘E / Ctrl+Shift+E Show Files, ⇧⌘G / Ctrl+Shift+G Show Changes, ⇧⌘S / Ctrl+Shift+S Show Sessions), Pin tab (⌥⌘P / Ctrl+Alt+P), and Remote access (⇧⌘H / Ctrl+Shift+H to open the new Switch computer pill scope in the command palette, plus Return to this computer and Reconnect commands). Renamed "side panel" to right sidebar and clarified left sidebar across the app and guides. (#1482)
+  - Windows / Linux: Ctrl+Shift+K shortcut for Search palette. Mapped Command palette (Search pill) to Ctrl+Shift+K on Windows and Linux so bare Ctrl+K stays available to terminal readline, alongside Ctrl+Shift+P for root Commands on Windows and Linux (⌘K and ⇧⌘P on macOS). Existing explicit overrides saved in 0.21.1 take precedence cleanly on upgrade. (#1576)
+  Bug fixes
+  - Scroll launcher lists past six rows and extend shortcuts to 1–9. Removed the four-row truncation cap on agents, roles, and crews in the New tab launcher. Lists longer than six rows now scroll in place with hover scrollbars and top/bottom fades while keeping Terminal, Mission, and Empty mission pinned below the divider, and empty-search quick-pick shortcuts extend from 1–4 to 1–9 (adapting down to a single scrolling row inside short split panes). (#1555)
+  - Add deadlines for stalled disk and git calls. Bounded local daemon request slots, git subprocesses (8 s, terminating the timed-out process group or Windows job object), per-path filesystem probes (4 s, deduplicated per path so repeat requests fast-fail instead of wedging threads), and remote overview scans (10 s, with watch setup decoupled from overview replies). A stalled volume or repository now fails quickly with an error naming the stalled path while healthy projects and tabs stay responsive, and recovers automatically once the path responds again without restarting runnerd. (#1511, #1507)
+  - macOS: disconnect remote access on sleep and suppress DarkWake reconnects. On macOS system sleep (WillSleep), runnerd now cleanly closes active hosted-relay host, client, and pairing sockets before acknowledging sleep, suppresses reconnect attempts across sleep and transient DarkWake / Power Nap wakes, keeps awake headless Macs, display-only sleep, and active clamshell mode connected, and reconnects automatically on FullWake. (#1518)
+  - macOS / Remote: filter background network noise, probe routes on refresh, and log redacted drops. Filtered noisy macOS SCDynamicStore interface notifications (awdl*, llw*, ap*, anpi*, lo*, bridge*, non-IPv4 utun*, etc.) while keeping Wi-Fi/Ethernet, cellular, VPN IPv4, and global network/proxy updates; actively ping connected client routes on network, proxy, or wake refresh with a 3 s timeout so dead sockets reconnect in ~3 s instead of 15 s; and added redacted client-route drop, sleep-suspension, and wake-recovery logs to runnerd.log. (#1592)
+  - Windows 10: draw the missing top window border. Added a 1-device-pixel top frame border along the caption bar on Windows 10 (builds below 22000) when normal (unmaximized and not fullscreen) so the top edge matches the native left, right, and bottom window borders without affecting Windows 11. (#1577)
+ReleaseNotesUrl: https://github.com/yicheng47/runner/releases/tag/v0.21.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

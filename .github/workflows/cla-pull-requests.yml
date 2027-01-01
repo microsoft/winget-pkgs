@@ -1,0 +1,123 @@
+name: CLA pull requests
+
+on:
+  schedule:
+    - cron: '43 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Processing mode
+        type: choice
+        options:
+          - observe
+          - cleanup
+          - mark
+          - close
+        default: mark
+
+permissions: {}
+
+concurrency:
+  group: cla-pull-requests
+  cancel-in-progress: false
+
+jobs:
+  cla:
+    if: github.repository == 'microsoft/winget-pkgs' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+      checks: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Set workflow deadline
+        # Reserve five minutes for checkpoint upload and reporting.
+        run: echo "WORKFLOW_DEADLINE=$(( ($(date +%s) + 3300) * 1000 ))" >> "$GITHUB_ENV"
+      - name: Check out workflow code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/cla-pr
+          sparse-checkout-cone-mode: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        working-directory: .github/cla-pr
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Find previous checkpoint
+        id: checkpoint
+        working-directory: .github/cla-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          CHECKPOINT_DIR: ${{ runner.temp }}/cla-pr-checkpoint
+        run: node discover-checkpoint.js
+      - name: Restore checkpoint
+        if: steps.checkpoint.outputs.artifact_id != ''
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ steps.checkpoint.outputs.artifact_id }}
+          run-id: ${{ steps.checkpoint.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cla-pr-checkpoint
+      - name: Process CLA pull requests
+        id: process
+        working-directory: .github/cla-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          # Remove this environment entry to disable the action limit.
+          WORKFLOW_BATCH_SIZE: '150'
+          MODE: ${{ inputs.mode || 'mark' }}
+          CHECKPOINT_PATH: ${{ runner.temp }}/cla-pr-checkpoint/checkpoint.json
+          CHECKPOINT_RUN_ID: ${{ steps.checkpoint.outputs.run_id }}
+          CHECKPOINT_RUN_ATTEMPT: ${{ steps.checkpoint.outputs.attempt }}
+          CHECKPOINT_SHA: ${{ steps.checkpoint.outputs.sha }}
+          REPORT_SENTINEL: ${{ runner.temp }}/cla-pr-reported
+          REPORT_PATH: ${{ runner.temp }}/cla-pr-report.md
+        run: node cla-pr.js "$MODE"
+      - name: Save checkpoint
+        id: save
+        if: always() && steps.process.outputs.checkpoint_saved == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cla-pr-checkpoint
+          path: ${{ runner.temp }}/cla-pr-checkpoint/checkpoint.json
+          if-no-files-found: error
+          overwrite: true
+      - name: Save full report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cla-pr-report
+          path: ${{ runner.temp }}/cla-pr-report.md
+          if-no-files-found: ignore
+          overwrite: true
+      - name: Report setup or recovery failure
+        if: always()
+        env:
+          CHECKPOINT_OUTCOME: ${{ steps.save.outcome }}
+          REPORT_SENTINEL: ${{ runner.temp }}/cla-pr-reported
+        run: |
+          if [ ! -f "$REPORT_SENTINEL" ]; then
+            cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## CLA pull request summary
+
+          Processing did not produce a report. Setup, recovery, or configuration failed; no PR coverage is claimed.
+
+          ```mermaid
+          flowchart LR
+            Run --> Failure["Setup or recovery failure"]
+          ```
+
+          | PR | Determination | Reason |
+          | --- | --- | --- |
+          | None reported | Unprocessed | See failed workflow step |
+          SUMMARY
+          fi
+          printf '\nCheckpoint upload outcome: %s\n' "$CHECKPOINT_OUTCOME" >> "$GITHUB_STEP_SUMMARY"

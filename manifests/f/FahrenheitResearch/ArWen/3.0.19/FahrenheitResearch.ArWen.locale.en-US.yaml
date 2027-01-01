@@ -1,0 +1,62 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.19
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  Results that change
+  - CAMMGMP (mp_physics = 11), Morrison with CESM aerosols (40) and NTU (56) no longer heat the air on every step under moist theta (use_theta_m = 1). In 2.9.12 to 3.0.18 they counted the vapour factor as heating: 3.5 K in the first minute at the lowest level of a 3 km Great Lakes start, with CAMMGMP and with NTU; it is now -0.09 and -0.10 K. Scheme 40 has the same fault by the code and by a one-column test; no forecast was run to measure it. Please run such forecasts again. Moist theta is what gpuwm run --met-em, --wrfinput and gpuwm import-namelist take from a WRF 4 namelist that leaves use_theta_m out; a configuration written by hand without the key is dry and was right.
+  - Under use_theta_m = 1, radar latent heating, latent heat nudging, observation nudging, surface analysis nudging and the .TH station profiles read dry theta, as WRF does. They read moist theta, about 3 K higher at 10 g/kg of vapour. An analysis added to a running forecast and ensemble perturbations are converted to the carried theta, shown by tests and not by a forecast.
+  - The mean sea-level pressure of mean_diag and the T and THM of trajectories use the run's own base temperature on met_em and GRIB starts.
+  - Starts from ECMWF open data (IFS, the ensemble), AIFS, GEFS, the GEFS reforecast, GDAS, AIGFS, AIGEFS and the 20CRv3 NetCDF files carry the snow on the ground. They began on bare ground, in winter too, and did not say so; the US snow analysis filled it in where it reaches. GDAS, AIGFS, AIGEFS and 20CRv3 NetCDF starts also had no sea ice. It was so since each source arrived: 2.5.0 for most. Please run forecasts from them over snow outside the US, or near sea ice, again. In an IFS start over southern Quebec and Ontario, 79 % of the observed snow area has 10 mm of snow water or more, in place of 3 %, and the 2 m temperature error at 12 h falls from 4.36 to 3.29 F, with the snow and the snow scheme below. Over southern Norway and Sweden the error grew, from 1.74 to 1.98 F. In a GDAS start from Norway to Latvia it fell from 6.7 to 5.6 F after 3 h (76 stations), measured with the undoubled water. NCEP's global files publish too little snow water, and WPS and the GFS start double it; starts from GDAS, GEFS and its reforecast, AIFS, AIGFS, AIGEFS, HAFS, older IFS cycles and Earth-2 on GFS land now double it too. HAFS and Earth-2 starts on GFS land already had snow in earlier releases, with half the water. A start whose source has no snow or no sea ice says so in its first lines; 20CRv3 member files still start bare. Starts from GFS, HRRR, RRFS and ERA5 read the snow they read before.
+  - The HRRR suite runs HRRR's snow scheme in RUC (ruc_snow = "wrf_45") from every start. Only HRRR starts did; the others ran WRF 4.6.1's, which cools thin melting snow more than its cover explains. A configuration file written earlier is unchanged, and ruc_snow = "wrf_461" brings the old scheme back.
+  - A start from ECMWF (IFS, ENS, AIFS, ERA5, and met_em files made from them) reads the soil water against ECMWF's own soil class. The class was guessed from the run's texture. On a 1 km Gulf Coast start 1,603 of 10,083 land cells began with a saturated top level; none does now. Over four cases with stations, two improve, Iowa in July is 0.3 F warmer where it was already too warm, and the cold December afternoon near Pensacola (-4.9 F) is not cured. Starts from GFS, HRRR and RRFS are unchanged.
+  - A lake the analysis has frozen runs as ice. The Great Lakes analysis (NOAA GLSEA) is bound by default at starts from met_em, HRRR, RRFS, GFS and ERA5 and in gpuwm downscale. Its ice reached the SEAICE field and not the physics, so a frozen lake ran as open water. On a 3 km Great Lakes start of 15 Feb 2014, 15,681 lake cells now run as ice: an hour in, their mean skin is 266.2 K in place of 273.2, and their mean sensible heat flux -2 W/m2 in place of 87. --lake-state forcing and domains no lake analysis reaches are unchanged.
+  - A tiled run with RTE-RRTMGP is the whole run. In 2.5.1 to 3.0.18 a whole domain under gpuwm run --met-em or --wrfinput, and every domain of a nested tree, rounded the longwave source in another way than tiles and single domains from a configuration file. They now run one solve. Those whole-domain runs and nested trees differ from 3.0.18's by that rounding; tiled runs and legacy RRTMG are unchanged.
+  - A gfs_v17 start (experimental) splits soil water into liquid and ice by Noah-MP's own rule. Frozen soil under snow warmed by 5 K or more in the first hour on 5,676 cells of a 60 km globe.
+  - With lake columns on, T_LAKE_SFC and T_GRND2D are no longer NaN outside the lakes.
+
+  Fixes
+  - [tiles] counts the host memory the suite holds. P3 with RUC and a cumulus scheme, and MYJ, Morrison or NSSL with Kain-Fritsch, could prepare a whole start and then stop for want of a larger store.
+  - gpuwm run --met-em and --wrfinput refuse tiles the host cannot hold before anything is prepared, and name the store's size and what the host may pin.
+  - CAMMGMP and UW shallow convection run with the GBM boundary layer, and read the TKE of QNSE and K-epsilon, which they took as zero. Betts-Miller-Janjic runs with [tiles].
+  - Pleim-Xiu land from a forcing source or met_em files is refused before the download; it starts only from a WRF input file.
+  - gpuwm downscale takes --lake-state and --lake-state-path.
+  - gpuwm sim --restart resumes from a checkpoint written after a nest was born, and a refused gpuwm run checkpoint names the setting or input file that changed.
+  - A WeatherNext 2 start from a cycle of 20 Nov 2025 12Z to 11 Feb 2026 06Z prepares. ECMWF wrote its snow water under another GRIB table version then, and preparation stopped.
+  - A GEFS reforecast start prepares again. Since 3.0.15 the download store gave every lead the first lead's records, and preparation stopped.
+  - HRRR cycles before 23 Aug 2016 can be fetched. The NCEI doors for GFS name only the cycles NCEI keeps online.
+  - NEXRAD volumes from 1991 to 2008 decode.
+  - The radar check scores cells within 230 km of a radar only; the sea beyond was counted as observed clear air.
+  - gpuwm verify-ensemble keeps each fetched hour, so a longer rerun fetches only the new ones, and its fetches outlast a line that resets connections.
+  - dfi_opt = 2 and 3 take moist_adv_dfi_opt = 1.
+  - gpuwm-prepared-tree-forecast refuses the experimental fused kernels under use_theta_m = 1 by name, as every other door does.
+  - Grell-Freitas starts from its shipped kernel image: first step after 23 s in place of 165 to 207 s on a 24 GB compute capability 8.9 card.
+  - The kernel images a run downloads at its first use now hold WDM6, WDM7, UDM, RCON, ISHMAEL, Deng, GRIMS, NSCV shallow convection and three forms of Noah, which compiled there in 3.0.17 and 3.0.18.
+  - Maps: a difference map's bar is pointed where values lie past it, and frames between whole hours keep the fixed bar of their product. Native-mesh maps in the two operational styles are filled in the colours of their bar. Contour labels with a decimal, wind arrows that ran into each other, and state lines on small continental maps read right. Pressure and height by variable name are in hPa and m.
+
+  Experimental, opt-in
+  - gpuwm ensemble members may start from an older run's forecast hour (leadHours).
+  - gpuwm.ad.torch.weathernext maps a WeatherNext 2 frame onto a regional start and back inside the autograd graph.
+  - A six-hour stabilisation preset for the gfs_v17 derivative. The longest window run with it is two steps.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.19
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

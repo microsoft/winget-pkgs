@@ -1,0 +1,103 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dreamlonglll.Mini-Term
+PackageVersion: 1.14.30
+PackageLocale: zh-CN
+Publisher: tauri-app
+PublisherUrl: https://github.com/dreamlonglll
+PublisherSupportUrl: https://github.com/dreamlonglll/mini-term/issues
+PackageName: Mini-Term
+PackageUrl: https://github.com/dreamlonglll/mini-term
+License: 免费软件
+ShortDescription: 为 AI 时代打造的桌面终端管理器
+Description: |-
+  一个 AI 终端管理工具，支持多项目、多终端布局管理
+
+  功能特性
+  终端核心
+  - 多标签管理 — 每个项目独立标签页，拖拽排序，状态图标一目了然
+  - 递归分屏 — 横向 / 纵向任意嵌套分屏，Allotment 拖拽调整比例
+  - 高性能渲染 — xterm.js v6 + WebGL 加速，自动降级为 Canvas
+  - 10 万行滚动缓冲 — 拦截 CSI 3J（ED3）指令，Claude / Codex 等 TUI 清屏时保留上滚历史
+  - 终端缓存 — 切换标签 / 分屏不重建 xterm 实例，已有内容不丢失
+  - 复制粘贴 — Ctrl+Shift+C / Ctrl+Shift+V 快捷键 + 右键菜单，未选中时"复制"自动置灰；Windows 大段多行粘贴自动分块写入，防止 ConPTY 丢行
+  - 长文本粘贴 — 剪贴板文本 ≥10 行或 ≥2000 字符时自动转存为临时 .txt 并粘贴带引号的文件路径，避免 AI 工具直接处理超长内容引发性能与 paste bracket 问题
+  - 图片粘贴 — 剪贴板含截图时自动检测，通过 Win32 API 保存为临时 PNG 并粘贴带引号的路径，兼容 PinPix 等非标准格式
+  - 文件拖拽 — 文件拖到终端自动插入带引号的绝对路径，兼容含空格的路径
+  - 多 Shell 配置 — Windows（cmd / powershell / pwsh）、macOS（zsh / bash）、Linux（bash / sh）等，可自由增删
+  AI 进程感知
+  - 实时状态检测 — 500ms 轮询子进程名，自动识别 Claude / Codex，显示 idle / working / error 状态
+  - 状态聚合 — 面板 → 标签页 → 项目逐层聚合，优先级 error > ai-working > ai-idle > idle
+  - 完成提醒三件套 — AI 任务从 working → idle 时立刻触发：
+    - 右下角 Toast 桌面通知（仅非活跃项目弹出，同项目去重）
+    - 项目列表 DONE 徽章，点击清除
+    - 任务栏闪烁（Windows）/ Dock 跳动（macOS），窗口失焦时才触发
+    - 三个开关独立可配
+  - 会话进出检测 — 命令 echo 识别进入 AI；双击 Ctrl+C / Ctrl+D 或 exit / quit / :quit / /logout 识别退出
+  - 会话历史 — 读取本地 Claude / Codex 历史会话记录，右键复制恢复命令快速续接
+  - AI 任务标记 — AI 会话内每次用户按 Enter 自动在 xterm 打点，标签右上角 ⚑ 按钮下拉展示历史提交列表，点击或 Ctrl+Shift+↑/↓ 在标记间跳转，目标行短暂高亮提示
+  项目管理
+  - 项目列表 — 左侧边栏管理多个项目目录，一键切换工作区，重启自动恢复上次激活项目
+  - 拖拽添加项目 — 从资源管理器拖拽文件夹到项目列表即可快速添加，自动识别文件 / 文件夹 / 重复项目并给出视觉反馈
+  - 嵌套分组 — 最多 3 级项目分组，拖拽排序，折叠 / 展开
+  - 文件树 — 集成目录浏览器，嵌套 .gitignore 置灰（每层子目录的忽略规则与 !pattern 白名单都会生效，与 git 行为一致），notify 文件监听实时刷新
+  - 文件操作 — 文件树内新建文件 / 文件夹、重命名、查看内容（二进制与超大文件友好提示）
+  - VS Code 快捷打开 — 文件树右上角按钮一键用配置的 VS Code 可执行文件打开当前项目，路径可在「设置 → 系统设置 → 外部编辑器」自定义
+  Git 集成
+  - 文件状态 — 文件树显示 Git 状态颜色（修改 / 新增 / 删除 / 冲突）
+  - 变更 Diff — 工作区文件变更的详细 Diff，Hunk 行级解析，并排 / 内联双视图
+  - 提交历史 — 浏览仓库提交记录，游标分页加载（默认 30 条）
+  - 提交 Diff — 查看任意提交的文件变更，逐文件切换
+  - 分支信息 — 本地 / 远程分支列表
+  - 源码控制面板 — VS Code 风格 Changes 面板，Staged / Changes / Untracked 分组展示，支持单文件和全量 stage / unstage / discard，Ctrl+Enter 快速提交，列表与树形视图切换
+  - Pull / Push — 仓库行内按钮一键同步远端，支持刷新按钮重新加载提交记录与分支信息
+  - 多仓库发现 — 自动扫描项目目录下所有 Git 仓库（递归 5 层，跳过 node_modules 等）
+  外观与配置
+  - Activity Bar 侧边栏 — 最左侧常驻 40px 图标栏，含 Projects / Sessions / Files / Git 四个面板开关，独立控制显隐，激活态蓝色竖条指示，状态持久化
+  - 三种主题模式 — Auto（跟随系统）/ Light / Dark，深色基于 Warm Carbon 暖炭色调，自定义 CSS 变量体系
+  - 字体独立调节 — UI 与终端字号分别可调（10-20px），终端可选是否跟随 UI 主题
+  - 布局持久化 — 分屏比例、标签页、窗口大小 / 位置自动保存，重启恢复（tauri-plugin-window-state）
+  - 关闭确认 — 关闭窗口前二次确认，并 flush 所有项目布局，避免误操作
+  - 版本检查 — 启动时拉取 GitHub Release，标题栏显示新版本提示
+  - 设置中心 — 统一的 SettingsModal 管理主题、字体、Shell、AI 通知等所有开关
+ReleaseNotes: |-
+  更新内容
+  本版汇总了 v1.14.22-pre 至 v1.14.29-pre 全部预览版的内容，另有几处新增与修复。
+  新功能
+  - GUI AI 会话：除了在终端里跑 TUI，现在还能开原生聊天页签，由 mini-term 直接驱动 Claude Code、Codex、Antigravity CLI 和 pi。从终端页签栏的「+」菜单单击即开，Ctrl+Shift+N 沿用最近用过的 AI 直接新开
+    - 消息、工具过程、内联 diff、回合改动汇总与任务清单都在时间线里；权限审批、计划审批和提问卡可以用键盘作答
+    - 输入框支持 @ 文件、/ 命令与技能补全，粘贴截图、拖入文件；运行中再发可以排队、插话或打断并发送
+    - 模型、推理强度与权限档随时切换，新会话沿用这家 AI 上次的配置；Plan 模式单独开关
+    - 可以从任意回复分叉、开侧聊，「回到此处」截掉之后的对话，并可选同时回滚那几个回合改过的文件
+    - 输入框下方显示 Claude / Codex / agy 的订阅额度，工具栏圆环显示上下文用量
+    - 正文支持代码高亮、图片、Mermaid 与数学公式；会话随分屏布局保存，重启后回到原位置
+    - 回合结束后会猜你的下一句（Tab 或 → 填入），默认开启，每条是一次额外的模型请求
+    - 用的是本机已安装并登录好的 CLI；pi 没有审批机制，工具一律直接执行；SSH 远程项目暂不支持
+  - 手机端支持桌面 GUI 会话：桌面上的 GUI 会话会出现在手机会话列表里，流式输出与任务计划实时同步，审批和提问直接在手机上作答，也能从手机在桌面上新开一个 GUI 会话
+    - 需要同时重新部署中转服务端（cd relay-server && docker compose up -d --build），手机端页面随中转一起更新
+    - 原生 App 请更新到 mobile-v1.0.7
+  - 原生 App 流式实时终端：手机上的实时终端不再是截屏，画面与桌面一致，可以跟手翻历史，断线后自动续接；同样需要重新部署中转并更新原生 App，任一端是旧版本时自动回退截屏
+  - worktree 关联显示：终端或 GUI 会话里的 AI 进了某个 worktree 子项目的目录，这个页签会带「关联」徽标同时出现在那个 worktree 项目里，状态灯与完成提醒也跟过去；会话面板一并列出 worktree 里的历史会话
+    - 终端要开启 Hook 才能感知目录变化；只支持本机项目
+  - 从分支芯片切换 / 新建 worktree：GUI 会话发出首条消息前，点输入框下方的分支芯片可以切换或新建 worktree
+  - 隐藏非工作的项目与固定：项目栏的眼睛图标只留正在跑 AI 或连着 SSH 的项目；悬停项目行点图钉可以固定，固定的项目始终显示
+  - 终端里 Ctrl+单击打开所在位置：项目外的文件与任意文件夹的绝对路径会画下划线，Ctrl（⌘）+单击在系统文件管理器里打开并选中
+  - 手机端 / 技能补全：手机端对话的输入框里输入 / 弹出命令与技能补全
+  - 使用统计支持 pi：按真实用量计费，/fork 不会重复计算
+  - 接收预览版更新：「设置 → 关于」新增开关，打开后能提前收到预览版
+  - 主题包可定制 GUI 会话：theme.json 可以设置消息形态、配色、代码高亮与增删改配色，仓库十款成品皮肤都已补齐
+  - 文件块可以折叠：点中栏文件块的标题即可折叠，折叠后项目列表占满中栏
+  体验
+  - 会话面板可以拖动滚动：对话明细与会话列表新增常显的纵向滚动条，长对话能直接拖到底（#118）；Git diff、菜单等处的常显滚动条滑块颜色也一并加深
+  - 手机端输入栏更宽敞：附件、@、/ 合并成一个「+」菜单；发送按钮去掉，手机键盘的回车键就是「发送」，换行点「+」→「换行」
+  - 交互动效：可点击控件带点击水波纹与移入反馈，菜单、下拉、提示与弹窗的进出更顺
+  修复
+  - 移动端：给 Codex 发较长的消息时只换行、没有提交，停在桌面的输入框里（#117）
+  - 命令库：在 AI 终端里「运行」较长的命令后停在输入框不提交
+  - 会话面板：会话首条消息是多行时，标题把详情顶栏和列表行撑高；现在折成一行，悬停看完整原文
+  - 移动端：点远程通知里的链接只打开应用，进不了对应会话
+  - 文件查看器：工具栏比左栏项目标题行略高，没对齐
+ReleaseNotesUrl: https://github.com/dreamlonglll/mini-term/releases/tag/v1.14.30
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

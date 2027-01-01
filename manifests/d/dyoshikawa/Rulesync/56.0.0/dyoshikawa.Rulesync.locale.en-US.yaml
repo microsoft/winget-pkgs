@@ -1,0 +1,88 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 56.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - New target: kimchi for Kimchi, with rules, MCP servers, subagents, skills, permissions and hooks. (#4523)
+  - Codex CLI commands work again. Codex removed custom prompts, so commands are now written as skills that you invoke with $<name>, in project scope too. (#4522)
+  - Hook matchers such as Edit, Write and Bash now work in Kiro. Before, they matched nothing, and a guard hook written that way never ran. (#4519)
+  - Factory Droid models: .rulesync/models.jsonc can be written to its customModels, in project and global scope. (#4516)
+  - Hermes Agent enforces more permissions: deny and ask for a whole tool, such as read, edit or an MCP tool, are written to approvals.tools. Background hooks (asyncRewake) are kept as well. (#4517)
+  - More control over what you write: instructions per model for oh-my-pi, and overrides of imported workers for Warp Factories. (#4521)
+
+  Breaking changes
+  - Codex CLI commands move from ~/.codex/prompts/ to .agents/skills/ (~/.agents/skills/ with --global).
+    - Run a command with $deploy instead of /prompts:deploy. argument-hint, $1 and $ARGUMENTS have no counterpart in a skill.
+    - Other tools that read .agents/skills/ see these commands too. The files say that only the user may invoke them, but a tool that ignores this may run one on its own. To opt out, leave codexcli out of the command's targets.
+    - generate --global --delete removes an old prompt only when it is exactly what v55 wrote. Your own prompts stay. (#4522)
+  - Kiro guards that never ran start to run, because Claude Code tool names in a matcher become Kiro's tool IDs. (#4519)
+  - Hermes Agent v1.1.0+ now blocks or asks where a whole-tool rule says so. {"edit": {"*": "deny", "docs/**": "allow"}} blocks every edit there, with a warning. (#4517)
+  - A server with disabled: true is no longer written for Qwen Code, which ignores that flag and would start it. A server marked http that speaks only SSE needs type: "sse" now. (#4513)
+  - A Devin plugin needs its own output root when a server uses oauth, SSE or WebSocket and you also generate a Claude Code, Augment Code or ZCode plugin. Its client secret is never written. (#4515)
+  - Factory Droid: hooksDisabled: true in the permissions override now really turns hooks off. It was written to a place Droid does not document. (#4516)
+  - Kimi Code: with dangerousCommandGuard: true, a catch-all allow is no longer written, because it switched the guard off. Kimi may ask more often. (#4518)
+
+  Good to know when upgrading
+  - --targets "*" creates .kimchi/ now. Run rulesync gitignore again. (#4523)
+  - Codex CLI and other tools that tie approval to the text of a hook or server may ask you once more to approve it: hooks with a matcher list that mixes tool names and patterns, and the remote MCP servers of Qwen Code. (#4494, #4513)
+  - generate --retire-targets also removes the commands that a tool gets as skills, when you name --features commands,skills. Skills you wrote yourself are kept. (#4520)
+  - Crush and Antigravity: an allow that newer versions would read more broadly than you wrote it is left out, with a warning. (#4514)
+  - Zero: SSE servers are written now, and a server with an address Zero refuses is skipped, since one of those disables all of them. (#4515)
+  - The tabnine target will be removed in a major release after 2026-12-31. (#4519)
+  - --retire-targets reasonix no longer removes files you added to a subagent's directory. (#4491)
+
+  What's Changed
+
+  Features
+  - feat: follow Copilot CLI sandbox keys and Factory Droid hooksDisabled, and add Factory Droid models by @dyoshikawa in #4516
+  - feat(hermesagent): write async_rewake hooks and approvals.tools rules by @dyoshikawa in #4517
+  - feat: follow Qoder CLI 1.2.5, CodeBuddy Code 2.192.0 and Kimi Code 2.11.0 by @dyoshikawa in #4518
+  - feat: follow Pi image/classifier models, oh-my-pi per-model instructions and Warp Factories worker overrides by @dyoshikawa in #4521
+  - feat(codexcli)!: emit commands as user-invoked skills by @dyoshikawa in #4522
+  - feat: add Kimchi target by @dyoshikawa in #4523
+
+  Fixes
+  - fix(reasonix): keep user files in subagent dirs when retiring reasonix by @mrdevip15 in #4491
+  - fix(subagents): warn once per shared id and compare Vibe prompt names case-insensitively by @Ishaan3H in #4493
+  - fix(hooks): group only the rewritten names of a mixed matcher list by @Ishaan3H in #4494
+  - fix(sweep): check orphan path existence before link-escape check by @521Peter in #4495
+  - fix(rovodev): show the pruned prompts.yml in --diff by @Ishaan3H in #4512
+  - fix(qwencode): write HTTP MCP servers as httpUrl and state the transport on import by @dyoshikawa in #4513
+  - fix(permissions): follow Crush v1.2.0 tool changes and Antigravity browser URL rules by @dyoshikawa in #4514
+  - fix(mcp): follow deepagents, Devin and Zero MCP server settings by @dyoshikawa in #4515
+  - fix(kiro): write hook matchers Kiro can match, and refresh upstream notes by @dyoshikawa in #4519
+  - fix(generate): remove command skill directories of a retired target by @dyoshikawa in #4520
+
+  Other
+  - chore: update Homebrew formula to v55.0.0 by @dyoshikawa in #4492
+  - docs(skills): record the 2026-12-26 new-target watchlist re-check by @dyoshikawa in #4507
+
+  Contributors
+  - @521Peter
+  - @dyoshikawa
+  - @Ishaan3H
+  - @mrdevip15
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v56.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

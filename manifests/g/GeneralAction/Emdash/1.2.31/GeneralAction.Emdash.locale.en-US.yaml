@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GeneralAction.Emdash
+PackageVersion: 1.2.31
+PackageLocale: en-US
+Publisher: General Action
+PublisherUrl: https://emdash.com/
+PublisherSupportUrl: https://github.com/generalaction/emdash/issues
+PrivacyUrl: https://emdash.com/privacy
+Author: General Action, Inc.
+PackageName: Emdash
+PackageUrl: https://emdash.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/generalaction/emdash/blob/HEAD/LICENSE.md
+Copyright: © 2026 General Action, Inc.
+CopyrightUrl: https://emdash.com/terms
+ShortDescription: Open-source agentic development environment for running coding agents in parallel.
+Description: |-
+  Emdash is an open-source agentic development environment for running coding agents in parallel across isolated Git worktrees.
+
+  What you can do:
+  - Run multiple coding agents at once without juggling terminals.
+  - Keep every agent isolated in its own Git worktree and branch.
+  - Send issues and tickets from Linear, GitHub, Jira, GitLab, Asana, Featurebase, Monday.com, Forgejo, Plain, or YouTrack into an agent.
+  - Review diffs, create pull requests, inspect CI checks, and merge from one place.
+  - Work locally or on your own remote machines over SSH/SFTP.
+  - Schedule recurring agent runs and preview apps in a built-in browser.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  This release improves workspace cleanup when untracked folders are removed on disk, ensures stdio workspace-server sessions exit cleanly when connections close, restores UTF-8 locale fallback for non-Windows terminals and agents, fixes task pane restoration and modifier+Space switch behavior, improves branch prefix normalization, hardens worker recovery and remote attachment retries, and rejects Windows drive prefixes exposed after path normalization.
+  Remote machines: workspace server 0.1.35 (protocol 13.8.0) includes the host-side updates for stdio stream-close shutdown (#4037), worker failure propagation and retry-budget recovery (#4039), UTF-8 locale fallback for remote PTYs (#4040), remote attachment retry handling (#4043), and normalized path drive-prefix rejection (#4044). Update remote hosts in Settings › Machines › select the machine › Update. Because Emdash 1.2.31 and 0.1.35 both use protocol 13.8.0, existing 0.1.34 hosts remain compatible while you update. Let running chats and plain terminals finish before updating; sessions in tmux keep running.
+  Fixes & Improvements
+  - Untracked workspace cleanup (#3684): Purges stale local workspace rows once the host confirms an untracked workspace path no longer exists, while preserving tracked rows and safe deletion ordering (thanks @ykakade).
+  - Workspace-server stdio shutdown (#4037): Exits emdash-workspace-server serve --stdio cleanly when the input stream closes or an SSH session disconnects, preventing orphaned server processes while preserving signal exit codes.
+  - Closed initial task tab persistence (#4038): Keeps a task pane empty after its last tab is closed instead of re-seeding the initial conversation tab when reopening the task.
+  - Worker failure propagation & retry budget reset (#4039): Fails pending RPC calls immediately when a wire worker reaches terminal failure (rather than hanging indefinitely) and resets the restart retry budget after sustained healthy uptime.
+  - UTF-8 locale fallback for non-Windows PTYs (#4040): Falls back to a UTF-8 locale (C.UTF-8 on Linux, en_US.UTF-8 on macOS) when the inherited locale is non-UTF-8 across terminals, scripts, TUI agents, and ACP tool terminals, while preserving valid UTF-8 locales and explicit user environment overrides.
+  - Modifier+Space switch handling (#4041): Prevents Meta/Ctrl/Alt+Space shortcuts from toggling a focused Switch on key release regardless of key release order.
+  - Project branch prefix normalization (#4042): Strips interleaved leading and trailing whitespace and slashes in project branch prefixes so saved prefixes remain valid Git ref prefixes across reads and writes.
+  - Remote wire attachment retry recovery (#4043): Retries a failed in-flight remote wire attachment under a single coalesced retry so callers waiting on an initial attach do not fail unnecessarily when the next connection succeeds.
+  - Normalized relative path drive-prefix rejection (#4044): Re-checks relative paths for drive and UNC prefixes after . and .. normalization and fixes Windows multi-segment entry resolution in RootPathPolicy.
+ReleaseNotesUrl: https://github.com/generalaction/emdash/releases/tag/v1.2.31
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://emdash.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

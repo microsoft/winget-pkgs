@@ -1,0 +1,70 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Patchloom.Patchloom
+PackageVersion: 0.39.0
+PackageLocale: en-US
+Publisher: Patchloom
+PublisherUrl: https://github.com/patchloom
+PublisherSupportUrl: https://github.com/patchloom/patchloom/issues
+Author: Patchloom
+PackageName: Patchloom
+PackageUrl: https://github.com/patchloom/patchloom
+License: MIT
+LicenseUrl: https://github.com/patchloom/patchloom/blob/HEAD/LICENSE
+Copyright: Copyright (c) Patchloom contributors
+ShortDescription: Structured file editing CLI for AI agents
+Description: |-
+  Patchloom is a single-binary CLI that gives AI coding agents safe, structured
+  file editing: search and replace, unified diffs, parser-backed JSON/YAML/TOML
+  document ops, markdown section editing, AST-aware renames, multi-file
+  transactions, undo, and an MCP server for tool calls.
+Moniker: patchloom
+Tags:
+- ai
+- cli
+- developer-tools
+- mcp
+- rust
+ReleaseNotes: |-
+  Patchloom 0.39.0
+  ast edits HTML and CSS. A document selector can match a string with a regular expression, and tidy can write a UTF-16 file back in that same encoding.
+  Highlights
+  ast list and ast rename understand .html, .htm, and .css. doc get and the other document commands accept [key=/pattern/] on a string field.
+  Breaking changes
+  - A Rust match on Language needs arms for Html and Css.
+  - PredicateOp is no longer Copy. It is #[non_exhaustive] and has Regex(String). is_numeric_compare takes &self. A match needs a Regex arm or _.
+  - A selector value that starts and ends with / is a regular expression. items[path=/usr/bin/] is no longer the text /usr/bin/. items[url=http://example] stays an equality check, because that value does not end with /.
+  New features
+  - HTML and CSS. Rename a CSS class .button to .btn and .button-icon stays. Rename an HTML tag div to section and class="div" and <div-item> stay (#2839, #2842).
+  patchloom ast rename page.html --old div --new section --apply
+  - Regular expression selectors. [key=/pattern/] is an unanchored Rust regex. The documented form deps[name=/^@scope\//].version matches a name such as @scope/a. An empty //, a pattern that does not compile, or a present non-string field is invalid_input and nothing is written. [key!=/pattern/] stays a literal not-equal. [!key=/pattern/] is rejected (#2839).
+  - UTF-16 tidy. When EditorConfig charset is utf-16le or utf-16be and the file already has that byte order mark, tidy edits the text and writes the same encoding back. It does not add a mark to a file that did not have one. utf-32 is invalid_input. Create, replace, and the other writers still refuse those charsets (#2839).
+  - Bearer token for MCP over HTTP. patchloom mcp-server --http --bearer-token <token> requires Authorization: Bearer <token>. A missing or wrong token returns 401 and the body Unauthorized. Loopback with no token still starts. PATCHLOOM_MCP_BEARER_TOKEN is used only when the flag is absent (#2839).
+  Bug fixes
+  - add_imports appended a name that was already in a multiline import. A name already inside a Rust use group, a Go import block, or a parenthesized Python from is skipped. The block is not rewritten (#2839).
+  - with_backup_store was invisible on another thread. Apply on any thread sees the store while the guard is alive. The newest live guard wins. The function signature is unchanged (#2839).
+  - ast rename on HTML left <div> unchanged. The tag name changes. A longer name such as div-item does not (#2842).
+  Numbers
+  ───────┬──────────────────────────────────────────────────────
+  Metric │Notes
+  ───────┼──────────────────────────────────────────────────────
+  Version│0.38.0 -> 0.39.0
+  ───────┼──────────────────────────────────────────────────────
+  Focus  │HTML and CSS, regex selectors, UTF-16 tidy, MCP bearer
+  ───────┴──────────────────────────────────────────────────────
+  Upgrading
+  - Plan has no new fields. A Rust literal that already names every Plan field does not need another field.
+  - WritePolicy stays #[non_exhaustive]. Keep building it with WritePolicy::default or make_write_policy.
+  - Install from crates.io, npm, Homebrew, or Scoop after the tag ships. On Windows, Scoop is recommended. winget may need winget source update after Microsoft publishes. Chocolatey can lag while moderation runs.
+  - New releases are not published to Smithery.
+  Full changelog
+  patchloom-v0.38.0...patchloom-v0.39.0
+ReleaseNotesUrl: https://github.com/patchloom/patchloom/releases/tag/patchloom-v0.39.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://patchloom.github.io/patchloom/
+- DocumentLabel: Installation
+  DocumentUrl: https://github.com/patchloom/patchloom/blob/main/docs/getting-started/installation.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
