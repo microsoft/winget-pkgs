@@ -1,0 +1,133 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: odyscan.ody
+PackageVersion: 0.4.0
+PackageLocale: en-US
+Publisher: odyscan
+PublisherUrl: https://github.com/odyscan
+PublisherSupportUrl: https://github.com/odyscan/ody/issues
+Author: odyscan
+PackageName: ody
+PackageUrl: https://github.com/odyscan/ody
+License: Apache-2.0
+LicenseUrl: https://github.com/odyscan/ody/blob/main/LICENSE
+ShortDescription: Find breaking changes in your dependencies before you upgrade.
+Description: Change reports for your NuGet and npm dependencies, made on your own machine.
+Moniker: ody
+Tags:
+- changelog
+- cli
+- dependencies
+- npm
+- nuget
+ReleaseNotes: |-
+  Breaking
+  - The first ody command after the update empties the workspace database, .ody/ody.db, because its format changed.
+    Run ody discover, then ody scan, to fill it again. Packages you chose not to track stay that way. The command says
+    so when it happens.
+  - The npm package no longer reads ODY_VERSION, ODY_REPO, ODY_RELEASE_PREFIX and ODY_INSTALL_DIR. For another
+    version, run npm install -g @odyscan/ody@<version>. The install scripts still read them.
+  - The npm package no longer falls back to GitHub, so an install without optional dependencies, or from a mirror without
+    the package for your platform, has no binary. ody then says which package is missing.
+  Added
+  - Each upgrade report links the GitHub page that compares the two versions, as Compare: at the top and as
+    compareUrl in --json. The link uses the repository's own tags. A version without a tag uses the commit that npm or
+    NuGet records for it. When neither is found, there is no link. The tags are read once per repository and cost no
+    GitHub API quota.
+  - Reports find more breaking changes by comparing what the registry says about the two versions, for when the release
+    notes leave them out:
+    - An import path removed from an npm package's exports map, such as ai/react in ai 5, is a breaking change.
+    - A higher minimum Node version, a peer dependency that drops a major version it accepted, and a dropped .NET target
+      framework that no remaining one covers are breaking changes in a major upgrade (or from 0.4 to 0.5), and
+      compatibility notes in a smaller one.
+    - A package's first exports map and new major versions of a NuGet package's dependencies are compatibility notes.
+  - A major upgrade of a NuGet package (or from 0.4 to 0.5) lists the types and members the new version removed, under
+    "Removed from the public API", and what it newly marks [Obsolete], under Deprecations. ody downloads both versions
+    of the package for this, once per open upgrade, and reads the assemblies without running them. It compares them for the
+    newest target framework that can use both.
+    - Only names that are gone count: an overload that is gone while another stays is not listed. Names in an
+      Internal namespace or starting with _ are left out. A type the package moved to one of its dependencies without a forwarder is listed as removed.
+    - A removal makes the report Critical. The report shows the first 20 types; report show --json has all of them in
+      removedApis, and publicApiNotCompared says why a package was not compared, such as a file over 100 MB.
+    - Open reports from an earlier ody get this at the next scan.
+  - A major upgrade of an npm package gets the same list, read from the .d.ts files it ships: import paths that are gone,
+    exports an import path no longer has, and members lost from classes, interfaces, enums, namespaces and plain object
+    types. NextConfig losing eslint in next 16 is one. New @deprecated marks go under Deprecations.
+    - Without an exports map, only the main file and those in the package's top folder count as public.
+    - What ody can't follow is left out, never listed as removed: exports passed on from another package, and members of a
+      type that is built from other types or extends one from outside the package. A package without type definitions,
+      such as express, is not compared.
+    - A name lost from several import paths is listed once, under the shortest.
+    - Names marked @internal or starting with _ or ɵ are left out.
+  - Reports list what ody could not find, with the links it came across, so a coding agent can pick up from there.
+    report show has a "Not found" section with the number of versions without release notes, the major versions without a
+    migration guide, and up to five links: the page a NuGet package names for its release notes, the changelog, the releases
+    page and the homepage. report show --json has it all in unresolved; handoff --json has the same with only the
+    number of versions, and an entry in handoff says how many versions have no notes. The ody-apply skill tells agents
+    to open these links first; run ody skills install --force to update it.
+  - Release notes for packages that name no repository, or the wrong one, from a list in this repository that anyone can add
+    to: jQuery, jQuery.Validation, knockoutjs, Modernizr and Microsoft.jQuery.Unobtrusive.Validation on NuGet,
+    handsontable and the older versions of pdfjs-dist on npm. Workspaces scanned before get them at
+    the next scans, 20 versions per package at a time.
+  - Release notes for highcharts, read from the vendor's changelog page. The same list can now name a web page that has
+    every version, for packages whose repository has no notes. Changes in Highcharts Stock, Maps and Gantt, which the
+    package ships too, open with the product's name.
+  - When a package moved to another GitHub repository, the versions from before the move get their release notes from the
+    previous one. primeng is an example: the repository it moved to is not public, so none of its versions had notes.
+  - A collapsible section on a release notes page, such as "Upgrade notes", counts as a section, so its items are listed as
+    migration steps.
+  - The deprecation note of a NuGet package names the package its registry suggests instead.
+  - report show --json has four facts that only the text said before: licenseChange, the two licenses when an upgrade
+    changes the license; releasedAt, when the new version came out; manifestPaths, the files that declare the package;
+    and freezeNote, why a report is held back.
+  Changed
+  - npm install -g @odyscan/ody gets the binary from the npm registry, in a package for your platform such as
+    @odyscan/ody-linux-x64. Before, it downloaded the binary from GitHub, which failed on networks that only reach an
+    internal npm mirror. No install script runs anymore.
+  - ody keeps up to 20,000 characters of a version's release notes, not 5,000, so reports lose fewer changes at the end
+    of long notes.
+  - ody scan sends far fewer requests, with the same reports. It reads all of an npm package's versions from one
+    document instead of one request per version, reads a NuGet package's version list once, looks up only the GitHub
+    tags that exist, and downloads a changelog as big as Angular's once per scan.
+  - ody scan scans up to eight packages at once, and looks up eight versions of each at once. A scan of 15 old
+    packages takes about a minute and a half, down from 16 minutes. The progress lines keep their shape, but a package's
+    failure line may now come after the line of a package that started later. Each host gets at most 16 requests at once,
+    and GitHub's API at most 800 a minute. When GitHub's limit is reached, as it soon is without a token, or a source fails
+    partway through a scan, which versions get notes can differ between scans.
+  - A repeat ody scan reuses the release notes the last one found, so the same 15 packages take about 13 seconds. It
+    still checks every package for new versions, deprecations, unlistings and advisories. Notes are looked up again
+    after a week, for versions released in the last week, when a source could not be reached, and when the package's
+    sources or ody itself changed. To look them all up again now, delete .ody/ody.db, then run ody discover and
+    ody scan.
+  Fixed
+  - For a NuGet package whose registry entry has an empty repository field, such as Ardalis.Result, ody uses the GitHub
+    repository its project link names. Before, the lookup failed, so its reports missed what GitHub has about it.
+  - A NuGet version kept in an MSBuild property, such as Version="$(AspNetVersion)", is read as the version the property
+    holds. ody looks in the same file, then in the nearest Directory.Packages.props and Directory.Build.props. When it
+    can't tell, as for a property set under a condition, the version is unknown. Before, the version was the property's
+    name, so reports couldn't tell which changes apply.
+  - A NuGet package whose name is kept in an MSBuild property, such as Include="$(JsonPackage)", is listed under its real
+    name. When ody can't tell the name, as for Include="@(SharedPackages)", it leaves the package out. Before,
+    ody discover listed the expression itself as a package.
+  - NuGet package names that differ only in letter case, such as Newtonsoft.Json and newtonsoft.json, are one package,
+    and its lock file version is found whatever the spelling. Before, ody discover listed each spelling and ody scan
+    checked both. The list shows the spelling of the first file by path, or the one it showed before, so a package keeps
+    its history and stays untracked if you chose that.
+  - An npm package that another one brings in is checked for advisories even when a direct dependency has the same name in
+    another letter case and the same version, such as jsonstream next to JSONStream.
+  - When projects declare a package at different versions, ody scan checks each of them for security advisories. Before,
+    without a lock file only one version was checked. An advisory on another declared version gets its own report, which
+    names the files to edit. Run ody discover once to pick these versions up. The scan summary counts them with the
+    transitive packages.
+  - A project's VersionOverride is read as its version, in place of the one in Directory.Packages.props. Before,
+    ody ignored it, so that version was not checked for security advisories.
+  - An npm package that one package.json lists in two sections at different exact versions is checked for security
+    advisories at both. Before, only the first was read.
+  - A security report on a transitive NuGet package stays when only the letter case of its name changes in the lock file.
+    Before, ody scan counted it as a new report, and dropped it when the advisory check could not run, such as with
+    --no-enrichment.
+  - When ody discover can't read a file, the package versions stored from it stay listed with that file as a source, and
+ReleaseNotesUrl: https://github.com/odyscan/ody/releases/tag/v0.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
