@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Canestack.Kiri
+PackageVersion: 0.4.0
+PackageLocale: en-GB
+Publisher: Kiri
+PublisherUrl: https://canestack.com/
+PublisherSupportUrl: https://github.com/libracoder/kiri/issues
+PrivacyUrl: https://runkiri.com/privacy/
+Author: Canestack Labs
+PackageName: Kiri
+PackageUrl: https://runkiri.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/libracoder/kiri/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 the Kiri contributors
+ShortDescription: A tiny, fast container runtime for Windows
+Description: Kiri is a container runtime written in Rust that runs your Docker images on Windows through a lightweight Linux VM. It works with the docker, Compose and buildx command lines you already use, and the installer registers no Windows service and no kernel driver.
+Tags:
+- buildx
+- compose
+- container
+- container-engine
+- containers
+- devcontainer
+- docker
+- linux-vm
+- oci
+ReleaseNotes: |-
+  Featured: Kiri Machines, HVF Default on macOS, On-Demand Multi-Arch QEMU, Agent Sandboxes (kiri box), Interactive xterm.js Terminal and redb Storage
+  - Kiri Machines across macOS, Windows, and Linux. Create persistent Linux development machines (kiri machine create or the desktop Machines tab) with automatic localhost port forwarding (>= 1024), SSH config integration (kiri machine ssh-config), per-machine storage limits, --home host|local|DIR, repeatable --mount, --docker, --ssh-agent, and kiri machine code for VS Code, Cursor, Windsurf, and Zed. Includes clone, snapshot (create, list, restore, rm), export and import, declarative YAML / #cloud-config files (--config / --cloud-init with packages, runcmd, and ssh_authorized_keys), post-create kiri machine update, and an opt-in Host bridge (--host-bridge) exposing kiri-open, pbcopy, and pbpaste across macOS, Windows (WSL2 relay), and Linux desktop sessions.
+  - Hypervisor.framework (hvf) default on Apple silicon with major I/O and networking speedups. kiri vm set --vmm auto now selects Kiri's own hvf backend on Apple silicon Macs running macOS 15 or later (vz stays default on Intel Macs, macOS 12.3-14, and when nested virtualization is enabled). Adds an ARM64 synchronous HVC direct-call VirtioFS fast path, getattrlistbulk readdir, parallel dirops, 1 MiB FUSE reads and writes, Virtio-Net CSUM/TSO4 offloads, inline RX, batched userspace NAT, coalesced VirtioBlk I/O, zero-copy VirtioVsock with 1 MiB guest buffers, TTL-honoring DNS caching with single-flight coalescing, MADV_FREE reclaim, and QOS_CLASS_USER_INITIATED VM threads (--fast-cores).
+  - On-demand static QEMU 10.2.3 multi-arch emulation on macOS. Running foreign-architecture containers, builds, or machines (amd64, 386, arm/v7 on Apple silicon under hvf, and arm64, arm/v7, 386 on Intel Macs) downloads a SHA-256-verified static QEMU 10.2.3 binary on first use and registers it in guest binfmt_misc (with KIRI_QEMU_DIR offline support, Rosetta preserved on vz, and accurate single-manifest platform and ARM/amd64 variant matching).
+  - Agent sandboxes (kbx / kiri box) and native Linux KVM microVMs. Run isolated agent sandboxes backed by a stripped sandbox kernel (Image-box / bzImage-box), minimal sandbox initramfs (initramfs-box.cpio), flattened read-only EROFS base images attached over virtio-blk (4 GiB / 32-image LRU cache), zero-poll microVM teardown, an L7 egress proxy, warm pool, Python SDK, and a native Linux KVM microVM backend alongside in-process kiri hive and kiri fleet CLI commands (kiri-node-ctl v0.4.0-alpha.3). kbx is installed on PATH across macOS, Windows, and Linux as the short alias for kiri box.
+  - Interactive xterm.js PTY terminal and desktop UI redesign. Full PTY terminal in both Container and Machine Terminal tabs, Grey theme, Liquid Glass window chrome (macOS 26+), unified Table and Split views, carded Settings with a dedicated General tab, font-size steppers, sidebar icons, and hiding Kubernetes from the sidebar when turned off.
+  - Transactional redb state and image storage. Migrates daemon state (state.db) and image metadata (images.db) from JSON files to copy-on-write redb databases with automatic first-start migration, crash repair, corrupt-copy preservation (*.corrupt-*), and safe downgrade compatibility.
+  New
+  - Built-in docker-credential-wincred on Windows and fixed missing Docker credential helper lookup on PATH in GUI builds and macOS shells.
+  - Linux Kubernetes CRI v1 & CNI: added Cilium CNI and k0s node support on Linux, universal Linux kubelet roots, [[seccomp_trusted_root]], and fixed Kubernetes 1.34+ DRA plugin registration over Unix sockets.
+  - Kiri Share: kiri share login now uses the Kiri Cloud browser device flow with --team support, decimal byte units, and accurate random-ending URL notices.
+  - Standalone kiri raw run: added opt-in per-container io_uring (--security-opt io_uring=allow) and bridged networking with -p port forwarding.
+  - Compose & Plugins UI: Compose resolves env_file lists via docker compose and preserves unsaved variable drafts across redraws; Plugins uses a single install box with directory icons and live download/startup progress.
+  Fixed and improved
+  - Security hardening across all three platforms. Default-deny /kiri/* allowlist for integrated WSL callers, fail-closed daemon.json "ip" default port-binding support with unsupported-key warnings in docker info, live group-membership checks on cri.sock, plugin secret isolation, bounded guest vsock relays, hardened Linux cgroup delegation, bridge ICC L3 hairpin and --internal network port isolation, KIRI_HOST_LOOPBACK=off enforcement for Forge ADD <url>, URL build contexts and proxies, mount-namespace verification on /kiri/build, and local domain cross-site checks.
+  - Engine, registry, and builder compatibility. Follows OCI indexes nested inside an index, preserves used images as untagged when re-tagged, fetches build base images through the configured registry proxy, restores Docker-compatible network connect on stopped containers, recreates missing -v bind folders on start, rejects inverted docker events time ranges, preserves kiri-init exec output that fills the keeper queue, and hardens Testcontainers compatibility across macOS, Linux, and Windows.
+  - Reliability and UX polish. Linux host-process backend shuts down and joins kiri-agent-* listener threads and closes listening Unix sockets on idle retire so thousands of sleep/wake cycles stay O(1) bounded; transient best-effort VM RPC timeouts no longer tear down VmLink (KIRI_AGENT_TIMEOUT_SECS); Windows published-port listeners wait without polling and preserve partial named-pipe reads at timeout; Linux retries container cgroup creation when systemd prunes empty parents; running machines stop cleanly and force-remove internal images on delete; and desktop Overview graphs and long error toasts render cleanly.
+ReleaseNotesUrl: https://github.com/libracoder/kiri/releases/tag/v0.4.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://docs.runkiri.com/
+- DocumentLabel: Features
+  DocumentUrl: https://github.com/libracoder/kiri/blob/HEAD/docs/features.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
