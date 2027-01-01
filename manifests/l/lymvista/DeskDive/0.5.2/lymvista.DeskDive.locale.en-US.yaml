@@ -1,0 +1,77 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: lymvista.DeskDive
+PackageVersion: 0.5.2
+PackageLocale: en-US
+Publisher: lymvista
+PublisherUrl: https://github.com/lymvista
+PublisherSupportUrl: https://github.com/lymvista/DeskDive/issues
+PackageName: DeskDive
+PackageUrl: https://lymvista.github.io/DeskDive/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/lymvista/DeskDive#documentation-and-community
+Copyright: Copyright (c) 2026 DeskDive contributors
+ShortDescription: Native Rust open-source desktop control agent for AI models with MCP support.
+Description: DeskDive gives any AI model or coding agent low-latency screen observation, pointer and keyboard control, and click-through overlays in a single native binary with no Electron shell or CUDA requirement. Physical mouse or keyboard input pauses automation immediately, and risky actions wait for local confirmation.
+Tags:
+- agent
+- ai
+- automation
+- computer-use
+- llm
+- mcp
+- voice-control
+ReleaseNotes: |-
+  DeskDive v0.5.2
+  This release consolidates queued runtime, duplex, grounding, platform, localization, and MCP updates since v0.5.1, adds spoken draft-vs-feedback guidance for acting realtime Brains, and fixes Windows 11 false-positive desktop coverage refusals caused by DWM-cloaked non-HUD windows.
+  Highlights
+  - Windows coverage fix & clearer diagnostics (Refs #355): skips DWM-cloaked non-HUD windows that render no visible pixels (DeskDive's own DeskDive.Layer HUD exclusion proof remains fail-closed even when cloaked) and splits the generic refusal error into four specific, privacy-safe messages with matching deskdive doctor fix guidance.
+  - macOS foreground & Dock backdrop fixes (Refs #308, #323, #346, #351): ignores the Dock's full-display backdrop layer and empty-bounds auxiliary surfaces, and adds bounded AX frontmost confirmation.
+  - Routing, grounding, and Gemini updates (Refs #320, #321, #341, #342, #345, #348, #352, #353, #354): derives 5-axis route capabilities, enforces bounded tool admission and KV-cache prefix ordering, validates native Gemini parameters, adds native Gemini Decisions wire support (kind = "gemini-decisions"), fixes norm1000 default units and mid-thought </think> JSON parsing, and adds optional max_tokens, vision_format = "jpeg", grounding_format, and opt-in 2-pass grounding_refine.
+  - Realtime duplex & voice output (Refs #316, #339, #347, #350): adds native vllm-omni-realtime and sglang-omni-realtime WebSocket dialects with combined audio/video delivery, cold-start setup buffering, single-slot context rotation, Gemini Live and Qwen-Omni ordering fixes, silent-liveness watchdogs, chunked 24 kHz mono PCM streaming with optional early sentence synthesis, echo-gated barge-in, heard-prefix settlement, optional PromptReport.text on attached IPC prompt reports (bounded at SessionMemory::MAX_CHARS, 2,000 characters), and draft-vs-feedback guidance for acting realtime Brains.
+  - Cross-platform control & Wayland (Refs #10, #161, #226, #227, #228, #255, #317, #318): adds opt-in reviewed background button presses (macOS AX, Windows UIA, Linux AT-SPI2), replaceable current-screen facts, single-dispatch Windows open_url foreground reconciliation, opt-in NVDA live-region announcements for overlay_annotate labels, KDE RemoteDesktop portal input, per-operation Wayland evidence, native niri support, opt-in Wayland virtual pointer/keyboard input, and opt-in Wayland HUD keyboard entry.
+  - MCP, Turkish locale & Windows ARM64 TLS (Refs #217, #221, #266, #278): dual-mode stateless MCP 2026-07-28 request handling with opaque per-client state handles and OpenCode pooling support, Turkish (tr) Unicode and ASCII UI catalogs with multiset placeholder validation, and Windows ARM64 native-tls (excluding ring on ARM64).
+  - Additional regression coverage & docs (Refs #146, #158, #182, #312): adds regression tests for macOS unknown_text_focus, post_action = "client_managed", and Windows interrupt_on_external_input, plus README refresh (#356) and local llama-server notes (#352).
+  Binary Size Ceiling, Provenance & Signing
+  - Starting with v0.5.2, all stripped release binaries share a <= 25 MiB (26,214,400 B) ceiling (updated from 21 MiB in v0.5.1).
+  - Windows x64, Linux x64, Linux ARM64, and macOS Intel archives were built by GitHub Actions run 51964559292 (629a2292). macOS Apple Silicon (aarch64-apple-darwin) was built natively on Apple Silicon from tag v0.5.2 (629a2292, MACOSX_DEPLOYMENT_TARGET=11.0, rustc 1.100.1) after hosted ARM64 macOS CI jobs were cancelled prior to step execution.
+  - Windows x64 binaries remain unsigned while SignPath certificate issuance is pending; macOS builds are unsigned and not notarized. Verify all five archives against SHA256SUMS (no workflow SLSA attestation bundle was published for this mixed-provenance release).
+  Release Artifacts (<= 25 MiB stripped ceiling)
+
+  | Target                                     | Archive                                   | Archive Bytes | Unpacked Bytes | Unpacked MiB | Headroom Below 25 MiB |
+  | ------------------------------------------ | ----------------------------------------- | ------------- | -------------- | ------------ | --------------------- |
+  | Windows x64 (x86_64-pc-windows-msvc)       | deskdive-x86_64-pc-windows-msvc.zip       | 8,414,309     | 20,448,256     | 19.501       | 5.499                 |
+  | Linux x64 (x86_64-unknown-linux-gnu)       | deskdive-x86_64-unknown-linux-gnu.tar.gz  | 8,785,827     | 19,407,600     | 18.509       | 6.491                 |
+  | Linux ARM64 (aarch64-unknown-linux-gnu)    | deskdive-aarch64-unknown-linux-gnu.tar.gz | 8,253,997     | 17,376,008     | 16.571       | 8.429                 |
+  | macOS Intel (x86_64-apple-darwin)          | deskdive-x86_64-apple-darwin.tar.gz       | 7,733,989     | 16,646,736     | 15.876       | 9.124                 |
+  | macOS Apple Silicon (aarch64-apple-darwin) | deskdive-aarch64-apple-darwin.tar.gz      | 7,286,811     | 15,519,360     | 14.800       | 10.200                |
+
+  39b7b4b2f4fc6ee54da388e56c8c6b6402d407b6d9d515e7a324ca4485aea660  deskdive-aarch64-apple-darwin.tar.gz
+  77a6618c8ab9582ea781f0b810acf1bae6b96976a5f5be42e274575368e75295  deskdive-aarch64-unknown-linux-gnu.tar.gz
+  da8342d9b557eac54a4fb33fe9269ab3785e5fabfff35c1ecfdcd38ab3b09b1c  deskdive-x86_64-apple-darwin.tar.gz
+  87f4403df4c82e10c890abe1c32ebd64fa3e3fb4b57b97002eb52a923bbed8b1  deskdive-x86_64-pc-windows-msvc.zip
+  7d0dbf0ce487d5c3bfec9e60d16b667a182611da053cceac690e192612a143ab  deskdive-x86_64-unknown-linux-gnu.tar.gz
+  Contributors
+  Thanks to community contributors who authored, reviewed, tested, or reported fixes in v0.5.1..v0.5.2:
+  - @adolph1700 / adolph1700 (#308, #323)
+  - @SomeoneWithOptions / Andres Castellanos
+  - @daierenao / daieren (#346, #351)
+  - @donbowman / Don Bowman (#10)
+  - @duroey / duroey (#347, #350)
+  - @Echolonius / Echolonius (#339)
+  - @feiiiiii5 / Yufeiyang Chen (#345)
+  - @LastMagni / LastMagni
+  - @lothesito / Paz (#226, #228)
+  - @NateD2000 / Nate Holmes (#221)
+  - @pytrck / PYTRCK (#318)
+  - @wasabihu / Wasabi (#321, #348)
+  - @yhdhaidong / ShuYaoNing (#278)
+  - @YichengQiao / YichengQiao
+  - @zhanghf170-dotcom / zhanghf170-dotcom (#341, #342, #352, #353, #354)
+ReleaseNotesUrl: https://github.com/lymvista/DeskDive/releases/tag/v0.5.2
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/lymvista/DeskDive/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
