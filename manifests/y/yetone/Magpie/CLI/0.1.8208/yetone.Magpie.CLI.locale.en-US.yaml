@@ -1,0 +1,60 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8208
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  When long chats in Anthropic's format are answered by a provider that speaks another one, magpie now holds 73 MB instead of 112 MB while eight answers come in.
+  This is the case of Claude Code used with a model whose provider speaks OpenAI's format. magpie has to take the whole conversation apart to translate it, and it kept those parts until the answer was finished, which can be many minutes. Now it lets them go as soon as the answer has said its first word, because nothing needs them from then on.
+
+  | Requests of 4 MB at once, magpie's memory 30 seconds later, answers still coming in | Before (v0.1.8200) | After (v0.1.8208) | Change       |
+  | ----------------------------------------------------------------------------------- | ------------------ | ----------------- | ------------ |
+  | Eight, in the app                                                                   | 112 MB             | 73 MB             | −35%         |
+  | Eight, magpie serve                                                                 | 117 MB             | 75 MB             | −36%         |
+  | Five, in the app                                                                    | 82 MB              | 57 MB             | −30%         |
+  | Three, in the app                                                                   | 60–75 MB           | 46–47 MB          | −22% or more |
+
+  - Who gains: people with several long chats at the same time whose agent and provider speak different formats, in any pairing.
+  - Later for slow answers: when the first word takes 9 seconds, nothing changes for the first half minute (144 → 143 MB with eight). The memory is given back about a minute after the requests: 147 → 73–74 MB.
+  - No clear change: the highest point, reached while the requests come in (159–161 → 158–159 MB in the app), CPU (with five at once it was 0.42–0.44 → 0.45–0.48 seconds, for the same amount of work), and chats whose agent and provider speak the same format (71 → 72 MB with eight in OpenAI's Responses format).
+  - Same as before: answers that the provider can carry on with when they break off (some DeepSeek and Kimi models, for example) keep the conversation until their first tool call, and OpenCode's free models keep it to the end.
+  - What stays the same: what is sent on and what comes back.
+  Measured on an Apple M4 Pro with 14 plugins installed, uncompressed requests going to a test server on the same computer that said a few words and then held its answers open. "In the app" means the app's own memory setting, tested without its window. The two versions ran in turns, 2 runs each, and the value between the two is shown. Runs differ: 112–113 → 73 MB in the first row, 115–119 → 75 MB in the second, 82–83 → 57–58 MB in the third.
+  Features
+  Other
+  - A contributor’s row now shows which accounts are linked to it, such as gandli on X.
+  Performance Improvements
+  Routing
+  - The gateway now frees the original conversation as soon as a translated reply is spoken, using less memory.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.8208
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
