@@ -1,0 +1,96 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: rends-east.Reemoat
+PackageVersion: 0.16.0
+PackageLocale: en-US
+Publisher: rends-east
+PublisherUrl: https://reemoat.com/
+PublisherSupportUrl: https://github.com/rends-east/reemoat/issues
+PrivacyUrl: https://app.reemoat.com/privacy
+Author: Nikita Kinelovsky
+PackageName: Reemoat
+PackageUrl: https://github.com/rends-east/reemoat
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/rends-east/reemoat/blob/HEAD/LICENSE
+Copyright: © 2026 Reemoat
+ShortDescription: Self-hosted remote control for running coding agents on your own machines.
+Description: |-
+  Reemoat runs Claude Code, Codex, OpenCode, Kimi Code, Grok Build and Cursor on machines you own, and lets you supervise them from your laptop or your phone. It is self-hosted and end-to-end encrypted, with no account required.
+
+  - Six agents in one app, each signed in with the account you already have or pointed at a provider such as OpenRouter; a plugin can add any other agent that speaks ACP.
+  - Agents can message one another on the same machine or across your machines, so one agent can hand a task to another and get the answer back.
+  - Start a session, approve a command and read what it did from anywhere; the daemon is the source of truth, so the agent does not notice when you disconnect.
+  - Every session gets its own git worktree, so agents working in parallel each have their own copy of the code.
+  - Agents run on your hardware with your files, credentials and git, and the relay in between forwards bytes it holds no key for.
+Tags:
+- agent
+- agent-team
+- agentic
+- ai
+- claude-code
+- code
+- codex
+- coding
+- coding-agent
+- large-language-model
+- llm
+- multi-agent
+- opencode
+- programming
+- remote-control
+- self-hosted
+ReleaseNotes: |-
+  Added
+  - A new device waits until you let it in from one you already use. Sign in on a new phone and it shows a code; your other devices show the phone, the same code, Not me and Let in. One press opens all your machines to it, including those that are switched off at the moment. Until then it sees their names and can open none, so a stolen password alone no longer reaches them. Devices that have already opened a machine stay in, and nothing is asked about the ones you have now. A machine too old to have kept a list of them locks at its second start, with whoever opened it in between. The same is asked about an API key used from a new place, and before a newly added machine's agents may message the ones on your others.
+  - Ask about new devices, a switch under All my devices in Privacy and Device access, turns that off for one machine. REEMOAT_DEVICE_APPROVAL=off in a machine's environment does it before the first start, for a machine whose owner has no terminal on it: if every device you had let in is lost, a machine is opened again only from its own terminal, with pnpm client devices approve. Update the server first, then the machines, then the apps.
+  - Say which of your devices can see a computer. Settings → Privacy, on the computer itself: Only this computer, Selected devices or All my devices. The same choice is under Device access on every machine of yours. A device that is not let in stops listing the machine, is refused by the machine itself, and deletes the conversations it had kept from it. A computer set up by the app from now on is visible only to itself until you say otherwise; computers already set up, and machines installed with the command, stay visible to all your devices.
+  - A computer visible only to itself cannot be reached from outside at all. Only this computer now also takes it off the server's relay: no phone, no other machine and not the server either can open a connection to it, while the app on that computer goes on as before. To let a phone in, change the setting on the computer. pnpm client devices open does it from a terminal there.
+  - Agents on other machines can be kept from messaging a machine's agents, with a switch beside that choice. It starts off on a computer that is hidden.
+  - A hidden machine can still be retired from any device, under Settings → Machines.
+  - Your device's own approval code is under Settings → Devices, to compare when another machine asks whether to let it in.
+  Changed
+  - Your password is asked for before anything that could take the account from you: changing the email address, creating an API key, retiring another device, signing another one out, sharing a machine with another account and making another admin. A stolen sign-in could do all of them. Signing yourself out asks for nothing. An app older than this is told to update when it tries. cpctl key, email, devices --revoke, sessions --all, share and admin adduser --admin ask too.
+  - Retiring a machine, or ending a share, closes what was open: its connections within ten seconds and its own link to the server within twenty, where they used to last until their token died.
+  - Privacy and Device access say what they show: one line on top, what each choice means under it, and the devices after that. Remove is offered only while the machine is kept to the devices listed, since otherwise a removed device was simply listed again.
+  - Android phones are listed by model instead of all being called "localhost".
+  - An agent's answer takes far less room on disk, and a long conversation opens from fewer pieces. Words that arrive together are stored together instead of one row each. Conversations already stored stay as they are.
+  - An agent that reports on a task is told what is still missing: that the column waits for an outcome, and which ones there are. An agent writing to one that waits for its person is told that too, and an idle notice comes after background work rather than in the middle of it.
+  - The app opens on what it last showed. The list and the conversations opened most recently (the last 12) are kept on this device and drawn at once, then brought up to date; a launch no longer waits for the server. A remembered session shows no status until its machine has answered. The copy is deleted when you sign out, wherever that was done from.
+  - A circle means trouble with the network. Coming back to the app gives the connection five seconds before anything is drawn about it, however long you were away, and a launch no longer opens on one.
+  - An answer arrives evenly. Text is let out at a steady pace and the conversation glides after it, instead of jumping several lines at a time; under a finger nothing moves. Drawing a long answer costs a phone much less.
+  - Conversations, screens and the menu open and close at once, and slide. The list stays alive under an open conversation and is where you left it; a long conversation draws its end first and the rest above it. On a slow phone the longest one took a second to start moving after a press and now takes a tenth.
+  - Send and Stop are slightly larger on a phone.
+  Fixed
+  - A message sent on a bad connection is delivered once. If its answer is lost, the app asks again by itself for up to a minute and the machine recognises the message, so it neither returns to the box nor reaches the agent twice. A message written just as the connection drops waits up to 15 seconds for it. Update the machines before the app, or it behaves as before.
+  - A message waiting for the agent survives a restart of the machine's daemon and is delivered once the agent is back.
+  - What you type while a message is on its way is kept if that message comes back to the box.
+  - A computer that slept in the middle of a turn no longer has that turn ended when it wakes. Hours asleep were counted as the agent saying nothing.
+  - On Linux, a build killed for lack of memory no longer stops the daemon and every other agent. Applied by the next deploy/deploy.sh.
+  - Removing a worktree no longer deletes an .env or a local database without a word. Files git ignores that nothing would rebuild are named and refuse the removal, unless it is forced.
+  - An agent installed or assembled on a machine can be given a task at once, not up to a minute later.
+  - Scrolling up slowly while the agent is writing is no longer pulled back down. The conversation let go of its foot only after a quick movement; a slow one was undone by every new piece of text.
+  - One message can no longer take the app down. A few kilobytes of nested quotes or lists crashed the screen every time that conversation was opened; now it is drawn as it was written.
+  - A permission card hides nothing. Characters that are invisible or turn the order of the text around are shown by their names, in the command, the title and the diff, and a long command says how many lines it has and opens whole.
+  - A link that says one site and goes to another shows where it goes, in brackets after it.
+  - ~5 min … ~10 min is not struck through, table columns keep their alignment, and <br> in a table cell is a line break.
+  - Enter that finishes a word in a Japanese, Chinese or Korean keyboard no longer sends or saves on macOS.
+  - Cells copied from a spreadsheet are pasted as text, not as a picture of them.
+  - A command's output comes back when the connection does, however long that takes.
+  - A turn Kimi could not finish says why. When its provider refused the request, the chat showed nothing at all. A message sent while Kimi is busy with work of its own waits for it instead of failing.
+  - Removing a worktree no longer loses commits made outside any branch, and says so when git refuses for a reason of its own. A worktree whose creation a hook stopped is taken away again, with its branch.
+  - A downloaded file that could run is shown in its folder instead of being opened for many more kinds of file: disk images, installers, scripts.
+  - A machine no longer stays offline until its daemon is restarted when the relay, or a proxy in front of it, accepts the daemon's connection and never answers. The daemon gives up on such a dial after 20 seconds, says so in its log, and dials again.
+  - Your own git settings no longer change what Reemoat shows of a session's work. With diff.external set, a board's judge was shown that tool's output instead of the diff, or no diff at all where the daemon could not start the tool. With diff.relative set, a session in a subfolder of a repository listed files that did not exist and lost the line counts of the ones that did. With diff.noprefix set, a patch could not be applied with git apply.
+  - An agent set to a model by its full name starts even when Claude lists that model only by its short one. Claude's list changes by itself, and at times the newest model stands there only as "opus": the agent was then refused with "claude has no model called …" minutes after it had worked.
+  - A phone that lost its network no longer uses up your connections. The server kept every connection a sleeping phone had left behind, until after some days there was no room for new ones and nothing would load on any device. Now it closes those that stopped answering, within three minutes. This comes with the server; no app needs updating.
+  - An agent's question loads by itself when the connection comes back. One failed attempt used to leave an error and a Submit that did nothing until the conversation was opened again.
+  - A failed read no longer says that the request may have arrived. That is said only of what could have changed something.
+ReleaseNotesUrl: https://github.com/rends-east/reemoat/releases/tag/v0.16.0
+Documentations:
+- DocumentLabel: Install Reemoat
+  DocumentUrl: https://reemoat.com/install/
+- DocumentLabel: Security
+  DocumentUrl: https://reemoat.com/security/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
