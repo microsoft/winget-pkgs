@@ -1,0 +1,50 @@
+# Created using wingetcreate 1.28.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: DigitalSolutions.KodinnAgent
+PackageVersion: 0.9.9
+PackageLocale: en-US
+Publisher: Passaro Francesco Paolo
+PublisherUrl: https://www.digitalsolutions.it
+PackageName: Kodinn Agent
+PackageUrl: https://github.com/francescopaolopassaro/kodinn-agent
+License: MIT
+ShortDescription: 'Kodinn Agent: a terminal AI coding agent (cloud and local models, plan/build modes, git, MCP).'
+Moniker: kodinn
+Tags:
+- ai
+- agent
+- cli
+- coding
+ReleaseNotes: |-
+  First release without the beta label.
+
+  ### New
+  - A team of agents with a shared task board: team_task (create / list / claim / update, with an owner and tasks that wait on others), team_create,
+    team_delete, and agent_send to="*" to write to the whole team. A free worker takes the next open task by itself.
+  - Messages between sessions on the same machine, between KodinnCli windows and the Kodinn app: /peers lists them, /peers send writes to one, and the
+    model has a peers tool. A received message is labelled as coming from another session, never from you. Limits: 8,000 characters, 20 a minute per
+    sender, 50 unread. KODINNCLI_PEERS=0 turns it off.
+  - monitor: follows a command running in the background (run_shell with background) and returns only the new lines, optionally only those matching
+    a pattern, instead of rereading the whole output.
+  - --json-schema with -p: the answer comes back as data. The model gets a structured_output tool shaped by your schema; the value is checked
+    against it (every mismatch is reported so the model can fix them at once) and returned as structured_output in --output-format json.
+  - notify (a desktop notification when a long job is done or the work waits on you), send_file (puts a produced file in front of you), and the
+    computer stays awake for the whole turn (KODINNCLI_NOTIFY=0 / KODINNCLI_AWAKE=0 turn them off).
+  - Commands: /tag, /color, /pr, /fast, /reload-plugins, /ide, /peers, /next, /magicdocs.
+  - Comfort: a suggested next prompt (/next), a one-line "while you were away" summary after a pause, short labels for groups of tool calls, and living
+    docs. KODINNCLI_COMFORT=0 turns them off.
+  - Eight bundled skills: simplify, debug, stuck, verify, remember, batch, loop, skillify.
+
+  ### Changed
+  - Waiting is visible in the chat. A Free Router wait or a provider retry is one line, "⏳ … retrying in 0:42", rewritten every second, not a silent pause.
+  - A route that goes silent in the middle of an answer no longer ends the turn: the request goes out again on the next route (up to three times in a row),
+    with a line saying the answer starts over.
+  - The model is told about the shell it writes for, by system: bash on Windows (forward slashes, no dir/copy), PowerShell, sh on macOS (BSD tools)
+    and on Linux (GNU tools). Before, bash on Windows could eat backslashes and create files with broken names.
+  - A reply that ends announcing a step without taking it ("Now I add the tests:") is nudged once to take it, instead of leaving the screen looking stuck.
+  - The team and message tools are always available to the model (before, they had to be searched for first).
+  - The verbose log (--verbose_log) now records the Free Router and retry decisions (freerouter, guard) and the messages between sessions (peers).
+ReleaseNotesUrl: https://github.com/francescopaolopassaro/kodinn-agent/blob/main/CHANGELOG.md
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0
