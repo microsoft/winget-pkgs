@@ -1,0 +1,70 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.usage
+PackageVersion: 8.0.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://jdx.dev/
+PublisherSupportUrl: https://github.com/jdx/usage/issues
+Author: Jeff Dickey
+PackageName: usage
+PackageUrl: https://usage.jdx.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+ShortDescription: A specification for CLIs
+Description: |-
+  Usage is a spec and CLI for defining CLI tools. Arguments, flags, environment variables, and config files can all be defined in a Usage spec. It can be thought of like OpenAPI (swagger) for CLIs. Here are some potential reasons for defining your CLI with a Usage spec:
+
+  - Generate autocompletion scripts
+  - Generate markdown documentation
+  - Generate man pages
+  - Generate type-safe SDK client libraries for TypeScript, Python, and Rust
+  - Use an advanced arg parser in any language
+  - Scaffold one spec into different CLI frameworks-even different languages
+  - [coming soon] Host your CLI documentation on usage.sh
+Moniker: usage
+Tags:
+- cli
+- spec
+ReleaseNotes: |-
+  Changed
+  - (argv) Derived CLIs now produce smaller binaries. Static flag, argument, and metadata tables are stored as packed string tables with bitset booleans, which removes most per-flag pointers and relocations. A derived mise CLI shrank by about 83 KiB (6.6% of the stripped binary). Also, Parser now compiles only the optional grammar features a CLI uses (default-subcommand flag routing, sigil arguments, clauses, allow_missing_positional lookahead), so flat CLIs leave the unused code out. (#1759, #1757, #1756)
+  - (lib) ParseOutput now shares commands through Arc instead of deep-cloning them on every parse and every subcommand descent. (#1754)
+  - (go) usage::go::generate now runs the same validation as generate_with_types. It refuses specs that combine unknown_env with a mount. Before, it produced a Go parser that rejected the environment variables of mounted commands. (#1753)
+  - (usage-rs) Completion::run and Completion::run_in now write the --install status report to stderr, so out only ever holds the completion script. This matches usage generate completion --install. (#1752)
+
+  Breaking Changes
+  usage-lib
+  - The miette Cargo feature has been removed. Enable the new jdx-err feature instead, which implements jdx_err::Diagnostic for UsageErr, KdlError, and KdlDiagnostic. These implementations keep error codes, severity, help text, labeled spans with filenames, and related diagnostics. You can also drop the feature and use the built-in usage::miette renderer, which hasn't changed. (#1750)
+    usage-lib = { version = "8", features = ["jdx-err"] }  # was features = ["miette"]
+  - usage::go::generate now returns Result<String, String> instead of String. (#1753)
+    let source = usage::go::generate(&spec, &GoOptions::default())?;
+  - ParseOutput.cmd is now Arc<SpecCommand>, and ParseOutput.cmds is now Vec<Arc<SpecCommand>>. Reading fields still works through Deref. To get an owned SpecCommand, use Arc::unwrap_or_clone(out.cmd) or (*out.cmd).clone(). (#1754)
+  usage-config
+  - Format gains a Kdl variant (behind the kdl feature) and is now #[non_exhaustive]. Any match on it needs a wildcard arm. Format::of returns Some(Format::Kdl) for .kdl paths. FileLayer::as_kdl has been removed. (#1751)
+    // Before
+    let layer = FileLayer::at(&path, FileScope::Project).as_kdl();
+    // After
+    let layer = FileLayer::at(&path, FileScope::Project).as_format(Format::Kdl);
+  usage-rs
+  - Callers that need the --install report in a custom writer should switch to Completion::run_split or Completion::run_split_in. (#1752)
+  usage-argv (only affects code that builds or inspects tables by hand; derived CLIs need no changes)
+  - Event::ClauseSeparator now carries clause: &Clause instead of an owned Clause. (#1755)
+  - help::Style now holds a &'static Palette. Style::palette, embedded::outcome_paletted, and the derive-generated embedded_outcome_paletted / embedded_outcome_into_paletted all take &'static Palette. Make custom palettes const or static and pass a reference: (#1755)
+    const PALETTE: usage_rs::help::Palette = usage_rs::help::Palette::DEFAULT.metavar("cyan+bold");
+    let style = usage_argv::help::Style::COLOURED.palette(&PALETTE);
+  - BindingType and Flag::binding_type have been removed. Global-flag mirroring still requires matching Rust types, but the check now runs on demand through hidden TypeId-based trait methods. Manual CommandArgs/Subcommands adapters must forward flag_type_id. (#1756)
+  - Parser has a fourth const generic, const FEATURES: u32 = PARSER_FEATURES_ALL. Parser::new and Parser<'t, 'a, 'v> keep their full behavior. Code that is generic over every specialization needs to add const FEATURES: u32. Parser::with_features and the PARSER_FEATURE_* constants are new. (#1757)
+  - Command::flags / Command::args slices have been replaced by flag_tables / arg_tables. The same applies to Clause and to CommandMeta's flag_meta_tables / arg_meta_tables. Changes for hand-written code: (#1759)
+    - Build tables with the new flag_table!, arg_table!, flag_meta_table!, and arg_meta_table! macros.
+    - Read properties through the accessor methods on FlagRef / ArgRef / FlagMetaRef / ArgMetaRef (flag.name(), flag.longs(), flag.global(), and so on).
+    - Set boolean properties with the CMD_* / CM_* bit constants. On CommandMeta, start from CommandMeta::EMPTY.bits so CM_ARGS_OVERRIDE_SELF stays enabled.
+ReleaseNotesUrl: https://github.com/jdx/usage/releases/tag/v8.0.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usage.jdx.dev/cli/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
