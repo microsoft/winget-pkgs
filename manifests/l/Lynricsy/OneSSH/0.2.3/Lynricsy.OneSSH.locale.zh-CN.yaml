@@ -1,0 +1,37 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Lynricsy.OneSSH
+PackageVersion: 0.2.3
+PackageLocale: zh-CN
+Publisher: Lynricsy
+PublisherUrl: https://github.com/Lynricsy
+PublisherSupportUrl: https://github.com/Lynricsy/OneSSH/issues
+PackageName: OneSSH
+PackageUrl: https://github.com/Lynricsy/OneSSH
+License: GPL-3.0-only
+LicenseUrl: https://github.com/Lynricsy/OneSSH/blob/HEAD/LICENSE
+ShortDescription: 面向 AI Agent 的集中式 SSH 网关，提供 MCP 接入、凭据托管、细粒度授权与全程审计。
+Description: OneSSH 是用 Go 编写的集中式 SSH 网关：单个二进制同时提供无状态 Streamable HTTP MCP、OAuth 2.1 授权、管理 API、实时活动流和浏览器终端。SSH 私钥与密码经 AES-256-GCM 加密存储，凭据不出网关；Agent 通过绑定主机与权限范围的令牌访问远端主机，令牌随时可撤销；每次调用与权限拒绝均写入审计日志。
+Tags:
+- mcp
+- ssh
+- 人工智能
+- 审计
+- 网关
+ReleaseNotes: |-
+  新增：从 Agent 本机上传文件
+  现在可以把本机的构建产物、压缩包等二进制文件直接传到受管主机，无需让模型读取文件、编码为 Base64 或分块拼接。单文件最大 8 GiB，可指定 SHA-256；上传中断或校验失败时保留原文件。查看 curl 示例 · #50
+  1. 调用 MCP 工具 file_upload，指定远端主机和目标文件路径，取得一次性上传凭据。
+  2. 在文件所在的机器上用 curl -T 等方式发送原始文件，须在 5 分钟内开始上传。上传成功后返回字节数和 SHA-256。只有远程 MCP 工具、不能在本机发起 HTTP 请求时，可继续使用 WebUI 上传。
+  升级须知
+  - 反向代理：使用新功能时需转发 PUT /mcp/uploads，允许相应大小的请求体并传递 Authorization 和 Content-Length。多实例部署须将凭据申请和上传路由到同一实例。
+  - 覆盖文件：file_upload 写入临时文件后再替换目标，会更换 inode，末级符号链接也会被替换。要原地编辑已有文本，仍可用 file_write 或 file_edit。
+  - 权限与审计：新工具归入 files 组。网关在上传开始和替换文件前复查权限及路径策略。file_upload 表示签发凭据，file_upload_put 记录实际上传结果。
+  What's Changed
+  - feat(mcp): ✨ 支持从 Agent 本机流式上传二进制文件 by @Lynricsy in https://github.com/Lynricsy/OneSSH/pull/52
+  - chore(release): 🚀 准备 v0.2.3 by @Lynricsy in https://github.com/Lynricsy/OneSSH/pull/53
+  Full Changelog: https://github.com/Lynricsy/OneSSH/compare/v0.2.2...v0.2.3
+ReleaseNotesUrl: https://github.com/Lynricsy/OneSSH/releases/tag/v0.2.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
