@@ -1,0 +1,123 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.mise
+PackageVersion: 2026.12.23
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/jdx/mise
+Author: jdx
+PackageName: mise-en-place
+PackageUrl: https://mise.en.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+ShortDescription: Your dev env, already prepped.
+Description: Your dev env, already prepped. One tool to manage languages, env vars, and tasks per project, reproducibly.
+Moniker: mise
+Tags:
+- cli
+- dev-tool
+- env
+- environment
+- task
+ReleaseNotes: |-
+  User: Update pull requests now follow a schedule in mise.toml and hold breaking updates for review, and mise deps upgrade can run all of a project's providers at once. This release also fixes a 2026.12.22 regression that made some commands exit 0 silently when a connection broke. See Breaking Changes before upgrading, especially if a workflow passes --pr-security.
+
+  - Dependency updates (experimental): per-group schedules, conditional bumps, grouped breaking updates, and a configurable provider list for mise deps upgrade.
+  - Bootstrap: project-owned SSH config files, secrets for Compose projects, commands that run as root, and on_change failures that stay visible until they succeed.
+  - Nix (experimental): flake inputs from any public host, Python and other language libraries in flake shells, packages shared between projects, and safer forced reinstalls.
+
+  Dependency updates (experimental)
+  - Schedules for update pull requests. Set schedule to "daily", a weekday or a list of days (UTC), for all groups or for one, and run mise upgrade --pr every day. On other days, a group only gets fixes for known vulnerabilities, unless security = false. --group runs the groups it names on any day. #17949
+    [upgrade_prs]
+    schedule = "tuesday"
+    [upgrade_prs.groups.internal]
+    cargo = ["acme-*"]
+    schedule = "daily"
+  - Grouped breaking updates. breaking = "grouped" puts all of a group's breaking updates in one separate pull request, for packages that have to move together. #17966
+  - Conditional bumps. With bump_when, a group's bump and pin wait until an expression is true, for example until the project's rust-version is high enough. Until then the group only updates within its existing requirements. #17941
+    [upgrade_prs.groups.cargo-rattler]
+    cargo = ["rattler", "rattler_*"]
+    bump = true
+    bump_when = 'semver(rust_version, ">1.97")'
+  - mise deps upgrade --all runs every provider the project has files for, including docker, github-actions and terraform. kubernetes and pip still have to be named. With a minimum release age, providers that cannot enforce it are skipped with a warning. #17937
+    mise deps upgrade --all --bump --dry-run
+  - Default providers. upgrade_providers replaces detection for a plain mise deps upgrade and for mise upgrade --deps. #17938
+    [deps]
+    upgrade_providers = ["npm", "uv", "github-actions", "docker"]
+  - Docker tags with a suffix. --bump now moves 26.10.0-alpine to 26.12.0-alpine, never to another suffix, and says why when it keeps a suffixed tag. This also applies to kubernetes and to update pull requests, so images such as python:3.14-slim may start getting updates. #17953
+  Older mise versions reject a mise.toml with these new keys, so set min_version if others use the project.
+
+  Bootstrap
+  - Custom SSH config. mise bootstrap remote and mise run --on can use a project's own file, set under [bootstrap.remote] or per host. -F / --ssh-config overrides it for one bootstrap or exec run. OpenSSH then ignores ~/.ssh/config unless the file includes it. #17911
+    [bootstrap.remote]
+    ssh_config = "ssh_config"
+  - Secrets for Compose projects. List [bootstrap.secrets] inputs under secrets, and only that project's Compose commands receive them. fnox_dir selects the directory fnox runs in, and mise bootstrap compose apply and status accept --prompt-secrets. With sudo = true, a sudoers rule that allows only docker is not enough. #17956
+    [bootstrap.secrets.syncthing_api_key]
+    env = "SYNCTHING_API_KEY"
+    [bootstrap.compose.household]
+    project_dir = "{{ config_root }}/stacks/household"
+    secrets = ["syncthing_api_key"]
+  - Commands as root. Hooks and on_change accept run_as = "root". mise runs the command directly if it is already root, and otherwise uses sudo, run0 or doas. Older versions reject the table form of on_change, so set min_version when you use it. #17977
+    [bootstrap.files."/etc/default/grub.d/50-console.cfg"]
+    content = 'GRUB_CMDLINE_LINUX="console=ttyS0"'
+    on_change = { run = "update-grub", run_as = "root" }
+
+  Nix (experimental)
+  - Flake inputs from any public host. Inputs pinned in flake.lock on FlakeHub, GitLab, SourceHut, Codeberg and other public HTTPS hosts now work in trusted projects. Private hosts and URLs with credentials are refused, and most of these downloads do not go through an HTTP proxy. mise nix lock cannot lock gitlab: and sourcehut: inputs yet. #17968
+  - Language libraries in flake shells. PYTHONPATH, PERL5LIB, RUBYLIB, GEM_PATH and R_LIBS_SITE apply without --hook in trusted projects when every entry is inside the shell's own packages. A shell with python3Packages.requests can now import requests. Paranoid mode's config category still requires an approved hook. #17967
+  - More packages install. nix:netcat, nix:dig and nix:cargo-edit now work, and nix:dnsutils includes dig. jdix 1.12.0 adds Bazel 7-9, minikube and Emscripten on Linux, and Mono, LDC and clang-tools on macOS. It also corrects paths in gdb and GIMP on x86-64 Linux; run mise install --force nix:gdb to update an installed copy. #17924, #17919
+  - Known problem: outdated flake shells after a commit. If a flake asks for its Git revision, for example with self.rev or "dirty", a prepared [flake] shell can keep the old answer after a commit or an edit. This also affects 2026.12.19 to 2026.12.22, and is fixed for the next release. #18002
+
+  Tasks, completions and daemons
+  - More fields in task templates. Templates and [monorepo.task_defaults] accept raw, interactive, quiet, hide and raw_args. A value on the task wins, including an explicit false. #17962
+    [monorepo.task_defaults.compose]
+    run = "docker compose"
+    raw = true
+    raw_args = true
+  - Completions that follow their sources (experimental). With sources, a [completions] command runs again when a listed file changes. Older mise versions reject the key. This also fixes task sources with ? or [...] patterns, exclusions outside the root, and directories with glob characters in their names; affected tasks may run once more. #17933
+    [completions.mycli]
+    run = "mycli --completions {shell}"
+    sources = ["src/**/*.ts", "package.json"]
+  - Daemon URLs use pitchfork's proxy.advertised_port, so a proxy on 8443 behind a redirect from 443 is shown without a port. #17976
+
+  Changed
+  - Smaller, faster flake shells. Packages from a binary cache are stored once and shared between projects. In the author's Linux tests, prepared shells for nine projects went from 5.7 GB to 0.45 GB. Existing shells are converted on next use; mise nix store gc removes the old copies. #17912
+  - Faster changes in projects with many locked nix: tools. Changing one tool no longer re-evaluates the others: with 47 tools on 3 CPUs, mise use went from 19.6 s to 4.3 s. Run mise lock after resolving a conflict in mise.lock, because mise use no longer repairs other tools' nixpkgs entries. New lockfiles also follow the umask instead of always being mode 600. #17959
+  - Fewer GitHub API requests. mise asks only once per command for a release or attestation that does not exist, which saves rate limit. #17974
+  - Backend column in mise installs ls, to tell apart two installations of the same version. #17955
+  - Version pinning docs now explain why min_version is a minimum, and when to use a localized wrapper for an exact version. #17940
+
+  Fixed
+
+  Command line and configuration
+  - mise ls-remote, mise latest, mise self-update, mise plugins install and mise generate tool-stub report a broken connection and exit 1. In 2026.12.22 on Linux and macOS they could print nothing and exit 0. Checks such as mise lock --check and mise doctor also keep their exit code when piped to head. #17980
+  - A variable marked required in an included file can be set by the including file or another include, in any order. #17914
+  - Version files linked to the same name without the dot, such as .node-version -> config/node-version, are read again. #17950
+  - Identical config warnings appear once per command, and warnings for task-only keys such as extends say where to set them. #17961
+  - An unknown key in [upgrade_prs] no longer invalidates the whole mise.toml; only the update pull request commands fail. #17970
+  - A node.mirror_url without https:// gives a clear error instead of a panic. #17943
+  - watch_files hooks no longer hang the prompt when .git or its HEAD log is a named pipe. #17926
+
+  Tools, shims and tasks
+  - Directories linked into a tool's bin directory no longer get shims, so installing mole does not add bin and lib commands. mise reshim removes existing ones. #17930
+  - On Linux and macOS, a shim and a launcher that keep starting each other stop with an error after 64 nested rounds instead of filling the process limit. #17946
+  - Tools linked by full backend ID, such as github:cli/cli, get shims. Run the same mise link command again to repair an older link. #17932
+  - With the identity install layout, mise prune removes unused installs left behind when a tool changed backends. #17955
+  - A conda: tool without a build for another platform no longer makes installs of other tools fail when a lockfile is used. #17963
+  - Paths from [monorepo.path_aliases] find file tasks without their extension, and tasks by their own aliases. #17984
+
+  Bootstrap and dotfiles
+  - A failed on_change command from mise bootstrap remote is retried on the next run. Status and plans list commands that are still due, and count them for --missing and --detailed-exitcode. Projects that merge dotfiles into the same file on one host no longer share a record. #17972
+  - Bootstrap commands work when ignored_config_paths covers the global config. Such a run records no dotfile history. #17931
+  - On macOS, only user attributes that differ are written, so a refused write to an unchanged home no longer blocks the rest. #17982
+  - history.allow_secret_values matches values inside Markdown code spans. #17964
+
+  Nix (experimental)
+  - If mise install --force nix:<tool> fails or is interrupted with Ctrl+C, the previous installation stays. #17927
+ReleaseNotesUrl: https://github.com/jdx/mise/releases/tag/v2026.12.23
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
