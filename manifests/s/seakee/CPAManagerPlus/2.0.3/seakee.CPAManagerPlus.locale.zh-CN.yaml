@@ -1,0 +1,116 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: seakee.CPAManagerPlus
+PackageVersion: 2.0.3
+PackageLocale: zh-CN
+ShortDescription: 自托管的 CPA / CLIProxyAPI 管理面板与 AI 网关可观测性仪表盘
+Description: |-
+  面向 CPA / CLIProxyAPI 的自托管管理面板与 AI Gateway 可观测性仪表盘，覆盖请求、用量、成本、配额、失败诊断和账号健康。
+
+  CPAMP 可以帮你回答什么问题？
+  - 请求为什么失败？ 在持久化请求历史中查看失败率、状态码、受影响的模型/账号和脱敏证据。
+  - 成本花在哪里？ 按模型、Provider、账号、API Key、项目、渠道和时间范围拆解 Token 与预估成本。
+  - 账号和配额是否健康？ 查看凭证状态、配额窗口、reset 证据，以及 Codex 和 xAI 的受控自动化状态。
+
+  核心能力
+
+  CPA 网关管理
+  - 管理 CPA Provider 配置，包括 Gemini、Codex、Claude、Vertex、xAI 和 OpenAI-compatible Provider。
+  - 维护认证文件、OAuth 登录、API Key、模型别名、优先级、插件、日志和系统配置。
+  - 导入官方 Sub2API OpenAI OAuth 导出，并把多账号拆分为独立的 CPA Codex 认证文件。
+
+  请求监控与失败诊断
+  - 将 CPA usage queue 中的请求持久化到本地 SQLite，并按账号、调用方 API Key 查看实时请求。
+  - 查看状态、延迟、Token、缓存、Trace 和脱敏失败证据，不暴露原始失败体。
+  - 使用 JSONL 导入或导出请求历史。
+  - 打开 请求监控演示。
+
+  成本与用量分析
+  - 按模型、Provider、账号、认证文件、API Key、项目、渠道和时间范围拆解请求、Token、成本、延迟和失败。
+  - 追踪 input、output、reasoning、cache、service tier 和长上下文计费语义。
+  - 从 LiteLLM 和 OpenRouter 同步模型价格，并为别名或内部模型保留本地覆盖。
+  - 打开 用量分析演示。
+
+  账号健康、配额与自动化
+  - 在浏览器本地或 Manager Server 定时巡检 Codex 和 xAI 账号。
+  - 在 Provider 可提供信息时展示配额窗口、reset 证据、凭证状态、工作区状态和健康信号。
+  - 对明确额度耗尽执行受控冷却，并将认证故障汇总到账号处理队列，支持复核与恢复。
+  - 打开统一的 凭证管理演示。
+
+  生产运维
+  - 使用单 Docker 容器，或 Linux、macOS、Windows 的 amd64/arm64 原生包运行；完整栈可以与 CPA 一起部署。
+  - 请求历史、Manager 配置、账号自动化和模型价格都保存在本地文件，不需要注册账号，也不包含遥测 SDK。
+  - 备份 SQLite 时同时保存 data.key，才能恢复加密后的 CPA Management Key。
+
+  想先了解界面？可以打开在线演示。演示站只使用虚构数据，不是部署或运行模式，不能连接、管理或监控真实 CPA。
+  CPAMP 管理和观测经过 CPA / CLIProxyAPI 的流量，本身不是模型代理，也不会独立转发模型请求。
+
+  数据、隐私与安全
+  - CPAMP 不会回传遥测，不包含分析 SDK，也不要求注册账号。
+  - 外部请求只限于 CPA Gateway 及你明确配置或主动触发的 OAuth、Provider 检查、插件 Release 和模型价格同步。
+  - 请求历史、配置、模型价格、巡检历史和自动化状态都保存在本地文件。
+  - CPA Management Key 入库前会加密；备份需要同时保存 SQLite 文件和 data.key。
+  - 普通 API 和 JSONL 导出只暴露脱敏失败摘要，不返回原始失败体或保存的原始 JSON。
+  - CPAMP 只应用于你有权管理的流量和凭证。
+Tags:
+- 人工智能
+- 代理
+- 仪表盘
+- 大语言模型
+- 网关
+ReleaseNotes: |-
+  本次版本重点
+  - 2026 年度故事（Full Web 限定）（#1649）：
+    - 全新上线 9 幕沉浸式 2026 年度故事，串联全年首次点亮、Token 体量与缓存复用、年度主力模型竞猜、年度巅峰日、峰值并发节奏、全年算力总账、个人丝织徽章与终幕分享工作台。
+    - 默认手动翻幕，支持每幕一键保存所见即所得高清 PNG 截图、直接带走年度小票截图、导出横/竖版高清黑卡海报以及浏览器本地录制 8 秒带配乐高光视频（全程本地渲染，不上传任何数据）。
+    - 顶栏右上角新增轻量动效「2026 年度故事」入口（移动端自动收折为图标），并在每年 12–1 月于仪表盘首屏提供可关闭的季节性发现横幅；同时针对百万级用量库优化了缓存稳定性、单 Key 索引与高光扫描耗时预算，避免大库查看年度故事超时。
+  - 统一账号凭证可用性与配额窗口判断（#1642、#1645、#1570）：
+    - 分离正向可用判定边界与带日期的旧认证状态，修复同一账号在多工作空间重新登录或 CPA v8 自动续期后，闲置凭证仍误报「需重新登录」的问题。
+    - 统一账号列表、顶部汇总指标、状态与配额区间筛选、排序及详情抽屉中的可用性与合并配额窗口口径，消除列表与统计、筛选结果不一致的现象。
+  - 改进客户端 User-Agent 前缀识别与归类（#1643）：
+    - 采用结构化 Product/Version 识别并降低通用浏览器外壳优先级，使 Codex Desktop、codex_exec、@agentclientprotocol/codex-acp、GeminiCLI、Cursor、WorkBuddy 等客户端在实时监控与用量分析中展示清晰前缀与准确分类，不再被误归为 other 或 Mozilla/5.0。
+  - 明确网关重试与流式引导配置语义（#1646）：
+    - 梳理并清晰呈现网关请求重试与流式启动相关配置项的含义和生效边界，减少配置误解。
+  - 修复请求监控表 Claude 状态列行高异常（#1652、#1650）：
+    - 移除实时请求列表状态徽章下方多余的内联配额诊断文字，使 Claude 请求行高与 Codex 等其他供应商保持一致，成功请求不再在状态列显示冗余超额提示。
+  - 统一插件安装来源解析与全新重装校验（#1647）：
+    - 统一「已安装插件」与「插件商店」的多来源同名插件解析规则，避免无关商店源短暂异常阻塞正常操作，同时防止冲突或未知来源条目被误降级为全新安装或静默改绑来源；补充全新重装与更新前后的状态校验、明确风险提示与分阶段失败反馈。
+  升级摘要
+  - 从 v2.0.0–v2.0.2 或 v2 Beta / RC 升级：stable、rc 与 beta 更新通道均会收到本版。Linux / Docker 可直接在「系统更新」安装签名更新，或切换至 seakee/cpamp:latest（Slim）/ seakee/cpamp:full（Full）或精确标签 2.0.3 / 2.0.3-full。Linux 用户级（linux-user-external）以及 macOS / Windows 原生部署请停机后使用对应架构原生包离线替换升级。
+  - 从 1.x 迁移：请先将源 CPA 升级至 v8.0.55+（推荐 v8.1.29+），并使用受控迁移脚本执行；数据规模达到 512 MiB 以上时建议按提示评估 --history-mode deferred 缩短停机窗口。切勿直接用 v2 挂载覆盖原 1.x /data 卷。升级与回退指南
+  - 升级前备份与回退边界：升级前请停止写入并完整备份数据目录、SQLite、data.key、配置与认证文件。本版新增的年度单 Key 查询索引采用延迟维护机制，不会阻塞大库正常启动；如需回退，请先通过 upgrade rollback-check 核查状态并恢复升级前完整备份，切勿让旧版本直接打开已升级数据库。
+  致谢
+  - @kai-wei-kfuse - 反馈同一账号多工作空间重登后闲置凭证误报需重新登录的问题（#1570）
+  - @ste0815 - 反馈请求监控页面 Claude 状态列配额文本导致行高异常的问题（#1650）
+
+  部署方式、镜像标签与 13 项发行资产清单（点击展开）
+  镜像标签（Docker Hub / GHCR）
+
+  | 变体                     | Docker Hub                                                                                           | GHCR                                                                                                                                                   | 说明                                     |
+  | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+  | Slim（外接 CPA）         | seakee/cpamp:latest<br>seakee/cpamp:slim<br>seakee/cpamp:2.0.3<br>seakee/cpamp:2.0<br>seakee/cpamp:2 | ghcr.io/cpamp-hq/cpamp:latest<br>ghcr.io/cpamp-hq/cpamp:slim<br>ghcr.io/cpamp-hq/cpamp:2.0.3<br>ghcr.io/cpamp-hq/cpamp:2.0<br>ghcr.io/cpamp-hq/cpamp:2 | 仅包含 CPAMP，需对接外部 CPA v8.1.29+    |
+  | Full（内置 CPA v8.1.29） | seakee/cpamp:full<br>seakee/cpamp:2.0.3-full                                                         | ghcr.io/cpamp-hq/cpamp:full<br>ghcr.io/cpamp-hq/cpamp:2.0.3-full                                                                                       | 一体化托管部署，内置 CLIProxyAPI v8.1.29 |
+
+  # Docker Full（一体化托管部署）
+  docker pull seakee/cpamp:full
+  # 或锁定精确版本
+  docker pull seakee/cpamp:2.0.3-full
+
+  # Docker Slim（外接已有 CPA v8.1.29+）
+  docker pull seakee/cpamp:latest
+  # 或锁定精确版本
+  docker pull seakee/cpamp:2.0.3
+  1.x 旧镜像仓库 seakee/cpa-manager-plus 完全独立隔离；如需维持 1.x 维护线请使用 seakee/cpa-manager-plus:1.14（或 :1）。
+  发行资产（13 项）
+  - 六平台原生运行包：
+    - cpamp-v2.0.3-linux-amd64.tar.gz / cpamp-v2.0.3-linux-arm64.tar.gz
+    - cpamp-v2.0.3-darwin-amd64.tar.gz / cpamp-v2.0.3-darwin-arm64.tar.gz
+    - cpamp-v2.0.3-windows-amd64.zip / cpamp-v2.0.3-windows-arm64.zip
+  - Linux 签名槽位更新包：cpamp-linux-amd64-v2.0.3.tar.gz / cpamp-linux-arm64-v2.0.3.tar.gz
+  - 单文件离线面板与元数据：management.html、docker-compose.v2-embedded.yml、embedded-release-pairing.json、release-info.json、checksums.txt
+  windows/arm64 原生包当前由官方发布流程交叉编译并附带 PE 与 SHA-256 校验，尚未在实体 ARM64 Windows 设备上做全流程交互实测。
+  Full Changelog: https://github.com/cpamp-hq/cpamp/compare/v2.0.2...v2.0.3
+ReleaseNotesUrl: https://github.com/cpamp-hq/cpamp/blob/HEAD/docs/release-notes/v2.0.3-zh.md
+ManifestType: locale
+ManifestVersion: 1.28.0
