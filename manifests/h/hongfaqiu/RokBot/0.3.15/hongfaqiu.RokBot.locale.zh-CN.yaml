@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.15
+PackageLocale: zh-CN
+PackageUrl: https://rokbot.cosfoc.com/
+ShortDescription: 私有化多 Bot AI 工作空间，支持沙箱云电脑、实时语音、交互画布与插件工作台。
+Description: RokBot 是一款支持自托管的私有化多 Bot AI 工作空间，提供独立人设、持久化 Markdown 记忆、多模型路由与故障转移、可选沙箱云电脑、实时语音、交互画布与插件工作台，覆盖桌面端、移动端与 Web 端。
+Tags:
+- 人工智能
+- 多智能体
+- 工作空间
+- 自托管
+ReleaseNotes: |-
+  各端版本清单
+
+  | 平台 / 组件                               | 版本                      |
+  | ----------------------------------------- | ------------------------- |
+  | Host 服务端                               | v0.3.15                   |
+  | Cloud Box 容器（GHCR 多架构）             | v0.3.15                   |
+  | Desktop 桌面端（macOS / Windows / Linux） | v0.3.15                   |
+  | Web UI                                    | v0.3.15                   |
+  | Android 原生端                            | v0.3.15（versionCode 85） |
+  | iOS 原生端                                | v0.3.0（build 73）        |
+
+  Host 服务端（v0.3.15）
+  新增与优化
+  - 记忆可见性边界与上下文能力矩阵（#790、#796、#807）：引入 memoryCapabilityFor(contextKind) 能力矩阵，收紧 Worker 只读记忆边界并落地静默完成方案 B；群聊记忆提取（含非 turn 路径）统一归属发言成员 speaker.id；Worker 唤醒后即便回复 NO_REPLY 仍沉淀摘要；peer-internal 回复进入记忆；补齐提取在飞状态的双向互斥锁，并新增 worker_summary 来源标签。
+  - 任务进展面板人性化展示（#809）：优先展示结构化工具意图，将原始 Shell 命令映射为友好短语与等待提示，并精简 box_exec 参数描述以控制在 16 KB KV 工具预算内。
+  - 推送通知 Markdown 预览复用（#808）：接入 @rokbot/protocol 共享 Markdown 预览格式化工具，为各端通知提供干净一致的文本摘要。
+  问题修复
+  - Deepgram Token 认证与 deepgram-speak TTS 协议（#804）：将 Deepgram 媒体连通性探针（GET /v1/projects）与语音合成请求改用 Authorization: Token <key> 认证头，并新增 deepgram-speak TTS 协议（查询参数传递 model/encoding、{"text"} 请求体），解决认证失败（HTTP 401）问题。
+  - 语音通话轮次状态与空转录处理（#798）：空转录不再误报为 stt_unavailable，并修复被打断轮次的文本串入下一轮的问题。
+  - 外部记忆同步、重试重放与切换话题刷出（#780、#784、#787、#788、#791）：所有本地记忆写路径同步写入外部 provider 并对本地召回结果去重（#791）；失败的外部记忆 forget 操作支持重试、持久化落盘与重放（#784）；startFreshConversation 切换话题时自动刷出上一个 topic epoch 的未提取记忆（#787）；短消息记忆预取支持回退至最近话题用户消息（#788）；将 bot-loop 预取宽限超时与 externalProvider.prefetchTimeoutMs 配置对齐（#780）。
+  Cloud Box 容器（v0.3.15）
+  问题修复
+  - main-desktop noVNC 绑定 0.0.0.0（#778）：调整 supervisord.conf 监听地址，确保宿主机与 Host 容器可正常直连 Cloud Box 的 noVNC 服务。
+  Desktop 桌面端（v0.3.15 — macOS / Windows / Linux）
+  新增与优化
+  - 同步内置 Web UI v0.3.15、通知纯文本化与活动人性化（#807、#808、#809）：内置新版 Web UI v0.3.15（任务进展面板人性化、worker_summary 来源标签），并将桌面系统通知中的 Markdown 语法转换为干净纯文本。
+  Web UI（v0.3.15）
+  新增与优化
+  - 任务进展面板人性化（#809）：在 BotActivityRow 与 TaskCapsule 中将原始 Shell 命令兜底映射为友好短语，并展示等待提示。
+  - 通知纯文本化与 worker_summary 来源标签（#807、#808）：基于 @rokbot/protocol 将网页通知文本转为干净纯文本，并在 StructuredMemoryList 中展示 worker_summary 来源标签。
+  Android 原生端（v0.3.15 · versionCode 85）
+  新增与优化
+  - 通知栏 Markdown 富文本渲染与任务进展人性化（#808、#809）：新增 NotificationMarkdownFormatter 将通知与 Live Updates 文本渲染为 Spanned 富文本格式；在 TaskDescriptionFormatter 与 ChatScreen 中将原始 Shell 命令映射为友好短语与等待提示。
+  问题修复
+  - 语音通话提示、错误中文化与前台横幅修复（#798）：完成 Android 语音错误码中文化，修正静音状态下的 UI 提示文案与按钮表现，并修复应用处于前台时仍弹出系统 CallStyle 横幅的问题。
+  - 草稿附件上传恢复与单 Chunk 进度加固（#793、#795）：恢复草稿时自动重启未完成的附件上传，并加固单 Chunk 上传的进度回报与超时控制。
+  - 语音条首次点击转圈与回前台刷新延迟修复（#782、#792）：修复 VoiceMemoPlaybackEngine.loadAndPlay 中 loadGeneration 双重自增导致的首次点击一直转圈问题，并消除从后台切回前台时的聊天记录刷新延迟。
+  iOS 原生端（v0.3.0 · build 73）
+  新增与优化
+  - 通知纯文本格式化与任务进展面板人性化（#808、#809）：将本地通知与灵动岛 Live Activity 的 Markdown 文本转为干净纯文本，并在 TaskDescriptionFormatter 与 ChatView 中将原始 Shell 命令映射为友好短语与等待提示。
+ManifestType: locale
+ManifestVersion: 1.28.0
