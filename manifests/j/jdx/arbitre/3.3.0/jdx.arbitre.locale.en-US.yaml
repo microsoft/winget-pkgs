@@ -1,0 +1,63 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.arbitre
+PackageVersion: 3.3.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://github.com/jdx
+PublisherSupportUrl: https://github.com/jdx/arbitre/issues
+Author: jdx
+PackageName: arbitre
+PackageUrl: https://arbitre.jdx.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/arbitre/blob/HEAD/LICENSE.txt
+Copyright: |-
+  Copyright (c) 2021 rhysd
+  Copyright (c) 2026 jdx
+ShortDescription: Check and fix GitHub Actions workflows.
+Description: arbitre detects errors and security risks in workflows and composite actions. It can preview fixes and update action versions.
+Moniker: arbitre
+Tags:
+- github-actions
+- jactionlint
+- linter
+ReleaseNotes: |-
+  arbitre 3.3.0 lints Depot CI workflows with platform: depot, and arbitre update now updates the actions of workflows that actions.lock lists. It also stops rejecting reusable workflows and local actions that contain an unquoted timestamp.
+  Added
+  - platform: depot: arbitre without arguments now checks the workflows of .depot/workflows as well as .github/workflows, and so do arbitre update and --migrate-ignores. A repository that has only .depot/workflows works too. The default stays github.
+    # .github/arbitre.yaml
+    platform: depot
+    Rules that look at other workflows, such as workflow-run-names and the required checks, see both directories. (#495, requested by @attehuhtakangas in discussion #493)
+  - Depot's step syntax: with platform: depot, arbitre accepts what Depot CI adds to the syntax of GitHub Actions, and checks the steps inside it:
+    steps:
+      - fail-fast: false
+        parallel:
+          - run: npm run lint
+          - sequential:
+              - run: npm run build
+              - run: npm test
+      - run: ./flaky.sh
+        retry: 3
+    The values of retry: are checked against the ranges that Depot documents, and retry: on a uses: step is reported. The depot context is known too. Files in .github/workflows keep GitHub's syntax, because GitHub rejects these keys. arbitre run doesn't support this syntax, and neither the runs-on: {size, image} form nor the merge_request trigger aliases are covered yet. (#498, requested by @attehuhtakangas in discussion #493)
+  - arbitre update in locked workflows: actions in workflows that .github/workflows/actions.lock lists are now updated. Before, arbitre only reported that an update exists and told you to run gh actions-lock yourself. An action with a tag keeps a tag, also with --freeze and --pin-only, because the lock file has its commit:
+    -      - uses: actions/checkout@v6.0.2
+    +      - uses: actions/checkout@v7.0.1
+    --apply then runs gh actions-lock --relock, as before. An action that is already at a commit gets the new commit, which the relock may replace with its tag. --freeze still pins calls of reusable workflows and the actions in action.yml files to a commit. Workflows that the lock file doesn't list are updated as before. (#510)
+  - arbitre update --apply --no-relock: updates the workflows and leaves actions.lock as it is, for tools that relock by themselves. Until they do, the lock file is behind the workflows. (#511)
+
+  Fixed
+  - Unquoted timestamps in reusable workflows and local actions: a value such as default: 1970-01-01T00:00:00Z is now read as a string. Before, linting a workflow that calls such a file reported cannot construct !!timestamp ... into string as invalid-local-workflow or invalid-local-action. (#496, reported by @t3mi in #494)
+
+  New Contributors
+  - @t3mi reported #494, fixed in #496
+
+  💚 Sponsor arbitre
+  arbitre is a fork of rhysd/actionlint, maintained by @jdx, an open source developer at entire.io, the title sponsor of his open source work.
+  If arbitre has a place in your development workflow, please consider becoming an individual or company sponsor. Your support funds ongoing development and helps keep arbitre fast, free, and independent.
+ReleaseNotesUrl: https://github.com/jdx/arbitre/releases/tag/v3.3.0
+Documentations:
+- DocumentLabel: Rules
+  DocumentUrl: https://arbitre.jdx.dev/rules
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
