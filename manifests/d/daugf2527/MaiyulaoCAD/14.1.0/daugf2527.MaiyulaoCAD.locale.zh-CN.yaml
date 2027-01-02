@@ -1,0 +1,47 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: daugf2527.MaiyulaoCAD
+PackageVersion: 14.1.0
+PackageLocale: zh-CN
+ShortDescription: 独立本地工具与 MCP 服务器，用于绘制、编辑、测量、渲染、审图与对比 DWG 和 DXF 图纸。
+Description: 卖鱼佬看图王可在本地读写 DWG 和 DXF 图纸，无需安装 AutoCAD 或 ODA。其命令行工具可用于测量面积、统计工程量、对比图纸版本，以及将图纸导出为 PDF 或 SVG，同时内置 MCP 服务器。
+Tags:
+- cad
+- dwg
+- dxf
+- mcp
+- pdf
+- svg
+- 人工智能
+- 制图
+- 图纸
+- 图纸对比
+- 工程
+- 智能体
+- 算量
+ReleaseNotes: |-
+  本版汇总 v14.0.0 之后的 204 项合入更新（截至 6857a241），重点加固安全边界、跨管线一致性、底层 acadrust 升级与脚本沙箱稳定性；未破坏 v14.0.0 公开 API。
+  新增
+  - 网页版 AI 直接在图纸上绘图：聊天新增 draw 工具，AI 编写 cad_eval JavaScript, 在图纸副本上运行；页面逐个显示新对象作为草稿，按「保留」后才作为一次修改写入，可一次撤销。「保留」只写入已经显示的对象；超过 2000 个对象时，由页面上的卡片询问能否继续。目前只能在 Model 的现有图层上新增对象，不能移动、修改或删除；聊天仍需要 Node 辅助程序。
+  - fillet/chamfer 支持多段线端段与圆弧 (#488): 支持 LINE 与开放 LWPOLYLINE 的端段，结果为一条多段线，保留多段线句柄并删除 LINE；圆角写为 bulge，倒角写为直线段；仅图层不同时可用 layer 指定结果图层。fillet 另支持 LINE 与 ARC、ARC 与 ARC：两个源对象保留句柄，并新增原生相切 ARC；有多个解时用 picks 选择，无法唯一确定时报错。两个对象之间的圆角/倒角也接受法向为 (0,0,-1) 的 LINE、ARC 与 LWPOLYLINE（-Z 拉伸），结果写回源对象所在一侧的坐标。含 ARC 的圆角与 LINE 并入多段线时，layer 拒绝锁定图层；含 ARC 的尖角（radius 为 0）不新增对象，给出 layer 会报错。两条 LINE 之间的连接线保持原有行为：layer 可为锁定图层，尖角时忽略 layer。compiler.d.ts 补齐单条多段线写法及 all、layer 选项。
+  - 原地编辑已有多段线 (#818,PEDIT 部分): 编辑操作 set 可按句柄修改 LWPOLYLINE 和 2D POLYLINE:闭合/打开、反向、统一宽度、分段宽度、凸度、插入/移动/删除顶点与 PLINEGEN(vertex_edits,凸度和宽度随各自线段)。顶点编号从 0 起，按该操作执行前的顺序计数。顶点未带宽度、按默认宽度绘制的 2D POLYLINE,编辑后宽度写到各顶点上，画法不变。关联填充和标注按现有规则跟随，或解除并在 degraded_reasons 中报告(strict 则拒绝)。不含 PEDIT 拟合/样条曲线平滑、三维多段线和样条(SPLINE)编辑，这些请求会被明确拒绝。
+  修复
+  - 水平 MTEXT 按段落缩进、边距和制表位排版 (#1395): \p 段落格式里的首行缩进 i、左边距 l、右边距 r 和制表位 t（含 x 按字高计量、tz 清空）此前被忽略，制表符（含 DXF 控制码 ^I）只画成一个空格，编号列表和制表对齐的文字挤在一起。现在首行从左边距加首行缩进起排、续行从左边距起排，换行宽度扣除左右边距，居中和右对齐行落在缩进起点与 宽度 − 右边距 之间；制表符跳到下一个显式制表位（居中、右对齐和小数点制表位只量到下一个制表符之前的字段），没有可用制表位时先回到左边距、再按 4 倍字高网格取下一格；未写的段落设置跨 \P 沿用，显式 0 或 tz 才清除；行尾制表符不增加墨迹。query 等输出的 bbox、图形范围和 SVG/PNG/PDF 渲染随之变化；纯文本 text 字段仍把制表符记为空格，竖排 MTEXT 不受影响。
+  - 样条拟合 POLYLINE 的隐藏控制框不再计入量算 (#987): 二维与三维样条拟合 POLYLINE 的控制框顶点（顶点标志 16，AutoCAD 默认 SPLFRAME 0 时不显示）不再计入长度、面积、包围盒、捕捉点、回路/房间量算、标注检查、图框识别、版本比对与查询坐标，只按拟合曲线计算；曲线拟合（70=2）保留全部顶点，只有控制框而没有拟合顶点时照旧按控制框处理。写回的文件仍保留控制框。diff 遇到只有隐藏控制框不同（含块内）的对象时，列入 representation_only_changes 并说明原因，不算修改。
+  - 版本比对按三维多段线的可见顶点判断 (#987): diff 此前只按平面包围盒比较三维 POLYLINE(含块内),包围盒不变时内部顶点的移动和高度变化会报为未修改。现在逐点比较可见顶点(含 Z),容差与正反向、闭合起点规则同二维多段线；块内部分按固定量化网格比较，与其他块内对象一致，不随 --tol 放宽。
+  - 网页版尺寸、图层与圆弧的细节：文字始终水平的标注样式 (DIMTIH) 现在按水平显示和放置，两种宿主一致；图层和标注样式名按 CAD 规则不区分大小写；几乎为直线的凸度按直线绘制，比按圆心计算的圆弧更准确；含半个表情符号的文字在写入前被拒绝。
+  - 底层依赖与核心渲染/算量/沙箱加固：
+    - 统一升级 acadrust 至 0.7.0（含 #1584 与 #1318 钝角三点角度标注修复，#1706）。
+    - SVG 导出支持 RASTERIMAGE 的 IMAGECLIP 边界并以嵌套 <g clip-path> 正确合成父级 XCLIP/VPCLIP（#1741）；统一跨空间 WIPEOUT 遮挡判定并锁定层 "0" 继承棘轮（#1788、#1793）；预校验带凸度填充环与嵌套关系（#1791）。
+    - cad-vm 改为按平台门控的 stacker 栈扩容并收紧解析前嵌套上限至 256，迭代化 Array.prototype.flat 并有界化 Error/ToString/console.dir 递归（#1740）。
+    - 统一工作区/MCP 路径解析（含悬空与循环软链）、限定 measure 的 .maiyulao-context.toml 自动发现边界并防软链逃逸（#1739、#1795），拒绝非正/非整数 timeout_ms（#1739）。
+    - 收紧参数与合规校验（不再静默吞参）：/rooms 与 /rooms.bin 拒绝 layout=all（#1746）；render 拒绝互斥输出模式并在路由前检查 --theme（#1742）；脚本 cad.render 按 u32 检查 max_px 并拒绝 PDF max_px / format / renderer（#1744）；annotate 拒绝不符合 audit --spec 的新建审查图层名（#1745）。
+    - 修复块内 MULTILEADER 包围盒（#1708）、ATTDEF 对齐/旋转/OCS 回归测试（#1709）、复合线型文字锚点（#1363）、Drawing 编辑顺序执行（#1350）、split-frames 失败保留旧输出（#1460）。
+  已知问题（将在后续 v14.1.x / v14.2.0 收口）
+  - 比例与地理坐标：负值 DIMLFAC 三管线分裂（#1754）、多页 PDF 第 2 页起跳过比例校准（#1733）、audit 混用 DIMLFAC 显示单位与 CAD 单位（#1722）、render --tiles --gcp 镜像控制点坍缩与 --epsg 冲突（#1777）及投影失败回退（#1773）、mcad 双倍乘比例（#1771）。
+  - 范围与跨管线一致性：天正实体直扫全库（#1747）、重叠块检测漏纸空间与 *U 动态块（#1752）、StrokedTextPlan 误扫块定义内部句柄（#1755）、--split-frames/--export-cad-dir --layer 忽略过滤（#1757）、多视口 --layer 归零（#1768）、纸空间视口独立注释比例与旋转剪变（#1748/#1749）、ACAD_TABLE 与 MTEXT/TEXT ACAD_FIELD 实时求值不一致（#1750/#1751）、cad-shx 繁/日/韩大字体代码页（#1758）。
+  - 算量/对比/导出/3D：--symbols 跨模板重复计数（#1767）、diff 对 LEADER/3DFACE 与块内 bulge 量化盲区（#1734/#1735）、cad.solveSketch 矛盾方向误报 ok: true（#1766）、cad.exportXlsx 表名崩溃（#1756）、booleanPolygons/cad.place 大坐标精度问题（#1761/#1763）、3D Z-buffer 通道 --ctb 与反转 XCLIP（#1759/#1760）。
+  - 写回/反编译/规则演进：#1117（RoomClosureRules 缺 5 类几何语义）、#1312（audit/query 追问未接已校准比例）；另有 16 项既有 ATTDEF/TEXT Aligned/Fit 渲染 xfail（#1709）。
+ManifestType: locale
+ManifestVersion: 1.28.0
