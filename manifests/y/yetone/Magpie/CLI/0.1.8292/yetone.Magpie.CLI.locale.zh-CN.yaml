@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8292
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  同时原样转发几个长请求时，Magpie 的插件进程少用约 12% 的内存和约 9% 的 CPU。
+  一个长请求是分成九十来个小块送进插件进程的。以前这些小块拼好之后还会留一阵子，等于同一个请求存了两份。现在每一块用完就马上释放。
+
+  | 同时 8 个 4 MB 的请求，开着 16 个插件，原样转发 | 之前（v0.1.8289） | 现在（v0.1.8292） | 变化 |
+  | ----------------------------------------------- | ----------------- | ----------------- | ---- |
+  | 插件进程内存峰值                                | 69 MB（65–75）    | 61 MB（56–69）    | −12% |
+  | 插件进程处理 24 个请求用的 CPU                  | 92.5 ms（89–100） | 84 ms（74–92）    | −9%  |
+
+  加上 v0.1.8289，这种情况下的内存峰值一共从 81 MB 降到了 61 MB。
+  - 谁受益： 订阅或供应商由插件提供服务，并且同时跑几个长对话的人。
+  - 没有明显变化： 回复较慢的时候（46 和 47.5 MB，CPU 63.5 和 64 ms，各 20 次启动）、插件需要重新生成的请求（88 和 84.5 MB，CPU 163.5 和 157.5 ms，各 12 次启动）、回复时间。
+  - 不变的： 发给供应商的内容，以及插件的用法。
+  在 Apple M4 Pro 上用一份真实配置的副本测的，运行 magpie web，两个版本轮流启动，一半时间调换先后顺序，各 12 次，表里是中间值（括号里是范围）。81 MB 来自 v0.1.8289 当时的测量。没有在应用窗口里测。
+  性能改进
+  插件
+  - 减少了处理插件请求体时的内存使用。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0
