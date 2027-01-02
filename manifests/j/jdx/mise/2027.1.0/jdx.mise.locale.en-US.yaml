@@ -1,0 +1,122 @@
+# Created by Anthelion using komac v0.0.96
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.mise
+PackageVersion: 2027.1.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/jdx/mise
+Author: jdx
+PackageName: mise-en-place
+PackageUrl: https://mise.en.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+ShortDescription: Your dev env, already prepped.
+Description: Your dev env, already prepped. One tool to manage languages, env vars, and tasks per project, reproducibly.
+Moniker: mise
+Tags:
+- cli
+- dev-tool
+- env
+- environment
+- task
+ReleaseNotes: |-
+  User: mise bootstrap can now set up a Windows machine's files, services, accounts, firewall rules, computer name and time zone, and can show you another repository's setup before running it. Flake shells rebuild far less and show progress. Several commands now fail where they used to continue silently; see Breaking Changes before upgrading.
+  Highlights
+  - Bootstrap: most system sections now work on Windows, --from --review asks before running a repository's setup, and packages outdated lists available updates.
+  - Nix (experimental): finished builds and shells are reused, larger flakes and public Go modules work without extra flags, and interrupted installs clean up after themselves.
+  - Lockfiles: mise lock --platform common covers a whole team's platforms, and os() and arch() in tool options now follow the platform being locked.
+
+  Added
+
+  Bootstrap on Windows
+  Changes that need administrator rights must run from an elevated terminal. mise never asks for elevation, and status, plans and dry runs work without it.
+  - Files and directories. [bootstrap.files] and [bootstrap.directories] work on Windows. The new Windows-only acl key sets read, modify or full access per account; accounts it does not name get no access from it. mode and group are errors there. #18058
+  - Services. [bootstrap.services] starts, stops, enables, disables and restarts services that are already installed, including dependent services. #18082
+  - Users and groups. [bootstrap.users] and [bootstrap.groups] manage local accounts. A new user gets a random password that mise neither shows nor keeps. #18087
+  - Firewall rules. [[bootstrap.windows.firewall.rules]] manages only mise's own rules and refuses changes that would lock out your SSH session unless allow_lockout = true. #18098
+  - Computer name and time zone. [bootstrap.settings.host] accepts the same hostname and IANA timezone as on Linux and macOS. A new name takes effect after a restart. #18101
+  [bootstrap.services.sshd]
+  state = "running"
+  enabled = true
+  [bootstrap.files.'C:\ProgramData\ssh\administrators_authorized_keys']
+  source = "./files/authorized_keys"
+  owner = "Administrators"
+  acl = { Administrators = "full", SYSTEM = "full" }
+  [[bootstrap.windows.firewall.rules]]
+  name = "ssh-lan"
+  port = 22
+  protocol = "tcp"
+  source = "192.168.0.0/24"
+
+  Bootstrap
+  - Review a repository first. --review shows the repository, commit, GitHub signature status and role before loading anything, then previews the changes and asks again. It needs a terminal, and --yes does not answer its questions. --from also accepts OWNER/REPO with an optional @REF; --adopt accepts @BRANCH. #18061, #18059
+    mise bootstrap --from you/workstation@v1 --review
+  - Install and run in one line. Arguments to the install script go to mise once it is installed. On Windows, use the script block form. #18055
+    curl -fsSL https://mise.run | sh -s -- bootstrap --from you/workstation
+    & ([scriptblock]::Create((irm https://mise.run/powershell))) use -g node@24
+  - Configuration from several Git repositories (experimental). List directories under [conf.d] in ~/.config/mise/miserc.toml or a project's .miserc.toml, and one mise bootstrap applies them all. Later commands use local snapshots; mise bootstrap --update refreshes them. Signed pull and safe mode reject these folders. #18072
+    [conf.d]
+    editor = "git::https://github.com/example/shared.git//modules/editor?ref=v1"
+  - mise bootstrap packages outdated lists configured packages with an update, without changing anything. It covers apk, apt, AUR, Homebrew, dnf, Flatpak, pacman, snap and zypper; other managers show as unknown. packages status also no longer prints nothing when one manager's query fails. #18069
+  - mise bootstrap repos ... --no-global leaves out repositories from global and system configs, so a project task cannot update personal checkouts. #18094
+  - Clearer progress. Homebrew installs show an overall count including dependencies, and long remote runs report elapsed time. On Unix, MISE_CLX=auto shows parallel tasks, remote hosts and their Homebrew downloads in one tree. #18076, #18096
+  - Macs stay awake during mise bootstrap remote. This only holds off idle sleep; closing the lid still puts a MacBook to sleep. #18060
+  - Unsigned pull sources. mise bootstrap pull install --skip-signature-verification accepts commits without checking their SSH signature. Anyone who can move that ref can then run code as root. #18108
+  - Settings plugins (experimental) receive the whole declared section in ctx.declared when writing, so keys can depend on each other. #18100
+
+  Nix (experimental)
+  - Large flakes work without a flag. Trusted flakes are always evaluated with the larger limits, and --large-eval no longer has any effect. When memory is short, evaluations wait for each other for up to a minute. #17971
+  - Public Go modules that no cache has are downloaded from proxy.golang.org for trusted flakes and checked against the flake's hash. Set GOPRIVATE if a project uses private modules; otherwise their names reach the proxy. #17975
+  - Progress for slow steps. mise shows what it is downloading, evaluating or preparing, and warns before a flake starts 100 or more local builds. #17996, #17997
+  - --no-build works with more flakes. mise now downloads sources that the flake pins in a way it can verify, while still running no builders. #18028
+  - Known limitation on Linux. Some flakes that use fenix to install Rust, including atuin, fail when they read a pinned Rust component list during evaluation. The fix in #18139 will ship in a later release.
+
+  Tools, lockfiles and dependencies
+  - mise lock --platform common locks the default platforms plus the current one, whatever your personal lockfile_platforms says. Use it for the first lock of a shared project. #18078
+  - Task tools in mise outdated and mise upgrade. --include-task-tools covers tools that only a task declares. For update pull requests, set include_task_tools = true on a group. #18102
+    mise outdated --bump --include-task-tools
+  - Action tags are kept. In workflows listed in .github/workflows/actions.lock, mise deps upgrade github-actions and update groups move tags to the new version instead of replacing them with commit SHAs. This needs arbitre 3.3.0 or newer. #18033, #18047
+
+  Dotfiles, skills and projects
+  - Prune directory copies. mise dot apply --prune now removes files that left the source of a copy directory. Edited files stay unless you add --force. Copies from an earlier mise need one mise dot apply first. #18068
+  - Detect local edits in scripts. mise dot status --json reports since_last_write as unchanged, edited or unknown for copies and templates. #18067
+  - Shared skill sets (experimental). Files loaded with include can declare [skills]. #18066
+  - A database name per worktree. The worktree_name template filter gives each Git worktree a stable, identifier-safe name. #18079
+    [env]
+    PGDATABASE = "app_{{ config_root | worktree_name }}"
+  - Output of failed project checks. Set show_output = true on a [doctor.checks] entry to see what its command printed. Known secrets are redacted, but mise cannot recognize every secret. #18097
+  - Less context for AI assistants. In mise mcp, list_commands accepts a query, and a trusted project's task names are sent on connect. -E, -P, --no-config and --no-env now also apply to the tasks and installs it starts. #18084
+
+  Changed
+  - Flake shells are reused more (experimental). An unrelated edit no longer rebuilds a shell's own packages, and a project's shells, mise nix run and mise nix build share finished builds. In one test, mise install after a README edit in openai/codex on Linux dropped from over 30 seconds to about 5. mise install --force now rebuilds the shell's packages. #18011, #18041
+  - Repeated --flake commands reuse the last shell if nothing changed. Package files are now checked by mise install, not on every call. #18025
+  - mise install with nothing to do no longer re-evaluates nixpkgs for platforms that lack a tool. #18052
+  - Nix cleanup frees more. mise nix store gc now removes shells and downloads of deleted projects; --now skips the seven-day wait. #18040
+  - The Nix guide has a quick start, measured disk use and steps to remove everything from Nix. #18042
+
+  Fixed
+
+  Installing and locking
+  - cargo install mise works again. The crates for 2026.12.22 and 2026.12.23 lacked a file and stay broken. #18043
+  - Commands that mise starts on macOS, including Git credential helpers, are no longer killed at random. This could cause intermittent 401 errors. #18081, #18077
+  - mise lock no longer records this machine's download for another platform when tool options use os() or arch(). #18051
+  - Installing from a zip archive with links to absolute paths, such as vlang on macOS, leaves those links out with a warning instead of failing. #18111
+  - Commands no longer rewrite version links in shared_install_dirs folders unless they name the folder or remove a version from it. #18093
+  - Zig installs move on quickly when a community mirror is down or very slow. #18013
+  - A packslip: release that is too new for minimum_release_age no longer breaks latest when its signature is bad. #18050
+  - broot 1.64 is found after installation, including on musl systems. #18080, #18089
+  - A failed install is reported once and no longer waits for its other platforms to be locked. #18031
+  - Locked-mode errors name a mise lock command with the right environment, scope and platform. #18023, #18001
+  - "installed 1 tool in ..." includes the version lookup. #18039
+  - --missing, --dry-run-code and similar options keep their exit code when output is piped to a command that stops reading, such as head. #17990
+  - mise unuse says when a tool stays installed because nobody could confirm its removal, and mise implode lists the startup lines that still activate mise. #18030, #18037
+
+  Bootstrap
+  - mise bootstrap --dry-run <subcommand> no longer makes real changes with subcommands that used to ignore the flag, such as repos apply. #18105
+ReleaseNotesUrl: https://github.com/jdx/mise/releases/tag/v2027.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
