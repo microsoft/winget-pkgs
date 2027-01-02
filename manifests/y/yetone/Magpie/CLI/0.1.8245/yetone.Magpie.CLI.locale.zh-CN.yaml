@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8245
+PackageLocale: zh-CN
+ShortDescription: 为你的所有 Agent 统一选模型 - magpie 的纯命令行版本。
+Description: |-
+  magpie 是给你所有 Agent 统一选模型的地方。先把你有的供应商加进来，再给每个 Agent 选一个模型；magpie 会把它写进那个 Agent 自己的配置文件。
+  背后是一个跑在你本机的小网关。它同时支持 OpenAI、Anthropic 和 Gemini 三种 API，并在它们之间互相转换，所以任何 Agent 都能用任何供应商的模型；一个账号额度用完时会自动换到下一个。
+  本包提供只在终端使用的构建，它运行同一个网关并把 magpie 命令加入你的 PATH。桌面应用以独立的便携可执行文件发布。
+Tags:
+- 人工智能
+- 代理
+- 网关
+- 路由
+ReleaseNotes: |-
+  性能
+  回复迟迟不开口的时候，magpie 的内存现在在第一个字出来几秒后就降下来，不用再等最多一分钟：八个 4 MB 的请求一起来，从 144 MB 降到 40 MB。
+  会思考的模型可能要过好多秒才说第一个字。长请求进来 3 秒后，magpie 会看一看有没有内存可以还给系统，而且一分钟最多还一次。第一个字来得慢时，这一看就太早了：请求都还用得着，几乎没有可还的，下一次又要等一分钟。现在 magpie 会算上还在等回复的那些请求，等回复开口后再看一次。
+
+  | 15 秒和 30 秒时 magpie 的内存（第一个字 9 秒后才来）                      | 之前（v0.1.8230） | 现在（v0.1.8245） | 变化 |
+  | ------------------------------------------------------------------------- | ----------------- | ----------------- | ---- |
+  | 八个 4 MB 的请求同时来，Claude 的格式、由 OpenAI 格式的供应商回答，应用里 | 144 MB            | 40 MB             | −72% |
+  | 同上，magpie serve                                                        | 148 MB            | 41 MB             | −72% |
+  | 五个，应用里                                                              | 99 MB             | 35 MB             | −65% |
+
+  - **谁受益：**同时有好几个长对话、由会先思考再开口的模型回答的时候。第一个字出来几秒后，magpie 就稳定在 40 MB 左右；以前 30 秒时还停在 145 MB 附近，最多要等一分钟。
+  - **没有明显变化：**刚开始那一瞬间的最高内存、所有请求都还在等的时候（这里是前 9 秒）的内存，还有 CPU 时间：两个版本的测量结果互相重叠。八个 Codex 格式、原样转给供应商的请求，两个版本都在 71 MB 左右。
+  - **不变的：**请求、回复和它们的先后顺序。短请求不受影响。
+  在一台 Apple M4 Pro 上测量，装了 14 个插件。请求是编造的 4.1 MB 对话，同时发给同一台电脑上的测试服务器，它 9 秒后才说第一个字，回复持续 35 秒。“应用里”指用应用自己的内存设置、不开窗口测试。两个版本轮流跑，各两到四次，表里是中间值。
+  性能改进
+  路由
+  - 网关现在会在慢回复开始说话时立即释放内存，而不是等待一分钟。
+Documentations:
+- DocumentLabel: 快速上手
+  DocumentUrl: https://usemagpie.ai/docs/zh/start
+- DocumentLabel: magpie reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: locale
+ManifestVersion: 1.28.0

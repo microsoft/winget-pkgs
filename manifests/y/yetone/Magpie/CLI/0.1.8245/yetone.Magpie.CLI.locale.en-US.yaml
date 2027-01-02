@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yetone.Magpie.CLI
+PackageVersion: 0.1.8245
+PackageLocale: en-US
+Publisher: yetone
+PublisherUrl: https://github.com/yetone
+PublisherSupportUrl: https://github.com/yetone/magpie/issues
+PrivacyUrl: https://usemagpie.ai/docs/privacy
+Author: yetone
+PackageName: magpie CLI
+PackageUrl: https://usemagpie.ai/
+License: MIT
+LicenseUrl: https://github.com/yetone/magpie/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 yetone
+ShortDescription: Pick every agent's model from one place - the terminal-only CLI build of magpie.
+Description: |-
+  magpie is one place to choose the model each of your agents uses. Add the providers you have, then pick a model per agent; magpie writes it into that agent's own config.
+  Behind it is a small gateway on your machine. It speaks the OpenAI, Anthropic and Gemini APIs and translates between them, so any agent can use any vendor's model, and when one account runs out of quota the next one takes over.
+  This package provides the terminal-only build, which runs the same gateway and puts the magpie command on your PATH. The desktop app is published as a separate portable executable.
+Tags:
+- ai
+- gateway
+- large-language-model
+- llm
+- proxy
+- router
+ReleaseNotes: |-
+  Performance
+  When an answer takes a while to begin, magpie's memory now comes down seconds after the first word instead of up to a minute later: 40 MB instead of 144 MB with eight 4 MB requests.
+  A thinking model can take many seconds before its first word. magpie looks for memory to give back to the system 3 seconds after long requests have come in, and at most once a minute. With a slow first word that look came too early: the requests were still needed, almost nothing could be given back, and the next look was a minute away. Now magpie takes into account what is still waiting for an answer, and looks again once the answers have begun.
+
+  | magpie's memory 15 and 30 seconds in, the first word after 9 seconds                             | Before (v0.1.8230) | After (v0.1.8245) | Change |
+  | ------------------------------------------------------------------------------------------------ | ------------------ | ----------------- | ------ |
+  | Eight requests of 4 MB at once, Claude's format answered by an OpenAI-style provider, in the app | 144 MB             | 40 MB             | −72%   |
+  | The same, magpie serve                                                                           | 148 MB             | 41 MB             | −72%   |
+  | Five, in the app                                                                                 | 99 MB              | 35 MB             | −65%   |
+
+  - Who gains: several long conversations answered at once by models that think before they speak. magpie settles at about 40 MB within seconds of the first word; before, it was still near 145 MB after 30 seconds, and could stay there for up to a minute.
+  - No clear change: the highest memory of the first moments, the memory while all requests still wait (the first 9 seconds here), and CPU time: the runs of both versions overlap. Eight requests in Codex's format passed straight on to their provider stayed at about 71 MB in both versions.
+  - What stays the same: requests, answers and the order they come in. Short requests are never looked at.
+  Measured on an Apple M4 Pro with 14 plugins installed. The requests are made-up conversations of 4.1 MB, sent at once to a test server on the same computer that said its first word after 9 seconds and held its answers open for 35 seconds. "In the app" means the app's own memory setting, tested without its window. The two versions ran in turns, two to four times each, and the middle value is shown.
+  Performance Improvements
+  Routing
+  - The gateway now releases memory as soon as a slow reply starts speaking instead of waiting a minute.
+ReleaseNotesUrl: https://github.com/yetone/magpie/releases/tag/v0.1.8245
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usemagpie.ai/docs/start
+- DocumentLabel: Reference
+  DocumentUrl: https://github.com/yetone/magpie/blob/HEAD/docs/reference.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
