@@ -1,0 +1,124 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: JesseDuffield.lazygit
+PackageVersion: 0.69.0
+PackageLocale: en-US
+Publisher: Jesse Duffield
+PublisherUrl: https://github.com/jesseduffield
+PublisherSupportUrl: https://github.com/jesseduffield/lazygit/issues
+Author: Jesse Duffield
+PackageName: lazygit
+PackageUrl: https://github.com/jesseduffield/lazygit
+License: MIT
+LicenseUrl: https://github.com/jesseduffield/lazygit/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2018 Jesse Duffield
+CopyrightUrl: https://raw.githubusercontent.com/jesseduffield/lazygit/master/LICENSE
+ShortDescription: Simple terminal UI for git commands.
+Moniker: lazygit
+Tags:
+- cli
+- cross-platform
+- git
+- git-client
+- open-source
+- terminal-app
+ReleaseNotes: |-
+  Highlights of this Release
+
+  Nicer diffs
+  Lazygit now has a builtin diff renderer similar to delta, so you get a pleasing visual appearance out of the box without having to install and configure an external diff renderer. Using delta might still be useful for users who want syntax highlighting, which the builtin one doesn't have, or side-by-side diffs.
+
+  Separate sections for staged and unstaged changes
+  The files panel now shows the files with unstaged changes and the files with staged changes in two separate sections. A file that has both appears in both sections, and the main view shows only the changes of the selected row's section. Pressing > or < lets you quickly jump between the sections. If you prefer the single list of files, you can get it back by adding the following to your config:
+  gui:
+    separateStagedAndUnstagedFiles: false
+
+  Fixed and improved the "whole graph" view
+  The whole git graph (ctrl+l -> 'Toggle show whole git graph' in the commits view) was broken in many ways, to the point that I was considering removing that mode. But seeing that it is apparently used by so many people I decided to fix it instead, so now I no longer have to advise against using it.
+  Also, I found its default of showing all local and remote branches and all tags not to be very useful in large repositories, so I made this more flexible; you now have several options to choose from, beginning with showing just the upstream of the checked out branch, all the way up to everything. The default is in the middle: it shows all local branches and their upstreams; I find this to be the more useful choice in many cases. If you want to see all of them by default as before, you can do so by adding the following to your config:
+  git:
+    log:
+      wholeGraphBranches: all
+  In addition, you can hand-pick branches or tags that you want to see in the graph; to do this, press e on a branch or tag to toggle its visibility. The choice is remembered even after lazygit quits.
+
+  Better branch logs
+  In the branches panel, lazygit shows a log of the selected branch in the main view. Previously this was the raw output of a git log command (customizable with a config). This didn't look very good; in particular, the graph that git approximates with the git log --graph command is not nearly as nice as lazygit's commits panel graph, at least in terminals that support gui.commitGraphStyle: detailed.
+  To improve this, lazygit now renders the branch log itself, using the graph from the commits panel. This is always one line per commit, so it no longer shows the commit message bodies that were previously shown by default; if you prefer to see these, you can get the previous behavior back with this config entry:
+  git:
+    branchLogs:
+      - customLogCommand: git log --graph --color=always --decorate --date=relative --pretty=medium {{branchName}} --
+        wrapLines: false
+  You can also configure several branch logs now, and cycle through them with | and \ like with diff renderers.
+
+  Blaming improvements
+  The previous release added blaming, and this release brings a few improvements in that area:
+  - When blaming a line took you to a commit that wasn't the one you wanted to see, you had to arrow-up to select a deleted line before you could hit enter again; this is no longer necessary, you can press enter on the added line that you landed at, and it will take you back into history from there by finding the corresponding deleted line for you.
+  - Sometimes you will land at a commit that moved the code from elsewhere in the file, or from a different file; in this case you need to find the corresponding deleted line yourself so that you can continue to blame from there. There is a new command M that helps with this, trying to find the line by similarity and cycling through multiple likely candidates when you press it repeatedly.
+  - You can now blame the "ours" or "theirs" hunks of a merge conflict; this can be very helpful for understanding the conflict by finding out where the conflicting lines came from.
+
+  The Changes in Detail
+
+  Enhancements 🔥
+  - Improvements to the Show origin of line command by @stefanhaller in #6372
+  - Add a command to find the matching line of a diff by @stefanhaller in #6373
+  - Support the "Show origin of line" command for the hunks of a conflict by @stefanhaller in #6375
+  - Discard staged lines in the main view instead of unstaging them by @stefanhaller in #6377
+  - Add "Discard only staged changes" to the discard menu of the files panel by @stefanhaller in #6378
+  - Show staged and unstaged files in separate sections by @stefanhaller in #6398
+  - Show the decorations of commits in the colors of git log by @stefanhaller in #6381
+  - Cycle through several logs in the main view of the branches panel by @stefanhaller in #6385
+  - Show the log of branches with lazygit's own commit graph by @stefanhaller in #6386
+  - Show only branches and tags in the whole git graph by @stefanhaller in #6388
+  - Find the head commit more easily in the whole git graph by @stefanhaller in #6392
+  - Show branch names in the whole git graph by @stefanhaller in #6394
+  - Choose which branches the whole git graph shows by @stefanhaller in #6410
+  - Show hand-picked branches and tags in the commit graph by @stefanhaller in #6411
+  - Add a keybinding for showing whole files in the diff view by @stefanhaller in #6400
+  - Show diffs with a builtin diff renderer by default by @stefanhaller in #6414
+
+  Fixes 🔧
+  - Offer to write a commit-graph only when it would make loading the commits faster by @stefanhaller in #6347
+  - Render the main view again when its width changes by @stefanhaller in #6360
+  - Fix files that were taken for nested submodules by @stefanhaller in #6363
+  - Allow pt as gui.language in the config schema by @stefanhaller in #6369
+  - Fix a data race when toggling the whole git graph or changing the commit sort order by @stefanhaller in #6370
+  - Fix the empty commits panel when bisecting old commits by @stefanhaller in #6371
+  - Show the diff that a pending revert applies by @stefanhaller in #6374
+  - Fix the hash colors of the other branches' commits in the whole git graph by @stefanhaller in #6382
+  - Keep showing the status panel's log of all branches instead of switching back to the dashboard by @stefanhaller in #6383
+  - Fix lines of the commit graph that disappeared when a commit was selected by @stefanhaller in #6387
+  - Fix rewriting commits while the whole git graph is shown by @stefanhaller in #6389
+  - Don't mark other branches' heads in the whole git graph by @stefanhaller in #6390
+  - Move commits and keep the selection in the whole git graph by @stefanhaller in #6391
+  - Allow staging a submodule whose directory is untracked by @stefanhaller in #6364
+  - Fix data races when changing diff options while lazygit works in the background by @stefanhaller in #6401
+  - Fix focusing the main view with 0 or enter for files with merge conflicts by @stefanhaller in #6406
+  - Fix crashes when acting on lines of a file with merge conflicts by @stefanhaller in #6407
+  - Replace the legacy -alt keybinding fields with lists of keys by @stefanhaller in #6408
+  - Let keys that the user assigns take precedence over default keys by @stefanhaller in #6409
+  - Fix --blame waiting forever during a rebase or a bisect by @stefanhaller in #6412
+  - Fix the diff of the first commit in repositories that use sha256 hashes by @stefanhaller in #6418
+  - Support repositories that use the reftable format by @stefanhaller in #6419
+
+  Maintenance ⚙️
+  - Make the integration tests work on Linux systems without ps by @stefanhaller in #6341
+  - Fix integration tests that failed on slow machines while lazygit stayed busy by @stefanhaller in #6344
+  - Don't offer to write a commit-graph in integration tests by default by @stefanhaller in #6346
+  - Bump golang.org/x/sys from 0.50.0 to 0.51.0 by @dependabot[bot] in #6354
+  - Bump golang.org/x/mod from 0.43.0 to 0.44.0 by @dependabot[bot] in #6353
+  - Bump golang.org/x/term from 0.48.0 to 0.49.0 by @dependabot[bot] in #6355
+  - Bump mvdan.cc/gofumpt from 0.11.0 to 0.12.0 by @dependabot[bot] in #6352
+  - Bump peter-evans/create-pull-request from 8.1.3 to 8.1.4 by @dependabot[bot] in #6403
+  - Bump golangci/golangci-lint-action from 9.3.0 to 10.0.0 by @dependabot[bot] in #6402
+
+  Docs 📖
+  - Fix the demo videos in the README for visitors who are signed in to GitHub by @stefanhaller in #6358
+  - Update language files, and add Spanish translation by @stefanhaller in #6420
+  - Rerecord the demo videos to show the new default look of lazygit by @stefanhaller in #6422
+
+  Performance Improvements 📊
+  - Don't load the whole git graph again when a branch or HEAD moves by @stefanhaller in #6393
+ReleaseNotesUrl: https://github.com/jesseduffield/lazygit/releases/tag/v0.69.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
