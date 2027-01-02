@@ -1,0 +1,88 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: finch-xu.GetCat
+PackageVersion: 1.10.0
+PackageLocale: zh-CN
+PackageUrl: https://getcat.io/zh/
+ShortDescription: 用 Rust 和 GPUI 打造的原生跨平台 HTTP 接口调试工具
+Description: |-
+  GetCat 是用 Rust 和 GPUI 打造的原生跨平台 HTTP 接口调试工具，GPU 渲染、低资源占用、无需账号、数据全在本地。
+  亮点
+  - 原生且轻快：GPU 渲染的原生窗口，不是 Electron / Tauri / WebView；macOS、Linux、Windows 三平台同一套界面。
+  - 大响应不卡：流式接收、实时进度、随时取消；≤ 5 MB 用高亮编辑器，≤ 64 MB 按行虚拟化（照样能拖选、⌘C 复制），更大的落盘预览 + 一键保存，百 MB 响应也不会拖住界面。响应体与响应头都有一键复制。
+  - 完整的请求构造：GET / POST / PUT / PATCH / DELETE / HEAD / OPTIONS；Path 参数（URL 中 {name}）、Query、Headers；Body 支持 form-data（文本 / 文件字段，文件定长流式上传）、x-www-form-urlencoded、raw JSON / Text / XML、binary 整文件上传。
+  - 大模型流式调试：SSE（text/event-stream）响应边收边显示，不必等流结束；自动识别 OpenAI Chat Completions / Responses 与 Anthropic Messages 的流格式，提供事件流 / 拼装文本 / 原始三种视图，附 TTFT、事件数、token 用量与生成速率统计。侧栏自带三家接口的请求模板（纯文本 / 含图片 / 流式），以及 MCP 两个协议时代的模板。
+  - 命令进出自如：右侧栏可把当前请求转成 cURL / Python 示例，也能反过来粘一条 curl 命令导进来——浏览器「以 cURL 格式复制」的输出直接可用，没搬过来的选项会如实列出。
+  - 多级集合：已保存请求可放进任意层级的文件夹，拖放移动；每个文件夹可设 base URL、鉴权、请求头、变量与前后置操作，里面的请求自动继承。
+  - 鉴权与网络：Bearer、Basic、API Key、Digest、AWS Signature V4、OAuth 2.0（客户端凭证、授权码 + PKCE，令牌缓存与自动刷新）；客户端证书（mTLS）；系统 / 手动 / 不使用代理；每个环境一个 Cookie 罐。
+  - 导入导出：Postman Collection v2.0 / v2.1、OpenAPI 3.0 / 3.1 与 Swagger 2.0（JSON 或 YAML），导入前可预览；可从 OpenAPI 规范重新同步文件夹；文件夹可导出为 Postman 集合。
+  - 好用的历史：可搜索的请求历史（URL、方法、状态、时间窗），可选保存响应并逐行对比，JSON 响应支持 JSONPath 过滤，⌘K 命令面板。
+  - 集合运行器与命令行：按顺序运行文件夹，支持迭代、间隔、失败即停与 CSV / JSON 数据文件，可导出 JSON 或 JUnit 报告；getcat-cli 在终端或 CI 里运行同一份集合。
+  - 不止 REST：GraphQL 请求体（introspection 拉 schema、字段补全）；WebSocket 连接（收发时间线、消息模板）；MCP 客户端（列出 tools / resources / prompts，按表单调用工具）；多模型并排对比（TTFT、token 用量、吞吐与成本估算）。
+  - 变量、前后置操作与脚本：全局 / 文件夹 / 环境三层变量，{{var}} 与 {{$timestamp}} 替换；发送前设变量、响应后提取字段到变量与断言可零代码完成，也支持沙箱化 JavaScript 前置/后置脚本（request、response、test / expect、crypto）；JSON 请求体支持 //、#、/* */ 注释（JSONC）并在发送前自动剥离；Postman environment 导入导出；敏感变量在界面上掩码显示。
+  - 数据属于你：无需账号，不上传任何东西。已保存请求、文件夹、变量、历史与设置都是美化过的 JSON 文件，可手工编辑、可用 Git 管理；历史里保存响应正文需要手动开启。
+  - 主题与语言跟随系统，也可固定浅色 / 深色、English / 简体中文 / 繁體中文 / 日本語 / Français / Deutsch / Español；自绘标题栏，三平台外观一致。
+  - 无障碍：所有控件都有可访问名称，屏幕阅读器可用。
+Tags:
+- api
+- curl
+- graphql
+- http
+- mcp
+- openapi
+- sse
+- websocket
+- 开发者工具
+- 接口客户端
+- 接口测试
+- 接口调试
+- 模型上下文协议
+ReleaseNotes: |-
+  GetCat 1.10.0
+  ✨ 新增与亮点
+  - 多协议自定义 DNS 解析器、分类公共 DNS 预设库与连接遥测：
+    - 基于 hickory-resolver（复用工作区 aws-lc-rs、rustls、quinn 与 h3 栈）新增自定义上游 DNS 解析引擎，支持 UDP、TCP、DoT (TLS)、DoH (HTTP/2)、DoQ (QUIC) 与 DoH3 (HTTP/3)，统一覆盖 HTTP/1.1、HTTP/2 与 HTTP/3，支持可选 Bootstrap IP（非递归系统解析）、优先级排序、顺序故障转移 / 并发竞速策略、IP 协议族选择、TTL 缓存与一键清空、{{变量}} 展开以及实时 DNS 解析测试（静态 Hosts 覆盖保持最高优先级）。
+    - 内置分类 公共 DNS 预设库，收录 67 家公共 DNS 提供商（115 个方案、467 个经校验的 DoH / DoH3 / DoQ / DoT / UDP IPv4/IPv6 端点），以左右分栏弹窗呈现：支持分类侧栏（常用推荐、中国直连、全球公共任播、地区服务、个人与隐私、全部）、跨分类模糊搜索、协议筛选胶囊、策略标签与多选勾选。
+    - 将自定义 DNS 与主机解析覆盖（Hosts）编辑器重构为与请求 Headers 一致的行内编辑表格，内置实时协议识别徽章、逐行开关、自动追加末尾空行及继承项预览。
+    - 响应「高级信息」新增完整 DNS 解析遥测（协议标签、应答服务器与 IP、解析耗时、TTL、缓存命中徽章、故障转移记录、系统配置的 DNS 参考、静态覆盖、代理远端解析、直连 IP、Unix 域套接字与连接复用归属），支持鼠标拖选复制。
+  - 全局 → 工作区 → 单请求三层统一「网络」与「请求」设置体系：
+    - 在全局设置、工作区设置与单请求设置中对齐相同的分组顺序与共享交互组件：独立 网络 分类（DNS 解析、主机解析覆盖、代理）与 请求 分类（协议与安全、超时与重定向、Cookie 与行为、LLM 响应显示）。
+    - 共享 DNS、Hosts、代理、自定义根 CA 与客户端证书编辑器，提供三层来源徽章、继承项预览、列表 追加 / 替换 合并模式，以及工作区设置中逐项切换「共享（Git）/ 仅本地」存储开关。
+    - 单请求设置与精简后的地址栏快捷选项弹层升级为基于工作区生效配置解析，新增单请求级 代理、Hosts 覆盖、Cookie 与 后量子密钥交换（PQ） 覆盖；统一路由 HTTP、集合运行器、GraphQL、gRPC、WebSocket、Socket.IO、MQTT、STUN / TURN、WebRTC、S3 / WebDAV、MCP 服务与 getcat-cli 至三层生效配置。
+  - 结构化 LLM 响应检视器（精简 / 高级双视图）与显示偏好：
+    - 全局、工作区与单请求设置新增 LLM 响应显示 偏好：内容呈现方式（提取并渲染 / 提取纯文本 / 原始报文）、提取视图模式（精简 / 高级）与行内 <think> 标签拆分开关。
+    - 精简视图聚焦展示提取后的最终回答，附带精简摘要条、可点击的折叠块徽章，以及仅含思考过程或工具调用时的引导卡片。
+    - 高级视图（同时支持非流式 LLM JSON 与实时 SSE / NDJSON 流式响应）提供可折叠的聚焦式左侧目录栏，分项呈现 思考过程、逐条 工具调用（含 JSON 校验与源码 / 参数表切换）、拒绝原因、最终回答、引用来源、Logprobs、Token 用量与延迟 KPI（双堆叠分布条，不含计费估算）、元数据与 HTTP 限流仪表盘 以及 厂商 JSONPath 账本（逐行复制路径）；已完成的 SSE 事件视图同步新增 LLM 分类筛选胶囊。
+    - 增强 DeepSeek（Anthropic 兼容、OpenAI Chat Completions 与 OpenAI Responses 端点）、Anthropic 及 SSE 流式协议兼容（支持 reasoning_text、thinking_tokens、usage.service_tier、x-ds-request-id / x-ds-trace-id 网关头，以及空 reasoning_content / reasoning 正确分类）。
+  - 导航快捷回首页、窄屏 / 小窗口自适应布局、查询参数溯源与 Markdown Frontmatter：
+    - 左侧导航栏点击左上角 GetCat Logo 或新增的 主界面 按钮可一键复位至无遮挡的请求编辑界面（自动收起抽屉与侧栏），工作区概览 独立为专属仪表盘入口。
+    - 窄屏与小高度自适应：编辑器宽度不足 480 px 时侧栏自动切换为抽屉遮罩层并支持选后收起与 Esc 焦点恢复；地址栏按钮与请求分区页签按实际宽度渐进折叠，不再换行挤占；响应区高度低于 260 px 时自动切换紧凑模式（按需展开耗时弹层与筛选栏）并新增单标签页 放大响应 / 返回编辑 切换；WebSocket、MQTT 与 Socket.IO 在小高度下切换为原地消息详情与可折叠发送区。
+    - 查询参数透明化、提取作用域预检与新手引导：Params 页签计数纳入 URL 内嵌参数，新增只读 来自 URL 面板（重名告警、实际发送顺序、URL 定位与一键移入参数表）并在 cURL 导入摘要中展示参数数；新增响应提取规则弹窗前置校验环境 / 文件夹作用域（含匹配预览、一键改选与响应状态栏跳过/失败徽章）；从历史重新打开的标签页清晰标注 来自历史 来源；空白响应区新增 导入 cURL 与 选择模板 快捷按钮，空 URL 发送自动聚焦地址栏并显示本地化提示。
+    - Markdown YAML Frontmatter 渲染：HTTP / MCP / WebSocket 的 Markdown 响应预览以及请求 / 文件夹文档预览现已支持将 YAML Frontmatter（含 UTF-8 BOM 前缀）渲染为结构化表格，同时保持原始响应字节与 Raw 视图完全不变。
+  🔄 变更
+  - 移除右侧工具栏「模型对比（Model Compare）」抽屉：精简移除模型对比面板与闲置计费辅助逻辑，聚焦单请求 LLM 流式调试、Markdown 渲染、指标统计与全新结构化 LLM 响应检视器。
+  - 全面内存封顶与日常热路径性能优化：
+    - 为集合压测引入分批延迟落盘与无响应体依赖时的零缓冲流式计数，为抓包代理与 Mock 服务引入有界观测通道（带丢弃计数徽章）、自回收任务注册表、500 条 / 64 MiB 虚拟化抓包列表与请求体上限；为长生命周期 HTTP/1–3 握手与连接缓存引入 LRU + TTL 与单飞合并，为 WebSocket / MQTT / Socket.IO / gRPC / WebRTC 会话历史设置 32 MiB 字节预算并借助匿名内存映射在清理或关闭标签页时即时向操作系统归还内存。
+    - 历史条目与运行结果改用 Arc 共享避免深拷贝；$response.* 补全与悬浮提示改用内存实时索引消除热路径磁盘读取；JSON 表格提取延迟至切入表格视图时后台异步执行，超过 2 MiB 的 XML / HTML 重水合走可取消后台美化；SSE / NDJSON 解析改为线性扫描并设 16 MiB 单事件上限；运行器数据文件读取移出 UI 线程；StoreWriter 队列升级为 O(1) 合并调度。
+  - 依赖升级与跨平台安全门禁增强：升级 gpui-kit 至 1.2.0、gpui-updater-core 至 0.5.3、reqwest 至 0.13.6、tokio 至 1.55.1；将已停止维护的 serde_yaml_ng（unsafe-libyaml / RUSTSEC-2024-0449）替换为纯 Rust 的 serde-saphyr 3.2.0；工作区全面启用安全与栈体积 Clippy lint、跨平台静态护栏检查、分级 cargo-deny 安全通告审计，并补全 MQTT 3.1.1 / 5.0 的本地 TLS、自定义 CA、mTLS 与 WS / WSS 集成测试。
+  🔧 修复
+  - 安全加固与统一只读 / 泄漏防护预检：
+    - 应用内更新下载改由 gpui-updater-core 分配独占且不可预测的 0700 临时目录，不再复用固定路径 /tmp/getcat-updates。
+    - MCP run_request / run_folder 与 $response.* 链式解析在前置脚本运行后重新校验受保护环境（Prod Guard）变更方法，阻止前置脚本改写方法绕过保护并禁止在受保护 MCP 文件夹运行中执行 gRPC；MCP 工作区可写性判定改为严格失败（fail-closed）。
+    - 团队密钥 allowed_hosts 限制统一覆盖桌面端、CLI 与 MCP，阻止前置脚本将已暴露密钥重定向至未授权主机以及通过 MCP 变量覆盖外泄。
+    - 统一普通保存、抓包代理保存与集合导入的只读与 Leak Guard 预检流程（扩展扫描 Cookie 头、内嵌及表格查询参数、表单 / GraphQL 请求体及混合 {{变量}} 字面量，并在抓包列表遮罩敏感查询参数），并在被阻止或取消时不误标已保存；补全变量、MQTT、STUN / TURN、S3、WebDAV 与工作区选项的 Debug 密钥脱敏。
+  - 工作区切换隔离与数据目录完整迁移：引入单调递增的切换世代守卫（WorkspaceToken），在切换工作区前中止在途请求、集合运行、定时任务与本地 Mock / 抓包服务并校验所有异步回调，杜绝跨工作区（含 A → B → A 往返）写入 Cookie、变量、历史或落盘快照；补齐 DataLocation 迁移清单，完整涵盖拆分目录根文件、实体子目录（folders、environments）与托管多工作区子树。
+  - 会话恢复、响应类型识别与界面修复：
+    - 修复 HTTP/3 建连取消时等待者未唤醒与 WebRTC 背压/关闭时的消息顺序问题。
+    - 修复服务端将合法 JSON 误标为 text/html、text/xml 或 text/plain 时无法识别为 JSON 以及 pretty_xml 误删无标签纯文本缩进的问题（#20）。
+    - 修复设置弹窗中 MCP CLI 长路径与按钮文字重叠、左侧导航圆角溢出裁切及滚动区右侧留白不均的问题（#21）。
+    - 修复多处遗漏翻译键、纯图标按钮无障碍名称、焦点派发隐患与语言切换占位符刷新，并消除 macOS 开发/测试构建的 __eh_frame 链接警告与启动字体探测警告。
+  ⚠️ 降级须知
+  旧版（1.8.0）仍可正常读取 1.10.0 写入的工作区、集合、请求、文件夹、环境、历史记录与 settings.json，本次发布未向既有持久化枚举新增不兼容变体。1.10.0 新增的可选配置字段——包括自定义 DNS 解析配置（dns）、单请求级代理 / Hosts 覆盖 / Cookie / 后量子 TLS 覆盖、三层工作区网络与请求默认值及列表合并模式（Append / Replace），以及 LLM 响应显示偏好——在 1.8.0 读取时会被安全忽略；但降级后若在 1.8.0 中编辑并重新保存对应文件，这些新增配置将被丢弃，建议降级前先备份数据目录。
+ReleaseNotesUrl: https://github.com/finch-xu/GetCat/blob/HEAD/release-notes/1.10.0/zh-CN.md
+Documentations:
+- DocumentLabel: 使用文档
+  DocumentUrl: https://getcat.io/zh/docs
+ManifestType: locale
+ManifestVersion: 1.28.0
