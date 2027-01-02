@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
 
 PackageIdentifier: bfloat16.Codex
-PackageVersion: 1.1.7
+PackageVersion: 1.1.8
 PackageLocale: zh-CN
 ShortDescription: 面向本地与远程编程工作流的个人 Codex 分支
 Description: |-
@@ -23,18 +23,21 @@ Tags:
 - 编程
 - 自主智能
 ReleaseNotes: |-
+  新增
+  - 子代理视图独立状态栏与 Waiting 同步
+    - 新增 chatwidget/status_surfaces/agent.rs，拆分 FooterState 为 main 与可选 agent 两个 StatusLineState：查看子代理时状态栏投影所选代理的模型、推理努力度、上下文与 token 统计（共享配额及同工作区 git/PR 信息），切回主线程立即恢复主线程最新实时状态。
+    - 在查看实时子代理且缺少元信息时调用 thread_read(id, false) 补全 model 与 reasoning_effort（不恢复线程也不覆盖进行中 transcript）。
+    - yielding 状态切换时刷新 status line，并将终端标题与状态栏的运行状态同步为 Waiting。
+    - 新增测试 status_line_follows_selected_agent_and_restores_live_main 及配套快照。
   优化
-  - 统一后台等待指引
-    - 收口主代理与子代理的等待策略至 TurnContext::background_wait_guidance：主代理在仅剩等待后台结果时直接结束当前回合（报告到达后自动开启新回合），子代理仍单独调用 yield。
-    - 在 background_wait.rs、yield_work.rs、agent.rs、exec_command.rs、monitor.rs、mcp_tool_call.rs 与 workflow.rs 中复用该指引，并同步精简 models.json、default.md、prompts/src/agent.rs、shell_spec.rs 与 workflow.md 中重复的静态说明。
-    - 更新 background.rs、interrupt.rs、workflow.rs 与 shell_spec_tests.rs 中的提示词断言。
+  - Footer 任务计数高亮样式
+    - 移除聚焦任务计数时的 ❯ 前缀，统一改为反色高亮（Style::default().reversed()），移除重复的 panel_highlight_style 辅助函数并同步更新 agent_panel 断言与 2 个快照。
   修复
-  - TUI 展开块后自动对齐视口
-    - 新增 PagerContent::scroll_to_item_bottom，在展开工具组（conversation_viewport.rs）或文件变更（file_changes.rs）时先测量上方前缀并将展开项底部对齐视口底部，避免展开内容落在视口之外；新增快照测试 expanding_scrolls_to_the_clicked_block_end_above_later_messages。
+  - 新建子代理视图时清空继承的 token_info 与 reasoning_effort 并回退名称至 agent_type，避免误显示主线程用量。
+  - 断线重连清空 agent_views 时同步重置 viewed_agent_id 与 active_agent_label。
   维护
-  - 在 AGENTS.md 中新增 Changelog Format 章节，统一 ## X.Y.Z (YYYY-MM-DD) 标题与按序选用的 6 个三级章节（破坏性变更、新增、优化、修复、移除、维护），规定无内容章节省略不写。
-  - 发行版号升级至 1.1.7。
-ReleaseNotesUrl: https://github.com/bfloat16/codex/blob/HEAD/changelog.md#117-2027-01-02
+  - 发行版号升级至 1.1.8。
+ReleaseNotesUrl: https://github.com/bfloat16/codex/blob/HEAD/changelog.md#118-2027-01-02
 Documentations:
 - DocumentLabel: 文档
   DocumentUrl: https://github.com/bfloat16/codex/tree/HEAD/docs
