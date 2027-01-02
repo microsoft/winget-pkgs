@@ -1,0 +1,66 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: roeehrl.hopsesh
+PackageVersion: 0.12.3
+PackageLocale: en-US
+Publisher: roeehrl
+PublisherUrl: https://github.com/roeehrl
+PublisherSupportUrl: https://github.com/roeehrl/hopsesh/issues
+PrivacyUrl: https://codonic.dev/privacy/hopsesh
+PackageName: hopsesh
+PackageUrl: https://github.com/roeehrl/hopsesh
+License: Apache-2.0
+LicenseUrl: https://github.com/roeehrl/hopsesh/blob/main/LICENSE
+ShortDescription: Move Claude Code and Codex sessions between machines and agents
+Description: hopsesh lists the Claude Code and Codex sessions on all your machines and continues the one you pick here, in the same agent or in the other one, with the repository, worktree and paths fixed up. It can bring a session back, move it to another folder, hand it to the agents' clouds, and undo any move. Unofficial; not affiliated with Anthropic or OpenAI.
+Moniker: hopsesh
+Tags:
+- claude-code
+- cli
+- codex
+- coding-agent
+- sessions
+- ssh
+- tailscale
+ReleaseNotes: |-
+  Fixed
+  - Long sessions move, whatever their size. An Antigravity conversation with more than
+    128 MiB of rows could not be continued in another agent ("the conversation is larger than
+    hopsesh moves at once"). Most of such a conversation is what each model call was sent, which
+    its history does not need: hopsesh reads only the history now. OpenCode and Grok Build
+    sessions had the same fixed limit. What is left is the limits in Settings › History, and
+    their defaults hold much longer sessions: 1 GiB to read a transcript (256 MiB before),
+    128 MiB for one record (32), 2 GiB for the archive (256 MiB) and for a file (1 GiB), and
+    256 MiB for the movement ledger (64). A limit that is reached names its setting.
+  - hopsesh serve and the app stay quiet beside many or growing sessions. Three faults
+    together could keep a core busy without an end: every file in a folder someone keeps among
+    Claude Code's sessions was watched (22,000 in one case); what was worked out about a
+    session was kept again for each message added to it, up to gigabytes; and with that much in
+    use, a fixed memory limit kept Go collecting garbage without a break.
+  - A Claude Code session used in two windows moves. Its transcript can hold a message long
+    before the one it answers, and hopsesh refused it ("forward parent reference"). So it did
+    when a subagent's messages were saved a little out of order.
+  - A Codex thread that went back to an earlier message is one session. Codex 0.178 and later
+    keep such a thread in several files. hopsesh listed it once for each, asked which one was
+    meant, and could not read the later ones. They travel together now; one thing is refused:
+    a second copy under a new id, which could not find its own beginning.
+  - Commits that were not pushed come along after a connection error. Fetching them from the
+    other machine is tried again, and when it fails for good, the move says why.
+  - An Antigravity conversation moved from macOS or Linux to Windows keeps its folder.
+    hopsesh wrote the folder's address in a form that is not one (file://D:\app for
+    file:///D:/app), so the conversation had no folder there, and named the wrong one once it
+    was moved back. Copies made before are read right too.
+  Install
+  macOS and Linux: curl -fsSL https://raw.githubusercontent.com/roeehrl/hopsesh/main/scripts/install.sh | sh
+  Windows (PowerShell): irm https://raw.githubusercontent.com/roeehrl/hopsesh/main/scripts/install.ps1 | iex
+  macOS app: the .dmg below (signed and notarized; macOS 13 or later). Windows app: the -setup.exe below for your processor (amd64 or arm64; installs for you only, no administrator rights). It is not code-signed yet, so Windows SmartScreen asks first: More info, then Run anyway. On Windows 11 with Smart App Control on, Windows blocks programs that aren't code-signed, so the app won't run there until it is. Linux: .deb, .rpm, .apk below. Both apps update themselves; from the command line, hopsesh update.
+  Verify
+  openssl dgst -sha256 -verify release-key.pub -signature checksums.txt.sig checksums.txt, then
+  shasum -a 256 -c checksums.txt --ignore-missing, with
+  release-key.pub.
+  Linux and Windows files also carry build provenance: gh attestation verify <file> --repo roeehrl/hopsesh.
+  hopsesh is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Anomaly or Google.
+ReleaseNotesUrl: https://github.com/roeehrl/hopsesh/releases/tag/v0.12.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
