@@ -1,0 +1,87 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Mozilla.sccache
+PackageVersion: 0.23.0
+PackageLocale: en-US
+Publisher: Mozilla
+PublisherUrl: https://github.com/mozilla
+PublisherSupportUrl: https://github.com/mozilla/sccache/issues
+PackageName: sccache
+PackageUrl: https://github.com/mozilla/sccache
+License: Apache-2.0
+LicenseUrl: https://github.com/mozilla/sccache/blob/HEAD/LICENSE
+ShortDescription: Sccache is a ccache-like tool. It is used as a compiler wrapper and avoids compilation when possible. Sccache has the capability to utilize caching in remote storage environments, including various cloud storage options, or alternatively, in local storage.
+Tags:
+- compilation
+- distributed
+- firefox
+- rust
+- rust-lang
+ReleaseNotes: |-
+  sccache 0.23.0
+
+  Summary
+  sccache 0.23.0 is a security release. It fixes ten advisories, most of them in sccache-dist, so
+  anyone running a distributed compilation scheduler or build server should upgrade. It also fixes
+  several cache keys and keeps credentials out of logs and error messages.
+
+  Security
+  - sccache-dist build server (overlay builder):
+    - Jobs ran as host uid 0 and could escape the sandbox. They now run as nobody
+      (GHSA-4pfj-gm88-pm86, critical).
+    - A local user could make the server write or delete files as root through its cache directory.
+      cache_dir and build_dir are now refused if another user can control them, or a directory
+      or symlink leading to them (GHSA-v7c6-32gx-rg97).
+    - The world-readable build_dir allowed local root through setuid job files. It is now created
+      with mode 0700 (GHSA-cqf9-6pjx-xhg5).
+    - Jobs could kill the server or escape bwrap through TIOCSTI. They now run in their own session
+      (GHSA-v3mw-hjch-8hrc).
+    - A toolchain upload that failed its hash check was kept, so one client could replace another
+      client's compiler (GHSA-gx43-8h3r-rhc6).
+    - The job environment is no longer put on bwrap's command line, where other local users could
+      read it.
+  - sccache-dist scheduler: an unbounded bincode allocation let a client abort the scheduler
+    (GHSA-839r-fj4j-3rg9). Client JWTs must now have iss and aud (GHSA-gq5p-45qq-p4vc).
+    proxy_token authentication no longer follows redirects, logs its URL or caches tokens without
+    limit (GHSA-4j3p-mjmx-fxr3).
+  - dist client: a build server could write arbitrary files on the client by returning outputs
+    that were not requested. Only the requested outputs are written now (GHSA-725j-wqx9-2f49).
+  - Local server: a non-UTF-8 SCCACHE_SERVER_UDS silently fell back to the TCP port, open to
+    other local users (GHSA-h76w-3vf2-9wj8).
+  - Secrets in logs: spawn errors no longer include the environment. Storage URLs lose their
+    query string in errors. GCS external_account files rewritten with a default format are no
+    longer logged (#3228).
+
+  Behavior changes
+  - sccache-dist server refuses to start if cache_dir or build_dir, or one of their parents,
+    is owned by another user or writable by group or others. A symlinked cache_dir is no longer
+    followed: point it at its target. See docs/Distributed.md.
+  - Overlay builder jobs run as nobody (65534). Toolchains that need to write outside the build
+    directory will fail.
+  - An invalid SCCACHE_SERVER_UDS is now an error, even with SCCACHE_IGNORE_SERVER_IO_ERROR.
+    Abstract sockets (\x00 prefix) are refused outside Linux.
+  - GCS: the TaskCluster token from SCCACHE_GCS_CREDENTIALS_URL now wins over
+    SCCACHE_GCS_KEY_PATH and GOOGLE_APPLICATION_CREDENTIALS, as documented.
+  - Azure connection strings without a credential are refused.
+
+  Cache-key correctness
+  - gcc: -gsplit-dwarf is not cached when the .dwo is the object output, and outputs that name
+    the same file are refused. -Wa,/-Wp, passing an @file is not cached.
+  - Split options whose value starts with @ are not cached.
+  - clang: -fapinotes and -fapinotes-modules are not cached.
+  - MSVC: /showIncludes is part of the key (#3157), and unknown -Xclang values are not cached.
+  - tasking_vx: abbreviated long options are not cached.
+  - Rust: the dep-info memo cwd is hashed as length-prefixed bytes, and SCCACHE_BASEDIRS_GIT_ROOT
+    applies to Rust too.
+  - Preprocessor results and disk cache keys are validated on read.
+
+  Other fixes
+  - The disk cache no longer blocks on a FIFO in the cache directory, and keeps evicting when a file
+    can't be deleted.
+  - SCCACHE_GHA_ENABLED=false disables the GHA cache.
+  - A rate-limited storage write check is treated as writable.
+  - MSVC: VS_UNICODE_OUTPUT is no longer passed to the compiler.
+ReleaseNotesUrl: https://github.com/mozilla/sccache/releases/tag/v0.23.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
