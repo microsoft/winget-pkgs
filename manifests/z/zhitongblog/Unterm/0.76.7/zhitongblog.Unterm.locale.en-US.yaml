@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: zhitongblog.Unterm
+PackageVersion: 0.76.7
+PackageLocale: en-US
+Publisher: Alex
+PublisherUrl: https://github.com/zhitongblog
+PublisherSupportUrl: https://github.com/zhitongblog/unterm/issues
+PrivacyUrl: https://github.com/zhitongblog/unterm/blob/HEAD/PRIVACY.md
+Author: Alex Lee
+PackageName: Unterm
+PackageUrl: https://unterm.app
+License: MIT
+LicenseUrl: https://github.com/zhitongblog/unterm/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2026-Present Alex <lixd220@gmail.com>
+ShortDescription: GPU-accelerated cross-platform terminal built to be driven by AI coding agents.
+Description: |-
+  Unterm is a terminal emulator for macOS, Linux, and Windows built on a pure-Rust GPU terminal engine. It targets the workflow of running AI coding CLIs such as Claude Code, Codex CLI, Antigravity (agy), Gemini CLI, OpenCode, Qwen Code, and Aider all day, and addresses the pain points ordinary terminals hit there: typing lag and dropped keys under heavy agent output, full-screen TUI tearing and flicker, stray Windows console window flashes and Ctrl+C crashes, parallel agents overwriting each other in one repository, approval prompts buried across tabs, scattered token and cost tracking, digging through build logs to feed the AI, and uncommitted AI edits.
+
+  Every Unterm window starts a local MCP server and a local HTTP settings server on auto-allocated ports. Both are auth-token gated and loopback-only, with no cloud round trip, so an external agent can spawn shells, run commands, read pane state, capture screenshots, record sessions, and drive the cockpit through the authenticated methods.
+
+  The Agent Cockpit tracks each pane's agent state with tab badges, collects the agents waiting for input into an Inbox, runs fleets of agents on one task in isolated Git worktrees, and offers a Review page that verifies, ranks, diffs, squash-merges, or rolls back what they produced.
+
+  Rendering uses Direct3D 12 on Windows, falling back to OpenGL and then software rendering. Configuration lives in a browser-based Web Settings page, and the interface ships in 16 languages detected from the system locale. The Windows MSI installs unterm.exe, unterm-cli.exe, and unterm-core.exe into Program Files\Unterm and adds a Start Menu shortcut.
+Tags:
+- agent
+- ai
+- claude-code
+- codex
+- developer
+- git
+- mcp
+- shell
+- terminal
+- terminal-multiplexer
+- worktree
+ReleaseNotes: |-
+  Fixed
+  - Eliminate Silent Windows Memory & Kernel Pool Creep (unterm-app/src/git.rs, statsbar.rs, unterm-render/src/gpu.rs, unterm-services/src/cockpit/review.rs, unterm-engine/src/next_core/process_tree.rs).
+    - Adaptive Git Polling (#91 + panel backoff): backs off idle status-bar git status polling from 2 s up to 30 s (and 10 s while the Git side panel is open), watching .git/HEAD, .git/index, and .git/logs/HEAD mtimes (including worktrees) to catch commits, checkouts, amends, resets, and git add without spawning Windows git + child + conhost.exe triples — stopping drivers that leak kernel pool per process start from consuming gigabytes over days.
+    - Reusable DX12/GPU Buffers: unterm-render now reuses a persistent uniform buffer, a grow-only vertex buffer, a cached blank_image_view, and a CPU vertex scratch vector via queue.write_buffer instead of allocating and destroying fresh DX12 buffers on every frame.
+    - Idle Auto-Checkpoint Deduplication & Backoff: cockpit::review::record_auto_checkpoint resolves repository roots in pure Rust without spawning git, deduplicates by tree SHA (fixing the bug where timestamped commit SHAs never matched and wrote a fresh dangling commit + 6 git spawns every 60 s on idle agent panes), and backs off up to 5 minutes while unchanged.
+    - Persistent Background Worker Threads: replaced per-second / per-2 s OS thread creation in statsbar, process_tree, and git polling with single persistent channel-fed worker threads, eliminating ~100k daily OS thread creations (DLL_THREAD_ATTACH/DETACH churn on Windows) and keeping procinfo's thread-local Windows process snapshot cache warm.
+  - API Agent Key Storage (unterm-settings/src/api_agent.rs, #89).
+    - Stores API agent credentials in the OS credential store instead of plain config files.
+  Added
+  - Automated Dev Maintenance Workflow (unterm-settings/src/dev_work.rs, #90).
+    - Collects feedback, runs coding agents in isolated branches, and opens draft PRs automatically.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0767--2027-01-02
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://unterm.app/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
