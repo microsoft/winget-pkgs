@@ -1,0 +1,102 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Neokapi.KapiCli
+PackageVersion: 1.4.0
+PackageLocale: en-US
+Publisher: Neokapi
+PublisherUrl: https://neokapi.github.io/
+PublisherSupportUrl: https://github.com/neokapi/neokapi/issues
+Author: Skissefabrikken AS
+PackageName: Kapi CLI
+PackageUrl: https://github.com/neokapi/neokapi
+License: Apache-2.0
+LicenseUrl: https://github.com/neokapi/neokapi/blob/HEAD/LICENSE
+Copyright: Copyright (c) Neokapi contributors
+ShortDescription: AI-native localization framework — format-aware parsing, concurrent pipelines, and pluggable tools
+Moniker: kapi
+Tags:
+- ai-tools
+- cli
+- content-creation
+- content-engine
+- file-formats
+- go
+- i18n
+- l10n
+- multilingual
+- terminology
+- translation
+ReleaseNotes: |-
+  kapi 1.4.0
+  Changes since v1.3.0.
+  kapi 1.4.0 writes translations back to more formats byte for byte, and a pull lists every translation it could not write. Each checkout's state now lives under kapi's data directory instead of inside the project. Recipe config keys and every JSON document kapi writes use snake_case. Kapi Desktop gains guided tours, and its check, review and recycle actions now run the same code as the command line.
+  Breaking changes
+  - Checkout state moved out of the project. The project store, caches, sync state, redaction vault and saved filters of each checkout now live under kapi's data directory. kapi state path prints the location. On the first run, kapi rebuilds the store and caches; you can delete .kapi/work afterwards. If the checkout has a vault, sync state or saved filters in .kapi/, run kapi state import -p <project> once. Until you do, push and pull have no claim token. After a move to another volume, run kapi state relink --from <old location>. KAPI_TRUST_STATE is removed. A CI job that cached .kapi/work/cache/docs should cache $(kapi state path)/work/cache/docs, or set KAPI_PARSE_CACHE_DIR to a fixed directory. (#3780, #3806, #3804)
+  - kapi store import asks first. It lists each file it would read and asks before reading. Scripts and CI jobs add --yes. (#3780)
+  - Tool and format config keys are snake_case. Keys under flows:, defaults.tools and format.config are renamed, for example fill_target_threshold, skip_matched and normalize_spaces. The old spellings are not accepted. The kapi exec flags --text-unit-ids, --filter-by-ids, --include-horizontal-ws and --include-vertical-ws replace the earlier spellings. Rename the keys in your recipes and flow files. (#3464)
+  - JSON output is snake_case. kapi up --json, kapi up --plan --json, kapi status --json, the NDJSON event stream, the MCP tool inputs and outputs and the --trace file use snake_case field names. viaTM is now via_memory. Update any script that parses this output. (#3463, #3478, #3474)
+  - The decide outcome advise is now prereview. (#3444)
+  - Recipe targets must be inside the project. A recipe whose target: is absolute, or leaves the project with .., fails to load, and the error names the key. The file connector and the context scan reject a path that resolves outside their root and skip symbolic links. An MCP call writes only inside the project in scope. (#3718, #3712)
+  - Recipe commands run from the project root. The directory kapi was started in is available as KAPI_INVOKE_DIR. Every command approval is requested once more, because the approval now also covers the flow files and the files the commands name. In CI, run kapi trust allow -p <recipe> --yes or set KAPI_TRUST_EXEC=1. (#3760)
+  - A folder context store needs approval once. A project with context: {backend: file} asks before the first sync. In CI, run kapi trust allow --context-store -p <recipe> --yes. (#3756)
+  - Server runs need the 1.4.0 bowrain plugin. kapi up on a Bowrain project fails with an older plugin and prints the update command. Run kapi plugin update bowrain, or upgrade the Homebrew formula. (#3724)
+  - Some formats read values differently. Stored translations of the affected blocks no longer match by content. Run kapi up once after upgrading so the content memory matches the new reading.
+    - Properties follow the rules of java.util.Properties: before \{1\} after reads as before {1} after. The use_java_escapes parameter is removed, and a recipe that sets it fails with an unknown-parameter error. (#3912, #3942)
+    - MessageFormat retains white space at the ends of a message and leaves out a line break there. (#3904)
+    - AsciiDoc writes a space at the start of a block as {sp} and reads {sp} there as a space. (#3924)
+    - MDX attribute values have an mdx:attr property, which changes their context hash. (#3949)
+    - WebVTT and SRT read cue tags and character references as inline codes. SRT rejects edited text that would read back as a tag. (#3959)
+    - XLIFF 1.2 reads the text between the segments of a <seg-source> as part of the source. A source edit is written to <source> and <seg-source> together, and an edit that changes the number of segments fails. (#3955)
+  - Errors print on one line. A file name with control characters is printed escaped. (#3952)
+  - Kapi Desktop and the CLI require macOS 13 or later. (#3715)
+  Write-back
+  - When a writer rejects a block, the operation fails. A pull writes the rest of its files and lists every translation it could not write, including the translations of a file it did not write at all. (#3879, #3915, #3934)
+  - XLIFF 1.2 writes an unedited unit from the bytes it was read from, writes a document in its declared encoding, and preserves the spelling of edited elements. 99 of 100 Okapi test documents round-trip byte for byte. Inline codes are written where the content has them, and a code the file cannot place fails by name. (#3901, #3919, #3938, #3954, #3958)
+  - HTML preserves an attribute value's original bytes unless the value was edited. An edited .docx paragraph preserves the runs the edit did not touch. SRT, WebVTT and EPUB write inline codes with the bytes of the source code. (#3947, #3959, #3960)
+  - HTML, EPUB, AsciiDoc, plain text, SRT, WebVTT, EML and MDX declare which white space they retain at the ends of a block. (#3949)
+  - kapi kconv x.json --to json writes the document through the format's own writer instead of a block listing. (#3688)
+  - ksed, kcat and kgrep match a character reference such as &eacute; as its character. (#3991)
+  Formats
+  - OpenXML places PowerPoint placeholders, table cells and grouped shapes: across the 74 decks in Okapi's integration tests, placed slide blocks rise from 69.2% to 97.4%. Hidden sheets, rows, columns and slides are marked hidden. HTML and YAML reader gaps are fixed. (#3554)
+  - EML is a supported format. Android string resources are detected by content. (#3608, #3493)
+  - Two Markdown extraction regressions from 1.3.0 are fixed, including lost alt text of an image inside a link. (#3967)
+  - The parse cache key includes the plugin that read a file. Plugins that fail the safety check are listed with the reason, and an install with no matching plugin version names the cause. (#3813, #3706, #3834)
+  - A race in the OpenXML writer is fixed. (#3482)
+  kapi up and translation
+  - kapi up --recycle-only fills exact content-memory matches without an AI provider. Kapi Desktop runs the same pass on a project's first sync and after each extraction. (#3459)
+  - A project with target languages but no collection with a target: path is reported as such, not as up to date. Source-only collections are left out of translation and review. (#3449, #3563)
+  - The produced count includes only translations written to files. Drafts held back for a language below its ship gate are reported separately. (#3693)
+  - The run flags (--provider, --model and others) apply to the built-in default flow, and the plan resolves the provider per step. (#3702, #3724)
+  - Term rules are checked in every plural and select form. (#3580)
+  - The AI provider clients honour HTTP_PROXY, HTTPS_PROXY and NO_PROXY. Requests time out after five minutes instead of 30 seconds. OpenAI requests adapt to parameters a model does not accept. The model catalog is refreshed. (#3735, #3522, #3521, #3569, #3518)
+  - A recipe save takes the file lock and fails if the recipe changed since it was read. A YAML error in the recipe is reported with its line number. (#3872, #3726)
+  Projects connected to a server
+  - kapi up reports when it stopped following a server run before the run ended. A run's event stream that is silent for 45 seconds is reconnected and resumed. (#3903, #3927, #3933)
+  - Catch up in a connected project needs no local AI model, because the server translates. (#3935)
+  - kapi push reports a source approval you lack permission for as "sent for review", and a reviewer approves or rejects it. (#3936, #3962)
+  Kapi Desktop
+  - The project Map is renamed Overview, and shows the next of the first steps. Guided tours and a Help panel read their topics from the docs. (#3451, #3431, #3455, #3456)
+  - Flows moved to Project Settings and Formats to App Settings. The flow editor reorders steps by drag. (#3425, #3426)
+  - A voice profile edit shows what changed, field by field, and dropping it undoes it. The Context Explorer filters terms by language. (#3423, #3424, #3411)
+  - A dialog offers kapi state import and kapi state relink when a project opens with state from an earlier kapi. A dialog opens when a step needs an AI key that is not set. The app asks before closing a window with unsaved changes. (#3844, #3696, #3697)
+  - The check, review and recycle actions run in the shared host layer, so the desktop and the CLI produce the same results. (#3460, #3461, #3462)
+  - A forgotten project opens again without a "database is closed" error. (#3427)
+  Safety
+  - The command approval prompt names code passed inline to an interpreter, such as node -e or python -c. (#3765)
+  - File locks default to the data directory, and a lock directory owned by another user is rejected. (#3840)
+  Documentation
+  - The kapi, Bowrain, framework and contributor pages are rewritten in plain prose, with new screenshots and diagrams. (#3403, #3404, #3405, #3407, #3408)
+  - Your first project has Desktop and CLI tabs on every step. (#3430)
+  Installation
+  Homebrew (kapi CLI, with the PDF plugin):
+  brew install neokapi/tap/kapi-cli
+  Homebrew (Kapi Desktop, macOS):
+  brew install --cask neokapi/tap/kapi
+  The bowrain plugin and Bowrain Desktop are released separately, under the tag bowrain-v1.4.0:
+  brew install neokapi/tap/bowrain-cli      # kapi and the bowrain plugin
+  brew install --cask neokapi/tap/bowrain   # Bowrain Desktop
+  To follow the beta channel, install neokapi/tap/kapi-cli-beta or the neokapi/tap/kapi@beta cask instead.
+ReleaseNotesUrl: https://github.com/neokapi/neokapi/releases/tag/v1.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

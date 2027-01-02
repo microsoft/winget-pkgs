@@ -1,0 +1,72 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: aube.aube
+PackageVersion: 2.14.0
+PackageLocale: en-US
+Publisher: en.dev
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/endevco/aube/discussions/categories/troubleshooting-and-bugs
+Author: en.dev
+PackageName: aube
+PackageUrl: https://aube.en.dev/
+License: MIT
+LicenseUrl: https://github.com/endevco/aube/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 en.dev inc
+CopyrightUrl: https://github.com/endevco/aube/blob/HEAD/LICENSE
+ShortDescription: A fast Node.js package manager
+Description: |-
+  aube is a package manager for Node.js projects. It uses pnpm-style isolated node_modules for fast, disk-efficient installs.
+
+  Existing projects keep their lockfile format. aube reads and writes pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, yarn.lock, and bun.lock in place. New projects without a supported lockfile get aube-lock.yaml.
+
+  Why Try It
+  - Fast installs. Warm installs are about 8x faster than pnpm and about 5x faster than Bun in the current benchmarks. Repeat test commands run up to 35x faster than pnpm and up to 5x faster than Bun.
+  - Existing lockfiles. Reads and writes pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, yarn.lock, and bun.lock in place.
+  - Cheap repeat commands. aubr test, aube test, and aube exec vitest auto-install when dependencies are stale, then skip that work when nothing changed. aubx uses a local binary when one is installed, or a throwaway environment for one-off tools.
+  - Less disk use. A global content-addressable store lets projects share package files instead of keeping a full copy of the same dependencies in every checkout.
+  - Secure defaults. Out of the box, exotic transitive deps are blocked, lifecycle scripts wait for approval, trust downgrades fail at resolve, and brand-new releases sit in a 24h cooling window. One paranoid: true line adds the build jail and turns the soft gates into hard fails.
+Moniker: aube
+ReleaseNotes: |-
+  The new aube diff command shows what changed between two published versions of a package before you upgrade. aube now also reads many more settings from pnpm-workspace.yaml and aube-workspace.yaml, as pnpm does, so projects moving from pnpm no longer have them silently ignored. See Upgrade notes before upgrading.
+
+  Added
+  - aube diff compares published package versions (#2111): read an update before it reaches your project. Inside a project, a single --diff compares the installed version with another one:
+    aube diff --diff=react                                  # with the newest version package.json allows
+    aube diff --diff=react@latest                           # with a tag, version or range
+    aube diff --diff=is-odd@3.0.0 --diff=is-odd@3.0.1 package.json
+    It takes the same flags as npm diff (--diff-name-only, --diff-unified, --diff-ignore-all-space, --diff-no-prefix, --diff-src-prefix, --diff-dst-prefix, --diff-text), plus file names, directories or globs to limit the output. As with npm, it exits 0 whether or not there are differences. It is safe to run on a package you don't trust:
+    - Tarballs are always downloaded into a temporary directory and checked against their integrity. No scripts run, and package.json, the lockfile, node_modules and the store are left alone.
+    - Control and invisible characters are printed as visible text.
+    - Binary files and files over 16 MiB are named but not shown, unless you pass --diff-text.
+    Differences from npm diff:
+    - Only published versions can be compared. Local folders, git URLs and tarball URLs give an error.
+    - A bare name must be a direct dependency and picks only a version that minimumReleaseAge allows.
+    - Added and deleted files use /dev/null, so --diff-text output can be applied with git apply.
+
+  Changed
+  - Faster warm installs on macOS without the global virtual store (#2110): aube turns the global virtual store off for Next.js, Expo, React Native and Metro projects. Reinstalling them from a warm cache is now about 2.7x faster on macOS (817 ms to 298 ms median for a 345-package Next.js app). aube keeps an unpacked copy of each registry package under <cacheDir>/package-trees/ and clones the whole directory into the project in one call. This applies on macOS with the isolated linker and a cloning packageImportMethod (auto clones), and not in CI. The first install that saves the trees is about 25% slower. aube store prune deletes the trees, and aube install --force ignores and rebuilds them. If a tree can't be cloned, for example because the project is on another volume, aube links the package from the store as before.
+
+  Fixed
+  - savePrefix from workspace YAML is honored by aube add (#2113): before, only .npmrc and environment variables worked. Accepted values are "^", "~" (quote it, because a bare ~ is null in YAML) and "". The root's value also applies when adding to a workspace package. A package's own .npmrc overrides it.
+  - catalogMode and 31 other pnpm settings now work from workspace YAML (#2114): these include catalogMode, tag, resolutionMode, engineStrict, nodeVersion, strictDepBuilds, requiredScripts, enablePrePostScripts, verifyDepsBeforeRun, shellEmulator, the fetch* network settings and updateNotifier. add, update, outdated, diff, run and registry requests started from a workspace package now use the root's YAML. This also fixes root settings that already had a YAML source but were skipped from inside a package, such as minimumReleaseAge when aube add picks the version to save. Security-sensitive settings such as dangerouslyAllowAllBuilds, strictSsl, proxies, scriptShell, nodeOptions and cacheDir are still not read from YAML, on purpose.
+  - --ignore-scripts now blocks exec: generators during resolution (#2114): aube update and aube remove with --ignore-scripts, and update, remove, dedupe and audit with ignoreScripts: true, used to run an exec: dependency's generator while resolving. They now stop before running it. Outside a shared-lockfile workspace, aube remove also saves package.json only after resolution succeeds, so a failed removal can be retried.
+  - Startup settings read workspace YAML (#2115): managePackageManagerVersions, loglevel, color and useStderr now work from workspace YAML. managePackageManagerVersions: false was documented but ignored, so aube still switched to the version pinned in packageManager. color in aube's config.toml now works too. In a workspace package, aube config get and aube config list now report the root's YAML values.
+  - aube config set --local writes to the file whose value takes effect (#2115): when the project's .npmrc already sets a setting, it writes to the project's config.toml instead of the workspace YAML. Settings that read the YAML first, such as minimumReleaseAge, now go to an existing YAML even when the project has a config.toml.
+  - .npmrc is private from the moment it is written (#2115): aube login, aube logout and aube config set used to write the temporary file with default permissions and restrict it afterwards. For a moment, tokens could be read by other users.
+  - --config.color and --config.loglevel take effect (#2116): before, aube ignored them. Dedicated flags such as --color, --loglevel and --silent still win over them, and they win over environment variables and config files.
+    aube --config.color=always run build   # scripts get FORCE_COLOR=1
+  - --silent no longer hides stderr from aube node or a pinned aube version (#2118): on Unix, Node's stderr (including uncaught exceptions) was lost, and so was all stderr from an aube version pinned in packageManager or devEngines.packageManager. A failing aube --silent install could exit non-zero without saying why. The "Switching to aube@…" message and download progress are still hidden.
+  - Installs that resolve markdown-it@14.4.0 no longer fail with ERR_AUBE_TRUST_DOWNGRADE (#2109): this hand-published security backport for the v14 line, pulled in by packages like typedoc, looked like a trust downgrade from the trusted-published 15.x releases. It was checked against the upstream tag and is now excluded from trustPolicy=no-downgrade by default. Other markdown-it versions are still checked.
+
+  Upgrade notes
+  Workspace YAML keys that aube used to ignore now take effect (#2113, #2114, #2115). Check your pnpm-workspace.yaml or aube-workspace.yaml for these keys:
+  - strictDepBuilds: true, engineStrict: true and requiredScripts can make an install fail that passed before.
+  - loglevel: silent hides aube's non-error output.
+  - useStderr: true moves output that scripts may read from stdout to stderr.
+  - managePackageManagerVersions: false stops aube from switching to the version in packageManager.
+  - savePrefix and catalogMode change what the next aube add writes. Existing package.json entries are not rewritten.
+  Precedence, highest first: CLI flags, environment, the project's config and .npmrc, workspace YAML, then user config and ~/.npmrc. --ignore-workspace keeps the root's YAML out of these settings.
+ReleaseNotesUrl: https://github.com/aubepkg/aube/releases/tag/v2.14.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

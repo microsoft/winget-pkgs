@@ -1,0 +1,74 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Netdata.Netdata
+PackageVersion: 2.13.1
+PackageLocale: en-US
+Publisher: Netdata Inc.
+PublisherUrl: https://www.netdata.cloud/
+PublisherSupportUrl: https://github.com/netdata/netdata/issues
+PackageName: Netdata
+PackageUrl: https://www.netdata.cloud/
+License: GPL-3.0
+LicenseUrl: https://github.com/netdata/netdata/blob/HEAD/LICENSE
+Copyright: Copyright (c) Netdata Inc.
+ShortDescription: Real-time infrastructure monitoring agent with per-second metrics and a built-in web dashboard.
+Description: Netdata is an open-source, real-time infrastructure monitoring agent. It collects thousands of metrics per second from the local system with minimal configuration, stores them locally and visualizes them in a built-in web dashboard. On Windows it installs as a service and can optionally be connected to Netdata Cloud for centralized, multi-node monitoring.
+Moniker: netdata
+Tags:
+- alerting
+- cncf
+- data-visualization
+- database
+- devops
+- docker
+- grafana
+- influxdb
+- kubernetes
+- linux
+- machine-learning
+- monitoring
+- mysql
+- netdata
+- observability
+- prometheus
+ReleaseNotes: |-
+  Release notes
+  Netdata v2.13.1 is a patch release to address issues discovered since v2.13.0.
+  This release fixes Agent crashes on malformed Netdata Cloud replies and on JSON arrays of scalars, fixes a deadlock between alert evaluation and the alert variables API, fixes corrupted query responses when a cardinality limit folds the result, keeps directory redirects on the Agent's own origin, rejects stray line breaks in the HTTP request line, rejects malformed GUIDs in registry requests, accepts streaming API keys only when they are configured in stream.conf, fixes a crash on Function API requests with a valueless timeout parameter, fixes a crash on malformed MCP execute_function requests, stops plugins on Windows from leaving processes behind that pile up until they saturate the CPU, no longer ships the python.d plugin on Windows, creates the configuration files in a custom Windows installation folder, restores the Windows charts on systems with a non-English display language, updates the OpenSSL, zlib, nghttp2 and zstd libraries shipped with the Windows installer, publishes the SNMP topology Function only when there is topology to show, fixes go.d.plugin, proc.plugin and netflow-plugin crashes, fixes memory leaks in Windows user lookups and Windows event log requests, fixes a Windows collector crash on unnamed performance counter instances, removes stale dashboard files on upgrades, fixes stuck storcli and megacli drive error alerts, ships complete DEM Docker images and a shared IP intelligence data package, lets scripts.d.plugin start on fresh static installations, fixes APT hash mismatches for the charts.d and python.d DEB packages, stops chart name lookups from waiting on chart teardown, fixes a crash on charts with a very large update interval, fixes replication stalls on busy charts, keeps the archived charts of offline children after a parent restart, fixes wrong network counters on FreeBSD and macOS, stops false FortiGate SD-WAN alerts, stops Kubernetes label errors on systems without bash, hardens ndsudo argument handling, adds native packages for openSUSE Leap 16.1, and fixes version detection and CUPS linking when building from source.
+  Streaming and Netdata Cloud
+  - Fixed Agent crashes on malformed replies from Netdata Cloud: an empty reply to the OTP challenge, an MQTT PUBLISH with no topic, an /env transport list with a malformed entry, and /env or /password bodies that are valid JSON but not an object. Such replies are now rejected with the existing connection status and the Agent retries with the usual backoff. Well-formed replies are handled as before (#24866, @stelfrag)
+  - Fixed a crash when a JSON array parsed by the Agent contains a number, a string or a nested array, for example {"a":[1]}. This parser reads Cloud commands and the health silencers file at startup. Scalars are now skipped and nested arrays are walked (#24864, @stelfrag)
+  - Replication no longer holds a chart's collection lock while a prefetched request waits its turn. The wait could stall the plugin or relayed stream feeding that chart, and a replication worker could deadlock on the same chart after a reconnect (#24971, @stelfrag)
+  - A child's replication sender no longer leaks a chart id reference for each queued request it discards when its buffer fills, the connection drops or the replication worker exits (#25298, @stelfrag)
+  - A parent now accepts a streaming API key only when stream.conf has a section for it. A handshake with any other key added an in-memory section for that key, which could later get a child refused, and the [stream] section itself could be used as a key. API keys that are not UUIDs keep working when configured; the parent logs at startup how many there are (#25475, @stelfrag)
+  Web server and APIs
+  - The redirect that adds a trailing slash to a dashboard directory now always resolves on the Agent's own origin. A crafted URL could make its Location point to another site. Normal requests, including those behind a reverse proxy serving the Agent under a path prefix, are redirected to the same URL as before. A request whose path would redirect to itself, such as /v3%3F/, now gets 400 instead (#24632, @ArjunD3456, #24911, @stelfrag)
+  - The web server now rejects with 400 a request line that contains a bare LF, or a CR not followed by LF, as it already did for header lines. Such characters stayed in the request target and could reach response headers, and a bare LF after the protocol hid the next header line from the parser (#24783, @ArjunD3456)
+  - /api/v1/function no longer crashes the Agent when a query parameter has no value, for example ?function=processes&timeout. Such parameters are now ignored, as the other API endpoints already do (#25396, @stelfrag)
+  - The MCP execute_function tool no longer crashes the Agent when a request has a malformed condition after a match condition. The compiled patterns were freed twice; such requests are now rejected without it (#25410, @stelfrag)
+  - Registry and management API requests with a malformed GUID are now rejected. Most malformed GUIDs were accepted and replaced with a value built from uninitialized memory, which was then used as a registry key and written to the log (#24451, @ArjunD3456)
+  Agent core
+  - Lookups of charts by name no longer wait while an obsolete chart is torn down. The chart name index kept its lock through the teardown, which on busy parents stalled obsolete-chart cleanup until it timed out (#24962, @stelfrag)
+  - The script that reads Kubernetes pod labels no longer needs bash. On systems without bash, such as OpenWrt, it failed at every Agent start and on netdatacli reload-labels, logging an error even outside Kubernetes. The labels it reports are unchanged (#25107, @BKPepe)
+  - After a parent restarts, the archived charts of offline children are no longer lost when a dbengine rotation or a chart cleanup runs before their dimensions finish loading. They stayed unavailable until the next restart (#25227, @stelfrag)
+  - A chart with a very large update every, for example 2^30 seconds, no longer crashes the Agent. The update interval of the higher storage tiers was computed in 32 bits and could wrap to 0, so storing the next point divided by zero. A plugin or a streaming child could send such a chart. New charts with an invalid update every now get the default one, and a tier whose interval does not fit stores nothing for that chart (#24948, @stelfrag)
+  Health
+  - Fixed a deadlock between alert evaluation and /api/v1/alarm_variables requests when alerts on one chart refer to alerts on another. Both compared the labels of the two charts while locking them in opposite orders, and could wait for each other until the watchdog stopped the Agent with DEADLOCK DETECTED in rrdlabels_common_count (#24860, @stelfrag)
+  Queries
+  - /api/v2/data and /api/v3/data with options=details: when cardinality_limit folds the result, the "as" field of each metric is no longer read from released memory, which returned garbage or crashed the Agent. Kept metrics report their dimension, folded ones report remaining N dimensions, and metrics whose dimension was dropped omit "as". Without a fold the output is unchanged (#24897, @stelfrag)
+  - /api/v1/data with options=jsonwrap: when cardinality_limit or limit folds the result, chart_ids, chart_labels and latest_values now have one entry per result column, parallel to dimension_ids, with null for the remaining N dimensions column. They were built for the unfolded result, so they read past the result columns and described the wrong dimensions. Without a fold the output is unchanged (#24898, @stelfrag)
+  - /api/v2/data and /api/v3/data: when cardinality_limit folds the result, min/max are now computed from the returned values, including the remaining N dimensions column, and nonzero hides that column when all its values are zero (#25005, @stelfrag)
+  Collectors
+  - go.d.plugin: job-backed Functions are published only once a job reports them ready, and withdrawn when the last ready job stops being ready. The SNMP topology Function (topology:snmp) was announced even with no devices to show. Shared Functions stay available while they move from one ready job to another (#24878, @ilyam8)
+  - go.d.plugin: a failed ICMP send by the ping or snmp collectors, for example to a broadcast address from an unprivileged socket, no longer crashes the whole plugin. Host name resolution now honors the probe timeout, so an unreachable DNS server no longer holds a probe for the resolver's own timeouts (#24978, @ilyam8)
+  - proc.plugin: fixed a crash when a CPU idle state cannot be read; that CPU's cpuidle chart is no longer published (#24928, @stelfrag)
+  - proc.plugin: fixed a memory corruption when memory hotplug adds rows to /proc/pagetypeinfo. Rows are now matched by node, zone and migrate type, so values no longer shift into the wrong charts (#24926, @stelfrag)
+  - proc.plugin: removing a battery that reports no charge_empty value no longer closes the Agent's standard input, which another file could then reuse (#24922, @stelfrag)
+  - netflow-plugin: a timeseries query over a window close to the full time range planned millions of buckets and could exhaust memory. It is now bounded to about 500 buckets (#24999, @stelfrag)
+  - go.d.plugin storcli and megacli: drive media, other and predictive failure errors are charted as rates. They were charted as lifetime counts, so one old error kept the drive error alerts in WARNING forever (#25067, @shyamvalsan)
+  - go.d.plugin maxscale: server states such as Master, Running and Relay Master are now parsed, so maxscale.server_state shows the master, slave and relay states (#25068, @shyamvalsan)
+  - ndsudo now refuses a value starting with - in a slot where the command it runs would read it as an option, such as a smartctl or nvme device name. Slots where such a value is data, such as an ethtool interface, a fail2ban jail, a varnishstat instance or lvs columns, still accept it (#25066, @stelfrag)
+ReleaseNotesUrl: https://github.com/netdata/netdata/releases/tag/v2.13.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

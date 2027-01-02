@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wlohf.Maieutor
+PackageVersion: 2.5.6
+PackageLocale: zh-CN
+Publisher: wlohf
+PublisherUrl: https://github.com/wlohf
+PublisherSupportUrl: https://github.com/wlohf/Maieutor/issues
+PrivacyUrl: https://maieutor.com/privacy.md
+PackageName: Maieutor
+PackageUrl: https://github.com/wlohf/Maieutor
+License: MIT
+LicenseUrl: https://github.com/wlohf/Maieutor/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 xyleisure and contributors
+ShortDescription: 开源、可自部署的 AI 学习教练，把资料读成可验收的学习闭环。
+Description: |-
+  启问 Maieutor 是一款开源、可自部署的 AI 学习教练：不替你学，教你会学。桌面端内置本地学习引擎，首次运行即可使用本地 SQLite 环境，无需单独安装 Python、Node.js 或 Docker。
+  系统把认知科学里真正有效的机制隐藏在交互背后：苏格拉底追问、费曼复述、主动回忆、FSRS 间隔重复与变式迁移。你只需决定想学什么，拆章、排路线、出题、防误判沉淀、跨窗口接续与 48 小时后换情境复测由系统闭环完成。
+  资料库支持单文件、嵌套文件夹与 .zip 导入，覆盖 PDF / DOCX / PPTX / EPUB / Markdown / HTML / TXT 与常见代码文件，并可剪藏网页；100MB+ 大文件按书签秒级拆章、按需懒提取正文，混合检索由语义分块、pg_trgm 稀疏预过滤、向量召回与 RRF 融合组成。
+  学习路线画布支持大纲与对话导入草案、分阶段验收与延迟独立复测；自研交互式思维导图可缩放、切换布局、导出 SVG 并程序化零幻觉合并全书；知识星图、墨砚番茄钟与动态学习洞察报告记录过程性证据。
+  AI 服务使用你自己配置的 API Key，也支持本地 Ollama / LM Studio 地址；已保存的 Key 与 base_url 强制源站绑定，自定义 Skill 在不可信上下文中隔离运行。
+Tags:
+- 人工智能
+- 复习
+- 大语言模型
+- 学习
+- 学习路线
+- 思维导图
+- 知识库
+- 间隔重复
+ReleaseNotes: |-
+  启问 Maieutor v2.5.6 发布说明
+  发布日期：2026-12-31
+  适用平台：Windows 桌面端（Maieutor-Setup-2.5.6.exe）、Web 端与 Docker 自部署
+
+  本次核心升级亮点
+  1. 主教练支持单卡一键批量改期重排任务，并自动同步每日计划
+  - 支持修改已有任务的计划日期（planned_date）与单卡批量重排：update_task 工具正式支持明确的 planned_date（继续兼容旧字段 due_date）以及批量 tasks 列表（单次最多调整 30 项未完成任务）。当用户想把原先排在同一天的多个任务拆成 3 天、或把今天没空做的清单顺延到明后天时，教练只需生成一张确认卡，前端卡片直观展示每条任务名称与「原日期 → 目标日期」变动箭头，一键确认全部生效（同时严守「已完成任务属于客观历史、严禁修改」的原子红线）。
+  - 每日计划文档自动联动迁移：批量或单条修改任务计划日期（或标题）确认后，后端自动同步所有受影响日期的 DailyPlan Markdown 文档——从原日期清单移除挪走的任务行，自动写入目标日期的每日计划并保留 DailyPlanRevision 版本快照，彻底告别改完任务还要手动改每日计划。
+  - 修复跨零点时区漏查与 12 条待办截断盲区：get_today_tasks 改按用户本地时区 user_today 查询（修复北京时间凌晨 00:00–08:00 误按 UTC 前一天查询返回空列表的问题）并支持指定日期与最多 50 条返回；get_goals_and_plans 扩容至 50 条待办且优先返回今日及未来待办；同步优化首轮工具提示，说「分三天学完 / 改一下计划 / 挪到明天」首轮即直出 update_task。
+  2. 全量清理残余正则误杀，让教练真正读懂中文学习语境
+  - 精准化敏感记忆判定（不再误拦学科与日程）：统一升级 is_sensitive_memory_text()，剥离学科与正常日程中性词组后再检测真实隐私与密钥凭据。聊「1 月 6 日考政治/思政」「考研政治」「密码学对称/公钥密码」「OAuth 身份认证」「财务会计」「国民收入」「元旦回家陪家人休息」「心理健康课」时，明确要求记住可直接生效，不再被误判为敏感隐私卡在待确认；同时登录密码、API Key、银行卡、身份证、病史、焦虑/抑郁、政治立场与家庭隐私依然严密拦截保护。
+  - 清零全库 6 处未锚定「别」与倒置「只用」否定误杀：修复 explanation_scope.py、teaching_demo.py、learning_intent.py、conversation_digest_service.py、agent_service.py 中的裸字 别 与倒置 只用 正则——说「特别记住」「分别记录」「分别写入日程」「识别问题」「区别图表」「分别给出解法」「只用图解讲一下」「只用动画演示一下」不再被反判为否定、禁图或静默丢弃记忆。
+  3. 全模型友好的工具参数兼容与长计划容量扩容
+  - 65 个工具无损标量与日期/枚举归一化：在坚守 extra="forbid" 防注入与严禁 bool 混作 int 的安全前提下，为 ToolArguments 增加无损标量转换（兼容 "47"、30.0、"true"/"false" 等模型常见输出），支持非零填充/斜杠/时间戳 ISO 日期规范化、PlanOptionArgs 大写选项编号与默认推荐项以及 DraftTask 常见类型别名。
+  - 放宽过紧写入硬上限（前后端切片同步对齐）：方案短标题 20 → 60 字、摘要 200 → 500 字、目标任务 12 → 30 条、每日待办 12 → 24 条、复习卡 12 → 20 张、新建笔记正文 8,000 → 20,000 字与 6 → 12 标签，期末多天拆解计划与长复习笔记不再轻易触顶报错。
+ReleaseNotesUrl: https://github.com/wlohf/Maieutor/releases/tag/v2.5.6
+Documentations:
+- DocumentLabel: 项目说明
+  DocumentUrl: https://github.com/wlohf/Maieutor/blob/HEAD/README.md
+- DocumentLabel: 发布记录
+  DocumentUrl: https://github.com/wlohf/Maieutor/releases
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,58 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: walterfr.USKMaker
+PackageVersion: 2.12.0
+PackageLocale: en-US
+Publisher: walterfr
+PublisherUrl: https://github.com/walterfr
+PublisherSupportUrl: https://github.com/walterfr/UltraStarKaraokeMaker/issues
+PackageName: USKMaker
+PackageUrl: https://github.com/walterfr/UltraStarKaraokeMaker
+License: MIT
+LicenseUrl: https://github.com/walterfr/UltraStarKaraokeMaker/blob/HEAD/LICENSE
+ShortDescription: AI-powered UltraStar karaoke package generator (lyric sync, pitch, and BPM detection)
+Description: USKMaker generates complete UltraStar Deluxe karaoke packages from a YouTube link or local audio file. It downloads/prepares the audio, separates vocals, aligns your provided lyrics to the singing using local AI (WhisperX + forced alignment), detects pitch and BPM, and writes a ready-to-play UltraStar .txt package - entirely offline after setup, no cloud APIs.
+Moniker: uskmaker
+Tags:
+- ai
+- karaoke
+- lyrics
+- ultrastar
+- whisper
+ReleaseNotes: |-
+  [2.12.0] - 2026-12-04
+  Sincronia: fusão por linha com o Whisper, .lrc do LRCLIB com folga, aviso de refrão faltando e âncora manual na Revisão; pitch na faixa C2–C6; vídeo local como fundo.
+  Alterado
+  - Modo verificação ligado por padrão (C7): o Whisper passa a conferir o início de cada linha em toda música, o que melhora a marca de linhas suspeitas na Revisão (encontra cerca de 80% das linhas erradas, contra 66%). Liga sozinho só quando o app usa a GPU (custa cerca de 20 s a mais por música; na CPU seriam minutos); dá para ligar ou desligar na caixa "Modo verificação" ou com --verify-alignment / --no-verify-alignment na CLI.
+  - Fusão por linha com o Whisper (C1): quando o Whisper já rodou (arbitragem ou modo verificação), uma sequência de linhas em que o CTC alinhou palavra em cima de silêncio e começa a mais de 1 s do Whisper passa a usar os tempos do Whisper, sem sair da ordem das linhas vizinhas. Simulado nas 55 músicas do seed-set com o modo verificação: w_1s 0,878 → 0,882, 2 músicas melhoram mais de 0,05 e nenhuma piora.
+  - Pitch na faixa C2–C6 (I1): o detector de pitch passa a procurar a nota entre 65 e 1050 Hz (antes ia até C7). Harmônicos e gritos acima de C6 viravam notas absurdas; medido nas 55 músicas do seed-set, a correlação do contorno de pitch com o gold sobe de 0,688 para 0,721 (20 músicas melhoram, nenhuma piora) e o acerto a ±2 semitons (módulo 12, como o jogo compara) não muda.
+  Adicionado
+  - Âncora manual na Revisão (C6): selecione uma nota, toque a música até o ponto em que aquela linha começa de verdade e aperte "Ancorar início aqui" (atalho H); a linha mostra a âncora (⚓) na lista de versos. Com 1, 2 ou 3 âncoras em volta de um trecho fora do lugar, "Realinhar com âncoras" refaz o alinhamento CTC só ali, cada âncora como fronteira de bloco (a mesma maquinaria do .lrc aprovado), e regera as notas do trecho (sílabas, melisma, pitch) como na geração. Linhas antes da 1ª âncora e depois da linha da última não mudam, nem as edições já feitas nelas (só a cauda de uma nota da linha anterior que passe da 1ª âncora é encurtada); âncora que cairia antes de uma nota da linha anterior começar, ou em cima da linha seguinte, é recusada com o motivo. A 1ª palavra de cada linha ancorada sai verde ("conferida"). Não separa a voz de novo: usa o stem vocal de _work, o [VOC] do pacote ou, sem eles, o áudio do pacote (menos preciso). O resultado é uma edição comum: Ctrl+Z desfaz e só vai pro disco ao salvar.
+    - Simulado nos caches do seed-set (55 músicas, emissões guardadas, CPU; eval/anchor_sim.py): ancorando a 1ª linha a mais de 1 s do gold e a próxima linha boa, nas 66 linhas entre as âncoras (39 músicas) o erro mediano de início cai de 1,07 s para 0,09 s; linhas a mais de 1 s do gold, 53% → 14%; 34 melhoram e 2 pioram mais de 0,3 s (as duas já erravam mais de 6 s).
+  - Aviso de refrão que falta na letra (C5): quando há um trecho longo com voz sem nenhuma palavra da letra e um par de linhas da letra encaixa ali, o log da geração avisa o minuto e as linhas, pedindo para escrever a repetição por extenso. Só avisa, não muda o alinhamento. Simulado: acusa 53–65% das letras com o refrão omitido, com 7% de alarme falso em letras completas.
+  - .lrc do LRCLIB com folga (C3): cada linha do .lrc baixado vira âncora com tolerância de 1 s num único alinhamento global, em vez de cortar a música em blocos no horário exato. Medido nas 55 músicas do seed-set: empata com .lrc exato e, com as linhas erradas em ±2 s, w_1s 0,851 → 0,865 (11 músicas melhoram, 4 pioram). O .lrc aprovado por você e a opção de limites estritos continuam com o corte exato.
+  - Vídeo local vira o fundo (I3): escolher um arquivo de vídeo (mp4, mkv, webm, mov) como fonte agora inclui o próprio vídeo no pacote como #VIDEO, copiado como está (sem transcodificar), sem #VIDEOGAP (áudio e vídeo são a mesma gravação) e sem baixar videoclipe do YouTube. "É vídeo" é decidido pelo ffprobe ignorando a capa embutida (attached_pic): mp3/m4a/flac com capa continuam sendo só áudio.
+  - "A entrada já é só a voz" (I4): para a cappella ou faixa de voz exportada de um projeto, a caixa (por música, nunca salva como padrão) ou --skip-separation na CLI pula a separação. O instrumental vira silêncio da mesma duração (no YARG o song.ogg sai mudo e a voz fica só no vocals.ogg), BPM e tom são medidos na voz, a 2ª separação do resgate 4c não roda e backtrack, vozes de apoio e faixas separadas são ignorados com aviso. O resgate 4b (voz principal) segue valendo.
+  Corrigido
+  - Resgate que espremia a letra inteira num trecho: quando a voz principal isolada sai quase muda, o realinhamento do Whisper sem nenhuma âncora podia vencer o resgate e a arbitragem por ter "zero palavras interpoladas" (Blood On The Dance Floor com o Roformer: w_1s 0,74 → 0,02). Com menos de 5% de palavras ancoradas, as realinhadas agora contam como não medidas. Nos caches do Demucs de produção nenhuma música muda.
+  - Teclado MIDI conectado duas vezes: a conexão automática ao abrir a Revisão e um clique em "Teclado MIDI" ao mesmo tempo (ou o duplo efeito do React no tauri dev) abriam o teclado duas vezes, e o primeiro par de escutas ficava vivo sem jeito de fechar (cada tecla chegava em dobro). Agora uma conexão em andamento ignora o segundo pedido.
+  - Desfazer depois de gravar com R: o passe de gravação guardava um único ponto de desfazer na 1ª nota mudada; uma edição feita à mão no meio do passe (arrastar, dividir, desfazer...) passava a dividir o mesmo Ctrl+Z com as notas gravadas depois dela. Agora, depois de qualquer outra edição, desfazer ou refazer, a próxima nota gravada abre um ponto de desfazer novo.
+  [2.12.0] - 2026-12-04
+  Sync: line fusion with Whisper, LRCLIB .lrc with slack, missing chorus warning and manual anchor in the Review; pitch in the C2–C6 range; local video as background.
+  Changed
+  - Verification mode on by default (C7): Whisper now checks where each line starts in every song, which improves the suspicious-line mark in the Review (finds about 80% of the wrong lines, versus 66%). It turns itself on only when the app runs on the GPU (about 20 s more per song; minutes on the CPU); turn it on or off with the "Verification mode" checkbox or --verify-alignment / --no-verify-alignment in the CLI.
+  - Line fusion with Whisper (C1): when Whisper has already run (arbitration or verification mode), a run of lines where CTC placed a word on silence and starts more than 1 s away from Whisper now takes Whisper's timings, keeping the order of the neighbouring lines. Simulated on the 55 seed-set songs with verification mode: w_1s 0.878 → 0.882, 2 songs improve by more than 0.05 and none gets worse.
+  - Pitch in the C2–C6 range (I1): the pitch detector now looks for the note between 65 and 1050 Hz (it used to go up to C7). Harmonics and screams above C6 turned into absurd notes; measured on the 55 seed-set songs, the correlation of the pitch contour with the gold rises from 0.688 to 0.721 (20 songs improve, none gets worse) and the ±2-semitone hit rate (modulo 12, as the game compares) does not change.
+  Added
+  - Manual anchor in the Review (C6): select a note, play the song up to where that line really starts and press "Anchor start here" (shortcut H); the line shows the anchor (⚓) in the verse list. With 1, 2 or 3 anchors around a misplaced section, "Realign with anchors" redoes the CTC alignment only there, each anchor as a block boundary (the same machinery as an approved .lrc), and rebuilds that section's notes (syllables, melisma, pitch) as the generation does. Lines before the 1st anchor and after the last anchor's line do not change, nor do the edits already made to them (only the tail of a previous-line note running past the 1st anchor is shortened); an anchor before the start of a previous-line note, or on top of the next line, is refused with the reason. The 1st word of each anchored line turns green ("checked"). The vocals are not separated again: it uses the vocal stem in _work, the package's [VOC] or, without them, the package audio (less precise). The result is a normal edit: Ctrl+Z undoes it and it only reaches the disk when you save.
+    - Simulated on the seed-set caches (55 songs, stored emissions, CPU; eval/anchor_sim.py): anchoring the 1st line more than 1 s off the gold and the next good line, over the 66 lines between the anchors (39 songs) the median start error drops from 1.07 s to 0.09 s; lines more than 1 s off the gold, 53% → 14%; 34 improve and 2 get worse by more than 0.3 s (both were already more than 6 s off).
+  - Missing chorus warning (C5): when a long stretch with voice has no lyric word and a pair of lyric lines fits there, the generation log warns the minute and the lines and asks you to write the repetition out. It only warns; the alignment does not change. Simulated: flags 53–65% of the lyrics with the chorus left out, with 7% false alarms on complete lyrics.
+  - LRCLIB .lrc with slack (C3): each line of the downloaded .lrc becomes an anchor with 1 s of tolerance in a single global alignment, instead of cutting the song into blocks at the exact time. Measured on the 55 seed-set songs: ties with an exact .lrc and, with lines off by ±2 s, w_1s 0.851 → 0.865 (11 songs improve, 4 get worse). A .lrc you approved and the strict-limits option keep the exact cut.
+  - Local video becomes the background (I3): picking a video file (mp4, mkv, webm, mov) as the source now puts that video in the package as #VIDEO, copied as is (no transcoding), with no #VIDEOGAP (audio and video are the same recording) and no YouTube music-video download. "Is a video" is decided by ffprobe ignoring embedded cover art (attached_pic): mp3/m4a/flac with a cover stay audio only.
+ReleaseNotesUrl: https://github.com/walterfr/UltraStarKaraokeMaker/releases/tag/v2.12.0
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/walterfr/UltraStarKaraokeMaker/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

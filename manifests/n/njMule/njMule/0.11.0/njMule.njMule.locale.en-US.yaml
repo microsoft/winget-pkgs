@@ -1,0 +1,174 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: njMule.njMule
+PackageVersion: 0.11.0
+PackageLocale: en-US
+Publisher: njMule contributors
+PublisherUrl: https://github.com/njMule
+PublisherSupportUrl: https://github.com/njMule/njMule/issues
+PrivacyUrl: https://njmule.github.io/njMule/docs/data/privacy
+Author: Salvatore Coppola
+PackageName: njMule
+PackageUrl: https://njmule.github.io/njMule/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/njMule/njMule/blob/main/LICENSE
+Copyright: Copyright (C) 2026 Salvatore Coppola and the njMule contributors
+ShortDescription: Modern open-source client for the eD2K and Kad file-sharing networks, compatible with eMule.
+Description: |-
+  njMule (New Jack Mule) is a modern, open-source client for the eD2K and Kad 2 file-sharing networks, wire-compatible with the eMule network.
+  It ships as native Rust executables with a desktop app, a password-protected web interface, a command-line headless engine, a JSON remote-control API, and read-only import of an existing eMule profile.
+Moniker: njmule
+Tags:
+- ed2k
+- edonkey
+- emule
+- file-sharing
+- kad
+- kademlia
+- p2p
+- peer-to-peer
+ReleaseNotes: |-
+  Added
+  - Import Parts and size-first LocalCopyScan (download/import_parts.rs,
+    download/local_copy_scan.rs) to recover verified parts from existing local files without
+    re-downloading them:
+    - Reads files asynchronously off the engine loop, verifies each missing 9.28 MiB part with MD4,
+      writes matching parts through PartFileStorage and supports real-time cancellation.
+    - LocalCopyScan walks chosen folders with walkdir, indexes incomplete downloads strictly by
+      file size first, hashes only same-size candidates with MD4, and recovers missing part hash sets
+      when an exact root match is found.
+    - New REST endpoints POST /api/v1/downloads/{hash}/import-parts,
+      POST /api/v1/downloads/scan-local, GET /api/v1/downloads/import-status, and
+      POST /api/v1/downloads/import-cancel, plus Import parts from file… and Scan local
+      copies… under Transfers → More with live progress and cancel support.
+  - Environment-variable configuration for headless and Docker deployments (NJMULE_CONFIG_DIR,
+    NJMULE_WEBUI_PASSWORD_FILE, NJMULE_WEBUI_PASSWORD, NJMULE_WEBUI_GUEST_PASSWORD_FILE,
+    NJMULE_WEBUI_GUEST_PASSWORD, NJMULE_WEBUI_NO_GUEST, NJMULE_WEBUI_PORT, NJMULE_WEBUI_LAN,
+    NJMULE_WEBUI_API, NJMULE_WEBUI_HOST, NJMULE_WEBUI_PROXY, NJMULE_WEBUI_API_TOKEN_FILE,
+    NJMULE_WEBUI_API_TOKEN and NJMULE_LOG_LEVEL):
+    - Applies NJMULE_WEBUI_* only when running the engine (never interfering with docker exec
+      subcommands such as --remote, --exit, --api-token or one-shot network commands), with CLI
+      flags taking precedence over environment variables and saved settings.
+    - Supports pre-configured server API tokens (32–128 URL-safe ASCII characters) via
+      NJMULE_WEBUI_API_TOKEN_FILE, NJMULE_WEBUI_API_TOKEN or /run/secrets/njmule_api_token in
+      Docker.
+    - Replaces the fixed CMD in the Docker image with ENV NJMULE_CONFIG_DIR=/njmule and
+      ENV NJMULE_WEBUI_LAN=true, with automatic fallback to /run/secrets/njmule_webui_password,
+      /run/secrets/njmule_webui_guest_password and /run/secrets/njmule_api_token, so containers
+      can configure web interface options in environment: without overriding command: and run
+      docker exec njmule njmule --remote ... without repeating --config-dir.
+  - Gap-aware archive listing and non-destructive recovery for partial (.part) and complete
+    downloads (pure-Rust, no C libarchive dependency):
+    - Inspects ZIP (Central Directory with gap-aware Local File Header fallback), TAR / .tar.gz,
+      RAR v4/v5, 7z and ISO 9660 files via GET /api/v1/downloads/{hash}/archive.
+    - Recovers intact entries from ZIP, TAR, RAR and ISO downloads into a freshly reserved
+      <name>-rec.<ext> copy in the incoming folder via POST /api/v1/downloads/{hash}/archive/recover,
+      leaving the source .part file untouched.
+    - Adds an Archive tab in the Transfers details pane with entry listing, Encrypted and
+      Partial badges, on-demand refresh and Recover copy action.
+  - Opt-in ed3k wire version 1 foundation (njmule-engine/src/ed3k/, pure-Rust, disabled by
+    default):
+    - Ed25519 node identity (node.key with owner-only permissions), 128-bit NodeId, IP-bound
+      CRC32C RoutingId, strict §10.7 signature verification, and §14.2 derived eD2K user-hash
+      generation/hint detection (ed3k::identity).
+    - BLAKE3 256 KiB block Merkle tree (blake3::hazmat), per-block verification, and §12.4
+      HashAnswer range proof generation/verification (ed3k::merkle).
+    - quic-obfs salted BLAKE3 XOF datagram masking, 2–4 piece handshake fragmentation with bounded
+      reassembly, §4.5 UDP demultiplexing, and §14.1 eD2K shared-socket coexistence (ed3k::obfs,
+      ed3k::transport).
+    - Normative ed3k.v1 Protobuf wire messages, varint framing (1 MiB cap), bounded pure-Rust
+      zstd compression/decompression, §4.6 connection budgets, and ed3k:file / ed3k:nodes URI
+      codecs (ed3k::wire, ed3k::transport).
+  - Opt-in behavioural ClientAnalyzer (upload.clientAnalyzer under Options → Connection →
+    Limits, off by default, persisted atomically in clientanalyzer.met with 150-day record
+    retention, neutral pruning and 60-day proven corrupt-sender memory):
+    - Applies a [0.01, 10.0] behavioural multiplier alongside credits in UploadManager (scoring
+      fast re-asks, source-exchange spam/exploitation, file/UDP FNF faking, consecutive failed
+      sessions, chat spam, and weighted transfer balance with net deficit cap), and restricts peers
+      with more than 3 consecutive empty upload sessions to connected-only slots.
+    - Updates permanent records only for SecureIdent-verified peers (merging per-session temporary
+      records upon verification and discarding them on unverified disconnect).
+    - Exposes optional analyzerScore and analyzerReasons on Upload and KnownClient in the
+      REST API/OpenAPI and adds a Score column with icon, factor and explanatory tooltip in
+      Transfers (Uploads, On Queue and Known Clients).
+  - Pure-Rust MediaInfo extractor (files/media_info.rs, gated by ContainerSniffer with a
+    strict 2 MiB I/O budget and in-memory cache keyed by (path, len, mtime)):
+    - Extracts container, duration, bitrate, video/audio codecs, resolution, sample rate, channels
+      and basic tags (title, artist, album) from MP4/MOV/M4A, Matroska/WebM, AVI, FLAC, WAV, MP3 and
+      Ogg (Vorbis/Opus).
+    - Exposes GET /api/v1/downloads/{hash}/media (read-only; allowed for guests) and
+      GET /api/v1/shared/{hash}/media with OpenAPI schema MediaInfo.
+    - Shows extracted media details in the Transfers Details tab and adds Media info… to the
+      Shared Files context menu.
+  - Server-assisted NAT traversal and extended source exchange (ExtSX):
+    - Wire codecs for same-server LowID hole punching (0x60/0x61/0x62 + 0x9F plain, token
+      and HMAC-SHA256 proof keepalives), Lugdunum and foreign-server NAT callbacks
+      (0xA6/0xA7/0x37), PR_NAT (0xF1) IPv4/IPv6 UDP rendezvous (OP_NAT_WAKE 0x46),
+      protocol 0xB2 failure (0x04) and handoff (0x11) frames, split-NAT address echo (0xAB),
+      and buddy rendezvous IPv6 TLV extensions.
+    - ServerNatCoordinator implementing ordered path selection (Ed2kServer → PrNat →
+      Lugdunum → ForeignCallback → KadBuddy → DirectUdp), 45 s/25 s timeouts, concurrency
+      and rate limits, failure cooldowns and per-peer split TCP/UDP key-IP tracking.
+    - ExtSX LowID route tags (EMULE_ADDRESS, EMULE_UDPPORTS, EMULE_BUDDYIP,
+      EMULE_SERVINGBUDDYIPV6, EMULE_BUDDYUDP, relay-safe EMULE_SERVINGBUDDYID), trailing
+      MOD_BUDDY_OFFER records, MOD_MISC_EXTXS_SKIPTAGS advertisement in Hello, and over-TCP
+      Kad buddy claiming (OP_BUDDYCLAIM 0xBD).
+  - UX & runtime tuning improvements:
+    - Mass rename dialog (MassRenameDialog.vue, mass-rename.ts) for batch-renaming shared
+      files and unfinished downloads with prefix/suffix, plain/regex find-and-replace, separator
+      cleanup, case transforms, sequential numbering, live preview and collision checks.
+    - Similar file name lookup (files/similar_names.rs, trigram Dice + containment) exposed at
+      GET /api/v1/files/similar.
+    - Desktop taskbar / Dock progress bar wired through Tauri's native window progress API while
+      downloads are active (Windows ITaskbarList3, macOS Dock, Linux D-Bus launcher).
+    - Dynamic TCP send-buffer sizer (net/send_buffer_sizer.rs, SO_SNDBUF up to 8 MiB via
+      socket2::SockRef) and lightweight HeartbeatWatchdog stall detector.
+  - .emulecollection support (text and binary v1/v2 with 64-bit file sizes, optional 1024-bit RSA
+    author signing via collectioncryptkey.dat and SHA-1/SHA-256 signature verification):
+    - New REST endpoints POST /api/v1/collections/inspect and POST /api/v1/collections/create
+      (with OpenAPI schemas Collection, CollectionFile, CollectionSignature and
+      CreatedCollection).
+    - Open collection and Create collection dialogs wired into Transfers and Shared
+      Files, showing author signature badges (valid/invalid/unsigned with key fingerprint), file
+      selection with already-known indicators, and optional category creation named after the
+      collection.
+  Changed
+  - The part map in the details of a download uses stronger, clearly distinct colours: black (white in
+    the dark themes) for what is downloaded, yellow for what is being requested, blue for what sources
+    have and red, at half height, for what none has. Its segments have sharp edges, the bar and its
+    legend an outline, and the legend keeps its colours under Windows high contrast. (#501)
+  Fixed
+  - IP filter lists of up to 100 MiB are taken, also once unpacked, instead of 50 MiB, which the list of
+    upd.emule-security.org has outgrown; a list is now read line by line, so that one made of line
+    breaks no longer takes many times its size in memory. (#500)
+  - In Spanish, the totals downloaded and uploaded no longer say "de ti" and "hacia ti" in Statistics
+    and Known Clients, and five more texts of the two views are corrected; the session's counters in
+    Statistics are also corrected in French and European Portuguese. (#502)
+  - The newer texts of the interface, left in English in every language but Italian, are translated in
+    all 36 languages.
+  Code signing policy
+  Which files are code-signed, how and by whom: Code signing policy.
+  VirusTotal
+  The report of each package, found by its SHA-256:
+  - njmule-0.11.0-1.aarch64.rpm
+  - njmule-0.11.0-1.x86_64.rpm
+  - njmule-0.11.0-linux-arm64-static.tar.xz
+  - njmule-0.11.0-linux-arm64.flatpak
+  - njmule-0.11.0-linux-arm64.tar.xz
+  - njmule-0.11.0-linux-x64-static.tar.xz
+  - njmule-0.11.0-linux-x64.flatpak
+  - njmule-0.11.0-linux-x64.tar.xz
+  - njmule-0.11.0-macos-arm64.dmg
+  - njmule-0.11.0-synology-aarch64.spk
+  - njmule-0.11.0-synology-x86_64.spk
+  - njmule-0.11.0-windows-x64.msi
+  - njmule-0.11.0-windows-x64.zip
+  - njmule_0.11.0_amd64.deb
+  - njmule_0.11.0_arm64.deb
+ReleaseNotesUrl: https://github.com/njMule/njMule/releases/tag/v0.11.0
+Documentations:
+- DocumentLabel: User Guide
+  DocumentUrl: https://njmule.github.io/njMule/docs/intro
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

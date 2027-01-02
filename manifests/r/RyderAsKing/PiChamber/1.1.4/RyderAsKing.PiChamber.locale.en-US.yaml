@@ -1,0 +1,49 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: RyderAsKing.PiChamber
+PackageVersion: 1.1.4
+PackageLocale: en-US
+Publisher: PiChamber
+PublisherUrl: https://pichamber.ryder.pro
+PublisherSupportUrl: https://github.com/RyderAsKing/PiChamber/issues
+Author: Rajat Asthana
+PackageName: PiChamber
+PackageUrl: https://pichamber.ryder.pro
+License: MIT
+LicenseUrl: https://github.com/RyderAsKing/PiChamber/blob/HEAD/LICENSE
+Copyright: © 2026 PiChamber
+ShortDescription: Open-source GUI and workspace for Pi Coding Agent on desktop, browser, and phone.
+Description: |-
+  PiChamber is an open-source GUI and workspace for Pi Coding Agent. Run Pi from a desktop app or browser, then connect trusted devices to the same server.
+  Create, resume, fork, archive, and delete Pi sessions; watch reasoning, tools, and token usage as they arrive; use Pi providers, extensions, skills, prompts, AGENTS.md, and project trust; and pair a desktop, browser, or mobile device with one PiChamber server.
+  PiChamber runs the same Pi daemon through the Pi SDK, so extensions, skills, prompts, and credentials stay on your machine and carry over unchanged.
+Tags:
+- ai
+- coding-agent
+- developer-tools
+- electron
+- pi-agent
+ReleaseNotes: |-
+  [1.1.4] - 2026-12-25
+  Session titles written by a model, a default projects folder for Add folder, a Diagnostics report in About, and a run file without the UI password, plus in-app updates on Windows, dictation models in Docker, sessions whose extensions ask a question as they start, files and the terminal after switching servers, and faster server restarts. Includes everything from 1.1.4-rc.1 to 1.1.4-rc.4.
+  - Sessions get titles written by a model (#337). A new session shows the start of its first message as its title, then a short title from a model fades in. The model is the small model picked in settings, otherwise the model the session runs on, with thinking off. If the run fails, the prompt title stays. The session header has a button to generate a new title, which reads the first request and the latest messages. A generated title is saved in Pi's session file, as /name does, so the Pi CLI shows it too. Turn it off in Settings → Sessions → Generate session titles. Old settings that no longer did anything, such as the Changes walkthrough model, are removed.
+  - Add folder can start in your projects folder (#347). Settings → Projects gains Default projects folder. Set it to where you keep your code, such as ~/code or C:\source, and Add folder opens there instead of in your home folder. It is saved on the server, so every device connected to it starts in the same place. A folder that does not exist yet can be set too: adding, cloning into it, or starting a new project there creates it. The dialog now shows full paths, such as /home/you/code/, instead of ~/; typing ~/ still works. Creating a folder inside a linked folder no longer fails. The Command Palette's Add folder command is now called Add new project, and searching for either name finds it.
+  - A Diagnostics report in About (#346). Settings → About gains Diagnostics. Run diagnostics checks the PiChamber, Pi, Node and Bun versions, git, npm, gh and nono, the running daemons and the sandbox, and on Windows the git settings that often cause trouble. Copy report puts the result on the clipboard for a bug report, with tokens, addresses, user names and paths left out. Nothing runs until you press the button.
+  - The UI password is no longer saved in the run file (#340). pichamber serve kept a protected server's password in plain text in run/pichamber-<port>.json, so that status, stop, restart and update could use it. The file now holds a salted hash of the password and a token meant only for requests from the same machine. Existing files still work, and the first restart with this version removes the password from them. stop now shuts a protected server down cleanly instead of ending its process. Three things to know: passkeys added after a "sign out everywhere" must be added once more after the next restart; restart stops with an error, and update leaves the server running, when a protected server's file has no usable password, until you restart it with --ui-password; and if you go back to an older version, pass --ui-password on the first restart, or the server starts without a password. pichamber startup enable still keeps the password in startup.env.
+  - In-app updates find npm, pnpm and Yarn on Windows (#339). On Windows, an npm, pnpm or Yarn install always answered that it does not support updates, because PiChamber could not run those commands to check how it was installed. It now runs them through cmd.exe. On every platform, a server that cannot run any package manager now says so and points at PATH, instead of calling the install unsupported. The version you are updating from does the check, so a Windows install needs this version installed by hand first.
+  - Local dictation models install in Docker (#344, #349). Downloading a Parakeet model failed in the Docker image, which cannot unpack the model archives, and the download had also stopped matching its pinned size. Models now download as single checked files from fixed releases, so nothing needs unpacking. A model installed from the older archives keeps working and is marked Older release with an Update button. A failed download now says why under the model cards.
+  - Sessions open when an extension asks as they start (#332, #333). An extension that waits on you while a session starts, such as one asking whether to resume an interrupted workflow, left the session unable to open: the open waited for the answer, and the question never reached the chat. The chat now opens with the transcript and the question, and the session finishes starting once you answer. Deleting a session while it is still starting closes its question and removes it. A sandboxed project's daemon is no longer stopped as idle while such a question waits. Sending a message before answering still waits for the answer.
+  - A settings change waits for background subagent runs (#343). A session whose extension reported background work through the session liveness registry was still reloaded or recreated after a settings, extension, or resource change, which ran session_shutdown and stopped the run. Resource reloads and runtime recreation now wait while that work is active and apply at the next lifecycle edge, as idle unloading already did.
+  - Files and the terminal work right after switching servers (#357). After the desktop or mobile app switched to another server, a session set to Don't work in a folder never learned that server's home folder. The terminal said Invalid working directory and files were listed but did not open, until the page was reloaded.
+  - Stopping or restarting the server no longer waits on an open tab (#358). A browser or the desktop app can hold a spare connection it never uses, and the server waited for it, so a restart or an update could leave PiChamber unreachable for about a minute. It now waits only for requests in progress.
+  - The app says Pi is starting, not unreachable (#341). While Pi started for the first time after a server start, the sidebar said the server could not be reached, and on phones a slow start ended in a full-screen error. Both now say "Starting Pi…" and connect once it is ready. A start that fails still shows the error.
+  - A draft without a folder sends (#338). With no folder open, a new session's first message could fail although the composer showed "Don't work in a folder". It now starts there, in your home folder.
+  - A desktop notification opens the window that holds its session (#348). Clicking a notification focused the main window and switched every open window, including Mini Chat, to the session. It now opens only the window showing that session or project, or a window connected to the same server.
+  - The activity list stays open while a tool runs (#351). When the agent wrote a line before calling a tool, the live activity list collapsed and hid the running tool, as if that line were the reply. The line now stays in the list while the turn works. A turn that finishes on a tool call still shows its last text as the reply.
+  - Editing a custom provider keeps its model names (#335). Update provider opened with every model's Display name empty, and saving then erased the stored names. The form now shows them.
+  - Escape works in the file editor's Vim keymap (#336). With the Vim keymap on, Escape in an open file closed the panel, or the file sheet on phones, instead of leaving Insert mode. It now goes to the editor; elsewhere in the panel, Escape still closes it.
+  - Long delegated-task descriptions wrap in the user bubble (#321). A user message holding one long unbroken token, such as a pasted log line or a bare URL, stretched its bubble past the message column and clipped the text. The bubble now stays within the column and the text wraps.
+ReleaseNotesUrl: https://github.com/RyderAsKing/PiChamber/releases/tag/v1.1.4
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

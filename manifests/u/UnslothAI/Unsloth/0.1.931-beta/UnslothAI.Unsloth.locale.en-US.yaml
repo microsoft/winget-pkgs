@@ -1,0 +1,66 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: UnslothAI.Unsloth
+PackageVersion: 0.1.931-beta
+PackageLocale: en-US
+Publisher: Unsloth AI
+PublisherUrl: https://unsloth.ai/
+PublisherSupportUrl: https://github.com/unslothai/unsloth/issues
+Author: Unsloth AI
+PackageName: Unsloth
+PackageUrl: https://unsloth.ai/download/windows
+License: Apache-2.0
+LicenseUrl: https://github.com/unslothai/unsloth/blob/HEAD/LICENSE
+Copyright: Copyright 2026-present the Unsloth AI Inc. team. All rights reserved.
+ShortDescription: The first desktop app to run and train AI models locally.
+Description: Unsloth Desktop is the first desktop app to run and train AI models locally, with research, export and deployment from the same open-source app on Windows, macOS and Linux. Run and train LLMs and diffusion models including Kimi K3, MiniMax-H3, Gemma 4, Qwen3.8 and DeepSeek-V4 Flash 0731, with self-healing tool calling, sandboxed code execution, private web search, Deep Research, RAG, MCP and an OpenAI-compatible API.
+Tags:
+- ai
+- deep-learning
+- diffusion
+- fine-tuning
+- large-language-model
+- llm
+- machine-learning
+ReleaseNotes: |-
+  Qwen updated the MTP weights for Qwen4-35B-A3B, and we re-uploaded every Qwen4 GGUF with the new MTP layer. Unsloth now drafts 3 tokens at a time with it on NVIDIA and AMD GPUs.
+  Also new: Qwen4 stays fully on the GPU more often in Auto, chats that use tools keep their prompt cache, and the composer can rewrite your draft before you send it.
+  Highlights
+  - Updated Qwen4 MTP 269 to 298 tokens/s on an RTX 5090 with the new GGUF
+  - Qwen4 Auto context stays on the GPU, 130 to 204 tokens/s with 22.4 GB of VRAM free
+  - Tool chats stop re-processing an earlier tool turn on the next message
+  - Enhance prompt rewrites your draft with the model you're chatting with
+  - Qwen-Image-2.1 on two GPUs about 1.4x faster per image on two T4s
+  Qwen4 MTP
+  MTP (multi-token prediction) lets Qwen4 draft a few tokens ahead and keep the ones that match. The updated layer gets its later drafted tokens accepted far more often, so drafting 3 tokens is now faster than 2.
+  - On an RTX 5090, the third drafted token is accepted 41% of the time, up from 14%.
+  - On that card with UD-Q4_K_XL, the previous GGUF ran at 269.2 tokens/s and the updated one runs at 298.4.
+  - On the updated GGUF, 3 tokens beats 2 by 3.1% to 5.7% on short prompts, measured on an RTX 5090 and a Radeon AI PRO R9700.
+  - With a 16.5K-token prompt, speed stayed within 4% of the 2-token setting.
+  - 3 tokens applies to Qwen4 fully on one NVIDIA GPU, or one AMD GPU on ROCm. Other setups keep their current depth.
+  - GGUFs downloaded before December 7 keep drafting 2 tokens. Update the model in the model picker, or patch your files with the graft_mtp.py script.
+  Chat performance
+  - Qwen4 in Auto keeps a context above 32,768 tokens fully on the GPU instead of spilling into system RAM. An RTX 6000 Ada went from 130.3 to 203.6 tokens/s.
+  - After a GGUF chat turn that used tools, the next message reuses the prompt cache.
+  - Very long chats no longer tokenize their whole history before every message, which caused 60 to 90 second waits.
+  - MoE models larger than free RAM no longer print ///// on the affected llama.cpp builds.
+  Chat + Desktop
+  - Enhance prompt is in the composer's + menu under More, with Improve, Rephrase and your own saved instructions.
+  - On Mac, Qwen4 MLX models that ship without a chat template now support tool calling and web search.
+  - You can choose the time zone for displayed times in Settings > General > Display.
+  - The model picker's Update tag stays visible and checks for updated GGUFs in the background.
+  - Unsloth Desktop shows training progress on the Windows taskbar and the macOS dock icon.
+  - The Docker CUDA image now runs on GeForce and RTX hosts with NVIDIA drivers 550 to 569.
+  Training
+  - optim = "muon" now uses 8-bit momentum by default for full fine-tuning on one GPU. Peak memory fell 15.5% on Qwen3-0.6B.
+  - With offload_layers = "auto", layers return to the GPU once the real LoRA targets are known.
+  - Training with gguf_packed = True recomputes fewer layers when VRAM is free, about 20% faster per step on Qwen3.8-27B.
+  - GRPO now encodes each prompt once and shares it across completions on Qwen4 models.
+  Images + video
+  - With two NVIDIA GPUs, Qwen-Image-2.1 and Qwen-Image-2.1-Turbo use both cards when they would otherwise stream from system RAM.
+  - FLUX.3 Klein edits with one reference image now split across two GPUs, 1.37x faster per edit on two T4s.
+  - FLUX.3 Klein runs 11% faster per step on an M5 Max, and about 15% faster on AMD Strix Halo with ROCm.
+ReleaseNotesUrl: https://github.com/unslothai/unsloth/releases/tag/v0.1.931-beta
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

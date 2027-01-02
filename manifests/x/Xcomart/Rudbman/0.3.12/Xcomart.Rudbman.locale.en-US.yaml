@@ -1,0 +1,79 @@
+# Created using wingetcreate 1.12.13.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: Xcomart.Rudbman
+PackageVersion: 0.3.12
+PackageLocale: en-US
+Publisher: Xcomart
+PublisherUrl: https://github.com/xcomart
+PublisherSupportUrl: https://github.com/xcomart/rudbman/issues
+Author: Dennis Soungjin Park
+PackageName: rudbman
+PackageUrl: https://github.com/xcomart/rudbman
+License: MIT
+LicenseUrl: https://github.com/xcomart/rudbman/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Dennis Soungjin Park
+ShortDescription: A multi-platform GUI database workbench that talks to any database with a JDBC driver.
+Description: |-
+  rudbman is a desktop database workbench written in Rust and drawn with gpui, the
+  GPU-accelerated UI framework behind the Zed editor. It reaches a database through
+  that database's own JDBC driver over an embedded JVM bridge, so any product with a
+  JDBC driver is a supported product: drivers come from Maven Central by coordinate or
+  from disk, the driver class is detected from the JAR, and every connection gets an
+  isolated class loader so two vendors' drivers cannot collide.
+
+  Each connection is a tab with its own work area — a schema explorer over catalogs,
+  schemas, tables, views, sequences, routines and triggers, filtered by name or condition
+  and told per connection what to hide; a SQL editor with dialect-aware
+  highlighting, statement splitting, cancellation, execution plans and a searchable
+  history of the statements it ran, over a virtualized grid that
+  scrolls a million rows without loading a million rows; ERD diagrams laid out and
+  routed automatically; a visual query builder that turns dragged tables and columns
+  into SQL; and backup of a schema to a replayable .sql script. Connections can run
+  through an SSH tunnel, and secrets live in the Windows credential store rather than
+  on disk.
+
+  No JDK is required — the installer carries a Java runtime built with jlink and
+  rudbman uses the one next to its executable. The interface is available in English,
+  Korean, Japanese, Simplified Chinese, German, Spanish, French and Russian.
+Moniker: rudbman
+Tags:
+- database
+- database-client
+- dba
+- developer-tools
+- erd
+- gui
+- jdbc
+- mysql
+- oracle
+- postgresql
+- query-builder
+- rust
+- sql
+- sql-client
+- workbench
+ReleaseNotes: |-
+  rudbman 0.3.12 — constraints, indexes and column order edited in the structure pane, dialect profiles with TiDB, CockroachDB and Firebird, product logos, SSH jump hosts, current built-in drivers, rugpui 0.1.19 and rudbkit 0.1.8.
+  - Constraints and indexes in the structure pane. The pane lists a table's constraints, and the indexes no constraint is built on, each with a toolbar (Add…, Edit…, Drop) and a dialog that shows a key's columns as a numbered list in key order, with the arrows that reorder them. An existing table takes a new primary key, unique constraint, foreign key or index, drops one, and edits one that exists as a drop and an add, a foreign key's ON DELETE and ON UPDATE actions included; the dialog offers only the actions the database takes. Drops come before any column change and additions after every one, so a key or an index can cover a column the same batch adds, renames or makes NOT NULL. Drop table… in the pane's header drops the table once you type its name back.
+  - Columns move in the structure pane. Move up and Move down put a new table's columns in order on every product, and an existing table's on MySQL, MariaDB, TiDB and Firebird, with as few moves as the new order needs.
+  - A MySQL column stays whole when it is retyped, renamed or moved. The MySQL family restates a column whole, so the pane reads each column's definition from the server's own SHOW CREATE TABLE, and an AUTO_INCREMENT, a comment, ON UPDATE, a character set or an ENUM's values survive the change. If that definition cannot be read, the change is refused rather than sent short.
+  - Only constraints are listed as unique constraints. A unique index made by CREATE UNIQUE INDEX is listed under Indexes, except on MySQL, MariaDB, TiDB and CockroachDB, which drop a unique constraint as its index anyway, and an H2 unique constraint is dropped by its own name.
+  - Dialect profiles describe a database product in data. A profile in <config>/dialects — YAML, with an optional Groovy script for bridge hooks — stands on a built-in dialect or another profile, answers what it says and asks its base for the rest. Profiles load at start-up and when the driver manager opens; its dialect field picks built-ins and profiles and shows each profile's state, with Export and Open folder actions. A profile's script runs only once you have allowed that version of it, and the Groovy runtime is downloaded into the drivers folder the first time one does.
+  - TiDB, CockroachDB and Firebird ship as dialect profiles. TiDB stands on MySQL, CockroachDB on PostgreSQL and Firebird on the generic dialect. They are synced into the profiles folder on every start: a file you deleted is not added back, and a newer version of one you edited goes beside it as .new.
+  - Each driver shows its product's logo. The connection dialog's driver picker and the driver manager's list draw the product's logo beside each driver, resampled to the size it is shown; TiDB, CockroachDB, Firebird and Db2 get marks of their own. A driver's icon may also name an image file, absolute or relative to the profiles' folder, which is read again once it changes.
+  - SSH tunnels reach the bastion through jump hosts. The SSH tunnel section takes up to eight jump hosts to pass through before the bastion, in order, as OpenSSH's ProxyJump does, each asked the same questions as the bastion. Each hop's password or passphrase gets a keychain slot of its own, and an unknown host key is offered for trusting on the host and port that presented it.
+  - Built-in drivers move to their current releases. The built-in driver definitions come from rudbkit's shared drivers.yml, at the same versions as rudbgen's.
+  - MariaDB's fractions of a second read right. MariaDB Connector/J drops the leading zeros of a fraction below six digits — a DATETIME(3) holding .064 read as .64000, and a TIME(3) the same over the binary protocol. The grid, edits, extracts, script literals and backups now take the value the driver reports as a timestamp or a duration instead.
+  - The Homebrew cask declares macOS the way current Homebrew accepts. The release job writes the bare depends_on :macos, which brew style accepts, and turns the minimum an earlier release wrote back into it.
+  - Shared libraries are updated to rugpui 0.1.19 and rudbkit 0.1.8, url moves to 2.5.9 for RUSTSEC-2026-0592, and curve25519-dalek to 5.1.0 for RUSTSEC-2026-0620. UI dependencies, framework patches and the database toolkit are pinned to their published release commits.
+
+  Requirements
+  - Linux: glibc 2.35 or newer: Ubuntu 22.04, Debian 12 and later, or a distribution built on them, MX Linux 23 among them.
+  - Linux AppImage: the same glibc, and FUSE to mount the image (the fuse3 package, which desktop installs of those distributions include). Without FUSE, start it with --appimage-extract-and-run.
+
+  What's Changed
+  - chore: release 0.3.12 by @xcomart in #67
+ReleaseNotesUrl: https://github.com/xcomart/rudbman/releases/tag/v0.3.12
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

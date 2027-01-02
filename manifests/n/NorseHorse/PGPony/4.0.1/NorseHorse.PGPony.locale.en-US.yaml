@@ -1,0 +1,73 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: NorseHorse.PGPony
+PackageVersion: 4.0.1
+PackageLocale: en-US
+Publisher: NorseHorse
+PublisherUrl: https://pony.norsehor.se/
+PublisherSupportUrl: https://github.com/norsehorse-dev/PGPonyDesktop/issues
+PrivacyUrl: https://pgpony.app/privacy.php
+PackageName: PGPony
+PackageUrl: https://pgpony.app/
+License: Apache-2.0
+LicenseUrl: https://github.com/norsehorse-dev/PGPonyDesktop/blob/HEAD/LICENSE
+Copyright: © 2026 PGPony
+CopyrightUrl: https://pgpony.app/terms.php
+ShortDescription: OpenPGP for macOS, Linux and Windows.
+Description: PGPony for Desktop brings the same OpenPGP engine the PGPony phone apps ship to Windows, macOS and Linux, with post-quantum keys, hardware security keys and encrypted backups. Signed, notarized and published with SHA-256 hashes.
+Tags:
+- encrypt
+- encryption
+- gpg
+- openpgp
+- pgp
+ReleaseNotes: |-
+  PGPony Desktop 4.0.1
+  Two fixes that should have been in 4.0.0, which came out the same day. The 4.0.0 notes follow below, since most people will meet both at once.
+  Fixed
+  - A hardware key could not decrypt a Curve25519 message from a sender that pads the session key to 40 bytes, which OpenPGP allows and tools built on go-crypto always do (OpenBao, GopenPGP and others). PGPony stopped with "bad ECDH pad length: 21" after the PIN, while the same key opened messages from GnuPG (#16). Any valid pad length is accepted now.
+  - pgpony encrypt reading from standard input wrote its content as a text packet, and GnuPG removes every carriage return from one when it decrypts. A secret piped through the command line came back changed. The content is written as binary now, as gpg --encrypt does, and every byte comes back. Encrypting a named file was not affected.
+  PGPony Desktop 4.0.0
+  Before you update
+  - The keyring database is upgraded the first time 4.0.0 opens it, and 3.1.1 cannot open it afterwards. Make a backup (Settings > Backup) before you update if you may want to go back.
+  - The installed app now seals its key files (see below). 3.1.1 cannot read sealed files either. pgpony unseal-key-files, run with PGPony closed, turns them back into plain files.
+  New
+  - Sealed key files. The installed app encrypts every key file in its data folder with a key held by the operating system: the login Keychain on macOS, DPAPI on Windows, and the Secret Service keyring on Linux. A copy of the data folder taken from the disk, from a backup of the disk or from another account can no longer be read on its own. Your passphrases still protect the secret keys as before; this is a second layer under them. Clear All Data and the duress PIN destroy that key first. Help > About shows whether the files are sealed and by which store. A portable copy does not seal, since it moves between computers. On Linux with no Secret Service running the files stay plain.
+  - apt repository. The .deb now asks whether to add the PGPony repository, and with it sudo apt update && sudo apt upgrade brings new versions. The in-app update notice says so on such an install. The lines to add it by hand are on pgpony.app/desktop.
+  - Key details open in a pane beside the keyring list, with tabs for Details, User IDs, Subkeys, Sharing and Security. Clicking another key keeps the tab you were on, so two keys can be compared.
+  - Bringing back your own key. Importing your own public key adds the subkeys it binds. Importing your own key pair from a file that was exported under a different passphrase offers "Use the secret keys from this file", which replaces the stored secret keys once the file's passphrase has opened them.
+  - Use for SSH. On a key with more than one authentication subkey, the Subkeys tab chooses which one the ssh-agent and Copy SSH public key use.
+  - Export secret key: Subkeys only. The export leaves the primary secret key out, for a key whose primary you keep offline. Also pgpony export --secret --subkeys-only.
+  - Signature hash. Settings > Signature hash chooses SHA-256 or SHA-512 for the signatures PGPony makes.
+  - Key edits on ML-DSA keys: expiration, revoke, revoke a User ID, set the primary User ID and notations now work on post-quantum signing keys.
+  - Every passphrase field has show or hide, and Enter runs the action where the passphrase is the whole form.
+  - Generate asks for a real email address or none, and Publish names the address the verification mail goes to.
+  - Back up asks for the PGPony PIN when the app lock is on.
+  - Arabic and Polish. The window is laid out right to left in Arabic.
+  - Help > About shows the commit the build was made from.
+  Fixed
+  - A new ML-DSA key with a passphrase and an SSH authentication subkey answered "Incorrect passphrase" to every later change, such as Change passphrase and Add subkey (#17). The Ed25519 subkey was stored with the wrong secret. Keys made in 4.0.0 are not affected. On a key made in 3.1.x, 4.0.0 can edit the key again, but that subkey stays unusable: remove it on the Subkeys tab and add a new one.
+  - An ML-DSA key exported with a passphrase could not be unlocked in other OpenPGP software, PGPony iOS included, which reported a wrong passphrase. Keys made in 4.0.0 export correctly. For a key made earlier, change its passphrase in 4.0.0 (the same passphrase again is enough) and export it again.
+  - A message encrypted to a hardware key and also to a post-quantum (ML-KEM) key never offered the hardware key and failed with "No matching decryption key found". The hardware key is offered now, for text, files and password store entries.
+  - A stored public key lost subkeys that a later copy of it no longer carried. Every subkey with a valid binding is kept, and the subkey rows show the expiration of the verified binding.
+  - Importing a second copy of an ML-DSA key or a v4 ML-KEM key you already hold is merged into the stored key, and its expiration follows the newest self-signature.
+  - Reading a hardware key whose key is in Recently Deleted brings that key back. It used to add a second row.
+  - A backup made on a phone lost its recipient groups when it was restored on a desktop, and a backup made there had none. Backups now carry them both ways.
+  - Pairing with PGPony Android 4.8: an item skipped on one side showed as a failed import on the other.
+  - pgpony sop inline-sign --as=text stores its text with CR LF line endings, so GnuPG reports the signature good.
+  - The git signing helper reports the hash and key algorithms the signature really used.
+  - The .deb installs on Debian 12 and Ubuntu 22.04. It asked for package names that only exist from Ubuntu 24.04 on.
+  - With sealed key files that could not be opened, the automatic key refresh closed the app a few seconds after it started.
+  Known limits
+  - SSH keys inside a backup from PGPony Android are not restored on the desktop yet.
+  - Recipient groups made on a phone are kept through backup and restore, but the desktop has no screen for them yet.
+  The encryption engine is now the one in PGPony Android 4.8.6.
+ReleaseNotesUrl: https://github.com/norsehorse-dev/PGPonyDesktop/releases/tag/v4.0.1
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://pgpony.app/docs.php
+- DocumentLabel: FAQ
+  DocumentUrl: https://pgpony.app/#faq
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

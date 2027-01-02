@@ -1,0 +1,79 @@
+# Created using wingetcreate 1.28.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: JagK.ClipboardTransformer
+PackageVersion: 0.2.0
+PackageLocale: en-US
+Publisher: jag-k
+PublisherUrl: https://github.com/jag-k
+PublisherSupportUrl: https://github.com/jag-k/clipboard-transformer/issues
+PackageName: Clipboard Transformer
+PackageUrl: https://github.com/jag-k/clipboard-transformer
+License: MPL-2.0
+LicenseUrl: https://github.com/jag-k/clipboard-transformer/blob/v0.2.0/LICENSE
+Copyright: Copyright (c) 2026 jag-k
+ShortDescription: Rule-based clipboard transformer with a tray app and command-line interface
+Description: Clipboard Transformer is a native tray application and standalone command-line interface that applies configurable rules to clipboard content.
+Moniker: clipboard-transformer
+Tags:
+- automation
+- clipboard
+- productivity
+- text
+- transformer
+- utility
+ReleaseNotes: |-
+  ### Added
+
+  - **Secrets:** Reference secrets from `.env` as `secret://os/<name>` instead of
+    storing them in plain text. `clipboard-transformer secrets set`, `delete`,
+    and `list` manage them in the macOS Keychain, Windows Credential Manager, or
+    Linux Secret Service, with an explicit private-file fallback when none is
+    available. A reference that does not resolve is never passed through as
+    text: the variable stays unset, or the rule or plugin entry that holds it is
+    skipped, and a config warning names it without stopping the app.
+  - **1Password:** Resolve `op://vault/item/field` references in `.env` and load
+    a 1Password Environment through the 1Password desktop app, after naming the
+    account in `config.onepassword`. No `op` CLI or token is needed; 1Password
+    asks you once to allow Clipboard Transformer. Not available in the Flatpak
+    build.
+  - **Secrets in the config:** A complete string value in your YAML or TOML,
+    including plugin settings, may be a `secret://os/` or `op://` reference.
+    Files from URL imports never resolve references, and `rules view` shows
+    references rather than values.
+  - **Config:** `config.auto_reload: false` stops the desktop app from reloading
+    on file changes and from refreshing URL imports on schedule; tray **Reload**
+    and `plugin reload` still apply changes.
+
+  ### Changed
+
+  - **Build:** Require Rust 1.96 or newer. Extism 1.41 moves the plugin runtime
+    to Wasmtime 49, which needs it. The Nix flake now builds with the official
+    stable toolchain from rust-overlay, because the stable Nixpkgs branches ship
+    an older Rust.
+  - **Config:** Parse YAML with `serde_norway`, the maintained fork of the
+    deprecated `serde_yaml`. YAML parsing and error messages are unchanged.
+  - **CI:** Cache and verify the v0.1.0 MSI used by the Windows upgrade test to
+    reduce repeated release asset downloads. Add `just release-stats` to report
+    asset downloads per channel, with the baseline MSI reported separately.
+
+  ### Fixed
+
+  - **Desktop:** On macOS and Linux GUI launches, the login shell's `PATH` now
+    comes before the minimal `PATH` the desktop session provides, so an editor
+    or shell-rule tool in `/usr/local/bin` or Homebrew is found. **Edit rule**
+    and **Open config** failures now show a notification instead of only being
+    logged.
+  - **Plugins:** Update the plugin runtime past RUSTSEC-2026-0482, where a path
+    ending in a slash could follow a symlink out of a sandboxed directory.
+  - **Tray/macOS:** Keep menu action icons visible on macOS 27, which hides
+    SF Symbols by default, while preserving compatibility with older macOS.
+ReleaseNotesUrl: https://github.com/jag-k/clipboard-transformer/releases/tag/v0.2.0
+InstallationNotes: This per-machine MSI installs the tray application and standalone CLI and requires administrator approval. Open a new terminal after installation before running clipboard-transformer from PATH. The Windows binaries are not Authenticode-signed yet, so Windows SmartScreen or managed-device policy may display a warning.
+Documentations:
+- DocumentLabel: Installation
+  DocumentUrl: https://github.com/jag-k/clipboard-transformer/blob/v0.2.0/docs/install.md
+- DocumentLabel: Configuration
+  DocumentUrl: https://github.com/jag-k/clipboard-transformer/blob/v0.2.0/docs/configuration.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

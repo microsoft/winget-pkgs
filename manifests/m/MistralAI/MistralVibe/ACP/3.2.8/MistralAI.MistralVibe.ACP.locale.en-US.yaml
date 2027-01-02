@@ -1,0 +1,93 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MistralAI.MistralVibe.ACP
+PackageVersion: 3.2.8
+PackageLocale: en-US
+Publisher: Mistral AI
+PublisherUrl: https://mistral.ai/
+PublisherSupportUrl: https://github.com/mistralai/mistral-vibe/issues
+PrivacyUrl: https://legal.mistral.ai/terms/privacy-policy
+Author: Mistral AI
+PackageName: Mistral Vibe (ACP mode)
+PackageUrl: https://github.com/mistralai/mistral-vibe
+License: Apache-2.0
+LicenseUrl: https://github.com/mistralai/mistral-vibe/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Mistral AI
+CopyrightUrl: https://legal.mistral.ai/terms
+ShortDescription: Minimal CLI coding agent by Mistral
+Description: |-
+  Mistral's open-source CLI coding assistant.
+  Mistral Vibe is a command-line coding assistant powered by Mistral's models. It provides a conversational interface to your codebase, allowing you to use natural language to explore, modify, and interact with your projects through a powerful set of tools.
+Tags:
+- agent
+- agentic
+- ai
+- code
+- coding
+- develop
+- development
+- programming
+ReleaseNotes: |-
+  Added
+  - Added /login slash command to sign in or re-authenticate with a Mistral account in-app (browser or device code) and automatically reload connectors into the live session.
+  - Vim mode: d, c and y work with j, k, G and gg (dj, yk, dG, cgg), taking whole lines as in Vim
+  - Drag across table cells to copy them as tab-separated values.
+  - vibe-acp /usage shows the weekly limit of the Vibe plan, with its usage and reset time, when the platform reports it
+  - /usage shows the weekly limit next to the month, with when it resets and when Vibe Code runs again
+  - vibe-acp names the window that ran out, and when it resets, when the platform's out-of-allowance message says so
+  - Export opt-in OpenTelemetry GenAI traces (agent, model, and tool spans) for sessions when enable_telemetry and enable_otel are enabled.
+  Changed
+  - Vibe now selects summary instructions for the model that summarizes a long conversation, even when a different model handles the conversation.
+  - If a conversation holds more images than the model takes in one request, Vibe now compacts it before the next request, unless the latest messages alone hold more images than the model takes.
+  - Markdown replies highlight emphasis in theme colors, show task checkboxes, and respect table column alignment.
+  - Markdown replies use distinct theme colors for H3 headings, bold/italic emphasis, inline code, and list markers.
+  - Hovered links keep their color, turning bold and underlined over a faint tint instead of switching colors.
+  - On exit, vibe --continue and vibe --resume <id> each print alone on their own line, so selecting the line copies only the command
+  - A Vibe plan past its included usage reads "You've used your weekly included Vibe usage · resets Mon 09:00 UTC. Enable pay-as-you-go at admin.mistral.ai to keep going." instead of "Your account has no credit left. Add credit", which stays for API-key accounts
+  - A goal billing stopped on a Vibe plan reads "Goal stopped: out of usage"; on an API-key account it still reads "Goal stopped: no credit left"
+  - The ML4 system prompt asks the agent to look at its own screenshots with read_file when checking visual work, for models that can see images
+  - OpenTelemetry tracing now configures its exporter once at process startup; changing otel_endpoint requires a restart.
+  - A tool result above 8 MiB is now saved to a file and the model gets its path and an excerpt, instead of the turn failing or running out of memory
+  - A model that reads images now sees the images tools return, such as read_file on a PNG, on any provider unless the provider sets tool_result_images = false, falling back to [Image] placeholders when the provider refuses them.
+  Fixed
+  - On a self-hosted server, Vibe no longer reads the account and billing from Mistral's console, and shows no plan or usage there.
+  - A config.toml whose tools or tools.bash is not a table no longer crashes at startup with 'list' object has no attribute 'get'.
+  - With the experimental target runtime, --auto-approve and a matching read_file, write_file or edit allowlist entry now skip the approval for files outside the working directory, as they do on the default runtime.
+  - vibe-acp on the experimental target runtime can now allow a file read, write or edit outside the workspace once, instead of denying every answer.
+  - vibe-acp no longer reports a turn whose model connection dropped, or whose model stream the provider aborted, as a crash
+  - Under every approval policy, auto-approve included, Vibe now refuses a shell command that pipes a password to sudo -S or sets SUDO_ASKPASS, and starting a background process, or typing a command into one, that would wait at a sudo, doas, su, pkexec or run0 password prompt.
+  - Opening a session no longer fails while another session is closing
+  - Startup and sign-in no longer fail when the system keyring configuration is unreadable or malformed
+  - You can type, edit and submit prompts while the shared app server starts, just as you can with a private server.
+  - Closing a session while an MCP server is still starting no longer leaves that server starting in the background
+  - Enter on the main conversation in the subagent list now closes the list instead of doing nothing
+  - vibe-acp: a message sent while the conversation is being compacted now waits for the compaction to finish instead of failing with an internal error
+  - ACP: when compaction fails, or a request is still too long after it, the editor now gets a "compaction failed" or context-too-long error that says what to do, instead of an internal error
+  - On Linux 6.5 and later, the shared app server no longer refuses every terminal when Vibe runs on a Python build without signal.pidfd_send_signal
+  - vibe-acp on Windows names the Vibe folder to repair when Windows denies access to a session's history, instead of an internal error
+  - ACP: a config the user can fix no longer reaches crash reporting at startup, and other config load failures are reported with their layer and causes
+  - vibe-acp: starting in a folder that was deleted now asks you to reopen the project instead of to reinstall Vibe
+  - /release-notes lists every release: one without highlights shows "Bug fixes and improvements"
+  - Reading or attaching an animated GIF now fails with a clear message instead of breaking every later turn of the session
+  - When a Mistral sign-in expires, Vibe now offers in-app re-login on startup or resume, and warns instead of silently dropping connectors.
+  - When the shared app server fails while checking a terminal, the terminal now says so and points to vibe.log, instead of claiming it was started by a session
+  - Selecting text in a table cell now follows the pointer with wide characters, emoji and accents.
+  - A table cell selection no longer drops when its table scrolls out of view during a drag.
+  - Double-clicking a space in a table cell no longer selects the word before it.
+  - With the experimental target runtime, accept-edits and edit grants no longer let write_file or edit change .vibe/config.toml, .vibe/hooks.toml or another file that decides what runs later without asking, as on the default runtime.
+  - With the experimental target runtime and Smart Approve, Vibe's own tools (such as starting, archiving or moving sessions, and turning on auto-merge for someone else's pull request) now ask you when their permission rules ask, as they do on the default runtime, instead of letting Smart Approve run them.
+  - /clear clears the screen again instead of keeping the previous conversation
+  - Denied tool calls now show Denied in the transcript instead of past-tense verbs like Created, Edited, or Ran.
+  - /config shows the hint to scroll a long setting description as soon as the page opens, and no longer shows it when the description is off screen
+  - Smart approve works on models that refuse temperature or top_p, including Mistral 5 Flash and Nano
+  - Mistral 5 Flash and Nano now use their known context window, image limits and reasoning efforts, fixing HTTP 400 errors during compaction.
+  - Dragging the /sessions list's scrollbar scrolls the list, down to its last session
+  - The /hooks details pane scrolls with the wheel and its scrollbar when a hook's details do not fit
+  - A prompt typed after a message from another session is no longer read as part of that message
+  - On macOS and Linux, stopping a CLI session no longer terminates other terminals connected to the shared app server
+  Removed
+  - Temporary VIBE_CLI_OIDC_ENABLED rollback environment variable; default Mistral browser sign-in now always uses OIDC
+ReleaseNotesUrl: https://github.com/mistralai/mistral-vibe/blob/HEAD/CHANGELOG.md#328---2026-12-22
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,49 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.121
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.121
+  The agent is told where it is in the process
+  - A check ends naming where its result takes the work. For example: ▸ process: BARRED: a blocking gate failed at WORKR-T07 (confront) → WORKR-T08 barred: choose the way out — anchors flow next WORKR-T08. The result is the check action's: promotable, barred, or judgment pending. The step is the one the check is the work of, in the flow the work was last in, according to the journal. The same command serves several flows, and the earlier run picks the flow.
+  - anchors brief says where the work in this worktree last was. It gives the step of the newest journaled run there, the command that put the work there, its result and when, plus where to ask what bars (anchors position) and the ways out (anchors flow next <step>). The plugin's session start shows the brief, so an agent starting a session reads it first. brief --json carries it as step.
+  anchors guide flow says the same.
+  What the agent declares
+  Most of where the work stands is deduced. Some of it only the one who works knows, and now it has a place.
+  - [spec-follows-code@<CODE>: why] in the commit message: a spec rule changed to match the code, on purpose.
+  - [fix-turn: what the check said]: this turn fixes what a check said, it is not new work.
+  anchors commit-msg (and the plugin, before the commit) checks both markers the way it checks waivers. It refuses a marker it would read as nothing, a spec-follows-code with no why, or a code no file of the map carries. The map is read only when the message writes a marker. The journal keeps the markers in each run's marks, by kind and code, never the reason. anchors position says a spec committed after its code was declared when the spec's last commit carries the marker, and asks for the marker when it does not.
+  - anchors flow mark <card> <step> --done|--approved|--blocked|--reopen --by <who> [--evidence <link>] declares a step with no machine evidence, such as a prototype a person approved. Each mark is one file under anchors.marks.d/, committed with the work, so two branches never conflict on it. The step must be one the process knows.
+  - anchors flow marks [card] [--all] [--json] lists the newest mark of each step (anchors.marks/v1, each an anchors.mark/v1). anchors position --card carries the card's marks.
+  anchors guide flow, anchors guide waivers, the commit-msg help and the plugin's msg skill say the same.
+  Fixed: a task claimed by anchors next could not be released
+  In the local queue, the holder recorded is the pid@host of the anchors next that claimed. That process ends as soon as it prints, and anchors release identifies itself by its own pid, so the two never matched. A task taken by mistake therefore stayed held until its claim grew old. Now release hands back a task whose holder is a process of this machine that no longer exists. A live holder, or one on another machine, still refuses, and the refusal now names the ways out: --worker <holder> or anchors reclaim --force. Reported from a project.
+  Changed: only a blocking gate's pending judgment bars the commit
+  Before, every pending judgment on what a commit touched barred it, even when the gate was blocking: false. A non-blocking gate's pending judgment then weighed more than its failure, which does not bar. Now only judgments of blocking gates bar an incremental check. The others wait in the queue, are counted, and are listed by anchors judge --pending. A project that relied on a judgment gate barring declares it blocking: true. The judge --verdict help now names waived, and anchors guide work says how a project declares a file a gate's question cannot apply to (no_signal). Reported from a project.
+  Changelog
+  - 9e2d9aa feat(flow): check names where its result takes the work; brief says where it was
+  - 6e2f822 feat(flow): what the agent declares: spec-follows-code and fix-turn markers, anchors flow mark
+  - 4fa8d59 fix(check): only a blocking gate's pending judgment bars the commit
+  - 4b4220f fix(queue): release hands back a task whose holder process is gone
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.121
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

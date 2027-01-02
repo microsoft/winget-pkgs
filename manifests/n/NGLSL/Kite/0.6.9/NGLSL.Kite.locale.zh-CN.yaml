@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: NGLSL.Kite
+PackageVersion: 0.6.9
+PackageLocale: zh-CN
+Publisher: NGLSL
+PublisherUrl: https://github.com/NGLSL
+PublisherSupportUrl: https://github.com/NGLSL/Kite/issues
+Author: Leixinxin
+PackageName: Kite
+PackageUrl: https://github.com/NGLSL/Kite
+License: Apache-2.0
+LicenseUrl: https://github.com/NGLSL/Kite/blob/HEAD/LICENSE
+ShortDescription: 按下快捷键即可快速搜索并启动应用的 Windows 轻量启动器，支持拼音搜索。
+Description: Kite 是一款面向 Windows 的轻量应用启动器，使用 Rust 和 Iced 构建原生桌面应用，无需 WebView2 或 Node.js。通过全局快捷键唤起搜索窗口，输入应用名称、别名或拼音即可快速筛选并启动目标程序；支持扫描开始菜单、桌面、注册表 App Paths 和 Windows 打包应用，提供启动历史、固定结果、系统托盘以及可选的 Everything 文件搜索。
+Tags:
+- 启动器
+- 快速启动
+ReleaseNotes: |-
+  Kite v0.6.9
+  版本重点
+  修复搜索结果置顶后仍留在原位置、在搜索框开头或中间输入后光标跳到末尾的问题。结果菜单和相关界面统一使用“置顶”名称。
+  置顶修复
+  - 结果菜单改为“置顶 / 取消置顶”，首页分区改为“已置顶”，设置页提示同步更新。
+  - 文件结果合并后统一应用置顶顺序，已置顶的命中排在普通命中之前；同一查询的后台刷新继续保留该顺序。
+  - 应用搜索在截断结果数量前优先保留已置顶的命中，合并文件、网页与插件入口后再次统一排序。各组内部沿用原有顺序，取消置顶后恢复原有排序。
+  - 文件索引状态提示和明确路径直达继续保留专用位置；置顶只调整已命中的结果，不改变搜索条件或文件类型筛选。
+  输入框修复
+  - 修复光标移到开头或中间后，每输入一次就跳到末尾的问题。原先每次文字变化都会重复聚焦输入框，界面库的聚焦操作会把光标移到末尾；现在由输入控件保留编辑后的光标位置。
+  - 普通搜索和文件模式采用相同的修复，连续插入文字可以留在当前位置。
+  升级影响
+  - 原有“固定”记录直接作为置顶记录继续使用，无需重新设置；配置、历史、别名及文件索引继续保留。
+  - 已置顶的搜索命中现在优先于普通命中，包括匹配程度更高的未置顶结果。
+  - 数据库结构、文件索引格式和读取组件协议保持兼容，本次升级无需重建索引。
+  验证
+  - 本机通过锁定依赖的离线编译检查和差异空白检查；结果处理的 34 项测试及置顶相关的 16 项测试均通过，两组包含部分相同用例；搜索固定样本评估同步验证置顶优先的新行为，以及普通历史偏好保留精确匹配优先的原有行为。
+  - 回归检查覆盖第三条文件结果置顶后成为第一条、取消置顶后恢复顺序、后台刷新保留置顶，以及应用置顶在结果截断前生效。
+  - 在使用独立数据目录的 Windows 开发窗口中，通过真实窗口键盘与鼠标事件，验证普通搜索和文件模式在开头、中间连续插入文字后均保留光标位置。文件模式的该项验证未启用文件索引；文件结果排序通过生产结果处理路径的 Rust 回归检查验证。
+  - 完整 CI、正式构建、独立 runner 安装及同版本覆盖、读取组件替换、文件索引专项与卸载验收由 GitHub Actions 执行，实际结果由发布自动报告提供。
+  验证边界
+  本轮没有单独验证中文输入法候选提交、多屏、UAC 拒绝、所有旧版本迁移和长期在线稳定性。安装包未做 Authenticode 数字签名。
+  构建与验证
+  - 发布 tag：v0.6.9
+  - tag 提交：a6a42dd9a4a2ca6984e3c8c87c63974d248d3252
+  - 上一个发布：v0.6.8
+  - 提交数量：2
+  - 构建环境：GitHub Actions windows-latest
+  - 检查与构建：精确 main 提交 CI、cargo test --locked、cargo build --release --locked、官方插件与 NSIS 打包
+  - 独立 Windows runner 安装验收：全新安装、同版本覆盖、卸载、负载哈希、注册表、用户数据保留、按需读取组件注册／更新／卸载
+  - 真实 NTFS 补读：停机期间创建 70002 个存活文件，查询变化层实际 70023 个对象；新增／改名／删除哨兵查询通过
+  - 分段与恢复：实际生成 2 个 32 MiB feed 段，确认首段已回收；同一 generation 重启从已提交游标续读
+  - 自动恢复：一次性 runner 的 D: 卷保持原 journal 身份和容量配置，通过 11 轮真实文件改名实际越过旧游标保留范围；普通启动观测到 recovering，自动建成新 generation 并通过哨兵查询，全程没有发送手动重建命令
+  - 后台重连：独占锁定现有 current.json，实际观测第 1 次 30 秒、第 2 次 60 秒定时重试；仅释放文件锁后自动就绪，复用同一 generation、计数归零并通过哨兵查询，没有发送手动重试或重建命令
+  - 产物核对：发布 job 重新计算安装器大小和 SHA-256，与验收报告及校验和文件一致后才上传
+  - 验收报告：installer-validation.json
+  - 验证边界：同版本覆盖不包含旧版本迁移；未验证人工 UAC 拒绝、桌面交互、强制崩溃或磁盘满恢复
+  - 构建记录：Release #36
+  本次提交范围
+  - test: align search evaluation with explicit pin priority (a6a42dd)
+  - fix: honor result pinning and preserve input cursor in v0.6.9 (33e18d9)
+ReleaseNotesUrl: https://github.com/NGLSL/Kite/releases/tag/v0.6.9
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

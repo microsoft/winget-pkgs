@@ -1,0 +1,58 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dofastted.RustTaskManager
+PackageVersion: 0.7.1
+PackageLocale: en-US
+Publisher: Rust Task Manager contributors
+PublisherUrl: https://github.com/dofastted
+PublisherSupportUrl: https://github.com/dofastted/rtm/issues
+Author: Rust Task Manager contributors
+PackageName: Rust Task Manager
+PackageUrl: https://github.com/dofastted/rtm
+License: MIT
+LicenseUrl: https://github.com/dofastted/rtm/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Rust Task Manager contributors
+ShortDescription: A fast, native replacement for the Windows Task Manager with a live CPU, memory, GPU and disk meter beside the clock.
+Description: |-
+  Rust Task Manager is a fast, native replacement for the Windows Task Manager, shipped as a single executable. It keeps the process list warm on a background thread, so opening it has nothing left to load, and shows a live CPU, memory, GPU and disk meter beside the clock.
+
+  Pages
+  Processes groups apps, background and Windows processes per app with heat-shaded CPU, memory, disk, network and GPU columns, and offers end task, efficiency mode, switch to, memory dump, open file location, properties and online search. Performance covers CPU overall or per logical processor with optional kernel times, memory with composition, and every disk, network adapter and GPU. App history records CPU time, network and disk use per app while the program runs. Startup apps lists Run keys and Startup folders with the same enable and disable switch Windows uses, plus the last BIOS time. Users shows sessions and their processes with disconnect, sign off and send message. Details gives one row per process with 27 selectable columns, end task or process tree, priority, affinity, suspend and resume, memory dump and go to services. Services supports start, stop, restart, opening the Services console and going to the hosting process.
+
+  Meter by the clock
+  A small icon in the notification area shows CPU, memory, GPU and disk as four bars, or one history graph per resource. Hover it for the numbers, click it to open or hide the window, right-click for the menu. Closing the window keeps the meter running, and starting with Windows launches it hidden.
+
+  Languages and interface
+  English, Simplified Chinese and Japanese, following the Windows display language, with an override in Settings that applies at once. Wording follows Windows' own Task Manager in each language. The interface also has a filter box, update speed, light and dark themes, always on top, Run new task optionally as administrator, and keyboard shortcuts such as Ctrl+1 to Ctrl+7, Delete, Ctrl+N, F5, F1 and Ctrl+Q.
+
+  How it stays light
+  One NtQuerySystemInformation call per refresh into a reused buffer; process details resolved once per process in short slices; slow GPU engine and CPU clock counters on their own thread; no frames, window enumeration or retained working set while the window is hidden; views rebuilt per sample rather than per frame; Chinese, Japanese and Korean fonts loaded only when such text appears. Every refresh is timed per source and can be read in Settings or through rtm --dump.
+
+  Differences from Windows Task Manager
+  App history is recorded by this program rather than read from the Windows usage database, startup impact is not measured, and there is no Wi-Fi signal strength, GPU temperature, analyze wait chain or UAC virtualization. It supports one processor group of up to 64 logical processors, and per-process network use needs administrator rights. It adds suspend and resume, service startup type, the tray meter and a per-source cost read-out.
+
+  Installing is optional and reversible: taking over Ctrl+Shift+Esc and starting with Windows can each be undone from the app, and uninstalling restores everything.
+Tags:
+- cpu
+- disk
+- gpu
+- memory
+- network
+- performance-monitoring
+- process-monitor
+- services
+- startup-apps
+- system-monitor
+- task-manager
+- tray-meter
+- windows
+ReleaseNotes: |-
+  Fixed
+  - Fixed Restart as administrator keeping the existing non-elevated instance alive in the system tray when Close to tray is enabled (Action::RestartElevated now marks the app as quitting cleanly and widens single-instance handoff to 8 s so the elevated process always takes over).
+  - Fixed mixed-DPI multi-monitor freezes, Win+Shift+Arrow straddling the monitor seam, and egui-wgpu staging buffer panics when dragging across displays with different scaling factors (e.g. 4K + 1080p) by subclassing the root Win32 window to honor Windows' WM_DPICHANGED suggested rect, block re-entrant DPI loops, and clamp runaway swapchain dimensions.
+  - Aligned total CPU and Disk percentages with Windows Task Manager: CPU usage now reads PDH % Processor Utility / % Privileged Utility (decoupled from GPU monitoring, with seamless NtQuerySystemInformation fallback) so Turbo Boost and dynamic clock scaling match Task Manager, and overall Disk percentage averages all physical disks with performance counters consistently across the Processes header, navigation rail, and taskbar meter.
+  - Bundled the UTF-8 BOM Simplified Chinese translation (ChineseSimplified.isl) in the Inno Setup installer and added UTF-8 BOM to rtm.iss so Simplified Chinese is always available alongside English and Japanese during installation.
+ReleaseNotesUrl: https://github.com/dofastted/rtm/releases/tag/v0.7.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

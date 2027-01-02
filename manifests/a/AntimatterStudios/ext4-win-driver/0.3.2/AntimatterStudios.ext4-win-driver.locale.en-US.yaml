@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: AntimatterStudios.ext4-win-driver
+PackageVersion: 0.3.2
+PackageLocale: en-US
+Publisher: Antimatter Studios
+PublisherUrl: https://github.com/antimatter-studios
+PublisherSupportUrl: https://github.com/antimatter-studios/ext4-win-driver/issues
+Author: Chris Thomas
+PackageName: ext4-win-driver
+PackageUrl: https://github.com/antimatter-studios/ext4-win-driver
+License: GPL-3.0-or-later
+LicenseUrl: https://www.gnu.org/licenses/gpl-3.0.html
+Copyright: Copyright (c) Chris Thomas / Antimatter Studios
+CopyrightUrl: https://github.com/antimatter-studios/ext4-win-driver/blob/main/LICENSE
+ShortDescription: Browse and auto-mount ext4 disks on Windows via WinFsp.
+Description: |
+  ext4-win-driver is a Windows-first userspace driver for ext4 volumes.
+  Plug an ext4 SD card or USB stick into Windows and the bundled
+  ExtFsWatcher service mounts it on a free drive letter in the active
+  console session via WinFsp; detach and it unmounts cleanly. The
+  installer also wires a "Mount as ext4" right-click verb on .img
+  files for offline disk-image inspection, and ships a CLI for
+  browsing without mounting (info, ls, stat, cat, tree, parts, audit).
+
+  Setup.exe chains the WinFsp redistributable so end users only run
+  one installer. Read-write is the default mount mode; pass --ro to
+  the CLI or -ReadOnly to the right-click verb for safe inspection.
+Moniker: ext4-win-driver
+Tags:
+- ext4
+- filesystem
+- mount
+- winfsp
+- linux
+- sd-card
+- usb
+ReleaseNotes: "## What's Changed\n\n### Added\n\n• **`ext4.exe` carries a Windows version resource, and the installers are Authenticode-signed when the signing secrets exist.** Microsoft's installer scan passed the v0.3.1 manifest and then blocked the installer：an unsigned, version-less executable that adds a service and chains a driver installer is the shape it distrusts. `build.rs` now embeds `FileVersion`, `ProductVersion`, `CompanyName`, `OriginalFilename` and the description on every Windows build. `build-installers.yml` signs `ext4.exe` before packaging and the MSI and Setup.exe after, with `signtool` and a `.pfx` from `SIGNING_CERTIFICATE_BASE64` / `SIGNING_CERTIFICATE_PASSWORD`. Without those secrets the signing step prints one notice and the build is simply unsigned; no release is failed for a signing identity nobody configured.\n\n• **A free SignPath Foundation route exists for the same signatures.** SignPath signs an OSS project from a GitHub Actions artifact with the foundation's own certificate, so there is no certificate to buy and no token on a runner. `build-installers.yml` uploads `ext4.exe` and then the two installers as artifacts, submits each to SignPath, waits for the signed result and puts it back; `signpath/ext4-exe.xml` and `signpath/installers.xml` are the artifact configurations to upload in the SignPath project. Every SignPath step is skipped until `SIGNPATH_API_TOKEN` and the project variables exist, so the build is unchanged for anyone without the account.\n\n### Changed\n\n• **The installer bundles the newest WinFsp release.** It is resolved when\n  the installer is built, and its checksum and signature are verified.\n\n### Fixed\n\n• **A corrupt GPT no longer overflows the partition parser.** An entry array\n  past the last addressable byte is an error naming its LBA, where a release\n  build could accept a table elsewhere on the disk.\n• **`ext4 service` fails in a build without the `service` feature.** It printed\n  a hint and exited 0 with nothing mounted.\n\n• **A mounted volume has its own serial number.** It is the first eight digits\n  of the ext4 UUID, as `vol X:` prints it. The mount gave none, so Windows had\n  nothing to tell two mounted volumes apart by.\n\n### Security\n\n• **The launcher mount class is restricted to SYSTEM and Administrators.**\n  The `ext4-mount` WinFsp.Launcher service DACL no longer grants Everyone\n  start, stop and list rights; the right-click verb still runs directly as\n  the signed-in user.\n• **WinFsp is loaded from its install directory by full path.** The mount\n  process reads `InstallDir` from the WinFsp registry key and loads the\n  architecture's DLL from `<InstallDir>\\bin` before `winfsp_init()`, so a\n  writable `PATH` directory cannot supply a DLL to the SYSTEM service.\n• **Auto-mounted volumes are read-only by default.** The launcher\n  CommandLine passes `--ro`; manual mounts remain read-write unless `--ro`\n  is given. The README now states that Linux ownership and permissions are\n  not applied on Windows.\n\n**Full Changelog**：https://github.com/antimatter-studios/ext4-win-driver/compare/v0.3.1...v0.3.2"
+ReleaseNotesUrl: https://github.com/antimatter-studios/ext4-win-driver/releases/tag/v0.3.2
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/antimatter-studios/ext4-win-driver/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

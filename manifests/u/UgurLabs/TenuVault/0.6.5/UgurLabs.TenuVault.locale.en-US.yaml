@@ -1,0 +1,139 @@
+# Created with TenuVault Release workflow using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: UgurLabs.TenuVault
+PackageVersion: 0.6.5
+PackageLocale: en-US
+Publisher: UgurLabs
+PublisherUrl: https://github.com/ugurkocde
+PublisherSupportUrl: https://github.com/ugurkocde/TenuVault/issues
+PackageName: tenuvault
+PackageUrl: https://github.com/ugurkocde/TenuVault-TUI
+License: MIT
+LicenseUrl: https://github.com/ugurkocde/TenuVault/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Ugur Koc
+ShortDescription: Terminal UI for backing up and restoring Microsoft Intune via Microsoft Graph
+Description: |-
+  TenuVault TUI backs up, restores, compares, and syncs Microsoft Intune
+  configuration via Microsoft Graph, from a single terminal binary.
+Moniker: tenuvault
+Tags:
+- backup-restore
+- drift-detection
+- electron
+- endpoint-management
+- intune
+- intune-backup
+- microsoft-graph
+- microsoft-intune
+- openintunebaseline
+ReleaseNotes: |-
+  Highlights
+  Restore
+  - Intune backups now save a snapshot of every Entra group that a policy or app assignment targets. When a restored assignment points at a group that no longer exists, the restore wizard offers to remap it to a group with the same name or to recreate it from the snapshot, then writes the assignments with the new group ID. Recreating groups needs the optional group restore permission (-IncludeGroupRestore in the setup script). Remapping needs only group read access.
+  - Recreated groups get their static members back, including members that were restored under a new ID. A new group can take a few seconds to appear everywhere in Entra, so refused member adds are retried for a short time.
+  - Directory restore for Entra groups is a guided flow with two steps, each change is a plain sentence, and each row needs one Approve with the reasons listed. Unfinished directory restores are found automatically, with Resume, Confirm results and Discard.
+  - Restore shows Entra group names instead of IDs for new large directory backups, and each group has a Review button for its restore step.
+  Backup
+  - Custom backup scope starts with nothing selected, with Select all and Unselect all buttons. The Apps note points to App Backup.
+  - A redesigned first backup banner on the Dashboard guides you to automatic backups and stays away once you dismiss it or turn them on.
+  Alerts
+  - Alerts can show who made each change. Each channel has its own Include who made each change setting. New Teams, email and local channels start with it on, and new webhooks start with it off.
+  - Setup always creates an Expiring credentials alert, and an Azure watcher setup also creates an alert for a watcher that stopped checking in.
+  - Webhook signing uses the secret only as the signing key. Azure webhook addresses get the same safety checks as the desktop app.
+  - Throttled destinations (HTTP 429) pause on their own without using up retries.
+  - The Azure watcher keeps one synced configuration, never sends everything when its file is damaged, and ignores changes TenuVault made itself. You can pause the watcher on any plan.
+  - A permanent delivery error in the Azure watcher fails its job once, so your Azure Monitor alert for failed jobs fires.
+  - The backup runbook version is bumped, so existing Azure setups pick up these changes.
+  Drift and reports
+  - Drift detection shows who changed each drifted item and when. Turn on Show who made each change, which is off by default.
+  - Drift CSV and JSON exports redact secret values, and the Drift Detection page hides encrypted values in the change details.
+  - Change reports can be removed on every plan, keep every audit event that matches an item, and say when the audit log was read only in part. Sending a report applies your current choices about values and names. Empty scheduled reports are no longer stored.
+  Other
+  - OpenIntuneBaseline Assignments has a search box and Device and User filters.
+  - The Connect step shows I already have an app registration right under the sign-in button.
+  - On Windows, the background backup task is created without a PowerShell script, and the bundled Chromium libraries are signed, which helps on machines with AppLocker or App Control.
+  - Trial consent text names every email the trial sends, and new trial contact fields start empty.
+  Fixes
+  - Cloud backups that save no policies are recorded as failed once, without a misleading storage error in the job log.
+  - Cloud change reports find the right earlier backup when frequent profile backups run between full backups, and keep all audit events and the latest actor. The backup runbook version is bumped so existing Azure setups pick up these fixes.
+  - Deploying a backup profile from the Azure template keeps your tenant-wide backup settings.
+  - Cloud backup setup no longer offers an Azure setup command for tenants that store backups locally.
+  - Backup changes compare with the right earlier backup when several tenants share one storage container.
+  - App restores retry cleanly after a sign-in problem, and a cancelled restore is recorded as cancelled.
+  - App backup says when the Intune Management Extension is missing on this PC.
+  - Switching an organization license to the TenuVault app keeps the current activation if the switch is refused.
+  - Deploying a custom baseline as a new unassigned copy no longer creates a policy with a duplicate name.
+  - OpenIntuneBaseline: the overview no longer counts accepted results as needing review or outdated; updates only replace a policy of the same type; taking the new value in an upgrade retires the old customization; long validations renew the sign-in.
+  - Change sets: a failed review no longer opens the apply confirmation, and a retry where only assignments differ says so.
+  - Promotions keep confirmed mappings when replanned, and can still be rolled back after the plan ends.
+  - Standards adoption stops with a clear message when the mapped policy uses a different template.
+  - Settings Catalog policies with template settings can be copied to another tenant.
+  - Recovery drills leave out derived credentials, which Intune allows only once per tenant.
+  - The restore wizard shows the specific reason a backup-only type cannot be restored.
+  - Compliance checks show "collection incomplete" instead of "partial" when compliance actions could not be read.
+  - The JSON change report redacts token-like values like the other exports.
+  - OpenIntuneBaseline PDF reports larger than about 18 MB can be saved.
+  - Backup failure counts are no longer one too high for mixed backups of large directory types.
+  - Alert watcher setup no longer keeps a worker group the existing schedule does not use, and reports a missing runbook file with where to put it before reading your alerts file.
+  - Onboarding: Back from Storage stays on the check step, and Continue waits for admin consent.
+  - Notices open and close from their whole header.
+  - Restore shows Entra group and user names instead of IDs for new large directory backups, and each group or user has a Review button for its restore step.
+  - Backups no longer report the ownerless group policy as unreadable when the tenant never set it up.
+  - Fixes for the trial summary with Forever retention, sign-in prompts that arrive during a sign-in, the Teams card editor, Sync acknowledgement, customization edits, archived baselines, the Settings Explorer empty state, the audit log filters and the scope summary.
+  Changes
+  - feat(tools): record batch 1 offline video scenarios (#528)
+  - feat(tools): add offline feature video recorder engine (#513)
+  - docs(tools): plan feature walkthrough videos (#511)
+  - feat(restore): add identity recovery overview for users, groups and devices (#531)
+  - feat(restore): guide directory restore as a single recovery flow (#529)
+  - docs(restore): document user and device restore permissions (#527)
+  - feat(restore): order identity recovery before group and policy writes (#526)
+  - feat(restore): match re-registered devices and restore their groups (#525)
+  - feat(restore): recreate deleted users with profile only (#524)
+  - feat(restore): restore deleted users from the recycle bin (#523)
+  - feat(backup): capture user profile extras and stable device keys (#522)
+  - feat(restore): re-add remapped members in group restore (#520)
+  - feat(restore): add object id map for restored users, groups and devices (#519)
+  - docs(release): 0.6.5 (#533)
+  - fix(lab): pass the license health smoke checks in lab builds (#534)
+  - docs(backup): document user, group and device backup and restore (#516)
+  - fix(reports): apply council review fixes (#530)
+  - fix(alerts): fail watcher jobs on permanent delivery errors (#510)
+  - fix(alerts): validate watcher runbook before loading (#509)
+  - refactor(ui): replace saved directory restores panel with automatic prompt (#507)
+  - fix(ui): start custom backup scope empty and add select all buttons (034e3e3)
+  - docs(agents): add group backup and restore conventions (#515)
+  - feat(restore): back up and recreate missing entra groups (#512)
+  - feat(tools): add Azure storage setup recorder (#508)
+  - feat(dashboard): redesign first backup completion banner (#506)
+  - feat(onboarding): surface own app registration action on Connect step (#505)
+  - fix(alerts): pin runbook to v0.6.5 and fix watcher sync regressions (#503)
+  - feat(oib): add search and scope filter to Assignments list (#502)
+  - fix(scheduler): create the Windows background task with schtasks and sign the Electron DLLs (#444)
+  - fix(alerts): sync a fail-safe Azure watcher config and add a free Pause watcher (#499)
+  - fix(alerts): harden alert delivery, webhook signing and watcher state (#498)
+  - fix(alerts): set actor visibility per channel and add default setup alerts (#497)
+  - fix(scripts): match current app copy in trial shots and fix scan findings (#501)
+  - fix(scripts): enter an email before saving trial contact in trial shots (#500)
+  - fix(trial): name every email the trial sends in the consent text (#379)
+  - chore(deps): bump the minor-and-patch group with 21 updates (#438)
+  - chore(deps): bump the docs-site minor-and-patch group with 5 updates (#439)
+  - fix(trial): leave new trial contact fields empty (#358)
+  - feat(drift): show who changed each drifted item (#496)
+  - feat(backup): point to App Backup from the Custom scope apps note (#495)
+  - fix(build): derive the lab build version from package.json (#493)
+  - refactor(deploy): share the unassigned copy name check between OIB and custom baselines (#494)
+  - fix(restore): show Entra group names and link directory review (#491)
+  - fix(ui): make the whole notice header toggle its details (#492)
+  - ci(cla): stop CLA runs on closed pull requests (#490)
+  - fix(app): nightly scan fixes for 0.6.5 (#488)
+  Compare with 0.6.4
+  Downloads
+  ───────────────────────────────────────────┬──────────────────────────────────
+  Platform                                   │Installer
+  ───────────────────────────────────────────┼──────────────────────────────────
+  Windows (x64 and Arm)                      │TenuVault-0.6.5-win.exe
+ReleaseNotesUrl: https://github.com/ugurkocde/TenuVault/releases/tag/v0.6.5
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

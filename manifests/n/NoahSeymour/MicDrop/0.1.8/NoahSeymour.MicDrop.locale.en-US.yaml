@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: NoahSeymour.MicDrop
+PackageVersion: 0.1.8
+PackageLocale: en-US
+Publisher: Noah Seymour
+PublisherUrl: https://maskarauder.com/
+PublisherSupportUrl: https://github.com/maskarauder/MicDrop/issues
+PrivacyUrl: https://maskarauder.com/micdrop/privacy/
+Author: Noah Seymour
+PackageName: MicDrop
+PackageUrl: https://maskarauder.com/micdrop/
+License: MPL-2.0
+LicenseUrl: https://github.com/maskarauder/MicDrop/blob/HEAD/LICENSE
+ShortDescription: Stream PC audio over Wi-Fi to Android or iPhone and use your phone as a wireless microphone.
+Description: MicDrop is an open-source Wi-Fi audio bridge for Windows 11 that streams PC audio over local Wi-Fi or LAN to up to four Android phones or iPhones simultaneously and supports using a phone as a wireless PC microphone via a separately installed virtual audio cable. It runs over WebRTC/Opus with QR-code pairing and requires no account or cloud service.
+Tags:
+- audio
+- audio-streaming
+- microphone
+- opus
+- virtual-audio
+- virtual-microphone
+- webrtc
+- wifi-audio
+- wireless-microphone
+ReleaseNotes: |-
+  MicDrop 0.1.8 — Siri & Android voice commands, headset/recovery fixes, desktop reliability & security hardening
+  This release updates the shared MicDrop identity to 0.1.8 (build / Android version code 16) across Windows, macOS, Linux, Android, and iPhone. It adds hands-free voice commands and shortcuts on both iPhone (Siri & Apple Shortcuts) and Android (launcher shortcuts, Google Assistant Routines, and Android 16+ AppFunctions), adds offline in-app setup guides across 7 locales (including Rioplatense Spanish for Argentina) plus multi-phone audio sharing guides and regional store metadata, tightens desktop pairing/settings/logging reliability across all three desktop OSes, closes Bluetooth/headset recovery and rendezvous/ICE/pairing edge cases, and hardens voice-command boundaries, Unix identity/log storage, macOS bundle verification, and Linux/iOS memory lifetimes.
+  What's new & improved in 0.1.8
+  Hands-free voice commands & shortcuts (iPhone & Android)
+  - iPhone Siri & Apple Shortcuts (#225, #227, #243, #244): Exposes 8 pre-configured iOS 17+ AppIntents (Connect / Start, Stop / Disconnect, Pause listen-only, Resume, Mute, Unmute, Deafen, and Undeafen) with no Siri entitlement required, accurately reporting in-progress connection/switching/recovery transitions. Audio-enabling commands require local device authentication (requiresLocalDeviceAuthentication) and foreground scene activation with ContinuousClock deadline and saved-computer revision checks; emergency Stop, Pause, Mute, and Deafen run in the background on active sessions without mutating idle preferences while locked.
+  - Android AppFunctions, Google Assistant & launcher shortcuts (#225, #241, #242, #243, #244): Adds Android 16+ Jetpack AppFunctions (MicDropAppFunctionService, protected by BIND_APP_FUNCTION_SERVICE with R8 keep rules and AAB metadata verification), four static app-icon launcher shortcuts (Connect, Stop, Mute, Deafen), and shortcuts.xml OPEN_APP_FEATURE mappings with matching connection/transition feedback. Audio-enabling AppFunctions require an unlocked device, active pairing stays protected while voice starts wait on the original saved computer, unauthenticated external intents only permit the four static shortcuts (with explicit in-app confirmation before Connect/Resume), and Stop cancels pending voice launches and permissions.
+  Offline in-app setup guides, sharing docs & store polish
+  - Offline in-app setup guides (7 locales) (#252): Adds native collapsible listening and microphone setup guides directly inside both the iPhone and Android apps (no WebView or network access) in English, Rioplatense Spanish (es-AR), Latin American Spanish (es-419), Spanish (es-ES), Brazilian Portuguese (pt-BR), German (de), and Japanese (ja), with an in-app language picker and synced selection across sections.
+  - Multi-phone sharing guides, store copy & screenshots (#249, #250, #251): Adds multi-phone audio sharing guides (English and es-AR), regional App Store and Google Play copy across six locales plus Argentina with CI field-limit checks, and updated store screenshots showing first-time pairing with the microphone off by default and full Connected controls visible.
+  Desktop apps & native audio engine
+  - Multi-phone pairing, settings & Mute/Deafen reliability (#177, #181, #185, #186, #194, #205, #220, #222, #223, #224, #226, #231, #232, #233, #235, #236, #238): Binds pairing approval/rejection to the on-screen invitation and phone, explains the 16-phone pairing cap before approving a new device, preserves saved per-device Mute/Deafen across reconnects, phone removals, and save retries, suspends phone edits during native media reconnects, retains first phone-settings replies and failed submissions clearly across tab/row switches, retires expired QR prompts, enforces the 32 KiB desktop settings file bound on save, validates startup adapters, and stops the host fail-closed on unverified pairing writes.
+  - Windows layout & desktop diagnostics (#182, #183, #215, #217, #237): Batches Windows layout redraws cleanly without BitBlt artifacts, displays Log incomplete in the desktop footer when a session log cannot finish cleanly, protects active/replaced connection logs during retention pruning (with Unix flock + O_NOFOLLOW/O_NONBLOCK), surfaces computer Mute/Deafen overrides in copied phone diagnostics reports, and adds a manual macOS shutdown regression checklist.
+  - Native audio isolation & Linux/macOS/Windows capture (#191, #195, #203, #208, #211, #212): Excludes stale desktop samples when a phone joins or resumes after Deafen, clears sample-rate converter history across real capture gaps, discards partial decoder audio and stale mute acknowledgments on playout stop, prevents false gaps on macOS/Linux capture holes, lets phones rejoin when an unused host device disappears, preserves capture files safely on recording/cancel races, and fixes Linux PipeWire/PulseAudio StreamGuard/PulseSession callback-teardown ordering and OpGuard cancellation.
+  Android & iPhone audio, Bluetooth & recovery
+  - Headset protection, Bluetooth recovery, microphone setup guidance & recovery status (#179, #184, #187, #190, #192, #193, #197, #198, #204, #206, #207, #209, #210, #213, #216, #218, #221, #230, #253): Keeps paused headphone audio off the speaker across Play, Reconnect, audio-focus interruptions, and iPhone duplex worker handoffs; restarts paused Bluetooth probes after network holds; honors in-flight Mute/Stop taps during recovery and resume; updates microphone setup error guidance to match cross-platform desktop UI labels and preserves HTTP status codes in diagnostics reports; reports actual audio holds in controls, accessibility labels, and notifications; retries late phone-settings replies/acks; and keeps SwiftNIO upgrade handlers strictly on their channel event loop (#239).
+  - Mobile memory & lifetime polish (#244): Adds per-frame autoreleasepool and .workItem queue draining to the iPhone QR video pipeline, breaks the SavedConnectionStore.pair() strong Task capture cycle, and removes an accidental strong MainActivity capture in Android's crash-report background thread.
+  Security, session resilience & packaging
+  - Session deadlines, rendezvous/ICE/pairing & identity/settings hardening (#176, #180, #188, #189, #196, #214, #219, #234, #240, #244, #245, #246, #247, #248): Enforces media deadlines across slow setup/native calls and late control bodies; starts the rendezvous idle timeout after Ready, rejects uppercase ICE URL schemes, and uses the post-request clock for ICE cache backoff/validation; keeps ContinuousICE.Remote synchronized across partial native candidate failures; requires a live window and healthy state in pairing.Manager.Reject; rejects duplicate, aliased, and backslash zip entries in the macOS app bundle verifier; keeps watchdog heartbeats non-blocking and session IDs unique across listener restarts; enforces 0600 / non-writable directory / O_NOFOLLOW / O_NONBLOCK / UID checks on Unix identity files and directories; and uses Go os.OpenRoot for symlink-safe desktop settings and Windows identity reads.
+  - Dependencies, CI & release pipeline (#178, #199, #200, #201, #229): Updates Android Java-WebSocket to 1.6.1, upgrades Android compileSdk to 37 and Build Tools to 36.0.0 across builds and draft release assembly, adds bundled notices for AndroidX AppFunctions 1.0.0, and scopes mobile screenshot workflows cleanly.
+  Android version code is 16 (and macOS/iPhone CFBundleVersion is 16). Development APKs retain com.maskarauder.micdrop.dev so existing sideloaded installations update in place, while Play Store .aab releases and iPhone App Store / TestFlight builds use com.maskarauder.micdrop.
+  Package signing: Windows x64 (MicDrop.exe, micdrop_rtc.dll, and setup/uninstaller) is Authenticode-signed and timestamped; macOS arm64 (com.maskarauder.micdrop.mac) is Developer ID signed and Apple-notarized; Linux x64 is unsigned; Android uses the existing development signer (com.maskarauder.micdrop.dev); the included iPhone .ipa (com.maskarauder.micdrop) is unsigned for Apple ID sideloading (TestFlight builds are distributed via App Store Connect). First-party source is MPL-2.0; provide recipients with matching source and notices.
+  Source: 91f7cf4a8d19df0bf69b12b5220e72c86d0f0d66 · Android version code: 16
+  Verified build: https://github.com/maskarauder/MicDrop/actions/runs/52161854953 (attempt 1).
+ReleaseNotesUrl: https://github.com/maskarauder/MicDrop/releases/tag/v0.1.8
+Documentations:
+- DocumentLabel: Setup & Audio Guides
+  DocumentUrl: https://maskarauder.com/guides/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

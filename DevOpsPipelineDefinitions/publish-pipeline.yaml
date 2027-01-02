@@ -31,6 +31,8 @@ extends:
       os: windows
     customBuildTags:
     - ES365AIMigrationTooling
+    settings:
+      networkIsolationPolicy: DefaultDeny
 
     stages:
     - stage: WinGetSvc_Publish 
@@ -188,6 +190,41 @@ extends:
               "planId": "$(system.PlanId)", 
               "jobId": "$(system.JobId)", 
               "timelineId": "$(system.TimelineId)", 
+              "taskInstanceId": "$(system.TaskInstanceId)",
+              "repository": "$(build.repository.id)"
+              }
+            waitForCompletion: "true"
+
+      - job: 'CompleteOperation'
+        pool: server
+        timeoutInMinutes: 1500
+        displayName: 'Complete operation'
+        dependsOn:
+          - 'CommitProcessing'
+          - 'SignPackage'
+          - 'Publish'
+          - 'PostPublish'
+        condition: and(always(), eq(dependencies.CommitProcessing.outputs['wingetsetup.wingetsvcSetupComplete'], 'true'))
+        variables:
+          HostKeySecret: $[ dependencies.CommitProcessing.outputs['wingetsetup.hostkey']]
+          CompleteOperationEndpointSecret: $[ dependencies.CommitProcessing.outputs['wingetsetup.completeOperationEndpoint']]
+        steps:
+
+        - task: AzureFunction@1
+          displayName: 'Complete operation'
+          inputs:
+            function: '$(CompleteOperationEndpointSecret)'
+            key: '$(HostKeySecret)'
+            body: |
+              {
+              "operationId": "$(Build.BuildNumber)",
+              "buildId": "$(Build.BuildId)",
+              "pipelineType": "CommitPipeline",
+              "containerName": "$(CacheContainerName)",
+              "projectId": "$(system.TeamProjectId)",
+              "planId": "$(system.PlanId)",
+              "jobId": "$(system.JobId)",
+              "timelineId": "$(system.TimelineId)",
               "taskInstanceId": "$(system.TaskInstanceId)",
               "repository": "$(build.repository.id)"
               }

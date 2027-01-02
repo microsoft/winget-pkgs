@@ -1,0 +1,92 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MicroClaw.MicroClaw
+PackageVersion: 1.7.0
+PackageLocale: en-US
+Publisher: MicroClaw
+PublisherUrl: https://microclaw.ai/
+PublisherSupportUrl: https://github.com/microclaw/microclaw/issues
+PackageName: MicroClaw
+PackageUrl: https://microclaw.ai/
+License: MIT
+LicenseUrl: https://github.com/microclaw/microclaw/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 everettjf
+ShortDescription: An agentic AI assistant that lives in your chats, inspired by nanoclaw and incorporating some of its design ideas. Built with Rust
+Description: |-
+  MicroClaw is a Rust chat bot that connects LLM to your chats with agentic tool execution. It can run shell commands, read and edit files, search codebases, browse the web, schedule tasks, and keep persistent memory across conversations. It is a Rust rewrite of nanoclaw (TypeScript) with additional capabilities and a single-binary deployment model.
+
+  What makes it different
+  - Agentic loop with tool execution, not just a single API call
+  - Full file system and shell tooling from inside chat
+  - Long-lived memory backed by AGENTS.md files
+  - Built-in scheduler for cron and one-time tasks
+  - Group chat catch-up: reads all messages since last reply
+  - Multi-chat permission model (control_chat_ids) for cross-chat tool authorization
+  - Agent skills system with bundled skills (including macOS Apple Notes/Reminders/Calendar helpers)
+  - Customizable personality via SOUL.md files (global + per-chat)
+
+  How it works
+  chat message
+      |
+      v
+   Store in SQLite --> Load chat history + memory
+                           |
+                           v
+                     LLM API (with tools)
+                           |
+                      stop_reason?
+                     /            \
+                end_turn        tool_use
+                   |               |
+                   v               v
+             Send reply      Execute tool(s)
+                                |
+                                v
+                          Feed results back
+                          to LLM (loop)
+  MicroClaw enters an agentic loop for every message. LLM can call tools, inspect results, call more tools, and reason through multi-step tasks before responding. The loop is capped by MAX_TOOL_ITERATIONS for safety.
+
+  Core capabilities
+  - Agentic tool use (bash, file I/O, glob, grep)
+  - Web search, fetch, and browser automation
+  - Scheduling with cron expressions
+  - Mid-conversation messaging for progress updates
+  - Persistent memory (global + per-chat)
+  - Personality customization via SOUL.md
+  - Conversation archiving (automatic before compaction, manual via /archive)
+  - Typing indicator that stays active during tool use
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- claw
+- large-language-model
+- llm
+ReleaseNotes: |-
+  microclaw setup rebuilt: a few questions asked one at a time, each answer checked against the real service, and a second run that edits what is there. The full-screen form is gone.
+  Changed
+  - microclaw setup is a conversation: it asks which model to use and where you want to chat, and nothing else on the quick path. A provider whose API key is already in the environment is offered first. Every question shows a default or the current value; Enter accepts it, Esc goes back one question, Ctrl-C quits without saving. Questions and messages are in English or Chinese (--lang, or picked on the first run).
+  - Live checks while you answer: the model gets one small request and setup shows what the provider answered; a failure can be fixed on the spot (type the key again, change the model, or save anyway). Telegram, Discord, Slack and Feishu credentials are checked with the platform, and the bot's name is shown back.
+  - Becoming the owner: after a Telegram token, setup asks you to send the bot one message. The account that writes first is shown by name and id and, once you confirm, is written to operators.telegram. A channel left without an owner gets a warning, because everyone who can message the bot may then use every tool.
+  - Editing: with a config file present, setup opens on a review of what is set (model, chat apps, personality, coding agent, storage). Pick a line to go through that section again; secrets are shown masked and Enter keeps them. Comments and settings setup does not ask about are kept, the previous file goes to microclaw.config.backups/, and a run that changes nothing writes nothing.
+  - A file that does not load is never overwritten: invalid YAML, an unknown key or a pre-1.0 file makes setup print the reason and stop.
+  - New config files are short: a header, llm_provider, api_key, model, and only the settings that differ from the defaults.
+  - microclaw start without a config file starts setup only in a terminal. Without one it exits and names microclaw setup and microclaw setup --yes.
+  Added
+  - Personality in the first chat: by default the bot asks its owner, in their first private conversation, what it should be called, what to call them and how it should talk, then writes <data_dir>/SOUL.md with the new complete_onboarding tool and does not ask again. Only an owner's private chat sees these questions. In step-by-step mode the same three questions can be answered in the terminal, or the default personality kept.
+  - Coding agent in setup: when Claude Code is installed, setup offers to connect it for a project you name (permission mode default, so it asks in the chat before it writes) and suggests the project's test command.
+  - microclaw setup --yes: no questions. It takes --provider, --api-key-env, --model, --base-url, --telegram-token-env, --operator <channel>=<id>, --web-password-env, --data-dir, --persona, the environment and the existing file, runs the same checks (--no-verify skips them) and names what is missing. Secrets are read from environment variables, never from the command line.
+  -  --plain: one answer per line, for pipes and terminals without cursor control; also used when the input is not a terminal. The end of the input cancels with exit code 130.
+  - Docs: a Setup page.
+  Removed
+  - The full-screen setup form and its ratatui dependency. Settings it exposed that setup no longer asks about (provider presets, several accounts per platform, embeddings, per-bot soul files and the rest) are edited in the config file or the Web console, as before.
+ReleaseNotesUrl: https://github.com/microclaw/microclaw/releases/tag/v1.7.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://microclaw.ai/docs/overview
+- DocumentLabel: Quick Start
+  DocumentUrl: https://microclaw.ai/docs/quickstart
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

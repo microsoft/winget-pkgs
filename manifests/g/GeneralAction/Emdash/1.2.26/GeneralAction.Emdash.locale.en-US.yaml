@@ -1,0 +1,57 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: GeneralAction.Emdash
+PackageVersion: 1.2.26
+PackageLocale: en-US
+Publisher: General Action
+PublisherUrl: https://emdash.com/
+PublisherSupportUrl: https://github.com/generalaction/emdash/issues
+PrivacyUrl: https://emdash.com/privacy
+Author: General Action, Inc.
+PackageName: Emdash
+PackageUrl: https://emdash.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/generalaction/emdash/blob/HEAD/LICENSE.md
+Copyright: © 2026 General Action, Inc.
+CopyrightUrl: https://emdash.com/terms
+ShortDescription: Open-source agentic development environment for running coding agents in parallel.
+Description: |-
+  Emdash is an open-source agentic development environment for running coding agents in parallel across isolated Git worktrees.
+
+  What you can do:
+  - Run multiple coding agents at once without juggling terminals.
+  - Keep every agent isolated in its own Git worktree and branch.
+  - Send issues and tickets from Linear, GitHub, Jira, GitLab, Asana, Featurebase, Monday.com, Forgejo, Plain, or YouTrack into an agent.
+  - Review diffs, create pull requests, inspect CI checks, and merge from one place.
+  - Work locally or on your own remote machines over SSH/SFTP.
+  - Schedule recurring agent runs and preview apps in a built-in browser.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  This release hardens Windows command quoting and shell setup launches, fixes MCP configuration and wire state synchronization so cleared fields never carry across servers, treats deleted-fork GitHub PRs as untrusted forks, adds atomic file writes and UTF-8 BOM preservation, fixes Cursor chat resume and Agents settings search isolation, and ships broad stability and error-handling improvements across workspaces, terminals, editors, and chat.
+  Remote machines: workspace server 0.1.30 (protocol 13.7.0) includes the server-side fixes for MCP cleared-field sync (#3872), atomic file writes (#3863), UTF-8 BOM preservation (#3861), Cursor chat resume (#3864), remote session/worktree cleanup (#3870, #3888), and core/wire/plugin reliability improvements. Update remote hosts in Settings › Machines › select the machine › Update. Because the protocol version remains 13.7.0, Emdash 1.2.26 remains compatible with 0.1.29 (and Emdash 1.2.25 with 0.1.30) during upgrades; updating remote machines to 0.1.30 is recommended so remote projects receive the host-side fixes. Let running chats and plain terminals finish before updating; sessions in tmux keep running.
+  Fixes & Improvements
+  - MCP configuration & wire state sync (#3859, #3866, #3872, #3884, #3903): Published cleared fields instead of keeping prior values so removing or clearing MCP environment variables or headers never leaks stale entries onto another server; preserved unchanged stdio arguments and explicit empty env/header values when editing MCP servers; surfaced MCP load errors; and hardened shared wire protocol paths.
+  - Windows command quoting & shell setup (#3971): Hardened Windows command quoting and cmd shell setup launches so paths and arguments containing spaces, percent signs, or shell metacharacters are passed cleanly to .exe, .cmd/.bat, and PowerShell targets.
+  - Pull request trust, syncing & repository matching (#3867, #3869, #3871): Treated GitHub pull requests from deleted forks as untrusted forks so unapproved .emdash.json scripts stay blocked; normalized repository URL keys across casing, renames, forks, and aliases; and closed vanished PRs cleanly while bounding consecutive sync errors.
+  - Atomic file saves, UTF-8 BOM & editor reliability (#3861, #3863, #3873, #3877, #3879, #3881): Wrote file uploads and updates atomically to prevent torn reads or data loss on full disks, preserved UTF-8 BOM bytes when saving files, and improved file/diff tabs, editor focus, preview server recovery, and Git runtime mutations.
+  - Agents, Cursor resume, terminals & chat (#3864, #3894, #3897–#3899, #3902, #3904–#3906, #3913, #3922): Resumed the Cursor chat ID captured by hooks instead of falling back to bare --resume, improved ACP session routing and runtime reliability, preserved undelivered messages during chat recovery, improved transcript scrolling/keyboard access/markdown fences, and fixed terminal search highlights, file links, and resize recovery.
+  - Projects, workspaces, settings & workbench stability (#3862, #3865, #3870, #3874, #3875, #3878, #3880, #3882, #3887–#3891, #3893, #3895, #3896, #3909, #3912, #3918–#3920, #3923, #3931, #3958, #3982): Kept Settings › Agents search local to the Agents page, handled clone URLs with trailing slashes/whitespace/colons cleanly, clarified how to run approved .emdash.json commands on open tasks, preserved tabs and navigation history across task load, cleaned up remote SSH sessions and worktrees on task deletion, hardened database/config/scheduler recovery, and improved error reporting across projects, accounts, skills, and automations.
+  Known limits
+  - Existing tasks created from a deleted-fork GitHub PR before v1.2.26 keep their previously stored fork status after upgrading; newly created tasks from deleted-fork PRs are marked as untrusted forks and block unapproved .emdash.json scripts.
+  - On Windows, .cmd shims that forward arguments with call perform a second percent-sign parse that caller quoting cannot prevent (prompts containing % are spilled to a file before launch), and a PowerShell setup command before a .cmd agent retains prior behavior.
+ReleaseNotesUrl: https://github.com/generalaction/emdash/releases/tag/v1.2.26
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://emdash.com/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,55 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Elastic.Metricbeat
+PackageVersion: 9.6.0
+PackageLocale: en-US
+Publisher: Elastic
+PublisherUrl: https://www.elastic.co/
+PublisherSupportUrl: https://github.com/elastic/beats/issues
+PrivacyUrl: https://www.elastic.co/legal/privacy-statement
+Author: Elasticsearch B.V.
+PackageName: Beats metricbeat
+PackageUrl: https://www.elastic.co/downloads/beats/metricbeat
+License: Elastic-2.0
+LicenseUrl: https://github.com/elastic/beats/blob/HEAD/LICENSE.txt
+Copyright: © 2026. Elasticsearch B.V. All Rights Reserved
+ShortDescription: Fetches sets of metrics from the operating system and services
+Description: Metricbeat fetches a set of metrics on a predefined interval from the operating system and services such as Apache web server, Redis, and more and ships them to Elasticsearch or Logstash.
+ReleaseNotes: |-
+  This release also includes: Breaking changes.
+  Features and enhancements
+  All
+  - Introduce idempotent producer support for the Kafka output through the idempotent configuration option.
+  - Add workload-identity-issuer mTLS token exchange for AWS identity federation in managed integration deployments.
+  - Add the Elastic Agent tags to the tags field of events when Beats run under Elastic Agent.
+  - Add image_metadata_source option to add_kubernetes_metadata to report the container image from the pod spec instead of the container status.
+  - Add max_object_depth to decode_json_fields to keep deeply nested JSON as strings and prevent mapping explosions.
+  - Stop Beat receivers from collecting process-wide system metrics once per receiver.
+  - Coalesce bursts of input status changes in Beat receivers into one status report.
+  - Allocate the output send-latency reservoirs lazily to reduce per-instance memory.
+  Libbeat
+  - Use shutdown_timeout as the publisher pipeline drain deadline when a Beat shuts down, instead of a fixed 1 second, so Beats that read a bounded input, for example Packetbeat replaying a pcap file, deliver the last batch before the process exits.
+  - Enable Kafka SASL SCRAM-SHA-256/512 in FIPS builds.
+  Metricbeat
+  - Add the azure.billing.fetch_id and azure.billing.scope fields to every azure/billing event to identify each fetch and the scope that was queried, and use one shared @timestamp for all events of a fetch. #36500
+  - Add system.process.memory.footprint on macOS, matching the memory value shown by top and Activity Monitor. #20924
+  - Exclude version conflicts from index_failed in the AutoOps ES module. #54950
+  Elasticsearch 8.18+ reports indexing.index_failed_due_to_version_conflict as a subset of indexing.index_failed. The node_stats and cat_shards metricsets now report index_failed minus that subset, so expected optimistic-concurrency conflicts are no longer counted as indexing failures. Older versions, which do not report the subset, are unchanged.
+  - Collect cluster.routing.use_adaptive_replica_selection in the autoops_es cluster_settings metricset.
+  All
+  - Fix excessive memory usage when many inputs use the same processor configuration. #50376
+  - Fix Beat receivers keeping the status of inputs that were removed from their configuration.
+  - Fix "specify and additional path" typo in the shipped config comments.
+  - Update google.golang.org/grpc to v1.83.2 to fix a denial-of-service vulnerability caused by gRPC requests that are missing the :authority or Host header.
+  Libbeat
+  - Redact list values under sensitive keys, such as tokens, in diagnostics.
+  pkg/redact replaced string values under keys like token or password with REDACTED, but for list values it only removed credentials embedded in URLs. A setting such as bearertokenauth.tokens: [a, b] was therefore written to diagnostics in plain text. Every non-map item of a list under a sensitive key is now redacted, and map items are still redacted recursively. []string values, which were previously skipped entirely, are handled the same way.
+  Metricbeat
+  - Fix a slice bounds panic in the OpenMetrics label key prefix remover when the prefix is shorter than six characters. #51183
+  - Stop the system and linux modules from setting HOST_PROC, HOST_SYS, and HOST_ETC process-wide when hostfs is set. #17936
+  ReleaseNotesUrl
+  https://www.elastic.co/docs/release-notes/beats#beats-release-notes-9.6.0
+ReleaseNotesUrl: https://www.elastic.co/docs/release-notes/beats
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

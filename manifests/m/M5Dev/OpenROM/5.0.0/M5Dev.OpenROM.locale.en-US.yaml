@@ -1,0 +1,96 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: M5Dev.OpenROM
+PackageVersion: 5.0.0
+PackageLocale: en-US
+Publisher: M5 Dev
+PublisherUrl: https://github.com/M5Devs
+PublisherSupportUrl: https://github.com/M5Devs/OpenROM/issues
+PackageName: OpenROM
+PackageUrl: https://github.com/M5Devs/OpenROM
+License: GPL-3.0
+LicenseUrl: https://github.com/M5Devs/OpenROM/blob/main/LICENSE
+ShortDescription: Universal Retro Gaming Toolkit — convert, patch, and manage ROMs
+Description: |-
+  OpenROM is a free, open-source Universal Retro Gaming Toolkit.
+  Convert disc images (CHD, CSO, RVZ, XISO), apply and build ROM patches
+  (IPS, BPS, UPS, PPF, xdelta3, DCP, SSP), rename ROMs against No-Intro
+  and Redump DATs, edit Dreamcast IP.BIN, and more.
+  Includes a full headless CLI (openrom-core) for automation and scripting.
+Moniker: openrom
+Tags:
+- chd
+- dreamcast
+- emulation
+- gaming
+- patching
+- playstation
+- retro
+- rom
+ReleaseNotes: |-
+  Fixed
+  - --verify-after no longer deletes the source. Verification and source
+    deletion are now separate: --verify-after checks the output and keeps the
+    source, while --delete-source (which still implies verification) removes it
+    only after the check passes. The GUI exposes both switches with explicit
+    warnings.
+  - Dreamcast drag & drop crash (#224). Dropping a .gdi/disc image or a
+    folder onto the Converter no longer fails with
+    type 'String' is not a subtype of type 'int' of 'index'. RomFile.fromJson
+    derived the filename by indexing a List with 'last' whenever the core
+    omitted filename; the core now always reports filepath/filename, and the
+    model derives the basename safely for POSIX and Windows paths.
+  - Flatpak sandbox guidance. When a dropped or browsed path is not readable
+    inside the Flatpak sandbox, OpenROM now shows a localized dialog explaining
+    how to grant access in Flatseal instead of silently ignoring the drop.
+  Added
+  - Qt Widgets desktop UI (Phase 1). Added the gui/ C++17 application
+    linked directly to openrom, with drag-and-drop conversion, emulator
+    presets, worker-thread processing, .orskin v2 QSS themes and eight Qt
+    translation catalogs. The Qt 5.15 build targets Windows 7 SP1; CI checks
+    both Qt 5 and Qt 6.
+  - Qt desktop Tools, Sync and Patcher (Phase 2). Added worker-thread-backed
+    tabs for archive compression, M3U/CUE/BIN utilities, ROM headers/checksums,
+    hashes, DAT renaming/1G1R, arcade audits and watch folders; added handheld
+    storage estimation and convert-on-copy sync, plus single patching, ordered
+    patch queues and single/batch patch building. Core gained M3U generation,
+    SMD/N64 byte-order transforms and stoppable watch-folder handles.
+  - One-click emulator & handheld presets. --preset <id> and the Converter
+    preset selector now resolve per-console rules in the core:
+    - pcsx2 — PS2 disc images to CHD in DVD mode.
+    - duckstation — PS1 disc images to CHD in CD mode, with an automatic M3U
+      for multi-disc games.
+    - ppsspp — PSP ISOs to CSO with 2048-byte blocks for PPSSPP and PS Vita
+      Adrenaline.
+    - dolphin — GameCube/Wii images to RVZ (zstd:5).
+    - emudeck, retrodeck, batocera — per-console auto routing into the
+      frontend's folder layout.
+      New openrom_presets_json, openrom_preset_plan_json and
+      openrom_resolve_preset C ABI, --list-presets, and a GUI preset bar.
+  - Handheld Sync tab. Convert-on-copy only the missing games to an SD card
+    or handheld. The planner reports scanned files, estimated/required bytes and
+    free space, skips files already present, supports EmuDeck/RetroDECK/Batocera/
+    ES-DE/OnionOS layouts, optional RetroAchievements-preferred editions,
+    verify-after and delete-source (with confirmation), and writes M3U playlists
+    for multi-disc sets. New --sync-handheld CLI and
+    openrom_sync_handheld_json C ABI.
+  - Verify-after and delete-source in the GUI. Converter settings now expose
+    a safe verify-after-conversion switch and an explicitly warned
+    delete-source switch; both are wired through the C ABI.
+  - Nightly pre-releases. A new nightly.yml workflow builds Windows, Linux
+    x64/arm64, macOS x64/arm64 and Flatpak from every push to main and publishes
+    a rolling nightly pre-release. Versions use a clean SemVer pre-release
+    (X.Y.(Z+1)-nightly.YYYYMMDD.RUN) without touching VERSION on main; the
+    Windows installer receives a four-part numeric version for VIProductVersion.
+  Changed
+  - Qt desktop cutover (Phase 4). Promoted the Qt Widgets client to the
+    canonical gui/ application, retired the Flutter desktop client, made the
+    eight Qt TS catalogs the translation source of truth, and migrated Windows,
+    Linux, macOS, Flatpak and CI packaging to the Qt application.
+  - Chinese localization (post-v4.5.0). Traditional Chinese (Taiwan)
+    and Simplified Chinese now cover the emulator presets, handheld sync and the
+    Patcher screen, including its new tab labels, dialogs and warnings.
+ReleaseNotesUrl: https://github.com/M5Devs/OpenROM/releases/tag/v5.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

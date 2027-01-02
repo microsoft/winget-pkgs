@@ -1,0 +1,81 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: dyoshikawa.Rulesync
+PackageVersion: 60.0.0
+PackageLocale: en-US
+Publisher: dyoshikawa
+PublisherUrl: https://github.com/dyoshikawa
+PublisherSupportUrl: https://github.com/dyoshikawa/rulesync/issues
+PrivacyUrl: https://github.com/dyoshikawa/rulesync/blob/main/PRIVACY.md
+PackageName: Rulesync
+PackageUrl: https://rulesync.dyoshikawa.com/
+License: MIT
+LicenseUrl: https://github.com/dyoshikawa/rulesync/blob/main/LICENSE
+ShortDescription: Unified AI rules management CLI tool that generates configuration files for various AI development tools
+Moniker: rulesync
+Tags:
+- ai
+- ai-agents
+- ai-coding
+- llm
+- mcp
+- rules
+- skills
+ReleaseNotes: |-
+  Highlights
+  - The tabnine target is removed. Tabnine's legacy CLI received its last critical updates on 2026-12-31. Move your files with Rulesync 59 before you upgrade; see below. (#4621)
+  - One broken file stops less. A malformed file fetched from sources is left out with a warning, and a malformed tool file no longer keeps import and convert from trying the other features. Both still exit with 1 when a tool file could not be loaded. (#4623)
+  - rulesync fetch removes outdated files reliably on Windows. File ids were rounded, so an outdated file could be taken for a fetched one and stay. (#4624)
+  - No setting of opencode.json is lost silently. import and convert warn when they read opencode.jsonc and leave out settings of the opencode.json beside it, permission denies included. The same holds for MiMo Code. (#4592, #4620)
+
+  Breaking changes
+  - tabnine target removed (#4621)
+    - Before you upgrade, follow the steps in Deprecation notes: import what .rulesync/ does not hold yet, switch to opencodev1, then delete the old output with npx rulesync@59 generate --retire-targets tabnine --features ... --dry-run, and again without --dry-run.
+    - Remove tabnine from targets and outputRoots in rulesync.jsonc, from targets in frontmatter, and from targets of servers in mcp.jsonc. Each of them makes loading fail in 60.0.0.
+    - Rulesync no longer touches TABNINE.md, .tabnineignore and .tabnine/, and rulesync gitignore drops their entries.
+  - Skill directories named like a nested command (Copilot, Codex CLI, Zed, Antigravity; #4622)
+    - A nested command owns only the directory that flattenedCommandNaming gives it. A skill you wrote by hand under the command's other name is now removed by generate --delete with skills, and by --retire-targets. Import it first, or set preserveUnownedSkills.
+  - importFromTool and convertFromTool (#4623)
+    - For malformed hooks, permissions, command, rule, skill and subagent files they now resolve and list the failures in loadFailures, instead of rejecting. Check loadFailures if you call them from code.
+
+  Good to know when upgrading
+  - Fetched rules, commands, subagents and skills with malformed frontmatter or a wrong type in a kept field are left out with a warning, and generate exits with 0. A file generated from the broken source alone is kept. A file that combines several sources, such as AGENTS.md, is written without it, so look at the warnings. (#4623)
+  - A fetched rule whose agentsmd.subprojectPath contains .. is left out for the tools that place rules by that path. Other tools still get it, and --delete keeps its earlier output at the default path. (#4612, #4617, #4619)
+  - Pi guard: more PowerShell commands that hide a command behind strings, comments or assignments are refused, and so is a command that takes too long to check. (#4624)
+  - DeepSeek Harness: fewer false clashes between server ids, and warnings name the patch entry to remove. (#4624)
+  - Warnings are new for a config file that was not read because a blank one wins (Amp, Copilot, Claude Code, Kimi Code), for frontmatter keys Letta Code reads under another name, and for AI Assistant patterns without a glob. (#4607, #4609, #4618, #4623)
+  - Parse errors of Factory Droid hooks name the file that is malformed. (#4610, #4618)
+
+  What's Changed
+
+  Features
+  - feat!: remove the tabnine target by @dyoshikawa in #4621
+
+  Bug fixes
+  - fix(opencode): warn when import leaves out keys of opencode.json by @nightlab-agent in #4592
+  - fix(rules): warn when imported AI Assistant patterns hold no glob by @521Peter in #4607
+  - fix(lettacode,qoder): keep the real key, readable strings and quoted names in warnings by @leninworld in #4609
+  - fix(factorydroid): name settings.json in hook parse errors by @leninworld in #4610
+  - fix(rules): leave out a fetched rule whose subprojectPath has ".." by @therajchhetri in #4612
+  - fix(rules): keep the earlier output of a skipped fetched rule by @leninworld in #4617
+  - fix(lettacode,factorydroid): warn about keys Letta Code misreads and name the old hooks file by @leninworld in #4618
+  - fix(rules): leave out a fetched rule only for tools that use its unsafe subprojectPath by @dyoshikawa in #4619
+  - fix(opencode): warn on unread .json in convert, symlink refusal, scope table, and empty values by @521Peter in #4620
+  - fix(commands): settle ownership of command skill directories in four remaining cases by @dyoshikawa in #4622
+  - fix(import,generate): keep going past a malformed tool or fetched file by @dyoshikawa in #4623
+  - fix: close Pi guard, dsh and skill prune follow-ups by @dyoshikawa in #4624
+
+  Other
+  - chore(deps): bump the all-dependencies group with 9 updates by @dependabot in #4536
+  - chore: update Homebrew formula to v59.0.0 by @dyoshikawa in #4611
+
+  Contributors
+  - @521Peter
+  - @dyoshikawa
+  - @leninworld
+  - @nightlab-agent
+  - @therajchhetri
+ReleaseNotesUrl: https://github.com/dyoshikawa/rulesync/releases/tag/v60.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

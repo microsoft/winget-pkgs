@@ -1,0 +1,81 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ericfitz.agentbus
+PackageVersion: 1.29.0
+PackageLocale: en-US
+Publisher: Trojan Unicorn Ventures LLC
+PublisherUrl: https://www.trojanunicorn.com/
+PublisherSupportUrl: https://github.com/ericfitz/agentbus/issues
+Author: Eric Fitzgerald
+PackageName: agentbus
+PackageUrl: https://github.com/ericfitz/agentbus
+License: Apache-2.0
+LicenseUrl: https://github.com/ericfitz/agentbus/blob/HEAD/LICENSE
+Copyright: Copyright (c) Trojan Unicorn Ventures LLC
+ShortDescription: A local message bus, ecosystem-independent shared memory, and shared task queue that allow multiple agents to work together to accomplish your goals.
+Description: Enable your coding agents to "swarm" locally by giving them a communication channel, shared memory and shared task queues.
+Moniker: agentbus
+Tags:
+- ai-agent
+- ai-agents
+- ai-coding
+- ai-security
+- ai-tools
+ReleaseNotes: |-
+  Upgrade
+  Run agentbus upgrade, which coordinates the agent drain and prints the
+  install command, then run agentbus install and restart every agent session.
+  The database moves to schema 21 and the compatibility floor rises to 21: a
+  1.28.0 process would delete a standing task list, so it stops working until
+  its session restarts. Upgrading from an older version: read the 1.28.0 notes
+  too.
+  If you use Codex, trust the changed SessionStart hook and the new SubagentStart
+  hook when Codex asks; Codex skips an untrusted hook until you do.
+  Changes
+  - Standing task lists: create_channel with standing: true makes a task list
+    that never expires. A repository's is tasks/repo-<repo> and an agent's is
+    tasks/agent-<agent>. Completed tasks in a standing list are deleted after
+    task_expiry_hours (default 14 days). Effort lists expire as before (#119).
+  - register returns task_lists (those two names), my_tasks (open tasks in
+    the agent's list or assigned to it in any list; my_tasks_omitted counts any
+    left out to fit the result) and human (the name to assign what only you can
+    do) (#119).
+  - An agent gets a direct message from agentbus-tasks when someone else makes
+    a task its own. The name and the type task_assigned are reserved (#119).
+  - The agentbus TUI lists every open task you own, in all lists, on w; →
+    shows the description and space marks it done (#119).
+  - The agentbus TUI removes terminal escape sequences and bidirectional controls
+    from text agents wrote. Before, a message could change your clipboard or
+    repaint the screen.
+  - Codex: a forked thread now runs the SessionStart hook, so it is told its own
+    session key instead of seeing only its parent's.
+  - Codex: agentbus install adds a SubagentStart hook. A subagent whose prompt
+    asks for agentbus is told its parent's name and a distinct name to register
+    with. The name suggested on Claude Code and Codex now ends in the last 8
+    characters of the agent id, because Codex subagents spawned close together
+    share the first 8.
+  - An offline agent name stops blocking lookalike names 14 days after its
+    session ended (#116, #121).
+  - A subagent's parent is refused when any name in it looks like another
+    agent's, is or looks like yours in the agentbus TUI, is reserved, or is empty (#121).
+  - A name or channel with nothing visible in it, or with a symbol that looks
+    like /, is refused (#121).
+  - A new name that looks like tui_name is always refused, and a numbered name
+    such as tmi2 is not handed out beside a lookalike (#121).
+  - agentbus tui --as <name>: w also lists tasks assigned to tui_name, and
+    space completes one that is in progress (#119, #121).
+  - A lookalike refusal no longer names the existing agent or inbox when
+    discovery is off. Case variants of non-Latin letters, and two more blank
+    characters, no longer tell two names apart (#116).
+  - register reports in subscribe_failed why a repository channel could not
+    be recreated (#116).
+  - The using-agentbus skill and the task tool descriptions say how to write
+    and size tasks. Work that will not be done is completed with the result
+    Not done: <reason> (#117).
+  - Adding or removing a channel in .local/agentbus.json fails when its
+    channels value is not a list, instead of replacing it (#115).
+  - body_max_lines counts vertical tabs and form feeds as line breaks (#115).
+ReleaseNotesUrl: https://github.com/ericfitz/agentbus/releases/tag/v1.29.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

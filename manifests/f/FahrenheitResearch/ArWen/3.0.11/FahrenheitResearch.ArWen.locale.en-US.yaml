@@ -1,0 +1,120 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: FahrenheitResearch.ArWen
+PackageVersion: 3.0.11
+PackageLocale: en-US
+Publisher: Fahrenheit Research
+PublisherUrl: https://github.com/FahrenheitResearch
+PublisherSupportUrl: https://github.com/FahrenheitResearch/arwen/issues
+Author: Fahrenheit Research
+PackageName: ArWen
+PackageUrl: https://github.com/FahrenheitResearch/arwen
+License: Apache-2.0
+LicenseUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+Copyright: Copyright © Fahrenheit Research
+CopyrightUrl: https://github.com/FahrenheitResearch/arwen/blob/main/LICENSE
+ShortDescription: 'ArWen: GPU-native WRF-ARW-class regional weather model, verified against WRF v4.6.1'
+Description: "ArWen is an independent, GPU-native implementation of a WRF-ARW-class regional atmospheric model. It is not affiliated with or endorsed by NCAR or UCAR. The name is a wordmark for \"the ARW solver, GPU-native\"; the Python package is currently named gpuwm. Safety. ArWen is a research and educational tool. It is never a substitute for official forecasts and warnings from your national meteorological service. Do not use it to make safety decisions. Regional numerical weather prediction at convective scale has mostly required institutional clusters, which means most of the world runs on global-model guidance at 10-25 km. ArWen's aim is to put a verified, kilometer-scale limited-area model on a single consumer GPU: pick a point, size a nest ladder to your card, pull public analysis data, and run a 1 km (or 500 m) simulation of your own area on hardware you own -- especially in places where no national convection-permitting model exists."
+Moniker: arwen
+ReleaseNotes: |-
+  New
+  - Experimental, opt-in: gpuwm run CONFIG.toml honours a [devices] table, as gpuwm go and gpuwm sim do, for a
+    single domain and for a tree whose grids are all active at initialization. It uses the same per-card memory
+    admission and writes the same device receipts.
+  - A one-card memory refusal from gpuwm check or gpuwm go --dry-run now says when more cards of the same kind fit:
+    fits on 2 cards: --devices 2, or for cards not free here needs 3 cards with 15.00 GiB free each (estimated): use --devices 3.
+  - Experimental, opt-in: a fixed one-way leaf nest born at a set model time (spawn = { trigger = "time", ... }) can be
+    split over cards by listing its grid in [devices] domains and setting GPUWM_EXPERIMENTAL_SPLIT_BIRTH=1. Without the
+    variable such a split is refused by name when the configuration loads: a nest born split over cards differs from
+    the same nest on one card (up to 0.30 K), and that is not fixed in this release. Leaving the grid out of domains
+    births it on one card. Retirement, two-way feedback, fire, chemistry and restart after the birth are refused by
+    name. docs/public/MULTIGPU.md.
+  - Experimental, opt-in: GPUWM_RANK_TIMING=1 records the halo-exchange and copy timings of a split run in its receipt.
+  - Experimental, opt-in: GPUWM_EXPERIMENTAL_DRY_ERA5=1 prepares a specified-boundary domain from ERA5 with no moisture
+    and runs it without a physics driver, for dry-dynamics checks.
+  - python -m tilestream.devices_identity compares a split run with a one-card run field by field: the SHA-256 of
+    every history field and the restart words, naming the first frame and column that differ.
+  - Experimental, opt-in: gpuwm render draws any 3-D field at a height, pressure or model level (var:W@1500m,
+    var:REFL_10CM@700hPa, var:QVAPOR@k1) and observed NEXRAD radar on the model's own map
+    (var:obs_radar_lowest_tilt, var:obs_radar_composite with --radar-volumes). docs/public/RENDER-LEVELS-AND-RADAR.md.
+  - NAM 218 analyses from 2012-01-01 to 2017-03-21 06Z can drive a regional run: gpuwm fetch --source nam218, read from NCAR's archive. Later cycles, which the archive names differently, are refused by name.
+  - narr (NARR analyses) is downloaded by gpuwm fetch --source narr but builds no start: its fixed-file terrain is not
+    the surface its analyses' surface pressure sits on, which put 10 to 15 hPa errors into a start over hills.
+    gpuwm domain and gpuwm prep refuse it with that reason and name era5 and nam218.
+  - Experimental: three more driving sources for gpuwm domain, gpuwm fetch and gpuwm go, no account or key needed.
+    nam: the retired NAM's 12 km forecasts from NOAA's AWS archive, 2021-09-16 00Z to its last cycle, 2026-11-03 06Z.
+    hrrr-ak: HRRR Alaska, 3 km on its polar-stereographic grid, from 2018-07-11. rrfs-public: NOAA's public RRFS v1
+    retrospectives (July 2023, 8 January to 8 February 2024, May 2024) on the 3 km CONUS grid. docs/public/SOURCES.md.
+  - gpuwm fetch --prefetch CONFIG starts every download a configuration's preparation reads at once (geography, lookup
+    tables, and each domain's high-resolution terrain, land cover and soil) and prints each job's size, time and speed.
+    Forcing data is not part of it.
+  - docs/public/RESTARTS.md: what a restart may change (run length, history cadence, window and field list, checkpoint
+    cadence, output-only diagnostics, [tiles]) and what it may not.
+  - In the source tree: python -m tools.les_throughput measures how many small large-eddy runs one card makes at once,
+    with or without MPS.
+  - Experimental, opt-in: GPUWM_THOMPSON_F32=1 runs the classic Thompson scheme (mp_physics = 8, the WRF 4.6.1
+    generation) in binary32: its tables, rates and constants. Its compiled code for compute capability 12.0 has no
+    binary64 instruction (6,442 before). It changes forecast values. Not the WRF 4.4 column route, mp_physics = 28 or
+    TEMPO. Strict numerics and GPUWM_WRF_EXACT=1 refuse it. docs/regional-fast.md.
+  - Experimental, opt-in: GPUWM_REGIONAL_LES_FAST_LIBM=1 gives the large-eddy closure (km_opt = 2/3: calculate_N2
+    and tke_km; km_opt = 5) CUDA's binary32 powf, expf and logf in place of math words that compute in binary64 on
+    every cell of every step (892 and 587 binary64 instructions before, none after). It changes forecast values.
+    GPUWM_FWD_SPEED=1 does not turn it on. Strict numerics and GPUWM_WRF_EXACT=1 refuse it. docs/regional-fast.md.
+  - Experimental, opt-in: gpuwm les-batch run PLAN --out DIR steps many idealized large-eddy members of one shape in
+    one process on one card, each with its own seed, surface fluxes, land, place and start, and each writing its own
+    history and restart. A member's files are byte-identical to the same member run alone. docs/public/LES-BATCH.md.
+  - Experimental, opt-in: [card_sharing] runs_per_card = N lets a multi-run put up to N runs on one card, under a
+    private MPS server by default. docs/public/HARDWARE.md.
+  - Experimental, opt-in: GPUWM_GFS_V17_RAD_LID_LAYERS=N closes the gfs_v17 radiation column above the 55-level grid's 11 hPa lid with N clear layers (WRF's upper-atmosphere temperature, the RRTMGP ozone climatology, no cloud or aerosol), so the top layer no longer misses the radiation of the air above it. It changes forecast values; unset, nothing changes. Strict numerics, the binary32 RRTMGP route and the radiation derivative refuse it by name. docs/gfs-v17.md.
+  - Experimental, opt-in: GPUWM_GFS_V17_START_FAST=1 builds the gfs_v17 start the faster way (python -m gpuwm.gfs_v17_start: indexed nearest-ring search, land-only soil colour, ozone in slabs) without GPUWM_FWD_SPEED; 0 builds it the 3.0.8 way even in fast mode. Unset, the start build is chosen as in 3.0.9.
+  - GPUWM_RRTMGP_V2_CHUNK and GPUWM_RRTMGP_V2_GRAPH (the binary32 RRTMGP route's chunk width and CUDA-graph replay) are documented in docs/gfs-v17.md.
+  - Experimental, opt-in: gpuwm mesh --geometry 2 (and the engine's rw_mpas_mesh --geometry 2) builds a variable
+    mesh with one growth rate per cell from each region's line, every spacing as asked (no halving ladder) and no obtuse
+    triangle; --ramp-onset bends the corner at the fine zone's line. This is the generator gpuwm-hex already bundles,
+    now in the engine. Without --geometry the mesh is the same bytes as 3.0.9.
+
+  Changed
+  - python -m gpuwm.ncep_suite.hiresw and python -m gpuwm.ncep_suite.sref stop with a message: the NCEP suite products (HiresW ARW, HREF, SREF) are not in this release.
+  - GPUWM_FWD_SPEED=1 runs GFS v17 on every shape (L127, other rank counts, variable and regional meshes), not only the
+    measured global L55 ones; a shape that does not fit stops with the allocator's out-of-memory error.
+  - [devices] with more than one card runs on a Python with the GIL, with one line saying it is slower there.
+  - The run watchdog no longer stops a long first step or a slow card: before three steps are timed no step bound
+    applies, then the bound is ten times the slowest timed step (at least 15 minutes); a warning line comes first.
+  - gpuwm run on a machine with several cards and none named takes the first free card instead of refusing.
+  - Model presets run with a gpuwm-hex outside the paired range (one line), and on any mesh with --dt (the nearest
+    row's options, one line).
+  - Regional adjoint, gpuwm sensitivity, gpuwm adjoint-test (--kernels, --reach) run on a card architecture or
+    CUDA major the derivative kernels were not measured on (one line; --allow-unproven-arch is accepted and changes
+    nothing).
+  - gpuwm fetch accepts an upstream inventory change by default and records it in the manifest
+    (--accept-inventory-change is the default; the certified record bars still apply when asked).
+  - gpuwm go starts when its GPU readiness probe only timed out or could not be judged (one line); a measured
+    compile failure still refuses.
+  - The GFS v17 adjoint keeps working when a newer gpuwm-hex moves a pinned hex file (one line naming the check).
+  - Observation verification runs with wrf-rust 0.3 and newer (one line); the 0.2.35 floor stays.
+  - Adjoint and sensitivity from a nested WRF folder with feedback = 0 run d01 alone (two-way nests stay refused).
+  - Adjoint windows that call radiation and then hold its heating run by default with one line;
+    gpuwm sensitivity --held-radiation refuse restores the refusal.
+  - Large-eddy Kessler rain water (qr) is a seed and response by default, with one line quoting the measured gap.
+  - gpuwm stream runs nests that start inside the first one-hour leg.
+  - MYNN bl_mynn_version = 'wrf_480' runs with Thompson aerosol-aware (mp_physics = 28/29, the HRRR/RRFS scheme) at
+    bl_mynn_mixaerosols = 0, and with mixlength, TKE budget, TKE advection, SPP and the other option values the 4.7.1
+    column admits (one line each: only the default identity has a native 4.8.0 replay).
+  - diff_6th_opt = 1 with moisture runs as in WRF (one line unless moist_mix6_off = true).
+  - Strict-numerics runs no longer stop on a leftover GPUWM_REGIONAL_DYCORE_FAST, _YSU_REUSE or _MYNN_SCRATCH
+    (these change no arithmetic and are turned off, one line).
+  - Remote runs stage more than 64 raw inputs and more than 16 GiB / 64 GiB; the node's free disk is checked instead.
+    The remote viewer accepts more than 128 named products.
+  - Render folders with receipts past 64 MiB in all (long forecasts) publish; the render no longer fails after drawing.
+  - Storm follow and spawn radius_km past 500 km.
+  - Health ledgers grow past 64 sites.
+  - Physics knob values and tuning controls past their sampled bands run with one line; tuning rounds take any member
+    count from 4 and any product.
+ReleaseNotesUrl: https://github.com/recastsystems/arwen/releases/tag/v3.0.11
+InstallationNotes: |-
+  This application requires an NVIDIA GPU with CUDA support to run.
+  Will not function on integrated graphics or non-NVIDIA hardware.
+  Without compatible hardware, the application will fail to launch.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

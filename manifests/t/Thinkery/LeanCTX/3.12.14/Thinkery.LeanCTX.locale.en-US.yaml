@@ -1,0 +1,79 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.14
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Changed
+  - Release notes and the crate version guard compare with the highest
+    published release below the new version. They took the newest release by
+    date, so a backport published after a newer release would have become the
+    base. The release rehearsal does the same, and a multi-repo search test no
+    longer loads the embedding model, which had made CI runs time out at random.
+  - Release builds of the aarch64 musl target are probed on main before a tag. The new Release probe (aarch64-musl) workflow builds that target exactly as the release does (same runner, swap and single cargo job) whenever the release workflow, Cargo manifests or toolchain change, so an out-of-memory build like the three lost v3.12.12 runs shows up before tagging. It publishes nothing, and a check keeps it identical to release.yml.
+  Fixed
+  - lean-ctx mcp no longer hangs when the client never reads its stderr
+    (#2300). A client that starts the server with a stderr pipe it never drains,
+    as OpenCode 1.x does, let that pipe fill after about 64 KiB of log output; the
+    next log line then blocked the server and every tool call stopped answering.
+    The server now hands its stderr to a background writer through a bounded
+    buffer (256 KiB): a client that reads gets every line, one that does not
+    loses the oldest lines, marked once, and the server keeps answering. The
+    client's own stderr stays blocking.
+  - ctx_url_read stops refetching a URL that keeps failing. After three
+    fetch failures of the same URL, further calls answer at once without a
+    network request: for 10 minutes after a client error such as HTTP 404, for
+    one minute after a server error, HTTP 408 or 429, a timeout or a connection
+    failure. The answer names the last error and says not to retry; a success
+    clears the URL. One install had sent almost 4000 failing reads of a dead URL
+    in a day.
+  - ctx_expand keeps archive ids across a root switch in the same connection (#2302) — after a call such as ctx_compose path=parent/b moved the session to another project, an id handed out a moment earlier answered "not found or expired" and action=list showed nothing. An archive without a source binding that this connection stored under an earlier root now resolves again, by a request for that root under that root's own policy, and list names it. Source-bound and recovery copies still resolve only for the project whose authority they hold, and nothing is carried across under a Workspace. An id stored by some other project now says "belongs to another project" instead of "expired".
+  - lean-ctx read -m full prints the whole file whether or not a daemon runs (#2303) — with a daemon up, the CLI handed the read to it as an MCP tool call, which cut it at the turn budget (~4096 tokens) and pointed at ctx_expand, a tool a terminal cannot call; without a daemon the same command printed the file whole. A read of the file's own text (-m full, a lines: range, the tail spelling) is now always served by the CLI itself. Compressed views (auto, map, signatures, …) still use the daemon.
+  - Long decimal fractions are no longer redacted as card numbers (#2304). A
+    float printed with 16 fractional digits, such as a percentage in
+    lean-ctx gain --json, became 66. followed by a card marker when its digits
+    passed the Luhn check, and the JSON no longer parsed. Digits directly after
+    <number>. now count as a fraction. A card after a label (no.4…), a
+    sentence end or inside a version string is still redacted.
+  - Agent shells run lean-ctx compress and compress diff again (#2305).
+    The shell guard refused them as commands that could change lean-ctx's own
+    settings, policy or state, so the preview from #984 failed when an agent
+    called it. Both only print and now count as views, like gain or
+    overview.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.13...v3.12.14
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.14
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

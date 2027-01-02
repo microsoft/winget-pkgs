@@ -1,0 +1,45 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.21.3.20261210.0446
+PackageLocale: en-US
+Publisher: wyc studios
+PublisherUrl: https://runnersh.dev/
+PublisherSupportUrl: https://github.com/yicheng47/runner/issues
+Author: Yicheng Wang
+PackageName: Runner
+PackageUrl: https://runnersh.dev/downloads/
+License: MIT
+LicenseUrl: https://github.com/yicheng47/runner/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Yicheng Wang (Jason Wang)
+ShortDescription: Runs Claude Code, Codex, Copilot CLI and other terminal coding agents together on one mission.
+Description: 'Runner is a native desktop application where terminal agents work together. Claude Code, Codex, OpenCode, Cursor CLI, Grok Build, Antigravity CLI, Copilot CLI and pi can take the same task in one mission, and each agent keeps its own TUI in a real terminal while the lead brings the decisions back to you. Everything in Runner is also a `runner` command: missions, crews, roles, projects, chats, sessions and messages are all addressable from the command line, with `runnerd` as the background service. Agents run natively on Windows without WSL, and PowerShell 7 is optional. Status: alpha, actively shipping. Native builds target macOS (Apple Silicon) and Windows (x64) on Windows 10 version 1809 or later; Intel Macs, Windows ARM64 and Linux are not supported. The installer, the application and the CLI sidecars are Authenticode-signed with a Certum open-source certificate issued to Open Source Developer Yicheng Wang.'
+Tags:
+- ai
+- claude-code
+- codex
+- command-line
+- console
+- terminal
+ReleaseNotes: |-
+  Runner 0.21.3 is a feature release for macOS, Windows and Linux on top of 0.21.2. It elevates workspace panes with hairline borders, slim headers, horizontal Appearance theme galleries, and refined sidebar selections, adds smooth pane split/close animations, Active-view drag-and-drop with one-step cross-project mission linking, native file-backed role instructions for Claude Code, pi, and OpenCode, ⌘F / Ctrl+F Settings search, and runner mission wait, alongside fixes for terminal UI stalls, Windows native .exe shim unwrapping and OpenCode startup holds, dim terminal text on light themes, role avatars, remote usage/agent sync, and Windows toast icons.
+  New
+  - Elevated panes, hairline borders, slim headers, and refined sidebar selections. Lifted the default Runner dark palette and inverted the other five dark themes so workspace islands sit elevated above a darker left sidebar with 1-device-pixel hairline borders, concentric 10 px rounded corners, 34 px pane/drawer/right-sidebar headers, quieter unfocused split actions, and seamless cream headers on Runner Light session panes. Replaced multi-row wrapping in Settings → Appearance with single-row horizontal scrollable theme galleries. Updated left-sidebar selections to opaque panel chips on dark themes and translucent frosted veils on light themes, with unified linked-group cards and flush alignment for pinned linked groups in Projects. (#1647, #1649, #1655)
+  - Pane split/close animations and latched tab shortcut pills. Opening or closing split panes now transitions with a Layered Recede + Bloom animation while honoring reduced-motion settings. Holding ⌘ / Ctrl reveals sidebar tab shortcut pills after 150 ms and latches them hidden after key presses, clicks, or chords until the modifier is released, avoiding stray flashes during normal typing and shortcuts. (#1437, #1649)
+  - Active view drag-and-drop and one-step cross-project mission linking. Drag chats, split tabs, and missions directly in the Active sidebar view to reorder, pin, or link missions. Dragging a mission onto a tab in a different project (from either Active or Projects) now moves the mission and links it in one step with Move to <project> & link / Move to Recents & link cues. (#1588)
+  - Native file-backed role instructions for Claude Code, pi, and OpenCode. Role system prompts and static mission coordination instructions are now delivered natively via --append-system-prompt-file (Claude Code), --append-system-prompt (pi), and OPENCODE_CONFIG_CONTENT.instructions (OpenCode v2) instead of spending Turn 1. Direct role chats start quietly without a wasted acknowledgment turn, mission members receive only the mission goal in Turn 1, and Settings → Agents Command Preview displays the native flags and config injection. (#1602)
+  - Focus Settings search with ⌘F / Ctrl+F. Pressing ⌘F (macOS) or Ctrl+F (Windows/Linux) inside Settings focuses the active pane's search box (Shortcuts, Archived, and Agents → Skills / MCP), falling back to the left-rail Search settings… input on other panes, and selects existing query text on repeat press while yielding cleanly during shortcut recording and IME composition. (#1568)
+  - CLI: runner mission wait and runner mission feed --watch. Added runner mission wait <id> [--json] [--timeout <duration>] so scripts and external coordinators can block until a mission reaches a reportable state with structured exit codes (0 Settled, 10 Needs you, 11 Failed, 12 Interrupted/stopped, 13 timeout) and a single final status snapshot. Renamed runner mission feed --follow to --watch, keeping --follow as a compatibility alias. (#1329)
+  Bug fixes
+  - Prevent terminal UI stalls and false daemon-crash disconnects. Removed synchronous daemon RPCs from the GPUI main thread and unblocked terminal bridge/mirror actors so slow daemon calls no longer freeze typing or UI responsiveness. Decoupled runnerd's per-connection reader and writer to avoid backpressure deadlocks, and separated healthy same-daemon reconnects from genuine crashes so transient drops do not emit false daemon-restarted toasts or block recovery. (#1626)
+  - OpenCode startup delivery holds and Windows native .exe shim unwrapping. Unwrapped recognized Windows npm, pnpm, and Yarn Classic native .exe .cmd shims (such as opencode.cmd) so Runner launches the target .exe directly with full argv instead of hitting ConPTY paste timeouts. Normalized Windows OpenCode plugin paths, appended a trailing space to OpenCode's first turn so trailing @handle mentions are not swallowed by autocomplete, and released pre-working OpenCode delivery holds cleanly when a first turn fails or never starts. (#1617, #1635)
+  - Concurrent project-root probing during CLI scope inference. Probing bound project roots when inferring project scope for a new session now runs concurrently under a single deadline instead of sequentially, preventing unrelated stalled paths or volumes from timing out launches in healthy projects. (#1637)
+  - Role avatars for role chats, theme-aligned avatar colors, and single-canvas rendering. Role-backed chats now show their role avatar consistently across local and remote surfaces (sidebar, pane headers, right sidebar Info, command palette, and archived view) using static theme-aligned palettes, and role avatars paint in one canvas. (#1619, #1623, #1584)
+  - Blend dim terminal text (SGR 2) toward the cell background. Dimmed terminal text now blends toward the resolved cell background instead of scaling RGB channels toward black, keeping ghost prompt suggestions and dim text readable on light themes like Runner Light while respecting OSC color overrides. (#1618)
+  - Usage popover filtering and remote host usage/agent sync. The Usage popover now hides agents switched off in Settings → Usage to match the sidebar footer badges. Remote windows now sync the host's sidebar usage toggles and Settings → Agents enabled-runtime state, hiding disabled agents in remote New Chat and Add Role pickers. (#1610, #1627, #1628)
+  - Remote link latency turns red at 500 ms. Connected remote-access links now display three latency levels with hysteresis — normal under 200 ms, amber from 200 ms (clears below 180 ms), and red from 500 ms (clears below 450 ms) — across the host button, computer picker latency bars, and round-trip text. (#1643)
+  - Windows: register the Runner icon for toast notifications. Unpackaged and development Windows builds now write and register runner.ico under HKCU\Software\Classes\AppUserModelId\<app_id> (IconUri), showing the Runner logo instead of a generic placeholder on Windows toast notifications and in Windows Notification Settings. (#1559)
+ReleaseNotesUrl: https://github.com/yicheng47/runner/releases/tag/v0.21.3
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

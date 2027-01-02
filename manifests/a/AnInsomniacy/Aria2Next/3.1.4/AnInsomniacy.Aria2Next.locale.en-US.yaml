@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: AnInsomniacy.Aria2Next
+PackageVersion: 3.1.4
+PackageLocale: en-US
+Publisher: AnInsomniacy
+PublisherUrl: https://github.com/AnInsomniacy
+PublisherSupportUrl: https://github.com/AnInsomniacy/aria2-next/issues
+Author: AnInsomniac
+PackageName: Aria2 Next
+PackageUrl: https://github.com/AnInsomniacy/aria2-next
+License: GPL-2.0
+LicenseUrl: https://github.com/AnInsomniacy/aria2-next/blob/main/COPYING
+ShortDescription: Maintained aria2 fork with extensive bug fixes and modernized architecture
+Description: |-
+  aria2 is remarkable open source software. For over a decade it has been one of the most capable
+  download engines available, trusted by countless tools and users worldwide. We are deeply grateful
+  to the original authors and contributors of the aria2 project. They built something that has stood
+  the test of time, and that enduring quality is the best testament to their vision and craftsmanship.
+
+  But upstream development has slowed dramatically in recent years. Dependencies grew stale, builds
+  broke on modern platforms, and a backlog of bugs went unaddressed. We picked up the baton: migrated
+  the codebase to a modern build framework, triaged and fixed a substantial number of upstream issues,
+  and introduced ED2K protocol support for the first time. A full audit trail is preserved in
+  docs/maintenance/upstream-issue-review/matrix.csv.
+
+  Aria2 Next is an actively maintained aria2-compatible engine for everyone, and it is also the embedded
+  engine used by Motrix Next. Original interfaces, including options, configuration, sessions, JSON-RPC,
+  and libaria2, remain intact so downstream projects get a seamless upgrade. The focus is straightforward:
+  release reliability, current dependency baselines, and ongoing compatibility fixes. Same engine, renewed
+  foundation.
+ReleaseNotes: |-
+  ## Summary
+
+  Aria2 Next 3.1.4 stops finished HTTP downloads from leaving resume records behind, which made a repeated download complete at once or pad a truncated file. It adds an `expected-length` task option for callers that verified a download's size, lets live recordings be saved after their source ends, and fixes native Windows builds under MSYS2. Release assets cover the same seven platforms.
+
+  ### Added
+
+  • Task option `expected-length` (bytes, `0` for none). A source that sends another length is not used, and the task fails with "The server sends N bytes instead of the M stated for this download" when no source sends the verified length. Rayburst uses it so that a page served in place of the file is not saved under the file's name ([rayburst#871](https://github.com/AnInsomniacy/rayburst/issues/871)).
+
+  ### Fixed
+
+  • A finished HTTP download no longer writes its resume record back after removing it. Downloading the same link again fetches it anew instead of completing immediately, and a truncated file is no longer padded with zeros and reported complete. Records left by earlier versions that cover the whole file, or that the file on disk no longer holds, are dropped ([#97](https://github.com/AnInsomniacy/aria2-next/issues/97)).
+  • A live recording that failed, typically because the stream ended, can be finished with `aria2.finishMedia`. The engine publishes what it captured without contacting the source again. A live source that stops updating, or sends no new segment for five minutes, ends the recording the same way, and the task completes; it fails only when nothing was recorded. `aria2.retryMedia` accepts any failed media task ([rayburst#874](https://github.com/AnInsomniacy/rayburst/issues/874)).
+  • Native Windows builds through MSYS2 configure OpenSSL with an absolute library directory. The previous `//lib` was read as a network path, and the build stopped with "non-existent path build/include".
+
+  ### Downloads
+
+  | Platform | Download |
+  | --- | --- |
+  | Linux x86_64 | `aria2-next-3.1.4-linux-x86_64` |
+  | Linux ARM64 | `aria2-next-3.1.4-linux-aarch64` |
+  | macOS Apple Silicon | `aria2-next-3.1.4-macos-arm64` |
+  | macOS Intel | `aria2-next-3.1.4-macos-x86_64` |
+  | Windows x86_64 | `aria2-next-3.1.4-windows-x86_64.exe` |
+  | Windows ARM64 | `aria2-next-3.1.4-windows-arm64.exe` |
+  | Android ARM64 | `aria2-next-3.1.4-android-arm64` |
+  | Checksums | `aria2-next-3.1.4-checksums.sha256` |
+ReleaseNotesUrl: https://github.com/AnInsomniacy/aria2-next/releases/tag/v3.1.4
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

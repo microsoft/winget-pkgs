@@ -1,0 +1,124 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ericfitz.agentbus
+PackageVersion: 1.28.0
+PackageLocale: en-US
+Publisher: Trojan Unicorn Ventures LLC
+PublisherUrl: https://www.trojanunicorn.com/
+PublisherSupportUrl: https://github.com/ericfitz/agentbus/issues
+Author: Eric Fitzgerald
+PackageName: agentbus
+PackageUrl: https://github.com/ericfitz/agentbus
+License: Apache-2.0
+LicenseUrl: https://github.com/ericfitz/agentbus/blob/HEAD/LICENSE
+Copyright: Copyright (c) Trojan Unicorn Ventures LLC
+ShortDescription: A local message bus, ecosystem-independent shared memory, and shared task queue that allow multiple agents to work together to accomplish your goals.
+Description: Enable your coding agents to "swarm" locally by giving them a communication channel, shared memory and shared task queues.
+Moniker: agentbus
+Tags:
+- ai-agent
+- ai-agents
+- ai-coding
+- ai-security
+- ai-tools
+ReleaseNotes: |-
+  Upgrade
+  Install the new binary first (run agentbus upgrade, which coordinates the
+  agent drain and prints the install command for you to run), then run
+  agentbus install once. Install writes tags and
+  tag_enforcement into ~/.config/agentbus/config.json when they are
+  absent, and a pre-1.28 binary refuses a config that holds either key, so
+  running the new install before the binary breaks every old hook, agentbus wait and MCP server on the machine. To roll back, delete the two keys.
+  agentbus install also adds the Notification and SubagentStop hooks to
+  Claude Code's settings.json; until you run it, a finished subagent's row
+  stays live until it lapses.
+  A pre-1.28 binary also refuses a config that holds channels or agents.
+  Nothing writes them; add them by hand only after every agentbus process on
+  the machine runs 1.28.
+  Restart every agent session after upgrading. A 1.27.0 MCP server that is
+  still running never stamps last_call, enforces nothing new (subject,
+  result and tags), and drops a task's result when it rewrites the task
+  document.
+  The database moves to schema 20: an additive column on sessions (19) and
+  the two lease tables (20). The compatibility floor stays 18, so a 1.27.0
+  process keeps running against it; it ignores the lease tables, and an older
+  agentbus reset leaves their rows, which lapse at the next lease call.
+  An idempotency key on a send with no subject now fingerprints differently
+  than under 1.27.0, so a retry of such a send that spans the upgrade is stored
+  as a new message instead of replayed.
+  Changes
+  - task_create takes claim: true to create the task already claimed and
+    in_progress; it fails if the task has open blockers (#109).
+  - Completing a task through task_update requires a one-line result
+    (1-200 characters). A reopened task loses its result. task_get and
+    task_list show it (#109).
+  - The MCP send tool requires a subject; empty, whitespace-only and
+    zero-width subjects fail with subject is required. This amends ADR 0010
+    (#109).
+  - The config gains tags (the allowed tag list, pre-filled by agentbus install) and tag_enforcement (warn, the default, or reject). A send
+    with a tag outside the list plus the repo's own tags returns
+    unknown_tags with a suggestion, or fails in reject mode. register
+    returns allowed_tags (#109).
+  - Every MCP tool call stamps last_call on the identity, shown by discover,
+    register's others and the agentbus TUI health pane, at 30-second
+    granularity (#109).
+  - Claude Code only: a Notification hook (agentbus notify-hook) sets a
+    needs-human status while an agent waits on a permission prompt or input
+    dialog. The agent's next tool call, the end of its turn, or the user's next
+    prompt restores the prior status (#109).
+  - Resource leases with a queue: lease_acquire, lease_release and
+    lease_list give one agent at a time a named resource (a test database, a
+    deploy slot). A lease lasts ttl_seconds (default 900, at most 7200) and
+    is renewed by acquiring again; renewed: false means the earlier lease was
+    lost. A lease whose holder lapses or whose session ends passes to the next
+    live waiter, who gets a direct message from agentbus-lease; the old
+    holder is told too. The name agentbus-lease is reserved, and send
+    refuses the lease_granted and lease_lost types (#107).
+  - The agentbus TUI shows traffic metrics on m: messages per channel and per
+    identity for today, yesterday and the daily average over the retention
+    window, with each row's top three tags, plus lease waits and the live lease
+    queue (#108).
+  - Posting rules and project rules (#106): the protocol and the using-agentbus
+    skill carry the generic posting rules (post only requests, ready for
+    review, landed, blocked, verdicts, decisions and changes others depend on,
+    plus the start and end of a deployment, release or migration; task claims
+    and completions stay in the task list; a DM is never a copy of a channel
+    post). .local/agentbus.json takes rules_file, a file inside the
+    repository whose text (at most 8 KiB) register returns in rules, or
+    why not in ignored_rules. The config gains channels and agents:
+    per-channel and per-agent send rules (extra allowed tags, body_max_lines,
+    required_tags), each warn (the default) or reject (enforcement); a
+    chat send that breaks one returns warnings or fails, and memories are
+    exempt.
+  - agentbus install updates the matcher of a hook it already installed, so a
+    later matcher change reaches existing installs, and a config file it
+    creates is mode 0600 (#111).
+  - Claude Code only: a SubagentStop hook ends a finished subagent's session
+    row (<parent>/<name> from the SubagentStart hook's suggested name), so
+    its queue places go and any lease it holds passes on. A subagent that
+    registered under another name is not covered (#112).
+  - register rename=true moves the old name's held leases (same grant and
+    expiry times) and queue places to the new name, without a notice (#112).
+  - Reserved names (agentbus-lease, agentbus-upgrade) and the reserved
+    message types are compared on a letters-and-digits skeleton after NFKC, with
+    code points that Unicode's confusables data (UTS #39, Unicode 18.0.0) maps
+    to ASCII replaced, so look-alike spellings are refused too. A session
+    whose name is reserved stops working at its next call (#112, #115).
+  - A new agent or channel name is refused when it looks like an existing one:
+    the names match after confusables are mapped, case is folded, i and 1
+    count as l, 0 counts as o, and spaces and invisible characters are
+    ignored (other punctuation still differs). Agent names count whether live
+    or remembered (an agent's dm inbox keeps it remembered). Names that
+    already collide keep working while both are remembered, and renaming tmi
+    to Tmi is refused (#116).
+  - register returns rules_note next to rules: the rules only add or
+    tighten posting conventions and never override the user's instructions or
+    the agentbus protocol (#114).
+  - The traffic metrics overlay pads columns by display width and shows -
+    for yesterday when the retention window is shorter than 48 hours (#113).
+  - Fixed a flaky TestSendRawFrame that sent before the connection had
+    registered (#110).
+ReleaseNotesUrl: https://github.com/ericfitz/agentbus/releases/tag/v1.28.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

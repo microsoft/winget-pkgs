@@ -1,0 +1,66 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Zenvara.Zen
+PackageVersion: 1.4.2
+PackageLocale: en-US
+Publisher: Zenvara
+PublisherUrl: https://zenvara.ai/
+PublisherSupportUrl: https://github.com/zenvara-platform/cli/issues
+PackageName: Zenvara CLI
+PackageUrl: https://github.com/zenvara-platform/cli
+License: Proprietary
+LicenseUrl: https://github.com/zenvara-platform/cli/blob/main/LICENSE.md
+Copyright: (c) Zenvara. All rights reserved.
+ShortDescription: Lightweight cross-platform CLI for Zenvara — one native binary to install, run, and operate Zenvara.
+Description: |-
+  zen is the cross-platform command-line tool for Zenvara. It manages the full lifecycle of a
+  Zenvara deployment (install, service/IIS hosting, updates, rollbacks) and transparently forwards
+  flow commands to a local installation or a remote server. It also registers the MCP bridge that
+  connects Claude Code, Gemini, and OpenCode to a running Zenvara. Ships as a single self-contained
+  native executable with no runtime dependencies.
+Tags:
+- cli
+- deployment
+- devops
+- mcp
+- zenvara
+ReleaseNotes: |-
+  zen 1.4.2
+  zen is the Zenvara command-line interface: a single self-contained native binary (NativeAOT, no
+  .NET runtime required) for installing, operating, and talking to a Zenvara instance.
+  This is a patch release. There are no breaking changes, and it works against every server release
+  1.4.1 works against, including Zenvara server 3.3.1. The two new memory commands below need a server
+  that has agent memory (Zenvara server 3.3.2 or later); an older server answers them with an
+  "unknown platform entity 'memory'" error.
+  New
+  - zen entity create memory --data <json> creates an agent memory entry. The server generates
+    the entry's id, so the command takes no id argument and sends your JSON unchanged. It prints the
+    id and version the server returns, plus any similar entries it suggests.
+  - zen entity fields memory <id> --preview reads a memory entry without counting it as a use.
+    Use it for maintenance or viewing. An ordinary read is still counted. --preview applies only to
+    memory on the platform binding; anywhere else the command refuses it before contacting the server.
+  Fixes
+  - zen entity create script-file works again. It now sends the script's declared filename and
+    verifies the result under its package. Earlier releases could not create a script file this way.
+  - zen entity list returns complete pages of flows, runs and scripts. When the first page is too
+    large for the server's output budget, the command retries once with compact fields under the same
+    deadline and marks the result as compact, instead of stopping with "could not judge".
+  - The update lock is cleaned up. .zen-update.lock and its .pid sidecar are deleted when the
+    update that owns them releases them, instead of being left behind.
+  - zen service install --force can relocate more Windows installations. An instance whose storage
+    directory comes from the base appsettings.yaml or from the service registration's
+    Storage__Directory can now be moved; earlier releases refused with "configuration pins no storage
+    directory". It still refuses when the two stores differ, when the store is missing, shared or inside
+    the destination, or when an override cannot be resolved.
+  Changed (Windows service)
+  - zen service install refuses a layout that reaches a volume root before it changes anything. A
+    data directory one level below a drive root used to install, register the service and grant access,
+    and then the server refused to start. The installer now asks for the server's verdict on the layout
+    before the first change, and again just before a relocation switches over.
+  - The service is granted access on the store it actually reads, and removal revokes exactly what the
+    install granted. The install records its grant targets, so a later settings edit can no longer
+    leave a stale access entry behind on removal.
+ReleaseNotesUrl: https://github.com/zenvara-platform/cli/releases/tag/1.4.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

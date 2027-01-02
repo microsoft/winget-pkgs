@@ -1,0 +1,69 @@
+# Created by Anthelion using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.usage
+PackageVersion: 7.6.0
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://jdx.dev/
+PublisherSupportUrl: https://github.com/jdx/usage/issues
+Author: Jeff Dickey
+PackageName: usage
+PackageUrl: https://usage.jdx.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/usage/blob/HEAD/LICENSE
+ShortDescription: A specification for CLIs
+Description: |-
+  Usage is a spec and CLI for defining CLI tools. Arguments, flags, environment variables, and config files can all be defined in a Usage spec. It can be thought of like OpenAPI (swagger) for CLIs. Here are some potential reasons for defining your CLI with a Usage spec:
+
+  - Generate autocompletion scripts
+  - Generate markdown documentation
+  - Generate man pages
+  - Generate type-safe SDK client libraries for TypeScript, Python, and Rust
+  - Use an advanced arg parser in any language
+  - Scaffold one spec into different CLI frameworks-even different languages
+  - [coming soon] Host your CLI documentation on usage.sh
+Moniker: usage
+Tags:
+- cli
+- spec
+ReleaseNotes: |-
+  Added
+  - (lib) usage-config can read .kdl settings files alongside TOML, JSON and YAML, so a CLI whose spec is already KDL can use the same syntax for its config files (#1705). The format is opt-in through the kdl feature. The default build doesn't change and still has no dependencies.
+    [dependencies]
+    usage-config = { version = "7", features = ["kdl"] }
+    FileLayer detects the .kdl extension. For other file names, use FileLayer::at(".myclirc", FileScope::Project).as_kdl(). A node's shape decides what it becomes:
+    jobs 4                           // scalar
+    exclude "target" "dist"          // two or more arguments: a list
+    task output="prefix" {           // properties and children: a table
+        retries 3                    //   -> task.output, task.retries
+    }
+    #null means the key is not set, and type annotations such as (u8)4 are ignored. under("settings") works the same way as in the other formats. A node that is both a value and a table, a key set twice, or a node with no value is an error that names the file. Syntax errors also give the line and column. There is no Format::Kdl variant yet because adding one would be a breaking change, so Format::of still returns None for .kdl paths.
+
+  Fixed
+  - (complete) Path completion now works for words that start with ~, ~user, $VAR/ or ${VAR}/, and for hidden file names (#1692). Before, these words got no candidates. Thanks to @cjhardekopf for reporting it in #1691. Candidates keep the prefix you typed:
+    $ usage complete-word --shell bash -s 'arg "[file]"' -- demo '~/bi'
+    ~/bin/
+    $ usage complete-word --shell bash -s 'arg "[file]"' -- demo '$HOME/bi'
+    $HOME/bin/
+    $ usage complete-word --shell bash -s 'arg "[file]"' -- demo .hid
+    .hidden
+    This applies to the file fallback and to the path, file, dir, executable and extension-filtered completers.
+    - Hidden entries appear only when the segment you're typing starts with ..
+    - A lone ~ or ~user completes to ~/. On Windows, ~user is not expanded.
+    - A $VAR is expanded only once a / follows it, and only if the variable is set and not empty.
+    - A ~ after --flag= or a sigil such as @ is not completed, because shells leave it unexpanded there. --flag=$HOME/… still completes.
+    - A directory that exists as typed is kept as typed: ./vis completes to ./visible.
+    - A word ending in .. completes to ../.
+    - zsh now leaves expandable prefixes unquoted, so they still expand. Regenerate zsh completion scripts to get this, because the generated script now uses menu insertion for any quoted match.
+
+  Security
+  - serde_json is updated to 1.0.157 to address RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (#1706).
+ReleaseNotesUrl: https://github.com/jdx/usage/releases/tag/v7.6.0
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://usage.jdx.dev/cli/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

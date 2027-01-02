@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.6.3
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Concurrent per-token timed auto-approve, multi-select grant & revoke flows, and live running-command controls (#52): Both the desktop app and the remote approval console (/approval) now support independent concurrent timed grants across multiple Muse tokens (single-token setups stay minimal, while multi-token setups unlock compact multi-select batch granting for Tier 2 and incremental adding for remaining Muses; Tier 3 Full High-Risk remains single-token at a time). Desktop banners group active grants by tier with direct jump-to-section links; hovering active grant rows opens a live running-commands popover (full command copy, workspace path, elapsed timer, and single-job or per-token abort); revoking opens a unified multi-select modal to revoke selected tokens or confirm revoking all while optionally aborting running jobs and clearing 4-hour sessions.
+    - Added atomic batch granting (grant_timed_auto_approve_batch), selective revocation (revoke_timed_grants returning RevokeTimedOutcome), and targeted running-job abort commands (abort_exec_job, abort_running_exec_jobs) across core/exec_runtime.rs, service.rs, lib.rs, and core/remote_approval_api.rs; extended TimedGrantView with live running_jobs, running_preview, running_job_items, and active_sessions plus desktop job-state notifications; fixed global revoke so it never aborts running manual jobs of unrelated tokens without timed grants; added audit trails for grant replacement (replaced_grant), natural expiry (timed_grant_expired), and access-change revocation.
+    - Added src/components/revoke-timed-grants-dialog.tsx, src/components/running-jobs-popover.tsx, and src/components/ui/popover.tsx, and updated src/components/timed-grant-dialog.tsx, src/pages/roots.tsx, src/App.tsx, src-tauri/src/tray.rs, remote_approval_assets/{index.html,app.js,app.css}, and all four locales.
+  - Custom days (up to 7 days) for Tier 2 Sandbox timed auto-approve while preserving memory-only boundaries (#52): Added a Custom days (1–7) option after Custom hours for Tier 2 Sandbox auto-approve, requiring a 5-second cooldown, typing the day count to confirm, and remote approval PIN verification (when configured) for anything over 24 hours. Tier 3 Full High-Risk remains capped at 24 hours, all grants stay strictly memory-only (cleared on restart, update, pause, disabling exec, or disabling a token), and dual monotonic + wall-clock expiry with an async expiry watcher eliminates sleep drift and stale 00:00:00 banners.
+    - Split caps into MAX_TIMED_GRANT_SANDBOX_SECS (7 days) and MAX_TIMED_GRANT_FULL_SECS (24 hours) in core/exec_runtime.rs, added TimedGrantTier::requires_remote_pin, dual-clock expiry checks, and scheduled expiry cleanup, added multi-day countdown formatting across desktop and web, and synced SECURITY.md and all four README*.md files.
+  - Filter and export logs by individual Muse source with a flicker-free export dialog and match status (#52): Both the Logs filter bar and the refreshed Export logs dialog now support filtering and exporting records for a single Muse (carrying over the active Muse filter, tagging the Muse in the default filename, adding a token_id CSV column, replacing the format dropdown with visual JSONL / CSV cards plus a live filename preview, and disabling export until log matching finishes with zero polling flicker), while the detail modal shows Muse and Actor separately and formats natural timed-grant expirations cleanly.
+    - Shared buildLogTokenOptions and token_id / token_name filtering across src/pages/logs.tsx and src/components/log-export-dialog.tsx, added /internal/timed-grant-expired formatting and approval-scope matching, fixed repeated log reload flicker tied to background snapshot polling, and added debounced match-complete status plus a hint when pairing a single Muse filter with host-level runtime logs.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.6.3
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

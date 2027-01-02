@@ -1,0 +1,48 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Wiremux.Wiremux
+PackageVersion: 0.11.20
+PackageLocale: en-US
+Publisher: Wiremux
+PublisherUrl: https://github.com/wiremuxhq/wiremux
+PublisherSupportUrl: https://github.com/wiremuxhq/wiremux/issues
+PackageName: Wiremux
+PackageUrl: https://github.com/wiremuxhq/wiremux
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/wiremuxhq/wiremux/blob/v0.9.3/LICENSE
+ShortDescription: Wiremux maps Chat Completions, Messages, Responses, Gemini, and Converse through one IR.
+Moniker: wiremux
+Tags:
+- anthropic
+- llm
+- openai
+- proxy
+- rust
+ReleaseNotes: |-
+  wiremux 0.11.20
+  Highlights
+  A Gemini tool call keeps its arguments when the id and name arrive as their own event, and Chat keeps assistant text on the same message as the tool call.
+  A one-shot decode that cannot return every field on a frame returns an error that names decode_stream_events.
+  Bug fixes
+  - Encoding a Gemini OpenToolCall started another call. The frame writes the call id and omits the function name, so the decoder stays on the open call. ToolCallSignature keeps its index (#790).
+  - An event the destination cannot represent became an empty frame. encode_stream_event returns MapError::Invalid for an unsupported event, and for an unrecognized service tier on Messages, Gemini, and Converse (#790).
+  - Messages stream decode dropped diagnostics, the container, and context management. A message_delta that carries those objects decodes as Diagnostics, Container, and ContextManagement (#790).
+  - Gemini stream encode dropped arguments that arrived after OpenToolCall. The encoder holds that id and name until the call finishes, then writes one functionCall with the arguments (#798).
+  - Singular Gemini decode dropped arguments on an id-only functionCall. decode_stream_event returns OpenToolCall when that part has no arguments, and MapError::Invalid naming decode_stream_events when it also has arguments. Plural decode still returns the call and the arguments (#798).
+  - A Messages message_delta hid stop_sequence behind stop_reason. decode_stream_event returns MapError::Invalid and names decode_stream_events when both are set. decode_stream_events still returns the sequence and the finish reason (#798).
+  - A one-shot Converse tool stop wrote contentBlockIndex 0. ToolCallEnd has no index, so that stop no longer stamps one. A start and an argument delta still write their own index (#798).
+  - Chat encode split assistant text off the tool call. A function call followed by assistant text is one assistant message, and the tool result is the next message (#799).
+  - A tool schema that omitted required grew required: [] with an empty loss report. Chat, Messages, Responses, and Converse still insert that array, and the loss report records the insert. Gemini still leaves required absent (#799).
+  Upgrading
+  Set wiremux and wiremux-auth to 0.11.20.
+  cargo add wiremux@0.11.20 --no-default-features
+  cargo add wiremux-auth@0.11.20
+  No field was added to an existing public struct or enum variant, and IrStreamEvent did not gain a variant, so existing literals still compile.
+  decode_stream_event returns MapError::Invalid for a Gemini functionCall that has an id and arguments but no name, and for a Messages message_delta that has both stop_reason and stop_sequence. Use decode_stream_events or StreamDecoder for those frames. They still return every event.
+  wiremux-auth has no behavior change in this release. Its version moves with the workspace.
+  Full changelog
+  v0.11.19...v0.11.20
+ReleaseNotesUrl: https://github.com/wiremuxhq/wiremux/releases/tag/v0.11.20
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

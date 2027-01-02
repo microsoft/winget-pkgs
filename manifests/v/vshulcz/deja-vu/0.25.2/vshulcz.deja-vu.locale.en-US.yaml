@@ -1,0 +1,83 @@
+# Created with deja-vu release workflow using komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: vshulcz.deja-vu
+PackageVersion: 0.25.2
+PackageLocale: en-US
+Publisher: vshulcz
+PublisherUrl: https://github.com/vshulcz
+PublisherSupportUrl: https://github.com/vshulcz/deja-vu/issues
+PrivacyUrl: https://vshulcz.github.io/deja-vu/guide/privacy.html
+PackageName: deja-vu
+PackageUrl: https://vshulcz.github.io/deja-vu/
+License: MIT
+LicenseUrl: https://github.com/vshulcz/deja-vu/blob/HEAD/LICENSE
+ShortDescription: Search Claude Code, Codex and Cursor session history locally
+Tags:
+- aider
+- claude-code
+- cli
+- codex
+- cursor
+- mcp
+- memory
+ReleaseNotes: |-
+  GigaCode CLI and CodeBuddy IDE 4.x history readers (bringing deja to 53
+  coding agents), persistent config.toml defaults with detached and OpenAI
+  async-batch embeddings, AEAD-sealed live index sidecars and Unix-socket MCP,
+  Kimi 2.9 native hook outputs, delta-proportional rename and SQLite cursor
+  indexing, and faster deja audit --secrets scans.
+  Added
+  - GigaCode CLI (gigacode, ~/.gigacode/projects JSONL sessions with gigacode and gigacode-auto installer targets, bringing deja to 53 coding agents) and CodeBuddy IDE 4.x (CodeBuddyExtension/Data on macOS, Windows, and Linux under codebuddy, deduplicating workspaces and 5.x-converted conversations, preserving user answers and tool records, and honoring DEJA_CODEBUDDY_LEGACY_ROOTS, from @XYZliang) (#6192, #6195).
+  - Persistent user configuration in ~/.config/deja/config.toml (DEJA_CONFIG_FILE), detached periodic deja hook-embed sidecar refreshes stored beside index.db, and OpenAI-compatible asynchronous batch embedding mode ([embed].async_batch) via /v1/files and /v1/batches (#6191, #6210).
+  - AEAD-sealed live index records and sidecars while a vault is unlocked, OS keyring unlock inside hooks, and isolated multi-client MCP serving over 0600 Unix domain sockets (#6194).
+  - Kimi Code CLI 2.9+ native SessionStart and PostToolUse JSON additionalContext hook outputs alongside the plugin skill, with version gating that preserves stdout behavior on Kimi versions below 2.9 (#6209).
+  - External MCP tool CWD and command-output header unwrapping in hooks, unified filesystem project-path scoping across CLI and MCP, sealed session-end fix and rule candidate persistence, Crush /user:deja argument-expansion docs (from @gomitrah), updated ClickHouse Loom guide citation (from @zlareb1), a Glama MCP directory footer link, and a one-click star line in the README (#6177, #6184, #6196, #6202, #6203).
+  Changed
+  - Binary session catalog, unified SQLite watermarks and FileState.DBCursor rowid and timestamp cursors, and O(G + A) delta-proportional file and directory rename pairing cut incremental index work without disk prefix reads on same-size moves (#6183, #6201).
+  - deja audit --secrets skips disabled rule passes and scans with pooled 512 KiB LPT workers, cutting a 12 GB store scan from over 35 s to 7.26 s and surfacing --secrets in bare deja audit, while harness installers, CLI and MCP command registries, subprocess execution, and hookengine stores consolidate behind shared specs (#6178, #6179, #6180, #6181, #6182, #6185, #6186, #6188, #6190, #6200).
+  Fixed
+  - Vault lock cleanup preserves a valid .vault archive when interrupted, and index append recovery keeps append.pending intact when records.bin truncation fails (#6207, #6208).
+  - Streaming offset parses in codex, antigravity, and claude seed pre-offset metadata and token state, cap edit spans on UTF-8 rune boundaries, and re-read preamble-only transcripts from byte zero on the first turn append so incremental updates match cold rebuilds (#6193).
+  Changelog
+  Features
+  - feat(embed): add OpenAI-compatible async batch mode (#6210)
+  - feat(hooks,mcp): unify path project scope, external MCP tool hooks, and session-end candidates (#6196)
+  - feat(kimi): use 2.9 SessionStart and PostToolUse hook outputs (#6209)
+  - feat(sources): read CodeBuddy IDE 4.x history (#6195) (@XYZliang)
+  - feat(vault,mcp): seal live index sidecars and add unix-socket mcp (#6194)
+  - feat: add GigaCode CLI harness support (#6192)
+  - feat: add persistent user config.toml and detached embed hook (#6191)
+  Fixes
+  - fix(index): keep append.pending when record log truncation fails (#6208)
+  - fix(sources,index): align streaming offset parses with cold rebuilds (#6193)
+  - fix(vault): preserve valid archive when lock cleanup is interrupted (#6207)
+  Performance
+  - perf(audit): speed up --secrets scan and surface flag in bare audit (#6178)
+  - perf(index): binary session catalog and unified SQLite watermarks (#6183)
+  - perf(index): keep file and directory renames delta-proportional (#6201)
+  - perf(index): track SQLite rowid cursors for delta updates
+  Documentation
+  - docs(readme): tighten top hook and make star line one-click (#6177)
+  - docs(registry): document Crush /user:deja command argument expansion (#5652) (#6202) (@gomitrah)
+  - docs(site): add Glama MCP listing link to footer (#6203)
+  - docs: prepare 0.25.2 release (#6211)
+  Other
+  - Point the Loom comparison citation to the current guide (#6184) (@zlareb1)
+  - chore: pin the manifests to 0.25.1 (#6175)
+  - refactor(cli,mcp): unify command, flag, mode, and query-scope registries (#6190)
+  - refactor(harness): extract declarative wiring specs and doctor probes (#6182)
+  - refactor(hookengine): extract atomic hookseen ledger and coord store (#6185)
+  - refactor(hookengine): extract recall framing and hook normalizers (#6180)
+  - refactor(index): unify caches behind an epoch-checked snapshot store (#6186)
+  - refactor(index,digest): split oversized files and add fuzz invariants (#6200)
+  - refactor(install): migrate remaining harness installers to declarative specs (#6188)
+  - refactor(proc,cliarg): centralize subprocess execution and selector parsing (#6179)
+  - test(hookengine): cover recall framing edges and enforce package coverage floors (#6181)
+  Install
+  curl -fsSL https://raw.githubusercontent.com/vshulcz/deja-vu/main/install.sh | sh
+  go install github.com/vshulcz/deja-vu/cmd/deja@v0.25.2
+  brew install deja-vu
+ReleaseNotesUrl: https://github.com/vshulcz/deja-vu/releases/tag/v0.25.2
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

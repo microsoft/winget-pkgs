@@ -1,0 +1,173 @@
+# Created with komac v2.16.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: Vitals.Vitals
+PackageVersion: 1.6.0
+PackageLocale: en-US
+Publisher: Vitals contributors
+PublisherUrl: https://github.com/dragoscv
+PublisherSupportUrl: https://github.com/dragoscv/vitals/issues
+PrivacyUrl: https://github.com/dragoscv/vitals/blob/main/PRIVACY.md
+Author: Dragos Catalin Vladulescu
+PackageName: Vitals
+PackageUrl: https://github.com/dragoscv/vitals
+License: MIT
+LicenseUrl: https://github.com/dragoscv/vitals/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Vitals contributors
+ShortDescription: Lightweight, private Windows system monitor.
+Description: |-
+  Vitals shows what is slowing your computer down, in plain language: CPU, GPU, memory, disks,
+  network, temperatures and per-process usage, with history, alerts and a compact overlay.
+  Optional read-only access from your phone on the local network. No account, no telemetry.
+Moniker: vitals
+Tags:
+- cpu
+- gpu
+- hardware-monitor
+- performance
+- system-monitor
+- task-manager
+ReleaseNotes: |-
+  The first release to carry the changes below. A 1.5.1 tag was cut on
+  2026-11-28 and cancelled before anything was published, so nothing ever shipped
+  under that number; its fixes are here, and every surface that names the version
+  moved with them.
+  Changed
+  - The Windows installer installs per-user by default, into
+    %LOCALAPPDATA%\Programs\Vitals, and never raises a UAC prompt. The app's
+    data still lives in %LOCALAPPDATA%\Vitals.
+  Fixed
+  - The brand mark and the version block now reach every Windows binary Vitals
+    ships. vitals-cli.exe, vitals-sensors.exe and vitals-watchdog.exe were
+    linked without a resource compiler, so Windows drew them with its own generic
+    icon and their Properties dialog carried no product, publisher, version or
+    copyright at all. The visible half of that is the Windows Firewall prompt,
+    which asked whether to allow a program with a blank icon and an empty
+    publisher. vitals-desktop.exe was never affected — tauri-build compiles a
+    resource for it — and the same resource is now compiled for the other three,
+    from the same product name, publisher, copyright and icon, out of one script
+    per crate. scripts/check-drift.ps1 fails if those strings stop matching
+    tauri.conf.json, or if the three scripts drift apart.
+  - The version named in the documentation now follows the build. The three sample
+    transcripts in docs/api/README.md and the "current release" sentence on the
+    website's terms pages, in both languages, are written by hand and no release
+    step moved them — so they named 1.5.0, and before that versions from three
+    releases earlier. scripts/release-doctor.mjs reads all four back and reports
+    a stale one before a tag is pushed rather than after.
+  - The identity gate no longer asks for an icon reference a caller has already
+    said it cannot use. packaging/msix/build-and-upload.ps1 and the post-publish
+    readback job both pass -SkipIcon — the first because its Store package holds
+    an x64 and an ARM64 binary and one host cannot draw the second one's mark, the
+    second because the reference is not itself a published file — and the gate
+    resolved the reference anyway, then failed them for not supplying it, so the
+    Store route stopped before it uploaded anything. Nothing a user sees changed:
+    what changed is that -SkipIcon drops the reference together with the
+    comparison, and a release that reads its own artefacts back no longer trips on
+    the half it was told not to check.
+  - The benchmark suite no longer reports a red gate because a machine was busy.
+    vitals-bench's throughput test timed one 200 000-iteration window and one
+    2 000 000-iteration window, once each, and asked the second to be at least
+    twice the first — but the smaller window takes about 2 ms, well under the
+    15.6 ms quantum Windows schedules on, so a single descheduling inside it
+    measured the scheduler instead of the loop. On a two-core CI runner that read
+    as "the loop is not running" on a loop that was running, and it stopped the
+    release at its verify step. The test now times each side five times and keeps
+    the shortest, after a warm-up, and its failure message reports both minima at
+    their best of five, so the number it prints is the number it judged. Five
+    samples were enough to discard a stall of one quantum in the first sample and
+    not enough to hide a loop that really did stop working — both directions are
+    measured, not assumed.
+  - The widget's panel was too transparent to read a number against a bright
+    desktop. At 0.55 opacity a muted reading measured 1.64:1 over white and the
+    default text 3.51:1, both under the 4.5:1 a body of text needs; the glass is
+    now 0.84, which clears it in the same measurement rather than by eye.
+  - A ring widget with no percentage to fill drew nothing at all. An unmeasured
+    reading is null and never 0, and the ring had no path for that state: the
+    ring is now drawn empty with the reading printed inside it.
+  Added
+  - Tracking — one page for every plan on the machine, read from the index
+    agentq's tools/tracker-lint.mjs --scan writes after reading each
+    repository's own tracker. Repositories, their trackers and their rows, with
+    the per-status tallies and the drift findings the scanner recorded, so a
+    question that used to mean opening eight repositories is answered in one
+    place. It is a view and nothing else: it holds no second copy of any
+    tracker, writes to nothing, and cannot mark a row — the file each repository
+    owns stays the source of truth, and the page says which scan it is drawing
+    and how long ago it ran. A machine with no scan yet is told the command that
+    produces one rather than shown an empty list, and a status the scanner could
+    not map onto the canonical vocabulary is displayed as the raw token it found
+    instead of being quietly dropped. The page is honest about where it is
+    running too: read from a local scan it says local-only, and the header turns
+    to the Codwen account only for the fact that one is stored, which is the same
+    read the Cloud tab already makes.
+  - A release reads back what it shipped, not what it built.
+    scripts/check-binary-identity.ps1 reads the mark, the product, the publisher
+    and the version out of a finished artefact — an installer, a CLI zip, an MSIX
+    — and the new readback job in .github/workflows/release.yml downloads the
+    published Windows assets from the release itself and checks those. No hash is
+    pinned: the reference is a binary built in the same run, because the bytes of
+    an icon inside a binary are not the bytes of the .ico it was drawn from.
+    The Store route runs the same script before it uploads a package.
+  - A widget can be a window of its own, and can watch another machine. Each
+    widget is pinned as its own small always-on-top window — a ring or a card —
+    which remembers where it was left. A widget asked for a reading from a remote
+    machine does not read the settings file: it asks the main window over an event
+    channel, and the widget window carries only the permissions a widget needs, so
+    a pinned reading is not a way into everything else.
+  - The command line can manage them: vitals widget list|add|remove, over the
+    same protocol the other clients speak. A widget request an older build does
+    not model is refused as UNSUPPORTED with its own exit code rather than
+    ignored, so a script cannot mistake "I did not understand that" for "done".
+  - The thermal widget shows the fastest fan and the package power draw on a
+    machine that reports them, named as the vendor's own tool names them. A
+    machine with no tachometer and no power sensor shows a dash, never a zero.
+  - The widget window follows the accent colour chosen in the app, and every
+    string it can display exists in both languages, so a widget is not the one
+    surface left in English on a Romanian machine.
+  - The website documents widgets and the command line in English and Romanian,
+    and docs/research/windows-widgets-sparse-package-2026-11-28.md records why
+    the Windows 11 board widget cannot carry this: a sparse package is the only
+    route the Store allows for a third-party board widget, its skeleton is in
+    packaging/msix/sparse/, and nothing in the build path uses it until the
+    package is signed and registered on a real machine.
+  Downloads
+  ──────────────────────────────────┬───────────────────────────────
+  Platform                          │Download
+  ──────────────────────────────────┼───────────────────────────────
+  Windows, Intel / AMD (x64)        │Vitals_x64-setup.exe
+  ──────────────────────────────────┼───────────────────────────────
+  Windows, ARM64 (Snapdragon)       │Vitals_arm64-setup.exe
+  ──────────────────────────────────┼───────────────────────────────
+  macOS 13+, Apple silicon and Intel│Vitals_universal.dmg
+  ──────────────────────────────────┼───────────────────────────────
+  Android phone (APK)               │Vitals_1.6.0_android.apk
+  ──────────────────────────────────┼───────────────────────────────
+  Android watch, Wear OS (APK)      │Vitals_1.6.0_wear.apk
+  ──────────────────────────────────┼───────────────────────────────
+  Android TV (APK)                  │Vitals_1.6.0_tv.apk
+  ──────────────────────────────────┼───────────────────────────────
+  Windows command line (x64)        │vitals-cli_1.6.0_x64.zip
+  ──────────────────────────────────┼───────────────────────────────
+  Windows command line (ARM64)      │vitals-cli_1.6.0_arm64.zip
+  ──────────────────────────────────┴───────────────────────────────
+  The Android downloads are the github flavour — the one allowed to scan
+  folders; the Play builds have no all-files access.
+  Verifying this download
+  Windows may show a SmartScreen warning on first run (Windows protected your
+  PC) because the installer is not yet signed with a commercial certificate.
+  Choose More info → Run anyway. That is expected — see
+  docs/distribution.md.
+  You do not have to take our word for what is in the binary. With the
+  GitHub CLI:
+  gh attestation verify .\Vitals_x64-setup.exe --repo dragoscv/vitals
+  This proves the file was built by this repository's release workflow from the
+  tagged commit, and nowhere else. Checksums for every file are in
+  SHA256SUMS.txt:
+  (Get-FileHash .\Vitals_x64-setup.exe -Algorithm SHA256).Hash.ToLower()
+  Software bills of materials (CycloneDX) for the Rust and JavaScript
+  dependencies are attached as sbom-rust.cdx.json and sbom-js.cdx.json,
+  and one for the command-line tool as sbom-cli.cdx.json.
+  Full Changelog: v1.5.1...v1.6.0
+ReleaseNotesUrl: https://github.com/dragoscv/vitals/releases/tag/v1.6.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
