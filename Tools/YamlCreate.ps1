@@ -43,6 +43,8 @@ Param
   [string] $Mode
 )
 $ProgressPreference = 'SilentlyContinue'
+# Settings are optional. A first-run, comment-only file has no YAML document.
+$ScriptSettings = @{}
 
 if ($help) {
   Write-Host -ForegroundColor 'Green' 'For full documentation of the script, see https://github.com/microsoft/winget-pkgs/tree/master/doc/tools/YamlCreate.md'
@@ -106,11 +108,11 @@ Function Invoke-KeypressMenu {
 
   do {
     $keyInfo = [Console]::ReadKey($false)
-    if ($keyInfo.KeyChar -notin $AllowedCharacters -and $ScriptSettings.ExplicitMenuOptions -eq $true -and $AllowedCharacters.Length -gt 0) {
+    if ($keyInfo.KeyChar -notin $AllowedCharacters -and $ScriptSettings['ExplicitMenuOptions'] -eq $true -and $AllowedCharacters.Length -gt 0) {
       if ($keyInfo.Key -eq 'Enter') { Write-Host }
       $keyInfo = $null
     }
-  } until ($keyInfo.Key)
+  } until ($null -ne $keyInfo -and $keyInfo.Key)
 
   return $keyInfo.Key
 }
@@ -174,7 +176,7 @@ function Initialize-Module {
     [String[]] $Function
   )
 
-  $NuGetVersion = (Get-PackageProvider).Where({ $_.Name -ceq 'NuGet' }).Version
+  $NuGetVersion = Get-PackageProvider | Where-Object { $_.Name -ceq 'NuGet' } | Select-Object -ExpandProperty Version
   $installedModules = Get-Module -ListAvailable -Name $Name
 
   # Ensure NuGet is installed and up to date
@@ -229,7 +231,8 @@ if (!(Test-Path $script:SettingsPath)) { New-Item -ItemType 'Directory' -Force -
 $script:SettingsPath = $(Join-Path $script:SettingsPath -ChildPath 'Settings.yaml')
 if (!(Test-Path $script:SettingsPath)) { '# See https://github.com/microsoft/winget-pkgs/tree/master/doc/tools/YamlCreate.md for a list of available settings' > $script:SettingsPath }
 # Load settings from file
-$ScriptSettings = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $script:SettingsPath -Encoding UTF8) -join "`n")
+$settingsFromFile = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $script:SettingsPath -Encoding UTF8) -join "`n")
+if ($null -ne $settingsFromFile) { $ScriptSettings = $settingsFromFile }
 
 if ($Settings) {
   Invoke-Item -Path $script:SettingsPath
@@ -257,14 +260,21 @@ $env:PSModulePath = $env:PSModulePath + ';' + (Join-Path -Path $PSScriptRoot -Ch
 
 Import-Module -Name 'YamlCreate' -Scope Global -Force -ErrorAction 'Stop' # Parent module that loads the rest of the modules required for the script
 
-$_wingetVersion = 1.0.0
-$_appInstallerVersion = (Get-AppxPackage Microsoft.DesktopAppInstaller).version
-if (Get-Command 'winget' -ErrorAction SilentlyContinue) { $_wingetVersion = (winget -v).TrimStart('v') }
-$script:backupUserAgent = "winget-cli WindowsPackageManager/$_wingetVersion DesktopAppInstaller/Microsoft.DesktopAppInstaller v$_appInstallerVersion"
+$_wingetVersion = '1.0.0'
+$_appInstallerVersion = Get-AppxPackage Microsoft.DesktopAppInstaller | Select-Object -ExpandProperty Version
+if (Get-Command 'winget' -ErrorAction SilentlyContinue) {
+  $_versionOutput = winget -v
+  if ($_versionOutput) { $_wingetVersion = $_versionOutput.TrimStart('v') }
+}
+$script:backupUserAgent = "winget-cli WindowsPackageManager/$_wingetVersion"
+if ($_appInstallerVersion) {
+  $script:backupUserAgent += " DesktopAppInstaller/Microsoft.DesktopAppInstaller v$_appInstallerVersion"
+}
 
-if ($ScriptSettings.EnableDeveloperOptions -eq $true -and $null -ne $ScriptSettings.OverrideManifestVersion) {
-  $script:UsesPrerelease = $ScriptSettings.OverrideManifestVersion -gt $ManifestVersion
-  $ManifestVersion = $ScriptSettings.OverrideManifestVersion
+$script:UsesPrerelease = $false
+if ($ScriptSettings['EnableDeveloperOptions'] -eq $true -and $null -ne $ScriptSettings['OverrideManifestVersion']) {
+  $script:UsesPrerelease = $ScriptSettings['OverrideManifestVersion'] -gt $ManifestVersion
+  $ManifestVersion = $ScriptSettings['OverrideManifestVersion']
 }
 
 $useDirectSchemaLink = if ($env:GITHUB_ACTIONS -eq $true) {
@@ -540,7 +550,7 @@ Function Request-InstallerUrl {
     if ((Test-Url $NewInstallerUrl) -ne 200) {
       $script:_returnValue = [ReturnValue]::new(502, 'Invalid URL Response', 'The URL did not return a successful response from the server', 2)
     } else {
-      if (($script:ResponseUri -ne $NewInstallerUrl) -and ($ScriptSettings.UseRedirectedURL -ne 'never') -and ($NewInstallerUrl -notmatch 'github')) {
+      if (($script:ResponseUri -ne $NewInstallerUrl) -and ($ScriptSettings['UseRedirectedURL'] -ne 'never') -and ($NewInstallerUrl -notmatch 'github')) {
         #If urls don't match, ask to update; If they do update, set custom error and check for validity;
         $_menu = @{
           entries       = @('*[Y] Use detected URL'; '[N] Use original URL')
@@ -548,7 +558,7 @@ Function Request-InstallerUrl {
           HelpText      = "Discovered URL: $($script:ResponseUri)"
           DefaultString = 'Y'
         }
-        switch ($(if ($ScriptSettings.UseRedirectedURL -eq 'always') { 'Y' } else { Invoke-KeypressMenu -Prompt $_menu['Prompt'] -Entries $_menu['Entries'] -DefaultString $_menu['DefaultString'] -HelpText $_menu['HelpText'] })) {
+        switch ($(if ($ScriptSettings['UseRedirectedURL'] -eq 'always') { 'Y' } else { Invoke-KeypressMenu -Prompt $_menu['Prompt'] -Entries $_menu['Entries'] -DefaultString $_menu['DefaultString'] -HelpText $_menu['HelpText'] })) {
           'N' { Write-Host -ForegroundColor 'Green' "`nOriginal URL Retained - Proceeding with $NewInstallerUrl`n" } #Continue without replacing URL
           default {
             $NewInstallerUrl = $script:ResponseUri
@@ -618,7 +628,7 @@ Function Get-InstallerFile {
 }
 
 Function Get-UserSavePreference {
-  switch ($ScriptSettings.SaveToTemporaryFolder) {
+  switch ($ScriptSettings['SaveToTemporaryFolder']) {
     'always' { $_Preference = '0' }
     'never' { $_Preference = '1' }
     'manual' { $_Preference = '2' }
@@ -1207,7 +1217,7 @@ Function Read-InstallerEntry {
     Read-Host -Prompt 'InstallerLocale' -OutVariable _
     if ($_) { $_Installer['InstallerLocale'] = $_ | TrimString }
     # If user defined a default locale, add it
-    if ((Test-String $_Installer['InstallerLocale'] -IsNull) -and (Test-String -not $ScriptSettings.DefaultInstallerLocale -IsNull)) { $_Installer['InstallerLocale'] = $ScriptSettings.DefaultInstallerLocale }
+    if ((Test-String $_Installer['InstallerLocale'] -IsNull) -and (Test-String -not $ScriptSettings['DefaultInstallerLocale'] -IsNull)) { $_Installer['InstallerLocale'] = $ScriptSettings['DefaultInstallerLocale'] }
 
     if (Test-String $_Installer['InstallerLocale'] -MaxLength $Patterns.InstallerLocaleMaxLength -MatchPattern $Patterns.PackageLocale -AllowNull) {
       $script:_returnValue = [ReturnValue]::Success()
@@ -1349,11 +1359,11 @@ Function Read-QuickInstallerEntry {
 
     # Show the user which installer entry they should be entering information for
     Write-Host -ForegroundColor 'Green' "Installer Entry #$_iteration`:`n"
-    if ($_OldInstaller.InstallerLocale) { Write-Host -ForegroundColor 'Yellow' "`tInstallerLocale: $($_OldInstaller.InstallerLocale)" }
-    if ($_OldInstaller.Architecture) { Write-Host -ForegroundColor 'Yellow' "`tArchitecture: $($_OldInstaller.Architecture)" }
-    if ($_OldInstaller.InstallerType) { Write-Host -ForegroundColor 'Yellow' "`tInstallerType: $($_OldInstaller.InstallerType)" }
-    if ($_OldInstaller.NestedInstallerType ) { Write-Host -ForegroundColor 'Yellow' "`tNestedInstallerType: $($_OldInstaller.NestedInstallerType)" }
-    if ($_OldInstaller.Scope) { Write-Host -ForegroundColor 'Yellow' "`tScope: $($_OldInstaller.Scope)" }
+    foreach ($_field in 'InstallerLocale', 'Architecture', 'InstallerType', 'NestedInstallerType', 'Scope') {
+      if ($_OldInstaller[$_field]) {
+        Write-Host -ForegroundColor 'Yellow' "`t${_field}: $($_OldInstaller[$_field])"
+      }
+    }
     Write-Host
 
     # Request user enter the new Installer URL
@@ -1942,7 +1952,7 @@ Function Read-PRBody {
       $_showMenu = $true
       switch -Regex ( $_line ) {
         '(?i)CLA' {
-          if ($ScriptSettings.SignedCLA -eq 'true') {
+          if ($ScriptSettings['SignedCLA'] -eq 'true') {
             $PrBodyContent = $PrBodyContent.Replace($_line, $_line.Replace('[ ]', '[x]'))
             $_showMenu = $false
           } else {
@@ -2467,7 +2477,7 @@ if (Test-Path -Path "$PSScriptRoot\..\fonts") {
 # Initialize the return value to be a success
 $script:_returnValue = [ReturnValue]::new(200)
 
-$script:UsingAdvancedOption = ($ScriptSettings.EnableDeveloperOptions -eq 'true') -and ($AutoUpgrade)
+$script:UsingAdvancedOption = ($ScriptSettings['EnableDeveloperOptions'] -eq 'true') -and ($AutoUpgrade)
 
 if (!$script:UsingAdvancedOption) {
   # Request the user to choose an operation mode
@@ -2527,7 +2537,7 @@ ${vtForegroundYellow} Select Mode:
 }
 
 # Confirm the user understands the implications of using the quick update mode
-if (($script:Option -eq 'QuickUpdateVersion') -and ($ScriptSettings.SuppressQuickUpdateWarning -ne 'true')) {
+if (($script:Option -eq 'QuickUpdateVersion') -and ($ScriptSettings['SuppressQuickUpdateWarning'] -ne 'true')) {
   $_menu = @{
     entries       = @('[Y] Continue with Quick Update'; '[N] Use Full Update Experience'; '*[Q] Exit Script')
     Prompt        = 'Quick Updates only allow for changes to the existing Installer URLs, Sha256 Values, and Product Codes. Are you sure you want to continue?'
@@ -2627,7 +2637,7 @@ if (($script:Option -eq 'MovePackageIdentifier')) {
         git switch -c "$BranchName" --quiet
         git push --set-upstream origin "$BranchName" --quiet
         $BranchesCreated += $BranchName
-        if ($ScriptSettings.AutoSubmitPRs -eq 'Always') {
+        if ($ScriptSettings['AutoSubmitPRs'] -eq 'Always') {
           gh pr create -f
         }
 
@@ -2641,17 +2651,15 @@ if (($script:Option -eq 'MovePackageIdentifier')) {
         git switch -c "$BranchName" --quiet
         git push --set-upstream origin "$BranchName" --quiet
         $BranchesCreated += $BranchName
-        if ($ScriptSettings.AutoSubmitPRs -eq 'Always') {
+        if ($ScriptSettings['AutoSubmitPRs'] -eq 'Always') {
           gh pr create -f
         }
       }
 
     }
-    default {
-      Out-Null # Intentionally do nothing here
-    }
+    default { Invoke-CleanExit }
   }
-  if ($ScriptSettings.AutoSubmitPRs -notin @('Always', 'Never') -and $BranchesCreated.Count -gt 0) {
+  if ($ScriptSettings['AutoSubmitPRs'] -notin @('Always', 'Never') -and $BranchesCreated.Count -gt 0) {
     $_menu = @{
       entries       = @('[Y] Yes'; '*[N] No')
       Prompt        = "Do you want to submit all $($BranchesCreated.Count) PRs now?"
@@ -2696,13 +2704,13 @@ do {
 
 # Check the api for open PR's
 # This is unauthenticated because the call-rate per minute is assumed to be low
-if ($ScriptSettings.ContinueWithExistingPRs -ne 'always' -and $script:Option -ne 'RemoveManifest' -and !$SkipPRCheck) {
+if ($ScriptSettings['ContinueWithExistingPRs'] -ne 'always' -and $script:Option -ne 'RemoveManifest' -and !$SkipPRCheck) {
   $PRApiResponse = Find-PullRequest -PackageIdentifier $PackageIdentifier -PackageVersion $PackageVersion
   # If there was a PR found, get the URL and title
   if ($PRApiResponse.total_count -gt 0) {
     $_PRUrl = $PRApiResponse.items.html_url
     $_PRTitle = $PRApiResponse.items.title
-    if ($ScriptSettings.ContinueWithExistingPRs -eq 'never') {
+    if ($ScriptSettings['ContinueWithExistingPRs'] -eq 'never') {
       Write-Host -ForegroundColor Red "Existing PR Found - $_PRUrl"
       Invoke-CleanExit
     }
@@ -2738,7 +2746,7 @@ if (Test-Path -Path (Split-Path $script:FontFolder)) {
     $script:DestinationFolder = $script:FontFolder
   }
 }
-if ($script:DestinationFolder -and $script:DestinationFolder.Count -gt 1) {
+if ($script:DestinationFolder -is [array]) {
   $_menu = @{
     entries       = @('[1] Manifests Folder'; '[2] Fonts Folder')
     Prompt        = 'The package exists in both the manifests and fonts folder. Which folder do you want to use?'
@@ -2748,9 +2756,14 @@ if ($script:DestinationFolder -and $script:DestinationFolder.Count -gt 1) {
     '1' { $script:AppFolder = $script:AppFolder }
     '2' { $script:AppFolder = $script:FontFolder }
   }
-} elseif ($script:DestinationFolder -and $script:DestinationFolder.Count -eq 1) {
+} elseif ($script:DestinationFolder) {
   $script:AppFolder = $script:DestinationFolder
 }
+
+$script:LastVersion = $null
+$script:OldManifests = @()
+$script:ExistingVersions = @()
+$PackageLocale = $null
 
 # If the user selected `NewLocale` or `EditMetadata` the version *MUST* already exist in the folder structure
 if ($script:Option -in @('NewLocale'; 'EditMetadata'; 'RemoveManifest')) {
@@ -2765,7 +2778,7 @@ if ($script:Option -in @('NewLocale'; 'EditMetadata'; 'RemoveManifest')) {
     $script:AppFolder = $script:FontFolder
   }
   # If the old manifests could not be found, request a new version
-  while (-not ($OldManifests.Name -like "$PackageIdentifier*.yaml")) {
+  while (!$OldManifests -or -not ($OldManifests.Name -like "$PackageIdentifier*.yaml")) {
     Write-Host
     Write-Host -ForegroundColor 'Red' -Object 'Could not find required manifests, input a version containing required manifests or "exit" to cancel'
     $PromptVersion = Read-Host -Prompt 'Version' | TrimString
@@ -2774,11 +2787,11 @@ if ($script:Option -in @('NewLocale'; 'EditMetadata'; 'RemoveManifest')) {
     }
     if (Test-Path -Path "$AppFolder\..\$PromptVersion") {
       $script:OldManifests = Get-ChildItem -Path "$AppFolder\..\$PromptVersion"
-      $script:AppFolder = Join-Path (Split-Path $AppFolder) -ChildPath $LastVersion
+      $script:AppFolder = Join-Path (Split-Path $AppFolder) -ChildPath $PromptVersion
     } elseif (Test-Path -Path "$FontFolder\..\$PromptVersion") {
       $script:OldManifests = Get-ChildItem -Path "$FontFolder\..\$PromptVersion"
       # Intentionally use AppFolder here to ensure the rest of the script works as expected
-      $script:AppFolder = Join-Path (Split-Path $FontFolder) -ChildPath $LastVersion
+      $script:AppFolder = Join-Path (Split-Path $FontFolder) -ChildPath $PromptVersion
     }
     # If a new version is entered, we need to be sure to update the folder for writing manifests
     $LastVersion = $PromptVersion
@@ -2797,7 +2810,7 @@ if (-not (Test-Path -Path "$AppFolder\..") -and -not (Test-Path -Path "$FontFold
 }
 
 # Try getting the last version of the package and the old manifests to be updated
-if (!$LastVersion) {
+if (!$LastVersion -and $script:DestinationFolder) {
   try {
     $script:LastVersion = Split-Path (Split-Path (Get-ChildItem -Path "$AppFolder\..\" -Recurse -Depth 1 -File -Filter '*.yaml' -ErrorAction SilentlyContinue).FullName ) -Leaf | Sort-Object $ToNatural | Select-Object -Last 1
     $script:ExistingVersions = Split-Path (Split-Path (Get-ChildItem -Path "$AppFolder\..\" -Recurse -Depth 1 -File -Filter '*.yaml' -ErrorAction SilentlyContinue).FullName ) -Leaf | Sort-Object $ToNatural | Select-Object -Unique
@@ -2811,7 +2824,8 @@ if (!$LastVersion) {
 }
 
 # If the old manifests exist, find the default locale
-if ($OldManifests.Name -match "$([Regex]::Escape($PackageIdentifier))\.locale\..*\.yaml") {
+$manifestNames = @($OldManifests | Select-Object -ExpandProperty Name)
+if ($manifestNames -match "$([Regex]::Escape($PackageIdentifier))\.locale\..*\.yaml") {
   $_LocaleManifests = $OldManifests | Where-Object { $_.Name -match "$([Regex]::Escape($PackageIdentifier))\.locale\..*\.yaml" }
   foreach ($_Manifest in $_LocaleManifests) {
     $_ManifestContent = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $($_Manifest.FullName) -Encoding UTF8) -join "`n") -Ordered
@@ -2821,7 +2835,7 @@ if ($OldManifests.Name -match "$([Regex]::Escape($PackageIdentifier))\.locale\..
 
 # If the old manifests exist, read their information into variables
 # Also ensure additional requirements are met for creating or updating files
-if ($OldManifests.Name -eq "$PackageIdentifier.installer.yaml" -and $OldManifests.Name -eq "$PackageIdentifier.locale.$PackageLocale.yaml" -and $OldManifests.Name -eq "$PackageIdentifier.yaml") {
+if ($manifestNames -contains "$PackageIdentifier.installer.yaml" -and $manifestNames -contains "$PackageIdentifier.locale.$PackageLocale.yaml" -and $manifestNames -contains "$PackageIdentifier.yaml") {
   $script:OldManifestType = 'MultiManifest'
   $script:OldInstallerManifest = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $(Resolve-Path "$AppFolder\..\$LastVersion\$PackageIdentifier.installer.yaml") -Encoding UTF8) -join "`n") -Ordered
   # Move Manifest Level Keys to installer Level
@@ -2854,7 +2868,7 @@ if ($OldManifests.Name -eq "$PackageIdentifier.installer.yaml" -and $OldManifest
   }
   $script:OldLocaleManifest = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $(Resolve-Path "$AppFolder\..\$LastVersion\$PackageIdentifier.locale.$PackageLocale.yaml") -Encoding UTF8) -join "`n") -Ordered
   $script:OldVersionManifest = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $(Resolve-Path "$AppFolder\..\$LastVersion\$PackageIdentifier.yaml") -Encoding UTF8) -join "`n") -Ordered
-} elseif ($OldManifests.Name -eq "$PackageIdentifier.yaml") {
+} elseif ($manifestNames -contains "$PackageIdentifier.yaml") {
   if ($script:Option -eq 'NewLocale') { throw [ManifestException]::new('MultiManifest Required') }
   $script:OldManifestType = 'MultiManifest'
   $script:OldSingletonManifest = ConvertFrom-Yaml -Yaml ($(Get-Content -Path $(Resolve-Path "$AppFolder\..\$LastVersion\$PackageIdentifier.yaml") -Encoding UTF8) -join "`n") -Ordered
@@ -3090,7 +3104,7 @@ if ($script:Option -ne 'RemoveManifest') {
   # If the user has sandbox enabled, request to test the manifest in the sandbox
   if (Get-Command 'WindowsSandbox' -ErrorAction SilentlyContinue) {
     # Check the settings to see if we need to display this menu
-    switch ($ScriptSettings.TestManifestsInSandbox) {
+    switch ($ScriptSettings['TestManifestsInSandbox']) {
       'always' { $script:SandboxTest = '0' }
       'never' { $script:SandboxTest = '1' }
       default {
@@ -3127,7 +3141,7 @@ if ($script:Option -ne 'RemoveManifest') {
 }
 # If the user has git installed, request to automatically submit the PR
 if (Get-Command 'git' -ErrorAction SilentlyContinue) {
-  switch ($ScriptSettings.AutoSubmitPRs) {
+  switch ($ScriptSettings['AutoSubmitPRs']) {
     'always' { $PromptSubmit = '0' }
     'never' { $PromptSubmit = '1' }
     default {
