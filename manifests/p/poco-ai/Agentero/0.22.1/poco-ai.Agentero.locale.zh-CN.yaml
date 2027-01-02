@@ -24,6 +24,29 @@ Tags:
 - 文献管理
 - 研究
 - 论文
+ReleaseNotes: |-
+  概要
+  本次发布围绕研究工作区、流式对话体验、论文评审与 OpenReview 阅读、文献库资源状态以及 CLI 工作流进行了全面升级；同时完成了显著的桌面端性能与内存优化，统一了界面主题与设计规范检查，修复了 Ctrl + . 切换 Agent、PDF 翻译高亮与导航、依赖安全告警等一批问题，并精简了部分 CLI / MCP 命令。
+  新功能
+  - 研究工作区、阅读侧栏与流式对话重构：统一工作区、阅读侧栏和底部浮窗的对话体验，支持行内图片引用芯片与悬停预览、模型系列图标与推理强度子菜单、上下文用量浮层、快捷栏自定义图标、底部浮窗最小化与收起交互，以及头部菜单侧开与可滚动列表。（#1540 by @qychen2001, @ffy6511）
+  - 论文评审与 OpenReview 阅读：集成稿件评审工作流（独立预审、逐条改稿与复核），并接入 JobCenter 追踪；优化 OpenReview 面板布局、评分均值展示与帖子跳转。（#1570, #1567 by @qychen2001, @Phil-Fan, @HuangYincan）
+  - 文献库阅读状态、资源可用性与工作流 CLI: 跨表格与卡片视图统一阅读状态与资源缺失指示，支持在菜单与多选栏快捷阅读/翻译；为终端任务持久化结构化结果，并在 CLI 暴露 7 个研究工作流与任务控制命令。（@ffy6511）
+  - 附件 PDF 独立解析与链接导航：支持附件 PDF 的发现、按页读取、scoped 搜索以及与主论文隔离的版面解析和翻译；新增网页链接打开位置设置（优先内置浏览器，支持修饰键反转），并在图表卡片与页面悬停操作中加入 Markdown 图片复制按钮。（@ffy6511, @HuangYincan, @Phil-Fan）
+  - 推荐嵌入模型发现与 BibTeX 跳转高亮：新增嵌入模型自动发现与更稳健的端点探测重试，并在跳转至 BibTeX 条目时高亮闪烁。（@Phil-Fan）
+  - 文件树复制：侧栏文件树补充复制相关操作。（#1559 by @HuangYincan）
+  改进
+  - 桌面端性能与内存优化：优化 Agent 输入框打字流畅度与 IME 组合同步，延迟排序添加菜单并减少无关滚动；限制 SQLite WAL 体积并批量写入 embed_cache、跳过冗余 JS sidecar 合并、闲置回收引用 worker、过期清理已完成翻译快照，并释放已关闭的 Zen 作用域与 TeX Live 画布。（#1574, #1582 by @qychen2001, @xiaofeifeiovo）
+  - 界面主题与设计规范：统一搜索框、面板边框、状态指示器与语义化操作反馈，对齐弹窗入场与按钮按压动画，并在提交检查与 CI 中引入 scripts/check-design.mjs 强制校验。（@ffy6511）
+  - 翻译与版面分析：支持跨服务保留同语种译文块并标记/手动补翻缺口；改进目录页续页检测、点引导符拆分与无编号条目保留；记录每篇论文的版面解析状态与模型来源；扩展引用跳转高亮并收敛链接簇扩展。（@ffy6511, @Phil-Fan）
+  - 写作区大纲与引用核查：重设计写作大纲树、引用核查问题卡、统一汇总头部与角标计数，支持非 TeX / 子目录文件加载主项目大纲，并复用 MathText / PaperTitle 渲染 arXiv 推荐中的公式与标题。（@Phil-Fan）
+  - CLI 与模板文档同步：同步更新文档、Skill、元数据及 AGENTS.md 中的附件 PDF 引用指引。（@Phil-Fan, @ffy6511）
+  修复
+  - Agent Ctrl + . 切换与暖池复用：修复 Ctrl + . / Ctrl + , 在下拉菜单、面板非输入框区域及中文输入法下无法切换 Agent 的问题；修复暖池会话复用时未重新下发配置项、外部引用链接加固以及设置保存队列未刷新问题。（@Phil-Fan, @ffy6511）
+  - PDF 翻译、公式与导航：修复跨页续句未拼接（#1514）、混合译文页原文高亮丢失、嵌套公式占位符泄漏、独立 Vault PDF 页码跳转异常（#1557）、跳转返回仅保留最近一次来源，以及深度学习阅读前未等待版面解析完成的问题。（@Phil-Fan, @ffy6511, @HuangYincan）
+  - 标签页、浏览器与网络兼容：修复中键关闭全部可关闭标签（#1577）与“关闭其他标签”、内置浏览器优先打开与早期链接排队下载（#1573）、应用 UI 窗口拦截外部导航、HTTP 请求遵从 NO_PROXY（#1505）、S3 无引号 ETag 探测（#1539）、迁移论文目录时刷写 sidecar（#1565）及 LaTeX 相关问题（#1551）。（@HuangYincan, @hhanmj, @shivanshjain456, @hexwander, @Phil-Fan, @ffy6511）
+  - 依赖安全与发布校验：通过 overrides 将 ws 升至 8.23.4、minimatch 升至 11.0.33 以修复 7 个 Dependabot 告警；修复打包 CLI 校验脚本仍调用已移除的 paper extract 子命令。（@Phil-Fan）
+  破坏性变更
+  - CLI / MCP 命令精简：将 paper link 合并至 paper copy --link，将 paper extract 合并至 paper analyze（与桌面端行为对齐），并移除 paper discover 命令与工具。（@Phil-Fan）
 ReleaseNotesUrl: https://github.com/poco-ai/Agentero/releases/tag/v0.22.1
 Documentations:
 - DocumentLabel: 文档
