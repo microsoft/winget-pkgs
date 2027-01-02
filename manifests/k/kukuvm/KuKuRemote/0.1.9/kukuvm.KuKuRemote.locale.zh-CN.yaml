@@ -13,7 +13,7 @@ PackageName: KuKu Remote
 PackageUrl: https://github.com/kukuvm/kuku-remote
 License: AGPL-3.0-only
 LicenseUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/LICENSE
-Copyright: Copyright 2025-2026 KuKuVM Contributors
+Copyright: Copyright 2025-2027 KuKuVM Contributors
 ShortDescription: 零滞后、真高清的跨平台 P2P 远程控制与低延迟串流工具。
 Description: |-
   KuKu Remote 是一款 Rust + Tauri 编写的跨平台远程控制引擎，覆盖 Windows、macOS、Linux、Android、iOS/iPadOS 与 HarmonyOS NEXT，主打高刷（最高 144Hz）与低延迟。
@@ -31,12 +31,17 @@ Tags:
 - 远程控制
 - 高刷新率
 ReleaseNotes: |-
-  补齐 Windows NVENC 全量 21 处 SEH 异常兜底与 VEH 线程抑制、Linux 无头服务器安装脚本自动识别 root / 非 root 权限并修复非管理员秒离线与修复桌面端左侧自定义分组设备重复显示并统一收纳至「我的设备」折叠区
+  新增云端设备名称全端同步修改功能、重构文件传输队列：支持暂停、继续、取消与本机目录定位（含安全与热更加固）、新增跨会话默认静音被控端开关与单设备偏好记忆（PR #139）等 4 项更新
   📋 中文更新说明
-  - [修复 · windows-nvenc] 修复 v0.1.9.062 上报的 nvEncodeAPI64.dll+0x24230 初始化阶段 SEH 崩溃（crash_03befead）：补齐 nvenc_seh.c 对全部 8 个遗漏初始化/查询/报错 FFI 的 MSVC __try/__except 跳板包裹（全量 21/21 覆盖），并在 kuku-proto 崩溃守护中新增无锁线程级 First-Chance VEH 抑制守卫，杜绝已拦截驱动异常残留假崩溃信号文件且保持真实未处理崩溃完整上报。
-  - [修复 · linux-install] 统一客户端与官网的「无头服务器」与「免 sudo 用户态」入口为单一自动适配命令（移除无头命令硬编码 sudo）；install.sh 自动检测 root / 免密 sudo 并在普通非 root 环境下自动切换用户态部署；新增 loginctl linger 检测、无 linger/无 systemd 时自动切换后台脱离守护进程、显式 --data-dir 对齐及启动后存活校验与失败日志输出，根治非管理员运行后上线秒离线且无报错问题。
-  - [修复 · ui-sidebar] 修复桌面端左侧设备栏中已加入自定义分组的设备在外层「我的设备」「虚拟设备」「最近/已保存」中重复显示的问题：新增 partitionSidebarCustomGroups 纯函数去重并按唯一设备计数，将自定义分组与「未分组」统一收纳进「我的设备」折叠层级，补齐折叠防穿透样式、10 语种 proHome.subgroupUngrouped 文案及 5 组边界单测。
-ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.064
+  - [优化 · devices] 新增云端设备名称全端同步修改能力（PUT /v1/mesh/devices//name）：支持在桌面端、移动端、Web 远控与 KuKu Remote Lite 直接修改任意已绑定设备的全局名称并实时广播至账号下全部客户端与被控端本机；被控端重连或重新登录时自动保留并收敛至云端权威名称，彻底告别每次换机或重新登录都要重复命名；同时保留本地备注可选覆盖。
+  - [优化 · transfer] 合入社区 PR #138（@CyrilPeng）：底部全宽可调高度传输队列、单任务/批量暂停 · 继续 · 取消、目录与多设备分发分组、本机目录定位及 krp.file.transfer.v1 能力协商；并同步补齐 macOS Finder 安全定位（防 .app 误执行）、Windows explorer.exe 引号防逗号注入、能力探测瞬时超时可重试、启动清扫残留暂存目录、L1 UI 热更旧壳兼容、移动/Web 隐藏无用目录按钮及上传回执未确认内联提示。
+  - [优化 · stage,settings] 合入社区 PR #139（@star2000）：在设置「远控会话隐私默认值」新增「默认静音运行被控端」全局开关与单设备静音偏好记忆，并加固断开会话清理、移动端目标豁免与失败回滚。
+  - [修复 · touch-keymap] 合入社区 PR #140（@star2000）：未勾选「屏蔽该区域直触点击」时透传直触点击事件并将视角触控区严格约束在远控画面框内，避免遮挡画面外控制按钮；同步加固 ResizeObserver 观察与 0/90/-90/180 强制旋转坐标投影消除 60Hz 布局抖动。
+  🙏 Community Contributors & Acknowledgements / 社区贡献致谢
+  - @CyrilPeng (#138): Refactor file transfer queue with pause, resume, cancel, and local folder reveal · 重构文件传输队列，支持单任务/批量暂停、继续、取消与本机目录定位
+  - @star2000 (#139): Add cross-session default mute host on connect preference · 新增跨会话默认静音被控端开关与单设备偏好记忆
+  - @star2000 (#140): Fix touch keymap viewport zone direct touch clicks and stage-box bounds · 修复触控映射视角触控区直触点击透传与画面外遮挡问题
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.067
 Documentations:
 - DocumentLabel: 使用文档
   DocumentUrl: https://remote.kukuvm.com/docs/
