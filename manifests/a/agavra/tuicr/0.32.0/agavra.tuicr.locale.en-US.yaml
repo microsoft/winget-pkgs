@@ -1,0 +1,90 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: agavra.tuicr
+PackageVersion: 0.32.0
+PackageLocale: en-US
+Publisher: Almog Gavra
+PublisherUrl: https://github.com/agavra
+PublisherSupportUrl: https://github.com/agavra/tuicr/issues
+Author: Almog Gavra
+PackageName: tuicr
+PackageUrl: https://tuicr.dev/
+License: MIT
+LicenseUrl: https://github.com/agavra/tuicr/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 tuicr contributors
+CopyrightUrl: https://github.com/agavra/tuicr/blob/main/LICENSE
+ShortDescription: A code review TUI with vim keybindings. Export to GitHub, GitLab, Bitbucket, or clipboard.
+Description: |-
+  tuicr is a terminal code review tool with vim keybindings. It shows a GitHub-style continuous diff
+  so you can scroll through every changed file in one stream, and supports pull request style comments
+  at the line, range, file, and review level. Review progress is tracked at file or hunk granularity and
+  persisted across sessions. Finished reviews can be pushed to GitHub, GitLab, or Bitbucket, copied to
+  the clipboard as structured markdown, or piped to stdout. It works with git, jj, and mercurial, and can
+  review uncommitted changes, commit ranges, or an existing GitHub PR, GitLab MR, or Bitbucket PR.
+Moniker: tuicr
+Tags:
+- cli
+- code-review
+- diff
+- git
+- review
+- rust
+- terminal
+- tui
+- vim
+ReleaseNotes: |-
+  Highlights
+  - Large PRs & Forge support: GitHub PRs exceeding 300 files or 20,000 lines now fall back to the paginated files endpoint instead of failing with HTTP 406 (#636); added Forgejo/Codeberg support via the Gitea backend (#1083), comment reviews on merged or closed PRs (#1091), and opening/copying PR URLs from the TUI (#1074).
+  - Navigation, Layout & Review workflow: Fuzzy file picker on <leader>p (#1089), top file-list layout via file_list_position = "top" (#1125), viewport jump motions H/L (#1086), per-diff review marks (#1028), complete_file_on_hunks config option (#1120), default remote config key (#1113), and exporting the bundled agent skill to a directory (#1080).
+  - Performance: 14 targeted optimizations across rendering, syntax highlighting, navigation, diff loading, session indexing, clipboard helpers, and export (#1128-#1141).
+  - Multi-SCM & Multi-Forge core isolation: Moved VCS and forge branching out of core review logic into capability traits across 10 PRs (#1093-#1102).
+  - Reliability & Bug-Fix Sweep: Subsystem-wide hardening across persistence, VCS, syntax/themes, all forges, app state, and diff/modal UI (#1143-#1149, #1151).
+  Features & UX
+  - feat(github): rebuild the PR diff when it exceeds 300 files by @ac8318740 in #636
+  - feat(review): per-diff review marks by @paulfariello in #1028
+  - feat(pr): open the PR in the browser and bind keys to copy its URL by @MrCliff in #1074
+  - feat(cli): export the bundled tuicr skill to a directory by @mvanhorn in #1080
+  - feat(forge): support Forgejo/Codeberg through the Gitea backend by @cmaguire001 in #1083
+  - feat(diff): add viewport jump actions and bind H/L by @BlueX888 in #1086
+  - feat(input): fuzzy-find files in <leader>p file picker by @abobov in #1089
+  - feat(submit): allow a comment review on a merged or closed PR by @RajatWankhede14 in #1091
+  - feat(config): add remote key as the default for --remote by @pcbeingused33 in #1113
+  - feat(config): add complete_file_on_hunks option by @pcbeingused33 in #1120
+  - feat(layout): support file_list_position = "top" by @Raymondriter in #1125
+  Performance (@martintrojer)
+  - Rendering & Syntax: avoid hover mouse tracking / redraws on MouseEventKind::Moved (#1128), cap per-line syntax highlight and window long lines (#1133), stop container-grammar highlighting after the last hunk (#1136), lazy theme recoloring (#1137), index remote PR threads by anchor per frame (#1138), and bound word-diff token work on large lines (#1139)
+  - Navigation, Tree & Export: O(1)/O(log N) file/hunk cursor navigation index (#1131), single-pass collapsed-directory reconciliation (#1134), and O(log N) markdown code-context export (#1141)
+  - Persistence, Diff Loading & I/O: cache hunk review keys (#1129), rev+path line-count cache and off-thread PR line counts (#1130), session manifest indexing (#1132), bounded-parallel --all-files/--file directory reads (#1135), and off-thread interactive clipboard helpers (#1140)
+  Multi-SCM & Multi-Forge Core Isolation (@martintrojer)
+  - VCS abstraction: show checkout VCS on Local tab in PR mode (#1094), move gap calculation and gitattributes detection into src/vcs (#1098), replace VcsType branches in core with WorkingCopyModel (#1100), and route -r --file drafts and --all-files through VcsBackend (#1101, #1102)
+  - Forge abstraction: match remote comment search against forge badge (#1095), name the PR's forge in default remote-comments export header (#1096), move backend factory and PR-target parsing into src/forge (#1097), add ForgeKind capabilities and runner-free canonical lookup (#1099), and document the core-isolation invariant (#1093)
+  Bug Fixes & Hardening
+  - Give each hunkless diff its own content hash by @paulfariello in #1027
+  - fix(review): display expander button even when its adjacent hunk is collapsed by @OmriSteiner in #1071
+  - fix(path): normalize dot-prefixed pathspecs by @BlueX888 in #1077
+  - fix(diff): accept blank context lines without space prefix by @BlueX888 in #1078
+  - fix(stdin): preserve no-prefix paths starting with diff prefix letters by @BlueX888 in #1079
+  - fix(review): save reviewed marks as they are made by @oronbz in #1081
+  - fix(sessions): drop locked comments when deleting the open review by @BlueX888 in #1085
+  - fix(single-file): defer startup scroll until viewport is measured by @BlueX888 in #1088
+  - fix(review): keep whole-review marks across narrowed reloads by @BlueX888 in #1104
+  - fix(pr): refresh read-only state on same-head reload by @BlueX888 in #1105
+  - fix(all-files): honor repository-root ignore rules from a subdirectory by @BlueX888 in #1106
+  - fix(diff): handle zero-count hunk sides in gap math by @BlueX888 in #1109
+  - fix(github): preserve stderr for non-permission HTTP 403 on review submit by @pcbeingused33 in #1119
+  - Subsystem hardening sweep (@martintrojer):
+    - Persistence locks/registry, slug parsing, CLI validation, and input/update fixes (#1145)
+    - VCS (jj 0.48 timestamps, git glob/textconv, hg encoding, stdin paths), cyclic syntax grammars, and themes (#1146)
+    - Multi-forge fixes: GitLab diff anchoring, GitHub/Azure/Gitea pagination and parsers, Gerrit refs, and PR retarget race (#1147)
+    - UI modals, selector, layout, honest non-pending draft wording, and help_popup deduplication (#1148)
+    - App core: PR editor/submit range guards, watch/gap state, mouse hscroll, subdir attributes, and picker paths (#1149)
+    - UI diff rendering: unified comment box backgrounds, side-by-side commit-message search/hscroll/selection, and comment bar layout (#1151)
+  Testing, CI & Packaging (@martintrojer)
+  - fix(nix): add aws-lc to buildInputs for aws-lc-sys 0.48 (#1068)
+  - ci(e2e): parallelize e2e/run.py across up to 4 workers and run full suite on Linux / 30-scenario sample on macOS (#1122, #1123)
+  - test: remove E2E races, isolate unit/integration tests from live forges and host paths, fix E2E harness bugs, and purge redundant tests while parallelizing CI (#1142, #1143, #1144, #1150)
+  Full Changelog: v0.31.0...v0.32.0
+ReleaseNotesUrl: https://github.com/agavra/tuicr/releases/tag/v0.32.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
