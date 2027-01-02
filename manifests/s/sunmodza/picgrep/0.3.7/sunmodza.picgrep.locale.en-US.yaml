@@ -1,0 +1,97 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: sunmodza.picgrep
+PackageVersion: 0.3.7
+PackageLocale: en-US
+Publisher: Thaphon Chinnakornsakul
+PublisherUrl: https://github.com/sunmodza
+PublisherSupportUrl: https://github.com/sunmodza/picgrep/issues
+Author: Thaphon Chinnakornsakul
+PackageName: picgrep
+PackageUrl: https://sunmodza.github.io/picgrep/
+License: MIT
+LicenseUrl: https://github.com/sunmodza/picgrep/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 sunmodza
+ShortDescription: Search local images by objects, layout, OCR text, duplicates, and CLIP embeddings
+Description: picgrep is a local, offline-ready, read-only image search utility built for terminals, continuous integration pipelines, and AI coding agents. It supports object counting, spatial layout verification, OCR text matching, exclusion filtering, duplicate detection, and semantic image search via CLIP using bundled ONNX Runtime libraries with zero telemetry.
+Tags:
+- clip
+- computer-vision
+- duplicate-finder
+- image-search
+- object-detection
+- ocr
+- onnx
+- search
+ReleaseNotes: |-
+  This release fixes many wrong matches, missed texts and unclear errors. Please read the first part: some results change.
+  What you need to know first
+  Results can change
+  - Long screenshots and pages: small text in images longer than 1.8:1 is now read. Before, most of a full-page screenshot was missed (#20). @top and @bottom are relative to the whole page.
+  - Rotated photos are searched upright (EXIF), and transparent images are placed on white, or on black when their content is nearly white. Boxes, @anchors, landscape, portrait and --similar change for them.
+  - red mug now needs a red mug. The color of the whole image no longer counts. gray pink cat is one cat with both colors, and cat on red sofa works (to exclude it, write -(cat on red sofa)). A comma keeps clauses apart.
+  - Anchors on groups work: (cat | dog) @top was not filtered before.
+  - left-of, right-of, above, below match more pairs when one object is much larger. Queries that exclude such a pair, like -(a left-of b), can lose results.
+  - person near person needs two people. cat on sofa{2} counts the sofas with a cat on them.
+  - Many pixels that were called orange are now brown or gray.
+  - clip/siglip2 scores change for every prompt. Check your own ~ thresholds.
+  Licenses: plate/anpr and doc/layout are now marked AGPL-3.0, because the model files say so. --commercial-only refuses both, and @bundle/docs.
+  The first search after the update is slower. Saved model results and --similar fingerprints are computed once more. Long images also take longer: a 1280x7390 page with much text took about 7 seconds in our test, and long photos without text take about five times longer in OCR.
+  Exit codes for scripts
+  - A search path that does not exist gives 2. The other paths are still searched.
+  - picgrep search --json and picgrep pack list give 1 when nothing is found.
+  -  --limit 0 and --top 0 print nothing and give 1.
+  -  -v with --similar needs a query, and gives 2 without one.
+  -  -t3 in front of the query was searched as a word and gives 2 now. Write -t 3.
+  - picgrep doctor gives 2 for damaged files or a broken config or manifest.
+  - picgrep trust gives 2 for a package that is not installed, is no plugin, or has another version.
+  - picgrep -i gives 2 without a terminal and with options it cannot use.
+  - blur @top, landscape{2} and red:landscape are errors now.
+  External plugins must be trusted again. An approval now covers the command and endpoint too. Run picgrep trust <pack> once more. If you have grounding/dino, run picgrep install grounding/dino first, or change the command in your own copy: the old one could load Python packages from the searched folder. grounding/dino, ollama/vision and vllm/* are templates: they need an adapter that you write.
+  Packs you added yourself: add a pack again if you added it from Hugging Face as enricher or open-vocabulary, or if its label list had gaps. Ids with spaces or more than one / are no longer valid. Your own edits in the manifest of an official pack are replaced by the built-in manifest; install your file again to keep them. Installing that id, a bundle that contains it, or picgrep setup replaces your file, with a note; use your own id to keep both. v0.3.6 did not record where a pack came from. If you gave a pack of your own an official id, add it again, or better under your own id: otherwise the note, and the protection for MCP clients below, can be missing.
+  MCP clients: wrong arguments are errors now. picgrep_install takes only pack and bundle names and does not replace a pack that you added yourself, and picgrep_search does not replace an existing contact sheet.
+  Downloads: the release files named linux.x64, darwin.* and win32.x64 are gone. Use the picgrep-<target> archives.
+  New
+  - GIF (first frame) and PNM files are searched.
+  - knife and scissors work with the yolo/coco* packs and detr/rtdetr-v2. pose/yolo now gives tags such as hands_up.
+  - preferred_ocr and preferred_open_vocab at the top of config.toml choose between installed packs. doctor and the search warn when such a line has no effect.
+  - picgrep install --registry <name> chooses a registry when two offer the same pack.
+  - PICGREP_OFFLINE=1 now stops every download, also for install, pack add, registry add and update.
+  -  --exclude follows .gitignore rules.
+  - picgrep doctor checks the stored model files and lists pack updates.
+  - A search that an MCP client cancels stops soon after.
+  Fixed
+  - A word that no installed detector knows is no longer guessed by CLIP in silence. stderr says so and names the pack to install. The error for an unknown word names that pack, too.
+  - person no longer fails with E104 when pose or segmentation packs are installed.
+  - A contact sheet can no longer replace a searched photo or the --similar reference.
+  - One broken installed pack no longer stops every command. A damaged cache is moved aside with a warning.
+  - Corrected manifests of official packs work without installing the pack again.
+  - picgrep update and the installers refuse an archive that does not match its checksum.
+  - In interactive mode on Windows each key counts once.
+  -  -c --similar counts all images, not at most 10.
+  - Built-in words such as red and blur work offline in every home, also when only other packs are installed.
+  - picgrep ... | head stops the scan when head is done.
+  - A missing model file and a failing plugin are reported with the package name and what to do.
+  One-Line Install or Update (Bundled ONNX Runtime v1.20.1 + @bundle/starter included)
+  Update existing install:
+  picgrep update
+  Fresh install — macOS / Linux:
+  curl -fsSL https://sunmodza.github.io/picgrep/install.sh | sh
+  Fresh install — Windows (PowerShell):
+  irm https://sunmodza.github.io/picgrep/install.ps1 | iex
+  AI Coding Agents (Claude Code / Gemini CLI / Codex / Pi / 20+ Harnesses):
+  npx skills add sunmodza/picgrep
+  Every archive bundles ONNX Runtime v1.20.1 and THIRD_PARTY_NOTICES.txt. Linux needs x86_64 and glibc 2.28 or newer. Set PICGREP_NO_STARTER=1 for binary-only install, or --no-auto-install / PICGREP_OFFLINE=1 in air-gapped CI.
+  What's Changed
+  - docs: escape pipes in GFM table cells by @viwe-monai in https://github.com/sunmodza/picgrep/pull/18
+  - Repository audit: fix search, data safety, plugins, MCP and the release pipeline by @sunmodza in https://github.com/sunmodza/picgrep/pull/21
+  New Contributors
+  - @viwe-monai made their first contribution in https://github.com/sunmodza/picgrep/pull/18
+  Full Changelog: https://github.com/sunmodza/picgrep/compare/v0.3.6...v0.3.7
+ReleaseNotesUrl: https://github.com/sunmodza/picgrep/releases/tag/v0.3.7
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://sunmodza.github.io/picgrep/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
