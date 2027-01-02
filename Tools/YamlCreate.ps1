@@ -2787,11 +2787,11 @@ if ($script:Option -in @('NewLocale'; 'EditMetadata'; 'RemoveManifest')) {
     }
     if (Test-Path -Path "$AppFolder\..\$PromptVersion") {
       $script:OldManifests = Get-ChildItem -Path "$AppFolder\..\$PromptVersion"
-      $script:AppFolder = Join-Path (Split-Path $AppFolder) -ChildPath $LastVersion
+      $script:AppFolder = Join-Path (Split-Path $AppFolder) -ChildPath $PromptVersion
     } elseif (Test-Path -Path "$FontFolder\..\$PromptVersion") {
       $script:OldManifests = Get-ChildItem -Path "$FontFolder\..\$PromptVersion"
       # Intentionally use AppFolder here to ensure the rest of the script works as expected
-      $script:AppFolder = Join-Path (Split-Path $FontFolder) -ChildPath $LastVersion
+      $script:AppFolder = Join-Path (Split-Path $FontFolder) -ChildPath $PromptVersion
     }
     # If a new version is entered, we need to be sure to update the folder for writing manifests
     $LastVersion = $PromptVersion

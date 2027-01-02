@@ -80,3 +80,43 @@ Describe 'YamlCreate startup under strict mode' {
         $observed.Prerelease | Should -BeTrue
     }
 }
+
+Describe 'YamlCreate missing version retry' {
+    BeforeAll {
+        # Exercise the retry loop without downloading schemas or running the interactive menu.
+        $scriptPath = Join-Path $PSScriptRoot 'YamlCreate.ps1'
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$null, [ref]$null)
+        $retry = $ast.Find({
+            param($node)
+            $node -is [System.Management.Automation.Language.WhileStatementAst] -and
+                $node.Condition.Extent.Text -match '\$OldManifests\b'
+        }, $false)
+        $script:retryLoop = [scriptblock]::Create($retry.Extent.Text)
+        filter TrimString { $_.Trim() }
+    }
+
+    It 'uses the replacement version in the <folder> folder' -ForEach @(
+        @{ folder = 'manifests' }
+        @{ folder = 'fonts' }
+    ) {
+        Set-StrictMode -Version Latest
+        $PackageIdentifier = "Test.$folder"
+        $script:AppFolder = Join-Path $TestDrive "manifests\$PackageIdentifier\1.0"
+        $script:FontFolder = Join-Path $TestDrive "fonts\$PackageIdentifier\1.0"
+        $script:OldManifests = @()
+        $script:LastVersion = $null
+        $expected = Join-Path $TestDrive "$folder\$PackageIdentifier\2.0"
+        New-Item -ItemType Directory -Path $expected -Force | Out-Null
+        New-Item -ItemType File -Path "$expected\$PackageIdentifier.yaml" | Out-Null
+        Mock Read-Host {
+            if ($LastVersion) { throw 'Unexpected second version prompt' }
+            '2.0'
+        }
+
+        & $script:retryLoop
+
+        $script:AppFolder | Should -Be $expected
+        $script:PackageVersion | Should -Be '2.0'
+        $script:OldManifests.FullName | Should -Be "$expected\$PackageIdentifier.yaml"
+    }
+}
