@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: code-yeongyu.OmO.Baseline
+PackageVersion: 5.1.196
+PackageLocale: en-US
+Publisher: code-yeongyu
+PublisherUrl: https://github.com/code-yeongyu
+PublisherSupportUrl: https://github.com/code-yeongyu/oh-my-openagent/issues
+Author: YeonGyu-Kim
+PackageName: OmO (Baseline)
+PackageUrl: https://github.com/code-yeongyu/oh-my-openagent
+License: Freeware
+LicenseUrl: https://github.com/code-yeongyu/oh-my-openagent/blob/HEAD/LICENSE.md
+ShortDescription: AI coding assistant with read, bash, edit and write tools.
+Description: |-
+  OmO is a standalone terminal AI coding agent with the OMO extension built in. It keeps a memory system, CodeMode and subscription providers, and lets one prompt drive several models at once.
+  It reads, edits and runs your code from the terminal, and works with Claude, Codex, Gemini, OpenAI and other compatible providers.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- harness
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  A session host no longer grows by gigabytes while a model streams a very long reply, also when a second window joins late or reads slowly. One person's host had reached 28 GB (#18035). There is no fixed upper limit yet: a very long reply still needs more memory than a short one.
+  macOS keeps the permissions you gave. OmO is now always started from one place, ~/.omo/runtime/omo, so an update should no longer ask again whether it may open a folder or a disk. The first start of this version asks one last time (#17902).
+  Your notes are safer. When OmO tidies its memory in the background, it can no longer write over an existing note. It changes notes line by line and can take its own edits back. A note marked read_only: true now stays as it is everywhere in your memory (#16207).
+  Changed, and it can cost money: recalling stored memories now also works if only OpenRouter or an endpoint of your own is connected. The model of your session then judges them, at low effort, with up to three extra requests per question, billed like any other. The session says so once. For a cheaper model, set categories.quick.model; to turn recall off, set memory.recall.enabled to false (#18031).
+  Background tasks and isolated tasks:
+  - A message that a working task refuses no longer marks the task as failed. The task goes on, and its answer arrives (#18034).
+  - A task whose parent was killed no longer answers itself and calls the model again and again (#16960).
+  - Changes an isolated task makes inside a git submodule come back into your submodule. If they do not fit your own work there, nothing is overwritten and the task's copy is kept (#17812).
+  - An isolated task is refused, instead of undoing your uncommitted work, when its copy does not match your folder (#16492).
+  Signing in:
+  - An omo with an OMO_HOME of its own keeps a sign-in of its own. An app that sets OMO_HOME and used your shared sign-in has to sign in once. On a Mac such an omo uses the login keychain only; over SSH, run security unlock-keychain first. Your usual omo is unchanged (#18033).
+  - Signing out also reaches a device service that is not running at that moment (#17814).
+  - MCP servers keep their sign-in when another session has renewed it. One you signed in to with an older version may ask you once more (senpi#9811).
+  Faster: a session opens without connecting to the built-in context7 and grep_app servers first (#17903), long sessions need less time per tool call, and the screen freezes for a much shorter time after a turn when many facts wait to be saved (#17881). On Windows, the start-up script of the Codex edition no longer takes 20 seconds and more on computers with many PowerShell modules and no Node (#17915).
+  Thank you to everyone whose work is in this version: @alexbouvb, @Altairpaca, @berkshirehathaways, @cynkai, @Dante-dan, @dnp-sangmin, @HazemKhaled, @Hungdoan565, @LilMGenius, @marvasgit, @MoerAI, @mradwankhalil, @Nowaker, @RealThanhNguyxn, @rudycelekli, @ShiroKSH, @skygunner, @surlymochan, @Tchekda, @twotnguyen and @vpffl5854-alt. Your pull requests are in the list below.
+  Known issue, Windows with Git Bash: a command longer than about 8,000 characters is cut off without an error, so a long file written that way can end up incomplete. For long files, let OmO use its file tools instead of a command (senpi#9822).
+  Known issue, memory rules: an instruction meant for one task, such as "don't merge this one yet", can be stored as a lasting rule for every session. /agreements drop <id> removes it (#18041).
+  Known issue, memory facts: after one very long turn, OmO collects facts without its rules for what counts as one, so it may note things that don't belong there (#18051).
+  Known issue, macOS: opening Bun.WebView both in an eval cell and in a file it imports can end the session (#18049).
+  Known issue, freezes: if your memory holds one very large note that changes often, a session can still stand still for seconds after each change (#17859).
+  Known issue, Windows: updating from 5.1.188 or older may end with an EFAULT line about omo.exe.old; the update is done, check with omo --version (#17778).
+  Installed from npm or Bun as omo-ai? That package stays at 5.1.164 for now (#17310). To get this version, use the installer:
+  # macOS, Linux
+  curl -fsSL https://get.omo.dev/install.sh | bash
+
+  # Windows PowerShell
+  irm https://get.omo.dev/install.ps1 | iex
+
+  Pin Senpi 2026.12.26-8. Tool calls and prompts in long sessions take less time (senpi#9718, senpi#9719, senpi#9720), and streamed answers of a fast model no longer fall behind (senpi#9722). MCP servers keep their sign-in when another session has renewed it; a sign-in made with an earlier version may have to be made once more (senpi#9811). GitHub's remote MCP server can be tested and listed (senpi#6408). On Windows without the native terminal module, a command that is stopped or runs into its limit takes the programs it started with it (senpi#9692, senpi#9809). A sign-in file that could not be written no longer counts as changed (senpi#8518). (#18024)
+  OmO never sends a signal to a program that could not start. On Node before 24.22 / 26.10, stopping such a program could end OmO's own process group on macOS, and send the signal to an unrelated process number on Linux. OmO's own program brings Bun and was not affected. Thanks to @HazemKhaled, who proposed the same guards in #17982. (#18010, fixes #10571) (#18024)
+  Codex V2 teams select an installed LazyCodex role when spawning members. Team and ultrawork-loop guidance now requires an exact role when agent_type is exposed, choosing the worker tier by task difficulty or explorer for read-only search, so following the instructions no longer triggers the spawn guard. Model and reasoning overrides remain omitted so the role configuration supplies them. (#11060) (#18024)
+  The installation guide explains how to avoid npm command conflicts when switching package names. oh-my-opencode and oh-my-openagent share command names; remove the other package from the same npm prefix before switching. The guide also shows how to remove an old global installation before using the supported installer. (#10138, #10134) (#18024)
+  A blocked team task names each blocker once. When a task listed the same blocking task twice, the error did so as well. (#5680) (#18024)
+  The next computer engine can click on X11 without moving your pointer or taking the focus. It clicks in Tk and Athena windows while you type elsewhere, stops on the stop chord, and reads GTK windows through accessibility. A click that opens an application's own menu lets that application grab the pointer and the keyboard, as its menus always do. What X11 cannot do in the background is refused before anything is sent. On Xwayland every click is refused, because a stop chord typed in a native Wayland window would not be heard there. Pictures of a window's own pixels and accessibility reads still work. Nothing in the engine draws the agent's cursor yet. The backend is still selected only by OMO_COMPUTER_BACKEND=x11, and it stays read-only there until the engine reads a consent file. (#17682)
+ReleaseNotesUrl: https://github.com/code-yeongyu/oh-my-openagent/releases/tag/v5.1.196
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omo.dev/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
