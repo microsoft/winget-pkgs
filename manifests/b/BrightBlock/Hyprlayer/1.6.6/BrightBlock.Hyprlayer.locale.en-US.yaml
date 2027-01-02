@@ -1,0 +1,68 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: BrightBlock.Hyprlayer
+PackageVersion: 1.6.6
+PackageLocale: en-US
+Publisher: Brightblock Labs
+PublisherUrl: https://github.com/BrightBlock
+PublisherSupportUrl: https://github.com/BrightBlock/hyprlayer-cli/issues
+PackageName: Hyprlayer CLI
+PackageUrl: https://github.com/BrightBlock/hyprlayer-cli
+License: MIT
+LicenseUrl: https://github.com/BrightBlock/hyprlayer-cli/blob/HEAD/LICENSE
+ShortDescription: CLI for managing thoughts for AI coding agents
+Tags:
+- ai
+- cli
+- developer-tools
+ReleaseNotes: |-
+  Please update before you run hyprlayer thoughts sync or hyprlayer thoughts uninit again. Versions up to 1.6.5 can lose files without saying so:
+  - Permanent: thoughts uninit deleted everything in a repo's thoughts/ folder, including files you put there yourself.
+  - Permanent: thoughts sync deleted your own files in thoughts/searchable/.
+  - Recoverable from Git: if a notes folder couldn't be read, or repos/ was there but empty (a drive that wasn't mounted, for example), thoughts sync committed and pushed its notes as deleted. To get them back, first make the folder readable again, then run git log --diff-filter=D --name-only in your notes repo to find the commit, and git revert it.
+  1.6.6 fixes all three. The files Hyprlayer puts in thoughts/ are links, so your notes themselves stay in the notes repo.
+  Notes
+  - uninit, sync and init now remove only what Hyprlayer made and leave your own files alone.
+  - sync checks that a note is really gone before it records it as deleted. If it can't tell, it stops, names the folder and commits nothing.
+  - Windows: thoughts init works without Developer Mode, and running it again repairs missing or wrong links. See docs/thoughts-on-windows.md for what to watch out for.
+  - On a second computer, thoughts init accepts a clone of your notes even if one of its folders was empty, so you no longer need --force. If every sync used your own message (sync -m), you still do.
+  - If a project's folder is gone, init keeps the repo on that project instead of offering another one. It also no longer forgets repos on a disconnected drive when you press Enter.
+  - Windows: sync stops if there's a junction inside the notes repo and tells you how to fix it safely. Before, sync got stuck, and following Git's advice to stash could delete the files behind the junction.
+  Agent files
+  - Agent files install on Windows without Developer Mode.
+  - If a file of yours has the same name as one of Hyprlayer's, hyprlayer ai status lists it and hyprlayer ai resolve lets you keep yours or replace it.
+  - Edits you made in installed agent files are backed up before an update replaces them.
+  Installing and updating
+  - When an update installs at startup, the command you typed now still runs.
+  - An update that can't start on your computer is not installed, and the old version stays.
+  - Installing agents and updating no longer run into GitHub's limit of 60 anonymous requests an hour. Updating from 1.6.5 still uses the old code, so the limit can apply one last time.
+  - Behind a company proxy that inspects HTTPS, Hyprlayer now trusts the certificates installed on your computer, and those in SSL_CERT_FILE and SSL_CERT_DIR. Before, installing and updating failed with UnknownIssuer (#39). Updating from 1.6.5 still uses the old code, so behind such a proxy, install 1.6.6 with your package manager or download it from this page.
+  - Windows: reinstalling with install.ps1 no longer deletes your own files in ~\.hyprlayer.
+  Messages
+  - Errors that ask you to do something now put each command on its own line, ready to copy.
+  - sync says "Couldn't pull the notes" and what to do next when the network or the remote is the problem, and mentions a conflict only when there is one.
+  Known limits
+  - Notes missing from a partial cloud download look the same as notes you deleted, so sync still records them as deleted. They stay in Git history.
+  - If a file in your notes repo is ignored by Git and another computer pushes one with the same name, sync replaces yours, as git pull does. Keep files like that outside the notes repo.
+  - Company certificates must be version 3 certificate authorities. An old version 1 root isn't trusted.
+  - A proxy address that starts with https:// is ignored, and Hyprlayer connects directly.
+  What's Changed
+  - Hard-link agent files when Windows refuses a symlink by @bitshiftxr in #54
+  - Show agent file conflicts and let the person settle them by @bitshiftxr in #55
+  - Keep edits made in installed agent files by @bitshiftxr in #56
+  - Make thoughts init work on Windows without Developer Mode and repair half-made links by @bitshiftxr in #53
+  - Settle conflicts for the version asked for, and catch edits under linked folders by @bitshiftxr in #57
+  - Say that an ignore rule on another branch can expose notes by @bitshiftxr in #58
+  - Install and update without GitHub's API limit by @bitshiftxr in #59
+  - Quote the path in the resolve commands Hyprlayer prints by @bitshiftxr in #60
+  - Settle the remaining agent-file conflicts and never damage an installed skill by @bitshiftxr in #61
+  - Keep people's own files when thoughts init, sync and uninit clean up by @bitshiftxr in #62
+  - Run the command after a startup update, and make updates safer by @bitshiftxr in #63
+  - Trust the computer's certificates and SSL_CERT_FILE by @bitshiftxr in #64
+  - Put the commands in error messages on their own lines by @bitshiftxr in #65
+  - Bump Cargo.toml to 1.6.6 for the v1.6.6 release by @bitshiftxr in #66
+  Full Changelog: v1.6.5...v1.6.6
+ReleaseNotesUrl: https://github.com/BrightBlock/hyprlayer-cli/releases/tag/v1.6.6
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

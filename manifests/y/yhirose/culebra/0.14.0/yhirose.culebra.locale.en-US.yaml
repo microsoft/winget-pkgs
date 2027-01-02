@@ -1,0 +1,49 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: yhirose.culebra
+PackageVersion: 0.14.0
+PackageLocale: en-US
+Publisher: Yuji Hirose
+PublisherUrl: https://github.com/yhirose
+PublisherSupportUrl: https://github.com/yhirose/culebra/issues
+PackageName: culebra
+PackageUrl: https://github.com/yhirose/culebra
+License: MIT
+LicenseUrl: https://github.com/yhirose/culebra/blob/master/LICENSE
+ShortDescription: Programming language with a bytecode VM, JIT, and AOT compiler
+Moniker: culebra
+Tags:
+- bytecode-vm
+- jit-compilation
+- language
+- llvm
+- programming-languages
+ReleaseNotes: |-
+  Highlights
+  - culebra build is much faster on a large program: it compiles in parts, on all cores, with --error-trace too. An 18,000-line program builds in 36 s instead of 109. A 3D game whose modules hold a very long top level builds in 90 to 114 s instead of 1,172 (Apple M1 Pro).
+  - An effect body means what a plain function's does: an effect fn or a handle body is compiled as written, and suspends where it performs. A perform may now stand in a try, a match, a condition, an argument, a literal or the side && may skip.
+  - --jit starts a program with a very long top level sooner when nothing is cached yet: the game above in under 100 s instead of about 350.
+  Behaviour changes
+  Most of these are in programs that use effects. One that relied on the old behaviour may now stop with an error, or release things in another order.
+  - A type in an effect body is checked wherever a handled value is bound. let x: T = perform op(), a let x: T of an effect fn's result, and the parameters of a handler's clause and of return used to drop the type; a wrong value is now a TypeError.
+  - Operands are evaluated in order, as in a plain function: 1 / 0 / perform t(3) raises before it performs.
+  - A variable of an effect body is released when its scope is left, last declared first. It was kept until the body ended, so a __drop__ ran late. A for left early closes its generator, unless a continuation was resumed while it walked.
+  - What a perform raises is raised where it stands, so a try around it catches it: an operation with no handler, and what a clause without resume throws.
+  - A continuation resumed twice gives each fork its own variables, also those a closure writes, and its own place in a for over an array, a range, a string, an object and the like. A generator stays one in every fork; the language reference lists what does.
+  - A continuation cannot be sent to another thread, as a generator cannot.
+  - A top level past a size only a very large program reaches (16,384 blocks of compiled code, all modules together) is no longer optimized by culebra build, and --jit compiles it with its fast backend. Functions are optimized as before. A heavy loop written straight in such a top level runs slower: move it into a function. The executable is somewhat larger (81 MB instead of 74 for the game above).
+  Changes
+  Language / interpreter
+  - A return or a labelled jump may leave a loop that performs nothing.
+  - A defer or a named fn may stand in a nested block of an effect body. A perform in a defer is still a SyntaxError.
+  - An effect fn may be called before its declaration, and an effect fn f<T> takes parameters of type T.
+  - A handler clause's parameter may be a pattern, and may be mut.
+  - A name declared again in an effect body keeps the value it shadows until its scope ends.
+  JIT / AOT
+  - culebra build needs less memory for most large programs: 1.9 GB at the most instead of 3.7 for the 18,000-line one.
+  - A call with keywords to a generator or an effect fn that takes **rest could lose that Object to a collection under --jit. It no longer does.
+  Full diff: v0.13.0...v0.14.0
+ReleaseNotesUrl: https://github.com/yhirose/culebra/releases/tag/v0.14.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

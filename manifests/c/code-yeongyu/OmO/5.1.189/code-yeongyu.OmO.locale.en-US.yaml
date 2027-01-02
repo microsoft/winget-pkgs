@@ -1,0 +1,124 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: code-yeongyu.OmO
+PackageVersion: 5.1.189
+PackageLocale: en-US
+Publisher: code-yeongyu
+PublisherUrl: https://github.com/code-yeongyu
+PublisherSupportUrl: https://github.com/code-yeongyu/oh-my-openagent/issues
+Author: YeonGyu-Kim
+PackageName: OmO
+PackageUrl: https://github.com/code-yeongyu/oh-my-openagent
+License: Freeware
+LicenseUrl: https://github.com/code-yeongyu/oh-my-openagent/blob/HEAD/LICENSE.md
+ShortDescription: AI coding assistant with read, bash, edit and write tools.
+Description: |-
+  OmO is a standalone terminal AI coding agent with the OMO extension built in. It keeps a memory system, CodeMode and subscription providers, and lets one prompt drive several models at once.
+  It reads, edits and runs your code from the terminal, and works with Claude, Codex, Gemini, OpenAI and other compatible providers.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- harness
+- large-language-model
+- llm
+- programming
+ReleaseNotes: |-
+  Known issue, please read if you run tasks with isolated: when a finished task's changes could not be brought back (it reports retained with an error), its folder in ~/.omo/wt is the only copy of that work, and the next start of omo deletes it. This is not new in this version. Isolation is off by default. Until the next version cures it, copy the work out before you start any session in any project:
+  cp -a ~/.omo/wt/<folder>/m ~/saved-work
+  Checked on Linux only. Details: #17820
+  Also with isolated tasks: please don't send another message to an isolated task that has already finished; start a new task instead. Work it does after such a message may be lost, although the task says completed. Details: #17825
+  On Windows, omo update from v5.1.188 or older can still end with an EFAULT error once, although the new version is installed. Start omo again and check omo --version (#17778).
+
+  Pin Senpi 2026.12.23-7 (carrying senpi#9496, senpi#2883, senpi#9521, senpi#9522, senpi#6825, senpi#9526, senpi#9525, senpi#6700 and senpi#9535): when a provider names a waiting time on a 503 or inside a stream, the turn waits that long, up to 30 minutes, instead of failing; on a Claude subscription, a tool call that ran is no longer reported to the model as missing; on macOS, an open session no longer costs fseventsd CPU for every write below its folder; a command with a long quoted text is no longer refused with ENAMETOOLONG; with full access, a path in an unreadable folder no longer raises a question; curl and similar tools started by the bundled bun can use HTTPS; completion() in eval reaches models an extension registered. (#17789)
+  Fixed
+  - On Windows, omo update no longer ends with an EFAULT error after the new version is already installed. An update is done by the version you have, so the message can appear once more when updating from 5.1.188 (#17778, first reported by @matheusmendes720 in #14858) (#17786)
+  - On Windows, an update that is rejected because the new version does not start now tracked internally that reason, instead of an error about a file that could not be deleted. (#17786)
+  - A task child that runs inside the parent process is now woken when its background terminal command, monitor or detached eval cell finishes. Before, the task waited 60 seconds and ended as an error although the command had succeeded (fixes #17774) (#17785)
+  - When such a child ends its turn with an open to-do, it is now asked up to twice to continue, like other task children, and its last answer is the result the parent sees. (#17785)
+  - An answer in a session with memory enabled no longer rereads every reflection completion record four times, so its CPU cost no longer grows with the 30 days of records kept. A record is read again only when its file changes, and a terminal session no longer builds the memory snapshot that only RPC clients receive. A client that subscribes to an open session now gets the full snapshot at once. (#17776, fixes #17775)
+  Changed
+  - Tests now protect the Windows shell lookups that stay when OmO Native brings its own bash: Git Bash and PowerShell in the Codex and OpenCode editions, and the Git for Windows locations used for memory. Behavior is unchanged (refs #17398) (#17736)
+  - dba8acbea3 Merge pull request #17794 from code-yeongyu/fix/facts-provider-cleanup-order
+  - 19b50d0093 Merge pull request #17785 from code-yeongyu/fix/in-process-child-wake
+  - 298ab0b526 tracked internally): shut the memory down before removing its tracked internally folder
+  - d57d4651d6 docs(changes): add the change note for #17789
+  - 3f368fa7b5 Merge commit '662f8dc26c9a2d3d828fd4c007d56a7237a5a992' into omo32/expected-dev
+  - f6215202fa Merge pull request #17786 from code-yeongyu/fix/windows-update-leftover
+  - d3a972df88 Merge pull request #17776 from dnp-sangmin/fix/17775-memory-completion-rereads
+  - dc3de1e37e docs(changes): add the change note for #17786
+  - f536b5fc3c docs(changes): add the change note for #17785
+  - 15d15e5524 fix(omo-native): keep the real reason when a rejected update cannot be cleaned up on Windows
+  - 27390e91f7 fix(omo-native): a leftover old executable no longer fails a finished update on Windows
+  - 809dbce65d docs(changelog): add the fragment for #17776
+  - deacfb7316 perf(memory): stop rereading every completion record on each answer (fixes #17775)
+  - 36b2c4e47e Merge pull request #17773 from code-yeongyu/release/v5.1.188-source-state
+  - 91ef6b95cc Land release v5.1.188 on dev
+  - 344dbf80f1 Merge pull request #17736 from code-yeongyu/cleanup/17398-windows-shell-fallbacks
+  - 386ba9e9a2 Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+  - fdef362c53 Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+  - c634718227 tracked internally): run the bootstrap script in its own folder (#17398)
+  - ea2c9d7882 Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+  - 13136d95f2 Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+  - 49a3621881 docs(changelog): name the pull request in the fragment (#17398)
+  Thank you to 3 community contributors:
+  - @doribot-ai:
+    - tracked internally): model provisioning of the optional bundled shell (#17368)
+    - feat(omo-native): provision the bundled shell without risking the start (#17368)
+    - build(binary): carry the bundled shell in Windows runtimes (#17368)
+    - build(omo-native): record the bytes of the bundled Windows shell 1.0.0
+    - tracked internally): prove the bundled shell from a built Windows binary
+    - fix(ci): keep Rust builds and temporary files from starving Windows shard 2a (#17710)
+    - Merge dev into fix/17710-windows-shard-load
+    - Merge origin/dev into feat/17368-pr
+    - docs(changelog): name the pull request in the fragment for #17729
+    - tracked internally): expect Windows file modes and drop a stale knip row
+    - fix(release): allow the skipped Rust build step in Windows part b (#17710)
+    - fix(omo-native): unpack the bundled shell after everything a start needs
+    - docs(changelog): name the pull request in the fragment (#17398)
+    - Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+    - Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+    - tracked internally): run the bootstrap script in its own folder (#17398)
+    - Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+    - Merge origin/dev into cleanup/17398-windows-shell-fallbacks
+    - Merge pull request #17736 from code-yeongyu/cleanup/17398-windows-shell-fallbacks
+    - Land release v5.1.188 on dev
+    - fix(omo-native): a leftover old executable no longer fails a finished update on Windows
+    - fix(omo-native): keep the real reason when a rejected update cannot be cleaned up on Windows
+    - fix(native): put back a bundled shell file that was removed after provisioning
+    - tracked internally): retry the removal of a just-run bash.exe and tighten the shell model
+    - docs(changes): add the change note for #17785
+    - docs(changes): add the change note for #17786
+    - fix(native): put a lost shell file back once per build
+    - fix(native): keep the shell repair record per build and name the lost file
+    - Merge pull request #17776 from dnp-sangmin/fix/17775-memory-completion-rereads
+    - Merge pull request #17786 from code-yeongyu/fix/windows-update-leftover
+    - Merge commit '662f8dc26c9a2d3d828fd4c007d56a7237a5a992' into omo32/expected-dev
+    - docs(changes): add the change note for #17789
+    - tracked internally): shut the memory down before removing its tracked internally folder
+    - Merge pull request #17785 from code-yeongyu/fix/in-process-child-wake
+    - Merge remote-tracking branch 'origin/dev' into feat/17368-shell-in-windows-binary-pr
+    - Merge pull request #17794 from code-yeongyu/fix/facts-provider-cleanup-order
+    - tracked internally): leave out a directory that is removed while tests are listed
+    - Merge pull request #17796 from code-yeongyu/fix/test-discovery-vanished-dir
+    - Merge dev into fix/17710-windows-shard-load
+    - Merge remote-tracking branch 'origin/dev' into feat/17368-shell-in-windows-binary-pr
+    - Merge fix/17710-windows-shard-load (#17722) into feat/17368-shell-in-windows-binary-pr
+    - Merge pull request #17722 from code-yeongyu/fix/17710-windows-shard-load
+    - Merge pull request #17729 from code-yeongyu/feat/17368-shell-in-windows-binary-pr
+  - @dnp-sangmin:
+    - perf(memory): stop rereading every completion record on each answer (fixes #17775)
+    - docs(changelog): add the fragment for #17776
+  - @vibewriter-hand:
+    - docs(changelog): add the fragment for #17822
+  omo-ai remains on 5.1.164 pending npm review.
+ReleaseNotesUrl: https://github.com/code-yeongyu/oh-my-openagent/releases/tag/v5.1.189
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://omo.dev/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

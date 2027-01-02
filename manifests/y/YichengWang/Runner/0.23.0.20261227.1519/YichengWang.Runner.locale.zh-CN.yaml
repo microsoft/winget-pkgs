@@ -1,0 +1,38 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: YichengWang.Runner
+PackageVersion: 0.23.0.20261227.1519
+PackageLocale: zh-CN
+ShortDescription: 让 Claude Code、Codex、Copilot CLI 等终端编码智能体在同一个 mission 上协同工作。
+Description: Runner 是一款原生桌面应用，让终端智能体协同工作。Claude Code、Codex、OpenCode、Cursor CLI、Grok Build、Antigravity CLI、Copilot CLI 与 pi 可以在同一个任务、同一个 mission 中配合，每个智能体都保留自己真实终端里的 TUI，由 lead 把决策带回给你。Runner 的一切能力都对应一个 `runner` 命令：mission、crew、role、project、chat、session 与 msg 都能在命令行操作，后台服务是 `runnerd`。智能体在 Windows 上原生运行，不需要 WSL，PowerShell 7 为可选。当前状态：alpha，持续发布。原生支持 macOS（Apple Silicon）与 Windows（x64，Windows 10 1809 或更高版本）；不支持 Intel Mac、Windows ARM64 与 Linux。安装程序、应用与 CLI 辅助程序均使用签发给 Open Source Developer Yicheng Wang 的 Certum 开源代码签名证书签名。
+Tags:
+- claude-code
+- codex
+- 人工智能
+- 命令行
+- 控制台
+- 终端
+ReleaseNotes: |-
+  Runner 0.23.0 是 macOS、Windows 和 Linux 上基于 0.22.3 的功能版本。
+  新功能
+  - 同级 Files & Changes 窗格与启动器底部工具栏。 在本地实时聊天和终端标签页中，Files 与 Changes 现作为标签页布局中的同级窗格打开，而非固定右侧边栏，支持拖动手柄重排、调整分隔条、最大化（⇧⌘↩ / Ctrl+Shift+Enter）以及直接打开独立 Files 标签页。⌘N / Ctrl+N 启动器新增底部工具栏（Terminal、Files / Changes、Mission），Split 菜单新增 Files / Changes，Settings → Panes → Files 取代 Settings → Right sidebar 并提供独立的 Enable Files 总开关；⌘/ / Ctrl+/ 在实时标签页中不再占用（将 Ctrl+/ 留给终端程序），在任务与已归档对话中继续用于切换右侧边栏。(#1817, #1849)
+  - 终端文件链接默认仅展示预览与一次性 Split → Files 提示。 在实时终端中点击本地文件路径（⌘-click / Ctrl-click）打开首个文档时，同级 Files 窗格默认隐藏目录树直接展示文件内容（窄窗口或只读镜像窗口则自动打开或复用独立 Files 标签页，不挤压原标签页）。在首次安静空闲时还会弹出一次性 Split → Files 引导提示，不抢占终端键盘输入。(#1843)
+  - All Hosts 多主机侧边栏视图与统一 Computers 选择器。 配对至少一台远程电脑后，All Hosts 在同一侧边栏汇总 This computer 与所有在线配对电脑的运行中和待处理会话，并在启动器提供 Host 切换、每台主机右键菜单、可选跨主机 Pinned 分组以及 Settings → Left sidebar 中的 Hosts 筛选。左下角 Computers 按钮（⇧⌘H / Ctrl+Shift+H）可在 All Hosts、This computer 与单主机远程窗口间对称切换，并保持已打开的远程标签页在线。(#1665, #1832)
+  - 远程终端支持粘贴图片与文件。 可在任意交互式远程终端（直接聊天、拆分窗格、任务成员终端与抽屉 Shell）中粘贴截图（⌘V / Ctrl+V）、粘贴已复制文件或拖入本地文件。Runner 会经加密通道私有上传至主机、按顺序粘贴带引号的主机路径（Windows 主机的 WSL2 会话会自动转换路径）且不自动回车，并在会话归档或 24 小时后自动清理。(#1215)
+  - 远程聚焦窗格优先与隐藏标签页输出暂停。 在较慢的远程连接下，Runner 会自动优先传输当前聚焦终端窗格的输出，并暂停隐藏后台标签页的实时终端流（同时保持控制权租约、退出状态与标题更新），切换回来时无缝追齐。(#1580)
+  - CLI 支持远程会话管理与任务关联。 全局 --node <node> 现支持 runner session start（含 --prompt、--prompt-file、--worktree 与 --shell）、list、show、stop、resume、restart、archive、rename、pin、unpin 与 fork，以及 runner mission link --chat <session> 和 runner mission unlink。(#1807, #1806)
+  - Markdown 图片内联预览。 Files → Rendered 中的 Markdown 文件现支持内联显示工作区本地图片与 HTTPS 图片（普通 http:// 与损坏链接降级为替代文本标签），本地任务 Feed 消息与提问卡片也支持内联展示工作区图片并点击放大查看。(#1786)
+  - oh-my-pi CLI 动态模型发现。 Runner 现会在后台调用 omp models --json --no-extensions 填充 oh-my-pi 模型选择器，同时保留手动输入提供商/模型 ID 的能力。(#1875)
+  - 更清晰的远程访问线路开关与配对提示。 Settings → Remote access 将 Local network 与 Tailscale 下拉菜单改为独立开关，并在所有入站线路关闭时明确提示 Pair a device 不可用的原因。(#1793)
+  问题修复
+  - Files & Changes 刷新提速与本地标签页保存移出前台线程。 合并重复的 Git 刷新并折叠串行 Git 调用链，缓存 Windows 下的 Git PATH 查找并减少重复 NTFS stat 调用，忽略删除已选 Changes 基准分支时的重复 ref 目录监听事件，平衡多视图共享文件监听的注册与释放，按目标身份区分监听事件（保持已停止的 WSL2 发行版休眠直至显式唤醒），并将本地标签页布局保存及 Files 路径/监听刷新移出 UI 线程，确保在其他窗格中输入流畅不卡顿。(#1631, #1632, #1838, #1851, #1852, #1855)
+  - 更可靠的远程写入与更明确的 CLI 投递报错。 超时的远程请求会在首次发送前取消，不再在重连后迟到生效；远程 CLI 写入永不自动重试，并明确区分未发出、主机拒绝、结果未知以及 session archive --with-missions 部分完成，同时给出核查命令。(#1851, #1853)
+  - 缩放时保留终端选区并消除同尺寸接管瞬时缩放。 当跟踪的文本与几何结构仍然一致时，本地与只读镜像窗格的终端选区现会在仅改行数、列宽重排及完整块选区缩放后保留（仅在被裁切或移出缓冲时干净清除），且双端尺寸一致时点击 Take control 不再触发多余的瞬时缩放。(#1876)
+  - Windows 终端回滚与选区修复。 修复 Windows 下终端程序启用鼠标捕获时 Shift+Wheel 无法绕过以滚动历史的问题，并确保滚动查看历史时使用 Ctrl+Insert（复制且保留选区）或空闲输入法组合回调不再跳回底部。(#1826, #1796)
+  - 侧边栏、窗格标题栏与焦点修复。 将 macOS 窗口控制按钮与导航按钮和窗格标题栏对齐并移除会话标题栏中多余的修改计数徽标；在 Active 视图中将仅含同一角色的拆分标签页保留在 Roles 分组下；统一 All Hosts、Active 与 Projects 的行点击与数字快捷键（⌘1–9 / Ctrl+1–9）目标；消除标签切换时的多余重绘；返回此前聚焦的远程任务 Feed 输入框时自动恢复焦点与光标。(#1860, #1848, #1854, #1850, #1876)
+  - 终端链接、MCP 禁用状态、OpenCode 思考力度与 Shell 生命周期修复。 将已完整的 :line / :line:col 终端文件链接后缀与下一行的纯数字输出分离；在 MCP 列表中将配置中原生禁用的条目（Disabled in config，如 Codex enabled = false）与未注册服务器区分开；在启动和 /new 时保留所请求的 OpenCode v2 思考力度变体，且恢复会话时不覆盖用户在原生 TUI 中主动修改的选择；将独立与抽屉 Shell 的启动和恢复从智能体角色准备流程中拆离。(#1876, #795)
+  Nightly 渠道
+  - macOS 正式版与 Nightly 构建已分别迁移至 macos-26（Apple Silicon）和 macos-26-intel（Intel x64），将两种架构拆分到独立的 GitHub runner 池以减少排队超时。(#1861)
+ManifestType: locale
+ManifestVersion: 1.28.0

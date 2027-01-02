@@ -1,0 +1,117 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: mxhm11cr.WSM
+PackageVersion: 0.3.0
+PackageLocale: en-US
+Publisher: mxhm11cr
+PublisherUrl: https://github.com/mxhm11cr
+PublisherSupportUrl: https://github.com/mxhm11cr/WSM/issues
+PackageName: WSM
+PackageUrl: https://github.com/mxhm11cr/WSM
+License: Apache-2.0
+LicenseUrl: https://github.com/mxhm11cr/WSM/blob/HEAD/LICENSE
+Copyright: Copyright 2026 mxhm11cr and WSM contributors
+ShortDescription: Run supported macOS applications in their own windows on the Windows desktop through a managed, virtualized macOS runtime.
+Description: |-
+  WSM brings macOS applications to the Windows desktop. Inspired by the convenience of WSL, it manages a virtualized macOS runtime in the background and presents supported apps in their own windows alongside Windows applications, with taskbar integration, Start menu and desktop shortcuts, shared clipboard, and access to Windows drives from Finder.
+  The same installer supports Intel/AMD x64 PCs with WHPX hardware virtualization and Windows on ARM64 through x64 emulation with QEMU TCG software emulation. The package does not include a macOS disk image: initial setup downloads macOS from Apple and requires an internet connection, a Vulkan-capable GPU, and sufficient disk space. WSM is still under active development, and hardware and app compatibility vary.
+Tags:
+- macos
+- virtual-machine
+- virtualization
+- vm
+ReleaseNotes: |-
+  WSM 0.3.0
+  Mac apps across your monitors, configurable file sharing, and more reliable setup.
+  WSM 0.3.0 adds support for more than one monitor, lets you choose which Windows folders macOS can see, adds an optional Mac keyboard, and fixes the shared clipboard getting in the way of Windows apps. It also works through the setup and sign-in problems reported since 0.2.9.
+  WSM with macOS Tahoe (26) is generally stable for everyday use. Individual apps and hardware combinations can still have issues. macOS 27 remains experimental.
+  Run WSM-Setup-0.3.0.exe to update your existing installation. Your macOS runtime, Mac apps and settings are preserved. Save your Mac documents and quit WSM completely from the system tray before updating.
+
+  | Where setup stopped in 0.2.9 | What happened                                                                               | What 0.3.0 does                                                                                      |
+  | ---------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+  | 42%, some AMD PCs            | macOS lost its NVMe disk and hung on the Apple logo or returned to Recovery                 | Starts the installer again with a SATA disk                                                          |
+  | 42%, laptops with two GPUs   | The graphics driver crashed while it showed macOS's window                                  | Goes on without the window, then with compatible graphics if it crashes again                        |
+  | 50%                          | The installer script arrived in macOS with wrong characters                                 | Notices it and types the script again, slower                                                        |
+  | 74%, then 42% at every retry | The downloaded macOS installer was damaged, and setup kept using it                         | Says so, and Try again downloads it again                                                            |
+  | 92%                          | Setup didn't recognize macOS's first screen, or waited for a disk that was never quite idle | Recognizes both                                                                                      |
+  | 93%                          | macOS started normally instead of its Recovery, at every try                                | Requests Recovery as soon as the runtime starts and retries promptly if macOS boots normally instead |
+
+  Download WSM only from the official repository's Releases page. Avoid third-party installer sites, mirrors and repackaged downloads. Treat unsolicited commands or downloads advertised as fixes in issue comments with caution.
+
+  Highlights
+  - More than one monitor: choose the screen Mac apps open on. Windows left on a screen you unplug come back.
+  - Choose what macOS can see: all your drives, only the folders you pick, or nothing, and read-only if you like (#337).
+  - Clipboard that stays out of the way: Ctrl+V works again in Windows apps while WSM is running (#338).
+  - Mac keyboard: Ctrl, Alt and the Windows key work as Control, Option and Command, for Mac shortcuts and VoiceOver (#342, #187).
+  - Ultrawide and 16:10 screens: more sizes for the Mac screen, including the size of any monitor connected to this PC (#221).
+  - Setup gets further: the causes in the table above (#319, #320, #324, #343, #346, #358, #360).
+  - Sign-in repairs itself: WSM restores a missing automatic login, and accepts a password you changed inside macOS (#322, #324, #361).
+  - Your wallpaper stays: Mac mode no longer leaves the desktop black (#315, #336, #362).
+
+  More than one monitor
+  Settings > General > Open Mac apps on has three choices:
+
+  | Choice                            | Where a Mac app opens                     |
+  | --------------------------------- | ----------------------------------------- |
+  | Screen with the pointer (default) | The monitor your mouse pointer is on      |
+  | Main screen                       | Always the main Windows monitor           |
+  | Where they were last              | Where each app's window was the last time |
+
+  - Mac mode's window follows the same setting.
+  - The Mac menu bar that appears on hover uses the edges of the monitor its window is on.
+  - When you unplug a monitor, the Mac windows on it move to one that is still there. A fullscreen window takes the new monitor's size.
+  Mac apps can be placed across your Windows monitors, but macOS itself still has one configured display. Mac mode shows that display in a single window. This release does not add multiple independent displays inside macOS.
+
+  What macOS can see
+  Until now, macOS could open every Windows drive. Settings > Devices & files > What macOS can see now offers:
+  - All drives, as before. This is the default, so nothing changes when you update.
+  - Selected folders: only the folders or drives you add to the list.
+  - Nothing.
+  Turn on Read-only to let Mac apps open your Windows files without being able to change or delete them. Files you drag onto a Mac app are copied to it when their folder isn't shared (#337).
+
+  Keyboard and clipboard
+  - Clipboard: WSM reads the Windows clipboard only once it has been left alone for a moment, or when a Mac window becomes active. Pasting in Windows apps with Ctrl+V is no longer interrupted. Settings > General > Shared clipboard switches it off completely; it is on by default (#338).
+  - Mac keyboard: turn it on in Settings > General. Ctrl, Alt and the Windows key become Control, Option and Command, and shortcuts such as Alt+Tab go to macOS while a Mac window is active. Press the right Ctrl key alone to give the shortcuts back to Windows. VoiceOver needs this setting. It is off by default (#342, #187).
+
+  Signing in and the macOS password
+  - Stuck at the login window: WSM checks whether macOS's automatic login is still set up, writes back what is missing, and restarts macOS once (#322, #324, #344).
+  - Password changed inside macOS: WSM couldn't sign in any more and said only that the new password was refused. Now it tells you what is wrong. Open Settings > Runtime password > Change, type the password you use in macOS, and WSM saves it (#361).
+  - Opening an app too early: when macOS isn't signed in yet, WSM says so instead of reporting a problem with the app (#335, #355).
+
+  Mac mode and the Mac screen
+  - Wallpaper: macOS keeps your wallpaper in Mac mode, instead of a black desktop after some starts (#315, #321, #336, #362).
+  - Screen sizes: Settings > Performance > Mac screen now has 21:9 and 32:9 sizes and more 16:10 ones, and lists the size of each monitor connected to this PC, up to 8K. Your current size stays until you change it (#221, #330).
+
+  Languages and guides
+  - Simplified Chinese: the whole interface is translated, and there is a Chinese README (#197, #317).
+  - Korean: a guide to downloading and setting up WSM (#363).
+  - The remaining untranslated setup sentences are translated in all 13 languages.
+  - The README explains why macOS has no Wi-Fi in WSM and why iPhone Mirroring doesn't work (#350).
+
+  Runtime and stability
+  - Shared files: a file with an unusual date no longer crashes the shared-file server, and changing over between two window reporters no longer loses windows (#327).
+  - SSH: WSM's connection to macOS ignores your own SSH configuration (#339).
+  - App library: the number of apps is right, and icons that failed to load are tried again (#318).
+  - Reports: Windows 11 is no longer called "Windows 10" in logs and diagnostic reports (#353).
+  - macOS 27: still built with Liberator beta 8. Beta 12 was tried on one PC and was not faster.
+
+  Areas we are exploring
+  These are areas for further work, with no release dates committed:
+  - macOS 27: startup, app-launch and menu performance when an improved graphics or translation path is ready.
+  - Clipboard: copying images as well as text between Windows and macOS.
+  - WSM Manager: a refreshed interface, improved display scaling, and light/dark theme support (#287, #364).
+  - Input methods: easier switching between Windows and macOS input methods (#311).
+  - Runtime management: removing macOS 27 from Settings (#313).
+  - Hardware coverage: more testing on physical AMD and Windows-on-ARM64 PCs.
+
+  Known issues
+  - Setup fixes that need your PC: several problems above happen only on certain hardware. They were fixed from the logs in your reports and checked with automated tests, not on the PCs that had them. If setup still stops, please add a new diagnostic report to the matching issue.
+  - Multi-monitor coverage: this feature is new and has not been tested broadly across monitor arrangements. Please report windows that open on the wrong screen.
+  - Monitors with different scaling: Mac apps use one size on all monitors. Change it in Settings > General > Mac app size.
+  - Smart App Control: WSM's programs are not code-signed yet and can be blocked on PCs enforcing Smart App Control (#190).
+  - Wi-Fi and nearby devices: macOS in WSM uses a virtual wired network, so iPhone Mirroring, AirDrop and Handoff don't work.
+  - macOS 27 remains experimental.
+ReleaseNotesUrl: https://github.com/mxhm11cr/WSM/releases/tag/v0.3.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

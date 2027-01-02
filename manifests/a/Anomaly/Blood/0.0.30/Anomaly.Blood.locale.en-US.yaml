@@ -1,0 +1,48 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Anomaly.Blood
+PackageVersion: 0.0.30
+PackageLocale: en-US
+Publisher: Anomaly
+PublisherUrl: https://anoma.ly/
+PublisherSupportUrl: https://github.com/anomalyco/blood/issues
+Author: Anomaly
+PackageName: Blood
+PackageUrl: https://blood-lang.org
+License: MIT
+LicenseUrl: https://github.com/anomalyco/blood/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2027 Anomaly
+ShortDescription: A fast systems programming language that compiles to native code and WebAssembly.
+Description: Blood is a systems programming language that compiles to native code and WebAssembly. It features incremental checks, compile-time ownership memory safety without a garbage collector, structured concurrency, algebraic service effects for testing, and batteries-included standard libraries.
+Tags:
+- blood
+- cli
+- compiler
+- programming-language
+- systems-programming
+- webassembly
+ReleaseNotes: |-
+  Blood 0.0.30
+  Blood 0.0.30 is a focused point release on top of Blood 0.0.29 containing compiler, toolchain, and standard package fixes. There are no public std/ or pkg/ signature removals, changes, or additions in this release (api-diff: 0 removed, 0 changed, 0 added).
+  Warning
+  Early pre-alpha; no backward compatibility before 1.0. Crypto and TLS (std.crypto, pkg/crypto, pkg/bls, pkg/jwt, pkg/kzg, pkg/merkle, pkg/secp256k1, pkg/tls) and their bindings are unaudited; do not use in production.
+  Breaking changes
+  - Toolchain (non-Windows AArch64): Targeting non-Windows AArch64 (including Linux arm64 and macOS arm64) now requires upstream Clang 18 or newer, or Apple Clang 17 or newer, matching the existing in-process libLLVM 18+ floor. Windows arm64 and non-AArch64 targets keep the existing Clang 16+ floor. On Debian 12 arm64, install clang-19 and lld-19 (clang-18 is not packaged in bookworm main), or set BLOOD_CC to a supported Clang 18+ binary.
+  - Ownership: Rebinding a borrowed (lent) local variable while an inline slot borrow derived from it is still live is now rejected (including across sibling call arguments). Returning or storing a view buf<T> formed from a lent local is likewise rejected with view_escapes.
+  - pkg/grammar: Tag-dispatch compilation now enforces cumulative per-grammar limits of 65,536 states and 262,144 suffixes, returning ERR_LIMIT (BG_ERR_LIMIT in the C API) when exceeded (for example, on very long exclude patterns).
+  - Toolchain checkout-pin floor: OLDEST_CHECKOUT_PIN is raised from 0.0.29 to 0.0.30. For trusted checkouts pinned below 0.0.30, prefix commands with BLOOD_TOOLCHAIN=local (explicit BLOOD_TOOLCHAIN=0.0.29 remains supported).
+  Fixes
+  - Compiler (constants & staged builds): Bind baked constant digests to nominal type layouts so staged compilation units stay layout-consistent across edits.
+  - Compiler (ownership): Keep inline slot borrows active across rebinds of lent locals and across sibling call arguments.
+  - Toolchain (Mach-O linking): Run Mach-O image links and dev_arm64 runtime provisioning inside a fresh, empty scratch working directory with explicitly rebased link arguments.
+  - Toolchain (AArch64 Clang floor): Enforce upstream Clang 18+ / Apple Clang 17+ on non-Windows AArch64 across compiler identity checks, Linux Clang discovery (including plain clang and sanitizer-capable candidates), and Linux release-smoke checks, and reject ambiguous or conflicting version banners.
+  - pkg/grpc: Compact the already-sent prefix of outbound reactor buffers (including the io_uring reactor) so consumed capacity is not retained.
+  - pkg/tar: Replace PathIndex's lookup table with std.BTreeMap for ordered lookups without adding capabilities.
+  - pkg/walk: Scan brace groups and unclosed character classes in linear time without heap allocation, preserving @budget(max_heap_allocs: 0).
+  - pkg/grammar: Bound cumulative tag-dispatch state and suffix table growth per grammar with ERR_LIMIT.
+  Upgrading
+  See UPGRADE.md (and releases/migrations/to-0.0.30.blood) for upgrade commands and details.
+ReleaseNotesUrl: https://github.com/anomalyco/blood/releases/tag/v0.0.30
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -29,6 +29,28 @@ configuration:
                     user: wingetvalidator-prod[bot]
                 - isActivitySender:
                     user: azure-pipelines[bot]
+                # Exempt the command regardless of sender to avoid duplicating the moderator list.
+                - and:
+                    - or:
+                        - payloadType: Issue_Comment
+                        - payloadType: Pull_Request_Review_Comment
+                    - commentContains:
+                        pattern: '(?in)\[Policy\]\s+No[\s-]Recent[\s-]Activity'
+                        isRegex: True
+                - and:
+                    - isActivitySender:
+                        user: github-actions[bot]
+                    - or:
+                        - labelAdded:
+                            label: No-Recent-Activity
+                        - labelAdded:
+                            label: Needs-CLA-Overdue
+                        - commentContains:
+                            pattern: '<!-- winget-stale-pr-warning -->'
+                            isRegex: False
+                        - commentContains:
+                            pattern: '<!-- winget-cla-pr-warning -->'
+                            isRegex: False
         then:
           - removeLabel:
               label: No-Recent-Activity
@@ -197,7 +219,7 @@ configuration:
               label: Needs-Attention # This will automatically assign the ICM Users
       - description: >-
           If an author agrees to the CLA on a Pull Request
-          * Remove the Needs-CLA Label
+          * Remove the Needs-CLA and Needs-CLA-Overdue Labels
         if:
           - or:
               - payloadType: Pull_Request_Review
@@ -205,12 +227,17 @@ configuration:
               - payloadType: Issue_Comment
           - isActivitySender:
               issueAuthor: True
-          - hasLabel:
-              label: Needs-CLA
+          - or:
+              - hasLabel:
+                  label: Needs-CLA
+              - hasLabel:
+                  label: Needs-CLA-Overdue
           - commentContains:
               pattern: '@microsoft-github-policy-service agree'
               isRegex: False
         then:
+          - removeLabel:
+              label: Needs-CLA-Overdue
           - removeLabel:
               label: Needs-CLA
       - description: >-

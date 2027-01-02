@@ -1,0 +1,63 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.7.5
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Space-level collaboration policies, fail-closed clean auto-accept, batch acceptance, and recoverable result acknowledgement: Configure a default worker, inbox approval mode, default workspace mode, acceptance mode (Default / Desktop manual review only / Auto-accept when clean), and mandatory plan review independently per task space; clean auto-accept completes tasks automatically only when Git evidence is complete with zero drift, sensitive/out-of-scope paths, failed checks, or irreversible side effects, falling back to manual review otherwise; also added desktop batch acceptance (with high-contrast scrolling, clean-only/select-all quick actions, full per-task skipped details, and automatic chunking) and restart-safe pending-results / idempotent result-ack receipt tracking. Existing users should re-copy the updated setup instructions from Connection to Muse to enable the full polling and receipt flow.
+    - Added SpacePolicy, EffectivePolicy, AcceptanceMode (user / muse / auto_when_clean), and atomic update_space_with_policy across core/agent_tasks/{model,runtime,inspection}.rs, core/api.rs, core/mcp_server.rs, and service.rs; implemented a 5-layer routing priority (routing_override > spec.target_worker > space_default_worker (snapshotted at creation) > global.auto_run_tool (read dynamically at dispatch) > None, where unset falls back to no auto-launch and claim-only targets never fall back to global CLI) strictly bounded by global auto_run_enabled and allowed_auto_tools allowlists; enforced fail-closed evaluate_auto_accept_gate (git_available, evidence_complete == Some(true), clean workspace baseline — managed worktrees verify the primary checkout HEAD, branch ref, index/worktree diffs, and handle-verified authorized-scope untracked files with pre/post capture stability checks, allowing untouched preexisting drafts while failing closed on detected in-place modification, revert, new dirty file, HEAD/branch change, dirty submodules, out-of-scope untracked files, or incomplete/unstable capture; inplace/external checkouts strictly block dirty baselines — zero drift/sensitive/out-of-scope paths, zero unverified items, no Failed/Blocked checklist entries, and zero historical or current irreversible side effects); persisted TaskRecord.result_ack_required and result_acked_at with token-isolated GET /agent/v1/agent-tasks/pending-results and idempotent POST /agent/v1/agent-tasks/{task_id}/result-ack (never flooding legacy <= v0.7.4 completed tasks, synced with feed); added batch_accept_agent_tasks (verifying space and last_change_seq snapshots), desktop space policy and batch-accept UI (50-item automatic chunking, clean-only preselection, full skipped task ID & reason summary), and four-locale agent-setup.ts guidance.
+  - Claim-only targeted dispatch whitelist for WorkBuddy, CodeBuddy, and DeepSeek Harness (dsh) (#75): Added workbuddy, codebuddy, and dsh (supporting the deepseek-harness alias and real MCP client name dsh-mcp-client) as controlled external MCP targets reusing targeted routing, anti-misclaim checks, connected_mcp_workers discovery, space default worker selection, remote approval route badges, official brand icons, and desktop pickup prompts without auto-launch.
+    - Expanded TargetWorker to 11 canonical IDs across core/cli_runner.rs, core/mcp_server.rs, src/lib/cli-tools.ts, src/components/tasks/{brand-logos.tsx,task-meta.ts}, src/pages/tasks.tsx, and core/remote_approval_assets/app.js, adding strict dsh-mcp-client / workbuddy-mcp-client / codebuddy-mcp-client client mappings, the official DeepSeek whale SVG, updated MCP muselink_list_tasks / muselink_claim_task schemas, and worker-specific pickup instructions.
+  - Cautious 72-hour Full auto-approve (Tier 3) cap with exposure-surface warnings, Tailscale mesh self-check notice, and per-grant adjustment (#74): Extended the single-session Tier 3 cap from 24 hours to 72 hours (3 days) while preserving single-token exclusivity, memory-only lifecycle (cleared on restart, update, or pause), monotonic+wall dual-clock expiry, and full auditing; both desktop and remote approval consoles now distinguish and highlight the active exposure surface (Tailscale Funnel / Cloudflare public / Tailnet), require waiting plus typed day confirmation above 24 hours, require a configured high-risk PIN on /approval for >24h remote Full grants, add a collapsible plain-language Tailscale mesh port/sharing self-check notice on Connection (advisory only, never modifies OS settings), and add a per-grant Adjust action so active grants can be renewed or switched even when all tokens are granted.
+    - Raised MAX_TIMED_GRANT_FULL_SECS to 72 hours in core/exec_runtime.rs, core/remote_approval_api.rs, service.rs, src/pages/roots.tsx, src/components/timed-grant-dialog.tsx, and core/remote_approval_assets/app.js, adding requires_configured_pin, cross-request single-token exclusivity, single-lock atomic exposure_info(), four-locale exposure callouts, preselected Adjust entries, and regression tests.
+  Improved
+  - Bounded verifying handshake on managed CLI normal exit: When a managed CLI exits with code 0 while its MCP delivery is still landing, MuseLink now enters a bounded 3-second Verifying state instead of flashing Interrupted prematurely or misclassifying it as a soft-deny failure, and hides the Stop button during that brief handshake to prevent accidental interruption of final delivery.
+    - Implemented off-lock verify_zero_exit handshakes, run-scoped Execution.delivered attribution (preventing cross-round credit theft after requeue), and immediate post-active.insert RunSlotGuard RAII slot cleanup across core/cli_runner.rs, core/cli_model.rs, and core/agent_tasks/runtime.rs.
+  Fixed
+  - Fixed permanent tunnel polling stall after in-place Tailscale updates or transient restarts (#76): Previously, a temporary Tailscale daemon outage during an in-place update was misclassified as a permanent configuration conflict (Health::Conflict), halting the background supervisor until MuseLink was restarted; transient offline/restarting states are now separated from permanent configuration conflicts so periodic checks and tunnel status recover automatically once Tailscale is back online.
+    - Split verify_tailscale_https_ready in tunnel.rs into TailscaleHttpsReadyError::{Transient, ConfigurationConflict} so configuration_conflict = true is set only when the node is running/online with missing CertDomains, while CLI errors, parse errors, non-Running BackendState, or offline reconnection stay in Health::Degraded and auto-recover via exponential backoff; added issue76_tailscale_transient_outage_does_not_freeze_conflict_and_recovers regression coverage.
+  - Four-locale collaboration error localization on Remote Approval Console and distinct Full-grant error codes: /approval now displays localized messages across all four languages for task-not-found, state-changed, deleting, archived, expired, and disabled errors without leaking host paths, and separates multi-token selection from active cross-token Full conflicts cleanly even across live language switches.
+    - Standardized static allowlisted task_approval_error codes, split 400 full_single_token_only from 409 full_grant_conflict with language-independent classification via Language::text sets across core/remote_approval_api.rs, core/exec_runtime.rs, and core/remote_approval_assets/app.js, preserving Safari 11.1+ syntax compatibility with full Rust and Playwright regressions.
+  - Fixed untargeted late-claim race and MCP client session/identity registration boundaries: Untargeted managed CLI tasks no longer allow a late claim with an already-finished cli_run_id to strand the task in Running; also fixed an issue where Streamable HTTP MCP clients' automatic post-handshake GET /mcp (405) erroneously evicted the active session from connected_mcp_workers, and tightened strict MCP checklist/verification_runs validation, per-worker 30-minute trusted freshness timestamps, and pre-record worker_kind control-character/brand-conflict checks.
+    - Moved cli_run_id validation outside effective_target_worker() in claim_with_run Phase 1 while preserving Phase 1 binding, stopped handle_mcp_get from calling remove_session_from_headers (keeping explicit teardown on DELETE /mcp and adding real handshake names such as WorkBuddy Connector and codebuddy-code), replaced shared ConnectedMcpClient timestamps with per-worker trusted_worker_seen_at, validated worker_kind via worker_kind_arg and infer_mcp_client_target_worker prior to activity recording, and enforced strict array parsing in muselink_submit_result across core/agent_tasks/{model,runtime}.rs and core/mcp_server.rs.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.7.5
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

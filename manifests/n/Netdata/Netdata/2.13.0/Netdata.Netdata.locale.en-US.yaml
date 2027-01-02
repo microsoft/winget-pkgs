@@ -1,0 +1,164 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Netdata.Netdata
+PackageVersion: 2.13.0
+PackageLocale: en-US
+Publisher: Netdata Inc.
+PublisherUrl: https://www.netdata.cloud/
+PublisherSupportUrl: https://github.com/netdata/netdata/issues
+PackageName: Netdata
+PackageUrl: https://www.netdata.cloud/
+License: GPL-3.0
+LicenseUrl: https://github.com/netdata/netdata/blob/HEAD/LICENSE
+Copyright: Copyright (c) Netdata Inc.
+ShortDescription: Real-time infrastructure monitoring agent with per-second metrics and a built-in web dashboard.
+Description: Netdata is an open-source, real-time infrastructure monitoring agent. It collects thousands of metrics per second from the local system with minimal configuration, stores them locally and visualizes them in a built-in web dashboard. On Windows it installs as a service and can optionally be connected to Netdata Cloud for centralized, multi-node monitoring.
+Moniker: netdata
+Tags:
+- alerting
+- cncf
+- data-visualization
+- database
+- devops
+- docker
+- grafana
+- influxdb
+- kubernetes
+- linux
+- machine-learning
+- monitoring
+- mysql
+- netdata
+- observability
+- prometheus
+ReleaseNotes: |-
+  Table of Contents
+  - Summary
+  - Highlights
+    - Digital Experience Monitoring (Preview): Real Users and Synthetic Browser Tests
+    - OpenTelemetry Traces: Service Performance, Service Map and Search
+    - IPMI, Rewritten in Go and Now the Default
+    - New Collectors: NVIDIA Jetson and Cisco Meraki
+    - Windows and FreeBSD: Exchange, MSMQ, DNS Server, IIS, .NET and Network Interfaces
+    - Fleet Time Aggregations: How Long, How Often, How Many Flaps
+    - Edge Device Monitoring
+    - Parents at Scale: Faster Queries, Cheaper Health, Leaner dbengine
+    - Agent Stability
+    - A Common Vocabulary for Stock Alerts
+    - Netdata Cloud: A New Anomaly Advisor, Weekly Digest and a New UI
+    - Platform Support and Artifact Hosting
+  - Acknowledgments
+  - Contributions
+    - Collectors
+    - Packaging/Installation
+    - Documentation
+    - Other Notable Changes
+  - Deprecation notice
+  - Support options
+  Release Summary
+  v2.12.0 added OpenTelemetry traces and out-of-band hardware monitoring. v2.13.0 moves Netdata out to the edges of the
+  stack and deeper into your applications: to the browser, where it now measures what your users actually experience,
+  into your services, where it turns OpenTelemetry traces into per-service charts and a service map, to the BMC,
+  where IPMI is now collected by a new Go implementation that also reaches remote controllers over the network, and to
+  edge devices, where a reduced static package and a set of operating guides make Netdata practical on robots,
+  gateways and signage players.
+  Monitoring moves to the browser. A new Digital Experience Monitoring plugin, dem.plugin, arrives as a
+  preview: add a snippet to your site and the agent receives page views, Core Web Vitals and JavaScript errors from
+  real visitors, charts them per site, alerts on them, and keeps sessions and errors available for investigation on
+  paid Netdata Cloud plans.
+  Synthetic browser tests (Playwright journeys and Lighthouse audits) are included as early access, from a
+  browser runtime that is installed and updated separately from the agent.
+  Service performance from OpenTelemetry traces. Netdata now turns traces and logs into charts for every service:
+  request rate, errors, duration and log volume by severity. It builds a service map from your traces that shows which
+  service calls which, and what each one depends on. Netdata also adds a search bar that finds the exact requests that
+  failed or ran slow, and a Spans view that shows patterns across all your traces. And it now accepts OTLP over HTTP, so
+  applications and Collectors that send over HTTP can send to Netdata directly.
+  IPMI goes native. A pure-Go IPMI collector now replaces FreeIPMI as the default on Linux. It reads local sensors
+  through OpenIPMI, can poll remote BMCs over LAN and LAN+, shows each sensor's live thresholds next to its reading,
+  exposes the BMC's System Event Log as a Function, and alerts when the BMC logs a critical event. FreeIPMI stays
+  available for rollback.
+  New hardware and networks. NVIDIA Jetson devices get a dedicated collector — GPU, memory controller, power rails
+  and SoC temperatures from tegrastats — plus a host label for the installed Jetson Linux release. Cisco Meraki
+  organizations are monitored through the Dashboard API, with every assigned device as its own virtual node. Windows gains
+  Exchange, Message Queuing, DNS Server, deeper IIS and .NET CLR coverage and a network interfaces Function, and FreeBSD
+  reaches parity with Linux on network interface metrics.
+  In Netdata Cloud, the Anomaly Advisor finds the incident for you. The rebuilt Anomaly Advisor scans a time range for
+  moments when many metrics went anomalous together, ranks them, shows which nodes and areas each one reached, and hands
+  the evidence to Netdata AI for a root-cause analysis. Netdata AI now also sends a Weekly Digest of your space by
+  email, data collection and alert configuration have been redesigned, and a new Netdata Cloud UI, with AWS and Azure
+  workspaces, is ready to try in Early Access.
+  And under the hood, parents got faster. A long series of measured optimizations targets the paths a busy parent
+  runs constantly: queries for contexts a node does not have are up to 75% faster, alert attachment during a connection
+  storm costs half the CPU, a dashboard load after restart no longer stalls on archived labels, and dbengine stops
+  re-reading terabytes of extents after every restart. Crashes and leaks found on the fleet were closed out across dbengine,
+  streaming and contexts — many of them already shipped in the 2.12.1, 2.12.2 and 2.12.3 patch releases and consolidated
+  here.
+  Release Highlights
+  Digital Experience Monitoring (Preview): Real Users and Synthetic Browser Tests
+  The new dem.plugin monitors websites from the point of view that matters most: the browser. v2.13.0 ships its
+  first preview, built in on Linux: Real User Monitoring with charts, alerts and investigation, and synthetic browser
+  tests as early access.
+  Real User Monitoring (RUM). The agent runs a RUM receiver that serves a small, pinned browser SDK
+  from its own digest-addressed URLs, and offers an installation snippet for each site once you set the receiver's
+  public_url. Visitors' browsers then report page views, Core Web Vitals and JavaScript errors back to it, and the agent
+  charts them per site, with stock alerts on the experience metrics, and keeps a searchable history of sessions and
+  errors for investigation through rum-* Functions. Measurements were designed to mean exactly one
+  thing: each page view is counted once, repeated CLS or INP updates do not over-weight an experience, single-page-app
+  route changes do not steal the document's vitals, and percentiles are never averaged. Busy sites keep every
+  measurement within the configured window, with no population cap. Optional GeoIP enrichment maps visitors to countries
+  and cities from the same IP intelligence database that powers network topology, and picks up database updates without
+  a restart.
+  What leaves the browser is an explicit contract: core evidence is normalized and redacted at ingestion, before it
+  reaches aggregation, history or export, and anything beyond it — console capture, city-level location, frustration
+  signals — is opt-in. Browser sampling (how much traffic is sent) and investigation sampling (how much detail is kept)
+  are separate controls. Event export to an OTLP logs endpoint and browser tracing are independent opt-ins.
+  A site is identified by a standard configured virtual node: RUM, journey and Lighthouse jobs that name the same
+  vnode chart under that one node, and history stays attributed to the site even after the vnode is removed. History
+  is kept for 30 days or 1 GiB by default, and the dem-history-status Function reports what is retained and why. The
+  RUM and synthetics Functions are listed once a site, a job or retained data exists, so an unused installation shows
+  only the history status. Viewing the DEM Functions requires a paid Netdata Cloud plan or an active trial; collection,
+  charts and alerts work on every plan.
+  Early access: synthetic browser tests. Journeys run scripted Playwright browser tests and Lighthouse runs
+  desktop performance audits, each on a schedule, with per-attempt history, synthetics-* investigation Functions and
+  optional screenshots and HTML reports. They run in a sandboxed Chromium from an independently versioned, signed
+  browser runtime installed separately from the agent (the netdata-dem-runtime package on DEB and RPM, or
+  kickstart.sh --install-dem-runtime), so a browser security fix does not wait for an agent release; setup names the
+  exact path, owner and mode when a directory is not trusted. When a journey fails, its run details and a failed
+  configuration Test show the first unexpected failure with its source location, the steps last seen running and, for a
+  timed-out test, what was still pending before cleanup; this needs an updated runtime, and older runtimes keep running
+  journeys without it. Two opt-in journey settings go further: browser_error_summary counts and samples uncaught
+  errors, console errors and failed requests even on passing runs, and trace_on_failure keeps the native Playwright
+  trace of a failing run, which can contain credentials, cookies and form values. Retained screenshots keep the test they
+  belong to, and an oversized capture is skipped without discarding the valid ones next to it. Treat them as early access until the runtime is published
+  for download. RUM does not need it.
+  (#24129, #24136,
+  #24137, #24148,
+  #24151, #24152,
+  #24154, #24187,
+  #24192, #24196,
+  #24238, #24246,
+  #24500, #24506,
+  #24575, #24608, #24615, #24618, #24668, #24674, #24675, #24677, #24680, #24691, #24692, #24698, #24699, #24728, #24734, #24735, #24736, #24738)
+  OpenTelemetry Traces: Service Performance, Service Map and Search
+  The previous release brought OpenTelemetry traces into Netdata. This release builds on them with per-service charts, a
+  service map, trace search and a Spans view.
+  Note
+  Traces are in Early Access in Netdata Cloud. To explore them, switch on Traces from Early access in the
+  sidebar.
+  Per-service charts show how each service performs. Netdata now turns traces and logs into metrics, and charts
+  them for every traced service, starting with the RED metrics (rate, errors and duration):
+  - requests per second
+  - errors
+  - request duration: average, maximum and the full distribution
+  - log volume by severity
+  The charts update every second, so you see how each service is doing as it happens. You can alert on them like on any
+  other Netdata chart, even for services that export no metrics at all.
+  The service map shows where the problem is. Netdata builds a service map from your traces. It shows which service
+  calls which, and it includes the databases and third-party APIs your services depend on, even when those are not
+  instrumented.
+  Every connection on the service map shows its calls, errors and latency. One look tells you if a service is failing on
+  its own, or because of something it depends on. Click a service to see what it calls and what calls it.
+ReleaseNotesUrl: https://github.com/netdata/netdata/releases/tag/v2.13.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

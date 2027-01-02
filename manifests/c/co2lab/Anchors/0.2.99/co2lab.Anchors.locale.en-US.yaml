@@ -1,0 +1,77 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: co2lab.Anchors
+PackageVersion: 0.2.99
+PackageLocale: en-US
+Publisher: co2lab
+PublisherUrl: https://github.com/co2-lab
+PublisherSupportUrl: https://github.com/co2-lab/anchors/issues
+PackageName: Anchors
+PackageUrl: https://github.com/co2-lab/anchors
+License: Elastic License 2.0
+LicenseUrl: https://github.com/co2-lab/anchors/blob/HEAD/LICENSE
+ShortDescription: Spec-first continuity framework for AI-assisted development
+Description: Anchors ties spec, feature and test together through a shared identity code, then confronts each artifact against the rules declared in anchors.yaml. It maps the project as a graph, propagates change from the anchor outward, and gates every step — so work guided by AI stays anchored to what was decided.
+Moniker: anchors
+Tags:
+- ai
+- ai-agents
+- cli
+- developer-tools
+- golang
+- spec-first
+ReleaseNotes: |-
+  v0.2.99
+  The board's flow, declared in anchors.yaml
+  You can now declare the board's columns and the moves between them under workflow.flows. Each column and each move has an id, used for the anchors:<id> label, the protocol and the commands, and a name, which is what people see.
+  Columns take roles:
+  - category: todo, doing, waiting or done
+  - initial or initial_for
+  - final, with its resolution
+  - active
+  - claims
+  - needs_person
+  - review
+  - attention: one per flow, showing the cards that wait for a person
+  - backlog
+  - wip
+  - branch: the pattern a card's branch must match
+  Moves take who (agent, human, reviewer), requires and then. A requirement in requires is one of three things:
+  - a check: pr-open, pr-approved, pr-merged, ci-green, blocking-gates-pass, comment or judged
+  - a gate, given as a name or a pattern, clean up to a level (fail, diverge, pending) on a scope (card, branch or project)
+  - the branch the move is made from
+  A flow can also be limited to branches (only, never) and applied to cards by kind or label (applies_to).
+  The file is refused when a flow cannot be followed: there is no initial or final column, a column cannot be reached, a column is a dead end, a gate pattern matches no gate, and so on. With no flow declared, Anchors' own applies. anchors workflow --yaml writes it as the block to paste, and anchors guide workflow explains it all.
+  The board's state, card moves and answers
+  Outside github mode, Anchors keeps the board's current state in anchors.board.yaml, a versioned file merged card by card. For each card it records:
+  - its flow and column, and since when it has been there
+  - the columns it passed through
+  - who claimed it, and its last activity
+  - what holds it
+  - its question and the answer
+  anchors move <card> <column|transition> makes a move when the flow allows it. A gate requirement is read from the last check of the current commit. A refused move changes nothing, lists every requirement that does not hold, and exits with code 5. anchors next and anchors done now record their steps in the state as well.
+  anchors escalate now works outside github mode, and --option gives the choices. The card waits in the attention column until anchors answer <card> --text records the answer.
+  Card events
+  Every change to a card is an anchors.event/v1 event, recorded where workflow.events says: files appends it to anchors.events.jsonl, and hook hands it to a command or posts it to a URL. Events a hook does not take wait in .anchors/outbox and are sent again before the next one. anchors doctor says how many are waiting.
+  anchors board --json now carries the flows once, under workflows, along with these fields on each card:
+  - flow, since and trail
+  - blocked since, and blocked by
+  - last activity
+  - question and answer
+  - origin
+  It also carries an sle per kind, taken from the cycle times in the events. The schemas are in protocols/.
+  github mode follows the flow
+  In github mode, a card's column is its anchors:<id> label, and a closed issue is a card resolved as done.
+  - anchors move changes the issue's labels.
+  - anchors doctor --fix creates a label for every column.
+  - With flows declared, the seeded anchors-guard pipeline runs anchors workflow-guard, which undoes a column label the flow has no move to.
+  Anchors' own flow gains production, between ready-to-release and done.
+  Changelog
+  - 450bc4d docs(release): v0.2.99 notes
+  - 716e128 feat(workflow): github mode follows the declared flow
+  - 902bff1 feat(workflow): the board's flow declared in anchors.yaml
+  - e60373f feat(workflow): the board's state, card moves, answers and events
+ReleaseNotesUrl: https://github.com/co2-lab/anchors/releases/tag/v0.2.99
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

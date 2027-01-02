@@ -1,0 +1,56 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.7.4
+PackageLocale: zh-CN
+ShortDescription: 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+Description: |-
+  MuseLink 让 Muse 在你授权的文件夹和磁盘中搜索、读取、写入 Windows 本机文件，并按需在写受限沙箱与本机审批保护下执行项目命令。
+  文件授权：选择指定文件夹及其子目录，或从本机固定磁盘中选择授权范围，默认保护凭证与敏感系统路径。
+  本机文件工具：让 Muse 按文件名查找文件、列出目录、读取内容，并按需写入与建目录。
+  受控命令执行：默认关闭；按需开启后，让 Muse 在授权项目子目录内运行开发工具与受控 PowerShell/cmd，运行于每工作区独立 SID 的 Windows 写受限沙箱与三档审批弹窗下。
+  公网连接：默认使用 Tailscale Funnel，也支持 Cloudflare 命名隧道（自有域名）。
+  专用凭证：在「连接」生成并复制 Muse 接入说明与专用令牌，在「设置 → 数据」轮换、撤销或定位令牌文件，日志自动脱敏令牌。
+  桌面管理：按时间、结果、范围与关键词检索日志，在「设置 → 数据」查看占用、清除/导出（JSONL/CSV）日志与管理本机索引；支持开机静默自启、关闭时最小化到托盘、退出自动回收全部托管子进程，支持简体中文 / English。
+Tags:
+- cloudflare-tunnel
+- muse
+- tailscale
+- 人工智能
+- 文件共享
+- 文件搜索
+- 沙箱
+- 远程访问
+ReleaseNotes: |-
+  安全修复
+  - 加固协作任务跨令牌隔离与删除/撤销并发防护：回复、取消或引用依赖任务时先验证令牌可见范围再检查删除预留，无权访问的任务不再透露是否正在删除或清理副本；同步消除了任务删除与交棒、外部合并同步及令牌撤销并发时的状态冲突，并在 Git 文件名无法无损解码时自动进入保守保护分支。
+    - 在 core/agent_tasks/{runtime,collaboration}.rs 中将全部任务读写变更及 submit_task depends_on 校验调整为先执行 visible_for 再校验 st.deleting 与副本预留（非所有者统一返回 NotFound / 404，合法所有者冲突返回 Conflict / 409），为 cancel_task 等变更入口补齐 st.deleting 与 TaskWorktreeOpGuard 保护，离锁执行 Git 后重获状态锁复核删除预留并完善撤销补偿与逐条降级；在 git_ops.rs 中以 -z 逐项校验 UTF-8 路径，完整支持 0 commit 新建空 Git 仓的首笔提交证据采集，解码或子命令采集失败时将 collection_complete / 持久化 evidence_complete 置为 false 并自动写入显式 drift_warnings 人工复核警告。
+  新增功能
+  - 支持协作任务定向指定执行工具、能力查询与防误抢（#70、#71）：Muse 现可在派发任务前通过 GET /agent/v1/agent-tasks/capabilities 查询允许自动执行的工具与已接入的本机 MCP 客户端（仅返回抽象工具标识，不暴露本机路径或配置），并在派单时通过 target_worker（兼容别名 target_agent）定向指派 Claude Code、Codex、Antigravity，或 Cursor、OMP、OpenCode、Windsurf、Cline 等外部 MCP 客户端；定向任务严格防其他工具误抢，支持按工具独立开启自动执行与独立冷却，桌面端任务顶部路由行可一键改派、恢复原定执行人、查看待确认过期倒计时并按目标工具复制接手指令。建议现有用户在「连接」页重新复制最新接入说明发给 Muse 以启用该能力。
+    - 在 core/agent_tasks/{model,runtime,handoff}.rs、core/api.rs、core/mcp_server.rs、core/cli_runner.rs、profile.rs 与 service.rs 中新增 TargetWorker（3 个托管 CLI + 5 个外部 MCP 客户端及 target_agent 别名）、GET /agent/v1/agent-tasks/capabilities（返回 available_workers 与活跃 connected_mcp_workers，零路径泄露）、按工具粒度启停的 allowed_auto_tools（旧版迁移不静默扩大自动执行授权）、按工具独立冷却队列与 FIFO 先进先出自动调度（交棒后显式改派可自动拉起接力一次，单飞合并高频事件唤醒）、连接识别与认领统一的 worker_kind 别名校验、/capabilities 30 分钟活跃 MCP 窗口、桌面端 AgentTasksSnapshot.connected_mcp_workers 统一快照与 override_agent_task_worker 改派/恢复、防错窗口接手提示及跨设备远程审批台（/approval）定向路由展示；同步更新四语 agent-setup.ts 的能力查询、定向派单与 accept 自动收口指引。
+  - 自动探测 Codex Desktop 桌面版内置 CLI：在 Windows 与 macOS 上未单独安装全局 codex CLI 时，MuseLink 现会自动发现 Codex Desktop 桌面应用内置的命令行程序并标注「可用 · 桌面版」，开箱即可用于一键/自动执行与模型探测，无需手动填写自定义路径。
+    - 在 core/cli_adapters.rs、core/cli_runner.rs 与 service.rs 中新增 DetectedCliSource::DesktopApp 自动探测，校验二进制指纹与符号链接/重解析真实目标并在探针运行前将其纳入 AccessRuntime 动态写保护（解析失败或位于网络共享时 fail-closed 拒绝），前端与 VS Code / Cursor 版 Claude Code 插件保持一致的来源标注与悬停详情。
+  - 新增西班牙语 README 使用文档（#72，感谢 @iglm）：新增完整的西班牙语文档 README.es.md，并在各语言 README 顶部语言切换栏补充 Español 入口，方便西班牙语社区了解与部署 MuseLink。
+    - 新增 README.es.md 并同步更新中、英、日、韩四语 README*.md 顶部导航栏；调整 scripts/generate-release-notes.ps1 的 -ValidateSync 校验逻辑，在保持中/英/日/韩 4 个官方应用语言严格 README + CHANGELOG 成对同步的同时，允许社区仅贡献单文件 README.<locale>.md 而不阻塞 CI。
+  优化
+  - 重构 Git 子进程有界超时清理与服务锁外 I/O 底座：全部任务相关 Git 调用现均受硬超时与输出上限约束，超时或取消时立即回收整棵子进程树；同时将 CLI 探测与桌面状态写盘移出核心状态锁，显著降低大仓库或慢磁盘环境下的卡顿风险。
+    - 在 core/agent_tasks/git_ops.rs、core/cli_runner.rs 与 clipboard.rs 中实现有界 GitDeadline、全路径子进程树回收（Windows ChildJob / Unix 正常退出与超时统一 setsid+killpg 清场、Linux 剪贴板子进程有界超时收尸）与超时副作用复核；在 core/cli_runner.rs 与 service.rs 中将 probe_all_tools 移出 self.inner.lock() 并新增 desktop_save_lock 串行落盘（严格维持 cli_path_save_lock → desktop_save_lock → desktop 锁序），并补充 v0.7.3 DesktopState / TaskRecord / TaskSpec::compute_hash() 兼容快照回归测试与 TaskEvent.status 前向降级容错反序列化。
+  - 优化模型搜索短前缀精确命中与协作工作台交互体验：在模型搜索框中输入短前缀或精确模型 ID 时，精确匹配项现优先置顶并支持直接回车选中；同步精简模型下拉列表与思考档位标签、统一任务顶部路由行与右上角菜单分层、扩大侧栏任务空间点击热区，并打磨已归档协作弹窗视觉层次。
+    - 在 src/components/tasks/cli-model.tsx 中修复 ModelListPanel 短前缀排序、键盘焦点/悬停/回车与输入法组合态同步，扁平化模型列表并将已存默认项置顶标记「默认 ✓」、定向任务弹窗隐藏重复顶部工具切换栏、思考档位首项更名为「默认」并保留全部 9 档动态思考级别；在 task-detail.tsx、task-sidebar.tsx、archived-collab-dialog.tsx、pages/tasks.tsx 与四语 messages.ts 中统一路由行品牌图标齐平、新增待确认任务实时过期倒计时、整理「⋯」菜单为白字副本操作 → 分割线 → 归档 + 唯一红色删除项并优化归档弹窗交互。
+  修复
+  - 修复交棒后误重复自动拉起、子目录空仓首提漏采与归档长列表滚动截断：重新开放的任务现严格等待人工执行、改派或外部 Agent 领取，显式改派后本代次仅自动启动一次；空 Git 仓库在子目录中创建首笔提交时完整采集全仓相对路径与敏感文件告警，并修复了归档弹窗长列表无法滚至末行的问题。
+    - 在 core/agent_tasks/{model,runtime}.rs、core/cli_runner.rs 与 service.rs 中将 auto_dispatch_eligible() 校验贯通候选扫描、工作区准备、晋升守卫与派生前原子落盘（同时为自动接力补齐前任进度提示、为单飞门闩采用 SeqCst 与入池前 RAII 守卫、统一 MCP worker_kind 控制符预检）；在 git_ops.rs 中为首提 ls-tree 补齐 --full-tree、为有基线 git diff 显式加 --no-relative 免疫 diff.relative=true 配置，并在原仓失联或新增提交超 32 条时显式标记证据不完整；在 cli_runner.rs 中于 Unix 下通过 waitid(..., WNOHANG | WNOWAIT) 先清理进程组再回收组首；在 archived-collab-dialog.tsx 中为分组容器补齐 shrink-0 解除滚动裁切，并同步四语重开提示与五语 README Stars 链接。
+  - 根治任务确认/接取后界面刷新延迟、长时间转圈与误报 task is not awaiting approval 的问题（#73）：拆分通知与快速列表热路径以避免重复磁盘遍历与慢 Git 查询，审批操作现即时以权威结果落态并阻止延迟返回的旧列表回退状态，快速重复点击或大量任务下不再长时间转圈；同时修复打开已归档任务旧通知触发反复刷新的问题。
+    - 在 core/agent_tasks/{runtime,collaboration}.rs 与 service.rs 中新增纯内存 list_tasks_for_notifications()、跳过归档与磁盘遍历的快速列表路径、带写操作失效的 15 秒 worktree_unmerged_cache 与单调递增 AgentTasksSnapshot.change_seq（补载旧终态任务时推进全局 change_seq 并推送变更通知），并补齐 "task is not awaiting approval" 四语本地化；前端 pages/tasks.tsx 与 archived-collab-dialog.tsx 改由 change_seq 驱动单飞合并刷新与失败尾部补拉、按 last_change_seq 合并防止旧快照覆盖、为单项与批量审批共享在途保护、按通知 nonce 单次补拉缺失目标、支持归档列表手动刷新与显式刷新复核外部合并结果，未实测磁盘体积前不再显示为 0 B。
+  - 修复回收站清理选择被延迟详情重置、隔离副本补丁导出缺口与非 ASCII 别名编码回归（#67）：移至回收站时关闭副本清理后，延迟返回的任务详情不再重新勾选它，详情加载失败时禁止危险确认并支持重试；同时彻底封堵隔离副本清理与分离 HEAD 场景下跳过补丁导出的风险，并补齐非 ASCII 根目录别名编码回归验证。
+    - 在 pages/tasks.tsx 中以请求序号与用户显式选择守卫回收站异步详情水合（失败、空对象或过期响应均 fail-closed 禁止确认且保持取消可用）；在 core/agent_tasks/{git_ops,runtime}.rs 中修复分离 HEAD 补丁导出、cleaned=true 状态落盘及未合并改动保护；在 core/api.rs 补充非 ASCII 根目录别名与中文路径经 /agent/v1/read?raw=1 的端到端编码回归测试。
+  完整变更见 CHANGELOG.md，使用说明见 中文使用指南。
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.7.4
+Documentations:
+- DocumentLabel: 使用指南
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.md#使用指南
+- DocumentLabel: 更新日志
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.md
+ManifestType: locale
+ManifestVersion: 1.28.0

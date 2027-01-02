@@ -1,0 +1,34 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Lynricsy.OneSSH
+PackageVersion: 0.2.2
+PackageLocale: zh-CN
+Publisher: Lynricsy
+PublisherUrl: https://github.com/Lynricsy
+PublisherSupportUrl: https://github.com/Lynricsy/OneSSH/issues
+PackageName: OneSSH
+PackageUrl: https://github.com/Lynricsy/OneSSH
+License: GPL-3.0-only
+LicenseUrl: https://github.com/Lynricsy/OneSSH/blob/HEAD/LICENSE
+ShortDescription: 面向 AI Agent 的集中式 SSH 网关，提供 MCP 接入、凭据托管、细粒度授权与全程审计。
+Description: OneSSH 是用 Go 编写的集中式 SSH 网关：单个二进制同时提供无状态 Streamable HTTP MCP、OAuth 2.1 授权、管理 API、实时活动流和浏览器终端。SSH 私钥与密码经 AES-256-GCM 加密存储，凭据不出网关；Agent 通过绑定主机与权限范围的令牌访问远端主机，令牌随时可撤销；每次调用与权限拒绝均写入审计日志。
+Tags:
+- mcp
+- ssh
+- 人工智能
+- 审计
+- 网关
+ReleaseNotes: |-
+  升级须知
+  - 文件写入方式变化：在线编辑与 MCP file_write / file_edit 改为原地覆盖已有文件，inode、符号链接、硬链接与单文件 bind mount 都保持不变。原地覆盖不是原子操作，写到一半断连会留下新旧混合的内容（与 vim、VS Code 原地保存一致）；对只读文件会直接报权限错误，不再借目录写权限把它换掉。
+  - 终端粘贴：换行统一转为回车，nano 等程序中粘贴多行不再被合并成一段。
+  修复
+  - 在线编辑与 MCP file_write / file_edit 改为原地覆盖已有文件：不再换成新 inode，符号链接保持为链接并改写其目标，硬链接、属主属组与以单文件 bind mount 挂进容器的文件保持一致；file_edit 与未传 mode 的 file_write 保留原权限（此前固定写成 0644）。新文件仍先写临时文件再 rename。路径策略启用时，file_write / file_edit 放行后直接写已校验的真实路径（#47）。
+  - 终端：关闭会话后新开的会话不再显示上一个会话残留的乱码，每个终端使用独立的 Ghostty WASM 实例（上游 ghostty-web 0.4.0 复用未清零的 WASM 内存，coder/ghostty-web#142）；粘贴时换行统一转为回车（\r），与 xterm.js、iTerm2 等终端一致，浏览器原生粘贴、Ctrl+Shift+V 与右键粘贴都按程序开启的括号粘贴模式包裹，并去掉内容里会提前结束括号粘贴的 ESC[201~（#48）。
+  What's Changed
+  - fix: 🐛 文件编辑保留 inode 与软链接，修复终端残留乱码与粘贴换行 by @Lynricsy in https://github.com/Lynricsy/OneSSH/pull/49
+  Full Changelog: https://github.com/Lynricsy/OneSSH/compare/v0.2.1...v0.2.2
+ReleaseNotesUrl: https://github.com/Lynricsy/OneSSH/releases/tag/v0.2.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

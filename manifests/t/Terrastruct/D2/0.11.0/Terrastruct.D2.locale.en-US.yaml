@@ -1,3 +1,4 @@
+# Created by Anthelion using komac v0.0.95
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: Terrastruct.D2
@@ -10,21 +11,44 @@ Author: Terrastruct, Inc.
 PackageName: D2
 PackageUrl: https://d2lang.com/
 License: MPL-2.0
-LicenseUrl: https://github.com/terrastruct/d2/blob/HEAD/LICENSE.txt
+LicenseUrl: https://github.com/d2lang/d2/blob/HEAD/LICENSE.txt
 Copyright: Copyright 2022 Terrastruct Inc.
-CopyrightUrl: https://raw.githubusercontent.com/terrastruct/d2/master/LICENSE.txt
+CopyrightUrl: https://github.com/d2lang/d2/blob/HEAD/LICENSE.txt
 ShortDescription: A modern diagram scripting language that turns text to diagrams.
 Moniker: d2
 Tags:
 - diagram
 - script
 - text-to-diagram
-ReleaseNotes: >-
-  D2 refreshes its default visual styling and per-shape node padding, adds traveling
-  endpoint labels, non-orthogonal hierarchy routing, customizable fill pattern colors,
-  a built-in HTTP render server, accessible SVG metadata, connection tooltips, an
-  official agent skill, major TALA layout and routing upgrades, text measurement fixes,
-  and a pre-1.0 Go API cleanup.
+ReleaseNotes: |-
+  D2 refreshes its default visual styling and per-shape node padding, adds traveling endpoint labels, non-orthogonal hierarchy routing, customizable fill pattern colors, a built-in HTTP render server, accessible SVG metadata, connection tooltips, an official agent skill, major TALA layout and routing upgrades, text measurement fixes, and a pre-1.0 Go API cleanup.
+  Features 🚀
+  - Refreshed default visual styling and per-shape node padding. Leaf rectangles default to 6px rounded corners, containers to 10px, and orthogonal connection bends to 8px, while SQL tables, UML classes, and sharp themes (Terminal, Terminal Grayscale, and Origami) keep sharp 0px corners (set style.border-radius: 0 to opt out on any shape). Strokes step down to 1.5px on leaf shapes and connections—with decimal style.stroke-width values (0–15) now supported—paired with lighter 1px container borders at 30% opacity (preserving C4, sequence diagrams, and double-bordered themes). Connection labels switch to 13px upright muted text on a borderless frosted canvas wash (86% opacity, 4px radius; omitted on transparent backgrounds). Auto-sized shapes also replace the uniform 40×40 default padding with tailored per-shape whitespace—such as 26×18 on rectangles, 24×24 on squares, 20×20 on circles, 28×28 on ovals, 10×14 on diamonds, 16×14 on hexagons, and 26×14 on clouds—while preserving classic proportions on cylinder (40×20), queue (20×40), and person (10×40), with companion ELK and TALA spacing adjustments. Styles · Shapes · #3209 · #3229
+  ────────────────────────────────────┬────────────────────────────────────
+  Before (D2 v0.10.1)                 │After (D2 v0.11.0)
+  ────────────────────────────────────┴────────────────────────────────────
+  Edit the AI & RAG Plane diagram in Playground · Click either diagram to open the full-size SVG.
+  - Traveling endpoint labels. Endpoint labels (source-arrowhead / target-arrowhead) now render as upright theme-aware pills honoring style.* (fill, stroke, stroke-width, border-radius, font-color, font-size, bold, italic, underline, font, opacity, text-transform, or style.fill: transparent for bare text). Moving a label across an edge—or handing off directly to adjacent edges across a shared node—glides smoothly along the wire and around bends, while union-reserved layout reuse keeps boxes and routes rock-steady across steps. On straight horizontal connections, endpoint labels default to the bottom (including in static diagrams), while a nearby connection caption shifts them to the clear side. Animation · #3206 · #3219
+  Edit the payment outbox diagram in Playground · Click the diagram to open the full-size animated SVG.
+  - Non-orthogonal hierarchy routing and dense directed fast path. Set shape: hierarchy { orthogonal: false } (default orthogonal: true) at the diagram root or on nested containers to route hierarchy edges directly with straight lines and smooth cubic Bézier detours around obstacles and parallel edges while keeping outer container connections orthogonal, with &shape.orthogonal glob filtering and LSP completion. TALA also adds a deterministic, linear-memory layered fast path that automatically handles dense explicitly-directed graphs (avoiding orthogonal visibility graph timeouts) and rescues severely tangled orthogonal layouts when it strictly lowers crossings and collisions. TALA · #3210
+  - Fill pattern colors. Set style.fill-pattern.color (or style.fill-pattern: dots { color: white }) to customize the color of dots and lines fill patterns. Fill Pattern · #2639 · #2977
+  - HTTP server. Run d2 serve to start an HTTP daemon responding to /render/* requests (such as /render/svg, /render/png, /render/txt, /render/gif, /render/pdf, and /render/pptx) without external dependencies. HTTP server · #1907 · #3041
+  - Accessible SVG metadata. Set vars.d2-config.title and vars.d2-config.description (or --title / --description, D2_TITLE / D2_DESCRIPTION, and RenderOpts.Title / RenderOpts.Description) to emit role="img", aria-labelledby, and diagram-scoped first-child <title> / <desc> elements on static and animated SVGs. Exports · #3191
+  - Connection tooltips in SVG. Tooltips defined on connections now render in SVG exports. Interactive · #2657
+  - Official D2 Agent Skill. Added skills/d2/ (npx skills add d2lang/d2) with on-demand pattern and animation references covering the validate-render-inspect workflow, layout engine selection, dark-mode safe styling, and motion linting. MCP and AI tools · #3192
+
+  Improvements 🧹
+  - TALA layout structure, packing, and alternatives. Rebuilt 2D bin-packing and disconnected subgraph combination with area-first scoring and sibling flow orientation harmony; added two-pass interface-anchored container placement, elongated chain L-folding, mixed container-and-leaf cluster sizing, and rectangular container top-corner title preference; and added quality-gated layout alternatives that compare direct straight-line meshes for dense rectangular networks, route whole split-to-join paths across frames, rank converging branches, turn process chains inside their frames, reorder connected frames, align matching fork/join branches, balance detached panel pairs, and pack disconnected inventories in declaration order. Default mode also tries tighter gaps, lines up repeated pairs, tries layered trees stacked around their root, ranks flows starting with two-way links, moves separate parts apart to clear connection labels, trims unloaded node axes, and prioritizes diamond corners in flowcharts. TALA · #3197 · #3202 · #3208 · #3211 · #3212 · #3213 · #3214 · #3223 · #3262 · #3267 · #3273 · #3274 · #3275
+  - TALA directed scopes and workflow pipelines. Explicit direction scopes stretch hubs, align compound graphs compactly, align perpendicular or reversed hierarchical child containers with the parent flow, and split multi-rank cyclic containers when rigid placement leaves backward edges. Added joint cross-stage leaf-bank pipeline ordering, hybrid directed port-bank and flow-band packing for workflow stages, and cross-container hub face ports with boundary corridors. TALA · #3193 · #3220 · #3246 · #3247 · #3259
+  - TALA routing, elastic stretching, and finishing polish. Added quality-gated elastic node stretching and multi-port routing (including bus-bar stretching) to relieve congested faces without growing clean layouts, plus post-routing finishing passes that compact empty gaps and local frame gutters, slide linked groups to align baselines and straighten connections, search clearer lanes for shared runs, rebalance off-center segments, center automatic captions, and straighten independent branches into target centers while preserving shared shafts and mirrored branches. Also cuts bends in symmetric sibling forks and joins, fans colliding vertical parallel edge labels into minimum-bend lanes, preserves crosshatch diagonals, and keeps differently-styled or moving-icon stems separate. TALA · #3195 · #3196 · #3205 · #3207 · #3230 · #3250 · #3271 · #3272 · #3276
+  - Animation route and caption continuity. Keeps visible wires, resize segments, and captions attached and clear of obstacles across step transitions with direct native reorder lanes. Animation · #3113
+  - Package tab labels. package shapes place top-left and top-center labels inside the top tab when they fit. #1739 · #3033
+
+  Bugfixes ⛑️
+  - Text measurement, Markdown, and font/style parity. Preserved exact fractional Markdown heading scales so headings no longer wrap unexpectedly and clip trailing lines. Normalized bare \r and 
+   carriage returns consistently across text measurement, Markdown, and native PNG/PDF rasterization; fixed tab-stop math and code-block tab parity, blank-line and non-breaking space widths, truncated UTF-8 buffer leaks, font-family concurrency and fallback, and exponential nested Markdown table measurement; and fixed style.font: default, style.font: mono (including custom mono fonts on code and class shapes), and style.bold: false resolution. #3226 · #3235
+  - TALA crossing awareness, routing, and corridor clearance. Calibrated router crossing costs, multi-crossing Dijkstra accounting, crossing-aware slingshot routing, cross-depth scope-aware placement crossings, and swap-optimization acceptance. Enforced 5%–95% side port bounds with uncontested center-port preference, port-backed segment bounds, adaptive escape clearance in tight < 40px corridors, prohibition of non-target center traversal, orthogonal self-crossing cleanup, and unrelated collinear segment separation. Added two-phase container-aware fallback routing, multi-lane inter-container corridors, diagonal-aware segment balancing, routing through invisible or background-matched spacer cells, peer cluster discovery, and container-boundary guards on crosshatch diagonals. #3227 · #3233 · #3236 · #3237 · #3238 · #3243 · #3251 · #3255 · #3256 · #3257 · #3263
+  - TALA nested hierarchies, SQL tables, self-loops, and nested diagrams. Fixed TALA ignoring shape: hierarchy next to loose notes or shapes, around fans, or when shapes have icons, images, or leaf 3d/multiple modifiers; preserved explicit descendant directions and active sequences when mirroring, refit shrunk nested containers, pushed movable siblings instead of rolling back grown directed children, and rerouted edges occluding container titles. Fixed SQL table distinct-column routing isolation, compact two-column cylinder table stars, vertical neighbor crossing bounds, horizontal column alignment, and SQL row-link preservation under orthogonal: false. Preserved nested grid and sequence child anchors across outer layout to eliminate cross-boundary crossings and detours, rotated self-loops around neighboring shapes with non-rectangular silhouette checks, and fixed 31 audited edge cases across all six TALA stages including 5+ self-loop nil-port panics, c4-person ports, and near: tree sentinel preservation. #3218 · #3240 · #3245 · #3258 · #3261 · #3266 · #3268 · #3270
 ReleaseNotesUrl: https://github.com/d2lang/d2/releases/tag/v0.11.0
 Documentations:
 - DocumentLabel: D2 Tour

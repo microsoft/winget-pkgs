@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: GAM-Team.GotYourBack
+PackageVersion: 2.2026.1230.2328
+PackageLocale: en-US
+Publisher: Jay Lee - jay0lee@gmail.com
+PublisherUrl: https://github.com/GAM-team
+PublisherSupportUrl: https://github.com/GAM-team/got-your-back/issues
+PackageName: Got Your Back
+PackageUrl: https://github.com/GAM-team/got-your-back
+License: Apache-2.0
+ShortDescription: Got Your Back (GYB) is a command line tool for backing up your Gmail messages to your local computer. It uses Gmail's API over HTTPS.
+Tags:
+- gyb
+- google
+- google-api
+- google-mail
+- gmail
+- gsuite
+- oauth2
+- oauth2-client
+- python
+ReleaseNotes: "> **Upgrading from GYB 1.x?**\n> - **Your existing backups & Gmail logins upgrade automatically** — `.eml` files stay untouched, `msg-db.sqlite` and resume databases save `.v1.bak` safety snapshots before upgrading, and `<email>.cfg` tokens import automatically.\n> - **Commands now use subcommands:** e.g. `gyb backup --email you@gmail.com` (instead of `--action backup`), and destructive commands (`purge`, `purge-labels`, `project delete`) require `--yes` in unattended scripts.\n> - **Workspace service accounts:** Switch to keyless authentication or set `GOOGLE_APPLICATION_CREDENTIALS` for an existing `oauth2service.json` key.\n>\n> Read the **[Migrating from GYB 1.x Guide](https://github.com/GAM-team/got-your-back/blob/main/docs/migrating.md)** and **[What's New in GYB 2](https://github.com/GAM-team/got-your-back/blob/main/docs/whats-new-in-v2.md)**.\n\n---\n\n## What's Changed in GYB 2.2026.1230.2328\n\n### Performance & Quota Tuning\n• **4.8x–7.2x Faster `restore` & `restore-mbox`:** Continuous streaming concurrency across `.eml` folders and a wider 12-stream (`--batch-size 12`) upload window eliminate per-file drain stalls while keeping memory flat.\n• **46% Faster `restore-group`:** Messages under `4 MiB` now upload in a single round-trip with smoother pacing toward Google's `10` QPS Group Migration limit.\n• **Calibrated Gmail API Quota Pacing & Active-User Headroom:** Aligned per-method quota weights with Google's current `6,000` units/minute per-user quota and tuned default pacing (`90%` ceiling + cooldown re-pacing) so concurrent Gmail UI, mobile sync, and IMAP usage stay snappy with zero rate-limit collisions across multi-hour runs.\n• **Grandfathered Legacy Project Quota Support:** Projects created before May 2026 showing `Units per minute per user = Unlimited` in Google Cloud Console can set `gmail_quota_per_minute = \"unlimited\"` (or `--gmail-quota-per-minute unlimited`) to unlock up to ~`2,700` messages/minute (note：legacy projects are not actually unlimited — Google displays `Unlimited` on that row only to exempt them from the newer `6,000`/min cap while enforcing the `15,000` legacy units/min limit).\n\n### Storage Integrity, Migration & Reliability Fixes\n• **Automatic `.eml` Checksum Verification & Exclusive DB Locking:** `restore` and `export-mbox` now verify stored SHA-256 checksums on read (exiting with status `7` if disk corruption is detected), and backup/restore SQLite databases acquire exclusive process locks (#588).\n• **Safer Legacy 1.x Upgrades & Resume Handling:** Deduplicates legacy duplicate `rel_path` rows during schema migration, saves `.v1.bak` snapshots before converting legacy resume databases, and avoids trusting unverified 1.x resume entries by default (#588).\n• **Resilient Restores & Header Cleanup:** Automatically strips unavailable target system labels (such as `CHAT`) and retries `400 Invalid label` imports (#452); survives per-message `403`/API import errors and unreadable `.mbox`/`.eml` files (#517, #588); and cleanly repairs raw UTF-8/emoji and duplicate `From:` headers under `--cleanup` (#358, #359, #433).\n• **Auth & Installer Improvements:** Retries transient network errors during OAuth token renewal (#588), falls back cleanly to manual paste-back OAuth when `127.0.0.1` loopback binding is blocked (#515), requires `--use-admin` explicitly on `restore-group` (#364), and hardens `install-gyb.sh` JSON/network error checks (#388).\n• **Dependency Updates:** Updated 14-day-soaked dependencies (#586).\n\n---\n\n## Quick Install / Upgrade\n\n• **Windows:** Download and run `gyb-2.2026.1230.2328-windows-x86_64.exe` (or `arm64.exe`) below.\n• **macOS & Linux (fresh install):**\n  ```bash\n  bash <(curl -s -S -L https://git.io/gyb-install)\n  ```\n• **macOS & Linux (upgrade existing install):**\n  ```bash\n  bash <(curl -s -S -L https://git.io/gyb-install) -l\n  ```\n\n---\n\n## Documentation\n• **[What's New in GYB 2](https://github.com/GAM-team/got-your-back/blob/main/docs/whats-new-in-v2.md)** · **[Migrating from GYB 1.x](https://github.com/GAM-team/got-your-back/blob/main/docs/migrating.md)** · **[Installation & Setup](https://github.com/GAM-team/got-your-back/blob/main/docs/installation.md)** · **[Workspace Service Accounts](https://github.com/GAM-team/got-your-back/blob/main/docs/workspace-service-accounts.md)** · **[Command Reference](https://github.com/GAM-team/got-your-back/blob/main/docs/commands.md)**\n\n**Full Changelog**：https://github.com/GAM-team/got-your-back/compare/v2.2026.1230.0232...v2.2026.1230.2328"
+ReleaseNotesUrl: https://github.com/GAM-team/got-your-back/releases/tag/v2.2026.1230.2328
+Documentations:
+- DocumentLabel: Wiki
+  DocumentUrl: https://github.com/GAM-team/got-your-back/wiki
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

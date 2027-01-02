@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+PackageIdentifier: SaifAqqad.MicMute
+PackageVersion: 2.0.1
+UpgradeBehavior: install
+Installers:
+  # Default: the Velopack setup. Per-user install with a Start menu shortcut; MicMute then updates
+  # itself and keeps its Apps & Features version current, so `winget upgrade` stays in step.
+  - Architecture: x64
+    InstallerType: exe
+    Scope: user
+    InstallerUrl: https://github.com/SaifAqqad/MicMute/releases/download/v2.0.1/SaifAqqad.MicMute-win-Setup.exe
+    InstallerSha256: 5EE35BA828781FFFF0F7386A3F9587311EF4F68B7296F7AE7FB60E3E1F6F49F8
+    InstallModes:
+      - interactive
+      - silent
+      - silentWithProgress
+    InstallerSwitches:
+      # Without --silent the setup asks before replacing an existing install and starts the app.
+      Silent: --silent
+      SilentWithProgress: --silent
+      InstallLocation: --installto "<INSTALLPATH>"
+      Log: --log "<LOGPATH>"
+    ProductCode: SaifAqqad.MicMute
+    AppsAndFeaturesEntries:
+      - DisplayName: MicMute
+        Publisher: Saif Alaqqad
+        ProductCode: SaifAqqad.MicMute
+  # Portable zip, for `--installer-type`: puts `micmute` (the CLI) on PATH, no self-updates. MicMute.exe
+  # gets no alias: run through a symlink, it can't find its native libraries.
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: micmute-cli.exe
+        PortableCommandAlias: micmute
+    InstallerUrl: https://github.com/SaifAqqad/MicMute/releases/download/v2.0.1/micmute-2.0.1-win-x64.zip
+    InstallerSha256: 475B8B627CB44D90478849799C1F65174ABD2BD5A47CF229145C4B93AE7059E2
+ManifestType: installer
+ManifestVersion: 1.28.0

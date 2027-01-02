@@ -1,0 +1,83 @@
+# Created with WinGet Tracker using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: AnalyseDeCircuit.OxideTerm
+PackageVersion: 2.5.2
+PackageLocale: en-US
+Publisher: AnalyseDeCircuit
+PublisherUrl: https://github.com/AnalyseDeCircuit
+PublisherSupportUrl: https://github.com/AnalyseDeCircuit/oxideterm/issues
+Author: AnalyseDeCircuit
+PackageName: OxideTerm
+PackageUrl: https://github.com/AnalyseDeCircuit/oxideterm
+License: GPL-3.0
+LicenseUrl: https://raw.githubusercontent.com/AnalyseDeCircuit/oxideterm/main/LICENSE
+ShortDescription: Local-first SSH workspace for local shells and remote machines.Zero Electron, zero OpenSSL, zero telemetry, and no app subscription for core SSH workflows.
+Tags:
+- agent
+- ai-terminal
+- bring-your-own-key
+- filemanager
+- mcp
+- rag
+- russh
+- rust
+- sftp
+- ssh-client
+- tauri
+- terminal
+- terminal-emulator
+- tool-calling
+- wslg
+- xterm-js
+ReleaseNotes: |-
+  中文 | English
+  中文
+  OxideTerm 2.5.2 带来可复用 SSH 登录凭据、外部 MCP 终端借用与发现主机连接，以及空载与 GPU 离屏内存深度优化，同时补齐 SFTP 自动化工作流并集中修复多平台交互与兼容性问题。
+  🔐 SSH 凭据管理、终端历史与 SFTP 工作流
+  - 可复用 SSH 登录凭据：新增全局可复用的 SSH 登录凭据条目（支持密码与密钥引用），多个 SSH 主机可共享同一凭据并在更新时集中生效，同步保护加密导入导出与云同步边界（PR #907）。
+  - 改进多密钥 SSH Agent 认证对代理断流的兼容性：改为在每次签名请求时按端点新开受超时保护的 SSH Agent 连接，避免部分 Agent 在列举身份或拒签后关闭本地流导致后续密钥全部失败；同时区分端点不可用与单把密钥拒签并补齐脱敏调试日志（PR #923）。
+  - 无 Shell 集成时的 SSH 客户端命令历史回退：设置 → 终端 → 命令栏新增默认关闭的 opt-in 开关，开启后在未安装远程 Shell Integration 的 SSH 会话中自动按主机记录客户端可见回显命令并提供仅插入式内联补全（检测到远程 Shell Integration 时自动优先让位）；内置主屏幕限定、密码/口令/PIN/OTP 提示抑制、屏幕可见回显（ECHO=0）校验与忽略前导空格等防护，且与命令标记、审计与 AI 上下文完全隔离（#896）。
+  - SFTP 全局「连接 SSH 时自动打开」偏好与单连接三态覆盖：设置 → 文件传输新增「连接 SSH 时默认自动打开 SFTP」开关（默认关闭），开启后新建与未单独覆盖的 SSH 连接在建立会话后按当前「SFTP 打开位置」（标签页或主侧栏）自动打开 SFTP；Connection Studio 同步升级单连接设置为「跟随全局 / 开启 / 关闭」三态并保持旧版配置兼容（#912）。
+  - SFTP 侧边栏可选自动跟随 SSH 终端当前目录：在 SFTP 侧边栏工具栏与 设置 → 文件传输 新增「跟随终端目录」开关（默认关闭）；开启后当绑定的 SSH 终端通过 OSC 7 / Shell 集成上报目录变化或在同节点切换终端窗格时，侧边栏在不抢占终端键盘焦点的前提下自动切换至对应目录，正在输入路径/过滤、打开弹窗/菜单、拖拽或侧边栏固定在其他节点时自动暂停跟随且不影响独立 SFTP 标签页（#913）。
+  - SFTP 双栏同步浏览与按书签持久化同步开关：在双栏 SFTP 标签页工具栏新增同步浏览开关，开启后在本地或远端进入子目录 / 返回上级目录时自动镜像切换对端相对路径（若对端目录不存在自动暂停并保留当前列表）；每条 SFTP 路径书签新增独立的「启用同步浏览」持久化状态，可在添加书签弹窗或书签列表中一键切换，点击书签跳转双端目录时自动恢复该书签的同步状态（#576）。
+  - SSH / Mosh / ET 连接配置支持默认项目目录：新增可选的「默认项目目录」字段（同步持久化至 .oxide 导入导出与云同步）；SSH / ET 在登录 Shell 中先执行安全转义的 cd 再运行连接后命令（附着已有 tmux 会话时不会改动其工作目录），Mosh 在启动 mosh-server 前进入该目录；打开远程 IDE 时自动预选该目录（支持 SFTP / Shell Commands / SSH Agent 三种模式且仍可手动覆盖），Convert to IDE 与 SFTP 在实时终端目录不可用时自动回退至该目录（#804）。
+  - SSH 连接新增按主机可选的伴生工具开关（SFTP / IDE / 端口转发 / 钻入下一跳）：在新建/编辑 SSH 连接的 SSH 选项 中新增四项默认开启的工具开关（全默认时零冗余序列化，完整兼容 .oxide 导入导出、云同步、Public MCP 与 Web）；关闭某项工具后自动隐藏对应节点的侧边栏/标签右键/仪表盘卡片/终端目录栏入口并置灰全局命令与既有转发启动按钮，同时支持热编辑即时生效（不中断正在进行的传输、不强关已打开 IDE 的未保存缓冲区、策略停机保留原 auto_start 配置），且不影响跳板机底层链路、远程桌面私有隧道、X11/Agent 转发与 IDE 内部子系统。
+  - 修复本地 Zsh 历史补全中文乱码：读取 ~/.zsh_history 时新增按行 Zsh Metafy 解码（还原 0x83 转义字节并保留纯 UTF-8 行不被误改），解决本地 Zsh 命令历史候选列表中的中文等非 ASCII 字符变成 佃 等乱码的问题。
+  - 修复终端 sz（ZMODEM）接收文件到 100% 后卡住超时失败：完成 CRC 与 ZEOF 校验并交换 ZFIN 后，将可选的 "OO" 尾字节改为短超时有界吸收，不再因对端未发送 "OO" 而超时丢弃已完整接收的文件；外发 hex 帧头改用标准 ASCII \r\n（避免 0x8a 在 Windows ConPTY 等 UTF-8 通道中被改写），同时兼容重发 ZEOF、多 ZPAD 前导与 PTY \r\r\n 行尾（#922）。
+  🤖 外部 MCP 控制与 AI / MCP 稳定性
+  - 外部 MCP 支持查看已打开终端并连接发现主机：在显式客户端授权范围内，支持外部编码 Agent 浏览与借用用户已打开的终端窗格、检索终端保留输出，并向受取消守卫保护的传输（本地 PTY / SSH / Telnet）发送经审批的输入；支持通过可取消操作连接动态发现主机，完整保留提供方认证、SSH 节点所有权与撤销/重连生命周期（PR #910）。
+  - 修复 Windows 下手动连接/刷新/断开本地 MCP Server 导致主线程崩溃：将 DesktopMcp 的 connect、refresh、disconnect、remove 统一调度至 Tokio runtime 执行并安全处理取消状态，彻底解决在设置页手动操作本地 Stdio MCP Server 时触发 there is no reactor running 崩溃的问题（#911）。
+  - 修复 AI 侧边栏输入 @ / / / # 补全确认后光标停留在符号后：键盘 Enter / Tab 与鼠标点击确认补全后，同步将输入框光标移至补全内容的 UTF-16 末尾并刷新光标显示（#920）。
+  - 修复知识库 Markdown 预览代码块点击「运行」发生崩溃：修复 open_runbook_command 在持有 WorkspaceApp 可变借用期间重入读取 run_targets(cx) 导致的 GPUI 实体借用 panic，同时为 Runbook 后台执行任务补齐丢弃即中止（AbortOnDrop）以便点击停止或关闭抽屉时立即终止子进程与 SSH 远端命令（#873）。
+  ⚡ 内存深度优化与性能 HUD
+  - 终端性能调试气泡重构为可折叠诊断 HUD 与去重内存统计：将终端角落的性能调试浮层重构为可展开/折叠的悬浮气泡式 HUD，支持一键复制诊断快照，分模块展示当前终端后端类型（Local / SSH / Mosh / ET / Telnet / Serial / BLE / Container）、渲染档位（Boost / Normal / Idle）、帧耗时拆分（Snapshot / Layout / Paint / 缓存命中率）、输入延迟、回滚行数、I/O 排空与解析/锁等待（Writes/s、Queued、Drain P95、Parse、Lock Wait），并新增覆盖网格行槽、图像缓存、搜索与命令折叠等全链路去重核算的「终端内存」真实占用指标。
+  - 终端、GPU 离屏纹理与空载内存大幅压缩：
+    - 关闭终端窗格或清空/缩减回滚历史时主动释放 GPU 图集纹理与外部行槽容量；未压缩内置字体改用只读段借用（零堆拷贝）；延迟初始化审计录屏协程、命令历史 SQLite 线程与 HTTP 客户端，并收紧 VTE 解析缓冲。
+    - GPUI Metal / wgpu 离屏滤镜与路径纹理改为按需拆分与干净帧即时回收，避免弹出 Toast / 弹窗遮罩或绘制路径后多张全屏离屏纹理长期驻留；实例缓冲起步大小从 2 MiB 降至 256 KiB，连续 4 帧低负载后自动缩容并限制空闲池上限。
+    - oxideterm-i18n 改为编译期静态排序表（运行期堆占用 0 B）；7.5 MB MapleMono 延后至首次打开终端时再解压；自动更新检查持久化 24 小时冷却，避免 24 小时内重启 8 秒后无条件拉起 TLS 与系统根证书栈；Public MCP 在零启用客户端时不提前绑定监听与投递协程；RAG 闲置清理改为按需唤醒，切离外观设置页即释放 3 个背景预览缓存；修复审计录屏 sink 关闭时的锁竞态，使全部会话结束后后台定时器立即挂起。
+  🖼️ 壁纸渲染、外观与 Linux 龙芯兼容
+  - 修复 4K 背景图（含静态 WebP）解码超预算无法加载：将单帧静态 WebP 解码工作内存预估从 12× 修正为 4×，在模糊阶段前及时释放解码与缩放临时租约，并按当前缓存预算缩放目标尺寸，4K 背景图可稳定加载。
+  - 龙芯 LoongArch64 发行包切换至 Deepin 25 crimson（glibc 2.38）基线：消除 GLIBC_2.39 的 pidfd 符号绑定与 libglib2.0-0t64 / libasound2t64 依赖不满足问题，同时覆盖 Deepin 25 与 Debian 13/Forky；并将内嵌 CLI 与更新助手纳入 glibc 2.38 打包校验。
+  - 修复 Linux 精简窗口管理器（如 Fedora + i3）下新建连接点击“浏览”密钥文件无反应：补全 xdg-desktop-portal 缺少 FileChooser 接口/后端（UnknownMethod / UnknownInterface / UnknownObject / PortalError::NotFound 等）时的回退判定；移除 zenity --file-selection 不支持的 --ok-label 参数（改用 --title）并在单个回退工具启动失败时继续尝试 kdialog / yad；新建连接表单不再静默吞掉文件选择器错误（并补齐独立 SFTP 副连接密钥/证书路径回填）（#917）。
+  - 仪表盘拓扑画布升级与界面细节打磨：拓扑连线升级为基于卡片相对方位的四向智能吸附路由（上/下/左/右边缘与垂直对称贝塞尔曲线），重构主机卡片信息层级、紧凑操作条与圆角顶部状态条，并为选中/悬停节点连线及活跃端口转发新增按需驱动的柔和脉冲光点（完全静置零重绘）；清理仪表盘连接菜单与独立 SFTP 生命周期边界；移除应用主题选择器和预览卡片中多余的背景/强调色描述副标题；整理「设置 → 外观」主题与背景两张卡片层级（主题预览置顶、编辑配色方案收紧为单行、主题操作按钮改为紧凑图标工具组、背景高频视觉参数前置并将排版/解码限制收进默认折叠区），同时将背景素材库升级为严格 4 列铺满的 2 行紧凑预览（移除嵌套框与内嵌竖向滚动，当前生效壁纸在折叠时自动保底置顶，超过 8 张时通过底部「展开全部 / 收起」横条展开完整网格并支持「全部 / 内置 / 自定义」筛选，完整保留缩略图原有角标样式）。
+  - 修复三端原生文件选择对话框默认英文界面：macOS 打包 Info.plist 补全全部 11 种语言的 CFBundleLocalizations 与 CFBundleAllowMixedLocalizations，使系统打开/保存面板与原生菜单跟随系统语言；Linux 去除 Portal 与 zenity / kdialog / yad 回退中硬编码的英文 "Open File" / "Open Folder" / "Save File" 标题；Windows 保存对话框去除硬编码英文 "All files" 筛选标签。
+  - 修复 Windows / Linux 终端标签页无法使用 Ctrl+W 或自定义快捷键关闭标签页：将 app.closeTab 的终端拦截策略调整为 TerminalBehavior::Always（与 Ctrl+T / Ctrl+N / Ctrl+K 保持一致），并在 CloseTab action 处理中阻止重复传播（#919）。
+  - 修复设置搜索结果行纵向重叠与左侧栏 SFTP 右键菜单鼠标透传：为共享 entity_list_row 补齐 flex_shrink_0()，避免搜索结果超过视口高度时被纵向压缩至 min_h 导致标题与面包屑上下叠字；将 SFTP 右键/书签菜单的全窗口透明遮罩与弹窗一并移入 deferred(anchored(...)) 浮层并给 overlay_content_boundary / context_menu_pointer_event_boundary 补齐 .occlude()，消除左侧栏 SFTP 菜单在越过侧栏边界覆盖终端或其他面板时的鼠标悬停、滚动与点击透传。
+  👥 贡献者
+  感谢以下外部贡献者参与本次更新：
+  - @BilityLeu：新增可复用 SSH 登录凭据（PR #907），以及外部 MCP 查看已打开终端与连接发现主机（PR #910）。
+  - @Forest-Isle：改进多密钥 SSH Agent 认证在代理关闭本地流后的恢复能力（PR #923）。
+  English
+  OxideTerm 2.5.2 introduces reusable SSH login credentials, External MCP open-terminal inspection and discovered-host connections, and deep idle and GPU offscreen memory reductions, alongside new SFTP workflow controls and cross-platform interaction and compatibility fixes.
+  🔐 SSH Credentials, Terminal History & SFTP Workflow
+  - Reusable SSH login credentials: Added shared SSH login credentials that can be referenced across multiple SSH profiles and updated centrally, with full protection across encrypted imports/exports and Cloud Sync (PR #907).
+  - Resilient multi-key SSH agent authentication across agent stream disconnects: Opened a fresh, timeout-bounded agent connection per sign request instead of reusing the identity-listing stream across keys so agents that close the socket/pipe after listing or refusing a key do not fail remaining identities; separated endpoint-open failures from per-key refusals and added redacted debug outcome logs (PR #923).
+  - Opt-in client-side SSH command history fallback without Shell Integration: Added an opt-in toggle (off by default) under Settings → Terminal → Command Bar that records visibly echoed normal-screen SSH commands per host and offers insert-only inline autosuggestions when remote Shell Integration is absent (automatically yielding whenever Shell Integration is detected). Includes normal-screen-only gating, password/passphrase/PIN/OTP prompt suppression, visible screen-echo (ECHO=0) verification, leading-space exclusion, and full isolation from command marks, audit logs, and AI context (#896).
+  - Global "Auto-open SFTP on SSH connect" preference with per-connection override: Added a global toggle under Settings → File Transfer (off by default) so SSH connections automatically open SFTP in your chosen surface (tab or primary sidebar); Connection Studio upgrades the per-connection setting to a 3-state override (Follow Global / On / Off) while staying fully compatible with existing profiles (#912).
+  - Optional automatic SFTP sidebar directory following for SSH terminals: Added a "Follow terminal directory" toggle (off by default) in both the SFTP sidebar toolbar and Settings → File Transfer. When enabled, the embedded SFTP sidebar automatically follows directory updates reported by the bound SSH terminal via OSC 7 / Shell Integration (and active SSH pane switches on the same node) without stealing terminal keyboard focus, while suspending auto-follow during path/filter editing, dialogs, menus, drags, or when pinned to a different node, and leaving standalone SFTP tabs untouched (#913).
+  - SFTP synchronized browsing with per-bookmark sync toggle: Added a Synchronized Browsing toggle to the dual-pane SFTP tab toolbar that mirrors relative ancestor/descendant navigation across Local and Remote panes (pausing cleanly and keeping the existing listing if the counterpart folder does not exist), and added a persistent per-bookmark "Synchronized browsing" switch in the bookmark dialog and popover that restores sync state when jumping to a bookmark (#576).
+  - Default project directory per SSH, Mosh, and Eternal Terminal profile: Added an optional Default project directory field persisted across restarts, .oxide export/import, and Cloud Sync. SSH and ET execute the safely quoted cd in the login shell before any post-connect command so attaching to an existing tmux session leaves its working directory untouched, while Mosh starts mosh-server in that directory when available. Opening the remote IDE preselects the configured directory across all access modes (SFTP, Shell Commands, SSH Agent) while remaining manually overridable, and both Convert to IDE and SFTP fall back to it when live terminal cwd is unavailable (#804).
+ReleaseNotesUrl: https://github.com/AnalyseDeCircuit/oxideterm/releases/tag/v2.5.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

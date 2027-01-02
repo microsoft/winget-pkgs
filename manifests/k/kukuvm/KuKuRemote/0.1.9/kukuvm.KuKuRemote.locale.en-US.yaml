@@ -1,0 +1,39 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: kukuvm.KuKuRemote
+PackageVersion: 0.1.9
+PackageLocale: en-US
+ShortDescription: A cross-platform P2P remote-control engine built for high refresh rates and low latency.
+Description: |-
+  KuKu Remote is a cross-platform remote-control engine written in Rust and Tauri for Windows, macOS, Linux, Android, iOS/iPadOS, and HarmonyOS NEXT, built for high refresh rates up to 144Hz and low latency.
+  Its three-tier transport (KRP v1, KRP-UDP, and striped relays) races a Happy-Eyeballs LAN/WAN direct path with UPnP, PCP, and NAT-PMP hole punching, Fake-IP TUN bypass, and XOR FEC with NACK/TLP tail recovery, then falls back to a self-hosted zero-telemetry relay or to sign-in based cloud mesh at remote.kukuvm.com.
+  End-to-end encryption is mandatory: every control, video, audio, file, clipboard, and PTY terminal packet uses X25519 with ChaCha20-Poly1305 and pins host identities with Ed25519, so relays cannot inspect a single pixel or keystroke.
+  On Windows the host engine captures through DXGI Desktop Duplication with WGC and GDI fallback, adds Media Foundation H.264 encoding, scRGB HDR tone mapping, and SSE4.1 row swizzle, and supports a pre-login Winlogon service with Secure Desktop through SendSAS plus a controlled-side banner and privacy curtain.
+  It also provides a multi-device screen wall, bidirectional file transfer, pinning remote Android apps as native desktop shortcuts, and a Zero-SSH persistent terminal with an MCP gateway.
+Tags:
+- e2ee
+- file-transfer
+- lan
+- low-latency
+- p2p
+- remote-control
+- remote-desktop
+- screen-mirroring
+- secure-desktop
+- streaming
+ReleaseNotes: |-
+  KuKu Remote v0.1.9.064 (2026-12-31)
+  Complete 21/21 Windows NVENC SEH trampolines and thread-scoped VEH suppression, Auto-detect root vs rootless privileges in Linux headless installer and fix silent user-mode offline & Deduplicate custom-grouped devices in desktop sidebar and nest them under My Devices
+  🐛 Bug Fixes
+  - windows-nvenc: Fixed the v0.1.9.062 nvEncodeAPI64.dll+0x24230 initialization SEH crash (crash_03befead) by wrapping all 8 remaining init/query/error NVENC FFI calls in MSVC __try/__except trampolines (21/21 full coverage) and adding a lock-free thread-scoped first-chance VEH suppression guard in kuku-proto so caught driver faults never leave phantom crash signal files while preserving unhandled crash reporting.
+  - linux-install: Unified Headless Server and Rootless UI modes across KuKu Remote and the web portal into a single auto-detecting command (removing hardcoded sudo); updated install-linux.sh / install.sh to auto-detect root or passwordless sudo and fall back seamlessly to rootless user-mode for non-root users, with loginctl linger checks, detached background daemon fallback when linger or systemd is unavailable, explicit --data-dir consistency, and post-start liveness verification with journal/log diagnostics.
+  - ui-sidebar: Fixed custom-grouped devices appearing duplicated across My Devices, Virtual Devices, and Recent/Saved in the desktop sidebar: added partitionSidebarCustomGroups deduplication with unique device totals, nested custom groups and Ungrouped under My Devices with collapse clipping CSS, added proHome.subgroupUngrouped across 10 locales, and added 5 unit tests.
+ReleaseNotesUrl: https://github.com/kukuvm/kuku-remote/releases/tag/v0.1.9.064
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://remote.kukuvm.com/docs/
+- DocumentLabel: Security and signature verification
+  DocumentUrl: https://github.com/kukuvm/kuku-remote/blob/HEAD/SECURITY.md
+ManifestType: locale
+ManifestVersion: 1.28.0

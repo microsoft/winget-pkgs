@@ -1,0 +1,62 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Aenvo.MuseLink
+PackageVersion: 0.8.0
+PackageLocale: en-US
+Publisher: github
+PublisherUrl: https://github.com/Aenvo
+PublisherSupportUrl: https://github.com/Aenvo/MuseLink/issues
+PackageName: MuseLink
+PackageUrl: https://github.com/Aenvo/MuseLink
+License: MIT
+LicenseUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Aenvo
+ShortDescription: Lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands in a write-restricted sandbox with local approval.
+Description: |-
+  MuseLink lets Muse search, read, and write files in authorized Windows folders and drives, and optionally run project commands inside a write-restricted sandbox with local approval.
+  File permissions: Authorize selected folders and their subfolders, or choose from local fixed drives, with built-in protection for credentials and sensitive system paths.
+  Local file tools: Let Muse search by file name, list folders, read files, and write or create folders when needed.
+  Controlled command execution: Off by default; when enabled, lets Muse run developer tools and controlled PowerShell/cmd inside authorized project subfolders under a per-workspace Windows write-restricted sandbox and 3-tier local approval dialog.
+  Public connection: Use Tailscale Funnel by default, or choose a Cloudflare named tunnel with your own domain.
+  Dedicated token: Generate and copy Muse connection instructions and the dedicated token under Connection; rotate, revoke, or locate the token under Settings → Data, with automatic token redaction in logs.
+  Desktop controls: Filter and search logs by time range, result, scope, and keyword; inspect disk usage, clear or export logs (JSONL/CSV), and manage the local file index under Settings → Data; supports silent launch at startup, configurable minimize-to-tray on close, clean child-process teardown on exit, and English / Simplified Chinese UI.
+Tags:
+- ai
+- cloudflare-tunnel
+- file-search
+- file-sharing
+- muse
+- remote-access
+- sandbox
+- tailscale
+ReleaseNotes: |-
+  Added
+  - Chunked raw uploads, offset resume, optional SHA-256 verification and atomic commit (#85): Symmetric with raw=1 reads, /agent/v1 now supports chunked binary upload sessions under /agent/v1/write/uploads (defaulting to 16 MiB per chunk and 1 GiB per file), streaming raw application/octet-stream bytes without Base64 overhead or full-file memory buffering, querying and resuming from exact persisted offset checkpoints, and returning the whole-file SHA-256 digest on atomic commit. Verification requires expected_sha256 at creation or commit (preserving existing files untouched on interruption or hash mismatch).
+  - Read-only collaboration tokens, per-token human confirmation lock, and exception-first task details: Collaboration tokens without file write access now automatically run in zero-write read-only assistant mode (inspect and advise only, hard-blocked from dispatch/approval/acceptance/cancel), while writable collaboration tokens provide a positive Approve & accept tasks capability toggle (off by default for newly created tokens so approvals and acceptance stay locked to desktop or paired Remote Approval Console human confirmation while keeping legacy tokens compatible); redesigned the task-space editor into a clean 3-tab dialog and upgraded task details with round-aware pre-review advice cards and exception-only focus.
+  - Assistant collaboration closed loop: subtask privilege capping, non-veto assistant advice, structured option replies, and bounded auto-continue for managed CLIs: Subtasks now strictly inherit and narrow their parent's space, directory, scope, plan-review gate, and quota bounds with bidirectional parent/child navigation on desktop; Muse assistants can submit structured advise recommendations with referenced guardrails without mutating task status (voice without veto—final decisions remain with the user), clarification answers persist structured option indices, managed local CLIs cleanly resume for up to 10 bounded rounds after user approval/clarification/revision without disrupting external IDE MCP sessions, and the desktop detail view surfaces last-claim drift/stale-reference alerts alongside collapsible space guardrails.
+  - Auto-drafted handoff fallback, staleness checks, deterministic token budget, and task-space guardrails (v0.8.0 Stage 2): When a task is requeued without a summary or a managed local CLI exits abnormally, MuseLink now auto-drafts a structured handoff summary outside the state lock from Git changes, recent messages, and the plan summary while clearly marking it as unconfirmed by the prior agent; claiming a task checks workspace HEAD drift and context_refs content changes, applies a deterministic token budget to growing history fields (never truncating hard contracts or accumulated ledgers, with on-demand section fetches and decision-only assistant feed filtering), separates Verified by MuseLink from Self-reported by agent during review, and adds machine-enforceable default bounds plus concise guardrails to task spaces.
+  - Scheduled auto-approve windows and remote collaboration review actions (#68, #74, #77, #80): Create one-time or recurring timed auto-approve rules from desktop (Tier 2 sandbox: up to 24h recurring; Tier 3 full: up to 12h per window, >= 12h scheduled quiet gap per sliding 24h, and auto-pause after prolonged idle with one-click resume) with a quiet 5-minute pre-activation countdown bar; the cross-device Remote Approval Console (/approval) now supports viewing schedules, PIN-free skip/pause/emergency stop, resuming rules paused remotely with unchanged scope (requiring a configured desktop PIN for Full-tier rules; emergency-stopped and desktop-paused rules require desktop recovery; all actions locally audited), and approving plans or accepting results remotely.
+  - Controlled local enqueue notifications (Hooks) and claim-only task spaces (#79): Spaces can now opt into claim-only mode (disable_auto_cli) so external MCP tools can claim queued tasks without auto-launching a CLI; added opt-in, desktop-only queue notification hooks (loopback HTTP webhooks or fixed-arg shell-free local programs) that send sanitized metadata when approved tasks enter the claim queue and never fire on high-risk approval gates.
+  - Read-only Tailscale mesh audit, configurable health poll interval, and opt-in unknown MCP client sharing (#75, #76): Added a strictly read-only Read-only mesh audit dialog on Connection highlighting non-loopback exposed sharing/remote ports, tailnet peers, health notices, and copyable hardening commands (never modifies OS settings); added a steady-state status check interval selector (15 / 30 / 60 / 120 s) under Settings → General; unknown local MCP clients stay local by default and can be toggled via Share with Muse under Connect Agent (auto-hides after 30 min idle).
+  Improved
+  - Caller observability: queued timeout alerts, field-level 400 validation errors, and /roots capability summaries (#80, #86 by @yuxino): Tasks remaining queued and unclaimed for over 3 minutes now raise needs_attention (queued_unclaimed_timeout) across API, task sidebar, and detail banners; collaboration endpoints now verify token scope before deserializing and return bounded, sanitized field_errors (field, code, message without echoing raw values or unsafe keys) plus hint; GET /agent/v1/roots exposes read-only exec_capabilities and search_index_status summaries so callers can inspect limits proactively.
+  - Streamlined assistant advice flow and Windows managed worktree finalization (#78): Replaced misleading quick-reply option buttons on assistant advice cards with Ask Agent to review (MAX_ADVICE_EVALS = 6, independent of max_revisions) without ever blocking direct approve/accept; in managed worktrees, clean uncommitted submissions passing completeness, sensitive-path, out-of-scope, and drift checks can be finalized via a narrow server-side task-branch commit (no auto merge/push) with explicit committed/uncommitted badges.
+  - Smoother /agent/v1/exec approval handoff with inline wait, structured poll hints, and pending-approval deduplication: Non-terminal HTTP 202 responses now include poll_url and next_action: "poll_until_terminal" so callers keep polling instead of ending the turn; added opt-in wait_for_approval: true (default false for backward compatibility) to wait inline for approval and execution in one call, and identical resubmissions while a token's approval is still pending automatically reuse the existing job_id and approval request without creating duplicate prompts.
+  Fixed
+  - Distinct HTTP 403 error code when a collaboration token lacks a writable root (#75): Tokens with collaboration enabled but no local directory granting both read and write now return token_missing_writable_root instead of misleadingly returning agent_tasks_disabled.
+  - Clearer diagnostics separating Windows sandbox provisioning failures from worktree Git metadata denials (#78): Improved worker guidance when git commit is blocked inside linked worktrees so agents submit uncommitted results instead of releasing tasks prematurely.
+  - Fixed Remote Approval Console long-text wrapping, pairing-code copy, and Permissions guidance when all tokens are disabled: Wrapped long risk tags and preserved natural word boundaries in Safari /approval plan cards, removed misleading 6-digit pairing copy, separated disabled-token guidance from missing-writable-folder hints on Permissions, and aligned the /approval local exposure badge in development isolation mode.
+  ⚠️ Important note for macOS first launch: macOS packages are ad-hoc signed and not notarized with an Apple Developer ID. On first launch:
+  1. Try opening MuseLink.app once, then open System Settings → Privacy & Security → Security and click Open Anyway.
+  2. If macOS Sequoia (15+) still reports that the app "is damaged and can't be opened", run once in Terminal:
+     xattr -dr com.apple.quarantine /Applications/MuseLink.app
+  See CHANGELOG.en.md and the English quick start.
+ReleaseNotesUrl: https://github.com/Aenvo/MuseLink/releases/tag/v0.8.0
+Documentations:
+- DocumentLabel: Quick start
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/README.en.md#quick-start
+- DocumentLabel: Changelog
+  DocumentUrl: https://github.com/Aenvo/MuseLink/blob/HEAD/CHANGELOG.en.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
