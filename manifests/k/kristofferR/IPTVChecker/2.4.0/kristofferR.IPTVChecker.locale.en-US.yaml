@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created with winmatsch
+
+PackageIdentifier: kristofferR.IPTVChecker
+PackageVersion: 2.4.0
+PackageLocale: en-US
+Publisher: Kristoffer Risanger
+PublisherUrl: https://github.com/kristofferR
+PublisherSupportUrl: https://github.com/kristofferR/IPTVChecker/issues
+PackageName: IPTV Checker
+PackageUrl: https://github.com/kristofferR/IPTVChecker
+License: MIT
+LicenseUrl: https://github.com/kristofferR/IPTVChecker/blob/main/LICENSE
+ShortDescription: Validate IPTV playlists and inspect stream health.
+Description: Cross-platform desktop application for validating IPTV playlists. Load M3U/M3U8 files, URLs, Xtream Codes, or Stalker portals. Scans channels for health status, captures thumbnails, detects codecs and resolution via ffmpeg, and exports results as CSV, M3U, or JSON.
+Moniker: iptvchecker
+Tags:
+- iptv-playlists
+- iptvplaylists
+- m3u
+- video-streaming
+- videostreaming
+- validator
+- tauri
+ReleaseNotes: |-
+  This release speeds up large playlists across startup, scanning, EPG loading, rendering, and exports, saves playback thumbnails without interrupting live streams, and fixes a Linux crash under heavy logging.
+
+  ## Playback
+
+  • Playing a channel that has not been scanned yet now saves a thumbnail, capturing a frame directly from the video when canvas readback is available or queuing a cancellable background FFmpeg capture that yields to foreground activity across windows. Alive channels without a saved image show a neutral Quick Look placeholder (#313).
+  • Fullscreen preview (theater mode) now hides the native menu bar on Windows and Linux and restores it on every exit path, including Escape, closing preview, picture-in-picture, and panel unmount (#316, ref #305).
+  • Quitting the app while in theater mode no longer reopens the window stuck in fullscreen on the next launch (#316).
+
+  ## Performance
+
+  • **UI data pipeline & rendering:** Eliminated quadratic scan-result batching, redundant full-table flattening, and 40 React Compiler bailouts across workspace components; capped and deferred channel logo loading; and removed repeated per-flush work in `ChannelTable`, `GuideView`, `StatsPanel`, `Toolbar`, and `PlaylistReportPanel` (#306, #309).
+  • **Cold start:** Code-split workspace views, playback, and Dispatcharr modules to load on demand, parallelized locale and view initialization, and replaced the large symbol package with inline copies of the used icons (#312).
+  • **M3U ingest, exports & history:** Accelerated M3U parsing, URL canonicalization, Xtream/Stalker/Dispatcharr ingestion, buffered streaming M3U/CSV exports, and projected scan history diffs off async worker threads (#307).
+  • **XMLTV EPG:** Switched gzip decompression to SIMD-accelerated `zlib-rs`, avoided unnecessary decoding passes and allocations for unwanted programmes, and replaced linear programme lookups with indexed queries (#308).
+  • **Scanning & stream proxy:** Reused HTTP clients and DNS lookups, reduced per-request allocations and syscalls in the local and Cast proxies, avoided duplicate `ffprobe` spawns in Cast codec probing, and switched scan checkpoints to buffered streaming (#311).
+
+  ## Fixes
+
+  • **Linux logging crash:** Replaced `tauri-plugin-log`'s Webview target with a single-thread batched forwarder (`log://log-batch`), fixing heap-corruption crashes (`malloc()`/`free()` tcache aborts) and UI stalls during fast scans of large playlists (#317, ref #314).
+  • **Scan log export:** Rescanning selected rows now merges with earlier scan log entries from the same playlist source instead of discarding unchecked channels, so "Export Scan Log (JSON)" with the "Selected" scope includes all selected channels (#315, ref #302).
+
+  ## Dependencies
+
+  • Updated all JS, Rust, and GitHub Actions dependencies to latest — including Tauri 2.13.1, `gtk` 0.19 / `glib` 0.22 / `webkit2gtk` 3.1, `cast-sender` 0.5, `fancy-regex` 0.22, `mdns-sd` 0.23, `quick-xml` 0.43, Vite 8.4.6, TypeScript 7.1.2, and Biome 2.6.12 — clearing `bun audit` and `cargo audit` advisories (#318).
+
+  **Full changelog:** https://github.com/kristofferR/IPTVChecker/compare/v2.3.3...v2.4.0
+ReleaseNotesUrl: https://github.com/kristofferR/IPTVChecker/releases/tag/v2.4.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
