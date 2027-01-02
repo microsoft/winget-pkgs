@@ -1,0 +1,74 @@
+# Created with pkgscout v0.1.0
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Xevrion.HatchZip
+PackageVersion: 0.2.1
+PackageLocale: en-US
+Publisher: Yash Bavadiya
+PublisherUrl: https://github.com/xevrion
+PublisherSupportUrl: https://github.com/xevrion/hatchzip/issues
+Author: Yash Bavadiya
+PackageName: HatchZip
+PackageUrl: https://hatchzip.dev/
+License: MIT OR Apache-2.0, with UnRAR (freeware) for RAR support
+LicenseUrl: https://github.com/xevrion/hatchzip#license
+Copyright: Copyright (c) 2026 Yash Bavadiya
+ShortDescription: Extract huge archives in place, without needing room for both the archive and its contents.
+Description: |-
+  HatchZip extracts an archive from the end and cuts each finished part off the archive file as it goes, so it needs free space only for the files inside, not for the files and the archive together.
+  It checks that the extraction fits before changing anything, keeps a margin of free space the whole way through, and resumes where it stopped after a crash or Ctrl+C.
+  It reads ZIP, 7z, tar, .tar.gz and split archives. The package installs the HatchZip desktop app with an "Extract here" entry in the right-click menu, and the hatchzip command, also available as hz.
+Moniker: hatchzip
+Tags:
+- 7z
+- archive
+- disk-space
+- extract
+- extractor
+- tar
+- unzip
+- zip
+ReleaseNotes: |-
+  HatchZip is free. If it saves you space, support it (支持 HatchZip).
+  Added
+  - Run HatchZip on a NAS with a Docker image for Linux x86-64 and Arm64, including RAR support.
+  - Extract ar, .deb, ISO 9660 and UDF images in place, with resume and restore like the other formats, and .rpm packages with --keep-archive. (#607, thanks @Xnick417x)
+  - A single compressed disk image keeps its runs of zeros sparse. Extracting one .gz, .bz2, .xz or .zst file leaves holes for long, aligned runs of zeros, so the output can use less space than its size. The space plan still counts the full size. (#662, thanks @garvrao80)
+  - A damaged split set names the part to download again, in test, --verify-first, a stopped run, the --skip-damaged list, check --json and the app; a stopped run never removes the damaged part. (#684, #697)
+  - A note before the first in-place extraction says what a crash does: archive data is deleted only after what came out of it is saved and read back, a stopped run resumes where it stopped, and Restore archive puts back what is left in most cases. The app shows it once as a prompt, the command line as two lines on a terminal, and Android on the Check screen. With --verify-first, the two passes are named "Step 1 of 2" and "Step 2 of 2". (#679)
+  - hatchzip convert turns an archive into a ZIP on a disk without room for both: it extracts in place into a work folder, then packs that folder, removing each file once it is in the ZIP and compared. Stopped at any point, the same command goes on, and --restore stops for good and leaves the files in a folder. The space check counts archive data that a copy or a snapshot shares, which removing the archive does not free. (#796, #847, #895, thanks @utkarsh777-wins and @samyyy2311)
+  - extract --progress-json (with --yes) writes one versioned JSON object per line for launchers: the space plan, checks, progress, warnings, the result and the exit code. (#683)
+  - 7z solid blocks with a filter before LZMA2 free their space as they extract, as LZMA2 alone did in 0.2.0: BCJ (x86, ARM, ARM Thumb, ARM64, PowerPC, SPARC, IA-64) and Delta. (#681)
+  - 7z BCJ2 blocks free their space as they extract (7-Zip's Ultra level for executables): the MAIN stream's bytes are freed behind each of its restart points, while the CALL, JUMP and RC streams stay until the block is done. (#703, #706, #870, thanks @samyyy2311)
+  - App on Linux: drag files out of an archive into Nautilus, Dolphin, Thunar or Nemo, as on Windows. The archive is never changed. (#705)
+  - Each release carries CycloneDX SBOMs for the command line tool and the app, covered by the build provenance. (#691)
+  - Site: a security.txt at /.well-known/security.txt. (#688)
+  - Android: extract RAR archives, single files and volume sets, with passwords. (#677)
+  - Android: extract several archives in a queue, picked together or shared together. (#699, #717)
+  - App: What's new after an update, and a reminder when the version is old. The first start of a newer version shows its highlights from the release notes built into the app, never on a first install. A build 60 days old or more says so on the start screen at most once every 14 days, except in Microsoft Store, Flatpak and Snap installs, which update themselves. Help > Check for updates shows the update command for Chocolatey, Homebrew cask, Flatpak and Snap installs. Nothing is fetched; Settings turns both notices off. (#744)
+  - App: opt-in update checks and one-click updates on Windows, macOS and Linux (AppImage). The first start asks once whether to check for updates automatically (off unless you say yes). When on, a separate program, hatchzip-updater, fetches one signed file from GitHub at most once a day and the app shows the new version's notes with Update now, Later and Skip this version. Update now downloads and verifies the setup, the MSI, the dmg or the AppImage, installs it once the app has quit and no other HatchZip program runs, and opens the app again. The extractor itself still makes no network connections. (#745, #746, #764, #766, #772)
+  - One-block .tar.xz and one-frame .tar.zst archives extract in place, and so do single .xz and .zst files written that way. xz -T1, xz before 5.4 and the zstd command write them, and they were refused in place before. The decoder's state is saved in a file next to the archive as the run goes, so a stopped run resumes. Such a block behind a BCJ or Delta filter or checked with SHA-256, a dictionary or window over 64 MiB, and a build from crates.io (cargo install) still need --keep-archive. (#704, #710, #738, #871, thanks @samyyy2311)
+  - Pack with a password. hatchzip pack --encrypt protects every file in the ZIP with AES-256, with --keep-source or --remove-sources, and 7-Zip opens it with the same password. The names of files and folders stay readable. The password is never saved, so a resume or --restore asks for it again. In the app it is "Protect with a password" on the pack screen. pack --restore with a wrong password changes nothing. (#685, #867, thanks @samyyy2311)
+  - Pack a folder into a 7z. hatchzip pack folder --keep-source --format 7z gives every file a block of its own, so the 7z frees its space file by file when it is extracted in place; the app's pack screen has the same choice. With a password, the file names are encrypted too. A source file that changes meanwhile stops the run and leaves no archive. Symbolic links and --remove-sources still need ZIP. (#790, #801, #804, #808, #839, thanks @garvrao80, @utkarsh777-wins and @011010)
+  - Pack several files and folders of one folder into one archive, as in hatchzip pack photos music notes.txt --remove-sources -o old.zip, or with --keep-source. The folder they are in is never removed. (#821, thanks @Xnick417x)
+  - hatchzip cleanup finds archives that are already extracted, whatever program did it: every entry is decoded and compared byte for byte with the file on disk, and each archive is listed as identical, different or skipped with the reason. It only reports; nothing is changed or removed. --json prints the result for scripts. (#824)
+  - Saved passwords, off by default. hatchzip passwords add keeps a password in the system's password store (the login keychain on macOS, Credential Manager on Windows, the Secret Service on Linux), and --saved-passwords tries the saved ones before asking. Each is proven on an encrypted file before anything is changed. The app has them under Settings > Passwords, and "Remember this password" in its prompt. (#707)
+  - macOS: preview archives in Quick Look. Space on an archive in Finder shows its folder tree with sizes, and whether extracting it in place fits on its disk, without opening the app. macOS 12 or later. (#802, #848, #896, thanks @utkarsh777-wins and @samyyy2311)
+  - App: Indonesian. The app is now available in Indonesian, picked automatically on an Indonesian system. (#749, thanks @muhammad-zainal-muttaqin)
+  - App: Korean. The app is now available in Korean, picked automatically on a Korean system. (#767, #795, thanks @baejungsim591)
+  - A checksum file next to the archive is also read when its lines look like SHA256 (name) = hash, as sha256sum --tag, BSD's sha256 and openssl dgst write them. Before, HatchZip said the file was not read and went on without the check. (#843, thanks @AbhikRao)
+  - Compress one file into a .zst. hatchzip pack dump.sql --keep-source --format zst writes dump.sql.zst as independent Zstandard frames, each with its size and checksum, which zstd -d and HatchZip both read. Every byte is decoded and compared with the file before the .zst gets its name. It takes one regular file and keeps it; command line only. (#860, #878, #889, thanks @dark13b and @samyyy2311)
+  - --salvage recovers Bzip2 and Zstandard entries of a damaged ZIP too, as well as stored and Deflate ones. (#859, #862, thanks @utkarsh777-wins)
+  - ZIP names made on Turkish Windows are read as CP857, which Explorer still writes without the UTF-8 flag. --name-encoding cp857 and "Turkish, DOS (CP857)" in the app's file name encoding list pick it. (#872, thanks @KawLLx)
+  - App: the progress view shows how much of the archive is already given back while it is extracted in place, and the free space on the disk. (#807)
+  - App: recent extractions on the start screen, with the space each gave back. A stopped run can be continued from the list after its archive is checked to be the same file, and Open folder shows the output. Settings turns the history off or clears it; neither touches extracted files or progress files. (#810, #865, thanks @samyyy2311)
+  - App: a Reduce motion setting, also taken from the system's setting on macOS, Windows and GNOME. (#809)
+  - App: copy files and folders out of an archive. Use Ctrl+C, Cmd+C on macOS or the row menu, then paste into your file manager before closing HatchZip. The archive stays intact. (#901)
+  - extract --rename-trailing replaces each space or dot at the end of a file or folder name with _. This lets Windows extract names it would otherwise refuse. A resumed run keeps the new names. (#924, thanks @AnityaLab)
+  Changed
+  - macOS: ZIP extraction reads each batch's archive bytes ahead, which cut a cold in-place run of a 1,574 MB, 14,154-file ZIP on an Apple M6 from 15.4 s to 10.0 s (median). (#708)
+  - macOS: in-place extraction flushes the drive once less for every batch when the progress files and the output are on the same APFS or HFS+ volume, since the journal's flush covers the batch too. On a nearly full disk, where a ZIP is extracted about one file at a time, each batch took 22.8 to 30.3 ms from flush to cut instead of 34.2 to 41.2 ms (Apple M6). The files are still flushed and read back before the archive is cut. (#720)
+  - Large compressed ZIP entries are read in far fewer, larger reads. On Windows, a verified extraction (--verify-first) of a 96 MiB Zstandard ZIP went from 720 ms to 311 ms and a 32 MiB Deflate one from 344 ms to 230 ms (medians); stored, small and encrypted entries are read as before. (#735, thanks @ELmahjoub11)
+ReleaseNotesUrl: https://github.com/xevrion/hatchzip/releases/tag/v0.2.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
