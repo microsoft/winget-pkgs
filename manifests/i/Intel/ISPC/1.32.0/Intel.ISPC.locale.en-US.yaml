@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Intel.ISPC
+PackageVersion: 1.32.0
+PackageLocale: en-US
+Publisher: Intel Corporation
+PublisherUrl: https://github.com/ispc
+PublisherSupportUrl: https://github.com/ispc/ispc/issues
+Author: Intel Corporation
+PackageName: Intel Implicit SPMD Program Compiler
+PackageUrl: https://ispc.github.io/
+License: BSD-3-Clause
+LicenseUrl: https://github.com/ispc/ispc/blob/HEAD/LICENSE.txt
+Copyright: Copyright Intel Corporation. All rights reserved.
+ShortDescription: A compiler for a variant of the C programming language with extensions for SPMD programming.
+Description: Intel Implicit SPMD Program Compiler (Intel ISPC) compiles a C-based single program, multiple data (SPMD) programming language to run on the SIMD units of CPUs and GPUs. Built on LLVM, it provides high-quality SIMD code generation and lightweight interoperability with C/C++ applications across x86, ARM, and Intel GPU targets.
+Tags:
+- avx
+- c
+- compiler
+- llvm
+- parallel-computing
+- simd
+- spmd
+- vectorization
+ReleaseNotes: |-
+  ISPC release featuring full backend support for AVX10.2 and APX on the avx10.2dmr and avx10.2nvl targets, new parallel bit deposit/extract functions in the standard library, and several bug fixes. Based on a patched LLVM 23.1.2.
+
+  AVX10.2 and APX Support:
+  - ISPC is now based on the LLVM 23.1.2, which provides full backend support for AVX10.2 and APX (Advanced Performance Extensions). Code generated for the avx10.2dmr (Diamond Rapids) and avx10.2nvl (Nova Lake) targets now benefits from complete AVX10.2 and APX code generation.
+
+  Standard Library:
+  - Parallel bit deposit and extract functions pdep32(), pext32(), pdep64(), and pext64() have been added to the standard library, with uniform and varying overloads operating on uint32 and uint64 values (#1243).
+
+  New CPU Support:
+  - --cpu=znver6 has been added for AMD Zen 6 processors.
+
+  Dispatcher:
+  - The multi-target runtime dispatcher selects the avx10.2dmr, avx10.2nvl, and AMX-capable variants based on CPUID only and does not check whether the OS has enabled APX or AMX state.
+
+  Compiler Switches:
+  - Dependency files generated with -M/-MF now escape spaces and other Make-special characters in filenames (#3743). Added -MQ <target> and -MT <target>.
+
+  ISPC Runtime:
+  - New ispcrtLoadModuleFromMemory() and ispcrtLoadModuleFromMemoryWithOptions() APIs along with matching ispcrt::Module constructors allow loading a GPU module from an in-memory SPIR-V (or zebin) buffer (#3900).
+
+  Bug Fixes:
+  - Fixed a miscompile where -- on a varying unsigned integer became a no-op on AArch64 hosts and triggered an assertion for uint64 (#3882).
+  - Fixed an AVX-512 miscompile in ISPC 1.31.0 where a masked load was sunk below an aliasing masked store at -O1 and -O2 (#3891).
+  - Fixed a compiler crash when loading a bool short vector through a reference (#3893).
+  - Fixed a compiler assertion failure in gather/scatter index analysis with large constant offsets or shift amounts (#3881).
+
+  Build System:
+  - Updated default LLVM version to the released LLVM 23.1.2.
+  - Added support for building with LLVM 24 (trunk).
+ReleaseNotesUrl: https://github.com/ispc/ispc/releases/tag/v1.32.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://ispc.github.io/documentation.html
+- DocumentLabel: Performance Guide
+  DocumentUrl: https://ispc.github.io/perf.html
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
