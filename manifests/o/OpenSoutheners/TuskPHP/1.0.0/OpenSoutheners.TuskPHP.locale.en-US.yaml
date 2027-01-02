@@ -1,0 +1,63 @@
+# Created with Tusk PHP release workflow using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: OpenSoutheners.TuskPHP
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Open Southeners
+PublisherUrl: https://github.com/Tusk-PHP
+PublisherSupportUrl: https://github.com/Tusk-PHP/lsp/issues
+Author: Open Southeners
+PackageName: Tusk PHP
+PackageUrl: https://github.com/Tusk-PHP/lsp
+License: MIT
+LicenseUrl: https://github.com/Tusk-PHP/lsp/blob/main/LICENSE
+Copyright: Copyright (c) Open Southeners
+ShortDescription: PHP language server and MCP server for editors and AI agents.
+Description: |-
+  Tusk PHP is a fast PHP language server with deep Laravel, Symfony, WordPress, Drupal and Magento awareness, for VS Code, Zed, Neovim and any LSP client.
+  The same binary runs an MCP server (tusk-php mcp) that gives AI coding agents the project's symbols, diagnostics, live database schema and framework routes.
+Moniker: tusk-php
+Tags:
+- language-server
+- laravel
+- lsp
+- mcp
+- php
+- symfony
+ReleaseNotes: |-
+  The first stable release. From here on, settings, diagnostic codes, commands and the MCP tools keep working through every 1.x release: Compatibility says exactly what that covers.
+  Added
+  - WordPress templates: the names in get_template_part() and locate_template() complete from the theme and its parent, and go to the file WordPress would load.
+  - WordPress scripts and styles: handles complete in wp_enqueue_script(), wp_enqueue_style(), lists of dependencies and the like, from the project and WordPress itself, and go to where they're registered.
+  - Members of a closure's parameter declared with several types (fn (Box|Bag $x) => …) complete, hover and navigate, and go to type definition works on variables that may be one of several classes.
+  - Go to definition on the view a Filament widget or page names in its $view property opens the view, and the view knows its class as $this.
+  - Constants that a class defines through its own method, as WooCommerce defines WC_ABSPATH, complete, hover and go to where they're defined.
+  - Shopware config keys, Symfony parameters, templates, form options and commands, and Drupal hook names are recognised when the service is typed as one of several classes.
+  Changed
+  - Hover and completion stay fast while several find references or rename requests run, and those use far less memory: with 16 at once on a Laravel app, completion's slowest 1% goes from 112 ms to 9 ms, and peak memory from 1.7 GB to 330 MB. Moving a class to another namespace no longer holds up the editor's other requests.
+  - Completion after a long chain of calls on generic classes, such as collections, is about 40% faster.
+  - Hover shows every type of a union inside array{…} and <…>, where it showed only one of them.
+  - Database columns and other members that no code names can no longer be renamed.
+  Fixed
+  - Renaming a member declared by @method or @property changes its tag, instead of writing the new name at the top of the file. Go to definition and find references go to the tag, and renaming an Eloquent relation changes its method, its property and the calls of both.
+  - Renaming a symbol while another open file is being edited no longer puts changes in the wrong place in that file: the rename is refused, and can be asked again.
+  - Rename is no longer offered on the word as of an import, where it renamed the imported class, function or constant.
+  - Renaming or moving a class updates @use imports with an alias or a group (@use('App\Models\{Post, Tag}')) in Blade views. Classes imported by a group are also recognised in the rest of the view.
+  - Find references and rename work on a class name in a string written with escaped backslashes ('App\\Models\\User') or a leading one.
+  - Imports used only by a type alias written with a = (@phpstan-type Id = Box|int) are no longer reported as unused, so Organize Imports keeps them.
+  - Type aliases are read in full wherever they're used: aliases built from other aliases, Item[] where Item is a union, and aliases written with a =.
+  - array_map() gives an array of what its callback returns, and the callback's parameter has the type of the array's items, so completion works inside it.
+  - A @var comment above a foreach types the loop's variable, in templates too, and a type that says nothing of its items no longer shows as TValue.
+  - Conditional PHPDoc return types (($full is true ? A|null : B|null)) give the right class in more cases, and read any type after is not.
+  - Array shapes whose keys hold a : or a comma (array{'hx-on:click': string}) or are class constants are read correctly.
+  - In a Blade component's view, properties typed with a global class (\Stringable, \Countable) have that class's members.
+  - Magento 2: ObjectManager::get() and create() give the class they're asked for wherever the object manager is typed, so completion, hover and go to definition work after them.
+  - A PHPDoc template bounded by its own class no longer crashes the server.
+  - When a request fails unexpectedly inside the server, the editor gets an error instead of waiting for an answer that never comes.
+ReleaseNotesUrl: https://github.com/Tusk-PHP/lsp/releases/tag/1.0.0
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/Tusk-PHP/lsp/blob/main/docs/README.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
