@@ -1,0 +1,154 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: njMule.njMule
+PackageVersion: 0.12.0
+PackageLocale: en-US
+Publisher: njMule contributors
+PublisherUrl: https://github.com/njMule
+PublisherSupportUrl: https://github.com/njMule/njMule/issues
+PrivacyUrl: https://njmule.github.io/njMule/docs/data/privacy
+Author: Salvatore Coppola
+PackageName: njMule
+PackageUrl: https://njmule.github.io/njMule/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/njMule/njMule/blob/main/LICENSE
+Copyright: Copyright (C) 2026 Salvatore Coppola and the njMule contributors
+ShortDescription: Modern open-source client for the eD2K and Kad file-sharing networks, compatible with eMule.
+Description: |-
+  njMule (New Jack Mule) is a modern, open-source client for the eD2K and Kad 2 file-sharing networks, wire-compatible with the eMule network.
+  It ships as native Rust executables with a desktop app, a password-protected web interface, a command-line headless engine, a JSON remote-control API, and read-only import of an existing eMule profile.
+Moniker: njmule
+Tags:
+- ed2k
+- edonkey
+- emule
+- file-sharing
+- kad
+- kademlia
+- p2p
+- peer-to-peer
+ReleaseNotes: |-
+  Added
+  - Mass rename… edits all the names together in one line: what you type or delete there happens at the
+    same place in every name, and a column pasted from the clipboard goes one line to each. It can also
+    take characters out, and tells a name that another file of the folder already has.
+  - An .emulecollection file opens by dropping it onto the window or by giving it to njmule-gui;
+    njmule downloads all the files of one given on its command line.
+  - Experimental support for the ed3k network (wire version 1, off by default), in pure Rust:
+    - A node of its own on one UDP port: obfuscated QUIC connections over IPv4 and IPv6, with both sides
+      proving their Ed25519 key, connection budgets and bans.
+    - Its Kad network as a leaf: bootstrap from saved nodes, signed node lists and eD2K sources that speak
+      ed3k, lookups with IP diversity limits, reachability tests, and publishing of the shared files by
+      source, keyword and eD2K hash.
+    - Running eD2K downloads are also fetched from ed3k nodes, in 256 KiB blocks checked with BLAKE3;
+      which BLAKE3 hash belongs to an eD2K file is only believed once the same bytes passed under both.
+    - Shared files are uploaded to ed3k nodes from a queue of their own, within the same bandwidth limits;
+      clients of both networks are not served twice.
+    - Searches also go to ed3k, or there alone without a server and Kad, and ed3k:file links can be added
+      as downloads.
+    - Options under Connection, a card on the Network screen, UPnP forwarding of the port, and
+      GET /api/v1/ed3k, POST /api/v1/ed3k/nodes and POST /api/v1/ed3k/migrate-hash.
+    - With a SOCKS 5 proxy, its datagrams go through the UDP relay of the proxy, as those of eD2K and Kad do.
+  - More tools for AI assistants over MCP: the state of Kad, the log, the categories and the speed
+    limits, which they can also change. A button in Extended copies the configuration of the assistant.
+  - On ed3k, nodes behind a router are reached: they hold places at two relays, which tell them who wants to
+    connect, and both sides open their routers at once. A node others reach is a relay for those that are not.
+  - Shared files whose content does not fit their extension, such as a program named as a film, show a
+    warning sign.
+  - The Archive tab of a download tells when the list of its files is not downloaded yet, has it
+    downloaded first while download seeking is on, and tells an archive that encrypts the names too.
+  - The Search screen suggests searches for the episodes and films your Sonarr and Radarr miss, once their
+    addresses and API keys are set; GET /api/v1/arr/wanted gives the same list.
+  - The details of a download and the bar of a chosen search result list your downloads and shared files
+    with similar names.
+  - The length, bitrate and codec of the audio and video files you share are told to the eD2K server and,
+    with artist, album and title, to Kad, so that searches for them find your files. Each file is read
+    once, 2 MiB of it at most, and what it holds is kept in known.met.
+  - Two firewalled clients now meet with the help of their eD2K servers; 0.11.0 only had the messages for
+    it and never sent them:
+    - by LowID hole punching, the PR_NAT registry or NAT callbacks, whichever the server offers, also
+      for a source on another server of the list that takes such requests;
+    - firewalled sources are exchanged with other clients along with the ways to them (server, address
+      and UDP ports, Kad buddy), and asked over the simplest one;
+    - an open client offers a firewalled one to be its Kad buddy, taken over the connection they have;
+    - what the login tells the server of all this is now true: it is announced only while Kad's UDP port
+      is there to use and neither a proxy nor required obfuscation rules it out.
+  - With Save upload queue waiting times on, the clients that were downloading from you when njMule
+    stopped are called for a slot as soon as it is connected again, if that is within 29 minutes.
+  - ed3k index nodes: files are also published and searched at one of the nodes listed in Connection, or, if
+    wanted, at the one the eD2K server runs.
+  - ed3k uses the UDP port of eD2K and Kad together with them when that has the number of the TCP port, where
+    clients of both networks look for it: a single port to forward, as with a VPN that gives one.
+  Changed
+  - The MCP server offers assistants read-only access by default (mcp.readOnly): they see what njMule
+    does and can change nothing until you turn it off. Where MCP was already on, nothing changes.
+  - The progress on the taskbar turns yellow once all downloads are paused and red while one is in error.
+  - Trying for a HighID again no longer drops the server: njMule logs in a second time in the background
+    and moves to the new session once it is there, or stays as it is if the server refuses. A mapping
+    the router makes later starts the checks of the ports anew.
+  Fixed
+  - Files that share a keyword are easier to find on Kad. Fifty of them went out in one packet too large for
+    a single datagram, and were all lost where the network drops split ones: packets now hold as many files
+    as fit, and the others follow at the next turns. A keyword with more than fifty files is also published
+    to as many nodes as the others, instead of half of them or fewer. (#521)
+  - Uploads and downloads use the whole limit also while njMule is busy, as with a large library: the
+    bandwidth of the moments it was held up was lost. The list of uploads tells what really left for each
+    client, and no longer shows a slow one at 0. (#522)
+  - Hide seen in Search no longer hides the results of the search itself after a minute: only files that
+    an earlier search found count as seen. The files seen are also saved every few minutes, not only on
+    exit.
+  - Score clients by their behaviour now counts everything it says it does. So far it knew only of
+    early re-asks, source requests and failed uploads; now also of:
+    - false claims: asking for a file the client has whole, or losing over UDP a file it had;
+    - corrupt data, slots that send nothing, chat spam and sources never told in return;
+    - what a client sent you, while it still has parts you need, with more weight for whole and rare files.
+  - A client that asks for the same part a third time within 12 hours loses its slot and waits for its
+    turn again. Its address is no longer banned, which also shut out the others behind the same router.
+  - After a session that ended firewalled, the Kad buddies njMule remembers are asked as soon as Kad
+    connects, as intended, instead of after the minutes the test of the UDP port takes. They are also
+    kept when Kad starts again on other ports, and re-asks through the buddies of other clients stay
+    within what those relay.
+  - After the computer slept, or its network changed, Kad no longer counts the silence of that time
+    against the nodes it knows. The log tells when the engine was held up for more than 8 seconds.
+  - Automatic PowerShare works by itself: it looks up how many clients have a file somebody waits for,
+    on the eD2K server, on Kad and as the waiting clients tell, and decides every few seconds. So far it
+    only knew the files that came up in your own searches, and decided when the list of shared files was
+    shown.
+  - DNS over HTTPS works with resolvers that take HTTP/2 alone, such as Quad9, and through SOCKS 4a
+    proxies, which web lists and notifications can use too. The names of the clients and Kad nodes you
+    type are looked up that way as well, and the settings offer the best known resolvers.
+  - Importing the parts of a download from a local file, or from local copies, no longer stops at a part
+    that the download got meanwhile: it goes on with the others. A scan can take several folders at once.
+  - Importing the parts of a local file into a download whose part hashes were not known yet no longer
+    hangs, now and then, when the progress was asked for at the same moment.
+  - Proxies that speak SOCKS 4 alone and hang up on a SOCKS 5 request are used in version 4, instead of failing
+    with "early eof".
+  - Sharing a large library is much faster: 40,000 small files take seconds instead of many minutes, during
+    which uploads slowed down too. With the window open, its list of shared files no longer holds up the
+    transfers.
+  - The Archive tab lists the files of every 7z archive, with their sizes: the list of most of them is
+    packed, and was not read. It marks the files of RAR 5 archives that need a password.
+    Recover copy also works for ZIP archives written to a stream and for .tar.gz, gives each file
+    of a TAR its own long name, and saves in the incoming folder you chose, as new collections do.
+  - The HTTP preview of an unfinished download plays in VLC, mpv and browsers: they ask for everything up
+    to the end of the file, which was refused until the whole file was there. Now they get what has
+    arrived, and the rest as it comes.
+  - The buttons of the dialogs for mass rename, collections, media details and importing parts are no
+    longer cut off at the bottom.
+  - The confidence of results and downloads weighs signals it used to miss: different AICH hashes for one
+    file, the names that the sources of a download give it, and the Fake ratings among Kad notes.
+  - The option to add the files of a collection paused shows its text in every language.
+  - The title, artist and album of Matroska and WebM files are read from their tags, before or after the
+    media, for the details of a file and the searches of others.
+  - Uploads to clients that njMule calls are no longer held back by a fixed send buffer of 64 KiB, which
+    kept a connection with 50 ms of delay below 3 MB/s. The system sizes the buffer again; where it does
+    not, njMule grows it step by step, up to 8 MiB, while it slows a fast upload down.
+  - When Gluetun gave another port while a rule of the schedule was in force, the limits of that rule
+    were saved as your own. A Gluetun that does not answer is also asked less and less often.
+ReleaseNotesUrl: https://github.com/njMule/njMule/releases/tag/v0.12.0
+Documentations:
+- DocumentLabel: User Guide
+  DocumentUrl: https://njmule.github.io/njMule/docs/intro
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
