@@ -1,0 +1,90 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: MediaArea.RAWcooked
+PackageVersion: "26.11"
+PackageLocale: en-US
+Publisher: MediaArea.net
+PublisherUrl: https://mediaarea.net/
+PublisherSupportUrl: https://mediaarea.net/RAWcooked/Support
+PrivacyUrl: https://mediaarea.net/Privacy
+Author: MediaArea.net SARL
+PackageName: RAWcooked
+PackageUrl: https://mediaarea.net/RAWcooked
+License: BSD-2-Clause
+LicenseUrl: https://mediaarea.net/RAWcooked/License
+Copyright: Copyright (c) 2018-2026 MediaArea.net SARL & Reto Kromer
+ShortDescription: Encodes RAW audio-visual data into a reversible Matroska (MKV) stream using FFV1 and FLAC.
+Description: RAWcooked encodes RAW audio-visual data such as DPX, TIFF, and EXR image sequences and WAV or AIFF audio into a lossless Matroska (MKV) container using the FFV1 video codec and FLAC audio codec. Embedded reversibility metadata allows the original uncompressed files and directory structure to be restored bit-for-bit, supporting long-term audiovisual preservation and archival workflows.
+Tags:
+- archiving
+- audio
+- dpx
+- ffv1
+- flac
+- lossless
+- matroska
+- mkv
+- preservation
+- video
+ReleaseNotes: |-
+  Thanks to Centre national de l'audiovisuel (CNA) Luxembourg for sponsoring the GPU support on macOS
+  Add GPU decoding, also for the check after encoding (FFmpeg 9 libraries with Vulkan are needed)
+  Add hybrid decoding: CPU and GPU decode together, also with several GPUs
+  Add --decoder option: internal, ffmpeg, vulkan (GPU), auto (CPU and GPU, default with -c:v ffv1_vulkan) or a combination
+  GPU encoding and decoding on macOS (Apple silicon, macOS 26 or later) without GPU license
+  Add --show-stats option (CPU and GPU used, speed of encoding and decoding)
+  Add --edit option for editing DPX header fields in place (keys listed with --help-edit, values checked, fields after the header of a file refused)
+  Add --io-threads option
+  FFmpeg searched next to rawcooked first (FFmpeg builds of MediaArea preferred) and checked at the start
+  -b (--bin-name) may also select the libavcodec library used for decoding
+  Faster decoding and checking (next frames decoded during the output of previous frames, AVX2 transforms)
+  Lower CPU usage of hashes (MD5 of several frames or files at once with AVX2, AVX-512 or NEON)
+  Faster analysis of image sequences (multi-threaded conformance checks, fewer file system requests)
+  Faster hashes when files are read from the storage (more I/O threads, no file cache)
+  More FFV1 slices with FFmpeg 8.0 and later (powers of 2 up to 1024, depending on the frame size and bit depth)
+  Windows: support of file names with any character (e.g. Cyrillic, Japanese), Windows 10 version 1903 or later
+  TIFF: gray and RGB 2, 4, 6, 10, 12 and 14-bit, planar RGB, RGB and RGBA 8-bit BE (warning: FFmpeg with the new TIFF decoding is needed, e.g. ffmpeg-ma)
+  TIFF: accept XMP, IPTC, Photoshop, Exif, GPS, ICC and PrintIM tags
+  TIFF: reject files not decoded identically by FFmpeg (compressed, strips not matching RowsPerStrip, RGB without RowsPerStrip)
+  TIFF: padding bits checked as with DPX (encoding without check refused if non-zero padding bits may be lost)
+  EXR: accept more metadata attributes (e.g. FilmLight and DPX ones, gamma, writer, shutterAngle), long attribute names and non-image data before the image data
+  EXR: --check needed only for encoding (not for e.g. --info or --edit)
+  Support of DPX Y 10-bit from Lasergraphics Director
+  DPX: accept another source image filename with the ditto key set to same as the previous frame
+  Support of any slice count with DPX having group of pixels and with v210
+  ffv1_vulkan: FFmpeg default slice count (better use of the GPU), v210 with a width not multiple of 128 rejected (not supported by FFmpeg)
+  FFV1: decode slices having a CRC error anyway (the error is still reported)
+  Matroska: reversibility data and attachments after the clusters (e.g. moved by another tool) are found
+  Attachments: 4 MiB maximum size by default (was 1 MiB), for the hash files of long sequences
+  --info: show that hashes of uncompressed files are present, also without --check
+  Check: files not in the reversibility data (e.g. attachments added by another tool) shown as info, not as error
+  Clearer message for unknown options
+  Windows: support of paths longer than 260 characters
+  Compatibility with recent FFmpeg versions for FLAC audio
+  Add FFmpeg installation instructions, with GPU support, in README
+  Add a documentation about RAWcooked and antivirus software
+  Fix non reversible encoding of sequences having files with another flavor, frame size or orientation than the first file (now rejected)
+  Fix wrong hash of files of 4 GiB or more on Windows
+  Fix potential crash with --compute-output-hash (included in --all)
+  Fix potential hang with multi-threading
+  Fix rejection of valid FFV1 streams with more vertical than horizontal slices
+  Fix order of file names with numbers of 10 digits or more, non-ASCII characters or leading zeros
+  Fix sequence detection using digits of a folder name as frame number
+  Fix FFmpeg error with image sequences having gaps at 25 frames per second
+  Fix several tracks when several files of the same sequence are given
+  Fix file and directory names with % (all platforms), with $ ` " \ (Linux and macOS), with ' in sequences with gaps
+  Fix false "missing frame in source" in the check after encoding of a file in a folder (--file)
+  Fix --file only the given image files, without the rest of their sequence, and not needed for WAV, AIFF and AVI files
+  Fix --no-accept-gaps accepting gaps with -y
+  Fix options of an outdated temporary license still accepted
+  Fix license key written in the log file of --log-name
+  Fix -b (--bin-name) and FFmpeg next to rawcooked with a path having spaces, ; or other characters special for the shell
+  Fix crash when decoding a Matroska file without cluster (e.g. truncated) with a WAV track
+  Fix progress indicator sometimes disappearing, and a 1 second wait at the end of short analyses
+ReleaseNotesUrl: https://mediaarea.net/RAWcooked/ChangeLog
+Documentations:
+- DocumentLabel: Manual
+  DocumentUrl: https://mediaarea.net/RAWcooked/man
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
