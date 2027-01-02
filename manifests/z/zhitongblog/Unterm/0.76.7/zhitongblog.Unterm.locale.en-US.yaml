@@ -2,7 +2,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: zhitongblog.Unterm
-PackageVersion: 0.76.6
+PackageVersion: 0.76.7
 PackageLocale: en-US
 Publisher: Alex
 PublisherUrl: https://github.com/zhitongblog
@@ -37,9 +37,17 @@ Tags:
 - worktree
 ReleaseNotes: |-
   Fixed
-  - Eliminate Repeated High-Risk Approval Prompts From External agent.trust / agent.untrust Calls (unterm-mcp/src/handler.rs).
-    - Refuses agent.trust and agent.untrust from self-identified external MCP clients before entering gate_risky, logging the refusal to the audit trail instead of popping up a pointless Risk::Destructive confirmation card that would still be rejected even after the user clicked Allow (preventing background polling clients from triggering minute-by-minute approval storms).
-ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0766--2026-12-26
+  - Eliminate Silent Windows Memory & Kernel Pool Creep (unterm-app/src/git.rs, statsbar.rs, unterm-render/src/gpu.rs, unterm-services/src/cockpit/review.rs, unterm-engine/src/next_core/process_tree.rs).
+    - Adaptive Git Polling (#91 + panel backoff): backs off idle status-bar git status polling from 2 s up to 30 s (and 10 s while the Git side panel is open), watching .git/HEAD, .git/index, and .git/logs/HEAD mtimes (including worktrees) to catch commits, checkouts, amends, resets, and git add without spawning Windows git + child + conhost.exe triples — stopping drivers that leak kernel pool per process start from consuming gigabytes over days.
+    - Reusable DX12/GPU Buffers: unterm-render now reuses a persistent uniform buffer, a grow-only vertex buffer, a cached blank_image_view, and a CPU vertex scratch vector via queue.write_buffer instead of allocating and destroying fresh DX12 buffers on every frame.
+    - Idle Auto-Checkpoint Deduplication & Backoff: cockpit::review::record_auto_checkpoint resolves repository roots in pure Rust without spawning git, deduplicates by tree SHA (fixing the bug where timestamped commit SHAs never matched and wrote a fresh dangling commit + 6 git spawns every 60 s on idle agent panes), and backs off up to 5 minutes while unchanged.
+    - Persistent Background Worker Threads: replaced per-second / per-2 s OS thread creation in statsbar, process_tree, and git polling with single persistent channel-fed worker threads, eliminating ~100k daily OS thread creations (DLL_THREAD_ATTACH/DETACH churn on Windows) and keeping procinfo's thread-local Windows process snapshot cache warm.
+  - API Agent Key Storage (unterm-settings/src/api_agent.rs, #89).
+    - Stores API agent credentials in the OS credential store instead of plain config files.
+  Added
+  - Automated Dev Maintenance Workflow (unterm-settings/src/dev_work.rs, #90).
+    - Collects feedback, runs coding agents in isolated branches, and opens draft PRs automatically.
+ReleaseNotesUrl: https://github.com/zhitongblog/unterm/blob/HEAD/CHANGELOG.md#v0767--2027-01-02
 Documentations:
 - DocumentLabel: Documentation
   DocumentUrl: https://unterm.app/docs/
