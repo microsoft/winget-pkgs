@@ -1,0 +1,115 @@
+# Created by Anthelion using komac v0.0.93
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jdx.mise
+PackageVersion: 2026.12.16
+PackageLocale: en-US
+Publisher: jdx
+PublisherUrl: https://en.dev/
+PublisherSupportUrl: https://github.com/jdx/mise
+Author: jdx
+PackageName: mise-en-place
+PackageUrl: https://mise.en.dev/
+License: MIT
+LicenseUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Jeff Dickey
+CopyrightUrl: https://github.com/jdx/mise/blob/HEAD/LICENSE
+ShortDescription: Your dev env, already prepped.
+Description: Your dev env, already prepped. One tool to manage languages, env vars, and tasks per project, reproducibly.
+Moniker: mise
+Tags:
+- cli
+- dev-tool
+- env
+- environment
+- task
+ReleaseNotes: |-
+  This release adds more control over tasks and their environment: daemons can now stop when a task run ends, tasks can be limited to project-declared tools, and [deps] providers can be skipped or checked with a command. Bootstrap gains skip = true, on_change commands, locked plugin commits and opt-in pacman -Syu. auto_env now recognizes Linux distro families and WSL. Many fixes cover Homebrew taps and casks, daemons in monorepos and worktrees, zsh and Nushell integration, and Windows shims. gix is updated to fix GHSA-q54r-jf2p-rfr2.
+
+  Tasks and dependencies: stop daemons when a run ends, keep global-only tools out of tasks, disable automatic [deps] providers with a setting, and let a command decide whether a provider is fresh.
+
+  Bootstrap and dotfiles: skip inherited entries, run commands after files change, lock tag-pinned plugins to a commit, keep backups of whatever --force replaces, and choose dotfile sources from [vars].
+
+  Daemons in monorepos and worktrees: daemon templates, inherited depends, shared namespaces that work, and nested worktrees that no longer use the main checkout's daemons.
+
+  Tasks and [deps]
+  - Stop a daemon when the task run ends. Use the table form in daemons to have mise stop a daemon after the whole run, whether it succeeded, failed, timed out or was interrupted with Ctrl-C. mise stops only daemons this run started, and keeps any that another task or daemon in the run still needs. mise tasks info marks these entries (stop after). #17376
+    [tasks.e2e]
+    daemons = [{ name = "api", stop = "after" }, "postgres"]
+    run = "playwright test"
+  - task_config.project_tools_only gives tasks only the tools that project config files (including mise.local.toml) and the task's own tools declare. A tool that only your global config provides then fails on your machine too, not just for everyone else. Shims, mise x and mise env inside the task follow the same rule. It is off by default, the closest project config that sets it wins, and it has no effect in global config. #17365
+  - deps.auto setting (MISE_DEPS_AUTO, default true). Set it to false to skip auto = true providers before mise run and mise exec, for example in a reusable CI action whose command line you don't control. --no-deps still always skips them. #17362
+  - skip_if on [deps] providers. A command decides whether the provider is fresh: if it exits 0, run is skipped. This works when the install lives outside the project or in a fresh worktree. When skip_if is set, sources, outputs and saved state are ignored for that provider. #17380
+    [deps.bundler]
+    auto = true
+    run = "bundle install"
+    skip_if = "bundle check --dry-run"
+
+  Daemons and templates
+  - [daemon_templates]. Daemons can extends a shared template and override only what differs. env, ports and options merge by key; other keys replace the template's. A container daemon's init now accepts {{ image }}, {{ runtime }}, {{ container }} and port variables, the same as ready_cmd and health_cmd. #17317, with a guide to sharing a template across projects in #17331
+  - worktree_slot template filter. It returns the same per-worktree slot that daemon auto ports use: 0 in the main checkout and 1–511 in a linked worktree. Servers that mise does not start as daemons can use it to pick their own ports. The filter is not available in safe mode. #17311
+    [env]
+    RSPACK_PORT = "{{ 9111 + (config_root | worktree_slot) }}"
+
+  Bootstrap
+  - skip = true lets a higher-precedence config leave out one inherited entry without touching the machine. Unlike state = "absent", nothing is removed. It works for packages, files, directories, repos, services, Compose projects, systemd units and launchd agents and daemons. #17320
+    # ~/.config/mise/config.local.toml
+    [bootstrap.packages]
+    "apt:docker.io" = { skip = true }
+  - on_change on [bootstrap.files] and [bootstrap.directories] runs one or more commands after mise changes that entry. It runs before services are notified. A command that fails is retried on the next apply. --dry-run prints the commands, and --no-hooks and safe mode leave them pending. #17319
+    [bootstrap.files."/etc/sysctl.d/99-inotify.conf"]
+    content = "fs.inotify.max_user_watches = 524288"
+    on_change = "sudo sysctl --system"
+  - Tag-pinned [bootstrap.plugins] are locked to a commit in mise.lock. apply then installs that commit even if the tag moves upstream, and a checkout at any other commit is reported as differs. #17361
+  - system_packages.pacman_full_upgrade (off by default). When on, mise runs pacman -Syu --noconfirm wherever it would otherwise run the partial pacman -Sy, including for AUR helpers. In an attended run without --yes, mise asks before upgrading. A fresh container with no package databases no longer fails apply because of pacman -Q warnings. #17314
+
+  Dotfiles
+  - mise dot apply --force backs up what it replaces. Files and directories are moved to <state>/dotfiles-backups/<time>/… instead of being deleted. mise bootstrap --force-dotfiles does the same. Plans, --dry-run and the confirmation prompt also show where an existing symlink points before it is re-pointed. #17322
+  - Dotfile source paths and variant or group target paths can read [vars], so overriding a var in config.local.toml changes which file is deployed. exec() is not available in these templates. #17323
+    [vars]
+    theme = "dark"
+    [dotfiles]
+    "~/.config/kitty/kitty.conf" = "themes/{{ vars.theme }}/kitty.conf"
+
+  Config and environment
+  - mise config unset <KEY> removes any key or table from a mise TOML file. It takes the same file flags as config set, removes tables left empty, and errors if the key does not exist. #17367
+  - auto_env recognizes distro families and WSL. It now also loads config.debian.toml, config.arch.toml, config.fedora.toml, config.alpine.toml, config.suse.toml and config.wsl.toml, along with the matching mise.<env>.toml and lockfile names. The distro family comes from /etc/os-release; for example, Ubuntu counts as debian and Rocky as fedora. Precedence is unix < linux < distro < wsl < linux-x64. #17313
+  - mise trust --show adds (trust not needed) for configs that only select tools and already load without trust. #17306
+
+  Upgrade pull requests (experimental)
+  - Conventional commit titles by default. Group commits and PR titles now read like chore(deps): update serde to 1.0.200. Customize them with a commit_message Tera template, set under [upgrade_prs] or per group, using the variables summary, group and breaking. Use "{{ summary | capitalize }}" to get the old style back. #17244
+  - Set automerge once under [upgrade_prs]. Groups inherit it, and a group's own value wins. Older mise versions fail to parse this key, so raise min_version before using it. #17374
+  - Lockfile changes in PR descriptions. A table lists the package versions that moved in Cargo.lock, uv.lock, Gemfile.lock, go.mod, and the npm, pnpm, Yarn, Bun and aube lockfiles. #17327
+
+  Other
+  - mise nix build cleans up unused outputs automatically (experimental). At most once a day, mise removes up to eight outputs that no --out-link points to and that no build has used for 7 days. To keep an output, use -o; to turn cleanup off, set MISE_NIX_AUTO_GC=0. #17336
+  - Skills: mise skills upgrade, mise upgrade and mise lock warn when upstream changes a SKILL.md frontmatter key that your frontmatter or frontmatter_remove setting overrides. The warning shows the old and new upstream values. #17316
+
+  Fixed
+
+  Tasks
+  - Imported Node scripts no longer pass a bare -- to pnpm, Yarn or Bun, which forwarded it to the script and broke tools like tsc. Only npm still gets --. #17310
+  - With parallel tasks on Unix, a task's stdout and stderr lines now stay in the order they were written when both streams go to the same place. #17373
+  - Monorepo tasks run from the root now see the ports that daemons export when mise renders lock, shell, description and other templates. Before, two tasks meant to share a lock could end up with different lock names. #17366, #17396
+  - A daemon referenced with project = now looks up its task in the project that declares it, not in the project that refers to it. #17307
+  - In mise run --affected, a source that names a file in the monorepo root, such as ../shared.txt, no longer matches files with the same name in every project. #17372
+
+  Daemons
+  - A daemon's depends can name a daemon declared in a parent config, such as the monorepo root. #17334
+  - Projects that share an inherited [daemons_settings] namespace can now all start their daemons, and each one answers at its proxy URL. #17308
+  - A linked worktree nested inside its main checkout no longer inherits that checkout's daemons unless they set main_checkout = true. #17318
+
+  Bootstrap and Homebrew
+  - More tap casks and formulae install:
+    - Casks that set an arch suffix for only one CPU no longer get a wrong URL. #17302
+    - d12frosted/emacs-plus and similar casks now install. Cask version is a String, MacOS.version is available, more install steps are supported, and tap scripts get HOMEBREW_LIBRARY. #17326
+    - Casks that declare uninstall steps, such as docker/tap/sbx, now install. #17360
+    - Tap formulae that require "language/node" now load and install. #17371
+  - On Linux, reading a third-party tap no longer fails with Permission denied (os error 13). The sandbox now allows the dynamic loader and thread creation, and it now also blocks Unix sockets. #17370
+  - If the first Ruby on PATH cannot run inside the tap sandbox, such as an rbenv shim, mise skips it and uses or installs another. #17391
+  - macOS users in more than 16 groups can install cask apps into /Applications. #17325
+  - mise no longer pours Homebrew dependencies that an installed keg was built without, such as libpsl next to an older curl. #17359
+  - A changed [bootstrap.plugins] entry is now detected: status shows differs, mise doctor warns, and apply reinstalls the plugin. The old plugin is restored if the reinstall fails. #17337
+ReleaseNotesUrl: https://github.com/jdx/mise/releases/tag/v2026.12.16
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
