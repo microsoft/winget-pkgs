@@ -1,0 +1,42 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: bfloat16.Codex
+PackageVersion: 1.1.7
+PackageLocale: zh-CN
+ShortDescription: 面向本地与远程编程工作流的个人 Codex 分支
+Description: |-
+  面向本地编程工作流（codex、codex exec、codex review）、codex app-server 与 codex exec-server 的个人 Codex 分支版本。
+
+  核心特性：
+  - 子代理与后台任务：支持内置与自定义后台子代理、独立 Git 工作树隔离、上下文分叉、后台 Shell、监控任务与 MCP 任务，并提供交互式任务控制面板。
+  - 安全与文件删除审批：在只读模式下禁止文件删除，在可写模式下强制要求人工审批文件删除操作，并提供单次调用的 Hook 信任与禁用参数。
+  - 线程回退与文件检查点：支持跨上下文压缩与中途插话回退对话历史和回合级文件改动。
+  - 交互式终端界面与斜杠命令：提供全屏终端界面、实时状态栏、工具调用折叠、外部编辑器集成、配额重置自动续跑以及 /config、/diff、/provider、/persistent、/tasks、/agents、/rewind 等斜杠命令。
+  - 双协议、多模态与远程执行：同时支持 OpenAI Responses API 与 Anthropic Messages API、本地模型目录覆盖、图片与音频输入，以及基于 environments.toml 和 codex exec-server 的 SSH/stdio 或 WebSocket 远程执行环境。
+Tags:
+- 人工智能
+- 代码
+- 大模型
+- 大语言模型
+- 智能体
+- 编程
+- 自主智能
+ReleaseNotes: |-
+  优化
+  - 统一后台等待指引
+    - 收口主代理与子代理的等待策略至 TurnContext::background_wait_guidance：主代理在仅剩等待后台结果时直接结束当前回合（报告到达后自动开启新回合），子代理仍单独调用 yield。
+    - 在 background_wait.rs、yield_work.rs、agent.rs、exec_command.rs、monitor.rs、mcp_tool_call.rs 与 workflow.rs 中复用该指引，并同步精简 models.json、default.md、prompts/src/agent.rs、shell_spec.rs 与 workflow.md 中重复的静态说明。
+    - 更新 background.rs、interrupt.rs、workflow.rs 与 shell_spec_tests.rs 中的提示词断言。
+  修复
+  - TUI 展开块后自动对齐视口
+    - 新增 PagerContent::scroll_to_item_bottom，在展开工具组（conversation_viewport.rs）或文件变更（file_changes.rs）时先测量上方前缀并将展开项底部对齐视口底部，避免展开内容落在视口之外；新增快照测试 expanding_scrolls_to_the_clicked_block_end_above_later_messages。
+  维护
+  - 在 AGENTS.md 中新增 Changelog Format 章节，统一 ## X.Y.Z (YYYY-MM-DD) 标题与按序选用的 6 个三级章节（破坏性变更、新增、优化、修复、移除、维护），规定无内容章节省略不写。
+  - 发行版号升级至 1.1.7。
+ReleaseNotesUrl: https://github.com/bfloat16/codex/blob/HEAD/changelog.md#117-2027-01-02
+Documentations:
+- DocumentLabel: 文档
+  DocumentUrl: https://github.com/bfloat16/codex/tree/HEAD/docs
+ManifestType: locale
+ManifestVersion: 1.28.0
