@@ -1,0 +1,48 @@
+# Created with WinGet Releaser using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SCTG.SCTGDeskServer
+PackageVersion: 1.1.16-sctg.19
+PackageLocale: en-US
+Publisher: SCTG Development
+PublisherUrl: https://github.com/sctg-development
+PublisherSupportUrl: https://github.com/sctg-development/sctgdesk-server/issues
+PrivacyUrl: https://sctg-development.github.io/sctgdesk-server/privacy.html
+PackageName: SCTGDesk server
+PackageUrl: https://github.com/sctg-development/sctgdesk-server
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/sctg-development/sctgdesk-server/blob/tcpserver-master-build/LICENSE
+ShortDescription: Self-hosted signal and relay servers (hbbs, hbbr) for RustDesk-compatible clients, with a web console.
+Description: |-
+  hbbs (ID and rendezvous server with the API server and the web console), hbbr (relay server) and rustdesk-utils.
+  Run them as Windows services with sc.exe: see the documentation.
+Moniker: sctgdesk-server
+Tags:
+- remote-desktop
+- rustdesk
+- self-hosted
+- server
+ReleaseNotes: |-
+  Based on RustDesk server 1.1.16. This release keeps strangers off your relay, makes devices on WebSocket reachable, and improves the web client. Everything that restricts access is off by default: read "New options" to turn it on.
+  New options
+  - Only relay your own sessions: --relay-approval (RELAY_APPROVAL=Y), on hbbs and hbbr. Every client holds the public key, and with it anybody could use hbbr for traffic of their own. With the option, hbbr refuses every session that hbbs did not forward. Use it together with --logged-in-only, otherwise anybody with the public key can still ask for a session with a registered device. Upgrade both servers, set the option on hbbs first, then on hbbr: a relay that expects approvals and gets none refuses every session. See the deployment guide.
+  - Only logged-in users see who is online: --online-logged-in-only (ONLINE_LOGGED_IN_ONLY=Y), on hbbs. Any other address sees every device offline. Behind a reverse proxy it needs the real address of the clients. See the deployment guide for this and its limits.
+  Server
+  - Devices with "Use WebSocket" or "Disable UDP" can be reached. They registered before, but nobody could connect to them. If more than a few of them are behind a reverse proxy, list it in TRUSTED_PROXIES: without it they share one address, and hbbs limits the registrations of an address.
+  - "Change ID" works in the client. The device keeps its record and its owner. Address books keep the former id, which becomes free.
+  - hbbr pairs two ends of a session that arrive at the same moment.
+  Web client
+  - Shows which devices are online.
+  - Asks before it connects to the id of a link.
+  - Shows the login first when hbbs requires one.
+  - Closes its waiting dialog on logout.
+  Web console
+  - Russian translation.
+  - The messages about deleting a group are translated.
+  Thanks to @manueldeprada for the new options and the server and web client changes, and to @Aitamij for the Russian translation.
+ReleaseNotesUrl: https://github.com/sctg-development/sctgdesk-server/releases/tag/sctg-v1.1.16-sctg.19
+Documentations:
+- DocumentLabel: Running the server as Windows services
+  DocumentUrl: https://sctg-development.github.io/sctgdesk-server/windows.html
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
