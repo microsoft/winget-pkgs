@@ -1,0 +1,68 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.16
+PackageLocale: en-US
+Publisher: RokBot Contributors
+PublisherUrl: https://github.com/hongfaqiu
+PublisherSupportUrl: https://github.com/hongfaqiu/rokbot/issues
+Author: hongfaqiu
+PackageName: RokBot
+PackageUrl: https://rokbot.cosfoc.com/en/
+License: AGPL-3.0-or-later with No Claude Exclusion Rider
+LicenseUrl: https://github.com/hongfaqiu/rokbot/blob/HEAD/LICENSE
+ShortDescription: Self-hosted multi-bot AI workspace with sandboxed Linux computers, realtime voice, interactive Canvas, and plugins.
+Description: RokBot is a self-hosted multi-bot AI workspace featuring per-bot personas, persistent Markdown memory, dedicated model routing with fallbacks, optional sandboxed Linux computers, realtime voice, interactive Canvas, plugins, and native clients across desktop, mobile, and web.
+Tags:
+- agent
+- ai
+- assistant
+- multi-agent
+- self-hosted
+ReleaseNotes: |-
+  Component Versions
+
+  | Platform / Component              | Version                  |
+  | --------------------------------- | ------------------------ |
+  | Host Server                       | v0.3.16                  |
+  | Cloud Box (GHCR multi-arch)       | v0.3.16                  |
+  | Desktop (macOS / Windows / Linux) | v0.3.16                  |
+  | Web UI                            | v0.3.16                  |
+  | Android Native                    | v0.3.16 (versionCode 86) |
+  | iOS Native                        | v0.3.0 (build 74)        |
+
+  Host & Cloud Box (v0.3.16)
+  New & Improved
+  - 3-Layer Rich Cards & Built-In @oasiswww/browser (#816, #819): Adds universal modular SDUI card rendering (summary, comparison, steps, callout, bento), sanitized Shadow DOM HTML cards, asynchronous 2× PNG Oasis snapshots (snapshotEngine: "oasis"), and deduplicated VMPrint document-card covers for render_pdf / oasis_print_pdf; bundles @oasiswww/browser into @rokbot/host by default replacing standalone @vmprint/* packages, adds lazy OasisPool + LRU persistent browser sessions, and fixes PDF CJK/ASCII text line grouping in doc-extract.ts.
+  - Isolated Self-Diagnostics, Telemetry Attribution & bench:production (#830): Adds server-granted read-only diagnostic tools (DiagnoseUsage, DiagnoseLatencyAndCache, DiagnoseSystemHealth), real turn latency & separated cacheRead / cacheWrite attribution (HOST_VERSION), bench:production, stratified error/plugin telemetry, sample/cooldown/auto-recovery alerts, and a local-first DiagnosticScheduler.
+  - Decoupled Live Typing Suggestions Scheduler (#833): Adds SuggestionLlmScheduler (maxConcurrent=2, maxQueue=2), non-mutating hasSidecarCapacity probes, and sidecar call isolation so rapid typing drafts and inline completions stay decoupled from busy main turns without triggering route cooldowns.
+  Fixes
+  - Eliminate Duplicate Auto-Handoff Replies & Kickoff Races (#811, #812, #821): Prevents worker bookkeeping tools (ManageMemory, UpdateMemory, RecallMemory, send_file, box_send_file) and terminal closing text from resetting deliveredToUser, records send_file / box_send_file captions in TurnDelivery.sentTexts, and unifies pre-handoff kickoff gating (kickoffGuard.shouldEmitBeforeHandoff).
+  - Worker Wake Suppression, Approval Deadlines & CreateAgent Guardrails (#829, #832, #834, #837, #838): Anchors hasRecentSubstantiveBotReplyForWorker to the dispatching user turn so in-progress parent replies suppress redundant wakes (#829); bounds worker approval waits and card expiresAtMs by session.deadlineMs without wait-time compensation (#834); adds atomic same-owner duplicate-name checks, instructions validation, anomaly confirmation, and prompt guidance for CreateAgent / UpdateAgent / DeleteAgent (Refs #837, #838).
+  - Model Context Window Resolution Without 128K Fallback (#835, #836): Strips provider namespaces when normalizing model aliases without inflating unknown/small variants, resolves resolveEffectiveContextWindow across setup wizard, Admin apply-default, model picker, and runtime routing so 1M-window models no longer compact prematurely at 96K.
+  - Memory Extractor Leak & Dream No-Reply Cursor Fix (#822, #824, #826, #827): Pre-registers deferred in-flight promises across inFlightExtract / inFlightWorkerExtract / inFlightDream and hardens raceWithAbort / abort waiter cleanup (#824); stops advancing lastDreamAtMs or resetting itemsSinceDream when the memory LLM yields no reply (#827).
+  - Antigravity Tunnel RPC, WebView fetch(Request) & Chat History Windowing (#815, #817, #820): Routes Antigravity tool RPCs and overview lookups through the paired desktop tunnel (#815); buffers non-GET/HEAD Request bodies in browser-shim.ts and sanitizes invalid WS close code 1005 (#817); excludes non-rendered wire kinds and off-chat channels from getTranscriptWindowForDisplay and preserves nextBeforeSeq in startFreshConversation SSE snapshots (#820).
+  - Cloud Box (v0.3.16): Aligns multi-arch ghcr.io/hongfaqiu/rokbot-box:v0.3.16 and rokbot-box-v0.3.16.tar.gz with the v0.3.16 release tag (no standalone container-image changes since v0.3.15).
+  Desktop & Web (v0.3.16 — macOS / Windows / Linux / Web UI)
+  New & Improved
+  - 3-Layer Rich Cards & Diagnostics Visualization (#816, #830): Renders universal SDUI cards (summary, comparison, steps, callout, bento), GitHub-style Markdown callout elevation, sanitized Shadow DOM HTML cards (0 iframes for static HTML), click-to-activate LRU(2) Oasis snapshot interactive cards, and VMPrint document-card previews; adds StageWaterfallChart and DiagnosticsTrendChart in Web UI / Admin Diagnostics.
+  Fixes
+  - Continuous History Pagination & Media Long-Press (#818, #820): Restores Virtuoso scroll-top pagination with olderErrorByAgent tap-to-retry controls, bounded hidden-page hopping, and SSE snapshot cursor handling (#820); disables native image drag/callout and guards synthetic mousedown after touch long-press so MediaContextMenu stays open (#818).
+  - Desktop Antigravity WS Close Code Sanitization (#817): Sanitizes invalid 1005 WebSocket close frames in desktop/src/main/raw-ws.ts to prevent proxy disconnection crashes (Desktop bundles Web UI v0.3.16).
+  Android (v0.3.16 · versionCode 86)
+  New & Improved
+  - 3-Layer Rich Cards & Decoupled Live Typing Suggestions (#816, #833): Renders universal Jetpack Compose SDUI cards and VMPrint document cards while keeping interactive HTML cards out of inline scrolling lists behind a single modal dialog; decouples live typing suggestions and inline completion from busy main turns with 350ms debounce, LRU caching, and IME composition guards.
+  Fixes
+  - Workbench Toolbar Overflow & External Links (#817): Separates Row-2 workbench machine selector and fixed right actions (Back, Reload, Open externally) so controls remain accessible on 320dp / 1.5x screens, preserves active machine/path context cleanly, and stops caching failed HTML responses.
+  - Continuous History Pagination, Media Long-Press & Lifecycle Races (#818, #820, #821): Preserves freshNextBeforeSeq across cached opens, adds top-of-list tap-to-retry pills and bounded empty-page hopping (#820); prevents ACTION_DOWN consumption and gesture contention on chat images/videos (#818); fixes HostEventStream 401/reconnect races and Room teardown cleanup (#821).
+  - Crash Path Hardening (Refs #797 — Issue Remains Open): Replaces uatt-nonce LazyColumn attachment keys with unique item.key (ensureUniqueRowKeys) and bounds Room transcript/home-snapshot JSON below Android's CursorWindow limit (readCachedTranscriptSafe), fixing two reproduced crash paths while keeping #797 open for reporter follow-up (#831).
+  iOS (v0.3.0 · build 74)
+  New & Improved
+  - 3-Layer Rich Cards (#816): Adds SwiftUI universal modular cards (summary, comparison, steps, callout, bento), GitHub callout elevation, VMPrint document cards, and modal-only interactive HTML sheets with zero inline WKWebViews in scrolling transcripts.
+  Fixes
+  - Continuous History Pagination & Media Long-Press (#818, #820): Preserves freshNextBeforeSeq across un-authoritative cached tails, adds olderLoadError tap-to-retry controls and bounded empty-page hopping (#820); replaces SwiftUI Button wrappers on media cards with MediaTapOverlay so UILongPressGestureRecognizer works reliably (#818).
+  - Parallel Swift Test Sandbox Isolation (#821, #830): Isolates cache/temp directories and async call responses in Swift unit tests.
+ReleaseNotesUrl: https://github.com/hongfaqiu/rokbot/releases/tag/v0.3.16
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,59 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: hongfaqiu.RokBot
+PackageVersion: 0.3.16
+PackageLocale: zh-CN
+PackageUrl: https://rokbot.cosfoc.com/
+ShortDescription: 私有化多 Bot AI 工作空间，支持沙箱云电脑、实时语音、交互画布与插件工作台。
+Description: RokBot 是一款支持自托管的私有化多 Bot AI 工作空间，提供独立人设、持久化 Markdown 记忆、多模型路由与故障转移、可选沙箱云电脑、实时语音、交互画布与插件工作台，覆盖桌面端、移动端与 Web 端。
+Tags:
+- 人工智能
+- 多智能体
+- 工作空间
+- 自托管
+ReleaseNotes: |-
+  各端版本清单
+
+  | 平台 / 组件                               | 版本                      |
+  | ----------------------------------------- | ------------------------- |
+  | Host 服务端                               | v0.3.16                   |
+  | Cloud Box 容器（GHCR 多架构）             | v0.3.16                   |
+  | Desktop 桌面端（macOS / Windows / Linux） | v0.3.16                   |
+  | Web UI                                    | v0.3.16                   |
+  | Android 原生端                            | v0.3.16（versionCode 86） |
+  | iOS 原生端                                | v0.3.0（build 74）        |
+
+  Host 服务端与 Cloud Box（v0.3.16）
+  新增与优化
+  - 三层富卡片体系与默认内置 @oasiswww/browser（#816、#819）：全面支持通用模块化 SDUI 卡片（summary / comparison / steps / callout / bento）、清洗后的 Shadow DOM 静态 HTML 卡片、Oasis 2× PNG 异步快照交互卡片及去重的 VMPrint document-card 文档封面卡片；@rokbot/host 默认内置 @oasiswww/browser 替代独立 @vmprint/* 包，新增懒加载 OasisPool 与 LRU 持久会话，并修复 doc-extract.ts 中 CJK/ASCII 文本同行分组问题。
+  - 受控自诊断系统、真实归因遥测与 bench:production（#830）：新增服务端授权只读诊断工具（DiagnoseUsage、DiagnoseLatencyAndCache、DiagnoseSystemHealth）、真实 Turn 延迟与分离式 cacheRead / cacheWrite 归因（统一 HOST_VERSION）、bench:production 基准测试、分层错误/插件健康统计、样本/冷却/自动恢复告警引擎及本地后台 DiagnosticScheduler。
+  - 实时输入建议并发调度隔离（#833）：新增 SuggestionLlmScheduler（maxConcurrent=2、maxQueue=2）、非变异 hasSidecarCapacity 容量探测与旁路请求隔离，使高频打字联想与行内补全彻底脱离主轮次忙碌阻塞且不触发主路由冷却。
+  问题修复
+  - 消除自动转交重复回复与 Kickoff 竞态（#811、#812、#821）：防止后台收尾工具（ManageMemory、UpdateMemory、RecallMemory、send_file、box_send_file）及结束语清空 deliveredToUser，将 send_file / box_send_file 配文记入 TurnDelivery.sentTexts，并统一 kickoffGuard.shouldEmitBeforeHandoff 转交前开场判断。
+  - Worker 唤醒抑制锚定、审批超时收敛与 CreateAgent 加固（#829、#832、#834、#837、#838）：hasRecentSubstantiveBotReplyForWorker 改按派发时的用户轮次锚定，避免正在输出实质回复的父轮次被重复唤醒（#829）；将 Worker 审批等待与卡片过期时间严格收敛至 session.deadlineMs 且不再补偿等待耗时（#834）；为 CreateAgent / UpdateAgent / DeleteAgent 增加同归属原子重名拦截、instructions 长度与类型前置校验、异常指令二次确认及提示词引导（Refs #837、#838）。
+  - 模型上下文窗口精准解析，不再错误回落 128K（#835、#836）：规范化模型别名时剥离自定义网关/命名空间前缀并保护小规格与特定后缀模型不被误放大，统一初始化向导、Admin apply-default、模型选择器与运行时路由的 resolveEffectiveContextWindow 解析，避免 1M 窗口模型在 96K 提前触发压缩。
+  - Memory Extractor 在飞泄漏与 Dream 空回复游标修复（#822、#824、#826、#827）：预注册 inFlightExtract / inFlightWorkerExtract / inFlightDream 延迟 Promise 并加固 raceWithAbort 与中止等待清理（#824）；当记忆 LLM 未返回内容时不再推进 lastDreamAtMs 或清零 itemsSinceDream（#827）。
+  - Antigravity 隧道 RPC、WebView 请求与历史窗口分页修复（#815、#817、#820）：Antigravity 工具 RPC 与概览查询改走已配对的桌面隧道（#815）；browser-shim.ts 缓冲非 GET/HEAD Request 请求体并清洗非法 WS 关闭码 1005（#817）；getTranscriptWindowForDisplay 过滤非展示 wire 类型与语音/系统通道，并在 startFreshConversation SSE snapshot 中保留 nextBeforeSeq（#820）。
+  - Cloud Box（v0.3.16）：多架构镜像 ghcr.io/hongfaqiu/rokbot-box:v0.3.16 与 rokbot-box-v0.3.16.tar.gz 随 v0.3.16 标签同步构建发布（自 v0.3.15 起 box/ 无独立代码改动）。
+  Desktop 桌面端与 Web UI（v0.3.16 — macOS / Windows / Linux / Web UI）
+  新增与优化
+  - 三层富卡片与自诊断趋势可视化（#816、#830）：支持通用模块化 SDUI 卡片（summary / comparison / steps / callout / bento）、GitHub 风格 Markdown 提示块升格、Shadow DOM 静态 HTML 卡片（零 iframe）、点击激活的 LRU(2) Oasis 快照交互卡片及 VMPrint 文档封面卡；Web UI / Admin 诊断页新增 StageWaterfallChart 与 DiagnosticsTrendChart 趋势图。
+  问题修复
+  - 连续历史分页与图片/视频长按修复（#818、#820）：恢复 Virtuoso 顶部加载历史能力，新增 olderErrorByAgent 重试按钮、受限空页跳转与 SSE snapshot 游标同步（#820）；禁用原生图片拖拽/系统菜单并过滤触摸长按后的合成 mousedown，确保 MediaContextMenu 稳定弹出（#818）。
+  - Desktop Antigravity 隧道 WS 关闭码清洗（#817）：在 desktop/src/main/raw-ws.ts 中将非法 1005 状态码规范化为 1000，防止代理断连引发异常（Desktop 内置 Web UI v0.3.16）。
+  Android 原生端（v0.3.16 · versionCode 86）
+  新增与优化
+  - 三层富卡片与主轮次解耦的实时输入建议（#816、#833）：原生 Compose 支持通用模块化 SDUI 卡片与 VMPrint 文档卡，交互 HTML 卡片列表零内嵌 WebView（点击弹窗打开）；实时输入建议与行内补全通过 350ms 防抖、LRU 缓存与输入法组合态保护实现主轮次忙碌时仍可流畅联想。
+  问题修复
+  - 工作台窄屏工具栏溢出与外链上下文保留（#817）：拆分工作台第二行机器选择器与右侧固定操作组（后退、刷新、浏览器打开），确保 320dp / 1.5x 字体下按钮不溢出，外链保留当前机器与路径并剥离敏感凭据参数，不再缓存失败 HTML 响应。
+  - 连续历史分页、媒体长按与生命周期竞态修复（#818、#820、#821）：缓存打开时保留 freshNextBeforeSeq 并新增顶部重试胶囊与空页跳转（#820）；重构媒体卡片点击/长按手势避免吞掉 ACTION_DOWN（#818）；修复 HostEventStream 401/重连竞态与 Room 测试清理竞态（#821）。
+  - 两项已复现崩溃路径加固（Refs #797，该 Issue 仍保持开放跟进）：将 LazyColumn 附件行 key 改为唯一 item.key（含 ensureUniqueRowKeys 兜底）并将 Room 缓存 JSON 控制在 CursorWindow 安全上限内（附 readCachedTranscriptSafe 损坏淘汰回退），修复两项已复现崩溃路径，同时保持 #797 开放等待用户补充后续日志（#831）。
+  iOS 原生端（v0.3.0 · build 74）
+  新增与优化
+  - 三层富卡片原生渲染（#816）：SwiftUI 新增通用模块化卡片（summary / comparison / steps / callout / bento）、Markdown 提示块升格、VMPrint 文档卡及列表零内嵌 WebView 的点击弹窗交互 HTML 视图。
+  问题修复
+  - 连续历史分页与媒体长按手势修复（#818、#820）：修复缓存打开丢弃 freshNextBeforeSeq 的问题，新增 olderLoadError 点击重试按钮与受限空页跳转（#820）；用 MediaTapOverlay 替代媒体卡片上的 SwiftUI Button，解决与 UILongPressGestureRecognizer 的手势竞争（#818）。
+  - 并行 Swift 测试沙箱目录隔离（#821、#830）：隔离缓存/临时目录边界并等待异步呼叫 RPC 完成。
+ManifestType: locale
+ManifestVersion: 1.28.0
