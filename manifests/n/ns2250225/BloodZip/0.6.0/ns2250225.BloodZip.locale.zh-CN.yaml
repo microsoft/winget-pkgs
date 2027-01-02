@@ -1,0 +1,61 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: ns2250225.BloodZip
+PackageVersion: 0.6.0
+PackageLocale: zh-CN
+ShortDescription: 使用 Blood 语言编写的原生压缩与解压工具，支持 7z、ZIP、TAR、XZ 和 gzip。
+Description: BloodZip 是使用 Blood 语言实现的原生归档工具，支持 7z、ZIP、TAR、XZ 和 gzip 格式的创建、列表、校验与解压，不包装或链接 7-Zip 引擎。软件支持多线程压缩、分卷归档（.001）以及 7z AES-256 数据与文件名头加密。
+Tags:
+- 7z
+- gzip
+- tar
+- xz
+- zip
+- 压缩
+- 压缩包
+- 归档
+- 解压
+ReleaseNotes: |-
+  bloodZip v0.6.0
+  bloodZip 0.6.0 同时加强了 7z 加密隐私和图形界面的交互效率：7z 现在可以写入加密头，隐藏文件名和目录名；GUI 的解压与测试也改为异步任务；文件列表支持列排序、Cmd/Ctrl 多选、Shift 连续选择、双击打开和窗口内右键菜单。
+  7z 加密头写入
+  - 新增 CLI 选项 --encrypt-header，并兼容 7-Zip 的 -mhe=on / -mhe=off。它只在使用 7z 且提供密码时有效；未提供密码或用于非 7z 输出会明确报错并且不产生输出。
+  - 写入的 7z 使用 kEncodedHeader：明文元数据 header 经 AES-256 加密，使用独立生成的 16 字节 salt 和 IV、独立的 7z KDF 与 AES 参数，包裹在 AES + Copy 编码器描述的 header 流中，并正确调整 StartHeader 的偏移、大小和 CRC。
+  - GUI“添加到压缩包”对话框新增“同时加密文件名（7z 加密头，隐藏文件名和目录名）”勾选项；7z + 密码时默认勾选，可取消以回到只加密数据流。完成结果会明确显示数据与文件名均已加密，或仅数据流加密。
+  - 仍可读取官方 7-Zip -mhe=on 加密头；现在写出的加密头也通过官方 7zz t 和 7zz x 互操作验证。不知道密码时，文件名和目录名不可见。
+  异步解压与测试
+  - 把创建任务使用的分离 CLI + 临时输出文件 + 原子状态文件轮询机制扩展成通用归档任务控制器；现在 Add / Extract / Test 都会立即返回界面事件循环并显示对应进度对话框。
+  - 进度框按任务显示“正在创建压缩包 / 正在解压 / 正在测试压缩包”、目标路径或归档路径、动画进度条与状态栏提示；进度期间仍不能通过遮罩或 Esc 误关闭。
+  - 完成后分别显示“创建完成”“解压完成”或“测试压缩包”结果；失败时显示对应失败标题与 CLI 错误。解压完成后“打开目标文件夹”选项继续生效。
+  - 同时只运行一个归档任务；新建文件夹、重命名、删除、刷新和压缩包目录读取仍为同步操作。进度条是动画式忙碌指示，不是字节百分比。
+  文件列表交互
+  - 列头排序：点击“名称 / 大小 / 类型 / 修改时间”表头排序，再次点击切换升降序；排序时目录优先，并在新顺序中保留原有选中项。
+  - 打开与选择：单击只选择一行，双击打开文件夹或归档；Enter 和 Cmd/Ctrl+O 仍打开单个选中项。
+  - 多选：Cmd 点击（macOS）或 Ctrl 点击（Windows/Linux）切换单个项目；Shift 点击从上次选择的锚点选择连续范围。原有全选、取消选择、反向选择仍可用。
+  - 窗口内右键菜单：右键点击行会在指针位置弹出菜单；若该行未选中会先只选中它，若已在多选集合中则保留多选。菜单按上下文提供打开、解压到…、测试压缩包、添加到压缩包…、重命名…、删除…和详细信息。点击外部或按 Esc 关闭。
+  - 为了把菜单定位在指针处，在本地 vendored Blood UI 增加了两个只读访问器 Rect.left / Rect.top，不改变布局或渲染行为（已记录在 vendor 来源说明中）。
+  截图
+  - 刷新全部界面截图至 0.6.0，并新增：
+    - 右键上下文菜单
+    - 解压进度对话框
+  - “添加”对话框截图包含新的加密文件名选项。
+  验证
+  - CLI 回归：本机 67 项通过，覆盖原有 7z/ZIP/TAR/XZ/gzip、防路径穿越、AES-256、分卷与并行路径，并新增加密头要求密码、无密码无法列出加密头名称、错误密码拒绝、加密头往返和官方 7-Zip 验证/解压；两架构以及 Release 包内 CLI 均通过。GitHub Actions 的 macOS/Linux job 运行 58 项（9 项依赖 Windows 测试夹具的 BCJ/Delta 分支在 CI 跳过），另运行 Blood 原生测试。
+  - Blood 原生测试：13 项通过，新增 7z 加密头隐藏元数据、正确密码往返、缺失/错误密码拒绝的测试。
+  - GUI 操作自测：覆盖异步创建/测试/解压的进度与完成对话框、真实状态文件轮询、加密头和纯数据 AES-256 的密码流程、列排序、Cmd/Ctrl 多选、Shift 范围、右键菜单选择、双击打开目录、所有格式分卷、CRC、解压内容比对及文件夹生命周期。
+  - 渲染：scripts/test-gui.sh 通过 6 个离屏 Metal 渲染状态（主界面、归档、解压对话框、文件菜单、右键菜单、解压进度条）；macOS arm64 与 x86-64 均运行 GUI 自测和渲染。
+  - 真实窗口：通过 macOS 可访问性接口实际点击验证列头升降序、Cmd 多选、Shift 连续选择、右键菜单、双击进入目录、从工具栏异步解压并显示“解压完成”后打开目标文件夹。
+  - Release 资产：macOS universal GUI、macOS Finder Services、Windows x64、Linux x64 与 SHA256SUMS。
+  剩余边界
+  - 密码加密仍仅支持 7z；ZIP/TAR/XZ/gzip 不支持加密。没有密码验证 MAC，错误密码仍通过 header/数据解码或 CRC 失败发现；AES/KDF 与加密头实现尚未经过独立密码学审计。
+  - 7z 仍不支持 BCJ2、PPMd；RAR、CAB、ISO、NSIS、UDF、WIM、恢复记录、归档内更新/删除仍未实现。
+  - GUI 仍没有拖放、复制/移动、收藏、多窗口/标签和列宽调整；密码框仍为明文显示，CLI -p 仍会把密码放进进程参数，建议用 GUI 或 BLOODZIP_PASSWORD。
+  - 分卷仍是整包生成后按固定字节数切分，读取时整组载入内存；不支持从中间卷恢复、跨卷并行或流式写盘。
+  - Windows 产物仍是交叉编译，Linux GUI 仅在 Actions 无头环境验证，未在对应桌面实机交互验证。
+  升级
+  - macOS：重新下载并替换 BloodZip.app；需要 Finder 服务时同时更新并重启 BloodZipServices.app，或运行 integrations/macos/install.sh。
+  - Windows：重新运行 install.ps1；Linux：重新运行 install-context.sh。
+  - 所有 Release 资产都附带 SHA256SUMS。
+ManifestType: locale
+ManifestVersion: 1.28.0
