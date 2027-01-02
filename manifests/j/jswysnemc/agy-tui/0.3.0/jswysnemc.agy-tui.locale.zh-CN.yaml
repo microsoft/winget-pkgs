@@ -1,0 +1,114 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: jswysnemc.agy-tui
+PackageVersion: 0.3.0
+PackageLocale: zh-CN
+Publisher: jswysnemc
+PublisherUrl: https://github.com/jswysnemc
+PublisherSupportUrl: https://github.com/jswysnemc/agy-tui/issues
+Author: Tadokoro Koji
+PackageName: agy-tui
+PackageUrl: https://github.com/jswysnemc/agy-tui
+License: AGPL-3.0
+LicenseUrl: https://github.com/jswysnemc/agy-tui/blob/HEAD/LICENSE
+ShortDescription: 面向 Antigravity CLI（agy）的轻量终端 TUI 前端，附带兼容其他 ACP v1 后端。
+Description: |-
+  agy-tui 是专为 Antigravity CLI（agy） 打造的纯 Rust 超轻量终端 TUI 前端。项目视觉风格参考 LiteMiyu，交互细节借鉴 sai，默认零配置直连 agy acp。
+  后续功能演进以深度适配 Agy CLI 生态能力为主轴；同时底层基于标准 ACP v1（Agent Client Protocol） 实现，附带兼容其他基于 stdio 的标准 ACP v1 后端。
+  为 Agy CLI 深度定制的能力
+  - 开箱即用：直接运行 agy-tui 即可拉起 agy acp，复用本地 agy 的账号鉴权与环境配置，退出时自动清理子进程组。
+  - 模型、思考等级与模式切换：内置 /model、/effort、/mode 及 Shift+Tab 快捷键，即时切换模型、思考等级和执行模式（default / accept-edits / plan），并在顶栏与侧栏展示账号等级、上下文进度条与 Token 缓存命中统计。
+  - 任务清单全链路追踪：直接解析 agy 的 update_steps（同时兼容标准 ACP plan），在对话时间线原地更新，并提供底部常驻停靠条（Ctrl+T / /todo 展开收起）及宽屏侧栏定位。
+  - 交互式提问抽屉：原生支持 agy ask_question（ACP elicitation/create），在底部抽屉中完成单选、多选与自定义补充输入，不阻塞界面渲染。
+  - 子代理运行观测：在本地 agy 模式下以只读增量方式追踪子代理状态与 transcript.jsonl 摘要，并在侧栏展示后台任务计数与耗时，点击可定位至对应工具行。
+  - 生成期消息排队与即时插话：支持通过 /queue 切换「排队等待（queue）」与「即时插话（steer）」，或在生成中按 Ctrl+S 立即并发插话，空输入框按 ↑ 可撤回待发消息继续编辑。
+  - 跨目录会话管理与 Skills 补全：/resume 支持按「当前目录 / 全部会话」检索并恢复历史会话（Tab 切换范围）；输入框内置 /（命令）、#（SKILL.md 模糊搜索并自动转译引用）、@（工作区文件）三触发符悬浮补全。
+  终端渲染与交互特性
+  - 高质量 Markdown 与代码呈现：
+    - 完整 Box-drawing 表格框线（┌─┬─┐ / ├─┼─┤ / └─┴─┘），窄屏超宽表自动退化为竖排卡片；
+    - 轻量 Unicode 框线渲染 Mermaid 图表（支持 flowchart、sequenceDiagram、stateDiagram，窄屏自动回退竖排布局）；
+    - 中英文混排严格对齐、句读括号避头尾折行、路径分层高亮与智能断行；[label](file:///...) 仅展示短标题，点击可直接打开本地文件或 URL；
+    - 无边框底纹代码块，内置 20+ 语言词法高亮与 Shell 命令语义高亮；划词复制自动剔除语言标签与装饰缩进并还原软折行；
+    - 支持标题层级、引用竖线、列表与任务清单、以及 \[...\] / \(...\) 数学公式自动转换；
+    - 文件读取预览与编辑 Diff 默认折叠（展示行号范围或 +N -M 变更统计），点击可展开为带行内词级高亮的统一视图。
+  - 响应式界面与主题系统：
+    - 居中自适应启动首页，内置可点击配置项与当前目录最近会话直达列表；
+    - 宽屏双栏布局，对话滚动时顶部固定展示黏性用户消息条（点击回跳），底部配备眨眼状态指示与流光动效；
+    - 内置 14 套深浅色配色主题，支持 /theme 色板预览、上下实时切换与自定义 JSON 配色，以及 /bg 透明背景切换。
+  - 流畅的多平台输入与剪贴板体验：
+    - 输入框随内容自动增高，支持 Shift+Enter 换行（Unix 启用 Kitty 键盘增强协议）、$VISUAL / $EDITOR 外部编辑器（Ctrl+G）、Windows 无括号多行粘贴防误发、长文本与图片原子芯片一键删除；
+    - 支持 Windows 及 Linux（Wayland wl-paste / X11 xclip）剪贴板截图粘贴与拖拽图片，截图缓存自动滚动保留最近 50 份；
+    - 左键拖拽划词松手自动复制（过滤代码块装饰、不跨侧边栏），Unix 启用电平触发 use-dev-tty 轮询与 DEC Mode 2026 同步帧刷新，降低高频按键与滚轮卡顿。
+  附带兼容其他 ACP v1 后端
+  除默认深度适配的 agy 外，凡实现标准 ACP v1（protocolVersion: 1，JSON-RPC 2.0 over stdio） 的 Agent 均可通过 --cmd 附带接入：
+
+  | 后端 / Agent       | 接入方式              | 启动命令示例                                                 |
+  | ------------------ | --------------------- | ------------------------------------------------------------ |
+  | Gemini CLI         | 原生 ACP              | agy-tui --cmd "gemini --acp"                                 |
+  | OpenCode           | 原生 ACP              | agy-tui --cmd "opencode acp"                                 |
+  | Claude Code        | 官方 ACP 适配器       | agy-tui --cmd "npx -y @agentclientprotocol/claude-agent-acp" |
+  | OpenAI Codex CLI   | 官方 ACP 适配器       | agy-tui --cmd "npx -y @agentclientprotocol/codex-acp"        |
+  | GitHub Copilot CLI | 原生 ACP              | agy-tui --cmd "copilot --acp"                                |
+  | Goose              | 原生 ACP              | agy-tui --cmd "goose acp"                                    |
+  | Kiro CLI           | 原生 ACP              | agy-tui --cmd "kiro-cli acp"                                 |
+  | Cursor CLI         | 原生 ACP              | agy-tui --cmd "agent acp"                                    |
+  | 其他 ACP v1 Agent  | 任意 stdio ACP Server | agy-tui --cmd "\<binary> [args...]"                          |
+
+  兼容说明：
+  - 鉴权复用：先在对应 Agent CLI 完成登录或 API Key 配置，agy-tui 启动后直接复用该后端的本地凭据。
+  - 能力范围：客户端已实现 initialize、session/new、session/load、session/list、session/prompt（文本与 Base64 图片）、session/cancel、session/set_config_option、session/set_mode、session/request_permission、elicitation/create、fs/read_text_file、fs/write_text_file 及全套 session/update 流式事件；其中 terminal = false（命令执行交由后端自行管理）。若第三方后端未实现部分可选能力（如 session/list 或 agy 本地子代理日志），界面会自动降级，不影响基础对话。
+  - Windows 下使用 npx：PowerShell/CMD 环境建议写为 npx.cmd（例如 --cmd "npx.cmd -y @agentclientprotocol/claude-agent-acp"），或全局安装适配器后直接传入可执行文件名。
+Tags:
+- acp
+- agy
+- antigravity
+- markdown
+- mermaid
+- tui
+- 主题配色
+- 人工智能
+- 代码助手
+- 会话管理
+- 大模型
+- 智能体
+- 终端界面
+ReleaseNotes: |-
+  本次版本围绕「多任务并行与跨协议协同」「远程微信交互」与「多后端工具语义统一」进行了大幅升级，正式引入多 ACP 异构 Worker 编排体系、并行多会话热切换及共享微信桥接守护进程。
+  新增功能
+  1. 多 ACP 异构 Worker 编排（agy-tui worker）
+  - 完整编排子命令集：新增 agy-tui worker spawn / send / list / status / cancel / close 子命令，均支持 --json 结构化输出。
+  - 本地鉴权控制通道：agy-tui 主进程自动绑定本机回环随机端口并生成随机鉴权令牌，通过环境变量注入宿主 ACP 进程与派生 Worker，实现安全可控的本地 RPC 编排。
+  - 多 ACP 独立后端池：支持在单次 TUI 运行期同时维护多个相互隔离的 ACP 子进程；内置 agy、codex、claude 协议别名，并支持通过 --acp "<完整命令>" 拉起任意第三方 ACP Server。
+  - 模型、思考等级与模式精准匹配：支持通过 --model、--effort、--mode 关键词自动下发配置并等待回执生效；目标后端未匹配到指定模型或等级时显式报错并列出全部候选项，避免静默回退。
+  - 同步与异步回传机制：
+    - 同步模式（--wait）：阻塞等待本轮结束并直接返回末条助手正文，避免重复推送父会话。
+    - 异步模式（默认）：Worker 回合结束后自动提取末条正文并以 [Worker 回复] 格式投递至父会话（父会话空闲立即唤醒，忙碌自动排队）。
+    - 支持 --oneshot（首轮完成后自动释放后端进程并保留只读记录）及 --permission ask|auto|deny 权限审批策略。
+  - 并发与递归防护：内置默认并发存活上限（8）与嵌套派生最大深度（2）保护，防止异常循环耗尽系统资源。
+  - 侧边栏 Worker 独立分区：右侧边栏新增 Worker 分区，实时展示各 Worker 的协议、模型、工作区与运行状态，支持点击切入查看或人工审批。
+  2. 微信双向桥接与远程操控
+  - 多实例共享守护进程：新增 agy-tui wechat daemon，多个启用微信接入的 agy-tui 实例自动共享同一微信账号与长轮询通道；全部实例断开后守护进程按空闲宽限期自动退出。
+  - 双端扫码登录与按需接入：
+    - 支持 TUI 内置高对比度二维码浮层（/wechat login）与独立命令行扫码（agy-tui wechat login）。
+    - 新增 --wechat / --no-wechat 启动参数及 /wechat on|off|toggle|auto on|auto off|status|logout 命令，支持区分单次会话开关与全局默认开关。
+  - CLI 媒体与文本发送：新增 agy-tui wechat send-file（支持自动识别图片/视频/文件、AES-128-ECB 加密上传微信 CDN、单文件上限 100MB 及 --caption 说明文本）与 agy-tui wechat send-text / status。
+  - 多实例定向路由与多图暂存：
+    - 支持微信端通过 /ls 查看在线实例、/use <N> 切换默认目标，或使用 #N / @N / #项目名 前缀单条定向发送。
+    - 支持微信入站图片自动解密并作为多模态载荷传给模型；支持连续发图暂存并通过 /end [补充文字] 一次提交，/cancel 取消暂存。
+  - 权限卡与提问卡远程审批：ACP 权限请求与 elicitation/create 表单同步推送至微信文本卡片，支持回复序号、y/n/允许/拒绝、多选及逐题作答，并具备多卡防串台保护。
+  - 微信纯文本会话控制指令：支持中英文别名指令与编号交互菜单，覆盖 /help、/status、/model、/effort、/mode、/new、/ws、/resume、/queue、/todo、/last、/stop、/cancel，其中只读查询在等待卡片期间也可安全执行。
+  3. 并行多会话管理与侧边栏热切换
+  - 并行会话池：新建或切换会话时，原有活跃会话保留在后台并行池中持续运行，不再中断在途生成或工具调用。
+  - 秒级热切换与实时状态徽标：点击侧边栏会话项即可瞬时切换前台视图；侧边栏实时呈现各会话的运行中、待审批、待提问与未读完成状态徽标。
+  4. 跨 ACP 工具语义归一化与可配置标签风格
+  - Codex / Claude 协议深度适配：统一解析并归一化 codex-acp 与 claude-agent-acp 上报的工具名、类别、路径、Diff、内容块数组输出与 _meta.terminal_output_delta 流式增量输出，消除裸 tool、mcp__acp__* 及非命令工具误标 $ 提示符的问题。
+  - 中英文语义标签切换：新增 /tools [zh|en|semantic|toggle] 命令及 --tool-labels <zh|en> 启动参数，可在中文描述与语义英文动词（如 Ran / Read / Edited / Explored）之间切换并持久化，同时覆盖思考过程、底栏状态与任务清单文案。
+  修复与工程化
+  - Windows 启动兼容修复：修复 Windows 终端启动时主动发起 VT 图形协议探测可能产生控制序列残留的问题，并清理继承的 VT 输入模式状态。
+  - CI/CD 增强：新增可手动触发的 Windows 测试构建工作流（.github/workflows/windows-test-build.yml）。
+
+  完整提交对比：https://github.com/jswysnemc/agy-tui/compare/v0.2.1...v0.3.0
+ReleaseNotesUrl: https://github.com/jswysnemc/agy-tui/releases/tag/v0.3.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
