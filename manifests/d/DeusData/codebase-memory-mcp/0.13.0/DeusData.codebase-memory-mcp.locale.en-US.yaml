@@ -1,0 +1,108 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: DeusData.codebase-memory-mcp
+PackageVersion: 0.13.0
+PackageLocale: en-US
+Publisher: DeusData
+PublisherUrl: https://github.com/DeusData
+PublisherSupportUrl: https://github.com/DeusData/codebase-memory-mcp/issues
+Author: Martin Vogel
+PackageName: codebase-memory-mcp
+PackageUrl: https://deusdata.github.io/codebase-memory-mcp/
+License: MIT
+LicenseUrl: https://github.com/DeusData/codebase-memory-mcp/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2025 DeusData
+ShortDescription: Local code intelligence MCP server for developers and AI agents
+Description: |-
+  codebase-memory-mcp is a local Model Context Protocol (MCP) server that parses repositories with Tree-sitter and indexes symbols, call graphs, imports, HTTP routes, and infrastructure definitions into a persistent knowledge graph.
+
+  Designed for developers and AI coding agents, it enables fast, low-token structural code search, cross-file call tracing, impact analysis, and architecture exploration across over 160 programming languages and configuration formats without sending source code to external services.
+Tags:
+- agent
+- ai
+- ast
+- code-analysis
+- knowledge-graph
+- mcp
+- mcp-server
+- model-context-protocol
+- tree-sitter
+ReleaseNotes: |-
+  Passed on retry. This build went green on attempt 2. Earlier attempts failed in:
+  - attempt 1: soak / soak-asan (macos-15-intel, darwin, amd64, cc, c++) in Upload metrics
+  A pass on retry measures a flaky test; it does not fix it. The jobs above stay open until the cause is found.
+  v0.13.0 is a stabilisation and accuracy release. Since v0.12.1, 336 pull requests went in, 187 of them from 92 community contributors. Almost all of them make the graph more correct or the tool more robust: fewer wrong edges, the same graph on every run, fewer crashes, and steadier behaviour on large and unusual repositories. Larger core work, starting with a shared cross-file resolution layer, keeps going in the background and lands in the next releases.
+  Accuracy, measured
+  We score CALLS edges against compiler-derived call truth on 120 open-source repositories in 13 languages. Comparing this release's code with main as of 2026-11-13 (that covers the last three weeks of this release's window, not all of it):
+  - Precision 84.4% → 87.7%, and wrong call edges fell from about 233,000 to 174,000 (−25%).
+  - Recall 66.5% → 68.4%, and correct call pairs found rose from about 1.38 million to 1.43 million.
+  - Precision rose or held in every language, for example Java 73.3% → 84.5%, C# 69.0% → 83.6%, Rust 77.2% → 83.2%, Scala 49.1% → 60.6%, and C++ 73.1% → 81.3%. Recall rose in most of them (Go 90.1% → 94.1%, Java 80.3% → 88.6%, C++ 16.7% → 22.6%).
+  - C# (72.9% → 67.2%) and Rust (73.2% → 72.6%) traded some recall for precision: the resolver now refuses name-only guesses that used to be wrong more often than right.
+  Only CALLS is judged. Other edge kinds changed too, as described below, without a truth set to score them.
+  Highlights
+  - A more trustworthy graph.
+    - Name-only member calls are no longer bound when nothing ties the target to the receiver (#2977).
+    - Go, Python and Java resolve declared types in the scope of the file that wrote them (#3034, #3105).
+    - Two causes of run-to-run graph variation and three silent content losses are fixed (#2974, #2989).
+  - Language accuracy. A large Python batch covers package namespaces, nested classes, C3 method resolution order and TYPE_CHECKING imports. Ruby gets hybrid LSP resolution. Go, Rust, C#, C/C++, TypeScript, Java, Kotlin, Scala, PHP and Dart all get fixes; see below.
+  - New languages: VB.NET and IEC 61131-3 Structured Text. There are now 165 grammars.
+  - Faster, leaner indexing.
+    - One Python index went from about 180 s to 113 s, with peak memory down from 962 MB to 246 MB (#2418–#2422).
+    - A 16,000-case GoogleTest file resolves in 2.9 s instead of 18.1 s (#3049, #3054).
+  - Infrastructure in the graph.
+    - Dockerfiles, Compose files, Terraform, workflows, kustomizations, Make prerequisites and rendered Helm template images link to the files and images they use (#3093–#3099, #2677, #3101).
+    - deploy/ and env/ directories are indexed (#3037).
+  - HTTP routes and clients: Next.js App Router, ASP.NET Core, Go net/http client calls, Retrofit (#2747, #2688, #3193, #2905).
+  - Stability.
+    - Indexes over 4 GiB publish on Windows, and a file named nul no longer aborts every Windows index (#2622, #2903).
+    - It builds against glibc 2.44 (#2731), a macOS crash on Ansible repositories is fixed (#3032), and a data race in the Rust macro matcher is gone (#3214).
+    - Index freshness is reported truthfully, and snippets are checked against the file's content (#1561, #2600).
+  - Agents reach for the graph. Tools load upfront, Codex and Copilot get hooks, and there's a Claude Code plugin marketplace (#2698, #2708, #2719, #2801, #2716).
+  Upgrade notes
+  - Every project re-indexes in full once after upgrading. The index format changed, so v0.12.1 indexes are rebuilt on first use (#3102).
+  - Some qualified names change, so saved queries that name them need an update:
+    - Go methods include their receiver type (#1913).
+    - Each Go init() gets its own node (#1915).
+    - Scala companion objects take a $ suffix (#2361).
+    - Repeated Markdown headings are qualified by their parent headings (#2613).
+  Graph accuracy
+  Across languages
+  - Two causes of run-to-run graph variation are fixed. With two manifests declaring the same package name, the winner no longer depends on which worker parsed which (on cli/cli, 3 of 70 runs had 690 IMPORTS edges instead of 3,869), and the vendored Jsonnet scanner no longer shares state between parser threads. Three silent content losses are fixed with them: an edge the buffer could not take, the stored resolver data of a whole repository whose source held one byte that is not UTF-8, and C# using directives past the 256th (#2974, #2989).
+  - Go and Python resolve a declared type (a return, parameter or field annotation) in the scope of the file that wrote it, so a call on a value from another file reaches the right class. On repositories never used during development, Go recall of resolvable calls rose from 89.4% to 94.1% and Python recall from 79.6% to 80.2%, with precision equal or higher (#3034).
+  - A name-only member call is no longer bound when nothing ties the target to the receiver (#2977), and an external package import never binds a same-named project symbol (#1766; thanks @Yyunozor).
+  - Definitions in test files rank as test code, judged by the extractor's verdict rather than the name, so production callers prefer production definitions (#2968, #2427; thanks @BobbieBarker).
+  - In repositories of 50 files or fewer, and on one-worker hosts, a method defined in a file read before its type's file keeps its DEFINES_METHOD edge (#2678).
+  - Wide definitions (long signatures, decorator or parameter lists) keep every property, including their MinHash fingerprint and structural profile, instead of losing the last ones to a fixed buffer (#2687).
+  - C# operator declarations become functions that own the calls in their body, C x++ and --x count as writes, and extraction plus eight language passes now do linear work where they grew quadratically (#2981).
+  - A deduplicated CALLS edge keeps the earliest call site (#3150; fixes #3149; thanks @AlexSimionGeorge), and Git history keeps a File node's existing properties when it adds change_count (#3146; fixes #3145; thanks @AlexSimionGeorge).
+  - A requirements.txt that starts with a byte-order mark is read the way pip reads it (#2996; fixes #2941; thanks @b84330808).
+  Python
+  - Package namespaces: names re-exported through a package resolve (#2704); docstrings, from __future__ imports and top-level calls of harmless same-module functions no longer hide a package's namespace (#2712, #2713); from . import x names the importing package, not its parent (#2680); a base class spelled through a root-binding import resolves (#2679).
+  - Nested definitions: functions and classes nested in a function body are extracted, and bare names resolve lexically (#2686; fixes #1548). A class nested in a class, decorated or not, is extracted under its outer class (#2690, #2691), and its base may be an earlier sibling in the class body (#2695).
+  - Inheritance: attribute lookups and super() follow the C3 method resolution order (#2696, #2697), and method lookups run through the shared member walk (#3159). Annotations imported under if TYPE_CHECKING: resolve (#2700).
+  - ClassName() calls resolve to __init__ (#2424; thanks @mvanhorn).
+  - FastAPI Depends() dependencies are linked on the parallel pipeline too, including results spilled to disk (#3072; fixes #2945; thanks @mlubbad).
+  Go
+  - Method qualified names include the receiver type, so same-named methods of different types in one package no longer fuse into one node (#1913; fixes #1909; thanks @ilyabrykau-orca). Every init() gets its own node (#1915; fixes #1910; thanks @ilyabrykau-orca), and a bare init never binds a package init or an init method (#2862).
+  - Field type hints bind by the owning qualified-name segment, not a substring match (#1936; fixes #1927; thanks @ilyabrykau-orca).
+  - A type alias declared in another file of the package is followed (#2769; fixes #2033; thanks @gaurav0107), and variables bound from cross-file multi-value and named results are typed (#2703).
+  Rust
+  - use paths resolve inside the importing crate (#2943), and grouped use imports expand (#2932; fixes #2922; thanks @kasheeesh08).
+  - Turbofish calls (f::<T>()) keep their callees (#3156; fixes #3152; thanks @WarGloom), impl methods publish their declared return type (#3081; thanks @AlexSimionGeorge), and generic impl methods own their calls (#2685).
+  - Rust calls never bind definitions of other languages (#2681).
+  Java, Kotlin and Scala
+  - Java declared types resolve in the scope of the file that wrote them (its imports, its package, java.lang). An interface call binds the interface's method, as javac names it, and qualified types in extends/implements lists are no longer lost (#3105).
+  - A call on a receiver proven to be external is not guessed by name (#2667; fixes #2660; thanks @tfactor2). Record accessor calls resolve, and a call never binds a data definition (#2295; thanks @MopicMP).
+  - is_exported follows the access keyword rather than the name's case, in Java and C# (#3148; fixes #3147; thanks @AlexSimionGeorge).
+  - Kotlin calls through typed class properties resolve (#2682; fixes #1555).
+  - Scala companion objects stay distinct from their classes (#2361; fixes #2154; thanks @htarnacki), import selectors parse and package-aware imports resolve (#2360; fixes #2153; thanks @htarnacki), and a call's same-file candidate ranks first (#3039).
+  C#
+  - Nested types resolve through type qualifiers, and global-namespace types bind (#2867; from #2401, thanks @ersintarhan).
+  - Local function calls are attributed to their enclosing method (#2972; fixes #2964; thanks @dannyward630), and a method's return type is read from its returns field (#3080; thanks @AlexSimionGeorge).
+  - C# 14 extension block members are recovered (#2231; fixes #2071; thanks @yasmoradi), and lower-case type keywords are recognized in receiver chains (#2170; thanks @AmirF194).
+  C and C++
+  - #include resolves against the indexed ...
+ReleaseNotesUrl: https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

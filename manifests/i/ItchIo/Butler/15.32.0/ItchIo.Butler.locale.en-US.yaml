@@ -1,0 +1,64 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ItchIo.Butler
+PackageVersion: 15.32.0
+PackageLocale: en-US
+Publisher: itch corp.
+PublisherUrl: https://itch.io/
+PublisherSupportUrl: https://itch.io/support
+PrivacyUrl: https://itch.io/docs/legal/privacy-policy
+Author: Itch Corp.
+PackageName: butler
+PackageUrl: https://itch.io/docs/butler/
+License: MIT
+LicenseUrl: https://github.com/itchio/butler/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2018 Leaf Corcoran and Amos Wenger, https://itch.io
+ShortDescription: Official command-line helper for uploading, patching, and managing builds on itch.io.
+Description: butler is the official command-line utility for itch.io developers and automated build pipelines. It computes binary diffs to upload only changed bytes across release channels, validates and inspects game builds, manages channel statuses, and handles archive extraction and patching.
+Tags:
+- build-upload
+- delta-patching
+- deployment
+- game-development
+- game-publishing
+- indie-games
+- release-automation
+ReleaseNotes: |-
+  Experimental Steam to itch.io build syncing, device login for clients without a browser, collection editing from butlerd, and a much smarter launch target scanner.
+  butlerd
+  New
+  - Collections.* requests for creating, editing and deleting collections and managing the games in them.
+  - Profile.LoginWithDevice for signing in from a device that has no browser (QR code / enter a code on another device).
+  - Launch and Launch.GetTargets take a runtimes list for clients that can run payloads like ROMs or .love files themselves. Matching files come back with the new runtime strategy and butler asks the client to run them via RuntimeLaunch.
+  - Publish.SteamSync.* requests, the butlerd side of the Steam sync feature below.
+  - butler daemon --low-power for handhelds and other battery powered devices.
+  Changed
+  - Content uploads (soundtracks, source code, mods...) no longer always open in the file manager. If there's something runnable inside, it's offered alongside "Open folder".
+  - Update checks stay on the installed upload's platform, so a Linux install is no longer offered a Windows-only upload just because wine is around.
+  - LaunchRunning includes the pid of the launched process.
+  - Fetch.ProfileCollections can take a gameId and reports whether each collection has that game.
+  - The downloads driver wakes up on queue changes instead of polling the database every second.
+  Fixed
+  - A stale install folder lock could block operations forever after a crash or reboot if the old PID was reused by another process.
+  butler CLI
+  New
+  - butler steam-sync copies a Steam app's builds to itch.io, one channel per platform, with incremental uploads on subsequent runs. Experimental and hidden from --help for now. See https://itch.io/docs/butler/steam-sync.html
+  - butler push accepts a game page URL as the target, e.g. https://leafo.itch.io/x-moon:win-64.
+  Changed
+  - butler push scans the build for launch targets and sends the results along with the build. A failed scan only warns.
+  Dependencies
+  - dash smarter launch target detection
+    - Architecture is read from the binaries, fixing arm64 builds being mistaken for amd64.
+    - Helper executables like crash handlers and prereq installers are never offered as launch targets.
+    - Many more engines and payload types are detected: Godot, PICO-8, Ren'Py, RPG Maker, ROMs...
+  - hush extensionless Linux and macOS executables install as naked executables (itchio/hush#9).
+  - lake pushing from a zip uses less memory and no longer leaks file handles.
+  - savior, dmcunrar-go hardening against archive escapes and malicious RARs.
+  Full Changelog: https://github.com/itchio/butler/compare/v15.31.0...v15.32.0
+ReleaseNotesUrl: https://github.com/itchio/butler/releases/tag/v15.32.0
+Documentations:
+- DocumentLabel: butler Manual
+  DocumentUrl: https://itch.io/docs/butler/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

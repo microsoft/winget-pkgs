@@ -1,0 +1,78 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: s0lda.Hadron
+PackageVersion: 0.34.32
+PackageLocale: en-US
+Publisher: s0lda
+PublisherUrl: https://github.com/s0lda
+PublisherSupportUrl: https://github.com/s0lda/hadron/issues
+Author: Jake Solda
+PackageName: Hadron
+PackageUrl: https://github.com/s0lda/hadron
+License: Apache-2.0
+LicenseUrl: https://github.com/s0lda/hadron/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Jake Solda and the Hadron contributors
+ShortDescription: Isolated git worktrees, OS sandboxing, hash-addressed AST editing, and an automated merge gate for parallel AI coding agents
+Description: |-
+  Isolated git worktrees, OS sandboxing, AST edit-by-hash MCP and an automated Merge Gate for parallel AI coding agents.
+  Running multiple AI coding agents on the same repository usually breaks in two ways: agents overwrite each other's files in a shared working tree, and untested edits land directly on your active branch. Hadron coordinates multiple agents over a plain append-only log (.hadron/field.jsonl) while keeping every edit isolated until it passes a Merge Gate.
+  How a Turn Works
+  - Isolated git worktree per agent: Each agent works on its own branch inside .hadron/trees/<id>, never in your main checkout.
+  - Native OS sandboxing: Agent processes are confined to their worktree via Bubblewrap on Linux/WSL, Apple Seatbelt on macOS, or PowerShell/Job Object containment on Windows.
+  - Hash-verified AST edits: ACP agents use hadron-forge-mcp, which addresses Tree-Sitter AST blocks by blake3 hash instead of line numbers, rejecting stale edits rather than silently clobbering changes.
+  - Fail-closed Merge Gate: Before any commit reaches main, hadron-gluon rebases the branch onto main, runs static secret and invariant diff auditing (RedTeamAuditor, InvariantLinter, and optional .hadron/rules.json), and executes affected workspace tests. Failed gates stay off main with structured diagnostics.
+  Supported Agents & Transports
+  - ACP (Agent Client Protocol): Resident agent processes (such as Claude Code or other ACP-compatible agents) with session reuse and attached hadron-forge-mcp tools.
+  - OpenAI-Compatible & Local HTTP: OpenAI, Anthropic, OpenRouter, Ollama, LM Studio, and vLLM.
+  - Coding CLIs & PTYs: Local CLI agents wrapped over stdio, plus interactive PTY terminals alongside agents.
+  The Windows archive includes three binaries: the hadron desktop workspace, the headless hadron-gluon daemon, and the hadron-forge-mcp tool server.
+Tags:
+- agent
+- ai
+- ast
+- code
+- coding
+- git
+- harness
+- mcp
+- model-context-protocol
+- multi-agent
+- sandbox
+- secret-scanning
+- tree-sitter
+- worktree
+ReleaseNotes: |-
+  Changed
+  - Semver Dependency Patch Refresh (Cargo.lock):
+    - Applied 31 semver-compatible patch and minor lockfile updates via cargo update (rmcp/rmcp-macros 3.17.1, serde_json 1.0.158, thiserror 2.0.28, hyper-util 0.1.23, bitflags 2.13.4, uuid 1.30.1, syn 3.0.14, tree-sitter-{cmake,swift}, zbus, zocket, zruntime, wasm-bindgen*).
+  Fixed
+  - Consolidated Git > Graph Shortcut Bar & Aligned Git Subtab Keys (hadron-chamber):
+    - Removed the duplicate inner shortcut footer from Git > Graph (app/render/git/graph.rs) and consolidated complete SSOT widgets::kbd_hint instructions ([j][k] navigate, [Enter] expand/inspect, [[][]] subtab, Right-click to copy) into the single bottom-anchored #git-nav-kbd-hints footer (app/render/git/mod.rs), backed by regression guards in app/render/git/tests.rs.
+    - Added SelectGitChanges (3/Alt+3), aligned numeric bindings 1–6 / Alt+1–Alt+6 and SHORTCUT_GROUPS with GitSubtab::ALL (app/mod.rs, app/render/mod.rs), and routed cycle_git_subtab and subtab pill clicks through select_git_subtab (app/actions/mod.rs) so Changes always triggers off-thread refresh_working_diff.
+  - Chat Composer Multiline & Blank-Line Fidelity (hadron-chamber):
+    - Fixed split_leading_commands_with_skills (app/input.rs) dropping blank lines outside code fences on submit so multi-paragraph messages, lists, and headings sent from Chat match Composer Preview 1:1 while still stripping slash-command separator lines.
+    - Updated skill_command_body (text.rs) to insert a Markdown block break (\n\n) before multiline, list, heading, or blockquote task bodies, and migrated the remaining raw include_str! source-guard tests in render/stats/tests.rs and render/canvas.rs onto widgets::prod_code_only / prod_code_with_strings.
+  - Fail-Closed commits_ahead, eval Gate-Latency Fallback & Timeout Test Stability (hadron-gluon):
+    - Changed worktree::commits_ahead (worktree.rs) to call git directly and return Err on git failures or unparseable output instead of silently collapsing to Ok(0), and updated callers in worktree.rs, engine/run/mod.rs, and engine/turn.rs to handle errors fail-closed (warning and preserving superseded branches / skipping false NoChanges verdicts).
+    - Closed the hadron-gluon eval gate-latency blind spot (eval/mod.rs) by parsing _Gate timing: footers when receipt.gate_secs is absent with branch-scoped receipt deduplication, and widened ChattyQuark's sub-200ms deadline in engine/tests.rs (100ms → 500ms) against parallel test load flakes.
+ReleaseNotesUrl: https://github.com/s0lda/hadron/releases/tag/v0.34.32
+Documentations:
+- DocumentLabel: Engineering Deep-Dive
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/engineering-deep-dive.md
+- DocumentLabel: Decoupled Architecture
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/decoupled-architecture.md
+- DocumentLabel: System Diagrams
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/architecture/system-diagrams.md
+- DocumentLabel: Edit-by-Hash Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/edit-by-hash.md
+- DocumentLabel: Power Tools
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/forge/power-tools.md
+- DocumentLabel: Commands Reference
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/commands.md
+- DocumentLabel: Git Worktrees
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/development/git-worktree-usage.md
+- DocumentLabel: Vocabulary
+  DocumentUrl: https://github.com/s0lda/hadron/blob/HEAD/docs/concepts/vocabulary.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

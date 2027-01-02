@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+# The installer winget runs. Two things a reviewer checks by hand, both true of this build:
+#
+#   * `uninstall.exe /S` stays silent. The installer's only MessageBox is behind IfSilent, because
+#     winget's verification runs the uninstaller silently and waits - a dialog it cannot answer is a
+#     submission that times out (PS7ISE-Installer.nsi).
+#   * `nullsoft` is the type, not `exe`, because makensis builds an NSIS installer with
+#     RequestExecutionLevel admin: it asks for elevation itself, which is what elevatesSelf says.
+#
+# No Commands entry: the installer puts no launcher on PATH (the PATH lines in the .nsi are commented
+# out on purpose), so `winget install` gives shortcuts and C:\Program Files\HCW\PS7ISE\PS7_ISE.exe.
+#
+# The SHA is the release's own digest, not a local hash of a downloaded copy:
+#   gh release view v2.3.5 --json assets | ConvertFrom-Json
+#     | ForEach-Object { $_.assets } | Where-Object name -like '*Setup.exe'
+PackageIdentifier: Hcw.PS7ISE
+PackageVersion: 2.3.5
+InstallerType: nullsoft
+Scope: machine
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /S
+  # NSIS requires /D to be the last switch and unquoted; winget honours that order.
+  InstallLocation: /D=<INSTALLPATH>
+UpgradeBehavior: install
+ElevationRequirement: elevatesSelf
+AppsAndFeaturesEntries:
+  - DisplayName: PS7 ISE
+    Publisher: HCW
+    DisplayVersion: 2.3.5
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/haplopeart/PS7_ISE/releases/download/v2.3.5/PS7ISE-2.3.5-win-x64-Setup.exe
+    InstallerSha256: 6c768e5c42e38c7e4c53f964971a7b96c14da39560ce4947c358f8aa596edd72
+  - Architecture: arm64
+    InstallerUrl: https://github.com/haplopeart/PS7_ISE/releases/download/v2.3.5/PS7ISE-2.3.5-win-arm64-Setup.exe
+    InstallerSha256: 0958af5a32269e9775ab36e5690c7901a3d20c7a3780106f9ac9f714712e125b
+ManifestType: installer
+ManifestVersion: 1.28.0

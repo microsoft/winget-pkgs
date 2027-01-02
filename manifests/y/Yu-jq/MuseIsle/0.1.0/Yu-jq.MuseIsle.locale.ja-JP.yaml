@@ -1,0 +1,83 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+
+PackageIdentifier: Yu-jq.MuseIsle
+PackageVersion: 0.1.0
+PackageLocale: ja-JP
+ShortDescription: Meta Muse 専用のアンチ連鎖 BAN マルチアカウント隔離デスクトップワークステーション
+Description: |-
+  概要と設計思想
+  MuseIsle は Meta Muse (https://muse.ai) のマルチアカウント運用と安全な分離に特化して設計されています。非公開プロトコルのリバースエンジニアリングや壊れやすいサードパーティ製クローン UI を作るのではなく、Electron ネイティブの WebContentsView 上で公式 Muse Web アプリをそのまま描画しつつ、メインプロセス層で厳格な Fail-Closed（障害時遮断）隔離サンドボックスを提供します。
+  - Muse 専用設計：他プラットフォーム向けアダプタや不要な機能を排した軽量構成。
+  - ネイティブ公式 UI：Electron WebContentsView により https://muse.ai の公式 UI・認証フロー・最新アップデートをそのまま利用可能。
+  - プロトコル逆解析ゼロ：非公開 API への改変・逆解析を行わず、安定したブラウザ実行境界を維持。
+  - 洗練されたデスクトップデザイン：Sand / Charcoal 基調の落ち着いた配色と低ノイズなワークスペース設計は BotArk から着想を得ており（謝辞を記します）、Muse マルチアカウント運用向けに最適化しています。
+  主な機能
+  1.  6 層アンチ連鎖 BAN 隔離（Fail-Closed）
+  各 Muse アカウントは独立したサンドボックス内で動作し、アカウント間の相関リスクを徹底的に抑えます。
+  1. 専用セッションパーティション：アカウントごとに独立した persist:muse-<id> セッション（Cookie・localStorage・IndexedDB・キャッシュ・Service Worker を完全分離）。
+  2.  1:1 専有プロキシプール＆ループバック認証ブリッジ：静的プロキシをアカウントと厳格に 1 対 1 で紐付け。http:// / https:// / socks5:// / socks5h:// の認証情報は Electron safeStorage で暗号化され、アカウント専用のローカルループバックブリッジ経由で中継されるため、Chromium の設定文字列や認証ダイアログに認証情報が露出しません。
+  3. Fail-Closed ブラックホール保護：strictProxyOnly が有効なアカウントは、検証済みプロキシが割り当てられるまでブラックホールルール http://127.0.0.1:9 に固定されます。プロキシ障害・未設定・隔離時にもローカル回線へサイレントフォールバックしません。
+  4. 起動前出口 IP 検証・重複ブロック＆隔離（Quarantine）：https://muse.ai を読み込む前にプロキシの実出口 IP を検証し、他アカウントと出口 IP が重複している場合は起動をブロックします。異常が疑われるプロキシは quarantined 状態にして該当ビューを即座に凍結し、再割当を禁止できます。
+  5. プロトコル／ポップアップ漏洩対策：
+     - WebRTC を disable_non_proxied_udp に固定
+     - app.whenReady() の実行前に --disable-quic および --host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1 , EXCLUDE ::1" を適用し、HTTP/3 UDP バイパスとローカル DNS リークを遮断（意図的に strictProxyOnly を無効化し直結モードで起動する場合は環境変数 MUSEISLE_SKIP_HOST_RESOLVER_RULES=1 を指定してください）
+     - OAuth 認証やポップアップウィンドウを同一の persist:muse-<id> セッション内に封じ込め
+  6. 固定 CDP フィンガープリントプロファイル＆時間差（Stagger）スケジューラ：アカウントごとに決定的かつ永続的なフィンガープリントを生成し、Chrome DevTools Protocol（CDP）でタイムゾーン・ロケール・Accept-Language・User-Agent・Client Hints（Sec-CH-UA*）を整合適用。複数アカウントへの同時タスク送信は時間差スケジューラ（デフォルト 3〜12 秒 のランダム遅延）を通してバースト相関を回避します。
+  2. アカウント別ロールメモ・ウォームキープアライブ・2 画面分割
+  - 手動ロール／役割メモ（roleNote）：UI 上で各 Muse に役割メモ（例：「アーキテクチャ＆バックエンドレビュー担当」「フロントエンド・CSS 担当」）を設定可能。ローカルに永続化され、Orchestrator や MCP list_muses に連携されます。
+  - ウォームプール＆ピン留め（Pin）：最近使用した最大 4 個（設定変更可）の Muse ビューをメモリ上に常駐させ、重要アカウントは Pin することで LRU 退避を防止できます。
+  - デュアルスプリットビュー：2 つの Muse アカウントを並べて同時操作可能。モーダルや設定画面、非 Muse タブを開く際はネイティブ WebContentsView を自動で非表示にし、React UI の重なりを防ぎます。
+  3. 完全エアギャップ型 standalone プライベートモード
+  任意のアカウントを visibility: "standalone" に設定すると、メインプロセス側の VisibilityGuard が以下 5 つの厳格なルールを強制し、個人利用専用の完全隔離モードになります。
+  1. プリロード＆スクリプト注入ゼロ：museTeamPreload.js および museSiteAdapter は standalone ビューへ一切アタッチ・注入されません。
+  2. Orchestrator から完全不可視：アカウント一覧、システムプロンプト、ツール定義から完全に除外されます。
+  3. グループルーム参加禁止：ルームへ追加不可。team から standalone へ切り替えると、即座にビューを破棄し全ルームから除外します。
+  4. メモリ＆日記収集ゼロ：MEMORY.md、muses/*.md、diaries/*.md への読み書き・検索対象外（standalone 切替時に過去履歴を一括削除するオプション付き）。
+  5. 列挙防止 MCP 隔離：list_muses に一切表示されず、send_to_muse で standalone の ID を直接指定しても、存在しない ID と完全に同一の Account not found エラーを返します。
+  4. 内蔵ディスパッチ専用 Orchestrator
+  - 厳格な OpenAI 互換 POST /chat/completions 専用：OpenAI、DeepSeek、OpenRouter、vLLM などの標準 /chat/completions エンドポイントに対応。
+  - 純粋なタスク配分＆集約：可視 team アカウントの roleNote・稼働状態・Markdown メモリ要約をもとに、目標を分解して最適な Muse へ配分し、回答を統合します。
+  - 高度なリクエストカスタマイズ：カスタム User-Agent、任意のカスタム HTTP ヘッダー、Temperature、トークン上限、ツール呼び出し方式（native_tools / プロンプトフォールバック）を詳細設定可能。
+  - 独立したネットワーク経路：Orchestrator の通信経路（system | direct | custom プロキシ）は独立管理され、Muse アカウント用プロキシを絶対に再利用しません。
+  5. マルチアカウント・グループチャットルーム（Rooms）
+  - Orchestrator 主導ルーム：目標を投稿すると、Orchestrator が参加中の team Muse 同士の分担・集約を自動で進めます。
+  - 手動 @mention ルーム：@アカウント名 で特定の team Muse を直接指名し、複数視点の回答を比較できます。
+  - 時間差実行：複数アカウントへの一斉ディスパッチは自動的にアンチ相関スタッガースケジューラを経由します。
+  6. ローカル Markdown メモリ＆日次ダイアリー
+  すべての記憶は人間が直接読解・編集できるプレーンな Markdown として <userData>/memory/ 配下に保存されます。
+  - MEMORY.md — 長期ワークスペースメモリ（好み、進行中プロジェクト、チーム方針）
+  - muses/<accountId>.md — 各 team Muse のプロフィールと直近タスク履歴
+  - diaries/YYYY-MM-DD.md — 日別の実行タイムラインおよび任意の自動日次サマリー
+  プライバシー優先の初期設定：
+  - Track A（ディスパッチタスク記録）：Orchestrator・Rooms・MCP 経由で team アカウントに送信されたタスクを自動記録。
+  - Track B（手動チャット監視）：初期設定は off（ネイティブ Muse 画面での手動チャットは一切収集しません）。必要な場合のみ設定から team アカウント向けに title_only または summary を有効化できます（standalone アカウントは常に完全対象外）。
+  7. ローカルデュアルモード MCP サーバー（Claude Code & Codex 連携）
+  ローカルループバック専用（127.0.0.1:39391）の Streamable HTTP MCP サーバーを内蔵し、Claude Code や Codex などの外部コーディングエージェントから安全に Muse チームと連携できます。
+  - デュアルモードルーティング方針（設定から切替可能）：
+    - both （デフォルト）：delegate_task（Orchestrator 経由）と send_to_muse（特定の team Muse へ直接送信）の両方を公開
+    - orchestrator_only：delegate_task のみ公開
+    - direct_only：send_to_muse のみ公開
+    - 常時利用可能（参照・制御系）：list_muses、get_workspace_brief、get_task_result、cancel_task
+  - 多層セキュリティ：
+    - ループバック（127.0.0.1）限定バインド
+    - safeStorage 暗号化 256-bit Bearer Token（定数時間検証＆ワンクリック再発行）
+    - デスクトップ承認ゲート（初期設定 prompt_every_write / allow_authorized / read_only）と即時承認トースト UI
+    - クールダウン＆レート制限（デフォルト 15 秒 クールダウン、30 タスク/時間 上限）
+  セキュリティと免責事項
+  - 認証情報のローカル暗号化：プロキシ認証情報、Orchestrator API キー、MCP Bearer Token はすべて OS 管理の Electron safeStorage で暗号化保存され、設定 JSON に平文で書き出されることはありません。
+  - クラウドテレメトリなし：MuseIsle は完全にローカルで動作します。外部通信は https://muse.ai（各アカウント専用プロキシ経由）、設定されたプロキシ検証先、およびユーザーが設定した Orchestrator API エンドポイントに限定されます。
+  - 免責事項：MuseIsle は独立したデスクトップワークスペースツールであり、Meta または Muse の公式製品・提携プロジェクトではありません。Meta Muse の利用規約および適用法令の遵守は利用者ご自身の責任となります。本ツールの隔離・相関低減機能はアカウント分離とプライバシー保護を目的としており、プラットフォーム側の措置に対する完全な免除を保証するものではありません。
+Tags:
+- ai
+- mcp
+- muse
+- オーケストレーター
+- プライバシー
+- プロキシ
+- マルチアカウント
+- ワークステーション
+- 自動化
+- 隔離
+ManifestType: locale
+ManifestVersion: 1.28.0

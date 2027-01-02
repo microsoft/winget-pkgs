@@ -1,0 +1,63 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: SimplexAI.PolyStrata
+PackageVersion: 0.2.20-poly.19
+PackageLocale: en-US
+Publisher: simplexai
+PublisherUrl: https://github.com/simplexai-labs
+PublisherSupportUrl: https://github.com/simplexai-labs/PolyStrata/issues
+PackageName: PolyStrata
+PackageUrl: https://heylinger.com/docs/models/polystrata
+License: MIT
+LicenseUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2026 Niko1221 and the Strata contributors; Copyright (c) 2026 VecSzn and the PolyStrata contributors
+ShortDescription: Local AI inference engine for running large Mixture-of-Experts models on consumer PCs with an OpenAI/Anthropic-compatible API.
+Description: |-
+  PolyStrata runs large Mixture-of-Experts (MoE) AI models locally on consumer PCs and serves an OpenAI- and Anthropic-compatible API on localhost, keeping all data on your machine.
+
+  This Windows x64 CUDA 13 engine package provides the strata-poly inference server and the strata-vision image-encoding companion binary for supported NVIDIA GPUs (CUDA 13 runtime / cublas64_13.dll required).
+
+  Key capabilities:
+  - Runs large MoE models locally including Qwen3.6, Qwen3.8, Gemma 4, LFM2.5, Flint, Clover, Ornith 1.5, Tiel Coder, MiniCPM-V, and Kolibri 1
+  - Supports hybrid VRAM and RAM expert offloading for consumer 8 GB+ GPUs
+  - Exposes OpenAI- and Anthropic-compatible local API endpoints for chat apps and coding agents
+  - Includes speculative decoding, prefix caching, constrained decoding, and vision input support
+Tags:
+- ai
+- anthropic
+- cuda
+- gguf
+- inference
+- llm
+- local-llm
+- mixture-of-experts
+- openai
+ReleaseNotes: |-
+  PolyStrata v0.2.20-poly.19
+  Highlights
+  - One-Line Installers, Self-Contained Bundles & Homebrew Distribution: New self-contained archives (polystrata-macos-arm64.tar.gz, polystrata-linux-x86_64.tar.gz, polystrata-windows-x86_64.zip, plus polystrata-install.sh, polystrata-install.ps1, unified polystrata-manifest.txt, and SHA256SUMS.txt), zero-config Coding Agent CLI (polystrata claude / codex / opencode / doctor / update), macOS Developer ID signing & Apple notarization workflow, packaging acceleration (#1558, #1562), and in-tree CPython terminfo parent-symlink materialization so Linux bundles pass polystrata-install.sh's strict check_tar_links() gate.
+  - Muse-Glimmer 1.5 (30B) Full Stack, 5-Tap Fusion & Ada NVFP4: Full CUDA/NVFP4, Apple Silicon Metal, and Vision server support for Muse-Glimmer 1.5 (#877, #1526, #1552), 5-tap DFlash2 norm fusion, opt-in Apple10 Metal Tree16 verify & <C>:<R> batch DFlash2 (#1560), and opt-in Ada sm_89 native NVFP4 W4A16 Tensor Core dense path and DFlash2 head (#1569).
+  - Apple Silicon (Metal Apple10) Graduation & 0x6400 Zero-i2f Q4_K Dequant:
+    - 0-ULP IEEE-754 half-magic (0x6400) Q4_K dequantization across Apple10 dense kernels (dense_a10_q4k_{n16,wide,hoist}), delivering +4.47% to +7.22% at R=24..64 on M5 Ultra with bit-exact parity.
+    - Warmed M5 Ultra end-to-end A/B (Qwen4-35B-A3B UD-Q4_K_XL, --kv q8_0, 4K+256): prefill +4.63% (10,436 -> 10,919 tok/s), decode +2.85% (574.7 -> 591.1 tok/s), bit-exact B1 == B2.
+    - Apple10 NVFP4 QSA solo CoW routing, dense NVFP4 PolyTreeSpec16 attend, inline setBytes Metal ICB capture, R=32..64 Adjoint GDN, apple10-m5-16g AIMD UMA & .bcs Disk-KV direct-mount defaults, BCO multi-wave coexistence with cold prefix split (#1555), Apple10 IQ4_XS/Q2_K MoE kernels and NEON Q2_K SME dequant (#1557), and 10 lossless apple10-ultra-96g+ 0-env defaults with server auto-coalescing (#1550).
+  - CUDA Throughput, Hardware-Tier Defaults & #1333 Root-Cause Fix:
+    - Partial-Cache Capture Isolation (#1333): quiesce_swaps_for_capture() on NVIDIA CUDA now holds an RAII swap_st_m_ lock across cudaStreamBeginCapture..cudaStreamEndCapture (with cudaStreamWaitEvent(swap_st_, s->freed) submitted synchronously in follow()) instead of draining swap_st_ before every graph capture (+5.30% on 12 GB sim MTP, +1.65% on 8 GB sim heavy-swap, T=0 512/512 exact, compute-sanitizer memcheck/synccheck 0 errors).
+    - Graduated 0-Env CUDA Hardware-Tier Defaults: sm89-24g-linux-resident native Ada NVFP4 W4A16 TC kernels & solo decode overlap (#1559), sm89-24g-linux-partial bulk-pin mirror/agg-loan & cuda_agg_win_outer=20480 (#1551), sm89-16g-wddm-32g partial-cache defaults (#1563), sm120-8g-wddm-32g persistent host mirror auto-promotion (#1565), sm120-96g wide-batch lazy GDN commit & WS-TMA GR prefill (#1547, #1553), and sm121-gb10-128g-uma 0-env defaults (#1556, #1564), plus Q5_K gate+up moe_kquant_tc resident kernel (#1567).
+    - Measured RTX 4090 D 24 GB Local-NVMe 4K Prefill (UD-Q4_K_XL, --kv q8_0, warmed A/B/B/A): 24 GB partial-cache MTP prefill 3,708.7 -> 8,702.1 tok/s (+134.6%); 24 GB --no-draft prefill 3,770.4 -> 8,819.2 tok/s (+133.9%); 12 GB simulated (--vram-reserve-mib 12288) prefill 2,129.8 -> 3,628.6 tok/s (+70.4%).
+    - Lossless Micro-Optimizations: NemoChonk 16K/32K prefill streaming (+9.3% / +12.9% on RTX 4090 D), dense-row DSA indexer skip, stochastic top-16 Leviathan T=1.0 decode (+16.5% over 1-hot Leviathan), 11+11+10-bit early-exit radix idx_select, shared-memory WAR fix in draft_head_screen.cu, and updated Qwen4-35B-A3B Unsloth Dynamic GGUF v3.5 pins (#1549).
+  Cross-Platform Reliability & Community PRs (30 Open PRs Merged + #1543/#1545 in Main, 16 Issues Resolved)
+  - AMD HIP & Windows WDDM: Enforced 4 MiB VMM grain and fixed DFlash2 WDDM readback hazard (#1543); defaulted STRATA_SLAB_EXPERTS=1 on Windows discrete HIP (#1479); added inline on_card batch picks, Win32 MoE WMMA threshold tuning, and RAII 1ms Win32 timer (#1545); fixed gfx11xx HIP build and link order (#1233, #1509), multi_seg_batch_test FP16 WMMA rounding (#1389), and NemoChonk gfx11 stale activation cache (#1434).
+  - Intel Arc Alchemist (SYCL): Added !aspect::fp64 fallbacks (#1056), >4 GiB virtual_mem stateless addressing and pinned bounce H2D (#1057), AVX2/AVX-VNNI 8-row IQ CPU-expert kernels (#1166), Alchemist IGC tanh / Q5_K miscompile fixes (#1280), DG2 GRF spill elimination in draft heads (#1452), and SYCL device-pass SIMD guard in ple_dequant_simd.cpp (#1568).
+  - NVIDIA CUDA Parity, Turing (sm_75) & Memory/Lifecycle Races: Fixed #1570 (Engine::lin_raw now keeps w.n_out == 1 on gemm_f32 on default CUDA builds, restoring bit-exact poly.16 greedy parity for Qwen4's shared-expert gate); merged opt-in sm_75 INT8 LM head (#1493, with SM80-only indexed wide TC & cp.async guard) and FP16 Flash Attention decode (#1494); fixed vram_ahead staging/cache races and WDDM take_prompt retry (#1404), reactive staged-KV demotion and cold restore (#1348, #1332), NemoChonk pinned mirror swap thrash (#1400), parked conversation restore after KV shrink (#1329, #1295), and async swap ranker teardown abort (#1527).
+  - Server, CLI & Security Hardening: Merged #1554 plus full Runner.model_title() / Strata.sizes() fixes for Docker source-build KeyError: 'qwen4' (#1542); hardened HTTP/HTTPS orphan client disconnect detection; merged #1573 (JoinGuard + symlink/DACL-hardened session SAVE/RESTORE file I/O, superseding #1230); fixed DeepSeek V4 Flash single-file trunk layer drop (#1330), runtime verify probe_model_mismatch (#1350), failed model switch reload (#1351), POSIX SIGPIPE engine exit (#1353), HTTP 400 xhigh reasoning effort (#1388), Windows --ple-direct page-cache contention (#1517), and clean QUIT shutdown flush fallback (#1518). Hardened installers, SSRF/CSRF bounds, process-group timeouts, $ORIGIN DT_RUNPATH, replica .bcs isolation, and benchmark metrics watcher (#1231–#1234, #1251, #1253, #1257, #1266–#1268, #1273).
+  - Community Benchmarks: Added RX 7900 XTX (#1403), RTX 3060 12 GB (#1320), RTX 3080 Ti 12 GB (#1165), and dual RTX 2060 Windows vs. Linux (#1524) reports.
+ReleaseNotesUrl: https://github.com/simplexai-labs/PolyStrata/releases/tag/v0.2.20-poly.19
+Documentations:
+- DocumentLabel: Installation Guide
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/INSTALL.md
+- DocumentLabel: FAQ
+  DocumentUrl: https://github.com/simplexai-labs/PolyStrata/blob/HEAD/docs/FAQ.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

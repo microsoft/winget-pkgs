@@ -1,0 +1,106 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: hex-dump.PeriHub
+PackageVersion: 0.21.0
+PackageLocale: en-US
+Publisher: hex-dump
+PublisherUrl: https://github.com/hex-dump
+PublisherSupportUrl: https://github.com/hex-dump/perihub/issues
+PrivacyUrl: https://hex-dump.github.io/perihub/privacy.html
+Author: hex-dump
+PackageName: PeriHub
+PackageUrl: https://github.com/hex-dump/perihub
+License: MIT
+LicenseUrl: https://github.com/hex-dump/perihub/blob/main/LICENSE
+ShortDescription: One app for gaming mice and keyboards across brands, instead of G HUB, SteelSeries GG, iCUE and Razer Synapse
+Description: Open-source app to configure gaming mice and keyboards from Logitech, SteelSeries, Razer, Corsair and other brands. Lighting, key remapping, DPI, buttons, onboard profiles and macros, with per-app profiles. No account, no telemetry.
+Moniker: perihub
+Tags:
+- corsair
+- dpi
+- gaming-keyboard
+- gaming-mouse
+- keyboard
+- logitech
+- macros
+- mouse
+- razer
+- rgb
+- steelseries
+ReleaseNotes: |-
+  Happy 2027! PeriHub now opens on your devices, with a new top bar, app profiles and a mouse profile lock. Search, drag or right-click to assign mouse buttons, and preview game lighting colours on screen. Special thanks to @poncho-ajmv for the redesign and to everyone who tested hardware and reported issues.
+  🖱️ New devices
+  - Logitech PRO X2 SUPERSTRIKE, read-only (#616)
+    Details
+    A tester's report showed the PRO X2 SUPERSTRIKE (wireless id 40bd behind a c54d receiver, cable id c0a8 reported in 0x0003, not yet tested on a cable or on Linux) as an unknown device, so PeriHub listed its features but could not read its active DPI, polling rate in use, or onboard profile sectors. It is now a known model, kept strictly read-only because it reports profile format 8 (16 sectors of 255 bytes, 5 profiles, 1 factory, 5 buttons), whose layout is not documented yet. PeriHub reads its 0x2202 DPI (100 to 44000, 957 values, both axes) and active DPI, 0x8061 polling rates (125 to 8000 Hz through the receiver) and active rate, battery (0x1004), and records profile 1 and factory profile 1 read-only for the next test report. Saving and onboard mode switching stay off. The report is kept as the replay test logitech-pro-x2-superstrike-receiver.json.
+  - Corsair SCIMITAR RGB ELITE confirmed on real hardware by a tester (#375): now supported.
+  - Corsair K95 RGB (1b1c:1b11), read-only (#645)
+    Details
+    PeriHub shows its firmware, bootloader, polling rate and physical layout. It speaks Corsair's older protocol, like the K55 RGB and K70 RGB MK.2, and gets one command only, the identification (0e 01): no lighting, polling rate, remapping or macro changes until a keyboard of this family has confirmed writes and the missing details are settled. On Linux the udev rule opens interface 1 (ffc2/0004) only for bcdDevice 0x0308 (firmware 3.08, verified in #645), because earlier revisions (1.30 and 2.05) put a keyboard collection or an unverified 112-byte descriptor on interface 1. Written from facts in ckb-next, corsair-protocol and OpenRGB (no code copied) and from the HID descriptor of #645. Nobody has tried it with PeriHub yet. See docs/protocols/corsair-legacy.md.
+  - EVision MageGee MK-AXE (320f:50c4), read-only, on Windows only (#632, #643)
+    Details
+    Its Windows HID descriptors match the EVision keyboards PeriHub already reads (interface 1, usage page ff1c, usage 0092, report id 04, 64 bytes in and out), so it is added read-only (evision.rs). On Linux it stays closed because interface 1 also carries a keyboard collection (0001/0006). The first test report (#643) answered layout 1 mode 0, header byte 1 changing from 04 to 10, and a second-form (20 …) key table with 29 keys, 3 modifiers, 1 Fn (a0 01 01), and d0 a2 01 to d0 a2 06; it stays read-only and now tries the read-only capabilities read (03) once to tell whether it uses layout 2.
+  ✨ New features
+  - App profiles are now a page of apps
+    Details
+    Click an app or game to give it a mouse profile of its own, and Set up opens that profile on the mouse page. A profile can be used in several apps, or kept on. You can change an app's name, category, program and icon, scan a folder for more, and take apps off the list. On Windows a game is recognized by its folder, whatever its program is called.
+  - A bar at the top instead of the sidebar
+    Details
+    PeriHub opens on your devices, each with its drawing, state and battery. The mouse page shows one section at a time (buttons, DPI, lighting and memory), with DPI levels dragged along a scale and the profiles by app at the top. Test my device and the mouse tester are under Tools.
+  - A lock beside the profile of the mouse keeps it on, whatever app or game is in front. It works for the desktop's profile too.
+  - Settings and the mouse tester show one section at a time, and the notice that another program is running is one line that opens with a click.
+  - Functions of the mouse buttons in tabs
+    Details
+    Commands, Keys, Macros and System, with a search over all of them and the button (G1, G2…) that has each one already. A key or combination is assigned by pressing it, and any function can be dragged onto a button of the drawing.
+  - A menu for each mouse button
+    Details
+    With a right click on the drawing or its label: copy, paste, swap, use it in other profiles, turn it off, or go back to the factory function.
+  ⚡ Performance
+  - Sending a device report
+    Details
+    Now checks recent GitHub changes and matching issues instead of downloading the entire issue history on every submission. PeriHub checks the current issue before adding your report and keeps the draft open if the connection fails.
+  🔧 Changes
+  - Game lighting
+    Details
+    Groups games and devices together and separates shared effects from game-specific ones. Hover over an effect or focus it with the keyboard to see a colour sample without changing the lights on your devices.
+  - Logitech G915 on its cable (046d:c33e), experimental
+    Details
+    Linux report descriptors confirm that interface 2 carries only HID++ (ff00/0001, ff00/0002) with no typing collection, so PeriHub now opens it on Linux (typing: false, drive: true) with the same features it reads over LIGHTSPEED (including 0x8010 G keys, 0x8020 M keys, 0x8030 MR, 0x8040, 0x8071 v0, 0x8081 v2 and 0x8100). Setting drive: true also enables experimental control on Windows (not yet tried on Windows hardware). Verified on Linux with the patched PeriHub binary (connects over interface 2 and acquires G keys) and HID++ probes for G/M/MR diversion and host-mode lighting commands (0x8100, 0x8071 claim/release/POWER_FULL/zone fixed in RAM, 0x8081 functions 6 and 7). See docs/protocols/logitech-usb-hidpp.md and docs/protocols/logitech-keyboard-lighting.md.
+  🐛 Bug fixes
+  - HID++ error wording (#146)
+    Details
+    Changed the shared Error::Hidpp message from "the mouse rejected the command" to "the device rejected the command" so HID++ keyboards (such as the Logitech PRO X RAPID) are not called a mouse in error messages and test reports.
+  - G502 HERO lighting preview resumes automatically after a temporary read error. Repeated failures slow down polling until the mouse responds again.
+  - Logitech keyboards: light off timer in host mode now updates after saving or undoing timers (#575)
+    Details
+    When PeriHub was already driving a keyboard's lights and new 0x8071 light timers were saved (or undone), Host kept the sleep_s value read when host mode started (for example 0xffff / never on the G515 TKL), so dimming worked from the keyboard's idle notice while PeriHub never turned the lights off. Confirmed on the wired G515 TKL (046d:c358, test/logitech-8071-timers-575@876a4fd): saving 0.5 min and 0.5 min dimmed after ~30 s and sent 0x8071 function 8 to turn the lights off 30 s later; the keyboard's 0x8071 function 7 timers still do not survive unplug/replug on firmware U1 67.01.0008 and turn off directly after ~30 s without dimming in device mode.
+  - Logitech keyboards: test reports now show updated lighting memory after saving (#575)
+    Details
+    receiverTest only printed the connect-time 0x8071 functions 3 and 7 readings, so a report taken right after saving timers still showed only the initial values (such as 65535 s). It now adds a Light memory now: line whenever live.light_memory differs from connect time or is still waiting to be kept, leaving the connect-time Lighting replies: unchanged.
+  - SinoWealth keyboards (258a:010c)
+    Details
+    Accept the real 14-byte identification answer returned on Windows (8-byte header plus the 6-byte payload requested by 06 82 01 00 01 00 06), instead of requiring all 520 bytes (#610). Also check that byte 1 echoes command 0x82 and that bytes 2.. are not all zero. Byte 13 (0x41 on the ZIFRIEND ZT98, bcdDevice 0x0103) is shown as unknown (0x41) until confirmed alongside other 258a:010c models; stays strictly read-only on Windows and closed on Linux.
+  - Logitech HID++ device names
+    Details
+    Stop repeating "Logitech " in the sidebar, device page, dialogs and test reports when a device's own 0x0005 name already starts with "Logitech" (such as the G610 Orion, which reports "Logitech Gaming Keyboard G610" in #633). The raw 0x0005 answer stays unchanged in the report body.
+  📥 Which file to download
+  ────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────
+  System                                          │File
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Windows 10/11                                   │PeriHub_0.21.0_x64-setup.exe (recommended) or
+                                                  │PeriHub_0.21.0_x64_en-US.msi
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Debian/Ubuntu                                   │PeriHub_0.21.0_amd64.deb
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Fedora/openSUSE                                 │PeriHub-0.21.0-1.x86_64.rpm
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution with Flatpak            │PeriHub_0.21.0_x86_64.flatpak
+  ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────
+  Linux, any distribution (including Arch/CachyOS)│PeriHub_0.21.0_amd64.AppImage
+  ────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────
+  SHA256SUMS.txt has the checksum of every file. The Windows installer is unsigned. Download it from the official release page and verify its checksum before running it. Quit the maker's app (G HUB, GG, iCUE, Synapse…) before using PeriHub with its devices: two programs talking to the same device get in each other's way.
+  🔄 Updating
+ReleaseNotesUrl: https://github.com/hex-dump/perihub/releases/tag/v0.21.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

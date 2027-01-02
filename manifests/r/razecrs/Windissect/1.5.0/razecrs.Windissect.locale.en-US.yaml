@@ -1,0 +1,74 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: razecrs.Windissect
+PackageVersion: 1.5.0
+PackageLocale: en-US
+Publisher: razecrs
+PublisherUrl: https://github.com/razecrs
+PublisherSupportUrl: https://github.com/razecrs/windissect/issues
+PackageName: Windissect
+PackageUrl: https://github.com/razecrs/windissect
+License: AGPL-3.0-only
+LicenseUrl: https://github.com/razecrs/windissect/blob/HEAD/LICENSE
+Copyright: Copyright (C) razecrs. Licensed under AGPL-3.0.
+ShortDescription: Turns Windows binaries and their PDBs into proven C, C++, and Rust interfaces, with per-build history and diffs
+Description: |-
+  Windissect turns a Windows PE binary (DLL, EXE, or SYS) and its matching Microsoft PDB into a build-anchored, machine-readable map of that binary's internals, then generates C, C++, and Rust interfaces you can build against.
+  It only emits what it can prove. Every fact carries its evidence, and anything that is not proven stays marked as a candidate instead of showing up as a callable declaration. When Windows updates, Windissect records the new build and diffs it against the last one.
+  What it produces:
+  - JSON IR for exports and private PDB procedures, tied to the exact build (image SHA-256, timestamp, PDB GUID, and age)
+  - MSVC-demangled signatures parsed into structured C++ types
+  - Function sizes, implementation hashes, call edges, and imported APIs
+  - Class layouts, inheritance, vtable slot order, and enum values, verified against the binary and round-tripped through a compiler
+  - C/C++ headers and Rust FFI crates, split into verified and candidate output
+  - Typed call helpers for x64, emitted only when both the address and the signature are proven
+  - C symbol tables with RVAs
+  - Per-build history and semantic diffs between Windows builds
+Tags:
+- binary
+- binary-analysis
+- diff
+- ffi
+- interface
+- pdb
+- reverse-engineering
+- symbols
+- windows-internals
+ReleaseNotes: |-
+  Windissect 1.5.0 is a major milestone release. Windissect is now MIT licensed, adds in-place update and rollback, brings shared settings, themes, full command forms, native Mermaid diagrams, and Winter Elytra + falling snow to the desktop app, and deepens the analysis engine with proof-gated syscall recovery, no-PDB RTTI vftables, cross-build function hashing, and disk-spilled extraction.
+  Highlights
+  Licensing & updates
+  - MIT License: Every release from v1.5.0 on is licensed under MIT. The Windissect logo and the Elytra mascot remain all rights reserved.
+  - In-place updates & rollback: windissect update checks GitHub at most once a day in the background and installs newer releases after verifying SHA-256. windissect rollback returns to an older release (asking before rolling back below 1.5.0).
+  Desktop app, TUI & shared settings
+  - One settings file everywhere: %APPDATA%\Windissect\settings.json (or $XDG_CONFIG_HOME/Windissect/settings.json on Linux) is shared across the CLI (windissect settings), TUI, GUI, and windissect-fleet (including custom symbol server lists).
+  - Desktop appearance & Winter Elytra: Five built-in themes (dark, light, midnight, high-contrast, mono) plus system, configurable monospace font and size, and a seasonal Winter Elytra with gentle falling snow — toggleable anytime in Settings (winter, or windissect settings set winter off) with zero background CPU when disabled.
+  - Full front-end parity: windissect commands --json drives the GUI's All commands tab dynamically and gates the TUI's 1:1 command parity test.
+  - Richer GUI views & docs: Full IR sections (classes from symbols, callers/calls/imports, semantic models, proofs, capabilities, Electron tables), embedded doc images, native GPUI Mermaid flowcharts, and bundled docs in both Windows and Linux packages.
+  - TUI hardening: Fixed standalone Bun executable path discovery (finds sibling windissect beside windissect-tui), non-TTY handling, spawn error exit handling, string table unescaping for Windows paths, zero-match string browsing, form state isolation, and menu viewport clamping.
+  Analysis engine & proof graph
+  - Proof-gated system calls: windissect syscalls recovers KiServiceTable / W32pServiceTable from ntoskrnl and win32k, cross-checks against ntdll / win32u stubs, and proves every syscall number through 9 proof obligations.
+  - PE-native RTTI vftables without a PDB: Recovers MSVC CompleteObjectLocator vftables directly from x64 binaries without requiring a PDB.
+  - Cross-build hashing & call-through imports: Records layout-independent body_hash, nameless shape_hash (ignoring trailing int3 padding), ANALYSIS_REVISION mismatch warnings on diffs, and imports keyed by actual call-through IAT and delay-load slots.
+  - Disk-spilled instruction streams: windissect extract --stream ram|disk|hybrid spills decoded instruction streams to disk for large binaries while emitting byte-identical IR (including with --pgressive).
+  - Stricter evidence gates & scorecard: Tightened proof gates across vftable slot naming, prefix-base evidence (explicitly non-proving without RTTI/PDB offset proof), GUI evidence tone/status checks, and windissect scorecard (requiring matching analysis-manifest.json binary SHA-256).
+  - ReWindows v2 feeds: windissect rewindows split|join and release-line branching automation for tracking monthly Windows updates across ReWindows/* repositories.
+  Checksums (SHA-256)
+  caa9baa9e8c2560bdff89cc707f684a08fb59d791589ea5062dbfc30f3a58349  Windissect-v1.5.0-setup-x64.exe
+  2896a23389e27a238fe3fc1c0f4129d3893e30469bdeb1923def4f087ba8649d  Windissect-v1.5.0-windows-x64.zip
+  d328069e0b2bcd5c40c1da4f61510d0d4319db1fe4dabc905b6bae6afd0d989a  Windissect-v1.5.0-linux-x64.tar.gz
+  Questions, bug reports or something cool you found? Join the Windissect Discord.
+  Licensed under MIT. Pre-generated headers and Rust bindings for 170+ Windows DLLs are in the ReWindows organization.
+ReleaseNotesUrl: https://github.com/razecrs/windissect/releases/tag/v1.5.0
+Documentations:
+- DocumentLabel: Quick Start
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/quickstart.md
+- DocumentLabel: Architecture
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/architecture.md
+- DocumentLabel: Fleet Runs
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/fleet.md
+- DocumentLabel: Known Issues
+  DocumentUrl: https://github.com/razecrs/windissect/blob/HEAD/docs/known-issues.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -1,0 +1,54 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: lduchosal.ipnetwork
+PackageVersion: 5.0.2
+PackageLocale: en-US
+Publisher: lduchosal
+PublisherUrl: https://github.com/lduchosal
+PublisherSupportUrl: https://github.com/lduchosal/ipnetwork/issues
+Author: Luc Dvchosal
+PackageName: IPNetwork
+PackageUrl: https://github.com/lduchosal/ipnetwork
+License: BSD-2-Clause
+LicenseUrl: https://github.com/lduchosal/ipnetwork/blob/HEAD/LICENSE
+Copyright: Copyright (c) 2015, lduchosal
+ShortDescription: Utility for complex IPv4 and IPv6 network, CIDR, subnet, and supernet calculations
+Description: |-
+  IPNetwork is a comprehensive utility for handling complex network calculations involving IPv4 and IPv6 addresses, netmasks, CIDR notation, subnetting, and supernetting.
+
+  Key features:
+  - Full IPv4 and IPv6 address and network calculation support
+  - Network parsing with multiple CIDR guessing strategies (ClassFull, ClassLess, NetworkAware)
+  - Subnet splitting and supernet aggregation calculations
+  - IP address range to CIDR block conversion
+  - Network containment and overlap detection
+  - IP address enumeration and IPv6 Unique Local Address (ULA) generation
+Tags:
+- cidr
+- ip
+- ipv4
+- ipv6
+- netmask
+- network
+- networking
+- subnet
+- subnetting
+- supernet
+ReleaseNotes: |-
+  Fixes
+  - ParseRange with blocks of 2^32 addresses and more (#473, thanks @bardrop). The next start address was computed with an int shift, which wraps modulo 32, so large blocks produced wrong, overlapping results or never finished. The block size is now a BigInteger.
+
+    | range                                      | before                                               | after         |
+    | ------------------------------------------ | ---------------------------------------------------- | ------------- |
+    | 0.0.0.0 - 255.255.255.255                  | 0.0.0.0/0, 0.0.0.1/32, 0.0.0.2/31, ... (overlapping) | 0.0.0.0/0     |
+    | 2001:db8:: - 2001:db8::ffff:ffff           | 2001:db8::/96, 2001:db8::1/128, ...                  | 2001:db8::/96 |
+    | 2001:db8:: - 2001:db8::ffff:ffff:ffff:ffff | did not finish (unbounded memory)                    | 2001:db8::/64 |
+  - TryParseRange no longer throws when the start is after the end (192.168.0.2 - 192.168.0.1); it returns false like the other invalid ranges. ParseRange still throws.
+  Maintenance
+  - Test and tooling dependency bumps (MSTest, Microsoft.NET.Test.Sdk, coverlet 10.1.1, versionize 2.8.0).
+  AssemblyVersion stays 5.0.0.0, so upgrading from any 5.x needs no recompilation.
+  Full changelog: https://github.com/lduchosal/ipnetwork/compare/5.0.1...5.0.2
+ReleaseNotesUrl: https://github.com/lduchosal/ipnetwork/releases/tag/5.0.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
