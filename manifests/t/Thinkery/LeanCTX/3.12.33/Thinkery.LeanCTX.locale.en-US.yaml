@@ -1,0 +1,96 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Thinkery.LeanCTX
+PackageVersion: 3.12.33
+PackageLocale: en-US
+Publisher: Thinkery AG
+PublisherUrl: https://leanctx.com/
+PublisherSupportUrl: https://github.com/yvgude/lean-ctx/issues
+PrivacyUrl: https://leanctx.com/privacy/
+Author: Thinkery AG
+PackageName: LeanCTX
+PackageUrl: https://leanctx.com/
+License: Apache-2.0
+LicenseUrl: https://github.com/yvgude/lean-ctx/blob/HEAD/LICENSE
+ShortDescription: Context gateway for AI systems that selects and compresses the context an agent reads before it reaches the model.
+Description: LeanCTX sits between AI tools and the information they read. It selects task-relevant context, applies access and content controls before delivery, and records the context operations and delivery evidence it can observe. The open-source build runs locally through the command line, MCP, hooks and proxy paths, and leaves the agent loop and the model to you.
+Tags:
+- agent
+- agentic
+- ai
+- chatbot
+- code
+- coding
+- context
+- large-language-model
+- llm
+- mcp
+- programming
+ReleaseNotes: |-
+  Changed
+  - A policy-protected search says how much it left out. When its read budget
+    ends the scan early, the note now names the scanned and the total number of
+    files. The budget and the policy rules are unchanged.
+  - The Read and Grep hook answers sooner. It now decides by size and counts
+    the exact tokens in a separate process after the answer has gone out.
+  - Whole files up to 999 lines are delivered at once. The first read of a
+    code file returned an outline from 300 lines on. Agents then often read the
+    whole file anyway, which cost an extra step. The outline now starts at 1,000
+    lines.
+  - The MCP server starts faster. It no longer waits for the system's process
+    list before its first answer.
+  - Repeated searches under a policy are faster. The search index built for the
+    permitted files is reused while those files stay the same.
+  - The first combined search in a new project is no longer empty. While the
+    index is still being built, ctx_compose shows literal matches for the
+    question's words.
+  Fixed
+  - The archive keeps its content when it reaches its size limit (#2378): the cleanup compared the limit with the size of the database file, which does not shrink when entries are deleted. It could therefore delete every entry. It now measures the stored content and removes only as many of the oldest entries as needed.
+  - The Claude Code cockpit uses less CPU while nothing happens (#2379): its animation kept redrawing at full speed while Claude was waiting. It now runs much slower then, and stops when animations are switched off.
+  - Expired cache entries are removed (#2380): they stayed in the list of the delivery cache forever, so it kept growing. They are now dropped when the cache is opened and with every new entry.
+  - Very large results are left to Claude Code's own preview: Claude Code shows only a short preview of very large Grep and Bash results. The hook replaced it with a much longer shortened version, so the model received more text than without lean-ctx. It no longer touches such results.
+  - Markdown documents stay complete in the proxy: a text with several headings is no longer shortened like a log.
+  - Source code and search hits are no longer shortened without notice: the
+    proxy could drop lines from files printed with cat, sed -n, head or
+    git show, from git diff and from grep -n hits, because it treated them
+    like logs. Code, diffs and hits now stay complete, also when they stand among
+    other output. A very long hit list is cut at 32 KiB and says how many lines
+    are missing. Logs and test output are still shortened.
+  - Everyday command lines are no longer refused because the shell check misread them: a loop, if or case inside $( … ) counted as an empty command, as in n=$(for f in *.log; do tail -n1 $f; done | grep -c ok). A quoted brace (grep -c "{" a.css) was taken for a loop body, the here-string in read a b <<<"$f" and the text of an awk program for variable names, and a script such as ~/bin/start-server.sh for a PowerShell command. Array appends (files+=(a.txt)) and backticks with arguments (n=`git log -1`) are now read as assignments. The commands in all these forms are still checked one by one.
+  - Appending to PATH is refused like setting it: PATH+=:/some/dir now gets the same answer as PATH=….
+  - A command line can no longer change what an allowed command name runs: assignments to the shell's own command tables (zsh functions, commands and aliases, bash BASH_CMDS and BASH_ALIASES) and zsh's hash NAME=PATH are refused, also through set -A and ${NAME::=value}.
+  - More zsh and bash short forms are checked: a command written directly after
+    for ((…)) or [[ … ]], also after a redirection behind [[ … ]], was not
+    checked against the allowlist. It is now checked or the line is refused. Setting the search path with path=(…) or after an array
+    assignment (a=(x) PATH=…) is refused like PATH=…. A case inside the word or a
+    pattern of another case is refused.
+  - A { inside a word no longer hides the command after it: for echo x{ ; cmd the
+    shell check saw only echo, although the shell also ran cmd. Every command after
+    such a word is now checked against the allowlist.
+  - A failed index build is reported as failed. Semantic search answered
+    "being built, try again" on every call when the index could not be stored. It
+    now returns the reason at once. The index status no longer says "ready" while
+    another process builds the first index.
+  - ctx_search with mode="both" returns only its JSON. Kernel context and
+    hints are no longer appended behind the object. In text answers, the note on
+    an incomplete index is set off from the last hit by a blank line.
+  - Reading a few lines no longer counts as saving the whole file: for lines:, anchored:N-M, offset/limit and tail reads, savings are now measured against the requested lines, not the whole file. The figures in lean-ctx gain, lean-ctx savings and ctx_gain therefore grow more slowly. Entries already recorded stay as they are.
+  - Answers larger than the original are recorded: such calls used to be left out of the savings ledger. They are now subtracted from the net savings, and lean-ctx savings shows them as "Extra".
+  - The provider's prompt-cache discount is no longer counted as a lean-ctx saving: lean-ctx savings shows it on its own line. ROI, FinOps export and signed batches no longer include it, so their dollar totals can drop.
+  - Dollar figures say what they measure: the headline in lean-ctx gain is now the measured token difference at the input rate. The cost breakdown names the assumed shorter replies separately.
+  - German password names are protected like password: values after passwort and kennwort (PASSWORT=…, DB_KENNWORT: …, "passwort": "…") are now masked in tool output, found by secret detection and kept out of context checkpoints and forwarded agent environments. Names such as passwort_label stay readable.
+  - The security reference no longer says that IBANs raise a text to Confidential. Since 3.12.0, IBAN, Swiss AHV and US SSN are detected by the filter packs, not by the Engine.
+  Upgrade
+  lean-ctx update                 # recommended (auto-downloads + refreshes shell hooks)
+  cargo install lean-ctx          # or
+  npm update -g lean-ctx-bin      # or
+  brew upgrade lean-ctx
+  Note: After upgrading via cargo/npm/brew, run lean-ctx setup to refresh shell aliases. lean-ctx update does this automatically.
+  Full Changelog: https://github.com/yvgude/lean-ctx/compare/v3.12.32...v3.12.33
+ReleaseNotesUrl: https://github.com/yvgude/lean-ctx/releases/tag/v3.12.33
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://leanctx.com/docs/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
