@@ -1,0 +1,63 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: wesmar.WSA-Next
+PackageVersion: 0.6.8
+PackageLocale: en-US
+Publisher: Marek Wesolowski - wesmar
+PublisherUrl: https://kvc.pl/
+PublisherSupportUrl: https://github.com/wesmar/wsa-next/issues
+Author: Marek Wesołowski
+PackageName: WSA-Next
+PackageUrl: https://kvc.pl/wsa-next
+License: MIT
+LicenseUrl: https://github.com/wesmar/wsa-next/blob/HEAD/LICENSE.md
+Copyright: Copyright (c) 2027 Marek Wesołowski (wesmar)
+ShortDescription: Android 15 for the Windows Subsystem for Android on Windows 11, built from AOSP with Google Play.
+Description: |-
+  Android 15 for the Windows Subsystem for Android 2407 host, built from AOSP source (android-15.0.0_r36, build BP1A.250505.005.D1).
+
+  Microsoft ended WSA with Android 13 (2407.40000.4.0). The Windows side of WSA (WsaClient, WsaService, the Hyper-V VM, the kernel and the vendor partition with the Windows HALs) still works on current Windows 11, so the Android side can move on by itself. WSA-Next replaces only the Android system, system_ext and product images and keeps everything else from Microsoft.
+
+  What works, tested on a clean install with the stock WSA 2407 kernel, the stock vendor partition and SELinux enforcing:
+  - Android apps as Windows windows (open, move, resize, close)
+  - Launching apps from Windows, Start menu shortcuts after install
+  - APK install with Windows package verification
+  - ARM apps: 32-bit through Intel Houdini, 64-bit through Houdini or Google's ndk_translation in the Google Play variant
+  - Google Play variant: Play services, Play Store, Chrome and Google WebView, kept current by Google Play
+  - App data backup to the Google account
+  - Notifications as Windows toasts, clipboard from Windows to Android
+  - Windows user folder in Android (/sdcard/Windows, virtiofs)
+  - Network: Ethernet with the host's Wi-Fi, metered and roaming state
+  - GPU: OpenGL ES 3.0, Vulkan 1.1, hardware video decoding for H.264, HEVC, VP9 and AV1
+  - Audio output and input, crash reports and ANR traces in WSA's Windows diagnostics folder
+  - Bluetooth (in progress): the PC's adapter with LE scanning, GATT and pairing through Windows
+  - Fingerprint: Windows Hello (fingerprint, face or PIN) as Android's fingerprint sensor
+  - SIM, SMS and MMS (in testing): a PC with a mobile broadband modem gives Android its SIM, network, SMS and MMS
+  - Root for apps: uid 0 confirmed on Windows with Windows Hello for every request, without Magisk
+Tags:
+- android
+- android-apps
+- google-play
+- play-store
+- windows-subsystem-for-android
+- wsa
+ReleaseNotes: |-
+  - The first installation asks where Android goes: issue #321. The install folder could be changed only in a menu, and Android's data only after the first start. Now Install first shows both places, and both can go to another drive in one step. When Android goes to another drive, its data is offered the same one. WSA-Next checks the drive, the free space and the folder before the download. On the command line it is WSA-Next.exe install --dir <folder> --data-dir <folder>. Data from an earlier WSA stays where it is. WSA-Next itself is still in Program Files, because its background program runs with administrator rights and must not be in a folder everyone can write to.
+  - A new window for installing an APK: issue #210 and discussion #279. The question before an installation was a plain Windows message box, white also in dark mode. It is a window of WSA-Next now, light or dark like the rest of Windows. It shows the app's icon, name and version, says whether the app is new, an update or an older version, follows the installation and ends with Open. When Android refuses an app, the reason stays in the window and can be copied with Ctrl+C.
+  - The Windows touch keyboard opens for Android text fields: issue #326 by @abdullah01854. WSA told Windows that text can be typed in its window, but never asked for the keyboard on the screen, so after a mouse click into a text field it stayed away. If the Windows setting Show the touch keyboard is Always, the keyboard now opens when an Android app wants one and goes away when it no longer does. With the other settings nothing changes, and a finger or a pen opens the keyboard as before. This needs Android 15.0.20270102.
+  - The mouse wheel in a key map: asked for by @Majhool in discussion #223. A button or a swipe can have the wheel as its key, with a direction of its own, and every notch is one touch, such as the next weapon. In the editor, choose a button that has no key yet and scroll, or hold Shift and scroll when it has one. In a game with a camera the wheel belongs to the key map only while the camera is on, so menus still scroll.
+  - Several key maps for one game: also from discussion #223. A game can have up to four, for example one for each of its modes. + Key map in the editor makes a copy of the one on the screen. In the game, Ctrl+Shift and its number choose one, a line at the top says which one plays, and WSA-Next remembers it. Importing a key map for a game that already has one can now keep both.
+  - A fire control that also turns the camera: asked for in discussion #134. Some shooters turn no camera for a second finger while the first one holds the fire button. + Fire holds the game's button and turns the camera with that same finger, like a thumb on a phone. Its speed can be set apart from the camera's.
+  - A full screen button on Android windows: asked for in discussion #151. F11 has always done it, and few people know that. The button is beside the minimize button in the title bar. WSA draws that bar itself, so the button is a small window of WSA-Next over it that follows the app. In full screen, WSA's own button to leave it comes up when the mouse is at the top edge. Android › Windows integration › Full screen button on Android windows or WSA-Next.exe fullscreen-button off turns it off.
+  - Android apps in Windows' Share window: discussion #120, the idea of @gregko. What Edge, File Explorer or any other program shares in Windows can go to an Android app: files, pictures, links and text. Choose Android app there, then the app, as with Send to. Windows shows only programs with a package identity in that window, so WSA-Next registers a small package that holds nothing but this entry. It goes away with WSA-Next, or with Android › Windows integration › Android apps in Windows' Share window.
+  - Android data kept on another drive can be removed later: after uninstall that kept the data, uninstall --all deleted only the link to a data folder on another drive and left the folder there. Now both go, and the message names the folder the data is really in.
+  - Numbers with a leading zero are no longer taken for JSON: issue #335 and pull request #336, both by @muhammadrauf786. RFC 8259 does not allow 0123 or -01, and the reader of manifests and key maps took them. Now it refuses them, like any other malformed file.
+  - WSA-Next for Windows 10 looks for its own files before the download: issue #242 by @mahmoudElabyad. Two files prepare WSA for Windows 10. The copy of the program that the ZIP version puts into Program Files came without them, and an update started from that copy noticed it only after everything was downloaded. The copy gets them now, and if they are ever missing, WSA-Next says so before the first download.
+  - Windows hears when an app wants a keyboard: issue #326 by @abdullah01854. Android knows when an app asks for the keyboard on the screen and when it no longer needs it, but that stayed inside Android. It now goes to WSA-Next, which opens and closes the Windows touch keyboard. This needs WSA-Next 0.6.8.
+  - ARM games that ask for a seccomp filter keep running: issue #338 by @JeessonYman, with Free Fire. A seccomp filter tells Linux which system calls a program may make. Google's ARM64 translator rewrites the system call numbers in it, took the processor architecture in the filter for such a number too, and ended the game about a minute after the start. Now the game gets the answer that this kernel has no filter for it, the same answer Android already gives to translated apps, and goes on.
+  - Firefox keeps the picture of pages with WebGL: I saw it in Firefox while I tested 0.6.7.1, with a game open beside it. Android's graphics driver from Microsoft keeps a list of the syncs an app uses to wait for the graphics card. The driver had no lock for that list, and EGL lets an app use syncs from several threads at once. Firefox does that on pages with WebGL, so now and then one sync was released twice and Firefox's graphics process ended, with the 3D picture of the page. The list has a lock now, in the 64-bit and the 32-bit driver on x64 and in the 64-bit one on ARM64. Waiting for the graphics card stays outside the lock, and I measured no difference in speed. My test program with two threads ended within seconds before and runs through now, with the ARM64 driver on a Raspberry Pi 5.
+  Needs WSA-Next 0.4.1 or newer for the image.
+ReleaseNotesUrl: https://github.com/wesmar/wsa-next/releases/tag/latest
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
