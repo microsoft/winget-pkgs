@@ -1,0 +1,62 @@
+# Created by Anthelion using komac v0.0.95
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: cargo-bins.cargo-binstall
+PackageVersion: 1.31.0
+PackageLocale: en-US
+Publisher: cargo-bins
+PublisherUrl: https://github.com/cargo-bins
+PublisherSupportUrl: https://github.com/cargo-bins/cargo-binstall/issues
+PackageName: Cargo Binstall
+PackageUrl: https://github.com/cargo-bins/cargo-binstall
+License: GPL-3.0-only
+LicenseUrl: https://github.com/cargo-bins/cargo-binstall/blob/HEAD/crates/bin/LICENSE
+ShortDescription: Installs Rust command-line tools using prebuilt binaries when available.
+Moniker: cargo-binstall
+Tags:
+- cargo
+- rust
+ReleaseNotes: |-
+  Binstall is a tool to fetch and install Rust-based executables as binaries. It aims to be a drop-in replacement for cargo install in most cases. Install it today with cargo install cargo-binstall, from the binaries below, or if you already have it, upgrade with cargo binstall cargo-binstall.
+  In this release:
+  - Verify OpenPGP (GnuPG) signatures of packages with algorithm = "openpgp" (alias "gpg") in [package.metadata.binstall.signing], for packages signed with gpg --detach-sign (.sig, or armored .asc). Key and signature expiry are checked against when the package was uploaded, so old releases keep installing after their key expires (#1424 #2827 #2940)
+  - Post-quantum signing keys: OpenSSH 10.6's ssh-mldsa44-ed25519 for "ssh" (#2926), and RFC 9980 ML-DSA and SLH-DSA keys for "openpgp" (#2927). SSH now also accepts RSA keys of up to 8192 bits
+  - github-attestations = true in [package.metadata.binstall.signing] requires a valid GitHub attestation of the package in addition to the signature, so a forged package needs both the signing key and control of the repository's releases (#2929)
+  - Sigstore and GitHub attestation checks keep their trusted roots up to date through TUF, as cosign and gh attestation verify do, so bundles signed after a key rotation keep verifying. The roots are cached for about a week, and the existing caches of cosign and gh are reused (#2928 #2943)
+  - cargo-binstall 1.31+ requires the GitHub attestation of cargo-binstall's own release packages, in addition to their signature, when it installs or upgrades to cargo-binstall 1.31.0 or newer (#2950)
+  - Bins that are one file in the package, such as a multicall binary installed under several names (ls -> coreutils), are installed as symlinks or hard links to that bin instead of separate copies. Tar hard links are now extracted, and each extracted file is held open until it is installed (#2930 #2931 #2934)
+  - On Windows, upgrading a bin that is running (including cargo-binstall's self-upgrade) no longer leaves {name}~RF*.TMP files in the install dir (#2938)
+
+  DNS
+  - The macOS and Windows release binaries no longer include hickory-dns and always use the OS resolver (getaddrinfo), so they now follow the OS DNS cache, encrypted DNS set up in the OS, VPN split DNS and Windows Zero Trust DNS. --dns hickory / BINSTALL_DNS=hickory is now an "invalid value" error on these binaries, and the public DNS fallback no longer exists there. Linux binaries and builds from source are unchanged (#1417 #1708 #3000)
+  - On Windows, --dns system resolves with the asynchronous GetAddrInfoExW, so no thread is blocked waiting for an answer. The answers are the same as getaddrinfo (#3001)
+  - With hickory (Linux releases, builds from source), DNS over TLS is now actually used: every nameserver is upgraded to DoT once it answers on port 853 with a certificate valid for its IP, otherwise it stays on UDP. Quad9's unfiltered 9.9.9.10 is back in the public fallback (#2998)
+  - With hickory, DNSSEC validation is back in a lax mode that runs in the background and never delays or fails a lookup (a forged answer is only warned about), and turns itself off for the run where the DNS server serves no DNSSEC records (e.g. WSL) (#2559 #2951)
+
+  Smaller downloads
+  - The release packages are about 20% smaller than in 1.30.0 (e.g. x86_64-unknown-linux-gnu 5.6 -> 4.5 MiB, aarch64-apple-darwin 4.7 -> 3.7 MiB): std is built for size without unwind tables, release builds are linked with rust-lld and a second LTO pass over Rust and C together, armv7 is compiled to Thumb-2, and the packages are compressed with zopfli / 7-Zip (#2955 #2957 #2959 #2963 #2966 #2967 #2969 #2970 #2975 #2985 #2986 #2987 #2989 #2990 #2949 #2954 #2956 #2961 #2994)
+  - New cargo-binstall-<target>-glibc2.36.tgz packages for the Linux gnu targets, built with RELR relocations. cargo-binstall 1.31+ installs them on glibc 2.36 and newer, and falls back to the musl package on older glibc. The existing gnu packages still run on glibc 2.17, and the install script and the GitHub Action keep using them (#2971)
+  - RUST_BACKTRACE no longer prints frames with the Linux and macOS release binaries (#2959)
+
+  Security
+  - Zip archives are now extracted while they download with Astral's async_zip fork, and are checked against their central directory the way uv does since CVE-2025-54368: archives with prepended or trailing data, local headers that disagree with the central directory, or a mismatched CRC32 are refused (#2730)
+
+  Fixed
+  - Since 1.30.0, target detection only found musl targets on hosts with glibc 2.33 or older (Ubuntu 20.04, Debian 11, CentOS 7, Amazon Linux 2, AlmaLinux 8) (#2977)
+  - The host compat check now lets glibc's own loader decide whether a binary's glibc versions are available, including unnumbered ones like GLIBC_ABI_DT_RELR, so such binaries are no longer installed on a glibc that can't start them (#2962 #2968)
+  - --root-certificates now loads CA bundles that start with comments (curl's cacert.pem, Fedora's ca-bundle.crt, OpenBSD's cert.pem), and trusts every certificate in a bundle, not just the first one with native-tls (#2996 #2997)
+  - OpenPGP RSA key size checks no longer depend on the rsa crate (#2939 #2947)
+
+  Other changes:
+  - Error handling switched to exn across the workspace (#2744 #2964)
+  - Signature verifiers reworked: one weak-key rule shared by SSH and OpenPGP, Minisign moved to its own module, DataVerifier only takes the data in (#2944 #2946 #2948)
+  - brotli response decoding dropped; every host binstall talks to also serves gzip or uncompressed responses (#2994)
+  - The release dry run now runs the e2e tests on every release package, and e2e flakes on slow runners, Rosetta and qemu fixed (#2960 #2973 #2984)
+  - The detect-targets probe ELFs are built by const fns (#2983)
+  - upgrade dependencies (#2952 #2978 #2982)
+ReleaseNotesUrl: https://github.com/cargo-bins/cargo-binstall/releases/tag/v1.31.0
+Documentations:
+- DocumentLabel: Cargo Binstall
+  DocumentUrl: https://docs.rs/cargo-binstall
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
