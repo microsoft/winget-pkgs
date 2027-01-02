@@ -1,0 +1,70 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: lymvista.DeskDive
+PackageVersion: 0.6.0-rc3
+PackageLocale: en-US
+Publisher: lymvista
+PublisherUrl: https://github.com/lymvista
+PublisherSupportUrl: https://github.com/lymvista/DeskDive/issues
+PackageName: DeskDive
+PackageUrl: https://lymvista.github.io/DeskDive/
+License: MIT OR Apache-2.0
+LicenseUrl: https://github.com/lymvista/DeskDive#documentation-and-community
+Copyright: Copyright (c) 2027 DeskDive contributors
+ShortDescription: Native Rust open-source desktop control agent for AI models with MCP support.
+Description: DeskDive gives any AI model or coding agent low-latency screen observation, pointer and keyboard control, and click-through overlays in a single native binary with no Electron shell or CUDA requirement. Physical mouse or keyboard input pauses automation immediately, and risky actions wait for local confirmation.
+Tags:
+- agent
+- ai
+- automation
+- computer-use
+- llm
+- mcp
+- voice-control
+ReleaseNotes: |-
+  DeskDive v0.6.0-rc3
+  DeskDive v0.6.0-rc3 follows v0.6.0-rc2 with four user-reported fixes across Windows node targeting, bare MCP stdio startup, native HUD overlay rendering, and Linux Wayland GNOME scaling, accented text input, and portal consent handling.
+  What changed for users
+  - Node-target clicks without a prior screenshot (#455). Windows WGC, GDI, and UIA capture paths now populate app_id, desktop_observe(include_image: false) stores selectable element candidates even when no previous image was captured, and desktop_act resolves Target::Node with boundary checks.
+  - Bare non-TTY deskdive serves MCP stdio (#456). Running deskdive with no subcommand on piped stdin now warns to stderr and falls back to deskdive mcp for compatibility with existing host configs. Running bare deskdive in an interactive TTY prints a concise 12-command hint.
+  - Visible click-through HUD annotations and verified receipts (#459). With --hud, overlay_annotate now renders shapes onto native transparent click-through surfaces (Windows, X11, and macOS), hides the Windows taskbar button, excludes overlays from desktop_observe captures, verifies presentation receipts once per effect ID, and cleans up held input on failures. Native Wayland HUD rendering remains an experimental preview.
+  - Wayland GNOME fractional scaling, Latin-1/Euro/oe keysyms, and consent recovery (PR #460). On Mutter monitor streams at fractional display scaling, pointer moves now convert logical targets to stream pixels and finish out-of-range targets with a bounded relative move while guarding invalid scale values and zero-sized streams. Latin-1 characters, €, Œ, and œ now emit their exact XKB keysyms. Restore tokens are saved with mode 0600 only when both pointer and keyboard access are granted; partial single-device grants refuse input consistently without saving a token, and previously saved capture-only tokens are cleared so the consent prompt appears again on the next launch. The Mutter D-Bus check is bounded by the 20 s portal deadline.
+  Known platform notes
+  - Wayland active layout limits: Mutter only types characters mapped in the active keyboard layout. On fr(oss), ê, «, and œ work while É may arrive as é due to AltGr+Shift handling. Native Wayland HUD rendering is an experimental preview.
+  - Windows hardware GPU WGC: VM checks exercised GDI capture fallback; hardware GPU WGC remains pending broader field testing.
+  Contributors
+  Credit to the external contributors whose commits, PRs, and hardware reports shaped work through v0.6.0-rc3:
+  - Mahdi (mahdidaemon, PR #460)
+  - tehnomg (#455, #456)
+  - LuuSir (#459)
+  - ShuYaoNing (yhdhaidong, PR #296, PR #414, PR #451)
+  - NaMan6122 (#440, #441)
+  - pieteo-wq (#448)
+  - Freshman-algo (#452)
+  - shiwng (#444)
+  - LastMagni (PR #409)
+  - tryu (PR #418)
+  - Wasabi (PR #419)
+  - Deni Arya Winaldi (PR #364, PR #408)
+  - cronenborg (PR #410)
+  - 0718lol (PR #359, PR #360)
+  - adolph1700
+  - ege-arhan
+  - N1fty N1k (PR #375, PR #376, PR #377)
+  - No-man1234
+  - RohitSwami33
+  - saverchenkov
+  - ShuaixinHuang
+  - zhanghf170-dotcom
+  - Shivam Rai (PR #433)
+  Upgrade notes
+  1. Run deskdive self-check and deskdive doctor --auth --json after installing to verify display, audio, ffmpeg, and provider connectivity.
+  2. On GNOME Wayland, enable Allow Remote Interaction in the portal consent dialog; if an older capture-only token was saved, v0.6.0-rc3 clears it automatically and prompts again.
+  3. Existing version = 3 deskdive.toml configs remain compatible.
+ReleaseNotesUrl: https://github.com/lymvista/DeskDive/releases/tag/v0.6.0-rc3
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/lymvista/DeskDive/tree/HEAD/docs
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
