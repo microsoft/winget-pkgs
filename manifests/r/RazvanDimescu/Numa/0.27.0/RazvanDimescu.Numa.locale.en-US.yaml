@@ -1,0 +1,94 @@
+# Created with komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: RazvanDimescu.Numa
+PackageVersion: 0.27.0
+PackageLocale: en-US
+Publisher: Razvan Dimescu
+PublisherUrl: https://github.com/razvandimescu
+PublisherSupportUrl: https://github.com/razvandimescu/numa/issues
+Author: Razvan Dimescu
+PackageName: Numa
+PackageUrl: https://numa.rs/
+License: MIT
+LicenseUrl: https://github.com/razvandimescu/numa/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Razvan Dimescu
+ShortDescription: 'Portable DNS resolver in Rust: .numa local domains, ad blocking, developer overrides, DoT/DoH/ODoH and DNSSEC'
+Moniker: numa
+Tags:
+- ad-blocking
+- developer-tools
+- dns
+- dns-over-https
+- dns-over-tls
+- dns-server
+- dnssec
+- local-development
+- odoh
+- privacy
+- resolver
+- reverse-proxy
+- rust
+- self-hosted
+- service-discovery
+- tokio
+ReleaseNotes: |-
+  numa needs about half the memory of 0.26.0 while blocklists load, keeps answering on single-core machines during the download and no longer picks itself as its own upstream. It's also on WinGet now.
+  ⚠️ Check before upgrading
+  Coming from 0.25.4, like everyone who installed numa with WinGet? Read the 0.26.0 notes too. Since then numa only answers private networks unless you set allow_from and it keeps forwarding headers only from proxies in trusted_proxies. After winget upgrade RazvanDimescu.Numa run numa install in an administrator PowerShell, the service stays on the old version until then.
+  An invalid from in a PROXY protocol section stops numa at startup. In [proxy.proxy_protocol] and [dot.proxy_protocol] it used to turn off only that listener. In [server.proxy_protocol] it turned off TCP while UDP went on without asking for the header. The error names the section, disabled listeners are still ignored. (#615)
+  /health has no system_resolver field anymore. It moved to /system-resolver, so a health check no longer starts a process on every request. (#610)
+  If you run an ODoH relay, copy the new Caddyfile from packaging/relay and reload Caddy. Caddy kept logging failed requests together with the client address, a new numa image alone doesn't change that. The relay also refuses targets that are IP addresses or resolve only to private addresses and it ignores the hosts file and proxy variables. Targets on a private network or behind an outbound proxy stop working, same for IPv4-only targets when the host is IPv6-only and uses NAT64. (#614, #622)
+  ✨ New
+  - winget install --scope machine RazvanDimescu.Numa installs numa on Windows, then run numa install in a new administrator PowerShell. New versions show up there after Microsoft approves them. Thanks @HighPriest (#558, #560)
+  - exceptions in [server.proxy_protocol] lists the bind_addr entries that stay plain DNS, so numa can answer clients on :53 and take PROXY headers from dnsdist on another port. Thanks @bcookatpcsd (#578, #605)
+  - sudo numa update can bring a Linux install from 0.26.0 to this version, if the service runs /usr/local/bin/numa.
+  🚀 Lighter
+  Lists are parsed while they download and the hashes take 8 bytes per domain instead of 14 to 17. This is the memory of the whole process, 0.26.0 → 0.27.0 (#608, #609):
+  ───────────────────────┬───────┬──────────┬──────────┬──────────────────────────
+  Machine                │Domains│At rest   │First load│Peak during a list refresh
+  ───────────────────────┼───────┼──────────┼──────────┼──────────────────────────
+  Pi Zero                │554k   │18 → 13 MB│37 → 17 MB│46 → 21 MB
+  ───────────────────────┼───────┼──────────┼──────────┼──────────────────────────
+  Container with one core│1.39M  │31 → 24 MB│75 → 31 MB│95 → 44 MB
+  ───────────────────────┴───────┴──────────┴──────────┴──────────────────────────
+  - Machines with a single core keep answering while the lists download. On the Pi Zero the slowest answer went from over 2 seconds to under 30 ms, loading the lists takes 10 to 11 seconds instead of 8 to 9. (#607)
+  - A list download can take up to 5 minutes as long as data keeps coming, it was 30 seconds. (#608)
+  - An open dashboard asks for the 50 cache entries it shows instead of the whole cache and stops polling when the tab is hidden. With 100k entries that is 4 KB every 2 seconds instead of 8.4 MB. /cache?limit=50 works for scripts too. (#611)
+  🐛 Fixes
+  - If the system DNS listed an address of the machine itself, numa used it as its upstream and every query looped back. It skips those now and uses the next server or DoH. This happened on machines that were their own DNS server before numa and when the router hands out numa's address to the whole network. (#623)
+  - numa starts when resolv.conf begins with something like fe80::1%eth0 and it follows a change of the system DNS to an IPv6 server. (#623)
+  - When port 53 is taken, numa prints the command that shows who holds it instead of guessing systemd-resolved. The new port 53 recipe covers dnsmasq, NetworkManager, unbound, named and Pi-hole. Thanks @sonichy (#299, #382)
+  - Servers that don't know EDNS and answer FORMERR are asked again without it, in forward and recursive mode. Thanks @NginxL (#349, #557, #612)
+  - A bind_addr in [proxy] or [dot] that numa can't use (like one with a port) logs a warning, before it was ignored without a word. (#604)
+  - IPv4 front ends with a PROXY header are accepted when numa listens on [::]. (#615)
+  - The edit and delete buttons in the dashboard work when a value has quotes in it. (#606)
+  All changes
+  - fix(dashboard): Keep row buttons working when a value has quotes by @razvandimescu in #606
+  - fix(blocklist): Answer queries while the lists download by @razvandimescu in #607
+  - perf(blocklist): Parse the lists while they download by @razvandimescu in #608
+  - perf(api): Move the system resolver lookup out of /health by @razvandimescu in #610
+  - perf(blocklist): Keep the hashes in a sorted list by @razvandimescu in #609
+  - perf(dashboard): Poll less and list only the cache entries shown by @razvandimescu in #611
+  - fix(forward): retry without EDNS after FORMERR by @NginxL in #557
+  - fix(recursive): retry without EDNS when a nameserver rejects it by @razvandimescu in #612
+  - refactor(forward): pass the query as a packet instead of bytes by @razvandimescu in #613
+  - fix(relay): Switch off request logging in Caddy by @razvandimescu in #614
+  - fix(config): Warn when a bind_addr is ignored by @razvandimescu in #604
+  - refactor(pp2): Parse each proxy_protocol section once at startup by @razvandimescu in #615
+  - feat(config): Keep listed listeners plain behind PROXY protocol by @razvandimescu in #605
+  - chore(deps): bump the minor-and-patch group with 14 updates by @dependabot[bot] in #617
+  - chore(deps): bump the minor-and-patch group with 2 updates by @dependabot[bot] in #616
+  - chore(deps): bump softprops/action-gh-release from 3.0.4 to 3.1.1 in the minor-and-patch group by @dependabot[bot] in #619
+  - chore(deps): bump dtolnay/rust-toolchain by @dependabot[bot] in #620
+  - ci(release): Match the Alpine tag and toolchain date to the new pins by @razvandimescu in #621
+  - build(release): Publish each release to WinGet by @razvandimescu in #560
+  - fix(relay): tighten target validation by @razvandimescu in #622
+  - fix(install): Stop guessing who holds port 53 (#299) by @razvandimescu in #382
+  - fix(forward): skip upstreams that numa itself listens on by @razvandimescu in #623
+  New contributor: @NginxL in #557
+  Full Changelog: v0.26.0...v0.27.0
+ReleaseNotesUrl: https://github.com/razvandimescu/numa/releases/tag/v0.27.0
+InstallationNotes: Run 'numa install' in an administrator terminal to start the service. Run it again after each upgrade, and run 'numa uninstall' before removing the package.
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
