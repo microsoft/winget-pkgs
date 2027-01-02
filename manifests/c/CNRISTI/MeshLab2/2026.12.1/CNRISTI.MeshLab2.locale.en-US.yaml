@@ -1,0 +1,87 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: CNRISTI.MeshLab2
+PackageVersion: 2026.12.1
+PackageLocale: en-US
+Publisher: Paolo Cignoni - VCG - ISTI - CNR
+PublisherUrl: https://www.meshlab.net/
+PublisherSupportUrl: https://github.com/cnr-isti-vclab/meshlab2/issues
+Author: Paolo Cignoni
+PackageName: MeshLab 2
+PackageUrl: https://cnr-isti-vclab.github.io/meshlab2/
+License: GPL-3.0
+LicenseUrl: https://github.com/cnr-isti-vclab/meshlab2/blob/HEAD/LICENSE
+ShortDescription: A ground-up rewrite of MeshLab, the open source system for processing and editing large 3D triangular meshes and point clouds.
+Description: |-
+  MeshLab 2 is a ground-up rewrite of MeshLab, the open source system for processing and editing large 3D triangular meshes and point clouds.
+  It is built on Qt 6 with modern GPU rendering, a tree-shaped undo history, embedded Python, and 300+ filters built on vcglib, CGAL, libigl and more.
+Moniker: meshlab2
+Tags:
+- 3d
+- 3d-scanning
+- geometry-processing
+- mesh
+- mesh-processing
+- meshlab
+- photogrammetry
+- point-cloud
+- remeshing
+ReleaseNotes: |-
+  MeshLab 2026.12.1 — a fourth preview
+  The fourth preview of the new MeshLab. It brings Hugues Hoppe's reconstruction and mesh optimization, Stanford's mesh zippering, intrinsic Delaunay remeshing from ReMatching, a sphere-accessibility measure, image comparison filters, 3MF scenes as layers, and on the Python side a Linux wheel, one wheel per platform for every Python from 3.12, and an MCP server that lets AI assistants drive MeshLab's filters. As usual the application is quite usable, but the user interface and the Python API may still change between releases. Bug reports and feedback are very welcome in Issues.
+  Downloads
+  ────────────────────────────────┬────────────────────────────────────────────┬────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Platform                        │File                                        │Notes
+  ────────────────────────────────┼────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  macOS 15 or later, Apple silicon│MeshLab-2026.12.1-macos-arm64.dmg           │Signed and notarized. Open it and drag MeshLab to Applications.
+  ────────────────────────────────┼────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Windows 10/11, x64              │MeshLab-2026.12.1-windows-x86_64.zip        │Portable: unzip anywhere and run MeshLab.exe. Not yet code-signed, so SmartScreen may warn you: choose More info → Run anyway.
+  ────────────────────────────────┼────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Linux x86_64                    │MeshLab-2026.12.1-linux-x86_64.AppImage     │Needs glibc 2.34 or newer (Ubuntu 22.04, Debian 12, RHEL 9 and later). Make it executable first: chmod +x MeshLab-*.AppImage.
+  ────────────────────────────────┼────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Python 3.12 or later            │pymeshlab2-2026.12.1-cp312-abi3-*.whl       │macOS arm64, Windows x64 and, new, Linux x86_64 (glibc 2.34 or newer). One wheel per platform serves every Python from 3.12 on. Not on PyPI yet: download the wheel for your platform and run pip install
+                                  │                                            │<file>.whl.
+  ────────────────────────────────┴────────────────────────────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  New filters
+  - Hoppe's Mesh Processing Library, the classic papers in the author's own code:
+    - Reconstruct Surface by Tangent Planes (Hoppe), "Surface reconstruction from unorganized points" (SIGGRAPH 92): unoriented points in, a surface out, optionally oriented by the points' normals. It honors layer transformations and can merge every visible layer, as Screened Poisson does.
+    - Remesh Surface by Mesh Optimization (Hoppe), "Mesh optimization" (SIGGRAPH 93): fits a mesh to a set of points with few vertices, by edge collapses, splits and swaps. On its own layer it simplifies; given a scan's points it is the second phase of a reconstruction after the tangent-plane one. Colors, scalars and texture coordinates are carried over from the old surface.
+    - Reorder Faces for Vertex Cache (Hoppe) (SIGGRAPH 99): only the face order changes; the simulated cache misses are reported before and after.
+  - Reconstruct Surface by Zippering: Turk and Levoy's zippering of aligned range scans, from Stanford's original code, keeping scan confidence, with optional consensus refinement of the merged geometry.
+  - Remesh by Intrinsic Delaunay Sampling (ReMatching) (Maggioli et al., ECCV 2024): resamples a surface to a target vertex count so that the result is an intrinsic Delaunay triangulation with the input's topology, carrying colors and scalars.
+  - Compute Sphere Accessibility: for every face, the radius of the largest empty sphere touching it (Miller, SIGGRAPH 94), as a face scalar: how far a ball can reach into a groove or a hole. Global mode is exact, Local searches a given number of face rings and is fast; Maximum Radius caps the radius, by default at a tenth of the bounding-box diagonal.
+  - Image comparison: Measure Raster Image Difference and Measure Texture Difference compare two images by masked absolute difference and SSIM, report error statistics, show the error map in a viewer, and can export float maps and validity masks.
+  - Measure Topological Properties now counts duplicate vertices: a surface whose faces hold separate copies of a shared vertex is cut there while looking whole.
+  Filters keep what they do not compute
+  A filter that changes a layer's connectivity used to drop colors, scalars and texture coordinates it had no reason to touch. Every filter now keeps such attributes, carries them over from the old surface, or says that it removes them: the filter panel and the info dialog list them under Removes. The TrueForm remeshers, Catmull-Clark, Doo-Sabin, geogram's CVT, the surface trimmer and the new Hoppe filter carry attributes from the closest point of the old surface; hole filling and ball pivoting fill their new elements from the surface around them.
+  File formats
+  - 3MF scenes: Import Layers opens one layer per build item, named after its object, with the item's transform as the layer matrix; Export Visible Layers writes them back the same way. Vertex colors and textures are now read and written. Open still merges everything into one layer.
+  Rendering and interface
+  - Opacity everywhere with Ctrl+wheel: it sets the current layer's opacity, in the 3D view and in the raster view alike, and each layer row in the panel has an opacity slider. Each raster keeps its own opacity.
+  - Back lighting has a new default, Dimmed: the back of a face is lit at half intensity instead of being almost black. Same and Fancy are unchanged.
+  - Solid cuts: the cap is now half transparent by default, so the inside of a cut solid shows through, dimmed; the opacity is the alpha of the Solid Cut Color. The wireframe inside a cut solid, and wires behind transparent layers, now show through correctly.
+  - Depth precision: the default near-clip ratio is now 0.1, as in the old MeshLab; zoomed-in views of very large scans no longer show black speckles. Changing the preference now applies at once.
+  - Snapshots are proposed as <mesh>_snapshot_000.png, _001, …, so a second snapshot no longer offers to overwrite the first.
+  - A point cloud no longer disappears from scripted or headless renders.
+  Python
+  - Linux wheel. pymeshlab2 now installs on Linux x86_64 as well, with no Qt or build tools needed on the machine.
+  - One wheel per platform, built against Python's stable ABI, for every Python from 3.12 on. Changed: Python 3.10 and 3.11 are no longer supported (3.10 has reached its end of life, and NumPy and SciPy require 3.12).
+  - Filters as methods: ms.create_hexahedron(size=1.0) is the same as ms.apply_filter("create_hexahedron", {"size": 1.0}). Scripts exported from MeshLab's history now run unchanged with the wheel, and filters appear in tab completion.
+  - MCP server: python -m pymeshlab2.mcp serves MeshLab's filters to AI assistants that speak the Model Context Protocol (Claude Code, Claude Desktop, clients for local models). They find filters by searching and reading their help, as you would in the filter panel, and apply them to one document. Run inside the application, MeshLab --script …/pymeshlab2/mcp.py, the server can also render views of the document. Category guides help a model choose, starting with surface reconstruction.
+  - ms.search_filters(query) finds filters as the filter panel does, aliases included ("decimate" finds Simplify).
+  - New examples: filleted cubes from a Boolean union, and a sphere-accessibility test block.
+  Fixes
+  - Simplification: both quadric simplifiers now reach their target with Quality Threshold 0 (they used to stop early), and every simplifier says when it stops short of its target and which option prevented it.
+  - Screened Poisson: about 2% of the output vertices had a NaN density; fixed. Vertex color is kept only when every input has it, so inputs without color no longer produce black patches. The same holds for Smooth Signed Distance and the surface trimmer.
+  - Reconstruct Surface by Volumetric Merging failed on real range maps: Voxel Side is now a percentage of the diagonal, as documented, and the filter no longer leaves the working directory on a deleted folder.
+  - Measure Hausdorff Distance says that the sampled maximum is a lower bound, and how to measure against a bound.
+  - The layer panel's visibility check mark works again.
+  - Long filter metadata no longer widens the filter dock.
+  - Alignment: the ICP grid keeps its search margin.
+  Full list of changes: 2026.12...2026.12.1
+  Developed at the Visual Computing Lab of ISTI-CNR.
+  With the support of the Visual Computing Open Source Foundation
+ReleaseNotesUrl: https://github.com/cnr-isti-vclab/meshlab2/releases/tag/2026.12.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
