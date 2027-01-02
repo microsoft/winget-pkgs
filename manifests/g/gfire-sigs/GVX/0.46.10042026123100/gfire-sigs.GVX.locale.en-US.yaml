@@ -1,0 +1,41 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: gfire-sigs.GVX
+PackageVersion: 0.46.10042026123100
+PackageLocale: en-US
+Publisher: gFire Special Interest Group
+PublisherUrl: https://github.com/gfire-sigs
+PublisherSupportUrl: https://github.com/gfire-sigs/gvx/issues
+Author: gFire Special Interest Group
+PackageName: gvx
+PackageUrl: https://gvx.gfire.dev/
+License: Apache-2.0
+LicenseUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/LICENSE
+ShortDescription: Run unmodified Linux containers and ELF64 binaries in one unprivileged process with a gVisor-based runtime.
+Description: |-
+  GVX (gvx) executes guest code directly on the host CPU while a memory-safe Go kernel derived from gVisor serves Linux system calls. Unlike Docker Desktop, Lima or WSL2, it boots no persistent Linux virtual machine, installs no kernel driver and runs no background daemon.
+
+  The rungvx command-line tool runs OCI containers, unmodified docker:dind and local k3s clusters with Docker-compatible flags. The embeddable Go SDK (pkg/gvx) executes untrusted Linux code in process with pure Go (CGO_ENABLED=0) and zero C dependencies in the root module. Each sandbox is confined before guest entry with macOS Seatbelt, Windows Restricted Tokens and Job Objects, or Linux Landlock and seccomp, and guest instructions run through Hypervisor.framework, WinHvPlatform or the systrap backend.
+
+  GVX compiles OCI image layers into cached read-only EROFS files, backs persistent volumes with single-file ext4 images, and syncs with weekly upstream gVisor releases under an audited diff budget so Linux compatibility and security fixes stay current. Hosts include macOS on Apple Silicon, Windows amd64 and arm64, Linux amd64 and arm64, and Android arm64.
+Tags:
+- containers
+- gvisor
+- oci
+- sandbox
+ReleaseNotes: |-
+  Resume saved containers and back up important volumes before upgrading. Older full checkpoints won't load, even without io_uring. The named-volume format is unchanged.
+  Earlier versions could lose files or fail to mount a volume after a crash during a large allocation or deletion. This could happen with a single file larger than about 8 GiB. The fix prevents new damage but cannot recover files already overwritten.
+  - ext4lite keeps the journal until the corresponding metadata reaches disk. Large commits update the allocation bitmaps in stages so a crash cannot leave the filesystem pointing to blocks marked free. If a repair is interrupted, the next writable mount can retry it.
+  - After a guest truncates a file on a named volume or host share, accessing a private mapping beyond the last page raises SIGBUS instead of returning stale data. Inserting or collapsing a file range on a volume also invalidates private copies of the moved pages.
+ReleaseNotesUrl: https://github.com/gfire-sigs/gvx/releases/tag/v0.46.10042026123100
+Documentations:
+- DocumentLabel: CLI Guide
+  DocumentUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/docs/cli.md
+- DocumentLabel: Architecture
+  DocumentUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/docs/architecture.md
+- DocumentLabel: Troubleshooting
+  DocumentUrl: https://github.com/gfire-sigs/gvx/blob/HEAD/docs/troubleshooting.md
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
