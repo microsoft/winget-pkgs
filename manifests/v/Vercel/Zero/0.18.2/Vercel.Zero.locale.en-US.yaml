@@ -1,0 +1,80 @@
+# Created with YamlCreate.ps1 Dumplings Mod
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Vercel.Zero
+PackageVersion: 0.18.2
+PackageLocale: en-US
+Publisher: Vercel, Inc.
+PublisherUrl: https://vercel.com/
+PublisherSupportUrl: https://github.com/vercel-labs/zerolang/issues
+Author: Vercel, Inc.
+PackageName: Zero
+PackageUrl: https://zerolang.ai/
+License: Apache-2.0
+LicenseUrl: https://github.com/vercel-labs/zerolang/blob/HEAD/LICENSE
+Copyright: Copyright 2026 Vercel, Inc.
+ShortDescription: The programming language for agents
+Description: |-
+  Zero is an experiment in building an agent-first programming language.
+  The project is exploring what changes when agents are primary users from day one: a language that can be learned on the fly, tooling that exposes structured facts for debugging and repair, and a standard library broad enough that most programs do not start with a dependency search.
+  Zero is pre-1 and intentionally unstable. The project will make breaking changes while it searches for the language, library, and tooling patterns that work best for agents. Treat today's syntax and APIs as something to explore, not something to memorize. If that sounds useful, try it with us: run examples, inspect the structured output, and send feedback about what helps agents work better.
+  Security vulnerabilities should be expected. Zero is not ready for production systems, sensitive data, or trusted infrastructure. If you plan to run or develop Zero, do so in an isolated, disposable environment.
+  What Zero Is Aiming For
+  - Agent-first learnability: a small, regular language surface that agents can pick up quickly from examples, docs, and compiler feedback.
+  - Standard-library depth: common capabilities should live in documented, coherent library APIs instead of scattered dependency stacks.
+  - Deterministic tooling: diagnostics, graph facts, size reports, explanations, and fix plans should be structured enough for agents to inspect and act on.
+  - Direct developer experience: checking, running, formatting, inspecting, and repairing code should be fast, copyable, and scriptable.
+  - Regularity over syntax: prefer one obvious way to express most things, even when that makes code more explicit than a human might choose in another language.
+Moniker: zerolang
+Tags:
+- agent
+- language
+- programming
+- programming-language
+ReleaseNotes: |-
+  Features
+  - catalog/ adds verified routines across the x86-64, AArch64, and wasm32 catalogs. AArch64 adds cli, str, and path bundles, utf8, crypto, codec, integer math, core hash, parse, format, sort, mem, buf, core byte, JSON, HTTP, time, IPv4, hex, compression, NEON byte scanning and comparison, NEON smooth vertex normals, and NEON mesh tangents. x86-64 adds smooth vertex normals. x86-64 and arm64 add mesh AABB routines. wasm32 adds cli, str, and path bundles, utf8, core hash, parse, format, sort, mem, buf, core byte, crypto, codec, integer math, JSON, HTTP, time, IPv4, compression, layernorm, im2col, gemm, SiLU, RMSNorm, softmax, SIMD128 byte scanning and comparison, SIMD128 quantized dot, Q4_K dot product, flash attention, dot_q4_0_q8_0, dot_q8_0_q8_0, and tile_partition. The catalog also adds routines for noise, sky, heightfield rays, and PNG output (#928, #931, #954, #963, #973, #976, #978, #979, #980, #987, #988, #990, #1001, #1002, #1004, #1013, #1014, #1022, #1023, #1034, #1038, #1040, #1042, #1044)
+  - The catalog clears its exceptions for rast/clip_tri_frustum, geom/bvh_build_sah, and img/denoise_atrous, and promotes wasm/tile_partition to Z3-proved (#943, #944, #961, #997)
+  - zero catalog finds the catalog from standalone binaries and documents --catalog-dir, uses live catalog discovery in the verifier suites and expands architecture aliases in catalog search, replaces module-global catalog caches with a per-invocation snapshot registry, caches catalog bundle verification in zero verify (#959, #985, #1041, #1045)
+  - New commands ship: zero disassemble, zero trace-elf, zero profile --elf, zero symbols --extract, and zero test --diff (#950, #1031, #1032, #1054, #1055)
+  - zero verify-elf verifies standalone ELF and .hex images (#966)
+  - Every command has per-command help, and zero index and zero slice --with-disasm show full decoded operands (#929, #962)
+  - zero profile adds a code-layout sensitivity check and a multi-core scheduling diagnostic, and zero verify --jobs runs verification in parallel (#1007, #1008, #1021)
+  - The verifier adds an ISA profile capability lattice and cross-arch CPU feature gates, and the zerolang-sse4-v1 profile covers SSE3, SSSE3, SSE4.1, SSE4.2, and crc32 (#934, #1027, #1035)
+  - The verifier adds a canonical Linux syscall catalog with a permanent deny-list and an execution policy intersection (#936)
+  - The x86-64 verifier decodes adc and admits adc, sbb, and register-only bt, bts, btr, and btc, and the decoder and oracle accept canonical 12-15 byte x86-64 multi-byte NOPs (#1000, #1006, #1033)
+  - The AArch64 verifier propagates symbolic bounds and pointer provenance across ALU ops, supports adrp and add jump tables with read-only data pointers, admits carry arithmetic in the AArch64 function profile, adds v2 constant-time tables and a bswap profile, and both AArch64 decoders refuse CONSTRAINED UNPREDICTABLE exclusive stores (#951, #957, #974, #986, #991)
+  - The verifier adds a machine-width signed integer domain, data ranges, and project syscall commands, and it certifies ELF jump tables after flow analysis (#941, #942, #969, #1003)
+  - zero lint adds register-width, x64 immediate, alignment, and foreign ELF symbol lints and lints arm64 clobbers of preserved registers (#937, #1019)
+  - WebAssembly targets add strict wasm32 kernel profiles, data ranges and wasm64 project verification, opt-in bounded memory.grow, opt-in tail calls, opt-in Relaxed SIMD, opt-in bounded linear recursion certification, an opt-in threads race-freedom check, opt-in mmap and munmap mapping-liveness verification, wasi_snapshot_preview1 support in zero profile --wasm, and opt-in WASI output directory and poll capabilities (#940, #947, #948, #949, #977, #981, #992, #1012, #1024, #1030)
+  - run-elf gains loopback networking and /output writes, and the ELF syscall policy allows guarded open(2) and return-safe x86-64 direct calls to verified pure ranges, with seccomp argument guards and a run-elf grant policy (#971, #1026, #1036, #1052)
+  - The AArch64 emulator adds stage 1 syscalls, traps PROT_EXEC mmap and mprotect, and guards MAP_FIXED, and a Linux guest-debug helper adds AArch64 emulator debug parity (#932, #972, #1051)
+  - zero trace adds a sandboxed WASI preview1 runtime, and a browser WebAssembly host imports file carries effect checks (#939, #998)
+  - Verification is faster and cached. Hex source parsing is faster, classOfMnemonic is memoized, trusted span syscall proofs use memoized decode, and a lazy digest-verified per-span decode memo shares a single exceptions snapshot. zero verify caches verified leaf ranges, wasm module verification, and catalog bundle verification behind new verify cache infrastructure with bounded eviction work (#982, #984, #999, #1020, #1025, #1041, #1043, #1046, #1049)
+  - ocean-wasm runs multi-threaded and uses a fused radix-4 SIMD FFT with contiguous block bounds (#967, #1029)
+  - Documentation covers AArch64 cross-page prefetching and loop alignment and write-safety patterns, and the zerolang skill adds a hot-loop replacement recipe with a C and Rust example (#995, #996, #1010, #1028)
+  - zero lint, zero lint-offsets, and zero fmt skip ELF64 headers and program headers in an image (#1059)
+  - zero verify verifies placed catalog bundles in parallel and clamps --jobs on single-core hosts (#1062)
+  Fixes
+  - Twelve verifier and WASI security findings are fixed, and twelve verifier and sandbox security findings on main are fixed (#1037, #1056)
+  - Sandboxing and verifier bounds found on main are fixed, and sandboxing, frame, and path checks are fixed (#993, #1015)
+  - prove-arm64-callees tests pass when Z3 is absent (#1047)
+  - applyInsn normalizes state in place on its private copy only (#983)
+  Experimental
+  - zero prove proves x86-64 div, mul, and shlx exactly, models WebAssembly SIMD128 integer ops, proves wasm unsigned div and rem and integer SIMD128, proves wasm kernels with opaque floating point, proves bounded jump-table dispatch with proof cache keys bound to tables, supports AArch64 --callee and --callee-tail, adds disjoint-regions and rely-guarantee shared-memory modes to wasm-threads, proves 64-bit shift-drain loops terminate, proves exact syscall numbers for catalog sys bundles, marks solver-free runs unproved, and speeds up core catalog proving and LIA translation (#926, #945, #955, #958, #960, #975, #994, #1009, #1011, #1018, #1048)
+  - zero lsp adds formatting, document symbols, completion, and a size quick-fix (#1005)
+  - A standalone clobbers command lists clobbers for hex and ELF64 symbols (#938)
+  - zero prove models IEEE-754 floating point with a QF_FP foundation and SMT lowering for WebAssembly, x86-64, and arm64 (#1060)
+  Builds and releases
+  - Benchmark and evaluation suites add a full verify benchmark suite, an OS capability eval suite, tools eval benchmark manifests with suite selection, AX surface and hex latency gates in CI, a multi-threaded WebAssembly showcase benchmark harness, and a Bevy-style CPU mesh-loading benchmark with a hostile-asset safety demo (#930, #933, #965, #970, #989, #1039)
+  - The AX surface check ignores the tool version, so a version-only release bump is not a surface change (#1065)
+  Contributors
+  - @ctate
+  - @monstercameron
+  Full Changelog: https://github.com/vercel-labs/zerolang/compare/v0.18.1...v0.18.2
+ReleaseNotesUrl: https://github.com/vercel-labs/zerolang/releases/tag/v0.18.2
+Documentations:
+- DocumentLabel: Docs
+  DocumentUrl: https://zerolang.ai/getting-started
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
