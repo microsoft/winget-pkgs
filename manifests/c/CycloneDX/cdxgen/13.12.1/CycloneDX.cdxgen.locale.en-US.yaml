@@ -1,0 +1,100 @@
+# Created with WinGet Updater using komac v2.17.2
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: CycloneDX.cdxgen
+PackageVersion: 13.12.1
+PackageLocale: en-US
+Publisher: OWASP Foundation
+PublisherUrl: https://owasp.org/
+PublisherSupportUrl: https://github.com/CycloneDX/cdxgen/issues
+Author: CycloneDX
+PackageName: CycloneDX Generator (cdxgen)
+PackageUrl: https://github.com/CycloneDX/cdxgen
+License: Apache-2.0
+LicenseUrl: https://github.com/CycloneDX/cdxgen/blob/HEAD/LICENSE
+ShortDescription: A polyglot tool and a library for generating various Bill of Materials in CycloneDX specification.
+Description: Generate Software Bill of Materials (SBOM) for most applications and container images with a single command. Generate Operations Bill of Materials (OBOM) for Linux and Windows hosts. Integrate with any CI/CD pipeline. Automatically submit the generated BOM to your dependency track server for analysis.
+Moniker: cdxgen
+Tags:
+- bom
+- cbom
+- containers
+- cyclonedx
+- docker
+- oci
+- owasp
+- package-url
+- purl
+- saasbom
+- sbom
+- sca
+- software-bill-of-materials
+- supply-chain
+ReleaseNotes: |-
+  This release fixes six security problems, so please update, especially if you scan projects or images that you do not fully trust. It also finds many packages that earlier versions left out, above all in .NET, Ruby, Python and pnpm projects, and it follows the post-quantum dates that NIST published on 30 December 2026.
+  Security fixes
+  On Windows, a scanned project could run its own program. When cdxgen was installed from npm and collected evidence, a node.exe placed in the repository ran instead of Node.js. This is the most serious of the six and is rated high (GHSA-hxgx-fp58-pc24).
+  The other five are rated medium:
+  - A registry login from DOCKER_USER or DOCKER_AUTH_CONFIG was sent to whichever registry a scanned image name pointed at. If you scanned untrusted projects with one of these set, consider replacing the password or token (GHSA-prrm-4cvx-7jjg).
+  - Cargo and pnpm projects could make cdxgen read package manifests outside the scanned directory and copy them into the BOM (GHSA-5r38-vc2v-59w2).
+  - Electron archives and other project files could do the same through links, or make a scan hang (GHSA-j245-jvvh-96gf).
+  - The Clojure CLI ran in scanned projects even when dependency installation was turned off (GHSA-xj79-mmmq-mqp6).
+  - On a shared Linux computer, the standalone binaries ran files that another user had placed in /tmp/caxa (GHSA-m335-99mq-8vv6).
+  The container images are also harder to misuse. They no longer contain sudo or any setuid program, so code that runs during a scan has one way less to become root (#5282).
+  More complete results
+  .NET. Image scans now list the NuGet packages of published applications, including those published as a single file. An Ombi image that gave no NuGet packages now gives 79, plus the two runtime packs it carries. Known self-hosted applications such as Jellyfin, Emby and Technitium DNS Server are listed by name and version, so advisories about them can be matched. For source code, cdxgen follows the props files a project imports in the order MSBuild does, and a scan with --no-recurse no longer loses the indirect packages of a restored project (#5264, #5268, #5287, #5322).
+  Ruby. cdxgen can tell which gems your code uses even when no gem is installed. In RailsGoat it finds all 13 used gems, where it found none before. Installed gems without a Gemfile.lock are linked to the gems they depend on (#5253, #5322).
+  Python. Requirements files are read the way pip reads them. Pinned entries such as setuptools, files included with -r, and the UTF-16 files that PowerShell writes are no longer skipped. When a uv, Poetry, PDM or pylock.toml file holds several versions of a package, each dependency points at the right one, and the archive hashes in uv.lock and pylock.toml are recorded (#5253, #5287, #5300).
+  JavaScript. pnpm lockfile version 13 is supported, and a file: dependency without a version no longer ends the scan. With --deep, cdxgen also lists the components that installed npm packages carry inside them, such as Java archives; add -t js -t binary to include the Go modules and Rust crates inside compiled programs. If you ship Webpack, Rspack or esbuild bundles, the new bundler-metadata feature flag shows which packages really end up in the bundle (#5253, #5292, #5300).
+  Java, Go, Rust and Kotlin. One failing Maven module no longer costs you the class names and dependency trees of the others. cdxgen also names libraries whose POM Maven could not read, because Maven hides what they bring in. For Go programs built with an overlay, vendored modules or build tags, --golem-overlay, --golem-mod and --golem-goexperiment join --golem-tags, so that the BOM describes the program you ship. Rust and Kotlin libraries show more of the places where your code calls them (#5304, #5322).
+  PHP and other ecosystems. Kimai, Snipe-IT, LibreNMS and phpIPAM are recognised with their version. Scans without -t now cover Zig, Gleam, Julia, Erlang, OCaml, Elm, Crystal, Nim, Lua, Spack, R and Perl, which were silently left out before (#5249, #5315).
+  One damaged lockfile or manifest no longer ends the whole scan: it is reported and the rest is read (#5300). Mistyped options and project types are pointed out, with a suggestion where there is one (#5186).
+  Cryptography and post-quantum planning
+  NIST has replaced the dates of IR 8547. P-256 and Ed25519 are now deprecated and disallowed after 2027. RSA from 2048 bits, P-384 and P-521 are to be deprecated after 2028 and disallowed after 2032. The CBOM and its audit rules use these dates, and three new rules cover smaller curves, older hashes and algorithms that are disallowed today (#5317).
+  The inventory behind those rules is better too. Python and JavaScript projects list many calls that were missed, the key exchange reported for web servers in images follows the system's crypto policy, and elliptic curve keys are no longer reported as too short. Public keys that would let anyone forge a signature or work out the shared secret are now reported (#5228, #5233, #5236, #5259, #5277, #5294).
+  Checking for the anacron backdoor
+  Some Debian and Ubuntu 26.10 versions of anacron contain a backdoor (CVE-2026-159651). Image BOMs now include the system programs and unit files needed to look for it, obom lists the files it uses, and three audit rules report what they find. A clean result covers only the files present during the scan (#5222).
+  Container images
+  There are new cdxgen-java21, cdxgen-java21-slim, cdxgen-java25, cdxgen-java25-slim and PHP 8.6 images. The Alpine and Temurin images for Java 25 and 26 now contain Gradle 9, because Gradle 8 cannot run on those versions and projects without a wrapper came out empty. The Swift 6 image moves to Debian 13 (#5233, #5264).
+  Before you upgrade
+  If your Docker login is for a private registry, set DOCKER_SERVER_ADDRESS to that registry. Without it, cdxgen treats the login as one for Docker Hub. Logins made with docker login work as before.
+  Files outside the scanned directory that a project links to are now skipped with a warning. If you trust the project and need them, set CDXGEN_FOLLOW_EXTERNAL_SYMLINKS=true; secure mode ignores this setting.
+  Expect larger BOMs, and more findings from the post-quantum audit for code that has not changed. Some NuGet versions change, because cdxgen now picks the same entry as NuGet when a package is listed twice. Some cryptographic components have a new name and bom-ref, such as PBKDF2-SHA-1.
+  CBOMs now contain the key ID and principals of OpenSSH certificates. These are often the names of people and hosts, so check a CBOM before you share it.
+  hbom --privileged can no longer use sudo inside the container images. Run the container as root if you need that data.
+  Known limits
+  On Linux and macOS, Sonarr, Radarr, Lidarr and Prowlarr are not listed by name yet, although their packages are. This needs a newer dosai than the 5.1.0 included here. So does the evidence of use for .NET projects whose restore output lies outside the scanned folder.
+  This release uses atom 4.0.15, atom-parsetools 2.1.0, cdxgen-plugins-bin 4.8.0 and safer-exec 1.4.5. Much of the work was done by AI agents.
+  Thanks
+  Reported the bugs fixed here:
+  - Artur L.: #5320, #5318, #5319, #5283, #5244, #5247, #5242, #5261, #5265, owasp-dep-scan/dep-scan#836
+  - zx: GHSA-prrm-4cvx-7jjg
+  - Matrix: #5297, #5298, #5284
+  - Celso Arruda: #5295, cdxgen/cdxgen-plugins-bin#361, discussion 5018
+  - CoupDeVent: #5275, #5273, #5274
+  - Inanna Malick: GHSA-j245-jvvh-96gf, GHSA-xj79-mmmq-mqp6
+  - August Johansson: AppThreat/chen#398
+  - Saulo Pavanello: MxSGameJPS/cryptobridge
+  - Mahesh Rijal: #5239, #5238
+  - P Christopher Bowers: #1169
+  - Rui Lopes: #4984
+  - ASHUTOSH PRASAD: #5230
+  - Kazuki Yamaguchi: GHSA-5r38-vc2v-59w2
+  - Aryan Rajoria: #1047
+  - Anastasia Bobeleva: #5231
+  - Yuval Michaeli: #5262
+  - talazuri: #5116
+  - Amon K.: #5226, #5225
+  Helped with ideas, sample code, reproducers and investigation:
+  - Artur L.: #4784 (comment), #5244, #5247, #5261
+  - Krishna Puri: #5295 (comment)
+  - VARIEN: discussion 5018 (comment)
+  - P Christopher Bowers: #1169 (comment), #1169 (comment)
+  - Anastasia Bobeleva: #5232 (comment), #1047 (comment), #5116 (comment)
+  - sumetpong: #1047 (comment)
+  - Mahesh Rijal: #291 (comment)
+  - Michael Bacarella: notes on the anacron backdoor
+  Full Changelog: v13.12.0...v13.12.1
+ReleaseNotesUrl: https://github.com/cdxgen/cdxgen/releases/tag/v13.12.1
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
